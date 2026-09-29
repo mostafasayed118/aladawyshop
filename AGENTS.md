@@ -62,7 +62,15 @@ flutter analyze --no-pub    # must be: No issues found!
 melos bootstrap             # link local packages (needs melos global activation)
 melos run analyze           # analyze across all packages
 melos run test              # tests in packages with a test dir
+melos run codegen           # Drift/build_runner in adawy_core (.g.dart is committed)
 ```
+
+* Codegen: generated `.g.dart` files are **committed** — analyze must pass with no
+  extra step. `build_runner 2.15` dropped `--delete-conflicting-outputs`; plain
+  `build` is the command (inside the `codegen` script).
+* Windows sqlite: `NativeDatabase.memory()` works out of the box in `flutter test`
+  (verified Task 3 spike, `sqlite3 3.5.2`) — no `sqlite3.dll` setup needed for tests.
+  Device builds get their sqlite via `sqlite3_flutter_libs` (added with `shop_app`).
 
 ## 6. Workflow
 
