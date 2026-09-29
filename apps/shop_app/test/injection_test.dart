@@ -33,6 +33,11 @@ void main() {
     expect(sl<QuoteItemRepository>(), isNotNull);
     expect(sl<ShopEndpoints>().pushPath, isNotEmpty);
 
+    // dbOverride path never seeds: tests own their fixtures explicitly.
+    // (The real-device path seeds in initDI — that is why the catalog was
+    // empty on device before this regression test existed.)
+    expect(await sl<ProductRepository>().count(), 0);
+
     await sl.reset();
   });
 }

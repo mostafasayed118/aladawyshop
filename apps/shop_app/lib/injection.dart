@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'config.dart';
 import 'db/app_database.dart';
 import 'db/repositories.dart';
+import 'db/seed.dart';
 import 'shop/cart_cubit.dart';
 import 'shop/connectivity.dart';
 import 'shop/quote_service.dart';
@@ -66,6 +67,11 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
   // engines take the narrow contract) and AppDatabase for domain repos.
   sl.registerSingleton<SyncSchemaDb>(db);
   sl.registerSingleton<AppDatabase>(db);
+  // First launch fills the shelf; no-op afterwards (idempotent). Test
+  // harnesses pass dbOverride and seed explicitly, so seeding stays OFF there.
+  if (dbOverride == null) {
+    await seedSupplies(db, company);
+  }
   sl.registerLazySingleton(() => OutboxService(db: sl<SyncSchemaDb>(), company: sl<CompanyConfig>()));
   sl.registerLazySingleton(
       () => SyncEngine(outbox: sl<OutboxService>(), transport: sl<SyncTransport>()));
