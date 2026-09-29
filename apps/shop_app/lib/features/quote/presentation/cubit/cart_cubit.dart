@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
-import 'pricing.dart';
+import 'package:shop_app/shared/domain/pricing.dart';
 
 /// One cart line — the [Product] row is snapshotted at add-time, so the
 /// submitted `price_snapshot` is the price the user saw. Tier switches

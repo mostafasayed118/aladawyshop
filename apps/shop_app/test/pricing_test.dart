@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/data/database/seed.dart';
-import 'package:shop_app/shop/pricing.dart';
+import 'package:shop_app/shared/domain/pricing.dart';
 
 /// T8 gate: tier price selection is pure (instant switch, no reload).
 void main() {

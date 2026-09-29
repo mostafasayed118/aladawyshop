@@ -7,8 +7,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/injection.dart';
-import 'cart_cubit.dart';
-import 'product_card.dart';
+import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
 
 /// Product detail — reached by `push` from the catalog card, so Back returns
 /// to the grid (HARD RULES). Loads its row by store [code]; both tiers shown.

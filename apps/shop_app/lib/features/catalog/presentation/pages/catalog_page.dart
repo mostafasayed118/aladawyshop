@@ -5,11 +5,11 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'catalog_cubit.dart';
-import 'cart_cubit.dart';
-import 'product_card.dart';
-import 'sync_banner.dart';
-import 'sync_cubit.dart';
+import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
+import 'package:shop_app/shop/sync_banner.dart';
+import 'package:shop_app/shop/sync_cubit.dart';
 
 /// Shop catalog: 6 category chips + product grid + search + instant
 /// retail/wholesale switch. Card tap `push`es the detail screen, [+] adds to

@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/data/database/seed.dart';
-import 'package:shop_app/shop/cart_cubit.dart';
-import 'package:shop_app/shop/pricing.dart';
+import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/shared/domain/pricing.dart';
 
 /// T9 gate (UI state): add/remove/quantities/clear + tier totals.
 void main() {

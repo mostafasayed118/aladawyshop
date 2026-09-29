@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
-import 'pricing.dart';
+import 'package:shop_app/shared/domain/pricing.dart';
 
 enum CatalogStatus { initial, loading, ready, failure }
 

@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/data/database/seed.dart';
-import 'package:shop_app/shop/catalog_cubit.dart';
+import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 
 /// T8 gate: one load, local filter/search/tier-switch (no repo reload).
 void main() {

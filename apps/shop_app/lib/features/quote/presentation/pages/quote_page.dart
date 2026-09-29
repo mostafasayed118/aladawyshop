@@ -6,12 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:printing/printing.dart';
 
 import 'package:shop_app/injection.dart';
-import 'cart_cubit.dart';
-import 'catalog_cubit.dart';
-import 'pricing.dart';
-import 'quote_pdf.dart';
-import 'quote_service.dart';
-import 'sync_cubit.dart';
+import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/features/quote/services/quote_pdf.dart';
+import 'package:shop_app/features/quote/services/quote_service.dart';
+import 'package:shop_app/shop/sync_cubit.dart';
 
 /// Quote cart — add/remove/quantities + **send without payment**.
 /// The tier follows the catalog switch (single source: [CatalogCubit]).

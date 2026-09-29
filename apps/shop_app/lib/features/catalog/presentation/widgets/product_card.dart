@@ -3,7 +3,7 @@ import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
-import 'pricing.dart';
+import 'package:shop_app/shared/domain/pricing.dart';
 
 /// Tappable product card (grid cell). Tap → detail via `push` (wired by the
 /// page). Cart actions are T9 — this card shows info + tier price only.

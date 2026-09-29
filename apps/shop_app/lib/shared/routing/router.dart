@@ -5,11 +5,11 @@ import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/injection.dart';
-import 'package:shop_app/shop/cart_cubit.dart';
-import 'package:shop_app/shop/catalog_cubit.dart';
-import 'package:shop_app/shop/catalog_page.dart';
-import 'package:shop_app/shop/product_detail_page.dart';
-import 'package:shop_app/shop/quote_page.dart';
+import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/features/catalog/presentation/pages/catalog_page.dart';
+import 'package:shop_app/features/catalog/presentation/pages/product_detail_page.dart';
+import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
 import 'package:shop_app/shop/sync_bootstrap.dart';
 import 'package:shop_app/shop/sync_cubit.dart';
 

@@ -2,7 +2,7 @@ import 'package:adawy_l10n/adawy_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:shop_app/shop/quote_pdf.dart';
+import 'package:shop_app/features/quote/services/quote_pdf.dart';
 
 /// T11 phase 1: the quote PDF must embed the bundled Amiri font with a
 /// ToUnicode map (extractable/searchable Arabic) on a single A4 page.

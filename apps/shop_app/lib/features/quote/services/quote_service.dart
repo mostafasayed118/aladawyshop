@@ -6,8 +6,8 @@ import 'package:uuid/uuid.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
-import 'cart_cubit.dart';
-import 'pricing.dart';
+import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/shared/domain/pricing.dart';
 
 /// Quote submission — **عرض سعر بدون دفع** (like aladawyshop.com).
 ///

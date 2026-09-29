@@ -10,11 +10,11 @@ import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/injection.dart';
-import 'package:shop_app/shop/cart_cubit.dart';
-import 'package:shop_app/shop/catalog_cubit.dart';
+import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/shop/connectivity.dart';
-import 'package:shop_app/shop/quote_page.dart';
-import 'package:shop_app/shop/quote_service.dart';
+import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
+import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'package:shop_app/shop/sync_cubit.dart';
 import 'fakes.dart';
 
