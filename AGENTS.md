@@ -192,6 +192,11 @@ adawy_monorepo/
      When a capable token exists: `supabase secrets set ADMIN_PIN=<random>`
      + delete the fallback + move to Supabase Auth + RLS admin-role policy,
      in a SEPARATE commit. A `TODO(prod)` comment sits above the fallback.
+   - shop push totals: the client payload carries ONE total (the chosen
+     tier); `push_create_quote` writes it to that tier's column and leaves
+     the other 0 (no quotes pull exists in the demo — the columns are not
+     read anywhere yet). TODO(prod): when a quotes list/view is built,
+     extend the payload to carry both totals or recompute server-side.
 
 ## 5. Commands (run from `E:\adawy_work\adawy_monorepo`)
 

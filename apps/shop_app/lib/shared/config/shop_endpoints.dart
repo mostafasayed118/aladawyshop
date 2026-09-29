@@ -33,12 +33,9 @@ class ShopEndpoints {
 
   /// Live Supabase project. The anon key travels in the `apikey` header, not
   /// in the URL, so it is injected by the Dio factory rather than stored here.
-  ///
-  /// [pushPath] intentionally keeps the placeholder: the push RPC/Edge Function
-  /// is Task 5 and does not exist yet, so no server URL is invented here.
   static const supabase = ShopEndpoints(
     baseUrl: 'https://luypziuvhstbqdrfdqkl.supabase.co',
-    pushPath: '/sync/outbox',
+    pushPath: '/functions/v1/push_outbox_batch',
     pullPath: '/rest/v1/rpc/get_products_for_company',
   );
 }

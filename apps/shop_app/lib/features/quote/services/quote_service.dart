@@ -61,6 +61,7 @@ class QuoteService {
     final total = wholesale ? whole : retail;
 
     final payload = jsonEncode({
+      'type': 'create_quote', // server routes by this (push_outbox_batch)
       'quote_id': id,
       'company_id': company.companyId,
       'tier': wholesale ? 'wholesale' : 'retail',
