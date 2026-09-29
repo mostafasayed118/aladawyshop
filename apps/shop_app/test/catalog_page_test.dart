@@ -1,4 +1,5 @@
 import 'package:adawy_core/adawy_core.dart';
+import 'package:adawy_l10n/adawy_l10n.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -70,10 +71,21 @@ void main() {
         ),
       );
 
+  test('storefront title carries no hardcoded item count (AR+EN)', () {
+    // The shelf size is data (seed 48, real site 53) — the title must not
+    // freeze any number, in either language.
+    for (final str in [const AppStrings('ar'), const AppStrings('en')]) {
+      expect(RegExp(r'[0-9]').hasMatch(str.shopTitle), isFalse,
+          reason: str.shopTitle);
+    }
+  });
+
   testWidgets('grid renders, chip + search filter, switch reprices', (t) async {
     final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
     await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
     await t.pumpAndSettle();
+    // AppBar title is the count-free storefront name (no frozen "53").
+    expect(find.text('العدوي شوب'), findsOneWidget);
     expect(find.text('كيس زيبر مكسرات'), findsOneWidget);
     expect(find.text('أعواد شيش طاووك'), findsOneWidget);
 

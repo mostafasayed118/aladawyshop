@@ -25,23 +25,23 @@ void main() {
     await db.close();
   });
 
-  test('load: 8 products, 6 categories, ready', () {
+  test('load: 48 products, 6 categories, ready', () {
     expect(cubit.state.status, CatalogStatus.ready);
-    expect(cubit.state.visible.length, 8);
+    expect(cubit.state.visible.length, 48);
     expect(cubit.state.categories.length, 6);
   });
 
-  test('pickCategory filters locally (لواصق = 1)', () {
+  test('pickCategory filters locally (لواصق = 8)', () {
     cubit.pickCategory('لواصق');
-    expect(cubit.state.visible.length, 1);
+    expect(cubit.state.visible.length, 8);
     expect(cubit.state.visible.first.code, '229');
     cubit.pickCategory('');
-    expect(cubit.state.visible.length, 8);
+    expect(cubit.state.visible.length, 48);
   });
 
   test('toggleWholesale keeps rows, flips strategy (no reload)', () {
     cubit.toggleWholesale(true);
-    expect(cubit.state.visible.length, 8);
+    expect(cubit.state.visible.length, 48);
     expect(cubit.state.wholesale, isTrue);
     final p = cubit.state.visible.firstWhere((e) => e.code == '229');
     expect(cubit.state.strategy.price(p), 40.0);
@@ -56,6 +56,6 @@ void main() {
     cubit.search('شاليموه');
     expect(cubit.state.visible.length, 1);
     cubit.search('');
-    expect(cubit.state.visible.length, 8);
+    expect(cubit.state.visible.length, 48);
   });
 }

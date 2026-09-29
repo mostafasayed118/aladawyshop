@@ -42,13 +42,23 @@ void main() {
         ),
       );
 
-  group('seed parity (frozen demo MockData)', () {
-    test('8 products, 6 categories, all supplies', () async {
+  group('seed parity (8 frozen-demo rows + 40 synthetic)', () {
+    test('48 products, 8 per category, all supplies', () async {
       expect(await products.count(), demoSeedProductCount);
+      expect(demoSeedProductCount, 48);
       final all = await products.all();
+      expect(all.length, 48);
       expect(all.map((p) => p.companyId).toSet(), {'supplies'});
       expect(all.map((p) => p.category).toSet().length, 6);
-      expect(all.where((p) => p.bestSeller).length, 4);
+      for (final c in all.map((p) => p.category).toSet()) {
+        expect(all.where((p) => p.category == c).length, 8, reason: c);
+      }
+      expect(all.where((p) => p.bestSeller).length, 10);
+      // UNIQUE(company_id, code) holds across the whole shelf.
+      expect(all.map((p) => p.code).toSet().length, 48);
+      // Sync-link columns stay null until the first sync.
+      expect(all.every((p) => p.serverId == null && p.serverUpdatedAt == null && p.deletedAt == null),
+          isTrue);
     });
 
     test('seed is idempotent', () async {
@@ -74,7 +84,7 @@ void main() {
       await insertPackProduct();
       expect(await products.count(), demoSeedProductCount);
       expect((await products.all()).any((p) => p.id == 'pack-row'), isFalse);
-      expect(await products.byCategory('لواصق'), hasLength(1));
+      expect(await products.byCategory('لواصق'), hasLength(8));
       expect((await products.byCode('59'))?.companyId, 'supplies');
     });
 

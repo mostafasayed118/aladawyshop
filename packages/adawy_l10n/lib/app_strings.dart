@@ -84,7 +84,9 @@ class AppStrings {
   String executed(int n) => isAr ? 'مشاريع منفذة: $n' : 'Delivered: $n';
 
   // ── Shop ──
-  String get shopTitle => isAr ? 'العدوي شوب — 53 صنف' : 'AlAdawy Shop — 53 items';
+  // No item count in the title: the shelf size is data (seed: 48, real
+  // site: 53) — a hardcoded number here would lie after every sync/seed.
+  String get shopTitle => isAr ? 'العدوي شوب' : 'AlAdawy Shop';
   String get wholesale => isAr ? 'جملة' : 'Wholesale';
   String get retail => isAr ? 'قطاعي' : 'Retail';
   String get quoteTitle => isAr ? 'طلب عرض سعر' : 'Request Quote';
