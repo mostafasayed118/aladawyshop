@@ -1,5 +1,8 @@
 /// Shared localization for Adawy apps.
 ///
-/// Home of: AppStrings (AR/EN), the `context.str` extension.
-/// Skeleton only — extraction from the frozen demo is a separate task.
+/// The `context.str` contract: every user-visible string via [AppStrings].
+/// Extracted verbatim from the frozen demo (read-only) — same API, no changes.
 library adawy_l10n;
+
+export 'app_strings.dart';
+export 'l10n_x.dart';

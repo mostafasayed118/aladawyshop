@@ -4,10 +4,3 @@ packages:
   - packages/*
   - apps/*
 
-scripts:
-  analyze:
-    run: melos exec -- flutter analyze --no-pub
-    description: Static analysis across all packages. Must be zero issues.
-  test:
-    run: melos exec --dir-exists=test -- flutter test
-    description: Run tests in packages that have a test directory.

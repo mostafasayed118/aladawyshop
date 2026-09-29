@@ -1,8 +1,19 @@
 name: adawy_ui
 description: Shared UI kit for Adawy apps — theme, GlassCard, AdawyAppBar, SectionHeader.
 publish_to: none
+version: 0.1.0
 
 environment:
   sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  adawy_l10n: ^0.1.0
+  # Exact pins matching the frozen demo baseline (no behavior change):
+  go_router: 18.0.2
+  google_fonts: 8.2.1
+  flutter_animate: 4.5.2
 
 resolution: workspace

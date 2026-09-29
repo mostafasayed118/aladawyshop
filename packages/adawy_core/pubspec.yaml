@@ -1,6 +1,7 @@
 name: adawy_core
 description: Shared core for Adawy apps — networking (Dio), secure storage, local DB (Drift + outbox), Either (dartz).
 publish_to: none
+version: 0.1.0
 
 environment:
   sdk: ^3.12.0

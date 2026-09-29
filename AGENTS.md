@@ -17,8 +17,8 @@
 
 ```
 adawy_monorepo/
-  pubspec.yaml (workspace root: packages/*; apps/* joins with the first app)
-  melos.yaml (scripts: analyze / test)
+  pubspec.yaml (workspace root: packages/* + melos scripts; apps/* joins with the first app)
+  melos.yaml (name + package globs only — Melos 7 reads config from root pubspec)
   packages/adawy_core  (Dio, SecureStorage, Drift + sync outbox, dartz Either)
   packages/adawy_ui    (AppTheme, GlassCard, AdawyAppBar, SectionHeader)
   packages/adawy_auth  (4-layer gate: password -> OTP -> pattern -> biometric)
@@ -44,6 +44,8 @@ adawy_monorepo/
 1. A package in `packages/` must serve **>= 2 apps** — otherwise it stays local to the app.
 2. Any package proven to break compatibility (first of them: `go_router`) is pinned **by exact
    version without `^`** in every workspace member that uses it (`go_router: 18.0.2`).
+   Same rule for tooling: `melos 7.8.2` is activated globally at the exact workspace version —
+   never let the global install drift ahead of the workspace.
 3. `dartz` stays in `adawy_core` (extracted code uses it). Switching to `fpdart` is a separate
    decision — never mix both in one repo.
 4. Design sources of truth: sync = `../docs/sync-design.md`
