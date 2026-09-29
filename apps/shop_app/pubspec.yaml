@@ -26,6 +26,8 @@ dependencies:
   uuid: 4.6.0
   equatable: 3.0.0
   flutter_animate: 4.5.2
+  pdf: 3.13.1
+  printing: 5.15.1
 
 dev_dependencies:
   flutter_test:
@@ -38,3 +40,7 @@ resolution: workspace
 
 flutter:
   uses-material-design: true
+  assets:
+    # Amiri-Regular (OFL — see assets/fonts/OFL-Amiri.txt). Bundled so the
+    # quote PDF renders Arabic offline on-device (T11: no runtime download).
+    - assets/fonts/Amiri-Regular.ttf

@@ -1,0 +1,125 @@
+import 'dart:typed_data';
+
+import 'package:adawy_l10n/adawy_l10n.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+/// One printable quote line — plain snapshot data, decoupled from the Drift
+/// [Product] row so the builder (and its tests) never touch the database.
+/// Prices are already tier-resolved by the caller ([PriceStrategy]).
+class QuotePdfLine {
+  final String code;
+  final String name;
+  final int qty;
+  final double unitPrice;
+  const QuotePdfLine({
+    required this.code,
+    required this.name,
+    required this.qty,
+    required this.unitPrice,
+  });
+
+  double get lineTotal => unitPrice * qty;
+}
+
+/// Builds the printable quote PDF (T11 final merge, phase 1).
+///
+/// Arabic rendering: the caller passes the bundled Amiri TTF bytes
+/// (`assets/fonts/Amiri-Regular.ttf`, OFL — see `OFL-Amiri.txt` next to it),
+/// so the document renders offline with zero runtime download. RTL shaping +
+/// bidi ordering come from the `pdf` package itself (`bidi` dep), activated
+/// via [pw.Directionality] rtl — verified by the raster gate, not by trust.
+///
+/// Font subsetting is automatic inside `pdf` (only used glyphs are embedded);
+/// there is no opt-out API, so "no subsetting to disable" — the full TTF stays
+/// in assets, the PDF carries the subset.
+///
+/// [compress] is true in production; tests pass false to assert structure
+/// (ToUnicode map, font name, page count) on the uncompressed stream.
+Future<Uint8List> buildQuotePdf({
+  required ByteData fontBytes,
+  required AppStrings str,
+  required List<QuotePdfLine> lines,
+  required bool wholesale,
+  required DateTime issuedAt,
+  bool compress = true,
+}) async {
+  final font = pw.Font.ttf(fontBytes);
+  final theme = pw.ThemeData.withFont(base: font);
+  final doc = pw.Document(theme: theme, compress: compress);
+
+  // Brand inks mirrored from adawy_ui AppColors (pdf has no Theme access).
+  final bronzeDeep = PdfColor.fromInt(0xFF6B5738);
+  final ink = PdfColor.fromInt(0xFF1C1F24);
+  final muted = PdfColor.fromInt(0xFF8A8578);
+
+  final headerStyle = pw.TextStyle(font: font, fontSize: 11, color: PdfColors.white);
+  final cellStyle = pw.TextStyle(font: font, fontSize: 10, color: ink);
+  final total = lines.fold(0.0, (n, l) => n + l.lineTotal);
+
+  doc.addPage(
+    pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      theme: theme,
+      build: (pw.Context context) => pw.Directionality(
+        textDirection: pw.TextDirection.rtl,
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+          children: [
+            pw.Text(str.brandName,
+                style: pw.TextStyle(font: font, fontSize: 12, color: muted)),
+            pw.Text(str.quotePdfTitle,
+                style: pw.TextStyle(font: font, fontSize: 26, color: bronzeDeep)),
+            pw.Text(str.brandTagline,
+                style: pw.TextStyle(font: font, fontSize: 10, color: muted)),
+            pw.SizedBox(height: 8),
+            pw.Divider(color: bronzeDeep, thickness: 1.5),
+            pw.SizedBox(height: 8),
+            pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Text('${str.pdfDate}: ${issuedAt.day}/${issuedAt.month}/${issuedAt.year}',
+                    style: cellStyle),
+                pw.Text(wholesale ? str.wholesale : str.retail,
+                    style: pw.TextStyle(font: font, fontSize: 10, color: bronzeDeep)),
+              ],
+            ),
+            pw.SizedBox(height: 12),
+            pw.TableHelper.fromTextArray(
+              headers: [str.pdfCode, str.pdfItem, str.pdfQty, str.pdfPrice, str.total],
+              data: [
+                for (final l in lines)
+                  [
+                    l.code,
+                    l.name,
+                    '${l.qty}',
+                    '${l.unitPrice.toStringAsFixed(0)} ${str.egp}',
+                    '${l.lineTotal.toStringAsFixed(0)} ${str.egp}',
+                  ],
+              ],
+              headerStyle: headerStyle,
+              cellStyle: cellStyle,
+              headerDecoration: pw.BoxDecoration(color: bronzeDeep),
+              cellAlignment: pw.Alignment.centerRight,
+              headerAlignment: pw.Alignment.centerRight,
+              // Cells do NOT inherit the ambient Directionality (null falls
+              // back to LTR inside fromTextArray) — pass rtl explicitly so
+              // "48 ج.م" orders number-first like the Flutter UI.
+              headerDirection: pw.TextDirection.rtl,
+              tableDirection: pw.TextDirection.rtl,
+            ),
+            pw.SizedBox(height: 12),
+            pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.end,
+              children: [
+                pw.Text('${str.total}: ${total.toStringAsFixed(0)} ${str.egp}',
+                    style: pw.TextStyle(font: font, fontSize: 14, color: bronzeDeep)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  return doc.save();
+}

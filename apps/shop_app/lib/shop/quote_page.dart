@@ -1,12 +1,15 @@
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:printing/printing.dart';
 
 import 'package:shop_app/injection.dart';
 import 'cart_cubit.dart';
 import 'catalog_cubit.dart';
 import 'pricing.dart';
+import 'quote_pdf.dart';
 import 'quote_service.dart';
 import 'sync_cubit.dart';
 
@@ -21,7 +24,56 @@ class QuotePage extends StatefulWidget {
 
 class _QuotePageState extends State<QuotePage> {
   bool _sending = false;
+  bool _pdfBusy = false;
   String? _error;
+
+  /// Builds the printable PDF from the current cart snapshot (tier-resolved).
+  /// Returns null and surfaces [_error] on failure.
+  Future<Uint8List?> _buildPdf(CartCubit cart, bool wholesale) async {
+    setState(() {
+      _pdfBusy = true;
+      _error = null;
+    });
+    try {
+      final str = context.str;
+      final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
+      final fontBytes =
+          await rootBundle.load('assets/fonts/Amiri-Regular.ttf');
+      return await buildQuotePdf(
+        fontBytes: fontBytes,
+        str: str,
+        lines: [
+          for (final l in cart.state.lines)
+            QuotePdfLine(
+              code: l.product.code,
+              name: str.productName(l.product.nameAr, l.product.nameEn),
+              qty: l.qty,
+              unitPrice: strategy.price(l.product),
+            ),
+        ],
+        wholesale: wholesale,
+        issuedAt: DateTime.now(),
+      );
+    } catch (e) {
+      if (mounted) setState(() => _error = '$e');
+      return null;
+    } finally {
+      if (mounted) setState(() => _pdfBusy = false);
+    }
+  }
+
+  Future<void> _previewPdf(CartCubit cart, bool wholesale) async {
+    final bytes = await _buildPdf(cart, wholesale);
+    if (bytes == null || !mounted) return;
+    await Printing.layoutPdf(onLayout: (_) async => bytes);
+  }
+
+  Future<void> _sharePdf(CartCubit cart, bool wholesale) async {
+    final bytes = await _buildPdf(cart, wholesale);
+    if (bytes == null || !mounted) return;
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    await Printing.sharePdf(bytes: bytes, filename: 'quote-$stamp.pdf');
+  }
 
   Future<void> _send(CartCubit cart, bool wholesale) async {
     setState(() {
@@ -52,7 +104,32 @@ class _QuotePageState extends State<QuotePage> {
     final tt = Theme.of(context).textTheme;
     final wholesale = context.select<CatalogCubit, bool>((c) => c.state.wholesale);
     return Scaffold(
-      appBar: AdawyAppBar(title: str.quoteTitle),
+      appBar: AdawyAppBar(
+        title: str.quoteTitle,
+        actions: [
+          BlocBuilder<CartCubit, CartState>(
+            builder: (context, cart) {
+              final cubit = context.read<CartCubit>();
+              final disabled = cart.lines.isEmpty || _pdfBusy;
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: str.pdfPreview,
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    onPressed: disabled ? null : () => _previewPdf(cubit, wholesale),
+                  ),
+                  IconButton(
+                    tooltip: str.pdfShare,
+                    icon: const Icon(Icons.share_outlined),
+                    onPressed: disabled ? null : () => _sharePdf(cubit, wholesale),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
       body: BlocBuilder<CartCubit, CartState>(
         builder: (context, cart) {
           final cubit = context.read<CartCubit>();

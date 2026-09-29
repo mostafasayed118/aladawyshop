@@ -96,6 +96,15 @@ class AppStrings {
   String get wholesaleCheaper => isAr ? 'سعر الجملة أقل ✔' : 'Wholesale cheaper ✔';
   String get addToQuote => isAr ? 'أضف للعرض' : 'Add to quote';
   String get remove => isAr ? 'حذف' : 'Remove';
+  // ── Quote PDF (T11: bundled Amiri TTF, RTL via pdf pkg bidi) ──
+  String get quotePdfTitle => isAr ? 'عرض سعر' : 'Quotation';
+  String get pdfCode => isAr ? 'الكود' : 'Code';
+  String get pdfItem => isAr ? 'الصنف' : 'Item';
+  String get pdfQty => isAr ? 'الكمية' : 'Qty';
+  String get pdfPrice => isAr ? 'السعر' : 'Price';
+  String get pdfDate => isAr ? 'التاريخ' : 'Date';
+  String get pdfPreview => isAr ? 'معاينة PDF' : 'Preview PDF';
+  String get pdfShare => isAr ? 'مشاركة PDF' : 'Share PDF';
   String get online => isAr ? 'متصل' : 'Online';
   String get offline => isAr ? 'غير متصل' : 'Offline';
   String get syncNow => isAr ? 'مزامنة الآن' : 'Sync now';
