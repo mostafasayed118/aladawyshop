@@ -1,0 +1,137 @@
+import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import 'catalog_cubit.dart';
+import 'product_card.dart';
+
+/// Shop catalog: 6 category chips + product grid + search + instant
+/// retail/wholesale switch. Card tap `push`es the detail screen.
+class ShopCatalogPage extends StatelessWidget {
+  const ShopCatalogPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final accent = Theme.of(context).brightness == Brightness.dark ? scheme.primary : scheme.secondary;
+    return Scaffold(
+      appBar: AdawyAppBar(title: str.shopTitle, showBack: false),
+      body: BlocBuilder<CatalogCubit, CatalogState>(
+        builder: (context, s) {
+          final cubit = context.read<CatalogCubit>();
+          if (s.status == CatalogStatus.loading || s.status == CatalogStatus.initial) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (s.status == CatalogStatus.failure) {
+            return Center(
+              child: FilledButton.tonal(
+                onPressed: cubit.load,
+                child: Text(str.retry),
+              ),
+            );
+          }
+          return CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: Column(
+                    children: [
+                      GlassCard(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: s.wholesale
+                                    ? accent.withValues(alpha: 0.14)
+                                    : scheme.surfaceContainerHighest.withValues(alpha: 0.6),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(Icons.sell_rounded,
+                                  size: 20,
+                                  color: s.wholesale ? accent : scheme.onSurfaceVariant),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(str.wholesale, style: tt.titleSmall),
+                            ),
+                            Switch(value: s.wholesale, onChanged: cubit.toggleWholesale),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      TextField(
+                        onChanged: cubit.search,
+                        textInputAction: TextInputAction.search,
+                        decoration: InputDecoration(
+                          hintText: str.search,
+                          prefixIcon: const Icon(Icons.search_rounded),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(
+                        height: 44,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            _chip(context, cubit, s, '', str.all),
+                            for (final c in s.categories) _chip(context, cubit, s, c, str.categoryLabel(c)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: 0.78,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (ctx, idx) {
+                      final p = s.visible[idx];
+                      return ProductCard(
+                        product: p,
+                        strategy: s.strategy,
+                        onTap: () => ctx.push('/home/product/${p.code}'),
+                      ).animate(delay: (idx * 40).ms).fadeIn(duration: 300.ms);
+                    },
+                    childCount: s.visible.length,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _chip(BuildContext context, CatalogCubit cubit, CatalogState s, String key, String label) {
+    final scheme = Theme.of(context).colorScheme;
+    final sel = s.category == key;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: sel,
+        showCheckmark: false,
+        avatar: sel ? Icon(Icons.check_rounded, size: 14, color: scheme.onPrimary) : null,
+        onSelected: (_) => cubit.pickCategory(key),
+      ),
+    );
+  }
+}

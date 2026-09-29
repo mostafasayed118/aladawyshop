@@ -1,0 +1,113 @@
+import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+
+import 'package:shop_app/db/repositories.dart';
+import 'package:shop_app/injection.dart';
+import 'product_card.dart';
+
+/// Product detail — reached by `push` from the catalog card, so Back returns
+/// to the grid (HARD RULES). Loads its row by store [code]; both tiers shown.
+class ProductDetailPage extends StatelessWidget {
+  final String code;
+  const ProductDetailPage({super.key, required this.code});
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return FutureBuilder(
+      future: sl<ProductRepository>().byCode(code),
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return Scaffold(
+            appBar: AdawyAppBar(title: str.shopTitle),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
+        final p = snap.data;
+        if (p == null) {
+          return Scaffold(
+            appBar: AdawyAppBar(title: str.shopTitle),
+            body: Center(child: Text(code)),
+          );
+        }
+        final scheme = Theme.of(context).colorScheme;
+        final tt = Theme.of(context).textTheme;
+        final accent =
+            Theme.of(context).brightness == Brightness.dark ? scheme.primary : scheme.secondary;
+        final tint = ProductCard.tintFor(p.category, scheme);
+        final cheaper = p.wholesalePrice != null && p.wholesalePrice! < p.retailPrice;
+        return Scaffold(
+          appBar: AdawyAppBar(title: str.productName(p.nameAr, p.nameEn)),
+          body: ListView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            children: [
+              GlassCard(
+                highlight: true,
+                child: Column(
+                  children: [
+                    Container(
+                      width: 84,
+                      height: 84,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                            colors: tint, begin: Alignment.topLeft, end: Alignment.bottomRight),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: const Icon(Icons.inventory_2_rounded, color: Colors.white, size: 40),
+                    ).animate().scale(duration: 450.ms, curve: Curves.easeOutBack),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(str.productName(p.nameAr, p.nameEn),
+                        style: tt.titleLarge, textAlign: TextAlign.center),
+                    Text('#${p.code} • ${str.categoryLabel(p.category)} • ${str.unitLabel(p.unit)}',
+                        style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                        textAlign: TextAlign.center),
+                    if (p.bestSeller) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(str.bestSeller,
+                          style: tt.labelMedium?.copyWith(
+                              color: accent, fontWeight: FontWeight.w800)),
+                    ],
+                  ],
+                ),
+              ).animate().fadeIn().slideY(begin: 0.06, end: 0),
+              const SizedBox(height: AppSpacing.md),
+              GlassCard(
+                child: Column(
+                  children: [
+                    _priceRow(context, str.retail, p.retailPrice, str.egp, false, accent),
+                    const Divider(),
+                    _priceRow(context, str.wholesale, p.wholesalePrice ?? p.retailPrice,
+                        str.egp, cheaper, accent),
+                    if (cheaper) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(str.wholesaleCheaper,
+                          style: tt.labelMedium?.copyWith(
+                              color: accent, fontWeight: FontWeight.w800)),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _priceRow(
+      BuildContext context, String label, double value, String currency, bool active, Color accent) {
+    final tt = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Text(label, style: tt.titleSmall),
+        const Spacer(),
+        Text('$value $currency',
+            style: tt.titleMedium?.copyWith(
+                color: active ? accent : scheme.onSurface, fontWeight: FontWeight.w900)),
+      ],
+    );
+  }
+}

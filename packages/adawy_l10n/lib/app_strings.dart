@@ -86,6 +86,7 @@ class AppStrings {
   // ── Shop ──
   String get shopTitle => isAr ? 'العدوي شوب — 53 صنف' : 'AlAdawy Shop — 53 items';
   String get wholesale => isAr ? 'جملة' : 'Wholesale';
+  String get retail => isAr ? 'قطاعي' : 'Retail';
   String get quoteTitle => isAr ? 'طلب عرض سعر' : 'Request Quote';
   String get quoteEmpty =>
       isAr ? 'فاضي — ضيف أصناف من الكتالوج\nبدون حساب، بدون دفع (زي الموقع)' : 'Empty — add items from the catalog\nNo account, no payment (like the site)';
