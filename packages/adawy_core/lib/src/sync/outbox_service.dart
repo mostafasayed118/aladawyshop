@@ -1,0 +1,145 @@
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+import '../net/company_config.dart';
+import 'sync_db.dart';
+
+/// Storage owner of the sync outbox + pull cursors (sync-design.md §2–§5).
+///
+/// Takes [CompanyConfig] in the constructor and filters EVERY query by its
+/// `company_id` — tenant isolation by construction, not by discipline
+/// (multitenancy.md §5). No networking, no Dio, no scheduling here: the push
+/// engine with backoff is a separate task; POST retry lives in the outbox,
+/// never in the Dio layer.
+///
+/// Transaction rule: [enqueue] opens no transaction itself — call it inside
+/// [db].transaction together with the local write so both commit or roll
+/// back as one (§2). Drift has no nested transactions.
+class OutboxService {
+  /// Attempts before a row is parked as [OutboxStatus.failed] (sync-design §7).
+  static const maxAttempts = 10;
+
+  final SyncDb _db;
+  final CompanyConfig _company;
+  final DateTime Function() _clock;
+  final String Function() _newId;
+
+  OutboxService({
+    required SyncDb db,
+    required CompanyConfig company,
+    DateTime Function()? clock,
+    String Function()? newId,
+  })  : _db = db,
+        _company = company,
+        _clock = clock ?? DateTime.now,
+        _newId = newId ?? const Uuid().v4;
+
+  /// Company this service instance is bound to.
+  String get companyId => _company.companyId;
+
+  /// Exposed so app code can wrap its write + [enqueue] in one transaction.
+  SyncDb get db => _db;
+
+  int _nowMs() => _clock().millisecondsSinceEpoch;
+
+  /// Inserts one `pending` row. Generates `id` + `idempotency_key` (uuid v4)
+  /// exactly once — the key is never rewritten afterwards.
+  Future<SyncOutboxData> enqueue({
+    required String entityType,
+    required String entityId,
+    required SyncOperation operation,
+    required String payloadJson,
+  }) async {
+    final now = _nowMs();
+    final row = SyncOutboxCompanion.insert(
+      id: _newId(),
+      companyId: companyId,
+      entityType: entityType,
+      entityId: entityId,
+      operation: operation,
+      payloadJson: payloadJson,
+      idempotencyKey: _newId(),
+      status: OutboxStatus.pending,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await _db.into(_db.syncOutbox).insert(row);
+    return (_db.select(_db.syncOutbox)..where((t) => t.id.equals(row.id.value))).getSingle();
+  }
+
+  /// Startup recovery (§3): crash-orphaned `syncing` rows go back to
+  /// `pending`. `acked` rows are never touched. Scoped to our company.
+  Future<int> recoverSyncing() {
+    return (_db.update(_db.syncOutbox)
+          ..where((t) => t.companyId.equals(companyId) & t.status.equals(OutboxStatus.syncing.name)))
+        .write(SyncOutboxCompanion(
+      status: const Value(OutboxStatus.pending),
+      updatedAt: Value(_nowMs()),
+    ));
+  }
+
+  /// Oldest N `pending`/`failed` rows by `created_at`, our company only (§4).
+  Future<List<SyncOutboxData>> nextBatch(int n) {
+    final query = _db.select(_db.syncOutbox)
+      ..where((t) =>
+          t.companyId.equals(companyId) &
+          t.status.isIn([OutboxStatus.pending.name, OutboxStatus.failed.name]))
+      ..orderBy([(t) => OrderingTerm(expression: t.createdAt)])
+      ..limit(n);
+    return query.get();
+  }
+
+  /// Marks rows as in-flight. Callers pass ids from [nextBatch].
+  Future<void> markSyncing(Iterable<String> ids) => _updateStatus(
+        ids.toList(),
+        const SyncOutboxCompanion(status: Value(OutboxStatus.syncing)),
+      );
+
+  /// Server confirmed the row (`server_id` mapping lives in the app table).
+  Future<void> markAcked(String id) => _updateStatus(
+        [id],
+        const SyncOutboxCompanion(status: Value(OutboxStatus.acked)),
+      );
+
+  /// Records a failed attempt: `retry_count + 1` + `last_error`. At
+  /// [maxAttempts] the row parks as `failed` for manual retry (§7);
+  /// otherwise it returns to `pending` for the next trigger.
+  Future<SyncOutboxData> markFailed(String id, String error) async {
+    final current = await _ownRow(id);
+    final retries = current.retryCount + 1;
+    final status = retries >= maxAttempts ? OutboxStatus.failed : OutboxStatus.pending;
+    await _updateStatus(
+      [id],
+      SyncOutboxCompanion(
+        status: Value(status),
+        retryCount: Value(retries),
+        lastError: Value(error),
+      ),
+    );
+    return _ownRow(id);
+  }
+
+  Future<void> _updateStatus(List<String> ids, SyncOutboxCompanion patch) {
+    return (_db.update(_db.syncOutbox)
+          ..where((t) => t.companyId.equals(companyId) & t.id.isIn(ids)))
+        .write(patch.copyWith(updatedAt: Value(_nowMs())));
+  }
+
+  Future<SyncOutboxData> _ownRow(String id) {
+    return (_db.select(_db.syncOutbox)
+          ..where((t) => t.companyId.equals(companyId) & t.id.equals(id)))
+        .getSingle();
+  }
+
+  // ── sync_meta (§5) ──
+
+  Future<void> setLastPull(String scope, int timestampMs) {
+    return _db.into(_db.syncMeta).insertOnConflictUpdate(
+          SyncMetaCompanion.insert(scope: scope, lastPullAt: timestampMs),
+        );
+  }
+
+  Future<int?> getLastPull(String scope) async {
+    final row = await (_db.select(_db.syncMeta)..where((t) => t.scope.equals(scope))).getSingleOrNull();
+    return row?.lastPullAt;
+  }
+}
