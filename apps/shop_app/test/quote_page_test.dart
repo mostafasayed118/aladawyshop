@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:adawy_core/adawy_core.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -106,6 +109,123 @@ void main() {
     expect((await sl<QuoteRepository>().all()).length, 1);
 
     // SyncCubit is provided by value (never auto-closed) — close + flush.
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
+  });
+
+  testWidgets('share succeeds: PDF lands in temp, share call carries file + mime + translated cover',
+      (t) async {
+    const providerChannel = MethodChannel('plugins.flutter.io/path_provider');
+    const shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
+    Map<String, dynamic>? shareArgs;
+    // SYNC temp-dir creation: `await Directory.systemTemp.createTemp()` hangs
+    // forever inside flutter_tester on this machine (async IO-service stall) —
+    // the sync API on the same system temp works and is SIGKILL-probe-proven.
+    // UNIQUE suffix: a leftover locked dir from a crashed run must never
+    // poison the next run.
+    final tempDir = Directory(
+            '${Directory.systemTemp.path}${Platform.pathSeparator}'
+            'quote_share_test_${DateTime.now().microsecondsSinceEpoch}')
+      ..createSync(recursive: true);
+    // Windows Defender race: it scans the fresh PDF and briefly holds the
+    // handle while tearDown deletes the dir — retry, then best-effort leave
+    // (a stray temp dir must never fail the suite; cleanup ≠ assertion).
+    addTearDown(() {
+      for (var attempt = 0; attempt < 4; attempt++) {
+        try {
+          tempDir.deleteSync(recursive: true);
+          return;
+        } on FileSystemException {
+          sleep(const Duration(milliseconds: 60));
+        }
+      }
+      try {
+        tempDir.deleteSync(recursive: true);
+      } on FileSystemException {// ignore: left for the OS temp cleaner
+      }
+    });
+    addTearDown(() {
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(providerChannel, null);
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(shareChannel, null);
+    });
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(providerChannel, (call) async {
+      // Both naming generations reach this channel: 'getTemporaryPath'
+      // (platform-interface) and 'getTemporaryDirectory' (legacy callers).
+      return call.method.startsWith('getTempor') ? tempDir.path : null;
+    });
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(shareChannel, (call) async {
+      shareArgs = Map<String, dynamic>.from(call.arguments as Map);
+      return 'dev.fluttercommunity.plus/share/raw';
+    });
+
+    final products = sl<ProductRepository>();
+    final cart = CartCubit()..add((await products.byCode('229'))!);
+    final catalog = CatalogCubit(repo: products)..load();
+    final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
+    final sync = SyncCubit(
+      push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
+      pull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      outbox: outbox,
+      connectivity: ManualConnectivity(),
+      productsApply: (_) async {},
+      writeDebounce: const Duration(milliseconds: 1),
+    );
+
+    await t.pumpWidget(MaterialApp.router(
+      routerConfig: GoRouter(
+        initialLocation: '/quote',
+        routes: [
+          GoRoute(
+            path: '/quote',
+            builder: (_, _) => MultiBlocProvider(
+              providers: [
+                BlocProvider.value(value: cart),
+                BlocProvider.value(value: catalog),
+                BlocProvider.value(value: sync),
+              ],
+              child: const QuotePage(),
+            ),
+          ),
+        ],
+      ),
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+    ));
+    await t.pumpAndSettle();
+
+    // runAsync = flutter_test's escape hatch for real async: dart:io
+    // completions (the PDF write) are never delivered under FakeAsync on
+    // this machine, so the whole tap→write→share chain must run in real
+    // async — the mock captures the share call from the same context.
+    await t.runAsync(() async {
+      await t.tap(find.byIcon(Icons.share_outlined));
+      // Bounded real-time poll (≤4s) for the share mock to capture the call.
+      for (var i = 0; i < 160 && shareArgs == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+    });
+    await t.pumpAndSettle();
+
+    expect(shareArgs, isNotNull);
+    final paths = (shareArgs!['paths'] as List).cast<String>();
+    expect(paths, hasLength(1));
+    final pdf = File(paths.single);
+    expect(pdf.existsSync(), isTrue);
+    expect(pdf.lengthSync(), greaterThan(0));
+    expect(pdf.uri.pathSegments.last, startsWith('quote-'));
+    expect(pdf.path, endsWith('.pdf'));
+    expect(shareArgs!['mimeTypes'], ['application/pdf']);
+    expect(shareArgs!['text'], 'طلب عرض سعر من العدوي شوب — مرفق PDF بالأصناف والأسعار');
+
+    // Share never touches cart or the database — quote is only persisted on send.
+    expect(cart.state.lines, hasLength(1));
+    expect((await sl<QuoteRepository>().all()), isEmpty);
+
     await sync.close();
     await t.pump(const Duration(milliseconds: 200));
   });
