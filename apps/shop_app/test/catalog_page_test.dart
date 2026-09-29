@@ -88,6 +88,8 @@ void main() {
     expect(find.text('العدوي شوب'), findsOneWidget);
     expect(find.text('كيس زيبر مكسرات'), findsOneWidget);
     expect(find.text('أعواد شيش طاووك'), findsOneWidget);
+    // D1: real bundled imagery renders on the shelf cards.
+    expect(find.byType(Image), findsWidgets);
 
     await t.tap(find.text('أكياس وتغليف'));
     await t.pumpAndSettle();
@@ -162,6 +164,8 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('#136 • أكياس وتغليف • كيلو'), findsOneWidget);
     expect(find.text('سعر الجملة أقل ✔'), findsOneWidget);
+    // D1: the detail hero carries the real product photo.
+    expect(find.byType(Image), findsWidgets);
 
     await t.tap(find.byIcon(Icons.arrow_back_rounded));
     await t.pumpAndSettle();

@@ -53,7 +53,17 @@ class ProductCard extends StatelessWidget {
                         colors: tint, begin: Alignment.topLeft, end: Alignment.bottomRight),
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  child: const Icon(Icons.inventory_2_rounded, color: Colors.white, size: 22),
+                  clipBehavior: Clip.antiAlias,
+                  child: Image.asset(
+                    p.imagePath,
+                    fit: BoxFit.cover,
+                    // Bundled real shelf imagery (D1); gradient icon stays
+                    // as the offline fallback if a path is ever missing.
+                    errorBuilder: (_, _, _) => const Icon(
+                        Icons.inventory_2_rounded,
+                        color: Colors.white,
+                        size: 22),
+                  ),
                 ),
                 const Spacer(),
                 if (p.bestSeller)

@@ -121,6 +121,17 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
   paper `#FAF8F2` (`drawable*`), darkBg `#121417` (`drawable-night*` — the
   `values-night` theme reuses the same drawable name, so the `-night` folder
   is what actually switches it), iOS storyboard bg to paper RGB.
+* D1 — REAL catalog (approved deviation from the URLs plan): the 53 product
+  images (webp 600×600, ~1.1 MB) are BUNDLED in `apps/shop_app/assets/products/`
+  (one per store code: `assets/products/{code}.webp`) for full offline-first
+  support; `products.image_path` holds the asset path, `products.source_url`
+  keeps the original webp link on aladawyshop.com for provenance. UI renders
+  them with an `errorBuilder` gradient-icon fallback. Data provenance: the
+  53 rows come from the site's own JSON-LD (2026-09-29, owner consent) —
+  parity asserted in `shop_db_test.dart`. KNOWN (demo-only): the local
+  v2→v3 migration RENAMES `image`→`image_path` — acceptable because no real
+  user data exists; if this stage ever carries production user data, that
+  migration must be re-reviewed as potentially destructive before shipping.
 
 ## 6. Workflow
 

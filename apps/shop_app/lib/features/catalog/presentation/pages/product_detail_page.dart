@@ -51,14 +51,24 @@ class ProductDetailPage extends StatelessWidget {
                 child: Column(
                   children: [
                     Container(
-                      width: 84,
-                      height: 84,
+                      width: 160,
+                      height: 160,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                             colors: tint, begin: Alignment.topLeft, end: Alignment.bottomRight),
                         borderRadius: BorderRadius.circular(24),
                       ),
-                      child: const Icon(Icons.inventory_2_rounded, color: Colors.white, size: 40),
+                      clipBehavior: Clip.antiAlias,
+                      child: Image.asset(
+                        p.imagePath,
+                        fit: BoxFit.cover,
+                        // Bundled real shelf imagery (D1); gradient icon stays
+                        // as the offline fallback if a path is ever missing.
+                        errorBuilder: (_, _, _) => const Icon(
+                            Icons.inventory_2_rounded,
+                            color: Colors.white,
+                            size: 40),
+                      ),
                     ).animate().scale(duration: 450.ms, curve: Curves.easeOutBack),
                     const SizedBox(height: AppSpacing.md),
                     Text(str.productName(p.nameAr, p.nameEn),
