@@ -47,7 +47,95 @@ adawy_monorepo/
                         create applies it once — first-time open only, draft
                         preservation intentional). SubmitQuoteScreen rendered as view
                         swap, Submit flow = cubit.submit -> QuoteResult.
-                        Next: polish/phase 4 (assets, real quote endpoint via Dio).
+                        DONE phase 4: real submit path — Supabase `pack-quote`
+                        Edge Function (FIRST deployed function in the monorepo;
+                        shop's S2/S3 functions were designed but never
+                        deployed): POST validated server-side (name/email/phone
+                        mirroring client rules), writes `pack_quotes` (RLS on,
+                        ZERO policies — service_role-only writes, INTENTIONAL:
+                        advisor INFO is expected), reference via
+                        `pack_quote_ref_seq` start 10000 -> PK-<year>-<seq>,
+                        verify_jwt=true (app sends the public anon key as
+                        Bearer). Flutter: shared/config/supabase_config.dart
+                        (same pattern+project as shop_app), PackApiClient (Dio
+                        5.11.1 exact, same pin as shop), RemotePackRepository
+                        (every throw -> QuoteFailure; payload snake_case
+                        asserted by exact-match adapter test), injection picks
+                        Remote vs Mock via --dart-define=PACK_USE_REMOTE_API.
+                        Images OFFLINE-FIRST: 49 files bundled in
+                        assets/pack/{products,partners,leadership}/ (15+31+3,
+                        620KB total — site webp is already tiny; owner-site
+                        parity), shared/widgets/pack_image.dart = PackImage
+                        (mirrors CachedNetworkImage API; assetPathFor maps URL
+                        patterns -> asset, falls back network -> icon) +
+                        providerFor (CircleAvatar). Dev dep http_mock_adapter
+                        0.6.1 for Dio tests. pack_app tests: 72 green.
+                        DONE phase 5: ADMIN CONSOLE closes the loop (submit ->
+                        review). Edge Function `pack-admin-quotes` (verify_jwt
+                        + X-Admin-Pin checked server-side; service_role read;
+                        ordered created_at desc limit 100). DEVIATION (flagged,
+                        needs rotation when a token with
+                        edge_functions_secrets_write exists): ADMIN_PIN not
+                        settable as a project secret with the current CLI token
+                        -> DEMO fallback `?? '1971'` lives in the function code
+                        (client carries NO secret — PIN is typed per session).
+                        PRODUCTION = Supabase Auth + RLS policy for the admin
+                        role + delete the fallback. Flutter:
+                        features/admin/ (PackAdminQuote model + PackAdminRepo
+                        - 401 -> PackAdminUnauthorized - + AdminQuotesScreen:
+                        PIN gate -> list -> detail bottom sheet with copy
+                        phone/email via Clipboard); route /admin TOP-LEVEL
+                        (pushed full-screen, not a shell branch); discreet
+                        TextButton entry at the bottom of About; l10n_x now
+                        exports AppStrings. l10n packAdmin* strings.
+                        DONE phase 6: POLISH + RELEASE GATE. (1) Count-up
+                        stats on home (_NumbersGrid -> stateful, ONE shared
+                        1600ms AnimationController, stagger via per-index
+                        Interval curves — NO per-stat timers so tests stay
+                        deterministic; reduced-motion pins value to 1).
+                        (2) Wizard: TweenAnimationBuilder on the progress bar
+                        + AnimatedSwitcher on the step number. (3) LAMINATE
+                        EXPLIDER (the wow shot): product detail's 7-layer
+                        horizontal chips replaced by a vertical exploded stack
+                        coupled to the PAGE ScrollController — section's
+                        localToGlobal vs viewportDimension maps to a clamped
+                        explode factor (collapsed below fold, exploded at 45%),
+                        vertical gaps lerp 4->18px + symmetric center-out fan
+                        (Transform.translate, direction-neutral AR/EN); sized
+                        by the exploded gap = overflow-impossible; SizedBox
+                        108px horizontal ListView deleted. (4) Router: pushed
+                        routes (catalog/:slug, /admin) use a shared
+                        _pushTransition CustomTransitionPage (fade + 3% up
+                        slide, 250ms). (5) Hero entrance: one-shot
+                        TweenAnimationBuilder fade+rise 500ms. (6) EN +
+                        dark smoke tests (phase6_smoke_test.dart): tab sweep
+                        in EN + theme cycle (brightness_auto icon -> light ->
+                        dark) asserting no overflow exceptions. SECTIONHEADER
+                        FIX (adawy_ui, affects shop too): title Flexible+Spacer
+                        -> Expanded, action TextButton wrapped in Flexible —
+                        EN strings at 390px overflowed; ROOT CAUSE was test
+                        font metrics: google_fonts Cairo is NOT bundled ->
+                        flutter_test renders AHEM BLOCK GLYPHS (every char =
+                        fontSize-wide square) -> 'See the full catalogue' =
+                        275px vs ~140 real. Lesson: test-environment overflows
+                        with google_fonts are exaggerated but the layout must
+                        still survive them. (7) RELEASE GATE: flutter build apk
+                        --release green — universal 53MB + split-per-abi
+                        16.2/18.6/20MB (split = the deliverable; universal
+                        carries 3 engine copies). pack_app tests: 75 (72 + 3
+                        smoke). CLOSING DELIVERABLES: README.md at the repo
+                        root (setup + gates + PACK_USE_REMOTE_API warning +
+                        admin PIN deviation); docs/interview-script.md (the
+                        3-minute demo script + pre-demo checklist); FINAL
+                        APK REBUILT WITH --dart-define=PACK_USE_REMOTE_API=true
+                        (the earlier animation build lacked it = would have
+                        shipped the MOCK quote repo and the admin demo would
+                        have shown nothing — deliverable = split-per-abi
+                        arm64 18.6MB, verified by timestamp); PK-2026-SEED1
+                        deleted so the admin list starts clean for the demo.
+                        NEXT: contact form (repeats the quote pattern),
+                        real auth for admin, plant photos on home hero (no
+                        assets scraped for factories yet).
                         Router is a factory `buildPackRouter()` (NOT a global — GoRouter
                         state must not leak across instances/tests).
                         TEST LESSONS: default test surface is tiny (266x200 logical) and
@@ -96,6 +184,14 @@ adawy_monorepo/
    verified by `adawy_auth` cubit tests. Changelog 3.0.0 breaking items checked:
    no `runtimeType` in `==` (no Equatable subclasses here), no custom `toString`
    (nothing depends on it), `EquatableMixin` removed (we `extends Equatable`).
+6. **Known deviations (demo-accepted, tracked):**
+   - `pack-admin-quotes` Edge Function ships an `ADMIN_PIN ?? '1971'` DEMO
+     fallback — the deploy token lacks `edge_functions_secrets_write`, so the
+     project secret cannot be set yet (approved demo-only 2026-09-29; the
+     client carries NO secret — the PIN is typed per session in the UI).
+     When a capable token exists: `supabase secrets set ADMIN_PIN=<random>`
+     + delete the fallback + move to Supabase Auth + RLS admin-role policy,
+     in a SEPARATE commit. A `TODO(prod)` comment sits above the fallback.
 
 ## 5. Commands (run from `E:\adawy_work\adawy_monorepo`)
 
