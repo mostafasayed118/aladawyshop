@@ -1,0 +1,420 @@
+import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../shared/data/mock_data.dart';
+import '../../../../shared/domain/pack_models.dart';
+
+/// Home tab — mirrors aladawypack.com/: hero, by-the-numbers, the four-step
+/// line, the partner marquee, a catalogue preview and the closing CTA.
+class PackHomePage extends StatelessWidget {
+  const PackHomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final locale = Localizations.localeOf(context).languageCode;
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AdawyAppBar(title: str.packAppName),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const _Hero(),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: _NumbersGrid(numbers: siteNumbers),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SectionHeader(title: str.packProcessSection, count: processSteps.length),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(str.packProcessSub, style: Theme.of(context).textTheme.bodyMedium),
+            ),
+            for (final step in processSteps) _ProcessCard(step: step, locale: locale),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SectionHeader(title: str.packPartnersSection),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 8),
+              child: _PartnersMarquee(partners: partners),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(str.packPartnersSub,
+                  style: Theme.of(context).textTheme.bodySmall,
+                  textAlign: TextAlign.center),
+            ),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SectionHeader(
+                title: str.packProductsSection,
+                count: products.length,
+                action: str.packViewCatalog,
+                onAction: () => context.go('/catalog'),
+              ),
+            ),
+            SizedBox(
+              height: 260,
+              child: ListView.separated(
+                padding: const EdgeInsets.all(16),
+                scrollDirection: Axis.horizontal,
+                itemCount: 7,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (_, i) => _ProductPreviewCard(
+                  product: products[i],
+                  locale: locale,
+                  onTap: () => context.go('/catalog'),
+                ),
+              ),
+            ),
+            _ClosingCta(background: scheme.primary, onPrimary: scheme.onPrimary),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(str.packFooterTagline,
+                  style: Theme.of(context).textTheme.bodySmall,
+                  textAlign: TextAlign.center),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _thousands(int v) {
+  final s = v.toString();
+  final buf = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    buf.write(s[i]);
+    final remaining = s.length - i - 1;
+    if (remaining > 0 && remaining % 3 == 0) buf.write(',');
+  }
+  return buf.toString();
+}
+
+class _Hero extends StatelessWidget {
+  const _Hero();
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      color: scheme.primary,
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(str.packHeroEyebrow.toUpperCase(),
+              style: tt.labelMedium?.copyWith(color: scheme.onPrimary.withValues(alpha: 0.7))),
+          const SizedBox(height: 8),
+          Text(str.packHeroTitle,
+              style: tt.displayLarge?.copyWith(color: scheme.onPrimary)),
+          const SizedBox(height: 12),
+          Text(str.packHeroSub,
+              style: tt.bodyLarge?.copyWith(color: scheme.onPrimary.withValues(alpha: 0.85))),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => context.go('/builder'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: scheme.onPrimary,
+                    foregroundColor: scheme.primary,
+                  ),
+                  child: Text(str.packCtaQuote),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => context.go('/about'),
+                  style: OutlinedButton.styleFrom(foregroundColor: scheme.onPrimary),
+                  child: Text(str.packCtaCapabilities),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NumbersGrid extends StatelessWidget {
+  final SiteNumbers numbers;
+  const _NumbersGrid({required this.numbers});
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final tt = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final stats = [
+      ('${numbers.foundedYear}', str.packFounded),
+      ('${_thousands(numbers.capacityTonsPerYear)} t/yr', str.packCapacity),
+      ('${numbers.printColors}+', str.packPrintColors),
+      ('${_thousands(numbers.maxWebWidthMm)} mm', str.packWebWidth),
+    ];
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 1.85,
+      children: [
+        for (final (value, label) in stats)
+          GlassCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(value,
+                    style: tt.titleLarge?.copyWith(color: scheme.secondary),
+                    textDirection: TextDirection.ltr),
+                Text(label, style: tt.labelSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ProcessCard extends StatelessWidget {
+  final ProcessStep step;
+  final String locale;
+  const _ProcessCard({required this.step, required this.locale});
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: GlassCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 14,
+                  backgroundColor: scheme.secondary,
+                  child: Text('${step.step}',
+                      style: tt.labelMedium?.copyWith(color: scheme.onSecondary)),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Text(step.title(locale), style: tt.titleMedium)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(step.desc(locale), style: tt.bodyMedium),
+            const SizedBox(height: 6),
+            Text(step.spec(locale),
+                style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Seamless auto-scrolling partner strip: content duplicated once and the
+/// offset wraps at half the extent, so the loop has no visible seam.
+class _PartnersMarquee extends StatefulWidget {
+  final List<Partner> partners;
+  const _PartnersMarquee({required this.partners});
+
+  @override
+  State<_PartnersMarquee> createState() => _PartnersMarqueeState();
+}
+
+class _PartnersMarqueeState extends State<_PartnersMarquee>
+    with SingleTickerProviderStateMixin {
+  late final ScrollController _scroll = ScrollController();
+  late final AnimationController _driver =
+      AnimationController(vsync: this, duration: const Duration(days: 365))..repeat();
+  Duration _last = Duration.zero;
+
+  static const _pxPerSecond = 28.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _driver.addListener(_tick);
+  }
+
+  void _tick() {
+    if (!_scroll.hasClients) return;
+    final now = _driver.lastElapsedDuration;
+    if (now == null) return;
+    final delta = (now - _last).inMicroseconds / 1e6 * _pxPerSecond;
+    _last = now;
+    final half = _scroll.position.maxScrollExtent / 2;
+    if (half <= 0) return;
+    final next = _scroll.offset + delta;
+    _scroll.jumpTo(next >= half ? next - half : next);
+  }
+
+  @override
+  void dispose() {
+    _driver.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final all = [...widget.partners, ...widget.partners];
+    return SizedBox(
+      height: 56,
+      child: ListView.separated(
+        controller: _scroll,
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: all.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (_, i) => _PartnerChip(partner: all[i]),
+      ),
+    );
+  }
+}
+
+class _PartnerChip extends StatelessWidget {
+  final Partner partner;
+  const _PartnerChip({required this.partner});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (partner.logoUrl != null) ...[
+            SizedBox(
+              width: 28,
+              height: 28,
+              child: CachedNetworkImage(
+                imageUrl: partner.logoUrl!,
+                fit: BoxFit.contain,
+                errorWidget: (_, _, _) => Icon(Icons.storefront_rounded,
+                    size: 20, color: scheme.onSurfaceVariant),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Text(partner.name, style: tt.labelMedium),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProductPreviewCard extends StatelessWidget {
+  final PackProduct product;
+  final String locale;
+  final VoidCallback onTap;
+  const _ProductPreviewCard({required this.product, required this.locale, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 180,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: CachedNetworkImage(
+                    imageUrl: product.imageUrl,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, _, _) => Container(
+                      color: scheme.surfaceContainerHighest,
+                      child: Icon(Icons.inventory_2_outlined,
+                          size: 40, color: scheme.onSurfaceVariant),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(product.name(locale), style: tt.titleSmall, maxLines: 1),
+                    const SizedBox(height: 4),
+                    Text(product.desc(locale),
+                        style: tt.bodySmall,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ClosingCta extends StatelessWidget {
+  final Color background;
+  final Color onPrimary;
+  const _ClosingCta({required this.background, required this.onPrimary});
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      color: background,
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          Text(str.packCtaSection,
+              style: tt.headlineSmall?.copyWith(color: onPrimary),
+              textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Text(str.packCtaSectionSub,
+              style: tt.bodyMedium?.copyWith(color: onPrimary.withValues(alpha: 0.85)),
+              textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: () => context.go('/builder'),
+            style: FilledButton.styleFrom(backgroundColor: onPrimary, foregroundColor: background),
+            child: Text(str.packBuildYourBag),
+          ),
+        ],
+      ),
+    );
+  }
+}

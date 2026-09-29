@@ -36,13 +36,33 @@ adawy_monorepo/
                         about (story/vision/4 ISO/9 USPs/leadership+management/plants/
                         export/contact). Images = CachedNetworkImage + icon fallback
                         (offline bundling is a future task, see shop_app D1 note).
-                        Next: 9-step Bag Builder wizard (phase 3), then quote submit.
+                        DONE phase 3: 9-step Bag Builder wizard (layers/shape/size/
+                        material/finish/extras/quantity/about/contact) — PageView
+                        keepPage:false + cubit-driven animateToPage, progress 01/09,
+                        spec summary via AppBar IconButton -> bottom sheet,
+                        MockPackRepository.submitQuote (600ms, ref PK-<year>-<seq>),
+                        success view swap inside the builder tab (APPROVED deviation:
+                        not a pushed route — pushed routes survive tab switches and
+                        go stale), CTA hands slug via /builder?from= (BlocProvider
+                        create applies it once — first-time open only, draft
+                        preservation intentional). SubmitQuoteScreen rendered as view
+                        swap, Submit flow = cubit.submit -> QuoteResult.
+                        Next: polish/phase 4 (assets, real quote endpoint via Dio).
                         Router is a factory `buildPackRouter()` (NOT a global — GoRouter
                         state must not leak across instances/tests).
                         TEST LESSONS: default test surface is tiny (266x200 logical) and
                         ListView/GridView are lazy — set a tall viewport (1170x6300 @ dpr 3)
                         when asserting built item counts; never pumpAndSettle (partners
-                        marquee ticker runs forever).)
+                        marquee ticker runs forever); a ticker starts counting at its
+                        FIRST frame — every animated transition (PageView animateToPage)
+                        needs a DOUBLE pump (pump(50) + pump(300)); after enterText,
+                        pump before tapping a nav/submit button — its onPressed closure
+                        is built from stale state until a frame flushes the rebuild
+                        (tap on a disabled button is a silent no-op); PageView cache
+                        keeps sibling pages built — scope TextForm finders with
+                        find.descendant(of: find.byType(TheStepWidget), ...);
+                        duplicate texts (nav label = hero badge, product name =
+                        category chip) — tap by icon or descendant-of-card finders.)
 ```
 
 ## 3. HARD RULES (inherited from the demo — reject any change violating these)

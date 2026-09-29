@@ -1,0 +1,85 @@
+import 'package:adawy_l10n/l10n_x.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/about/presentation/pages/about_page.dart';
+import '../../features/builder/data/pack_repository.dart';
+import '../../features/builder/presentation/cubit/bag_builder_cubit.dart';
+import '../../features/builder/presentation/pages/bag_builder_screen.dart';
+import '../../features/catalog/presentation/pages/catalog_page.dart';
+import '../../features/catalog/presentation/pages/product_detail_page.dart';
+import '../../features/home/presentation/pages/home_page.dart';
+import '../../injection.dart';
+
+/// App shell: bottom NavigationBar over an IndexedStack (tab state kept).
+/// Detail screens (product, contact) join as pushed routes in later phases.
+///
+/// Factory function, not a global: each PackApp owns its own GoRouter so
+/// navigation state never leaks between instances (widget tests included).
+GoRouter buildPackRouter() => GoRouter(
+  initialLocation: '/home',
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (_, _, shell) => _PackShell(shell: shell),
+      branches: [
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/home', builder: (_, _) => const PackHomePage()),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/catalog',
+            builder: (_, _) => const CatalogPage(),
+            routes: [
+              GoRoute(
+                path: ':slug',
+                builder: (_, s) =>
+                    ProductDetailPage(slug: s.pathParameters['slug']!),
+              ),
+            ],
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/builder',
+            builder: (_, s) => BlocProvider(
+              create: (_) => BagBuilderCubit(
+                repo: sl.isRegistered<PackRepository>() ? sl<PackRepository>() : null,
+              )..applyProduct(s.uri.queryParameters['from']),
+              child: const BagBuilderScreen(),
+            ),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/about', builder: (_, _) => const AboutPage()),
+        ]),
+      ],
+    ),
+  ],
+  errorBuilder: (_, _) => const Scaffold(body: Center(child: Text('404'))),
+);
+class _PackShell extends StatelessWidget {
+  final StatefulNavigationShell shell;
+  const _PackShell({required this.shell});
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: shell.currentIndex,
+        onDestinationSelected: (i) => shell.goBranch(
+          i,
+          initialLocation: i == shell.currentIndex,
+        ),
+        destinations: [
+          NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home_rounded), label: str.packNavHome),
+          NavigationDestination(icon: const Icon(Icons.inventory_2_outlined), selectedIcon: const Icon(Icons.inventory_2_rounded), label: str.packNavCatalog),
+          NavigationDestination(icon: const Icon(Icons.tune_outlined), selectedIcon: const Icon(Icons.tune_rounded), label: str.packNavBuilder),
+          NavigationDestination(icon: const Icon(Icons.info_outline_rounded), selectedIcon: const Icon(Icons.info_rounded), label: str.packNavAbout),
+        ],
+      ),
+    );
+  }
+}
