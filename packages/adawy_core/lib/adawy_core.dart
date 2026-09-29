@@ -13,6 +13,7 @@ export 'src/net/retry_interceptor.dart';
 export 'src/security/secure_storage_service.dart';
 export 'src/sync/outbox_service.dart';
 export 'src/sync/sync_db.dart';
+export 'src/sync/sync_schema.dart';
 export 'src/sync/sync_engine.dart';
 export 'src/sync/sync_pull.dart';
 export 'src/sync/sync_transport.dart';

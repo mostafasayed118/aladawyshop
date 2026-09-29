@@ -1,0 +1,38 @@
+import 'package:drift/drift.dart';
+
+import 'sync_db.dart';
+
+/// Narrow contract over the sync tables + the query surface the sync stack
+/// needs — nothing else.
+///
+/// Why this exists (T7): app databases (e.g. shop_app's `AppDatabase`) must
+/// UNION the sync schema with their domain tables on ONE connection (quote +
+/// outbox in one transaction, pull cursor in the same tx as the apply).
+/// Drift's generator emits `abstract class _$X` (not a mixin), so an app
+/// database cannot extend both its generated class and [SyncDb] — it
+/// `implements` this interface instead, binding core's table
+/// implementations (`$SyncOutboxTable(this)`) to itself. Same tables, same
+/// DDL, one connection — no duplication, no version flapping.
+///
+/// [SyncDb] implements it; `OutboxService`/`SyncEngine`/`PullEngine` depend
+/// only on this, never on the concrete class.
+abstract class SyncSchemaDb {
+  $SyncOutboxTable get syncOutbox;
+  $SyncMetaTable get syncMeta;
+
+  InsertStatement<T, D> into<T extends Table, D>(TableInfo<T, D> table);
+  UpdateStatement<Tbl, R> update<Tbl extends Table, R>(TableInfo<Tbl, R> table);
+  DeleteStatement<T, D> delete<T extends Table, D>(TableInfo<T, D> table);
+  SimpleSelectStatement<T, R> select<T extends HasResultSet, R>(
+    ResultSetImplementation<T, R> table, {
+    bool distinct = false,
+  });
+  JoinedSelectStatement<T, R> selectOnly<T extends HasResultSet, R>(
+    ResultSetImplementation<T, R> table, {
+    bool distinct = false,
+  });
+  Future<T> transaction<T>(
+    Future<T> Function() action, {
+    bool requireNew = false,
+  });
+}

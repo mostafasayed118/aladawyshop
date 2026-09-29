@@ -22,13 +22,15 @@ dependencies:
   go_router: 18.0.2
   get_it: ^9.3.0
   path_provider: ^2.1.6
-  sqlite3_flutter_libs: ^0.6.0+eol
   dio: 5.11.1
+  uuid: 4.6.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  drift_dev: 2.35.0
+  build_runner: 2.15.1
 
 resolution: workspace
 

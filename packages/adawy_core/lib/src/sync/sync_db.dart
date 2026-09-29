@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart';
 
+import 'sync_schema.dart';
+
 part 'sync_db.g.dart';
 
 /// Local operation kind — stored as text (`create` | `update` | `delete`).
@@ -59,7 +61,7 @@ class SyncMeta extends Table {
 }
 
 @DriftDatabase(tables: [SyncOutbox, SyncMeta])
-class SyncDb extends _$SyncDb {
+class SyncDb extends _$SyncDb implements SyncSchemaDb {
   SyncDb(super.executor);
 
   @override

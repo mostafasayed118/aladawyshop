@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../net/company_config.dart';
 import 'sync_db.dart';
+import 'sync_schema.dart';
 
 /// Storage owner of the sync outbox + pull cursors (sync-design.md §2–§5).
 ///
@@ -18,13 +19,13 @@ class OutboxService {
   /// Attempts before a row is parked as [OutboxStatus.failed] (sync-design §7).
   static const maxAttempts = 10;
 
-  final SyncDb _db;
+  final SyncSchemaDb _db;
   final CompanyConfig _company;
   final DateTime Function() _clock;
   final String Function() _newId;
 
   OutboxService({
-    required SyncDb db,
+    required SyncSchemaDb db,
     required CompanyConfig company,
     DateTime Function()? clock,
     String Function()? newId,
@@ -37,7 +38,7 @@ class OutboxService {
   String get companyId => _company.companyId;
 
   /// Exposed so app code can wrap its write + [enqueue] in one transaction.
-  SyncDb get db => _db;
+  SyncSchemaDb get db => _db;
 
   int _nowMs() => _clock().millisecondsSinceEpoch;
 

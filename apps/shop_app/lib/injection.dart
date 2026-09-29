@@ -8,6 +8,8 @@ import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'config.dart';
+import 'db/app_database.dart';
+import 'db/repositories.dart';
 
 final sl = GetIt.instance;
 
@@ -16,7 +18,7 @@ final sl = GetIt.instance;
 ///
 /// Tests pass [dbOverride] (in-memory) so `path_provider` is never touched
 /// under `flutter test` (no platform channels there).
-Future<void> initDI({SyncDb? dbOverride}) async {
+Future<void> initDI({AppDatabase? dbOverride}) async {
   // Tenant identity: this binary IS the tenant (multitenancy.md §5).
   final company = CompanyConfig('supplies');
   sl.registerSingleton<CompanyConfig>(company);
@@ -55,13 +57,22 @@ Future<void> initDI({SyncDb? dbOverride}) async {
         company: sl<CompanyConfig>(),
       ));
 
-  final db = dbOverride ?? SyncDb(NativeDatabase.createInBackground(await _dbFile()));
-  sl.registerSingleton<SyncDb>(db);
-  sl.registerLazySingleton(() => OutboxService(db: sl<SyncDb>(), company: sl<CompanyConfig>()));
+  final db = dbOverride ?? AppDatabase(NativeDatabase.createInBackground(await _dbFile()));
+  // Registered BOTH ways: SyncSchemaDb for the sync stack (OutboxService /
+  // engines take the narrow contract) and AppDatabase for domain repos.
+  sl.registerSingleton<SyncSchemaDb>(db);
+  sl.registerSingleton<AppDatabase>(db);
+  sl.registerLazySingleton(() => OutboxService(db: sl<SyncSchemaDb>(), company: sl<CompanyConfig>()));
   sl.registerLazySingleton(
       () => SyncEngine(outbox: sl<OutboxService>(), transport: sl<SyncTransport>()));
   sl.registerLazySingleton(
       () => PullEngine(outbox: sl<OutboxService>(), transport: sl<PullTransport>()));
+  sl.registerLazySingleton(
+      () => ProductRepository(db: sl<AppDatabase>(), company: sl<CompanyConfig>()));
+  sl.registerLazySingleton(
+      () => QuoteRepository(db: sl<AppDatabase>(), company: sl<CompanyConfig>()));
+  sl.registerLazySingleton(
+      () => QuoteItemRepository(db: sl<AppDatabase>(), company: sl<CompanyConfig>()));
 }
 
 Future<File> _dbFile() async {

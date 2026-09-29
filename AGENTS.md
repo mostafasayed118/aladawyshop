@@ -66,7 +66,7 @@ flutter analyze --no-pub    # must be: No issues found!
 melos bootstrap             # link local packages (needs melos global activation)
 melos run analyze           # analyze across all packages
 melos run test              # tests in packages with a test dir
-melos run codegen           # Drift/build_runner in adawy_core (.g.dart is committed)
+melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.dart is committed)
 ```
 
 * Codegen: generated `.g.dart` files are **committed** — analyze must pass with no
@@ -74,7 +74,13 @@ melos run codegen           # Drift/build_runner in adawy_core (.g.dart is commi
   `build` is the command (inside the `codegen` script).
 * Windows sqlite: `NativeDatabase.memory()` works out of the box in `flutter test`
   (verified Task 3 spike, `sqlite3 3.5.2`) — no `sqlite3.dll` setup needed for tests.
-  Device builds get their sqlite via `sqlite3_flutter_libs` (added with `shop_app`).
+  Device sqlite comes from `sqlite3` 3.x itself (native assets) — do NOT add
+  `sqlite3_flutter_libs`: `0.6.0+eol` is a no-op shim (verified T7 on pub.dev),
+  removed from `shop_app`.
+* New-app Android scaffold (mandatory — `pack_app`/`print_app` will hit the same
+  Windows hole): copy the Kotlin-cache fix into `android/gradle.properties`
+  (`kotlin.incremental=false` + `org.gradle.caching=false` + `org.gradle.daemon=false`,
+  verified T6: plain template fails at `:local_auth_android:compileDebugKotlin`).
 * Drift 2.35 lessons (verified against the compiler, not memory):
   - `textEnum` columns take **String** in `where` filters — compare with
     `OutboxStatus.syncing.name`, never `.value` (doesn't exist on enums).
