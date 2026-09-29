@@ -11,6 +11,7 @@ class AppStrings {
   String get brandName => 'ADAWY GROUP';
   String get brandTagline => 'Move As One';
   String get bestSeller => isAr ? 'الأكثر مبيعا' : 'Best seller';
+  String get newItem => isAr ? 'جديد' : 'New';
   String get retry => isAr ? 'إعادة المحاولة' : 'Retry';
   String get viewAll => isAr ? 'عرض الكل' : 'View all';
   String get back => isAr ? 'رجوع' : 'Back';

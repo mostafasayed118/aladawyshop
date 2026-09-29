@@ -43,45 +43,44 @@ class ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            // Real shelf imagery (D1) — square block on top, site-style badges
+            // overlaid so nothing covers them. cacheWidth: the bundled webp is
+            // 600px; a card cell never needs more than ~300 decoded px.
+            Stack(
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                        colors: tint, begin: Alignment.topLeft, end: Alignment.bottomRight),
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Image.asset(
-                    p.imagePath,
-                    fit: BoxFit.cover,
-                    // Bundled real shelf imagery (D1); gradient icon stays
-                    // as the offline fallback if a path is ever missing.
-                    errorBuilder: (_, _, _) => const Icon(
-                        Icons.inventory_2_rounded,
-                        color: Colors.white,
-                        size: 22),
+                AspectRatio(
+                  aspectRatio: 1,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    child: Image.asset(
+                      p.imagePath,
+                      fit: BoxFit.cover,
+                      cacheWidth: 300,
+                      errorBuilder: (_, _, _) => Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                              colors: tint,
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight),
+                        ),
+                        child: const Icon(
+                            Icons.inventory_2_rounded,
+                            color: Colors.white,
+                            size: 40),
+                      ),
+                    ),
                   ),
                 ),
-                const Spacer(),
-                if (p.bestSeller)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(color: accent.withValues(alpha: 0.40)),
-                    ),
+                if (p.bestSeller || p.isNew)
+                  Positioned(
+                    top: AppSpacing.xs,
+                    left: AppSpacing.xs,
                     child: Row(
-                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.local_fire_department_rounded, size: 11, color: accent),
-                        const SizedBox(width: 3),
-                        Text(str.bestSeller,
-                            style: tt.labelSmall?.copyWith(
-                                color: accent, fontSize: 10, fontWeight: FontWeight.w800)),
+                        if (p.bestSeller) _badge(context, str.bestSeller, accent),
+                        if (p.bestSeller && p.isNew) const SizedBox(width: AppSpacing.xs),
+                        if (p.isNew) _badge(context, str.newItem, accent),
                       ],
                     ),
                   ),
@@ -114,6 +113,24 @@ class ProductCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// Site-style pill badge overlaid on the image — solid scheme surface so it
+  /// stays readable over any photo (hard rule: no hardcoded colors).
+  Widget _badge(BuildContext context, String label, Color accent) {
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: scheme.surface.withValues(alpha: 0.88),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: accent.withValues(alpha: 0.40)),
+      ),
+      child: Text(label,
+          style: tt.labelSmall
+              ?.copyWith(color: accent, fontSize: 10, fontWeight: FontWeight.w800)),
     );
   }
 }

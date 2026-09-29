@@ -160,6 +160,10 @@ void main() {
     ));
     await t.pumpAndSettle();
 
+    // Path-A cards are taller (square photo on top) — زيبر sits below the
+    // fold at the default test viewport, so scroll it into view first.
+    await t.ensureVisible(find.text('كيس زيبر مكسرات'));
+    await t.pumpAndSettle();
     await t.tap(find.text('كيس زيبر مكسرات'));
     await t.pumpAndSettle();
     expect(find.text('#136 • أكياس وتغليف • كيلو'), findsOneWidget);
@@ -168,6 +172,8 @@ void main() {
     expect(find.byType(Image), findsWidgets);
 
     await t.tap(find.byIcon(Icons.arrow_back_rounded));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('أعواد شيش طاووك'));
     await t.pumpAndSettle();
     expect(find.text('أعواد شيش طاووك'), findsOneWidget);
 

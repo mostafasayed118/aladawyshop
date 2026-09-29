@@ -76,11 +76,22 @@ class ProductDetailPage extends StatelessWidget {
                     Text('#${p.code} • ${str.categoryLabel(p.category)} • ${str.unitLabel(p.unit)}',
                         style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                         textAlign: TextAlign.center),
-                    if (p.bestSeller) ...[
+                    if (p.bestSeller || p.isNew) ...[
                       const SizedBox(height: AppSpacing.xs),
-                      Text(str.bestSeller,
-                          style: tt.labelMedium?.copyWith(
-                              color: accent, fontWeight: FontWeight.w800)),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          if (p.bestSeller)
+                            Text(str.bestSeller,
+                                style: tt.labelMedium?.copyWith(
+                                    color: accent, fontWeight: FontWeight.w800)),
+                          if (p.isNew)
+                            Text(str.newItem,
+                                style: tt.labelMedium?.copyWith(
+                                    color: accent, fontWeight: FontWeight.w800)),
+                        ],
+                      ),
                     ],
                   ],
                 ),
