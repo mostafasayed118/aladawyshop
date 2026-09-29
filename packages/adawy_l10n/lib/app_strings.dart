@@ -416,4 +416,24 @@ class AppStrings {
   String get packSuccessRef => isAr ? 'رقم المرجع' : 'Reference';
   String get packSuccessNewQuote => isAr ? 'مواصفات جديدة' : 'Build another';
   String get packSuccessHome => isAr ? 'الرئيسية' : 'Home';
+
+  // Admin quotes screen (demo: hidden entry from About; the PIN is typed,
+  // never stored client-side — verification lives in the Edge Function).
+  String get packAdminEntry => isAr ? 'لوحة الإدارة' : 'Admin console';
+  String get packAdminTitle =>
+      isAr ? 'عروض الأسعار الواردة' : 'Incoming quote requests';
+  String get packAdminPinLabel => isAr ? 'رمز الإدارة' : 'Admin PIN';
+  String get packAdminUnlock => isAr ? 'فتح' : 'Unlock';
+  String get packAdminWrongPin => isAr ? 'رمز غير صحيح' : 'Wrong PIN';
+  String get packAdminEmpty => isAr ? 'مفيش طلبات لسه' : 'No requests yet';
+  String get packAdminLoadError =>
+      isAr ? 'تعذر التحميل — جرب تاني' : 'Failed to load — try again';
+  String get packAdminDetails => isAr ? 'تفاصيل الطلب' : 'Request details';
+  String get packAdminSpecSection => isAr ? 'المواصفات' : 'Spec';
+  String get packAdminContactSection => isAr ? 'بيانات التواصل' : 'Contact';
+  String get packAdminCopyPhone => isAr ? 'نسخ الرقم' : 'Copy phone';
+  String get packAdminCopyEmail => isAr ? 'نسخ البريد' : 'Copy email';
+  String get packAdminCopied => isAr ? 'تم النسخ' : 'Copied';
+  String get packAdminNoProduct =>
+      isAr ? 'بدون منتج محدد' : 'No product linked';
 }

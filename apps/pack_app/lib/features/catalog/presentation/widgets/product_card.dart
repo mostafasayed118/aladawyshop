@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+﻿import 'package:pack_app/shared/widgets/pack_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/domain/pack_models.dart';
@@ -25,7 +25,7 @@ class ProductCard extends StatelessWidget {
           children: [
             AspectRatio(
               aspectRatio: 1.4,
-              child: CachedNetworkImage(
+              child: PackImage(
                 imageUrl: product.imageUrl,
                 fit: BoxFit.cover,
                 errorWidget: (_, _, _) => Container(

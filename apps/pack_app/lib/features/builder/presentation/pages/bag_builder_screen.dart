@@ -131,9 +131,13 @@ class _Wizard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('0${state.step + 1}',
-                    style: tt.titleLarge?.copyWith(color: scheme.secondary),
-                    textDirection: TextDirection.ltr),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  child: Text('0${state.step + 1}',
+                      key: ValueKey(state.step),
+                      style: tt.titleLarge?.copyWith(color: scheme.secondary),
+                      textDirection: TextDirection.ltr),
+                ),
                 Text(' ${str.packStepOf} 0$_stepCount',
                     style: tt.labelLarge
                         ?.copyWith(color: scheme.onSurfaceVariant)),
@@ -142,11 +146,16 @@ class _Wizard extends StatelessWidget {
             const SizedBox(height: 8),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: (state.step + 1) / _stepCount,
-                minHeight: 4,
-                backgroundColor: scheme.surfaceContainerHighest,
-                color: scheme.secondary,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: (state.step + 1) / _stepCount),
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeOutCubic,
+                builder: (_, value, _) => LinearProgressIndicator(
+                  value: value,
+                  minHeight: 4,
+                  backgroundColor: scheme.surfaceContainerHighest,
+                  color: scheme.secondary,
+                ),
               ),
             ),
             const SizedBox(height: 16),

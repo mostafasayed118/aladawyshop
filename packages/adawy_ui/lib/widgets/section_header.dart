@@ -29,7 +29,9 @@ class SectionHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Flexible(
+        // Expanded (not Flexible+Spacer): the title ellipsizes and the action
+        // always fits — long EN titles on narrow phones must never overflow.
+        Expanded(
           child: Text(title, style: tt.titleMedium, overflow: TextOverflow.ellipsis),
         ),
         if (count > 0) ...[
@@ -45,26 +47,32 @@ class SectionHeader extends StatelessWidget {
                 style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
           ),
         ],
-        const Spacer(),
-        if (action != null)
-          TextButton(
-            onPressed: onAction,
-            style: TextButton.styleFrom(
-              foregroundColor: scheme.secondary,
-              textStyle: tt.labelMedium,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(child: Text(action!, overflow: TextOverflow.ellipsis)),
-                const SizedBox(width: 2),
-                const Icon(Icons.arrow_forward_rounded, size: 14),
-              ],
+        if (action != null) ...[
+          const SizedBox(width: 8),
+          // Flexible so even fallback font metrics (tests render Ahem blocks
+          // — no bundled Cairo) can never blow the row; on device with real
+          // Cairo the button takes its natural intrinsic width.
+          Flexible(
+            child: TextButton(
+              onPressed: onAction,
+              style: TextButton.styleFrom(
+                foregroundColor: scheme.secondary,
+                textStyle: tt.labelMedium,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(child: Text(action!, overflow: TextOverflow.ellipsis)),
+                  const SizedBox(width: 2),
+                  const Icon(Icons.arrow_forward_rounded, size: 14),
+                ],
+              ),
             ),
           ),
+        ],
       ],
     ).animate().fadeIn(duration: 400.ms).slideX(begin: 0.08, end: 0);
   }

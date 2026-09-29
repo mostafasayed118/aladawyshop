@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 
+import 'features/admin/data/pack_admin_repository.dart';
 import 'features/builder/data/pack_api_client.dart';
 import 'features/builder/data/pack_repository.dart';
 
@@ -16,4 +17,5 @@ Future<void> initDI() async {
         ? RemotePackRepository(PackApiClient())
         : MockPackRepository(),
   );
+  sl.registerLazySingleton<PackAdminRepository>(() => PackAdminRepository());
 }

@@ -1,6 +1,6 @@
-import 'package:adawy_l10n/l10n_x.dart';
+﻿import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:pack_app/shared/widgets/pack_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -111,60 +111,116 @@ class _Hero extends StatelessWidget {
     return Container(
       color: scheme.primary,
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(str.packHeroEyebrow.toUpperCase(),
-              style: tt.labelMedium?.copyWith(color: scheme.onPrimary.withValues(alpha: 0.7))),
-          const SizedBox(height: 8),
-          Text(str.packHeroTitle,
-              style: tt.displayLarge?.copyWith(color: scheme.onPrimary)),
-          const SizedBox(height: 12),
-          Text(str.packHeroSub,
-              style: tt.bodyLarge?.copyWith(color: scheme.onPrimary.withValues(alpha: 0.85))),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => context.go('/builder'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: scheme.onPrimary,
-                    foregroundColor: scheme.primary,
+      // One-shot entrance: fade + 12px rise. TweenAnimationBuilder (no dep),
+      // retargets to the same end on rebuilds so locale flips don't replay.
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: 1),
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeOutCubic,
+        builder: (_, v, child) => Opacity(
+          opacity: v,
+          child: Transform.translate(offset: Offset(0, 12 * (1 - v)), child: child),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(str.packHeroEyebrow.toUpperCase(),
+                style: tt.labelMedium?.copyWith(color: scheme.onPrimary.withValues(alpha: 0.7))),
+            const SizedBox(height: 8),
+            Text(str.packHeroTitle,
+                style: tt.displayLarge?.copyWith(color: scheme.onPrimary)),
+            const SizedBox(height: 12),
+            Text(str.packHeroSub,
+                style: tt.bodyLarge?.copyWith(color: scheme.onPrimary.withValues(alpha: 0.85))),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => context.go('/builder'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: scheme.onPrimary,
+                      foregroundColor: scheme.primary,
+                    ),
+                    child: Text(str.packCtaQuote),
                   ),
-                  child: Text(str.packCtaQuote),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => context.go('/about'),
-                  style: OutlinedButton.styleFrom(foregroundColor: scheme.onPrimary),
-                  child: Text(str.packCtaCapabilities),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => context.go('/about'),
+                    style: OutlinedButton.styleFrom(foregroundColor: scheme.onPrimary),
+                    child: Text(str.packCtaCapabilities),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _NumbersGrid extends StatelessWidget {
+/// By-the-numbers grid. The four stats count up once on first paint,
+/// staggered left-to-right via interval curves (a single shared clock —
+/// no per-stat timers, so tests stay deterministic). Honors
+/// MediaQuery.disableAnimations (reduced motion = static values).
+class _NumbersGrid extends StatefulWidget {
   final SiteNumbers numbers;
   const _NumbersGrid({required this.numbers});
+
+  @override
+  State<_NumbersGrid> createState() => _NumbersGridState();
+}
+
+class _NumbersGridState extends State<_NumbersGrid>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _clock = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1600));
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Reduced motion (and the test binding) pins the clock to the final
+      // state — never leave it at zero.
+      if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+        _clock.value = 1;
+      } else {
+        _clock.forward();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final str = context.str;
     final tt = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final n = widget.numbers;
     final stats = [
-      ('${numbers.foundedYear}', str.packFounded),
-      ('${_thousands(numbers.capacityTonsPerYear)} t/yr', str.packCapacity),
-      ('${numbers.printColors}+', str.packPrintColors),
-      ('${_thousands(numbers.maxWebWidthMm)} mm', str.packWebWidth),
+      (target: n.foundedYear, suffix: '', group: false, label: str.packFounded),
+      (
+        target: n.capacityTonsPerYear,
+        suffix: ' t/yr',
+        group: true,
+        label: str.packCapacity
+      ),
+      (target: n.printColors, suffix: '+', group: false, label: str.packPrintColors),
+      (
+        target: n.maxWebWidthMm,
+        suffix: ' mm',
+        group: true,
+        label: str.packWebWidth
+      ),
     ];
     return GridView.count(
       crossAxisCount: 2,
@@ -174,17 +230,32 @@ class _NumbersGrid extends StatelessWidget {
       crossAxisSpacing: 12,
       childAspectRatio: 1.85,
       children: [
-        for (final (value, label) in stats)
+        for (final (i, stat) in stats.indexed)
           GlassCard(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(value,
-                    style: tt.titleLarge?.copyWith(color: scheme.secondary),
-                    textDirection: TextDirection.ltr),
-                Text(label, style: tt.labelSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                AnimatedBuilder(
+                  animation: _clock,
+                  builder: (context, _) {
+                    final curve = Interval(0.12 * i, 1,
+                        curve: Curves.easeOutCubic);
+                    final value =
+                        (stat.target * curve.transform(_clock.value)).round();
+                    final text = stat.group
+                        ? '${_thousands(value)}${stat.suffix}'
+                        : '$value${stat.suffix}';
+                    return Text(text,
+                        style: tt.titleLarge?.copyWith(color: scheme.secondary),
+                        textDirection: TextDirection.ltr);
+                  },
+                ),
+                Text(stat.label,
+                    style: tt.labelSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
@@ -315,7 +386,7 @@ class _PartnerChip extends StatelessWidget {
             SizedBox(
               width: 28,
               height: 28,
-              child: CachedNetworkImage(
+              child: PackImage(
                 imageUrl: partner.logoUrl!,
                 fit: BoxFit.contain,
                 errorWidget: (_, _, _) => Icon(Icons.storefront_rounded,
@@ -353,7 +424,7 @@ class _ProductPreviewCard extends StatelessWidget {
               Expanded(
                 child: SizedBox(
                   width: double.infinity,
-                  child: CachedNetworkImage(
+                  child: PackImage(
                     imageUrl: product.imageUrl,
                     fit: BoxFit.cover,
                     errorWidget: (_, _, _) => Container(

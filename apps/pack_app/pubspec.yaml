@@ -34,3 +34,6 @@ resolution: workspace
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/pack/products/
+    - assets/pack/partners/

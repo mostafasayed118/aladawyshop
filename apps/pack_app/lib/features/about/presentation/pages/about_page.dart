@@ -1,7 +1,8 @@
-import 'package:adawy_l10n/l10n_x.dart';
+﻿import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pack_app/shared/widgets/pack_image.dart';
 
 import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/pack_models.dart';
@@ -153,6 +154,11 @@ class AboutPage extends StatelessWidget {
             Text(str.packFooterTagline,
                 style: tt.bodySmall,
                 textAlign: TextAlign.center),
+            // Discreet demo entry to the admin console (pushed full-screen).
+            TextButton(
+              onPressed: () => context.push('/admin'),
+              child: Text(str.packAdminEntry, style: tt.bodySmall),
+            ),
           ],
         ),
       ),
@@ -219,7 +225,7 @@ class _PersonCard extends StatelessWidget {
             if (person.imageUrl != null)
               CircleAvatar(
                 radius: 24,
-                backgroundImage: CachedNetworkImageProvider(person.imageUrl!),
+                backgroundImage: PackImage.providerFor(person.imageUrl!),
                 onBackgroundImageError: (_, _) {},
               )
             else

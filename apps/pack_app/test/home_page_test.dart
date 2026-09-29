@@ -13,7 +13,10 @@ void main() {
   testWidgets('home renders hero, numbers, process, partners, products',
       (tester) async {
     await tester.pumpWidget(buildApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    // Count-up stats share one 1600ms clock — the first pump STARTS the
+    // ticker (value stays 0), the second one advances it past all intervals.
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 1800));
 
     final str = AppStrings('ar');
     expect(find.text(str.packHeroTitle), findsOneWidget);
