@@ -1,6 +1,13 @@
 /// Shared core for Adawy apps.
 ///
-/// Home of: Dio client + interceptors, SecureStorage facade,
-/// Drift database + sync outbox, Either-based error handling (dartz).
-/// Skeleton only — extraction from the frozen demo is a separate task.
+/// Networking (DioFactory + interceptors), SecureStorage facade,
+/// CompanyConfig tenant identity, Either-based errors (dartz).
+/// Drift + sync outbox arrive in the next task (after the Windows codegen spike).
 library adawy_core;
+
+export 'src/net/auth_interceptor.dart';
+export 'src/net/company_config.dart';
+export 'src/net/company_header_interceptor.dart';
+export 'src/net/dio_factory.dart';
+export 'src/net/retry_interceptor.dart';
+export 'src/security/secure_storage_service.dart';

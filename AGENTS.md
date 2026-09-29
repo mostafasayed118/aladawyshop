@@ -18,7 +18,8 @@
 ```
 adawy_monorepo/
   pubspec.yaml (workspace root: packages/* + melos scripts; apps/* joins with the first app)
-  melos.yaml (name + package globs only — Melos 7 reads config from root pubspec)
+  (no melos.yaml — deleted: Melos 7 reads everything from the root pubspec,
+   verified empirically: list + run work without it)
   packages/adawy_core  (Dio, SecureStorage, Drift + sync outbox, dartz Either)
   packages/adawy_ui    (AppTheme, GlassCard, AdawyAppBar, SectionHeader)
   packages/adawy_auth  (4-layer gate: password -> OTP -> pattern -> biometric)
@@ -55,6 +56,7 @@ adawy_monorepo/
 ## 5. Commands (run from `E:\adawy_work\adawy_monorepo`)
 
 ```powershell
+dart pub global activate melos 7.8.2   # one-time setup, exact version (see §4.2)
 dart pub get                # workspace resolution from root
 flutter analyze --no-pub    # must be: No issues found!
 melos bootstrap             # link local packages (needs melos global activation)

@@ -1,6 +1,0 @@
-name: adawy_monorepo
-
-packages:
-  - packages/*
-  - apps/*
-
