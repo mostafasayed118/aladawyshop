@@ -208,7 +208,10 @@ class AppTheme {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: AppColors.bronzeLight),
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.bronzeLight,
+          textStyle: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700),
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

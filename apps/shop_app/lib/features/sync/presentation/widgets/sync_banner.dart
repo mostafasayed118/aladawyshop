@@ -56,10 +56,12 @@ class SyncBanner extends StatelessWidget {
                 const SizedBox(
                     width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
               else
-                TextButton.icon(
-                  onPressed: s.online ? cubit.syncNow : null,
-                  icon: const Icon(Icons.sync_rounded, size: 18),
-                  label: Text(str.syncNow),
+                Flexible(
+                  child: TextButton.icon(
+                    onPressed: s.online ? cubit.syncNow : null,
+                    icon: const Icon(Icons.sync_rounded, size: 18),
+                    label: Text(str.syncNow),
+                  ),
                 ),
               Switch(
                 value: s.online,
