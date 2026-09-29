@@ -20,9 +20,10 @@ void main() {
 
   test('pagination runs till an empty page, since advances per page', () async {
     final applied = <Map<String, dynamic>>[];
+    // Documented server: honors `since` (window) + `limit` (head slice).
     final transport = FakePullTransport((scope, since, offset) {
-      if (offset == 0) return PullPage([rec('a', 10), rec('b', 20)]);
-      if (offset == 2) return PullPage([rec('c', 30)]);
+      if (since == 0) return PullPage([rec('a', 10), rec('b', 20)]);
+      if (since == 20) return PullPage([rec('c', 30)]);
       return const PullPage([]);
     });
     final engine = PullEngine(outbox: svc, transport: transport);
@@ -44,7 +45,7 @@ void main() {
   test('cursor resumes from stored value; per-scope isolation', () async {
     await svc.setLastPull('products:supplies', 100);
     final transport = FakePullTransport((scope, since, offset) {
-      if (offset == 0 && since == 100) return PullPage([rec('z', 150)]);
+      if (since == 100) return PullPage([rec('z', 150)]);
       return const PullPage([]);
     });
     final engine = PullEngine(outbox: svc, transport: transport);
@@ -59,7 +60,7 @@ void main() {
   test('failed page throws without moving the cursor past the last commit', () async {
     var applied = 0;
     final transport = FakePullTransport(
-      (scope, since, offset) => offset == 0 ? PullPage([rec('a', 10)]) : PullPage([rec('b', 20)]),
+      (scope, since, offset) => PullPage([rec('a', 10)]),
       failOnCall: 2,
     );
     final engine = PullEngine(outbox: svc, transport: transport);
@@ -74,7 +75,7 @@ void main() {
 
   test('apply failure rolls back its page (no apply, no cursor)', () async {
     final transport = FakePullTransport(
-      (scope, since, offset) => offset == 0 ? PullPage([rec('a', 10)]) : const PullPage([]),
+      (scope, since, offset) => PullPage([rec('a', 10)]),
     );
     final engine = PullEngine(outbox: svc, transport: transport);
 

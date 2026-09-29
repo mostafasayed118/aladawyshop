@@ -111,6 +111,16 @@ typedef PullApplier = Future<void> Function(List<Map<String, dynamic>> records);
 /// transaction as the apply (sync-design.md §5) — a crash between pages
 /// resumes cleanly from the last committed cursor.
 ///
+/// Paging rule (T11 §10 fix — the old code double-skipped): every fetch goes
+/// out with `offset: 0` against the CURRENT cursor. `since` already scopes the
+/// server window (`ts > since`), so accumulating an offset on top of an
+/// advancing cursor skips records (proven by `sync_recovery_test`: record 500
+/// never arrived). Pages are the window head re-queried after each commit.
+///
+/// Backstop: a page whose max does not advance the cursor (e.g. records with
+/// no `server_updated_at`) repeats the same fetch until [maxPages] trips —
+/// loud [PullException], never silent loss.
+///
 /// Transaction note: the tx runs on [OutboxService.db]. Domain writes join
 /// it only if the app shares ONE executor/connection between its domain
 /// database and the sync database (shop_app wires this; same-connection
@@ -133,7 +143,6 @@ class PullEngine {
     int maxPages = 200,
   }) async {
     var cursor = await outbox.getLastPull(scope) ?? 0;
-    var offset = 0;
     var pages = 0;
     var applied = 0;
 
@@ -141,11 +150,13 @@ class PullEngine {
       if (pages >= maxPages) {
         throw PullException('page guard tripped for scope "$scope"');
       }
+      // offset is always 0: `since` scopes the window, so the wanted page
+      // is always the window head (see class doc — T11 §10 fix).
       final page = await transport.fetchPage(
         scope: scope,
         since: cursor,
         limit: pageSize,
-        offset: offset,
+        offset: 0,
       );
       pages++;
       if (page.records.isEmpty) break;
@@ -159,7 +170,6 @@ class PullEngine {
         }
       });
       applied += page.records.length;
-      offset += page.records.length;
     }
     return PullReport(scope: scope, pagesFetched: pages, recordsApplied: applied, cursor: cursor);
   }

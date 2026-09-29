@@ -25,7 +25,11 @@ class FakePullTransport extends PullTransport {
     required int offset,
   }) async {
     calls++;
-    if (offset > 0) return PullPage(const []);
-    return PullPage(onFetch?.call() ?? const []);
+    // Documented server (T11 §10): only records newer than `since` come back,
+    // so the engine terminates on the first empty window.
+    final fresh = (onFetch?.call() ?? const []).where(
+      (r) => ((r['server_updated_at'] as num?) ?? 0) > since,
+    ).toList();
+    return PullPage(fresh);
   }
 }
