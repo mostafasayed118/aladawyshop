@@ -9,19 +9,62 @@ class AuthFailure {
   const AuthFailure(this.message);
 }
 
-/// Repository pattern: mock backend driven by [AuthConfig]
-/// (swap with Dio/Supabase later — same Either API).
+/// Repository pattern: real Supabase sign-in with a demo fallback.
+///
+/// Order of attempts on [login]:
+///   1. [auth] (Supabase GoTrue password grant) when injected — this is the
+///      ONLY path that yields a JWT the sync API will accept, because RLS
+///      reads `auth.uid()` from a real token. On success the access token is
+///      persisted in secure storage, where `AuthInterceptor` picks it up and
+///      every sync call becomes authenticated.
+///   2. the local [config] gate — keeps the app usable offline and in the
+///      frozen demo, but stores an obviously-fake token, so any sync call
+///      made with it is anonymous and RLS returns zero rows (by design).
 class AuthRepository {
   final SecureStorageService store;
   final AuthConfig config;
   final LocalAuthentication bio;
 
-  AuthRepository(this.store, this.config, [LocalAuthentication? b])
+  /// Real backend, when available. Null = demo-only build.
+  final SupabaseAuthClient? auth;
+
+  AuthRepository(this.store, this.config, [LocalAuthentication? b, this.auth])
       : bio = b ?? LocalAuthentication();
 
+  /// True when the last successful login produced a real Supabase session.
+  /// The demo gate leaves this false; the UI/sync layer can use it to explain
+  /// why a pull returned nothing.
+  Future<bool> hasRealSession() => store.isSupabaseSession();
+
   Future<Either<AuthFailure, String>> login(String email, String pass) async {
+    final backend = auth;
+    if (backend != null) {
+      try {
+        final session = await backend.signInWithPassword(email: email, password: pass);
+        await store.saveSupabaseSession(
+          accessToken: session.accessToken,
+          refreshToken: session.refreshToken,
+        );
+        await store.setOtpVerified(false);
+        return const Right('otp_required');
+      } on SupabaseAuthException catch (e) {
+        // A credential rejection is final — do not fall through to the demo
+        // gate, or a wrong password would be silently accepted locally.
+        if (e.statusCode == 400 || e.statusCode == 401 || e.statusCode == 422) {
+          return Left(AuthFailure(
+              '${e.message}\n'
+              'Wrong credentials — check the email and password.'));
+        }
+        // Network/server trouble: fall through to the offline demo gate.
+      }
+    }
+    return _demoLogin(email, pass);
+  }
+
+  Future<Either<AuthFailure, String>> _demoLogin(String email, String pass) async {
     await Future.delayed(const Duration(milliseconds: 700));
     if (email.trim() == config.demoEmail && pass == config.demoPassword) {
+      // DEMO token: NOT a JWT. Sync calls carrying it are anonymous.
       await store.saveSession('demo_jwt_${DateTime.now().millisecondsSinceEpoch}');
       await store.setOtpVerified(false);
       return const Right('otp_required');

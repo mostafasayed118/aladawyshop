@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import '../security/secure_storage_service.dart';
+import 'api_key_interceptor.dart';
 import 'auth_interceptor.dart';
 import 'company_config.dart';
 import 'company_header_interceptor.dart';
@@ -9,9 +10,14 @@ import 'retry_interceptor.dart';
 
 /// Builds the shared Dio client for Adawy apps.
 ///
-/// Interceptor order (request path): auth → company header → retry → logging.
-/// Error path runs in reverse, so the logger records each failed attempt
-/// before the retry interceptor re-fires.
+/// Interceptor order (request path): api key → auth → company header → retry
+/// → logging. Error path runs in reverse, so the logger records each failed
+/// attempt before the retry interceptor re-fires.
+///
+/// [apiKey] is the Supabase publishable/anon key. Supabase rejects any request
+/// without it (even an authenticated one), so it goes first and every
+/// downstream interceptor sees a request the gateway will accept. Omit it for
+/// non-Supabase backends.
 ///
 /// Architectural rule: POST/push has NO dio-level retry — the sync outbox
 /// state machine (sync-design.md §7) owns push retries with idempotency keys.
@@ -25,6 +31,7 @@ class DioFactory {
     required CompanyConfig company,
     required SecureStorageService secureStorage,
     String? baseUrl,
+    String? apiKey,
     bool enableLogging = kDebugMode,
     Future<void> Function(Duration) retrySleeper = Future.delayed,
   }) {
@@ -37,6 +44,7 @@ class DioFactory {
       ),
     );
     dio.interceptors.addAll([
+      if (apiKey != null && apiKey.isNotEmpty) ApiKeyInterceptor(apiKey),
       AuthInterceptor(secureStorage),
       CompanyHeaderInterceptor(company),
       RetryInterceptor(dio, sleeper: retrySleeper),

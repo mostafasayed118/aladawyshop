@@ -23,13 +23,18 @@ class FakePullTransport extends PullTransport {
     required int since,
     required int limit,
     required int offset,
+    String sinceId = '',
   }) async {
     calls++;
-    // Documented server (T11 §10): only records newer than `since` come back,
-    // so the engine terminates on the first empty window.
-    final fresh = (onFetch?.call() ?? const []).where(
-      (r) => ((r['server_updated_at'] as num?) ?? 0) > since,
-    ).toList();
+    // Documented server: only records strictly after the composite cursor
+    // `(updated_at, id)` come back, so the engine terminates on the first
+    // empty window AND tied `updated_at` values are not skipped.
+    final fresh = (onFetch?.call() ?? const []).where((r) {
+      final ts = (r['server_updated_at'] as num?)?.toInt() ?? 0;
+      if (ts != since) return ts > since;
+      final id = (r['server_id'] ?? '') as String;
+      return id.compareTo(sinceId) > 0;
+    }).toList();
     return PullPage(fresh);
   }
 }

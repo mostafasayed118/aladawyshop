@@ -6,10 +6,12 @@
 library adawy_core;
 
 export 'src/net/auth_interceptor.dart';
+export 'src/net/api_key_interceptor.dart';
 export 'src/net/company_config.dart';
 export 'src/net/company_header_interceptor.dart';
 export 'src/net/dio_factory.dart';
 export 'src/net/retry_interceptor.dart';
+export 'src/net/supabase_auth_client.dart';
 export 'src/security/secure_storage_service.dart';
 export 'src/sync/outbox_service.dart';
 export 'src/sync/sync_db.dart';

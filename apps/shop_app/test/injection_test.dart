@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shop_app/shared/config/shop_endpoints.dart';
+import 'package:shop_app/shared/config/supabase_config.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/injection.dart';
@@ -24,14 +25,29 @@ void main() {
     expect(sl<SyncSchemaDb>(), isNotNull);
     expect(sl<OutboxService>().companyId, 'supplies');
     expect(sl<SyncTransport>(), isA<DioSyncTransport>());
-    expect(sl<PullTransport>(), isA<DioPullTransport>());
+    // Pull goes through the Postgres RPC (POST /rest/v1/rpc/<fn>), not the
+    // legacy GET transport: the function pages on the composite cursor.
+    expect(sl<PullTransport>(), isA<DioRpcPullTransport>());
     expect(sl<SyncEngine>(), isNotNull);
     expect(sl<PullEngine>(), isNotNull);
     expect(sl<AuthCubit>(), isNotNull);
     expect(sl<ProductRepository>(), isNotNull);
     expect(sl<QuoteRepository>(), isNotNull);
     expect(sl<QuoteItemRepository>(), isNotNull);
-    expect(sl<ShopEndpoints>().pushPath, isNotEmpty);
+
+    // Endpoints point at the live Supabase project, and the pull path is the
+    // RPC whose name matches the migration file.
+    final endpoints = sl<ShopEndpoints>();
+    expect(endpoints.baseUrl, SupabaseConfig.fromEnvironment.url);
+    expect(endpoints.pullPath, '/rest/v1/rpc/get_products_for_company');
+
+    // The anon key is present and is NOT a service_role/secret key.
+    final supa = sl<SupabaseConfig>();
+    expect(supa.isConfigured, isTrue);
+    expect(supa.anonKey.toLowerCase(), isNot(contains('service_role')));
+
+    // SupabaseAuthClient refuses a service_role key outright (see ctor).
+    expect(sl<SupabaseAuthClient>(), isNotNull);
 
     // dbOverride path never seeds: tests own their fixtures explicitly.
     // (The real-device path seeds in initDI — that is why the catalog was

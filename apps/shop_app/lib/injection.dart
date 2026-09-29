@@ -8,6 +8,7 @@ import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'shared/config/shop_endpoints.dart';
+import 'shared/config/supabase_config.dart';
 import 'data/database/app_database.dart';
 import 'data/repositories/repositories.dart';
 import 'data/repositories/product_pull_mapper.dart';
@@ -41,23 +42,44 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
   );
   sl.registerSingleton<AuthConfig>(authConfig);
   sl.registerLazySingleton(
-      () => AuthRepository(sl<SecureStorageService>(), sl<AuthConfig>()));
+      () => AuthRepository(
+            sl<SecureStorageService>(),
+            sl<AuthConfig>(),
+            null, // LocalAuthentication default
+            sl<SupabaseAuthClient>(), // real sign-in; demo gate is the fallback
+          ));
   sl.registerFactory(() => AuthCubit(sl<AuthRepository>(), sl<SecureStorageService>()));
 
   // Sync stack — every endpoint from config, never hardcoded.
-  const endpoints = ShopEndpoints.demo;
+  // Live Supabase backend (project `aladawyshop`). The anon key rides the
+  // Dio `apikey` header; Supabase rejects requests without it.
+  const endpoints = ShopEndpoints.supabase;
   sl.registerSingleton<ShopEndpoints>(endpoints);
+  const supabase = SupabaseConfig.fromEnvironment;
+  sl.registerSingleton<SupabaseConfig>(supabase);
   final dio = DioFactory.create(
     company: company,
     secureStorage: sl<SecureStorageService>(),
     baseUrl: endpoints.baseUrl,
+    apiKey: supabase.anonKey,
   );
   sl.registerSingleton<Dio>(dio);
+
+  // Real Supabase sign-in. `AuthRepository` (demo gate) stays registered for
+  // the local screens; this client is the one that yields a usable JWT.
+  sl.registerLazySingleton<SupabaseAuthClient>(() => SupabaseAuthClient(
+        dio: sl<Dio>(),
+        supabaseUrl: sl<SupabaseConfig>().url,
+        anonKey: sl<SupabaseConfig>().anonKey,
+      ));
+
   sl.registerLazySingleton<SyncTransport>(() => DioSyncTransport(
         dio: sl<Dio>(),
         endpoint: sl<ShopEndpoints>().pushPath,
       ));
-  sl.registerLazySingleton<PullTransport>(() => DioPullTransport.withConfig(
+  // Pull goes through the Postgres RPC (POST /rest/v1/rpc/<fn>): the function
+  // pages on the composite `(updated_at, id)` cursor server-side.
+  sl.registerLazySingleton<PullTransport>(() => DioRpcPullTransport.withConfig(
         dio: sl<Dio>(),
         endpoint: sl<ShopEndpoints>().pullPath,
         company: sl<CompanyConfig>(),

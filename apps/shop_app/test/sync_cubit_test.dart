@@ -143,4 +143,65 @@ void main() {
     final repo = ProductRepository(db: db, company: supplies);
     expect((await repo.byCode('229'))!.deletedAt, 123);
   });
+
+  // ── regression: the REAL server payload shape ──
+  // The RPC always returns `server_id`; seeded local rows never have one, so
+  // a lookup that prefers server_id with no code fallback matches nothing and
+  // silently drops every row. These pin the merge to the live shape.
+
+  test('applier links a seeded row (server_id NULL) via its code', () async {
+    final repo = ProductRepository(db: db, company: supplies);
+    final before = await repo.byCode('229');
+    expect(before!.serverId, isNull); // seeded locally, no server link yet
+
+    await applyProductRecords(db, supplies, [
+      {
+        'server_id': 'srv-229-uuid',
+        'code': '229',
+        'name_ar': 'بكرة لاصق كريستال ١٥٠ متر',
+        'retail_price': 44,
+        'wholesale_price': 41,
+        'server_updated_at': 1790672094210,
+      },
+    ]);
+
+    final after = await repo.byCode('229');
+    expect(after!.retailPrice, 44.0);
+    expect(after.wholesalePrice, 41.0);
+    // The code fallback must UPGRADE the link to the hard server id.
+    expect(after.serverId, 'srv-229-uuid');
+    expect(after.serverUpdatedAt, 1790672094210);
+  });
+
+  test('applier merges by server_id once the link exists', () async {
+    await applyProductRecords(db, supplies, [
+      {'server_id': 'srv-1', 'code': '229', 'retail_price': 44, 'server_updated_at': 100},
+    ]);
+    // Same server id, but a *different* code: still the same row.
+    await applyProductRecords(db, supplies, [
+      {'server_id': 'srv-1', 'code': 'RENAMED', 'retail_price': 55, 'server_updated_at': 200},
+    ]);
+    final repo = ProductRepository(db: db, company: supplies);
+    expect((await repo.byCode('229'))!.retailPrice, 55.0);
+    expect(await repo.byCode('RENAMED'), isNull); // code is not the key anymore
+  });
+
+  test('applier ignores genuinely unknown server rows', () async {
+    await applyProductRecords(db, supplies, [
+      {'server_id': 'srv-new', 'code': 'NOT-IN-SEED', 'retail_price': 5, 'server_updated_at': 9},
+    ]);
+    final repo = ProductRepository(db: db, company: supplies);
+    expect(await repo.byCode('NOT-IN-SEED'), isNull);
+  });
+
+  test('applier does not let a stale server row overwrite a newer local one', () async {
+    await applyProductRecords(db, supplies, [
+      {'server_id': 'srv-2', 'code': '229', 'retail_price': 50, 'server_updated_at': 500},
+    ]);
+    await applyProductRecords(db, supplies, [
+      {'server_id': 'srv-2', 'code': '229', 'retail_price': 50, 'server_updated_at': 500},
+    ]);
+    final repo = ProductRepository(db: db, company: supplies);
+    expect((await repo.byCode('229'))!.retailPrice, 50.0);
+  });
 }
