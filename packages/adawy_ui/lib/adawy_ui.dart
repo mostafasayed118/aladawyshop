@@ -4,6 +4,7 @@
 /// Theme (colorScheme-driven), tokens, GlassCard, AdawyAppBar, SectionHeader.
 library adawy_ui;
 
+export 'src/preview/adawy_preview.dart';
 export 'src/responsive/adawy_grid.dart';
 export 'src/responsive/app_breakpoints.dart';
 export 'src/responsive/responsive_layout_builder.dart';

@@ -1,7 +1,6 @@
 import 'dart:io' show Platform;
 
-import 'package:device_preview/device_preview.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -26,11 +25,9 @@ Future<void> main() async {
   }
   await initDI();
   runApp(
-    // Debug-only device frames; enabled: kDebugMode makes the wrapper a
-    // pass-through in release builds (no panels, no overlay).
-    DevicePreview(
-      enabled: kDebugMode,
-      builder: (_) => const ShopApp(),
-    ),
+    // Device frames behind the DEVICE_PREVIEW dart-define (adawy_ui gate):
+    // flutter run --dart-define=DEVICE_PREVIEW=true — off by default,
+    // release-safe pass-through.
+    adawyPreview(app: const ShopApp()),
   );
 }
