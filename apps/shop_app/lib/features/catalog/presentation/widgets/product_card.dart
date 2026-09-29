@@ -72,7 +72,7 @@ class ProductCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (p.bestSeller || p.isNew)
+                if (p.bestSeller || p.isNew || p.isWholesaleItem)
                   Positioned(
                     top: AppSpacing.xs,
                     left: AppSpacing.xs,
@@ -83,6 +83,14 @@ class ProductCard extends StatelessWidget {
                         if (p.isNew) _badge(context, str.newItem, accent),
                       ],
                     ),
+                  ),
+                // Wholesale badge rides bottom-right so the best-seller/new
+                // pills never collide with it on a small grid cell.
+                if (p.isWholesaleItem)
+                  Positioned(
+                    bottom: AppSpacing.xs,
+                    right: AppSpacing.xs,
+                    child: _badge(context, str.wholesaleItem, accent),
                   ),
               ],
             ),
@@ -99,7 +107,7 @@ class ProductCard extends StatelessWidget {
                       '${strategy.price(p).toStringAsFixed(0)} ${str.egp} / ${str.unitLabel(p.unit)}',
                       style: tt.titleSmall?.copyWith(color: accent, fontWeight: FontWeight.w900)),
                 ),
-                if (p.wholesalePrice != null && p.wholesalePrice! < p.retailPrice)
+                if (p.isWholesaleItem)
                   Icon(Icons.trending_down_rounded, size: 13, color: accent),
                 if (onAdd != null)
                   IconButton(

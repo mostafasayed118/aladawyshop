@@ -78,4 +78,58 @@ void main() {
     expect(find.byIcon(Icons.inventory_2_rounded), findsOneWidget);
     expect(find.byType(Image), findsOneWidget); // Image widget still mounted
   });
+
+  // ── wholesale badge (T1: DERIVED flag, never a stored column) ──
+  // The rule is strictly `<`: fóil is priced 60/60 on the real shelf and has
+  // no wholesale ADVANTAGE, so it must NOT carry the badge. These two tests
+  // pin both halves of that rule so a future "is not null" refactor fails loud.
+  group('isWholesaleItem — derived rule', () {
+    test('is true only when wholesale is strictly below retail', () {
+      final tea = all.firstWhere((p) => p.code == '59'); // 30 / 28 on the shelf
+      expect(tea.retailPrice, 30);
+      expect(tea.wholesalePrice, 28);
+      expect(tea.isWholesaleItem, isTrue);
+    });
+
+    test('is false when both tiers are equal (fóil 60/60)', () {
+      final foil = all.firstWhere((p) => p.code == '363');
+      expect(foil.retailPrice, foil.wholesalePrice);
+      expect(foil.isWholesaleItem, isFalse);
+    });
+
+    test('is false when there is no wholesale tier at all', () {
+      final noTier = all.firstWhere(
+          (p) => p.wholesalePrice == null, orElse: () => all.first);
+      if (noTier.wholesalePrice == null) {
+        expect(noTier.isWholesaleItem, isFalse);
+      }
+    });
+
+    // Parity guard against the real shelf (D1: 19 of 53). If a seed edit moves
+    // this number, the badge rule changed meaning — fail loudly, review, then
+    // update the seed doc comment in the same commit.
+    test('exactly 19 of the 53 seeded items are wholesale items', () {
+      expect(all.length, 53);
+      expect(all.where((p) => p.isWholesaleItem).length, 19);
+    });
+  });
+
+  testWidgets('shows the wholesale badge on a discounted item', (t) async {
+    final tea = all.firstWhere((p) => p.code == '59'); // 30 / 28
+    await t.pumpWidget(harness(tea));
+    await t.pumpAndSettle();
+
+    expect(find.text(const AppStrings('ar').wholesaleItem), findsOneWidget);
+    expect(find.byIcon(Icons.trending_down_rounded), findsOneWidget);
+  });
+
+  testWidgets('hides the wholesale badge when tiers are equal (fóil 60/60)',
+      (t) async {
+    final foil = all.firstWhere((p) => p.code == '363');
+    await t.pumpWidget(harness(foil));
+    await t.pumpAndSettle();
+
+    expect(find.text(const AppStrings('ar').wholesaleItem), findsNothing);
+    expect(find.byIcon(Icons.trending_down_rounded), findsNothing);
+  });
 }

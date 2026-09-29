@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/injection.dart';
+import 'package:shop_app/shared/domain/pricing.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
 
@@ -40,7 +41,7 @@ class ProductDetailPage extends StatelessWidget {
         final accent =
             Theme.of(context).brightness == Brightness.dark ? scheme.primary : scheme.secondary;
         final tint = ProductCard.tintFor(p.category, scheme);
-        final cheaper = p.wholesalePrice != null && p.wholesalePrice! < p.retailPrice;
+        final cheaper = p.isWholesaleItem;
         return Scaffold(
           appBar: AdawyAppBar(title: str.productName(p.nameAr, p.nameEn)),
           body: ListView(
@@ -76,7 +77,7 @@ class ProductDetailPage extends StatelessWidget {
                     Text('#${p.code} • ${str.categoryLabel(p.category)} • ${str.unitLabel(p.unit)}',
                         style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                         textAlign: TextAlign.center),
-                    if (p.bestSeller || p.isNew) ...[
+                    if (p.bestSeller || p.isNew || p.isWholesaleItem) ...[
                       const SizedBox(height: AppSpacing.xs),
                       Wrap(
                         spacing: AppSpacing.xs,
@@ -88,6 +89,10 @@ class ProductDetailPage extends StatelessWidget {
                                     color: accent, fontWeight: FontWeight.w800)),
                           if (p.isNew)
                             Text(str.newItem,
+                                style: tt.labelMedium?.copyWith(
+                                    color: accent, fontWeight: FontWeight.w800)),
+                          if (p.isWholesaleItem)
+                            Text(str.wholesaleItem,
                                 style: tt.labelMedium?.copyWith(
                                     color: accent, fontWeight: FontWeight.w800)),
                         ],
