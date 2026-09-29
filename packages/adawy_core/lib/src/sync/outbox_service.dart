@@ -158,6 +158,20 @@ class OutboxService {
         .getSingle();
   }
 
+  /// True when a non-`acked` outbox row exists for this local entity.
+  /// Transactional pull uses it to skip server records the device still
+  /// owns (§5: "local is newer until acked"). Scoped to our company.
+  Future<bool> hasPendingOutbox({required String entityType, required String entityId}) async {
+    final row = await (_db.selectOnly(_db.syncOutbox)
+          ..addColumns([_db.syncOutbox.id])
+          ..where(_db.syncOutbox.companyId.equals(companyId) &
+              _db.syncOutbox.entityType.equals(entityType) &
+              _db.syncOutbox.entityId.equals(entityId) &
+              _db.syncOutbox.status.equals(OutboxStatus.acked.name).not()))
+        .getSingleOrNull();
+    return row != null;
+  }
+
   // ── sync_meta (§5) ──
 
   Future<void> setLastPull(String scope, int timestampMs) {
