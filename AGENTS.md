@@ -43,8 +43,10 @@ adawy_monorepo/
 ## 4. Governance (monorepo-specific)
 
 1. A package in `packages/` must serve **>= 2 apps** — otherwise it stays local to the app.
-2. Any package proven to break compatibility (first of them: `go_router`) is pinned **by exact
-   version without `^`** in every workspace member that uses it (`go_router: 18.0.2`).
+2. Any package proven to break compatibility is pinned **by exact
+   version without `^`** in every workspace member that uses it. Proven list:
+   `go_router 18.0.2`, `pdf 3.13.1`, `printing 5.15.1` (T11: verified latest
+   stable on pub.dev at task time, then locked).
    Same rule for tooling: `melos 7.8.2` is activated globally at the exact workspace version —
    never let the global install drift ahead of the workspace.
 3. `dartz` stays in `adawy_core` (extracted code uses it). Switching to `fpdart` is a separate
@@ -92,6 +94,32 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
   auto-push only ever considers `pending`; `failed` rows wait for the user's
   retry button (`manualRetry` resets to `pending` + zeroes `retry_count`,
   key unchanged). Enforced in `SyncEngine`, documented on the class.
+* Pull paging is **since-window, offset always 0** (T11 §10 fix — real data-loss
+  bug: advancing `since` + accumulating `offset` double-skips; record 500 never
+  arrived in the §10 resume test). Every fetch re-queries the window head;
+  per-page cursor commits stay (crash resume). A non-advancing page repeats
+  until `maxPages` throws — loud, never silent. Fakes must model the documented
+  server (honors `since`); offset-keyed scripts model a non-contractual server.
+* Restart tests (close/reopen) need a **FILE** database in `systemTemp`
+  (`NativeDatabase(File(...))`) — memory dies with the connection and proves
+  nothing. Always `await db.close()` before reopen (Windows file lock).
+* Test-only clash: `isNull` is exported by both `drift` and `matcher` — drop
+  the `drift` import when the test file doesn't need it.
+* Quote PDF (T11, `shop_app`): Amiri-Regular bundled in
+  `assets/fonts/` + `OFL-Amiri.txt` (OFL license on disk). DECISION (approved):
+  Amiri, not Cairo — Cairo is variable-only upstream; Amiri static TTF has
+  verified Arabic coverage (6710 glyphs). Visual identity differs from the app
+  theme deliberately (print ≠ screen). `TableHelper.fromTextArray` does NOT
+  inherit ambient `Directionality` — pass `headerDirection` + `tableDirection`
+  rtl explicitly or `48 ج.م` orders LTR (caught by the PyMuPDF raster gate).
+  `pw.Document(compress:)` exists — tests use `false` for structural asserts.
+* App icons without new deps (T11): PIL + the bundled Amiri TTF render `ع`
+  paper-on-bronzeDeep 1024 master → 5 Android mipmaps (RGBA) + all iOS
+  appiconset files flattened on bronze (iOS forbids transparency; filenames +
+  `Contents.json` untouched). Splash = flat brand colors only, no bitmap:
+  paper `#FAF8F2` (`drawable*`), darkBg `#121417` (`drawable-night*` — the
+  `values-night` theme reuses the same drawable name, so the `-night` folder
+  is what actually switches it), iOS storyboard bg to paper RGB.
 
 ## 6. Workflow
 
