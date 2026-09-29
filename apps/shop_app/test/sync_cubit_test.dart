@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/data/repositories/product_pull_mapper.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';

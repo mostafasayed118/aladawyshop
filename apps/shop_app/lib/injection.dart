@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'shared/config/shop_endpoints.dart';
 import 'data/database/app_database.dart';
 import 'data/repositories/repositories.dart';
+import 'data/repositories/product_pull_mapper.dart';
 import 'data/database/seed.dart';
 import 'features/quote/presentation/cubit/cart_cubit.dart';
 import 'features/sync/services/connectivity.dart';
