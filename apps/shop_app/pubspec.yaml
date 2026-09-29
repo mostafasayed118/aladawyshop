@@ -30,6 +30,12 @@ dependencies:
   printing: 5.15.1
   share_plus: ^13.3.0
   window_manager: ^0.5.2
+  # dev-only USE (enabled: kDebugMode, pass-through in release) — regular
+  # dependency because lib/ imports of dev_dependencies fail the zero-lint
+  # gate (depend_on_referenced_packages). 3.0.0 REJECTED (T12): uses
+  # ui.HitTestCallback/onHitTest absent from our pinned SDK despite its own
+  # flutter >=3.47 claim — AOT build breaks; 1.3.1 exact-pinned (§4.2).
+  device_preview: 1.3.1
 
 dev_dependencies:
   flutter_test:
