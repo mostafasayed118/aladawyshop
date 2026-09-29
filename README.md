@@ -35,6 +35,33 @@ melos run analyze   # must end: No issues found!
 melos run test      # all package + app tests green
 ```
 
+## Running shop_app
+
+```powershell
+cd apps\shop_app
+flutter run -d windows          # desktop window (window_manager) + DevicePreview panels in debug
+flutter run                     # Android device — desktop-only plugins are platform-guarded
+```
+
+## Offline-first push (shop_app → Supabase)
+
+Quotes are written locally (Drift) first, then the sync outbox pushes them to
+the deployed Edge Function `push_outbox_batch` (JWT sub → user_companies
+membership + role check, atomic `push_create_quote` RPC, PK-based idempotency —
+resending the same outbox key returns 200 + the original row, never a
+duplicate).
+
+Live end-to-end check — **OFF by default**; the normal suite
+(`melos run test`) never touches the cloud:
+
+```powershell
+cd apps\shop_app
+flutter test test/push_live_test.dart --dart-define=RUN_LIVE_PUSH=true
+```
+
+The live test leaves its quote in the cloud deliberately — it is the evidence
+of the first real push.
+
 ## Running pack_app
 
 ```powershell
