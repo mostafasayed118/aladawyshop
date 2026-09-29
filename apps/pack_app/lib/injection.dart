@@ -1,6 +1,9 @@
 import 'package:get_it/get_it.dart';
 
 import 'features/admin/data/pack_admin_repository.dart';
+import 'features/admin/export/data/archive_xlsx_writer.dart';
+import 'features/admin/export/domain/export_quotes_usecase.dart';
+import 'features/admin/export/domain/xlsx_writer.dart';
 import 'features/builder/data/pack_api_client.dart';
 import 'features/builder/data/pack_repository.dart';
 
@@ -18,4 +21,11 @@ Future<void> initDI() async {
         : MockPackRepository(),
   );
   sl.registerLazySingleton<PackAdminRepository>(() => PackAdminRepository());
+  sl.registerLazySingleton<XlsxWriter>(() => const ArchiveXlsxWriter());
+  sl.registerLazySingleton<ExportQuotesUseCase>(
+    () => ExportQuotesUseCase(
+      repository: sl<PackAdminRepository>(),
+      writer: sl<XlsxWriter>(),
+    ),
+  );
 }
