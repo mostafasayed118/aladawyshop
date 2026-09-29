@@ -28,6 +28,7 @@ dependencies:
   flutter_animate: 4.5.2
   pdf: 3.13.1
   printing: 5.15.1
+  share_plus: ^13.3.0
   window_manager: ^0.5.2
 
 dev_dependencies:

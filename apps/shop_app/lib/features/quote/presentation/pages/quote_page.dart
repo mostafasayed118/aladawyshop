@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:printing/printing.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
@@ -68,11 +72,25 @@ class _QuotePageState extends State<QuotePage> {
     await Printing.layoutPdf(onLayout: (_) async => bytes);
   }
 
+  /// Shares the quote PDF via the system share sheet (WhatsApp included).
+  /// share_plus v13 needs a real file on disk — bytes go to the temp dir
+  /// first; the cover text rides along in [ShareParams].
   Future<void> _sharePdf(CartCubit cart, bool wholesale) async {
     final bytes = await _buildPdf(cart, wholesale);
     if (bytes == null || !mounted) return;
-    final stamp = DateTime.now().millisecondsSinceEpoch;
-    await Printing.sharePdf(bytes: bytes, filename: 'quote-$stamp.pdf');
+    try {
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/quote-$stamp.pdf');
+      await file.writeAsBytes(bytes);
+      if (!mounted) return;
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile(file.path, mimeType: 'application/pdf')],
+        text: context.str.quoteShareCover,
+      ));
+    } catch (e) {
+      if (mounted) setState(() => _error = '$e');
+    }
   }
 
   Future<void> _send(CartCubit cart, bool wholesale) async {

@@ -110,6 +110,10 @@ class AppStrings {
   String get pdfDate => isAr ? 'التاريخ' : 'Date';
   String get pdfPreview => isAr ? 'معاينة PDF' : 'Preview PDF';
   String get pdfShare => isAr ? 'مشاركة PDF' : 'Share PDF';
+  /// Share sheet cover text accompanying the quote PDF file (share_plus).
+  String get quoteShareCover => isAr
+      ? 'طلب عرض سعر من العدوي شوب — مرفق PDF بالأصناف والأسعار'
+      : 'Quote request from AlAdawy Shop — PDF attached with items and prices';
   String get online => isAr ? 'متصل' : 'Online';
   String get offline => isAr ? 'غير متصل' : 'Offline';
   String get syncNow => isAr ? 'مزامنة الآن' : 'Sync now';
@@ -349,4 +353,67 @@ class AppStrings {
       ? const ['السعودية', 'الكويت', 'البحرين', 'ليبيا']
       : const ['Saudi Arabia', 'Kuwait', 'Bahrain', 'Libya'];
   String get packContactSection => isAr ? 'تواصل مباشر' : 'Direct';
+
+  // ── Bag Builder wizard (phase 3) ──────────────────────────────────────
+  String get packBuilderFrom => isAr ? 'مستوحى من' : 'Based on';
+  String get packStepLayers => isAr ? 'عدد الطبقات' : 'How many layers';
+  String get packStepLayersSub => isAr
+      ? 'كل كيس عبارة عن رقائق ملحومة مع بعض — اختار العمق اللي منتجك محتاجه'
+      : 'Every bag is a stack of bonded films — pick the depth your product needs';
+  String get packStepShape => isAr ? 'شكل الكيس' : 'Bag shape';
+  String get packStepShapeSub => isAr
+      ? 'الشكل بيحدد طريقة الوقوف والاستخدام على الرف'
+      : 'The format decides how it stands and how it is used on the shelf';
+  String get packStepSize => isAr ? 'المقاس' : 'Size';
+  String get packStepSizeSub =>
+      isAr ? 'من أكياس القهوة الصغيرة لحد أكياس 20 كجم' : 'From small coffee pouches up to 20 kg sacks';
+  String get packStepMaterial => isAr ? 'عائلة الخامة' : 'Material family';
+  String get packStepMaterialSub => isAr
+      ? 'الخامة بتحدد مدة الصلاحية وقابلية التدوير'
+      : 'The film family decides shelf life and end-of-life story';
+  String get packStepFinish => isAr ? 'التشطيب' : 'Finish';
+  String get packStepFinishSub =>
+      isAr ? 'إحساس السطح وشكل الطباعة' : 'How the surface feels and how the print reads';
+  String get packStepExtras => isAr ? 'إضافات' : 'Extras';
+  String get packStepExtrasSub =>
+      isAr ? 'اختار كل اللي ينطبق — اختياري' : 'Select all that apply — optional';
+  String get packStepQuantity => isAr ? 'الكمية' : 'Quantity';
+  String get packStepQuantitySub => isAr
+      ? 'التسعير بيتحسن جذريًا فوق 25,000 وحدة'
+      : 'Pricing improves materially above 25,000 units';
+  String get packStepAbout => isAr ? 'بيانات صاحب الطلب' : 'Your details';
+  String get packStepAboutSub =>
+      isAr ? 'عشان نعرف نرجع لك بمين' : 'So we know who to come back to';
+  String get packStepContact => isAr ? 'التواصل' : 'Contact';
+  String get packStepContactSub =>
+      isAr ? 'راجع البيانات وابعت — هنرد خلال يوم عمل' : 'Review and send — we reply within one business day';
+  String get packFieldFirstName => isAr ? 'الاسم الأول' : 'First name';
+  String get packFieldLastName => isAr ? 'اسم العائلة' : 'Last name';
+  String get packFieldCompany => isAr ? 'الشركة (اختياري)' : 'Company (optional)';
+  String get packFieldCountry => isAr ? 'البلد' : 'Country';
+  String get packFieldEmail => isAr ? 'البريد الإلكتروني' : 'Email';
+  String get packFieldPhone => isAr ? 'رقم الموبايل' : 'Phone number';
+  String get packFieldNotes => isAr
+      ? 'ملاحظات عن المنتج (اختياري)'
+      : 'Notes about your product (optional)';
+  String get packFieldRequired => isAr ? 'مطلوب' : 'Required';
+  String get packFieldEmailInvalid => isAr ? 'بريد غير صالح' : 'Invalid email';
+  String get packNext => isAr ? 'التالي' : 'Next';
+  String get packBack => isAr ? 'رجوع' : 'Back';
+  String get packStepOf => isAr ? 'من' : 'of';
+  String get packSummaryTitle => isAr ? 'ملخص المواصفات' : 'Your spec';
+  String get packSummaryEmpty => isAr
+      ? 'لسه مفيش اختيارات — ابدأ من أول خطوة'
+      : 'Nothing selected yet — start at step one';
+  String get packSubmitCta => isAr ? 'ابعت طلب عرض السعر' : 'Request a quote';
+  String get packSubmitting => isAr ? 'جاري الإرسال…' : 'Sending…';
+  String get packSubmitError =>
+      isAr ? 'تعذر الإرسال — جرب تاني' : 'Could not send — please try again';
+  String get packSuccessTitle => isAr ? 'استلمنا طلبك' : 'We have your request';
+  String get packSuccessBody => isAr
+      ? 'فريق العروض هيراجع المواصفات ويرجع لك بعرض سعر خلال يوم عمل.'
+      : 'Our quoting team will review the spec and come back with a price within one business day.';
+  String get packSuccessRef => isAr ? 'رقم المرجع' : 'Reference';
+  String get packSuccessNewQuote => isAr ? 'مواصفات جديدة' : 'Build another';
+  String get packSuccessHome => isAr ? 'الرئيسية' : 'Home';
 }
