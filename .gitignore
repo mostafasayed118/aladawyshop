@@ -35,3 +35,6 @@ build/
 
 # Melos
 .melos_tool/
+
+# Supabase CLI local state (tokens, branch links)
+supabase/.temp/
