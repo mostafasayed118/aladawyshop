@@ -10,6 +10,8 @@ import 'shop/catalog_cubit.dart';
 import 'shop/catalog_page.dart';
 import 'shop/product_detail_page.dart';
 import 'shop/quote_page.dart';
+import 'shop/sync_bootstrap.dart';
+import 'shop/sync_cubit.dart';
 
 /// Auth-gated routes. Inter-layer navigation is `push` (Back works);
 /// the terminal biometric layer `go`es home, clearing the auth stack.
@@ -62,8 +64,9 @@ final shopRouter = GoRouter(
         providers: [
           BlocProvider(create: (_) => sl<CartCubit>()),
           BlocProvider(create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load()),
+          BlocProvider(create: (_) => sl<SyncCubit>()),
         ],
-        child: child,
+        child: SyncBootstrap(child: child),
       ),
       routes: [
         GoRoute(path: '/home', builder: (_, _) => const ShopCatalogPage()),

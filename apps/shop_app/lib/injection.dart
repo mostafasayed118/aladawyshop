@@ -11,7 +11,9 @@ import 'config.dart';
 import 'db/app_database.dart';
 import 'db/repositories.dart';
 import 'shop/cart_cubit.dart';
+import 'shop/connectivity.dart';
 import 'shop/quote_service.dart';
+import 'shop/sync_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -83,6 +85,17 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
         company: sl(),
       ));
   sl.registerFactory(CartCubit.new);
+  // Sync UI stack (§8 + §3 triggers). Connectivity is a DEMO-ONLY manual
+  // switch until `connectivity_plus` lands (same policy as AuthConfig).
+  sl.registerSingleton(ManualConnectivity());
+  sl.registerFactory(() => SyncCubit(
+        push: sl(),
+        pull: sl(),
+        outbox: sl(),
+        connectivity: sl(),
+        productsApply: (records) =>
+            applyProductRecords(sl<AppDatabase>(), sl<CompanyConfig>(), records),
+      ));
 }
 
 Future<File> _dbFile() async {

@@ -8,6 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'catalog_cubit.dart';
 import 'cart_cubit.dart';
 import 'product_card.dart';
+import 'sync_banner.dart';
+import 'sync_cubit.dart';
 
 /// Shop catalog: 6 category chips + product grid + search + instant
 /// retail/wholesale switch. Card tap `push`es the detail screen, [+] adds to
@@ -53,8 +55,18 @@ class ShopCatalogPage extends StatelessWidget {
               ),
             );
           }
-          return CustomScrollView(
+          return RefreshIndicator(
+            onRefresh: () => context
+                .read<SyncCubit>()
+                .pullCatalog(onPulled: context.read<CatalogCubit>().load),
+            child: CustomScrollView(
             slivers: [
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: SyncBanner(),
+                ),
+              ),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -133,6 +145,7 @@ class ShopCatalogPage extends StatelessWidget {
                 ),
               ),
             ],
+            ),
           );
         },
       ),

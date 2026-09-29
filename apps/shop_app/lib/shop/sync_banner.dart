@@ -1,0 +1,74 @@
+import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:shop_app/injection.dart';
+import 'connectivity.dart';
+import 'sync_cubit.dart';
+
+/// Sync status banner (sync-design.md §8): online/offline dot + pending
+/// counter + "sync now" + last successful sync. The trailing switch flips the
+/// DEMO-ONLY [ManualConnectivity] (stand-in for `connectivity_plus`).
+class SyncBanner extends StatelessWidget {
+  const SyncBanner({super.key});
+
+  static String clock(DateTime t) =>
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return BlocBuilder<SyncCubit, SyncState>(
+      builder: (context, s) {
+        final cubit = context.read<SyncCubit>();
+        final dot = s.online ? scheme.primary : scheme.error;
+        return GlassCard(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.online ? str.online : str.offline,
+                      style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      s.pending == 0 && s.lastSuccess != null
+                          ? str.lastSync(clock(s.lastSuccess!))
+                          : str.pendingSync(s.pending),
+                      style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              if (s.syncing)
+                const SizedBox(
+                    width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              else
+                TextButton.icon(
+                  onPressed: s.online ? cubit.syncNow : null,
+                  icon: const Icon(Icons.sync_rounded, size: 18),
+                  label: Text(str.syncNow),
+                ),
+              Switch(
+                value: s.online,
+                onChanged: (v) => sl<ManualConnectivity>().setOnline(v),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

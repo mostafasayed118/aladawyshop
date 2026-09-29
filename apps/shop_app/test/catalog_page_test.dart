@@ -13,22 +13,27 @@ import 'package:shop_app/injection.dart';
 import 'package:shop_app/shop/cart_cubit.dart';
 import 'package:shop_app/shop/catalog_cubit.dart';
 import 'package:shop_app/shop/catalog_page.dart';
+import 'package:shop_app/shop/connectivity.dart';
 import 'package:shop_app/shop/product_detail_page.dart';
 import 'package:shop_app/shop/quote_page.dart';
+import 'package:shop_app/shop/sync_cubit.dart';
+import 'fakes.dart';
 
 /// T8 gate: catalog widget test — grid renders, chip filters, search filters,
 /// wholesale toggle reprices instantly, card tap `push`es detail (Back pops).
 void main() {
   late AppDatabase db;
+  late CompanyConfig supplies;
 
   setUp(() async {
     await sl.reset();
     db = AppDatabase(NativeDatabase.memory());
-    final supplies = CompanyConfig('supplies');
+    supplies = CompanyConfig('supplies');
     await seedSupplies(db, supplies);
     sl.registerSingleton<AppDatabase>(db);
     sl.registerSingleton<ProductRepository>(
         ProductRepository(db: db, company: supplies));
+    sl.registerSingleton(ManualConnectivity());
   });
 
   tearDown(() async {
@@ -36,7 +41,18 @@ void main() {
     await db.close();
   });
 
-  Widget catalogHarness(CatalogCubit cubit, CartCubit cart) => MaterialApp(
+  SyncCubit makeSync() {
+    final outbox = OutboxService(db: db, company: supplies);
+    return SyncCubit(
+      push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
+      pull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      outbox: outbox,
+      connectivity: sl<ManualConnectivity>(),
+      productsApply: (_) async {},
+    );
+  }
+
+  Widget catalogHarness(CatalogCubit cubit, CartCubit cart, SyncCubit sync) => MaterialApp(
         locale: const Locale('ar'),
         supportedLocales: const [Locale('ar'), Locale('en')],
         localizationsDelegates: const [
@@ -48,6 +64,7 @@ void main() {
           providers: [
             BlocProvider.value(value: cart),
             BlocProvider.value(value: cubit),
+            BlocProvider.value(value: sync),
           ],
           child: const ShopCatalogPage(),
         ),
@@ -55,7 +72,7 @@ void main() {
 
   testWidgets('grid renders, chip + search filter, switch reprices', (t) async {
     final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
-    await t.pumpWidget(catalogHarness(cubit, CartCubit()));
+    await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
     await t.pumpAndSettle();
     expect(find.text('كيس زيبر مكسرات'), findsOneWidget);
     expect(find.text('أعواد شيش طاووك'), findsOneWidget);
@@ -75,9 +92,18 @@ void main() {
     await t.enterText(find.byType(TextField), '');
     await t.pumpAndSettle();
     expect(find.textContaining('245 ج.م'), findsNothing);
-    await t.tap(find.byType(Switch));
+    // Two Switches on screen (wholesale + banner connectivity): the wholesale
+    // one is the only OFF switch here (banner starts online).
+    final wholesaleSwitch =
+        find.byWidgetPredicate((w) => w is Switch && w.value == false);
+    expect(wholesaleSwitch, findsOneWidget);
+    await t.tap(wholesaleSwitch);
     await t.pumpAndSettle();
     expect(find.textContaining('245 ج.م'), findsOneWidget);
+
+    // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(milliseconds: 200));
   });
 
   testWidgets('card tap pushes detail, Back pops to grid', (t) async {
@@ -91,6 +117,7 @@ void main() {
               BlocProvider(
                   create: (_) =>
                       CatalogCubit(repo: sl<ProductRepository>())..load()),
+              BlocProvider(create: (_) => makeSync()),
             ],
             child: child,
           ),
@@ -125,5 +152,9 @@ void main() {
     await t.tap(find.byIcon(Icons.arrow_back_rounded));
     await t.pumpAndSettle();
     expect(find.text('أعواد شيش طاووك'), findsOneWidget);
+
+    // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(milliseconds: 200));
   });
 }

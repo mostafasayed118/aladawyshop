@@ -96,6 +96,11 @@ class AppStrings {
   String get wholesaleCheaper => isAr ? 'سعر الجملة أقل ✔' : 'Wholesale cheaper ✔';
   String get addToQuote => isAr ? 'أضف للعرض' : 'Add to quote';
   String get remove => isAr ? 'حذف' : 'Remove';
+  String get online => isAr ? 'متصل' : 'Online';
+  String get offline => isAr ? 'غير متصل' : 'Offline';
+  String get syncNow => isAr ? 'مزامنة الآن' : 'Sync now';
+  String pendingSync(int n) => isAr ? '$n بانتظار المزامنة' : '$n pending sync';
+  String lastSync(String time) => isAr ? 'آخر مزامنة ناجحة: $time' : 'Last synced: $time';
 
   String categoryLabel(String arKey) {
     if (isAr) return arKey;

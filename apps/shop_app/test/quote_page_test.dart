@@ -12,8 +12,11 @@ import 'package:shop_app/db/seed.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/shop/cart_cubit.dart';
 import 'package:shop_app/shop/catalog_cubit.dart';
+import 'package:shop_app/shop/connectivity.dart';
 import 'package:shop_app/shop/quote_page.dart';
 import 'package:shop_app/shop/quote_service.dart';
+import 'package:shop_app/shop/sync_cubit.dart';
+import 'fakes.dart';
 
 /// T9 gate (UI): prefilled cart → send → localized confirmation + cleared cart.
 void main() {
@@ -54,6 +57,15 @@ void main() {
       ..add((await products.byCode('229'))!)
       ..add((await products.byCode('229'))!);
     final catalog = CatalogCubit(repo: products)..load();
+    final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
+    final sync = SyncCubit(
+      push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
+      pull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      outbox: outbox,
+      connectivity: ManualConnectivity(),
+      productsApply: (_) async {},
+      writeDebounce: const Duration(milliseconds: 1),
+    );
 
     await t.pumpWidget(MaterialApp.router(
       routerConfig: GoRouter(
@@ -65,6 +77,7 @@ void main() {
               providers: [
                 BlocProvider.value(value: cart),
                 BlocProvider.value(value: catalog),
+                BlocProvider.value(value: sync),
               ],
               child: const QuotePage(),
             ),
@@ -91,5 +104,9 @@ void main() {
     expect(find.textContaining('فاضي'), findsOneWidget);
     expect(cart.state.lines, isEmpty);
     expect((await sl<QuoteRepository>().all()).length, 1);
+
+    // SyncCubit is provided by value (never auto-closed) — close + flush.
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
   });
 }

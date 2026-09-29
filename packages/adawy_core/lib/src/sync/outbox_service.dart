@@ -37,6 +37,23 @@ class OutboxService {
   /// Company this service instance is bound to.
   String get companyId => _company.companyId;
 
+  /// Rows awaiting push for this company (`pending` only — `failed` is
+  /// terminal until manual retry, `syncing` is in-flight).
+  Future<int> pendingCount() async {
+    final query = _db.select(_db.syncOutbox)
+      ..where((t) =>
+          t.companyId.equals(companyId) & t.status.equals(OutboxStatus.pending.name));
+    return query.get().then((rows) => rows.length);
+  }
+
+  /// Live version of [pendingCount] — drives the sync UI counter (§8).
+  Stream<int> watchPendingCount() {
+    final query = _db.select(_db.syncOutbox)
+      ..where((t) =>
+          t.companyId.equals(companyId) & t.status.equals(OutboxStatus.pending.name));
+    return query.watch().map((rows) => rows.length);
+  }
+
   /// Exposed so app code can wrap its write + [enqueue] in one transaction.
   SyncSchemaDb get db => _db;
 

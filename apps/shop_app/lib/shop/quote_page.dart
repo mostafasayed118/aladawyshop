@@ -8,6 +8,7 @@ import 'cart_cubit.dart';
 import 'catalog_cubit.dart';
 import 'pricing.dart';
 import 'quote_service.dart';
+import 'sync_cubit.dart';
 
 /// Quote cart — add/remove/quantities + **send without payment**.
 /// The tier follows the catalog switch (single source: [CatalogCubit]).
@@ -31,6 +32,8 @@ class _QuotePageState extends State<QuotePage> {
       await sl<QuoteService>().submitQuote(lines: cart.state.lines, wholesale: wholesale);
       cart.clear();
       if (!mounted) return;
+      // Trigger 4 (§3): debounced push 2s after the local write.
+      context.read<SyncCubit>().syncAfterWrite();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.str.quoteSent)),
       );
