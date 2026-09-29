@@ -1,0 +1,14 @@
+name: adawy_monorepo
+description: Adawy Group monorepo — 10 apps + shared packages. Workspace root, not published.
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+
+workspace:
+  # NOTE: apps/* joins the workspace with the first app (shop_app).
+  # A glob matching zero packages fails resolution, so it stays out until then.
+  - packages/*
+
+dev_dependencies:
+  melos: ^7.3.0

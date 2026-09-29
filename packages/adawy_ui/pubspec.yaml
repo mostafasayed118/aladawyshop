@@ -1,0 +1,8 @@
+name: adawy_ui
+description: Shared UI kit for Adawy apps — theme, GlassCard, AdawyAppBar, SectionHeader.
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+
+resolution: workspace

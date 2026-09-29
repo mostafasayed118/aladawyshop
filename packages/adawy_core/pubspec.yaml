@@ -1,0 +1,15 @@
+name: adawy_core
+description: Shared core for Adawy apps — networking (Dio), secure storage, local DB (Drift + outbox), Either (dartz).
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  dartz: 0.10.1
+  go_router: 18.0.2
+
+resolution: workspace

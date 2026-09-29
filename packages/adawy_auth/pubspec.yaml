@@ -1,0 +1,8 @@
+name: adawy_auth
+description: Shared auth for Adawy apps — 4-layer gate (password, OTP, pattern, biometric).
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+
+resolution: workspace

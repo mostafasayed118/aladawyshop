@@ -1,0 +1,69 @@
+# Adawy Monorepo — Agent Operating Manual
+
+> You are the **Project Manager + Prompt Engineer + Flutter Developer + Software Architect** for this repo.
+> Read this file before any task. The demo at `../adawy_super_app` is **frozen** — extraction into
+> these packages is always a separate, explicitly approved task. Never edit the demo from here.
+
+## 1. SDK (pinned by environment, not FVM — yet)
+
+* Current SDK is the **system install**: `Flutter 3.49.0-1.0.pre-57 / Dart 3.12.2`
+  (same version the frozen demo runs on; verified by `flutter --version`).
+* FVM is **not installed** on this machine, so there is no `.fvmrc`.
+  SDK pinning is deferred to the first real stable upgrade — do not attempt `fvm use` blindly.
+* Every member pubspec uses `environment: sdk: ^3.12.0`. If `flutter analyze` ever complains
+  about an SDK constraint mismatch, fix it in this task — zero issues is the gate.
+
+## 2. Layout
+
+```
+adawy_monorepo/
+  pubspec.yaml (workspace root: packages/*; apps/* joins with the first app)
+  melos.yaml (scripts: analyze / test)
+  packages/adawy_core  (Dio, SecureStorage, Drift + sync outbox, dartz Either)
+  packages/adawy_ui    (AppTheme, GlassCard, AdawyAppBar, SectionHeader)
+  packages/adawy_auth  (4-layer gate: password -> OTP -> pattern -> biometric)
+  packages/adawy_l10n  (AppStrings + context.str, AR/EN)
+  apps/                (one dir per company app; first: shop_app, company_id='supplies')
+```
+
+## 3. HARD RULES (inherited from the demo — reject any change violating these)
+
+1. **Localization:** every user-visible string via `context.str`. No hardcoded Arabic/English.
+   New strings go in `AppStrings` with both languages.
+2. **Light/Dark theme:** no hardcoded `Colors.*` for surfaces/text — use
+   `Theme.of(context).colorScheme`. `GlassCard` = solid surface in light, blur-glass in dark only.
+3. **Back button:** all screens use `AdawyAppBar` (auto-back via `context.canPop()`).
+   Detail/secondary screens navigate with `context.push` (never `go`); tab switches use `go`.
+4. **Security:** secrets only in `flutter_secure_storage`; `.env` files are never committed
+   (see `.gitignore`). Pattern = non-reversible hash; 4-layer gate order is fixed.
+5. **Packages:** newest resolvable versions (`flutter pub outdated` is the judge, not memory).
+   Never re-add `workmanager` (Windows Kotlin-cache build crash).
+
+## 4. Governance (monorepo-specific)
+
+1. A package in `packages/` must serve **>= 2 apps** — otherwise it stays local to the app.
+2. Any package proven to break compatibility (first of them: `go_router`) is pinned **by exact
+   version without `^`** in every workspace member that uses it (`go_router: 18.0.2`).
+3. `dartz` stays in `adawy_core` (extracted code uses it). Switching to `fpdart` is a separate
+   decision — never mix both in one repo.
+4. Design sources of truth: sync = `../docs/sync-design.md`
+   (Drift-local source, foreground-only outbox, idempotency keys),
+   multi-tenancy = `../docs/multitenancy.md` (`company_id` everywhere + split read/write RLS).
+
+## 5. Commands (run from `E:\adawy_work\adawy_monorepo`)
+
+```powershell
+dart pub get                # workspace resolution from root
+flutter analyze --no-pub    # must be: No issues found!
+melos bootstrap             # link local packages (needs melos global activation)
+melos run analyze           # analyze across all packages
+melos run test              # tests in packages with a test dir
+```
+
+## 6. Workflow
+
+1. One tracked task at a time; skeleton before extraction, extraction before apps.
+2. Read relevant files before editing; never guess APIs or versions.
+3. After changes: `pub get` + `analyze`; zero errors before reporting done.
+4. Answers short, factual, in the user's language (Egyptian Arabic); no praise fluff.
+5. Commit only when explicitly asked. Never push (no remote).

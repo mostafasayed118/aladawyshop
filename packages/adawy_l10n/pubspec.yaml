@@ -1,0 +1,8 @@
+name: adawy_l10n
+description: Shared localization for Adawy apps — AppStrings + context.str (AR/EN).
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+
+resolution: workspace
