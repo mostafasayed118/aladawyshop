@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:adawy_core/adawy_core.dart';
 import 'package:drift/native.dart';
@@ -178,9 +178,9 @@ void main() {
       expect(report.cursor, 500);
       expect(await outbox.getLastPull('products'), 500);
 
-      // No loss, no dupes: 5 codes updated exactly, catalog still 48 rows.
+      // No loss, no dupes: 5 codes updated exactly, catalog still demoSeedProductCount rows.
       final all = await ProductRepository(db: db, company: supplies).all();
-      expect(all.length, 48);
+      expect(all.length, demoSeedProductCount);
       for (var i = 0; i < codes.length; i++) {
         final p = all.firstWhere((e) => e.code == codes[i]);
         expect(p.retailPrice, 1000.0 + i);
@@ -221,7 +221,7 @@ void main() {
       final suppliesProducts = ProductRepository(db: db, company: supplies);
       final packProducts = ProductRepository(db: db, company: pack);
 
-      expect((await suppliesProducts.all()).length, 48);
+      expect((await suppliesProducts.all()).length, demoSeedProductCount);
       expect(await suppliesProducts.byCode('X-1'), isNull);
       expect((await packProducts.byCode('X-1'))?.nameEn, 'Other tenant item');
 

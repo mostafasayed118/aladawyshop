@@ -95,7 +95,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.textContaining('بكرة لاصق'), findsOneWidget);
-    expect(find.textContaining('96'), findsOneWidget); // 2 × 48 retail
+    expect(find.textContaining('80'), findsOneWidget); // 2 × 40 retail
 
     await t.tap(find.text('أرسل الطلب (بدون دفع)'));
     await t.pumpAndSettle();

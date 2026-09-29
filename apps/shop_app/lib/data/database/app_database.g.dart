@@ -97,10 +97,12 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _imageMeta = const VerificationMeta('image');
+  static const VerificationMeta _imagePathMeta = const VerificationMeta(
+    'imagePath',
+  );
   @override
-  late final GeneratedColumn<String> image = GeneratedColumn<String>(
-    'image',
+  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
+    'image_path',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -121,6 +123,63 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
       'CHECK ("best_seller" IN (0, 1))',
     ),
     defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _minQtyMeta = const VerificationMeta('minQty');
+  @override
+  late final GeneratedColumn<int> minQty = GeneratedColumn<int>(
+    'min_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _qtyMultipleMeta = const VerificationMeta(
+    'qtyMultiple',
+  );
+  @override
+  late final GeneratedColumn<int> qtyMultiple = GeneratedColumn<int>(
+    'qty_multiple',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _isNewMeta = const VerificationMeta('isNew');
+  @override
+  late final GeneratedColumn<bool> isNew = GeneratedColumn<bool>(
+    'is_new',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_new" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _sourceUrlMeta = const VerificationMeta(
+    'sourceUrl',
+  );
+  @override
+  late final GeneratedColumn<String> sourceUrl = GeneratedColumn<String>(
+    'source_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _serverIdMeta = const VerificationMeta(
     'serverId',
@@ -178,8 +237,13 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     retailPrice,
     wholesalePrice,
     unit,
-    image,
+    imagePath,
     bestSeller,
+    description,
+    minQty,
+    qtyMultiple,
+    isNew,
+    sourceUrl,
     serverId,
     serverUpdatedAt,
     deletedAt,
@@ -270,16 +334,52 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     } else if (isInserting) {
       context.missing(_unitMeta);
     }
-    if (data.containsKey('image')) {
+    if (data.containsKey('image_path')) {
       context.handle(
-        _imageMeta,
-        image.isAcceptableOrUnknown(data['image']!, _imageMeta),
+        _imagePathMeta,
+        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
       );
     }
     if (data.containsKey('best_seller')) {
       context.handle(
         _bestSellerMeta,
         bestSeller.isAcceptableOrUnknown(data['best_seller']!, _bestSellerMeta),
+      );
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('min_qty')) {
+      context.handle(
+        _minQtyMeta,
+        minQty.isAcceptableOrUnknown(data['min_qty']!, _minQtyMeta),
+      );
+    }
+    if (data.containsKey('qty_multiple')) {
+      context.handle(
+        _qtyMultipleMeta,
+        qtyMultiple.isAcceptableOrUnknown(
+          data['qty_multiple']!,
+          _qtyMultipleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_new')) {
+      context.handle(
+        _isNewMeta,
+        isNew.isAcceptableOrUnknown(data['is_new']!, _isNewMeta),
+      );
+    }
+    if (data.containsKey('source_url')) {
+      context.handle(
+        _sourceUrlMeta,
+        sourceUrl.isAcceptableOrUnknown(data['source_url']!, _sourceUrlMeta),
       );
     }
     if (data.containsKey('server_id')) {
@@ -358,14 +458,34 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.string,
         data['${effectivePrefix}unit'],
       )!,
-      image: attachedDatabase.typeMapping.read(
+      imagePath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}image'],
+        data['${effectivePrefix}image_path'],
       )!,
       bestSeller: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}best_seller'],
       )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      minQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}min_qty'],
+      )!,
+      qtyMultiple: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty_multiple'],
+      )!,
+      isNew: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_new'],
+      )!,
+      sourceUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_url'],
+      ),
       serverId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}server_id'],
@@ -403,11 +523,27 @@ class Product extends DataClass implements Insertable<Product> {
   final String category;
 
   /// EGP. Wholesale null = no wholesale tier (falls back to retail, T8).
+  /// On the real shelf (D1: aladawyshop.com JSON-LD) 19 of 53 items carry a
+  /// true wholesale tier (1.2–25% below retail); the rest price both tiers
+  /// the same — bestSeller does NOT imply a lower wholesale (fóil 60/60).
   final double retailPrice;
   final double? wholesalePrice;
   final String unit;
-  final String image;
+  final String imagePath;
   final bool bestSeller;
+
+  /// D1 columns from the real catalog (aladawyshop.com, JSON-LD, 2026-09-29):
+  final String? description;
+
+  /// Order floor from the store list (مثال كوب شاي: 20 باكو، بمضاعفات 10).
+  final int minQty;
+  final int qtyMultiple;
+
+  /// 'جديد' badge on the real shelf.
+  final bool isNew;
+
+  /// Product page on aladawyshop.com — provenance reference only.
+  final String? sourceUrl;
   final String? serverId;
   final int? serverUpdatedAt;
   final int? deletedAt;
@@ -424,8 +560,13 @@ class Product extends DataClass implements Insertable<Product> {
     required this.retailPrice,
     this.wholesalePrice,
     required this.unit,
-    required this.image,
+    required this.imagePath,
     required this.bestSeller,
+    this.description,
+    required this.minQty,
+    required this.qtyMultiple,
+    required this.isNew,
+    this.sourceUrl,
     this.serverId,
     this.serverUpdatedAt,
     this.deletedAt,
@@ -445,8 +586,17 @@ class Product extends DataClass implements Insertable<Product> {
       map['wholesale_price'] = Variable<double>(wholesalePrice);
     }
     map['unit'] = Variable<String>(unit);
-    map['image'] = Variable<String>(image);
+    map['image_path'] = Variable<String>(imagePath);
     map['best_seller'] = Variable<bool>(bestSeller);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['min_qty'] = Variable<int>(minQty);
+    map['qty_multiple'] = Variable<int>(qtyMultiple);
+    map['is_new'] = Variable<bool>(isNew);
+    if (!nullToAbsent || sourceUrl != null) {
+      map['source_url'] = Variable<String>(sourceUrl);
+    }
     if (!nullToAbsent || serverId != null) {
       map['server_id'] = Variable<String>(serverId);
     }
@@ -473,8 +623,17 @@ class Product extends DataClass implements Insertable<Product> {
           ? const Value.absent()
           : Value(wholesalePrice),
       unit: Value(unit),
-      image: Value(image),
+      imagePath: Value(imagePath),
       bestSeller: Value(bestSeller),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      minQty: Value(minQty),
+      qtyMultiple: Value(qtyMultiple),
+      isNew: Value(isNew),
+      sourceUrl: sourceUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceUrl),
       serverId: serverId == null && nullToAbsent
           ? const Value.absent()
           : Value(serverId),
@@ -503,8 +662,13 @@ class Product extends DataClass implements Insertable<Product> {
       retailPrice: serializer.fromJson<double>(json['retailPrice']),
       wholesalePrice: serializer.fromJson<double?>(json['wholesalePrice']),
       unit: serializer.fromJson<String>(json['unit']),
-      image: serializer.fromJson<String>(json['image']),
+      imagePath: serializer.fromJson<String>(json['imagePath']),
       bestSeller: serializer.fromJson<bool>(json['bestSeller']),
+      description: serializer.fromJson<String?>(json['description']),
+      minQty: serializer.fromJson<int>(json['minQty']),
+      qtyMultiple: serializer.fromJson<int>(json['qtyMultiple']),
+      isNew: serializer.fromJson<bool>(json['isNew']),
+      sourceUrl: serializer.fromJson<String?>(json['sourceUrl']),
       serverId: serializer.fromJson<String?>(json['serverId']),
       serverUpdatedAt: serializer.fromJson<int?>(json['serverUpdatedAt']),
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
@@ -524,8 +688,13 @@ class Product extends DataClass implements Insertable<Product> {
       'retailPrice': serializer.toJson<double>(retailPrice),
       'wholesalePrice': serializer.toJson<double?>(wholesalePrice),
       'unit': serializer.toJson<String>(unit),
-      'image': serializer.toJson<String>(image),
+      'imagePath': serializer.toJson<String>(imagePath),
       'bestSeller': serializer.toJson<bool>(bestSeller),
+      'description': serializer.toJson<String?>(description),
+      'minQty': serializer.toJson<int>(minQty),
+      'qtyMultiple': serializer.toJson<int>(qtyMultiple),
+      'isNew': serializer.toJson<bool>(isNew),
+      'sourceUrl': serializer.toJson<String?>(sourceUrl),
       'serverId': serializer.toJson<String?>(serverId),
       'serverUpdatedAt': serializer.toJson<int?>(serverUpdatedAt),
       'deletedAt': serializer.toJson<int?>(deletedAt),
@@ -543,8 +712,13 @@ class Product extends DataClass implements Insertable<Product> {
     double? retailPrice,
     Value<double?> wholesalePrice = const Value.absent(),
     String? unit,
-    String? image,
+    String? imagePath,
     bool? bestSeller,
+    Value<String?> description = const Value.absent(),
+    int? minQty,
+    int? qtyMultiple,
+    bool? isNew,
+    Value<String?> sourceUrl = const Value.absent(),
     Value<String?> serverId = const Value.absent(),
     Value<int?> serverUpdatedAt = const Value.absent(),
     Value<int?> deletedAt = const Value.absent(),
@@ -561,8 +735,13 @@ class Product extends DataClass implements Insertable<Product> {
         ? wholesalePrice.value
         : this.wholesalePrice,
     unit: unit ?? this.unit,
-    image: image ?? this.image,
+    imagePath: imagePath ?? this.imagePath,
     bestSeller: bestSeller ?? this.bestSeller,
+    description: description.present ? description.value : this.description,
+    minQty: minQty ?? this.minQty,
+    qtyMultiple: qtyMultiple ?? this.qtyMultiple,
+    isNew: isNew ?? this.isNew,
+    sourceUrl: sourceUrl.present ? sourceUrl.value : this.sourceUrl,
     serverId: serverId.present ? serverId.value : this.serverId,
     serverUpdatedAt: serverUpdatedAt.present
         ? serverUpdatedAt.value
@@ -585,10 +764,19 @@ class Product extends DataClass implements Insertable<Product> {
           ? data.wholesalePrice.value
           : this.wholesalePrice,
       unit: data.unit.present ? data.unit.value : this.unit,
-      image: data.image.present ? data.image.value : this.image,
+      imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
       bestSeller: data.bestSeller.present
           ? data.bestSeller.value
           : this.bestSeller,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      minQty: data.minQty.present ? data.minQty.value : this.minQty,
+      qtyMultiple: data.qtyMultiple.present
+          ? data.qtyMultiple.value
+          : this.qtyMultiple,
+      isNew: data.isNew.present ? data.isNew.value : this.isNew,
+      sourceUrl: data.sourceUrl.present ? data.sourceUrl.value : this.sourceUrl,
       serverId: data.serverId.present ? data.serverId.value : this.serverId,
       serverUpdatedAt: data.serverUpdatedAt.present
           ? data.serverUpdatedAt.value
@@ -610,8 +798,13 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('retailPrice: $retailPrice, ')
           ..write('wholesalePrice: $wholesalePrice, ')
           ..write('unit: $unit, ')
-          ..write('image: $image, ')
+          ..write('imagePath: $imagePath, ')
           ..write('bestSeller: $bestSeller, ')
+          ..write('description: $description, ')
+          ..write('minQty: $minQty, ')
+          ..write('qtyMultiple: $qtyMultiple, ')
+          ..write('isNew: $isNew, ')
+          ..write('sourceUrl: $sourceUrl, ')
           ..write('serverId: $serverId, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -631,8 +824,13 @@ class Product extends DataClass implements Insertable<Product> {
     retailPrice,
     wholesalePrice,
     unit,
-    image,
+    imagePath,
     bestSeller,
+    description,
+    minQty,
+    qtyMultiple,
+    isNew,
+    sourceUrl,
     serverId,
     serverUpdatedAt,
     deletedAt,
@@ -651,8 +849,13 @@ class Product extends DataClass implements Insertable<Product> {
           other.retailPrice == this.retailPrice &&
           other.wholesalePrice == this.wholesalePrice &&
           other.unit == this.unit &&
-          other.image == this.image &&
+          other.imagePath == this.imagePath &&
           other.bestSeller == this.bestSeller &&
+          other.description == this.description &&
+          other.minQty == this.minQty &&
+          other.qtyMultiple == this.qtyMultiple &&
+          other.isNew == this.isNew &&
+          other.sourceUrl == this.sourceUrl &&
           other.serverId == this.serverId &&
           other.serverUpdatedAt == this.serverUpdatedAt &&
           other.deletedAt == this.deletedAt &&
@@ -669,8 +872,13 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<double> retailPrice;
   final Value<double?> wholesalePrice;
   final Value<String> unit;
-  final Value<String> image;
+  final Value<String> imagePath;
   final Value<bool> bestSeller;
+  final Value<String?> description;
+  final Value<int> minQty;
+  final Value<int> qtyMultiple;
+  final Value<bool> isNew;
+  final Value<String?> sourceUrl;
   final Value<String?> serverId;
   final Value<int?> serverUpdatedAt;
   final Value<int?> deletedAt;
@@ -686,8 +894,13 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.retailPrice = const Value.absent(),
     this.wholesalePrice = const Value.absent(),
     this.unit = const Value.absent(),
-    this.image = const Value.absent(),
+    this.imagePath = const Value.absent(),
     this.bestSeller = const Value.absent(),
+    this.description = const Value.absent(),
+    this.minQty = const Value.absent(),
+    this.qtyMultiple = const Value.absent(),
+    this.isNew = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
     this.serverId = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -704,8 +917,13 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     required double retailPrice,
     this.wholesalePrice = const Value.absent(),
     required String unit,
-    this.image = const Value.absent(),
+    this.imagePath = const Value.absent(),
     this.bestSeller = const Value.absent(),
+    this.description = const Value.absent(),
+    this.minQty = const Value.absent(),
+    this.qtyMultiple = const Value.absent(),
+    this.isNew = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
     this.serverId = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -729,8 +947,13 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<double>? retailPrice,
     Expression<double>? wholesalePrice,
     Expression<String>? unit,
-    Expression<String>? image,
+    Expression<String>? imagePath,
     Expression<bool>? bestSeller,
+    Expression<String>? description,
+    Expression<int>? minQty,
+    Expression<int>? qtyMultiple,
+    Expression<bool>? isNew,
+    Expression<String>? sourceUrl,
     Expression<String>? serverId,
     Expression<int>? serverUpdatedAt,
     Expression<int>? deletedAt,
@@ -747,8 +970,13 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (retailPrice != null) 'retail_price': retailPrice,
       if (wholesalePrice != null) 'wholesale_price': wholesalePrice,
       if (unit != null) 'unit': unit,
-      if (image != null) 'image': image,
+      if (imagePath != null) 'image_path': imagePath,
       if (bestSeller != null) 'best_seller': bestSeller,
+      if (description != null) 'description': description,
+      if (minQty != null) 'min_qty': minQty,
+      if (qtyMultiple != null) 'qty_multiple': qtyMultiple,
+      if (isNew != null) 'is_new': isNew,
+      if (sourceUrl != null) 'source_url': sourceUrl,
       if (serverId != null) 'server_id': serverId,
       if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -767,8 +995,13 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<double>? retailPrice,
     Value<double?>? wholesalePrice,
     Value<String>? unit,
-    Value<String>? image,
+    Value<String>? imagePath,
     Value<bool>? bestSeller,
+    Value<String?>? description,
+    Value<int>? minQty,
+    Value<int>? qtyMultiple,
+    Value<bool>? isNew,
+    Value<String?>? sourceUrl,
     Value<String?>? serverId,
     Value<int?>? serverUpdatedAt,
     Value<int?>? deletedAt,
@@ -785,8 +1018,13 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       retailPrice: retailPrice ?? this.retailPrice,
       wholesalePrice: wholesalePrice ?? this.wholesalePrice,
       unit: unit ?? this.unit,
-      image: image ?? this.image,
+      imagePath: imagePath ?? this.imagePath,
       bestSeller: bestSeller ?? this.bestSeller,
+      description: description ?? this.description,
+      minQty: minQty ?? this.minQty,
+      qtyMultiple: qtyMultiple ?? this.qtyMultiple,
+      isNew: isNew ?? this.isNew,
+      sourceUrl: sourceUrl ?? this.sourceUrl,
       serverId: serverId ?? this.serverId,
       serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -825,11 +1063,26 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     if (unit.present) {
       map['unit'] = Variable<String>(unit.value);
     }
-    if (image.present) {
-      map['image'] = Variable<String>(image.value);
+    if (imagePath.present) {
+      map['image_path'] = Variable<String>(imagePath.value);
     }
     if (bestSeller.present) {
       map['best_seller'] = Variable<bool>(bestSeller.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (minQty.present) {
+      map['min_qty'] = Variable<int>(minQty.value);
+    }
+    if (qtyMultiple.present) {
+      map['qty_multiple'] = Variable<int>(qtyMultiple.value);
+    }
+    if (isNew.present) {
+      map['is_new'] = Variable<bool>(isNew.value);
+    }
+    if (sourceUrl.present) {
+      map['source_url'] = Variable<String>(sourceUrl.value);
     }
     if (serverId.present) {
       map['server_id'] = Variable<String>(serverId.value);
@@ -861,8 +1114,13 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('retailPrice: $retailPrice, ')
           ..write('wholesalePrice: $wholesalePrice, ')
           ..write('unit: $unit, ')
-          ..write('image: $image, ')
+          ..write('imagePath: $imagePath, ')
           ..write('bestSeller: $bestSeller, ')
+          ..write('description: $description, ')
+          ..write('minQty: $minQty, ')
+          ..write('qtyMultiple: $qtyMultiple, ')
+          ..write('isNew: $isNew, ')
+          ..write('sourceUrl: $sourceUrl, ')
           ..write('serverId: $serverId, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -1905,8 +2163,13 @@ typedef $$ProductsTableCreateCompanionBuilder =
       required double retailPrice,
       Value<double?> wholesalePrice,
       required String unit,
-      Value<String> image,
+      Value<String> imagePath,
       Value<bool> bestSeller,
+      Value<String?> description,
+      Value<int> minQty,
+      Value<int> qtyMultiple,
+      Value<bool> isNew,
+      Value<String?> sourceUrl,
       Value<String?> serverId,
       Value<int?> serverUpdatedAt,
       Value<int?> deletedAt,
@@ -1924,8 +2187,13 @@ typedef $$ProductsTableUpdateCompanionBuilder =
       Value<double> retailPrice,
       Value<double?> wholesalePrice,
       Value<String> unit,
-      Value<String> image,
+      Value<String> imagePath,
       Value<bool> bestSeller,
+      Value<String?> description,
+      Value<int> minQty,
+      Value<int> qtyMultiple,
+      Value<bool> isNew,
+      Value<String?> sourceUrl,
       Value<String?> serverId,
       Value<int?> serverUpdatedAt,
       Value<int?> deletedAt,
@@ -1987,13 +2255,38 @@ class $$ProductsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get image => $composableBuilder(
-    column: $table.image,
+  ColumnFilters<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
     builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<bool> get bestSeller => $composableBuilder(
     column: $table.bestSeller,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minQty => $composableBuilder(
+    column: $table.minQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qtyMultiple => $composableBuilder(
+    column: $table.qtyMultiple,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isNew => $composableBuilder(
+    column: $table.isNew,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2072,13 +2365,38 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get image => $composableBuilder(
-    column: $table.image,
+  ColumnOrderings<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
     builder: (column) => ColumnOrderings(column),
   );
 
   ColumnOrderings<bool> get bestSeller => $composableBuilder(
     column: $table.bestSeller,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minQty => $composableBuilder(
+    column: $table.minQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qtyMultiple => $composableBuilder(
+    column: $table.qtyMultiple,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isNew => $composableBuilder(
+    column: $table.isNew,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2143,13 +2461,32 @@ class $$ProductsTableAnnotationComposer
   GeneratedColumn<String> get unit =>
       $composableBuilder(column: $table.unit, builder: (column) => column);
 
-  GeneratedColumn<String> get image =>
-      $composableBuilder(column: $table.image, builder: (column) => column);
+  GeneratedColumn<String> get imagePath =>
+      $composableBuilder(column: $table.imagePath, builder: (column) => column);
 
   GeneratedColumn<bool> get bestSeller => $composableBuilder(
     column: $table.bestSeller,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minQty =>
+      $composableBuilder(column: $table.minQty, builder: (column) => column);
+
+  GeneratedColumn<int> get qtyMultiple => $composableBuilder(
+    column: $table.qtyMultiple,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isNew =>
+      $composableBuilder(column: $table.isNew, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceUrl =>
+      $composableBuilder(column: $table.sourceUrl, builder: (column) => column);
 
   GeneratedColumn<String> get serverId =>
       $composableBuilder(column: $table.serverId, builder: (column) => column);
@@ -2203,8 +2540,13 @@ class $$ProductsTableTableManager
                 Value<double> retailPrice = const Value.absent(),
                 Value<double?> wholesalePrice = const Value.absent(),
                 Value<String> unit = const Value.absent(),
-                Value<String> image = const Value.absent(),
+                Value<String> imagePath = const Value.absent(),
                 Value<bool> bestSeller = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<int> minQty = const Value.absent(),
+                Value<int> qtyMultiple = const Value.absent(),
+                Value<bool> isNew = const Value.absent(),
+                Value<String?> sourceUrl = const Value.absent(),
                 Value<String?> serverId = const Value.absent(),
                 Value<int?> serverUpdatedAt = const Value.absent(),
                 Value<int?> deletedAt = const Value.absent(),
@@ -2220,8 +2562,13 @@ class $$ProductsTableTableManager
                 retailPrice: retailPrice,
                 wholesalePrice: wholesalePrice,
                 unit: unit,
-                image: image,
+                imagePath: imagePath,
                 bestSeller: bestSeller,
+                description: description,
+                minQty: minQty,
+                qtyMultiple: qtyMultiple,
+                isNew: isNew,
+                sourceUrl: sourceUrl,
                 serverId: serverId,
                 serverUpdatedAt: serverUpdatedAt,
                 deletedAt: deletedAt,
@@ -2239,8 +2586,13 @@ class $$ProductsTableTableManager
                 required double retailPrice,
                 Value<double?> wholesalePrice = const Value.absent(),
                 required String unit,
-                Value<String> image = const Value.absent(),
+                Value<String> imagePath = const Value.absent(),
                 Value<bool> bestSeller = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<int> minQty = const Value.absent(),
+                Value<int> qtyMultiple = const Value.absent(),
+                Value<bool> isNew = const Value.absent(),
+                Value<String?> sourceUrl = const Value.absent(),
                 Value<String?> serverId = const Value.absent(),
                 Value<int?> serverUpdatedAt = const Value.absent(),
                 Value<int?> deletedAt = const Value.absent(),
@@ -2256,8 +2608,13 @@ class $$ProductsTableTableManager
                 retailPrice: retailPrice,
                 wholesalePrice: wholesalePrice,
                 unit: unit,
-                image: image,
+                imagePath: imagePath,
                 bestSeller: bestSeller,
+                description: description,
+                minQty: minQty,
+                qtyMultiple: qtyMultiple,
+                isNew: isNew,
+                sourceUrl: sourceUrl,
                 serverId: serverId,
                 serverUpdatedAt: serverUpdatedAt,
                 deletedAt: deletedAt,

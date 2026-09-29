@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:adawy_core/adawy_core.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
@@ -42,23 +44,71 @@ void main() {
         ),
       );
 
-  group('seed parity (8 frozen-demo rows + 40 synthetic)', () {
-    test('48 products, 8 per category, all supplies', () async {
+  group('seed parity (53 real aladawyshop.com rows — JSON-LD 2026-09-29)', () {
+    test('53 products, real category distribution, all supplies', () async {
       expect(await products.count(), demoSeedProductCount);
-      expect(demoSeedProductCount, 48);
+      expect(demoSeedProductCount, 53);
       final all = await products.all();
-      expect(all.length, 48);
+      expect(all.length, 53);
       expect(all.map((p) => p.companyId).toSet(), {'supplies'});
       expect(all.map((p) => p.category).toSet().length, 6);
-      for (final c in all.map((p) => p.category).toSet()) {
-        expect(all.where((p) => p.category == c).length, 8, reason: c);
+      const distribution = {
+        'مستلزمات المائدة': 10,
+        'أكياس وتغليف': 6,
+        'فويل وورق': 5,
+        'لواصق': 4,
+        'أدوات المطبخ': 15,
+        'العناية بالمنزل': 13,
+      };
+      for (final entry in distribution.entries) {
+        expect(all.where((p) => p.category == entry.key).length, entry.value,
+            reason: entry.key);
       }
-      expect(all.where((p) => p.bestSeller).length, 10);
+      // REAL shelf flags: 6 bestSellers, 7 جديد, 19 with a TRUE wholesale
+      // tier (gap 1.2–25%, no fixed range) — bestSeller does NOT imply one.
+      expect(all.where((p) => p.bestSeller).length, 6);
+      expect(all.where((p) => p.isNew).length, 7);
+      expect(all.where((p) => p.wholesalePrice != null && p.wholesalePrice! < p.retailPrice).length, 19);
       // UNIQUE(company_id, code) holds across the whole shelf.
-      expect(all.map((p) => p.code).toSet().length, 48);
+      expect(all.map((p) => p.code).toSet().length, 53);
       // Sync-link columns stay null until the first sync.
       expect(all.every((p) => p.serverId == null && p.serverUpdatedAt == null && p.deletedAt == null),
           isTrue);
+    });
+
+    test('unit distribution (قطعة/باكو/كيلو/رول/متر/طقم)', () async {
+      final all = await products.all();
+      const units = {'قطعة': 18, 'باكو': 19, 'كيلو': 6, 'رول': 5, 'متر': 0, 'طقم': 5};
+      for (final entry in units.entries) {
+        expect(all.where((p) => p.unit == entry.key).length, entry.value,
+            reason: entry.key);
+      }
+      expect(all.map((p) => p.unit).toSet().length, 5); // متر unused on the shelf
+    });
+
+    test('D1 columns populated from the real catalog', () async {
+      final all = await products.all();
+      // Every row carries description + bundled image + provenance link.
+      expect(all.every((p) => p.description?.isNotEmpty ?? false), isTrue);
+      expect(all.every((p) => p.imagePath.startsWith('assets/products/')), isTrue);
+      expect(all.every((p) => p.sourceUrl?.startsWith('https://aladawyshop.com/product/') ?? false), isTrue);
+      // The bundled webp exists on disk for every store code.
+      for (final p in all) {
+        expect(File(p.imagePath).existsSync(), isTrue, reason: p.imagePath);
+      }
+      // Order floors from the store list (كوب شاي 59: 20 باكو، بمضاعفات 10).
+      final tea = all.firstWhere((p) => p.code == '59');
+      expect(tea.minQty, 20);
+      expect(tea.qtyMultiple, 10);
+    });
+
+    test('code 445 appears once, in العناية بالمنزل (real site category)', () async {
+      final rows = await (db.select(db.products)
+            ..where((t) => t.code.equals('445')))
+          .get();
+      expect(rows.length, 1);
+      expect(rows.single.category, 'العناية بالمنزل');
+      expect(rows.single.bestSeller, isTrue);
     });
 
     test('seed is idempotent', () async {
@@ -84,7 +134,7 @@ void main() {
       await insertPackProduct();
       expect(await products.count(), demoSeedProductCount);
       expect((await products.all()).any((p) => p.id == 'pack-row'), isFalse);
-      expect(await products.byCategory('لواصق'), hasLength(8));
+      expect(await products.byCategory('لواصق'), hasLength(4));
       expect((await products.byCode('59'))?.companyId, 'supplies');
     });
 

@@ -19,8 +19,13 @@ class ProductRepository {
     return query;
   }
 
+  /// Shelf order mirrors aladawyshop.com's default (الأكثر مبيعًا first):
+  /// bestSellers lead, then everything else by store code as text.
   Future<List<Product>> all() => (_scoped()
-        ..orderBy([(t) => OrderingTerm(expression: t.code)]))
+        ..orderBy([
+              (t) => OrderingTerm(expression: t.bestSeller, mode: OrderingMode.desc),
+              (t) => OrderingTerm(expression: t.code),
+            ]))
       .get();
 
   Future<List<Product>> byCategory(String category) => (_scoped()

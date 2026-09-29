@@ -25,12 +25,28 @@ class Products extends Table {
   TextColumn get category => text()();
 
   /// EGP. Wholesale null = no wholesale tier (falls back to retail, T8).
+  /// On the real shelf (D1: aladawyshop.com JSON-LD) 19 of 53 items carry a
+  /// true wholesale tier (1.2–25% below retail); the rest price both tiers
+  /// the same — bestSeller does NOT imply a lower wholesale (fóil 60/60).
   RealColumn get retailPrice => real()();
   RealColumn get wholesalePrice => real().nullable()();
 
   TextColumn get unit => text()();
-  TextColumn get image => text().withDefault(const Constant(''))();
+  TextColumn get imagePath => text().withDefault(const Constant(''))();
   BoolColumn get bestSeller => boolean().withDefault(const Constant(false))();
+
+  /// D1 columns from the real catalog (aladawyshop.com, JSON-LD, 2026-09-29):
+  TextColumn get description => text().nullable()();
+
+  /// Order floor from the store list (مثال كوب شاي: 20 باكو، بمضاعفات 10).
+  IntColumn get minQty => integer().withDefault(const Constant(1))();
+  IntColumn get qtyMultiple => integer().withDefault(const Constant(1))();
+
+  /// 'جديد' badge on the real shelf.
+  BoolColumn get isNew => boolean().withDefault(const Constant(false))();
+
+  /// Product page on aladawyshop.com — provenance reference only.
+  TextColumn get sourceUrl => text().nullable()();
 
   // ── sync link (sync-design.md §4 master entity) ──
   TextColumn get serverId => text().nullable()();

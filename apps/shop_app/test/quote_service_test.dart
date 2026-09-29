@@ -56,12 +56,12 @@ void main() {
       expect(q, isNotNull);
       expect(q!.status, 'sent');
       expect(q.companyId, 'supplies');
-      expect(q.totalRetail, 2 * 48.0 + 1 * 260.0);
-      expect(q.totalWholesale, 2 * 40.0 + 1 * 245.0);
+      expect(q.totalRetail, 2 * 40.0 + 1 * 245.0);
+      expect(q.totalWholesale, 2 * 38.0 + 1 * 242.0);
 
       final stored = await items.byQuote(id);
       expect(stored.length, 2);
-      expect(stored.map((e) => e.priceSnapshot).toSet(), {40.0, 245.0});
+      expect(stored.map((e) => e.priceSnapshot).toSet(), {38.0, 242.0});
       expect(stored.every((e) => e.companyId == 'supplies'), isTrue);
 
       final rows = await (db.select(db.syncOutbox)
@@ -73,14 +73,14 @@ void main() {
       expect(rows.single.status, OutboxStatus.pending);
       final payload = jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
       expect(payload['tier'], 'wholesale');
-      expect(payload['total'], 2 * 40.0 + 1 * 245.0);
+      expect(payload['total'], 2 * 38.0 + 1 * 242.0);
       expect((payload['lines'] as List).length, 2);
     });
 
     test('retail snapshots retail prices', () async {
       final id = await service.submitQuote(lines: await lines(), wholesale: false);
       final stored = await items.byQuote(id);
-      expect(stored.map((e) => e.priceSnapshot).toSet(), {48.0, 260.0});
+      expect(stored.map((e) => e.priceSnapshot).toSet(), {40.0, 245.0});
     });
   });
 

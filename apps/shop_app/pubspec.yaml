@@ -44,3 +44,6 @@ flutter:
     # Amiri-Regular (OFL — see assets/fonts/OFL-Amiri.txt). Bundled so the
     # quote PDF renders Arabic offline on-device (T11: no runtime download).
     - assets/fonts/Amiri-Regular.ttf
+    # Real catalog imagery from aladawyshop.com (webp 600x600, one per store
+    # code). Bundled so the catalog renders offline (offline-first, D1).
+    - assets/products/

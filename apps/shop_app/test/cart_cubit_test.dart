@@ -62,10 +62,10 @@ void main() {
     expect(cart.state.count, 0);
   });
 
-  test('totals follow the tier (229: retail 48 / wholesale 40)', () {
+  test('totals follow the tier (229: retail 40 / wholesale 38)', () {
     cart.add(byCode('229'));
     cart.add(byCode('229'));
-    expect(cart.state.total(RetailStrategy()), 96.0);
-    expect(cart.state.total(WholesaleStrategy()), 80.0);
+    expect(cart.state.total(RetailStrategy()), 80.0);
+    expect(cart.state.total(WholesaleStrategy()), 76.0);
   });
 }

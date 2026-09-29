@@ -101,9 +101,11 @@ void main() {
     expect(find.text('شاليموه سوستة'), findsOneWidget);
     expect(find.text('كيس زيبر مكسرات'), findsNothing);
 
-    await t.enterText(find.byType(TextField), '');
+    // زيبر 136: retail 245 (real site price), wholesale tier 242 reprices
+    // instantly on the toggle.
+    await t.enterText(find.byType(TextField), 'زيبر');
     await t.pumpAndSettle();
-    expect(find.textContaining('245 ج.م'), findsNothing);
+    expect(find.textContaining('245 ج.م'), findsOneWidget);
     // Two Switches on screen (wholesale + banner connectivity): the wholesale
     // one is the only OFF switch here (banner starts online).
     final wholesaleSwitch =
@@ -111,7 +113,7 @@ void main() {
     expect(wholesaleSwitch, findsOneWidget);
     await t.tap(wholesaleSwitch);
     await t.pumpAndSettle();
-    expect(find.textContaining('245 ج.م'), findsOneWidget);
+    expect(find.textContaining('242 ج.م'), findsOneWidget);
 
     // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
     await t.pumpWidget(const SizedBox());

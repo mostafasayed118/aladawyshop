@@ -1,4 +1,4 @@
--- Adawy monorepo — initial schema (multitenancy.md §3/§4 + sync-design.md)
+﻿-- Adawy monorepo — initial schema (multitenancy.md §3/§4 + sync-design.md)
 -- Golden rule (multitenancy.md §2): every business table carries
 -- company_id TEXT NOT NULL — no exceptions. System tables (companies,
 -- user_companies) are the only ones without it.
@@ -47,8 +47,13 @@ create table products (
   retail_price    double precision not null check (retail_price > 0),
   wholesale_price double precision check (wholesale_price is null or (wholesale_price > 0 and wholesale_price <= retail_price)),
   unit            text not null,
-  image           text not null default '',
+  image_path      text not null default '',
   best_seller     boolean not null default false,
+  description     text,
+  min_qty         integer not null default 1,
+  qty_multiple    integer not null default 1,
+  is_new          boolean not null default false,
+  source_url      text,
   deleted_at      bigint,
   created_at      bigint not null default (extract(epoch from now()) * 1000)::bigint,
   updated_at      bigint not null default (extract(epoch from now()) * 1000)::bigint,
@@ -176,10 +181,7 @@ create policy quote_items_delete on quote_items
   );
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- Seed: tenant 'supplies' + the 48-product catalog (8 rows transcribed 1:1
--- from the FROZEN demo MockData + 40 synthetic — same split documented in
--- apps/shop_app/lib/data/database/seed.dart, codes sort identically).
--- Runs as migration owner → bypasses RLS by definition.
+-- Seed: tenant 'supplies' (+ real catalog below).
 -- ─────────────────────────────────────────────────────────────────────────────
 
 insert into companies (id, name, slug) values
@@ -187,57 +189,61 @@ insert into companies (id, name, slug) values
 -- NOTE: 'Supplies' is a placeholder display name — real AR/EN names come from
 -- the dashboard before any app surface reads it.
 
-insert into products (company_id, code, name_ar, name_en, category, retail_price, wholesale_price, unit, best_seller) values
-  -- ── the 8 frozen-demo rows ──
-  ('supplies', '59',  'كوب شاي ورق ٧ أونصة',        'Paper Tea Cup 7oz',        'مستلزمات المائدة', 35,  30,  'باكو', true),
-  ('supplies', '136', 'كيس زيبر مكسرات',            'Zipper Nut Bags',          'أكياس وتغليف',     260, 245, 'كيلو', true),
-  ('supplies', '363', 'رول فويل ١٠ متر',            'Foil Roll 10m',            'فويل وورق',        60,  60,  'رول',  true),
-  ('supplies', '229', 'بكرة لاصق كريستال ١٥٠ متر',   'Crystal Tape 150m',        'لواصق',            48,  40,  'قطعة', true),
-  ('supplies', '198', 'أعواد شيش طاووك',             'Skewer Sticks',            'أدوات المطبخ',     15,  12,  'باكو', false),
-  ('supplies', '445', 'جوانتي ماسك قطن',             'Cotton Grip Gloves',       'العناية بالمنزل',  45,  45,  'قطعة', false),
-  ('supplies', '216', 'شاليموه سوستة',               'Flexible Straws',          'مستلزمات المائدة', 28,  25,  'باكو', false),
-  ('supplies', '314', 'شنطة وردة يد خارجية',         'Rose Handle Bag',          'أكياس وتغليف',     165, 150, 'كيلو', false),
-  -- ── the 40 synthetic rows (seed.dart parity) ──
-  ('supplies', '601', 'طبق ورق مسطح 26سم',           'Flat Paper Plate 26cm',        'مستلزمات المائدة', 42,  36,  'باكو', false),
-  ('supplies', '602', 'شوكة بلاستيك سودا تقيلة',     'Heavy Black Plastic Fork',     'مستلزمات المائدة', 55,  48,  'باكو', true),
-  ('supplies', '603', 'سكينة بلاستيك شفاف',          'Clear Plastic Knife',          'مستلزمات المائدة', 50,  50,  'باكو', false),
-  ('supplies', '604', 'منديل سفرة مجوز',             '2-Ply Dinner Napkin',          'مستلزمات المائدة', 38,  32,  'باكو', false),
-  ('supplies', '605', 'كوب قهوة ورق 4 أونصة',        'Paper Coffee Cup 4oz',         'مستلزمات المائدة', 30,  26,  'باكو', false),
-  ('supplies', '606', 'علبة برجر كرافت',             'Kraft Burger Box',             'مستلزمات المائدة', 65,  58,  'باكو', false),
-  ('supplies', '611', 'إسفنجة مواعين خشنة',          'Scouring Kitchen Sponge',      'أدوات المطبخ',     18,  15,  'باكو', false),
-  ('supplies', '612', 'سلك مواعين ستانلس',           'Stainless Scouring Pad',       'أدوات المطبخ',     22,  19,  'باكو', false),
-  ('supplies', '613', 'جوانتي مطبخ لاتكس',           'Latex Kitchen Gloves',         'أدوات المطبخ',     40,  35,  'باكو', true),
-  ('supplies', '614', 'فوطة مطبخ قطن',               'Cotton Kitchen Towel',         'أدوات المطبخ',     30,  27,  'قطعة', false),
-  ('supplies', '615', 'مصفاة بلاستيك',               'Plastic Strainer',             'أدوات المطبخ',     55,  50,  'قطعة', false),
-  ('supplies', '616', 'قطاعة خضار يدوي',            'Manual Vegetable Cutter',      'أدوات المطبخ',     85,  78,  'قطعة', false),
-  ('supplies', '617', 'مشبك أكياس',                  'Food Bag Clip Set',            'أدوات المطبخ',     25,  22,  'باكو', false),
-  ('supplies', '701', 'كيس ساندوتش ورق',             'Paper Sandwich Bag',           'أكياس وتغليف',     25,  22,  'كيلو', false),
-  ('supplies', '702', 'رول ستريتش شفاف 50سم',        'Clear Stretch Film Roll 50cm', 'أكياس وتغليف',     180, 165, 'رول',  true),
-  ('supplies', '703', 'شنطة قماش غير منسوج',         'Non-Woven Fabric Bag',         'أكياس وتغليف',     22,  18,  'قطعة', false),
-  ('supplies', '704', 'كيس حفظ شفاف بسوستة',         'Clear Zip Storage Bag',        'أكياس وتغليف',     70,  63,  'باكو', false),
-  ('supplies', '705', 'شنطة هدايا كرافت بيد',        'Kraft Gift Bag with Handles',  'أكياس وتغليف',     35,  30,  'قطعة', false),
-  ('supplies', '706', 'بابلز تغليف فقاعات',          'Bubble Wrap Roll',             'أكياس وتغليف',     120, 108, 'رول',  false),
-  ('supplies', '801', 'ورق زبدة 30سم',               'Parchment Baking Paper 30cm',  'فويل وورق',        48,  44,  'رول',  false),
-  ('supplies', '802', 'رول نايلون غذائي 45سم',       'Cling Food Wrap 45cm',         'فويل وورق',        52,  47,  'رول',  false),
-  ('supplies', '803', 'ورق كرافت لف 70سم',           'Kraft Wrapping Paper 70cm',    'فويل وورق',        40,  36,  'رول',  false),
-  ('supplies', '804', 'صينية فويل مستطيلة',          'Rectangular Foil Tray',        'فويل وورق',        33,  29,  'باكو', true),
-  ('supplies', '805', 'غطا صينية فويل',              'Foil Tray Lid',                'فويل وورق',        28,  25,  'باكو', false),
-  ('supplies', '806', 'ورق ألومنيوم تقيل',           'Heavy Aluminum Foil Roll',     'فويل وورق',        210, 195, 'رول',  false),
-  ('supplies', '807', 'مفرش سفرة بلاستيك رول',       'Plastic Table Cover Roll',     'فويل وورق',        75,  68,  'رول',  false),
-  ('supplies', '901', 'بكرة سلوتيب عريض 48مم',       'Wide Packing Tape 48mm',       'لواصق',            32,  27,  'قطعة', true),
-  ('supplies', '902', 'سلوتيب شفاف رفيع 24مم',       'Clear Tape Narrow 24mm',       'لواصق',            18,  16,  'قطعة', false),
-  ('supplies', '903', 'دبل فيس فوم',                 'Double-Sided Foam Tape',       'لواصق',            45,  40,  'قطعة', false),
-  ('supplies', '904', 'لاصق ماسك دهانات',            'Painter Masking Tape',         'لواصق',            27,  24,  'قطعة', false),
-  ('supplies', '905', 'أمير لاصق سريع',              'Super Glue Tube',              'لواصق',            15,  13,  'قطعة', false),
-  ('supplies', '906', 'شمع مسدس رفيع',               'Glue Gun Stick Slim',          'لواصق',            12,  10,  'قطعة', false),
-  ('supplies', '907', 'ستيكر سعر أبيض',              'White Price Sticker Roll',     'لواصق',            20,  18,  'رول',  false),
-  ('supplies', '951', 'ملمع زجاج بخاخ',              'Glass Cleaner Spray',          'العناية بالمنزل',  48,  43,  'قطعة', false),
-  ('supplies', '952', 'منظف أرضيات لافندر',          'Lavender Floor Cleaner',       'العناية بالمنزل',  65,  58,  'قطعة', true),
-  ('supplies', '953', 'صابون مواعين ليمون',          'Lemon Dish Soap',              'العناية بالمنزل',  38,  34,  'قطعة', false),
-  ('supplies', '954', 'فرشة تواليت',                 'Toilet Brush',                 'العناية بالمنزل',  45,  40,  'قطعة', false),
-  ('supplies', '955', 'جاروف ومقشة',                 'Dustpan and Broom Set',        'العناية بالمنزل',  95,  88,  'قطعة', false),
-  ('supplies', '956', 'أكياس قمامة كبيرة',           'Large Garbage Bags',           'العناية بالمنزل',  58,  52,  'باكو', false),
-  ('supplies', '957', 'فوطة مايكروفايبر',            'Microfiber Cloth',             'العناية بالمنزل',  32,  28,  'باكو', false);
+insert into products (company_id, code, name_ar, name_en, category, retail_price, wholesale_price, unit, description, min_qty, qty_multiple, best_seller, is_new, image_path, source_url) values
+  ('supplies', '59', 'كوب شاي ورق ٧ أونصة', 'Paper Tea Cup, 7 oz', 'مستلزمات المائدة', 30, 28, 'باكو', 'كوب ورق بجدار واحد لتقديم الشاي. متوفر بعمق.', 20, 10, true, false, 'assets/products/59.webp', 'https://aladawyshop.com/product/paper-tea-cup-7oz/'),
+  ('supplies', '136', 'كيس زيبر مكسرات', 'Zipper Nut Bags', 'أكياس وتغليف', 245, 242, 'كيلو', 'أكياس زيبر قابلة لإعادة الغلق للمكسرات والمواد الجافة، تُباع بالكيلو.', 3, 1, true, false, 'assets/products/136.webp', 'https://aladawyshop.com/product/zipper-nut-bags/'),
+  ('supplies', '363', 'رول فويل ١٠ متر', 'Aluminium Foil Roll, 10 m', 'فويل وورق', 60, 60, 'رول', 'فويل مطبخ عشرة أمتار. متوفر بكميات طول السنة.', 12, 6, true, false, 'assets/products/363.webp', 'https://aladawyshop.com/product/foil-roll-10m/'),
+  ('supplies', '229', 'بكرة لاصق كريستال ١٥٠ متر', 'Crystal Tape, 150 m', 'لواصق', 40, 38, 'قطعة', 'لاصق تغليف شفاف، بكرة ١٥٠ مترًا. صنف سريع دائم.', 24, 12, true, false, 'assets/products/229.webp', 'https://aladawyshop.com/product/crystal-tape-150m/'),
+  ('supplies', '198', 'أعواد شيش طاووك', 'Shish Tawook Skewers', 'أدوات المطبخ', 12, 10, 'باكو', 'أعواد بامبو بثلاثة أطوال. حركة كثيفة في موسم الشوي.', 10, 5, true, false, 'assets/products/198.webp', 'https://aladawyshop.com/product/skewer-sticks/'),
+  ('supplies', '445', 'جوانتي ماسك قطن', 'Cotton Grip Gloves', 'العناية بالمنزل', 45, 45, 'قطعة', 'جوانتي قطن بكف مانع للانزلاق، لحمل الصواني الساخنة.', 12, 6, true, false, 'assets/products/445.webp', 'https://aladawyshop.com/product/cotton-grip-gloves/'),
+  ('supplies', '224', 'كوب شاي ورق ٩ أونصة', 'Paper Tea Cup, 9 oz', 'مستلزمات المائدة', 32, 30, 'باكو', 'كوب الشاي الأكبر — نفس الجدار وسعة أكبر.', 20, 10, false, false, 'assets/products/224.webp', 'https://aladawyshop.com/product/paper-tea-cup-9oz/'),
+  ('supplies', '107', 'كوب قهوة ٤ أونصة', 'Coffee Cup, 4 oz', 'مستلزمات المائدة', 25, 23, 'باكو', 'مقاس الإسبريسو والقهوة التركي، جدار واحد.', 20, 10, false, false, 'assets/products/107.webp', 'https://aladawyshop.com/product/coffee-cup-4oz/'),
+  ('supplies', '212', 'كوب سعودي أبيض', 'Saudi Cup, White', 'مستلزمات المائدة', 22, 20, 'باكو', 'كوب سعودي بدون يد، أبيض، خمسون في الباكو.', 10, 5, false, false, 'assets/products/212.webp', 'https://aladawyshop.com/product/saudi-cup-white/'),
+  ('supplies', '308', 'معلقة تركي أبيض', 'Turkish Spoon, White', 'مستلزمات المائدة', 20, 17, 'باكو', 'معلقة بلاستيك بيضاء قصيرة، خمسون في الباكو.', 10, 5, false, false, 'assets/products/308.webp', 'https://aladawyshop.com/product/turkish-spoon-white/'),
+  ('supplies', '71', 'معالق ألوان', 'Coloured Spoons', 'مستلزمات المائدة', 15, 12, 'باكو', 'ألوان متنوعة، خمسة وعشرون في الباكو.', 10, 5, false, false, 'assets/products/71.webp', 'https://aladawyshop.com/product/colored-spoons/'),
+  ('supplies', '216', 'شاليموه سوستة', 'Flexible Straws', 'مستلزمات المائدة', 25, 20, 'باكو', 'شاليموه قابل للثني بألوان متنوعة.', 20, 10, false, true, 'assets/products/216.webp', 'https://aladawyshop.com/product/flexible-straws/'),
+  ('supplies', '329', 'ورق كات كيك', 'Cupcake Liners', 'مستلزمات المائدة', 20, 20, 'باكو', 'ورق مقاوم للدهون للكب كيك وتقطيع التورت.', 10, 5, false, false, 'assets/products/329.webp', 'https://aladawyshop.com/product/cupcake-liners/'),
+  ('supplies', '386', 'مفرش سفرة', 'Table Cover Roll', 'مستلزمات المائدة', 80, 80, 'رول', 'مفرش سفرة يُستخدم مرة واحدة، يُباع بالكيلو.', 5, 1, false, false, 'assets/products/386.webp', 'https://aladawyshop.com/product/table-cover-roll/'),
+  ('supplies', '283', 'رول سفرة ألوان', 'Coloured Table Roll', 'مستلزمات المائدة', 40, 40, 'رول', 'رول سفرة نصف كيلو بالألوان للمناسبات والتقديم.', 5, 1, false, false, 'assets/products/283.webp', 'https://aladawyshop.com/product/table-roll-colored/'),
+  ('supplies', '4', 'كيس أورينتد سادة', 'Oriented Plain Bags', 'أكياس وتغليف', 140, 135, 'كيلو', 'أكياس فيلم أورينتد شفافة بدون طباعة، بأربعة مقاسات.', 5, 1, false, false, 'assets/products/4.webp', 'https://aladawyshop.com/product/oriented-plain-bags/'),
+  ('supplies', '354', 'رول أكياس ثلاجة', 'Fridge Bag Roll', 'أكياس وتغليف', 40, 35, 'باكو', 'أكياس ثلاجة ٢٠ × ٣٥ سم على رول مخرّم.', 12, 6, false, false, 'assets/products/354.webp', 'https://aladawyshop.com/product/fridge-bags-roll/'),
+  ('supplies', '352', 'رول قمامة', 'Bin Liner Roll', 'أكياس وتغليف', 70, 70, 'كيلو', 'أكياس قمامة على رول، تُباع بالكيلو.', 5, 1, false, false, 'assets/products/352.webp', 'https://aladawyshop.com/product/garbage-bag-roll/'),
+  ('supplies', '74', 'شنط أهلاً وسهلاً', 'Ahlan Wa Sahlan Carriers', 'أكياس وتغليف', 85, 82, 'كيلو', 'شنط مطبوعة بثلاثة مقاسات.', 10, 5, false, false, 'assets/products/74.webp', 'https://aladawyshop.com/product/welcome-bags/'),
+  ('supplies', '314', 'شنطة وردة يد خارجية', 'Rose Handle Carrier', 'أكياس وتغليف', 150, 147, 'كيلو', 'شنطة مطبوعة بيد خارجية.', 10, 5, false, true, 'assets/products/314.webp', 'https://aladawyshop.com/product/rose-handle-bag/'),
+  ('supplies', '358', 'ورق اير فراير مدور', 'Air Fryer Liners, Round', 'فويل وورق', 100, 100, 'باكو', 'ورق مخرّم مدور، مائة في الباكو.', 10, 5, false, true, 'assets/products/358.webp', 'https://aladawyshop.com/product/air-fryer-paper-round/'),
+  ('supplies', '418', 'رول فوطة ممتصة للزيت', 'Oil-Absorbing Towel Roll', 'فويل وورق', 45, 45, 'رول', 'رول ورق ممتص لتصفية المقليات.', 12, 6, false, true, 'assets/products/418.webp', 'https://aladawyshop.com/product/oil-absorbing-towel/'),
+  ('supplies', '328', 'رول استيكر رمضان ٥ متر', 'Ramadan Sticker Roll, 5 m', 'فويل وورق', 45, 45, 'رول', 'ورق استيكر مطبوع بأشكال موسمية. يُطلب بكثافة قبل رمضان.', 10, 5, false, false, 'assets/products/328.webp', 'https://aladawyshop.com/product/ramadan-sticker-roll/'),
+  ('supplies', '211', 'مناديل جيب وايت', 'Pocket Tissues, White', 'فويل وورق', 25, 20, 'باكو', 'عشرة باكوات في الشريط، أبيض سادة.', 20, 10, false, false, 'assets/products/211.webp', 'https://aladawyshop.com/product/pocket-tissues/'),
+  ('supplies', '242', 'بكر لاصق ألوان', 'Coloured Tape', 'لواصق', 160, 155, 'كيلو', 'لاصق تغليف ملون يُباع بالكيلو.', 3, 1, false, false, 'assets/products/242.webp', 'https://aladawyshop.com/product/colored-tape/'),
+  ('supplies', '158', 'مسدس شمع تايواني', 'Glue Gun, Taiwanese', 'لواصق', 225, 225, 'قطعة', 'مسدس شمع ساخن للتغليف وأعمال العرض.', 6, 3, false, false, 'assets/products/158.webp', 'https://aladawyshop.com/product/glue-gun/'),
+  ('supplies', '384', 'كيس شمع مسدس ٢٥ قطعة', 'Glue Sticks, 25 pcs', 'لواصق', 160, 120, 'باكو', 'أصابع شمع ساخن مطابقة للمسدس، خمسة وعشرون في الكيس.', 10, 5, false, false, 'assets/products/384.webp', 'https://aladawyshop.com/product/glue-sticks/'),
+  ('supplies', '253', 'ولاعة غاز', 'Gas Lighter', 'أدوات المطبخ', 30, 30, 'قطعة', 'ولاعة طويلة العنق قابلة لإعادة التعبئة للبوتاجاز والشوايات.', 12, 6, false, false, 'assets/products/253.webp', 'https://aladawyshop.com/product/gas-lighter/'),
+  ('supplies', '396', 'ولاعة غاز لوكس', 'Gas Lighter, Deluxe', 'أدوات المطبخ', 30, 30, 'قطعة', 'جسم أثقل، لهب قابل للضبط، ومحبس أفضل.', 12, 6, false, false, 'assets/products/396.webp', 'https://aladawyshop.com/product/gas-lighter-deluxe/'),
+  ('supplies', '397', 'مصفي كبيرة', 'Strainer, Large', 'أدوات المطبخ', 60, 60, 'قطعة', 'مصفاة شبكية كبيرة مفردة.', 6, 3, false, false, 'assets/products/397.webp', 'https://aladawyshop.com/product/large-strainer/'),
+  ('supplies', '319', 'طقم مصفي استيل كبير', 'Steel Strainer Set, Large', 'أدوات المطبخ', 70, 70, 'طقم', 'مصافي استانلس متداخلة بالمقاس الكبير.', 4, 2, false, false, 'assets/products/319.webp', 'https://aladawyshop.com/product/steel-strainer-set-large/'),
+  ('supplies', '256', 'طقم مصفي استيل صغير', 'Steel Strainer Set, Small', 'أدوات المطبخ', 55, 55, 'طقم', 'مصافي استانلس متداخلة بالمقاس الصغير.', 4, 2, false, false, 'assets/products/256.webp', 'https://aladawyshop.com/product/steel-strainer-set-small/'),
+  ('supplies', '337', 'طقم مصفي استيل ألوان', 'Steel Strainer Set, Coloured', 'أدوات المطبخ', 60, 60, 'طقم', 'طقم مصافي استانلس مطلي بألوان متنوعة.', 4, 2, false, true, 'assets/products/337.webp', 'https://aladawyshop.com/product/steel-strainer-set-colored/'),
+  ('supplies', '45', 'قشارة بطاطس يد خشب', 'Peeler, Wooden Handle', 'أدوات المطبخ', 13, 13, 'قطعة', 'سلاح كربوني ويد خشب مخروطة.', 12, 6, false, false, 'assets/products/45.webp', 'https://aladawyshop.com/product/peeler-wood-handle/'),
+  ('supplies', '122', 'قشارة بطاطس بلاستيك لوكس', 'Peeler, Plastic Deluxe', 'أدوات المطبخ', 24, 24, 'قطعة', 'قبضة مصبوبة وسلاح استانلس دوّار.', 12, 6, false, false, 'assets/products/122.webp', 'https://aladawyshop.com/product/peeler-plastic-deluxe/'),
+  ('supplies', '149', 'عصارة ليمون استانلس', 'Lemon Squeezer, Stainless', 'أدوات المطبخ', 45, 45, 'قطعة', 'عصارة استانلس بمفصل لليمون.', 6, 3, false, false, 'assets/products/149.webp', 'https://aladawyshop.com/product/lemon-squeezer/'),
+  ('supplies', '371', 'معلقة سيليكون', 'Silicone Spoon', 'أدوات المطبخ', 35, 35, 'قطعة', 'معلقة سيليكون مقاومة للحرارة، تُباع بالقطعة.', 6, 3, false, false, 'assets/products/371.webp', 'https://aladawyshop.com/product/silicone-spoon/'),
+  ('supplies', '370', 'طقم معالق خشب ٣×١', 'Wooden Spoon Set, 3-in-1', 'أدوات المطبخ', 45, 45, 'طقم', 'ثلاث أدوات خشب مخروطة في الطقم.', 6, 3, false, false, 'assets/products/370.webp', 'https://aladawyshop.com/product/wooden-spoon-set/'),
+  ('supplies', '334', 'طقم كاتشب وسط', 'Ketchup Dispenser Set, Medium', 'أدوات المطبخ', 35, 35, 'طقم', 'زجاجات ضغط لتقديم الصوص على المائدة.', 6, 3, false, false, 'assets/products/334.webp', 'https://aladawyshop.com/product/ketchup-dispenser-set/'),
+  ('supplies', '409', 'زمزمية إليجانت', 'Elegant Water Bottle', 'أدوات المطبخ', 35, 35, 'قطعة', 'زمزمية معزولة بغطاء لولبي.', 6, 3, false, true, 'assets/products/409.webp', 'https://aladawyshop.com/product/water-bottle-elegant/'),
+  ('supplies', '332', 'جوانتي مطبخ', 'Kitchen Gloves', 'أدوات المطبخ', 50, 50, 'قطعة', 'جوانتي مطاط مبطن للغسيل والتحضير.', 12, 6, false, false, 'assets/products/332.webp', 'https://aladawyshop.com/product/kitchen-gloves/'),
+  ('supplies', '263', 'فوطة ماركات ألوان', 'Kitchen Towels, Assorted', 'العناية بالمنزل', 30, 30, 'قطعة', 'فوط قطن ماركات بألوان متنوعة.', 10, 5, false, false, 'assets/products/263.webp', 'https://aladawyshop.com/product/kitchen-towels/'),
+  ('supplies', '272', 'مشبك خشب زان', 'Beech Clothespins', 'العناية بالمنزل', 30, 30, 'باكو', 'مشابك زان بزنبرك، باكو جاهز للرف.', 10, 5, false, false, 'assets/products/272.webp', 'https://aladawyshop.com/product/beech-clothespins/'),
+  ('supplies', '235', 'مشبك بلاستيك', 'Plastic Clothespins', 'العناية بالمنزل', 17, 17, 'باكو', 'مشابك بلاستيك بزنبرك بألوان متنوعة.', 10, 5, false, false, 'assets/products/235.webp', 'https://aladawyshop.com/product/plastic-clothespins/'),
+  ('supplies', '264', 'مشبك بطانية', 'Blanket Clips', 'العناية بالمنزل', 25, 25, 'باكو', 'مشابك كبيرة للبطاطين والغسيل الثقيل.', 10, 5, false, false, 'assets/products/264.webp', 'https://aladawyshop.com/product/blanket-clips/'),
+  ('supplies', '444', 'شماعة بلاستيك لوكس', 'Plastic Hangers, Deluxe', 'العناية بالمنزل', 70, 70, 'باكو', 'شماعات مصبوبة بكتف مشكّل.', 10, 5, false, false, 'assets/products/444.webp', 'https://aladawyshop.com/product/plastic-hanger/'),
+  ('supplies', '232', 'سلك مواعين استانلس', 'Stainless Steel Scourer', 'العناية بالمنزل', 6, 5.75, 'قطعة', 'سلك استانلس للحلل والصواني.', 12, 6, false, false, 'assets/products/232.webp', 'https://aladawyshop.com/product/steel-scourer/'),
+  ('supplies', '325', 'شياطة سوداء', 'Black Scouring Pad', 'العناية بالمنزل', 60, 60, 'باكو', 'ليفة سوداء ثقيلة للاحتراق العنيد.', 12, 6, false, false, 'assets/products/325.webp', 'https://aladawyshop.com/product/black-scourer/'),
+  ('supplies', '448', 'لبفة مغربي ألوان', 'Moroccan Loofah', 'العناية بالمنزل', 20, 20, 'قطعة', 'ليفة استحمام خشنة بألوان متنوعة.', 10, 5, false, true, 'assets/products/448.webp', 'https://aladawyshop.com/product/moroccan-loofah/'),
+  ('supplies', '335', 'هراشة خشب', 'Wooden Scrubber', 'العناية بالمنزل', 20, 20, 'قطعة', 'فرشة تنظيف خشب بشعيرات قاسية.', 12, 6, false, false, 'assets/products/335.webp', 'https://aladawyshop.com/product/wooden-scrubber/'),
+  ('supplies', '339', 'مضرب ذباب', 'Fly Swatter', 'العناية بالمنزل', 8, 8, 'قطعة', 'مضرب بلاستيك مرن، يُباع بالقطعة.', 12, 6, false, false, 'assets/products/339.webp', 'https://aladawyshop.com/product/fly-swatter/'),
+  ('supplies', '312', 'نفتالين بالكيس', 'Naphthalene Balls', 'العناية بالمنزل', 40, 37, 'باكو', 'كرات نفتالين معبأة للتخزين ودواليب الملابس.', 12, 6, false, false, 'assets/products/312.webp', 'https://aladawyshop.com/product/naphthalene-balls/'),
+  ('supplies', '262', 'معطر جو', 'Air Freshener', 'العناية بالمنزل', 65, 65, 'قطعة', 'معطر جو بخاخ بروائح متنوعة.', 12, 6, false, false, 'assets/products/262.webp', 'https://aladawyshop.com/product/air-freshener/')
+;
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Membership grant template (multitenancy.md §4: memberships come from

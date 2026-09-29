@@ -23,9 +23,11 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
   @override
   late final $SyncMetaTable syncMeta = $SyncMetaTable(this);
 
-  /// v1 = sync tables only (core baseline), v2 adds the three domain tables.
+  /// v1 = sync tables only (core baseline), v2 adds the three domain tables,
+  /// v3 = D1 real-catalog columns (image → image_path rename + description,
+  /// min_qty, qty_multiple, is_new, source_url).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -41,6 +43,16 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
             await m.createTable(products);
             await m.createTable(quotes);
             await m.createTable(quoteItems);
+          }
+          // v2 devices hold the old `image` column; fresh v1→v3 creates the
+          // new schema directly. Rename is safe only coming from v2.
+          if (from == 2) {
+            await customStatement('ALTER TABLE products RENAME COLUMN image TO image_path');
+            await m.addColumn(products, products.description);
+            await m.addColumn(products, products.minQty);
+            await m.addColumn(products, products.qtyMultiple);
+            await m.addColumn(products, products.isNew);
+            await m.addColumn(products, products.sourceUrl);
           }
         },
       );

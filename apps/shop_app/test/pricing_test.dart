@@ -23,11 +23,11 @@ void main() {
   Product byCode(String code) => all.firstWhere((p) => p.code == code);
 
   test('retail picks retail', () {
-    expect(RetailStrategy().price(byCode('59')), 35.0);
+    expect(RetailStrategy().price(byCode('59')), 30.0);
   });
 
   test('wholesale picks wholesale when present', () {
-    expect(WholesaleStrategy().price(byCode('229')), 40.0);
+    expect(WholesaleStrategy().price(byCode('229')), 38.0);
   });
 
   test('wholesale falls back to retail when absent', () async {
