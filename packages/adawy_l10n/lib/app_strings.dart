@@ -261,6 +261,7 @@ class AppStrings {
 
   // ── Pack phase 2: catalog / detail / about ──
   String get packSearchHint => isAr ? 'دوّر على منتج…' : 'Search products…';
+  String get packFilters => isAr ? 'الفلاتر' : 'Filters';
   String get packNoResults => isAr ? 'مفيش نتائج مطابقة' : 'No matching results';
   String get packSpecLayers => isAr ? 'الطبقات' : 'Layers';
   String get packSpecMaterials => isAr ? 'الخامات' : 'Materials';
@@ -426,6 +427,10 @@ class AppStrings {
   String get packAdminUnlock => isAr ? 'فتح' : 'Unlock';
   String get packAdminWrongPin => isAr ? 'رمز غير صحيح' : 'Wrong PIN';
   String get packAdminEmpty => isAr ? 'مفيش طلبات لسه' : 'No requests yet';
+  String get packAdminColRef => isAr ? 'المرجع' : 'Reference';
+  String get packAdminColName => isAr ? 'العميل' : 'Customer';
+  String get packAdminColDate => isAr ? 'التاريخ' : 'Date';
+  String get packAdminColProduct => isAr ? 'المنتج' : 'Product';
   String get packAdminLoadError =>
       isAr ? 'تعذر التحميل — جرب تاني' : 'Failed to load — try again';
   String get packAdminDetails => isAr ? 'تفاصيل الطلب' : 'Request details';

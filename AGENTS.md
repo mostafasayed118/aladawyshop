@@ -197,6 +197,20 @@ adawy_monorepo/
      the other 0 (no quotes pull exists in the demo — the columns are not
      read anywhere yet). TODO(prod): when a quotes list/view is built,
      extend the payload to carry both totals or recompute server-side.
+7. **Responsive standard (approved 2026-09-30, binding):** breakpoints
+   mobile <600 / tablet 600–1023 / desktop >=1024; wide >=1440 is a
+   content-cap ONLY (`AdawyContentWidth`), never a fourth layout.
+   Structural decisions (drawer vs sidebar, sheet vs side panel, list vs
+   table) = WINDOW decision via `AppBreakpoints.windowOf`; grids/flows =
+   LOCAL decision via `LayoutBuilder`/`SliverLayoutBuilder` +
+   `adawyGridDelegate` (helpers live in `adawy_ui/lib/src/responsive/`,
+   exported from the barrel). pack_app is fully migrated (home, catalog,
+   detail two-pane, builder side panel, about, admin table) and
+   `shop_app`'s catalog grid stretches 2/3/4. Full table + rules +
+   viewport-test matrix (375/430/810/1080/1440): `../docs/RESPONSIVE_STANDARD.md`,
+   gate: `apps/pack_app/test/responsive_viewport_test.dart`. Grid-card
+   imagery must be `Flexible` (default test surface 800×600 logical =
+   tablet band → shorter cells squeeze the photo, never overflow).
 
 ## 5. Commands (run from `E:\adawy_work\adawy_monorepo`)
 

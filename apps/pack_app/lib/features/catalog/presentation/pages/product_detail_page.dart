@@ -65,101 +65,132 @@ class _DetailBodyState extends State<_DetailBody> {
     };
     return Scaffold(
       appBar: AdawyAppBar(title: product.name(locale)),
+      // Sticky CTA on every window class (approved spec: desktop calls it
+      // out explicitly) — AdawyContentWidth caps it on ultra-wide so the
+      // button never stretches across the screen.
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton.icon(
-            onPressed: () => context.go('/builder?from=${product.slug}'),
-            icon: const Icon(Icons.tune_rounded),
-            label: Text(str.packCtaQuote),
+          child: AdawyContentWidth(
+            child: FilledButton.icon(
+              onPressed: () => context.go('/builder?from=${product.slug}'),
+              icon: const Icon(Icons.tune_rounded),
+              label: Text(str.packCtaQuote),
+            ),
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        controller: _scroll,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: AspectRatio(
-                aspectRatio: 1.6,
-                child: PackImage(
-                  imageUrl: product.imageUrl,
-                  fit: BoxFit.cover,
-                  errorWidget: (_, _, _) => Container(
-                    color: scheme.surfaceContainerHighest,
-                    child: Icon(Icons.inventory_2_outlined,
-                        size: 56, color: scheme.onSurfaceVariant),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: scheme.secondary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(catLabel,
-                      style: tt.labelMedium?.copyWith(color: scheme.secondary)),
-                ),
-                if (product.colors != null)
-                  Text('${str.packSpecColors}: ${product.colors}',
-                      style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(product.desc(locale), style: tt.bodyLarge),
-            const SizedBox(height: 20),
-            SectionHeader(title: str.packDetailSpecs),
-            const SizedBox(height: 8),
-            GlassCard(
-              padding: EdgeInsets.zero,
+      // Mobile: image stacked above the spec column. Tablet/desktop: image
+      // left, specs right (ResponsiveTwoPane). Content capped at the wide
+      // breakpoint; the SAME scroll controller drives the laminate exploder
+      // in both shapes.
+      body: AdawyContentWidth(
+        child: SingleChildScrollView(
+          controller: _scroll,
+          padding: const EdgeInsets.all(16),
+          child: ResponsiveTwoPane(
+            firstFlex: 5,
+            secondFlex: 7,
+            gap: 24,
+            first: SizedBox(width: double.infinity, child: _buildImage(product, scheme)),
+            second: SizedBox(
+              width: double.infinity,
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final entry in specs.entries)
-                    Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(entry.key,
-                                    style: tt.bodyMedium
-                                        ?.copyWith(color: scheme.onSurfaceVariant)),
-                              ),
-                              Text(entry.value,
-                                  style: tt.titleSmall,
-                                  textDirection: TextDirection.ltr),
-                            ],
-                          ),
-                        ),
-                        if (entry.key != specs.keys.last)
-                          Divider(height: 1, indent: 16, color: scheme.outlineVariant),
-                      ],
-                    ),
+                  _buildBadges(product, str, tt, scheme, catLabel),
+                  const SizedBox(height: 12),
+                  Text(product.desc(locale), style: tt.bodyLarge),
+                  const SizedBox(height: 20),
+                  SectionHeader(title: str.packDetailSpecs),
+                  const SizedBox(height: 8),
+                  _buildSpecsCard(specs, tt, scheme),
+                  const SizedBox(height: 20),
+                  SectionHeader(title: str.packLaminateTitle),
+                  const SizedBox(height: 4),
+                  Text(str.packLaminateSub, style: tt.bodySmall),
+                  const SizedBox(height: 10),
+                  _LaminateExploder(
+                      controller: _scroll, layers: laminateLayers, locale: locale),
+                  const SizedBox(height: 24),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
-            SectionHeader(title: str.packLaminateTitle),
-            const SizedBox(height: 4),
-            Text(str.packLaminateSub, style: tt.bodySmall),
-            const SizedBox(height: 10),
-            _LaminateExploder(
-                controller: _scroll, layers: laminateLayers, locale: locale),
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildImage(PackProduct product, ColorScheme scheme) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: AspectRatio(
+        aspectRatio: 1.6,
+        child: PackImage(
+          imageUrl: product.imageUrl,
+          fit: BoxFit.cover,
+          errorWidget: (_, _, _) => Container(
+            color: scheme.surfaceContainerHighest,
+            child: Icon(Icons.inventory_2_outlined,
+                size: 56, color: scheme.onSurfaceVariant),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBadges(
+      PackProduct product, AppStrings str, TextTheme tt, ColorScheme scheme, String catLabel) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: scheme.secondary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(99),
+          ),
+          child: Text(catLabel,
+              style: tt.labelMedium?.copyWith(color: scheme.secondary)),
+        ),
+        if (product.colors != null)
+          Text('${str.packSpecColors}: ${product.colors}',
+              style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+      ],
+    );
+  }
+
+  Widget _buildSpecsCard(Map<String, String> specs, TextTheme tt, ColorScheme scheme) {
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (final entry in specs.entries)
+            Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(entry.key,
+                            style: tt.bodyMedium
+                                ?.copyWith(color: scheme.onSurfaceVariant)),
+                      ),
+                      Text(entry.value,
+                          style: tt.titleSmall,
+                          textDirection: TextDirection.ltr),
+                    ],
+                  ),
+                ),
+                if (entry.key != specs.keys.last)
+                  Divider(height: 1, indent: 16, color: scheme.outlineVariant),
+              ],
+            ),
+        ],
       ),
     );
   }

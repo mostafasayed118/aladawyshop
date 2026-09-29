@@ -23,18 +23,23 @@ class ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AspectRatio(
-              aspectRatio: 1.4,
-              child: PackImage(
-                imageUrl: product.imageUrl,
-                fit: BoxFit.cover,
-                errorWidget: (_, _, _) => Container(
-                  color: scheme.surfaceContainerHighest,
-                  child: Icon(Icons.inventory_2_outlined,
-                      size: 40, color: scheme.onSurfaceVariant),
-                ),
-                placeholder: (_, _) => Container(
-                  color: scheme.surfaceContainerHighest,
+            // Flexible photo: wider window classes fit more columns →
+            // shorter cells — the image absorbs the squeeze so the text
+            // block never overflows.
+            Flexible(
+              child: AspectRatio(
+                aspectRatio: 1.4,
+                child: PackImage(
+                  imageUrl: product.imageUrl,
+                  fit: BoxFit.cover,
+                  errorWidget: (_, _, _) => Container(
+                    color: scheme.surfaceContainerHighest,
+                    child: Icon(Icons.inventory_2_outlined,
+                        size: 40, color: scheme.onSurfaceVariant),
+                  ),
+                  placeholder: (_, _) => Container(
+                    color: scheme.surfaceContainerHighest,
+                  ),
                 ),
               ),
             ),

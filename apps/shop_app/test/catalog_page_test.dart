@@ -2,6 +2,7 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/adawy_l10n.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -180,5 +181,25 @@ void main() {
     // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(milliseconds: 200));
+  });
+
+  testWidgets('catalog grid stretches with the window: 3 cols tablet, 4 desktop', (t) async {
+    final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
+    Future<int> columnsAt(Size size) async {
+      await t.binding.setSurfaceSize(size);
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
+      await t.pumpAndSettle();
+      final grid = t.renderObject<RenderSliverGrid>(find.byType(SliverGrid));
+      final count = (grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
+          .crossAxisCount;
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(milliseconds: 200));
+      return count;
+    }
+
+    expect(await columnsAt(const Size(810, 1200)), 3); // tablet
+    expect(await columnsAt(const Size(1200, 1200)), 4); // desktop
+    expect(await columnsAt(const Size(390, 1200)), 2); // mobile unchanged
   });
 }

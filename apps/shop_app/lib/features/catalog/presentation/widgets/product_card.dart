@@ -43,12 +43,17 @@ class ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Real shelf imagery (D1) — square block on top, site-style badges
-            // overlaid so nothing covers them. cacheWidth: the bundled webp is
-            // 600px; a card cell never needs more than ~300 decoded px.
-            Stack(
-              children: [
-                AspectRatio(
+            // Real shelf imagery (D1) — photo block on top (site-style square
+            // when the cell is tall enough), badges overlaid so nothing
+            // covers them. FLEXIBLE, not fixed: wider window classes fit
+            // more columns → shorter cells — the photo absorbs the squeeze
+            // so texts never overflow (flutter_test AHEM fonts are the worst
+            // case). cacheWidth: the bundled webp is 600px; a card cell
+            // never needs more than ~300 decoded px.
+            Flexible(
+              child: Stack(
+                children: [
+                  AspectRatio(
                   aspectRatio: 1,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.md),
@@ -93,6 +98,7 @@ class ProductCard extends StatelessWidget {
                     child: _badge(context, str.wholesaleItem, accent),
                   ),
               ],
+            ),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(str.productName(p.nameAr, p.nameEn),

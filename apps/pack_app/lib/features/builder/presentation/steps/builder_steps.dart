@@ -1,8 +1,18 @@
 import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/pack_models.dart';
+
+/// Option-card grid width for the LOCAL pane: 2 columns on mobile, 3 from
+/// tablet up (the wizard side panel already took its share of the window).
+int _optionColumns(double width) => adawyGridColumns(
+      width,
+      mobileColumns: 2,
+      tabletColumns: 3,
+      desktopColumns: 3,
+    );
 
 /// Step 1/3/4/5/7 (layers, size, material, finish, quantity) —
 /// single-select grid of option cards.
@@ -24,7 +34,8 @@ class ChoiceStep extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth - 8) / 2;
+        final cols = _optionColumns(constraints.maxWidth);
+        final cardWidth = (constraints.maxWidth - 8 * (cols - 1)) / cols;
         return Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -58,7 +69,8 @@ class ExtrasStep extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth - 8) / 2;
+        final cols = _optionColumns(constraints.maxWidth);
+        final cardWidth = (constraints.maxWidth - 8 * (cols - 1)) / cols;
         return Wrap(
           spacing: 8,
           runSpacing: 8,

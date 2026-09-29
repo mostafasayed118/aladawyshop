@@ -123,24 +123,31 @@ class ShopCatalogPage extends StatelessWidget {
               ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 0.78,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (ctx, idx) {
-                      final p = s.visible[idx];
-                      return ProductCard(
-                        product: p,
-                        strategy: s.strategy,
-                        onTap: () => ctx.push('/home/product/${p.code}'),
-                        onAdd: () => ctx.read<CartCubit>().add(p),
-                      ).animate(delay: (idx * 40).ms).fadeIn(duration: 300.ms);
-                    },
-                    childCount: s.visible.length,
+                sliver: SliverLayoutBuilder(
+                  builder: (_, constraints) => SliverGrid(
+                    // Responsive standard: 2/3/4 columns stretching with
+                    // the grid's LOCAL width.
+                    gridDelegate: adawyGridDelegate(
+                      constraints.crossAxisExtent,
+                      mobileColumns: 2,
+                      tabletColumns: 3,
+                      desktopColumns: 4,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      childAspectRatio: 0.78,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (ctx, idx) {
+                        final p = s.visible[idx];
+                        return ProductCard(
+                          product: p,
+                          strategy: s.strategy,
+                          onTap: () => ctx.push('/home/product/${p.code}'),
+                          onAdd: () => ctx.read<CartCubit>().add(p),
+                        ).animate(delay: (idx * 40).ms).fadeIn(duration: 300.ms);
+                      },
+                      childCount: s.visible.length,
+                    ),
                   ),
                 ),
               ),

@@ -20,9 +20,11 @@ class AboutPage extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AdawyAppBar(title: str.packNavAbout),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+      // Long-form page — capped at the wide breakpoint instead of stretching.
+      body: AdawyContentWidth(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Story
@@ -51,8 +53,10 @@ class AboutPage extends StatelessWidget {
             const SizedBox(height: 4),
             Text(str.packIsoSub, style: tt.bodySmall),
             const SizedBox(height: 10),
-            GridView.count(
-              crossAxisCount: 2,
+            AdawyGrid(
+              mobileColumns: 2,
+              tabletColumns: 3,
+              desktopColumns: 3,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 10,
@@ -66,13 +70,22 @@ class AboutPage extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(code,
-                            style: tt.titleSmall,
-                            textDirection: TextDirection.ltr),
-                        Text(label,
-                            style: tt.labelSmall,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
+                        // Flexible, not bare: grid cells shrink as columns
+                        // grow (2/3) — the card truncates instead of
+                        // overflowing (flutter_test AHEM worst case).
+                        Flexible(
+                          child: Text(code,
+                              style: tt.titleSmall,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textDirection: TextDirection.ltr),
+                        ),
+                        Flexible(
+                          child: Text(label,
+                              style: tt.labelSmall,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis),
+                        ),
                       ],
                     ),
                   ),
@@ -160,6 +173,7 @@ class AboutPage extends StatelessWidget {
               child: Text(str.packAdminEntry, style: tt.bodySmall),
             ),
           ],
+        ),
         ),
       ),
     );
