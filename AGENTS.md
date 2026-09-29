@@ -52,6 +52,10 @@ adawy_monorepo/
 4. Design sources of truth: sync = `../docs/sync-design.md`
    (Drift-local source, foreground-only outbox, idempotency keys),
    multi-tenancy = `../docs/multitenancy.md` (`company_id` everywhere + split read/write RLS).
+5. `equatable` is `^3.0.0` (locked `3.0.0`) — deliberate jump from the demo's 2.x,
+   verified by `adawy_auth` cubit tests. Changelog 3.0.0 breaking items checked:
+   no `runtimeType` in `==` (no Equatable subclasses here), no custom `toString`
+   (nothing depends on it), `EquatableMixin` removed (we `extends Equatable`).
 
 ## 5. Commands (run from `E:\adawy_work\adawy_monorepo`)
 

@@ -11,7 +11,11 @@ import '../cubit/auth_cubit.dart';
 class OtpPage extends StatelessWidget {
   final VoidCallback onPatternSetup;
   final VoidCallback onPatternRequired;
-  const OtpPage({super.key, required this.onPatternSetup, required this.onPatternRequired});
+
+  /// Injected demo code (from AuthConfig). Empty in production: the pill
+  /// hides and resend shows the secure note instead of a code.
+  final String demoCode;
+  const OtpPage({super.key, required this.onPatternSetup, required this.onPatternRequired, this.demoCode = ''});
   @override
   Widget build(BuildContext context) {
     final str = context.str;
@@ -59,15 +63,16 @@ class OtpPage extends StatelessWidget {
                   const SizedBox(height: AppSpacing.md),
                   Text(str.otpSubtitle, style: tt.titleSmall, textAlign: TextAlign.center),
                   const SizedBox(height: AppSpacing.xs),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(99),
+                  if (demoCode.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(str.otpHint(demoCode),
+                          style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
                     ),
-                    child: Text(str.otpHint,
-                        style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
-                  ),
                   const SizedBox(height: AppSpacing.lg),
                   Directionality(
                     textDirection: TextDirection.ltr,
@@ -103,7 +108,7 @@ class OtpPage extends StatelessWidget {
                       textAlign: TextAlign.center),
                   TextButton(
                     onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(str.otpHint))),
+                        SnackBar(content: Text(demoCode.isEmpty ? str.otpSecureNote : str.otpHint(demoCode)))),
                     child: Text(str.otpResend),
                   ),
                 ],

@@ -34,10 +34,12 @@ class AppStrings {
   String get email => isAr ? 'الإيميل' : 'Email';
   String get password => isAr ? 'كلمة السر' : 'Password';
   String get loginCta => isAr ? 'دخول → إرسال OTP' : 'Login → Send OTP';
-  String get demoHint => 'Demo: demo@adawygroup.com / Adawy#2026';
+  // Single source of truth: values come from the app's AuthConfig —
+  // never hardcode credentials here (T6: demoHint/otpHint are templates).
+  String demoHint(String email, String password) => 'Demo: $email / $password';
   String get otpTitle => isAr ? 'تحقق بخطوتين — Layer 2' : 'Two-Factor — Layer 2';
   String get otpSubtitle => isAr ? 'دخل كود الـ OTP المرسل لموبايلك' : 'Enter the OTP sent to your phone';
-  String get otpHint => isAr ? 'الكود التجريبي: 123456' : 'Demo code: 123456';
+  String otpHint(String code) => isAr ? 'الكود التجريبي: $code' : 'Demo code: $code';
   String get otpResend => isAr ? 'إعادة إرسال الكود' : 'Resend code';
   String get otpSecureNote =>
       isAr ? 'الكود صالح لدقائق — لا تشاركه مع أي حد' : 'Code expires in minutes — never share it';

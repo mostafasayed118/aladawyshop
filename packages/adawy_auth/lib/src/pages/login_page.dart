@@ -101,25 +101,28 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ).animate().fadeIn(delay: 120.ms).slideY(begin: 0.08, end: 0),
             const SizedBox(height: AppSpacing.md),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(color: scheme.outlineVariant),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.info_outline_rounded, size: 16, color: scheme.onSurfaceVariant),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(str.demoHint,
-                        textAlign: TextAlign.center,
-                        style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
-                  ),
-                ],
-              ),
-            ).animate().fadeIn(delay: 220.ms),
+            // Hint renders the injected credentials (AuthConfig is the single
+            // source of truth). Hidden when the app injects none (production).
+            if (widget.initialEmail.isNotEmpty)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(color: scheme.outlineVariant),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline_rounded, size: 16, color: scheme.onSurfaceVariant),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(str.demoHint(widget.initialEmail, widget.initialPassword),
+                          textAlign: TextAlign.center,
+                          style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                    ),
+                  ],
+                ),
+              ).animate().fadeIn(delay: 220.ms),
           ],
         ),
       ),

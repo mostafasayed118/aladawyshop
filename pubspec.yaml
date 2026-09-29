@@ -6,9 +6,9 @@ environment:
   sdk: ^3.12.0
 
 workspace:
-  # NOTE: apps/* joins the workspace with the first app (shop_app).
-  # A glob matching zero packages fails resolution, so it stays out until then.
+  # NOTE: `apps/*` matches shop_app now (an empty glob would fail resolution).
   - packages/*
+  - apps/*
 
 dev_dependencies:
   melos: 7.8.2
@@ -25,3 +25,7 @@ melos:
     codegen:
       run: melos exec --scope=adawy_core -- "dart run build_runner build"
       description: Drift + build_runner codegen (.g.dart files are committed).
+dependencies:
+  get_it: ^9.3.0
+  path_provider: ^2.1.6
+  sqlite3_flutter_libs: ^0.6.0+eol
