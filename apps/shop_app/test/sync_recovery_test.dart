@@ -284,13 +284,21 @@ class _PagedPullTransport extends PullTransport {
     required int since,
     required int limit,
     required int offset,
+    String sinceId = '',
   }) async {
     calls++;
     if (failOnSecondFetchOnce && calls > 1) {
       failOnSecondFetchOnce = false;
       throw const PullException('kill mid-pull');
     }
-    final fresh = records.where((r) => (r['server_updated_at'] as num) > since).toList();
+    // Composite cursor, same rule as the server RPC:
+    // `(updated_at, id) > (since, sinceId)`.
+    final fresh = records.where((r) {
+      final ts = (r['server_updated_at'] as num).toInt();
+      if (ts != since) return ts > since;
+      final id = (r['server_id'] ?? '') as String;
+      return id.compareTo(sinceId) > 0;
+    }).toList();
     return PullPage(fresh.take(limit).toList());
   }
 }

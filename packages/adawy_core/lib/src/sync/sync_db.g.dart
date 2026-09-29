@@ -769,8 +769,20 @@ class $SyncMetaTable extends SyncMeta
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _lastPullIdMeta = const VerificationMeta(
+    'lastPullId',
+  );
   @override
-  List<GeneratedColumn> get $columns => [scope, lastPullAt];
+  late final GeneratedColumn<String> lastPullId = GeneratedColumn<String>(
+    'last_pull_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [scope, lastPullAt, lastPullId];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -802,6 +814,15 @@ class $SyncMetaTable extends SyncMeta
     } else if (isInserting) {
       context.missing(_lastPullAtMeta);
     }
+    if (data.containsKey('last_pull_id')) {
+      context.handle(
+        _lastPullIdMeta,
+        lastPullId.isAcceptableOrUnknown(
+          data['last_pull_id']!,
+          _lastPullIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -819,6 +840,10 @@ class $SyncMetaTable extends SyncMeta
         DriftSqlType.int,
         data['${effectivePrefix}last_pull_at'],
       )!,
+      lastPullId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_pull_id'],
+      )!,
     );
   }
 
@@ -831,12 +856,22 @@ class $SyncMetaTable extends SyncMeta
 class SyncMetaData extends DataClass implements Insertable<SyncMetaData> {
   final String scope;
   final int lastPullAt;
-  const SyncMetaData({required this.scope, required this.lastPullAt});
+
+  /// Tie-breaker half of the composite cursor (server row id). Empty string
+  /// means "no id yet" — it sorts before every uuid text, so a fresh cursor
+  /// still matches from the very beginning.
+  final String lastPullId;
+  const SyncMetaData({
+    required this.scope,
+    required this.lastPullAt,
+    required this.lastPullId,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['scope'] = Variable<String>(scope);
     map['last_pull_at'] = Variable<int>(lastPullAt);
+    map['last_pull_id'] = Variable<String>(lastPullId);
     return map;
   }
 
@@ -844,6 +879,7 @@ class SyncMetaData extends DataClass implements Insertable<SyncMetaData> {
     return SyncMetaCompanion(
       scope: Value(scope),
       lastPullAt: Value(lastPullAt),
+      lastPullId: Value(lastPullId),
     );
   }
 
@@ -855,6 +891,7 @@ class SyncMetaData extends DataClass implements Insertable<SyncMetaData> {
     return SyncMetaData(
       scope: serializer.fromJson<String>(json['scope']),
       lastPullAt: serializer.fromJson<int>(json['lastPullAt']),
+      lastPullId: serializer.fromJson<String>(json['lastPullId']),
     );
   }
   @override
@@ -863,19 +900,25 @@ class SyncMetaData extends DataClass implements Insertable<SyncMetaData> {
     return <String, dynamic>{
       'scope': serializer.toJson<String>(scope),
       'lastPullAt': serializer.toJson<int>(lastPullAt),
+      'lastPullId': serializer.toJson<String>(lastPullId),
     };
   }
 
-  SyncMetaData copyWith({String? scope, int? lastPullAt}) => SyncMetaData(
-    scope: scope ?? this.scope,
-    lastPullAt: lastPullAt ?? this.lastPullAt,
-  );
+  SyncMetaData copyWith({String? scope, int? lastPullAt, String? lastPullId}) =>
+      SyncMetaData(
+        scope: scope ?? this.scope,
+        lastPullAt: lastPullAt ?? this.lastPullAt,
+        lastPullId: lastPullId ?? this.lastPullId,
+      );
   SyncMetaData copyWithCompanion(SyncMetaCompanion data) {
     return SyncMetaData(
       scope: data.scope.present ? data.scope.value : this.scope,
       lastPullAt: data.lastPullAt.present
           ? data.lastPullAt.value
           : this.lastPullAt,
+      lastPullId: data.lastPullId.present
+          ? data.lastPullId.value
+          : this.lastPullId,
     );
   }
 
@@ -883,44 +926,51 @@ class SyncMetaData extends DataClass implements Insertable<SyncMetaData> {
   String toString() {
     return (StringBuffer('SyncMetaData(')
           ..write('scope: $scope, ')
-          ..write('lastPullAt: $lastPullAt')
+          ..write('lastPullAt: $lastPullAt, ')
+          ..write('lastPullId: $lastPullId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(scope, lastPullAt);
+  int get hashCode => Object.hash(scope, lastPullAt, lastPullId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SyncMetaData &&
           other.scope == this.scope &&
-          other.lastPullAt == this.lastPullAt);
+          other.lastPullAt == this.lastPullAt &&
+          other.lastPullId == this.lastPullId);
 }
 
 class SyncMetaCompanion extends UpdateCompanion<SyncMetaData> {
   final Value<String> scope;
   final Value<int> lastPullAt;
+  final Value<String> lastPullId;
   final Value<int> rowid;
   const SyncMetaCompanion({
     this.scope = const Value.absent(),
     this.lastPullAt = const Value.absent(),
+    this.lastPullId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SyncMetaCompanion.insert({
     required String scope,
     required int lastPullAt,
+    this.lastPullId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : scope = Value(scope),
        lastPullAt = Value(lastPullAt);
   static Insertable<SyncMetaData> custom({
     Expression<String>? scope,
     Expression<int>? lastPullAt,
+    Expression<String>? lastPullId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (scope != null) 'scope': scope,
       if (lastPullAt != null) 'last_pull_at': lastPullAt,
+      if (lastPullId != null) 'last_pull_id': lastPullId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -928,11 +978,13 @@ class SyncMetaCompanion extends UpdateCompanion<SyncMetaData> {
   SyncMetaCompanion copyWith({
     Value<String>? scope,
     Value<int>? lastPullAt,
+    Value<String>? lastPullId,
     Value<int>? rowid,
   }) {
     return SyncMetaCompanion(
       scope: scope ?? this.scope,
       lastPullAt: lastPullAt ?? this.lastPullAt,
+      lastPullId: lastPullId ?? this.lastPullId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -946,6 +998,9 @@ class SyncMetaCompanion extends UpdateCompanion<SyncMetaData> {
     if (lastPullAt.present) {
       map['last_pull_at'] = Variable<int>(lastPullAt.value);
     }
+    if (lastPullId.present) {
+      map['last_pull_id'] = Variable<String>(lastPullId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -957,6 +1012,7 @@ class SyncMetaCompanion extends UpdateCompanion<SyncMetaData> {
     return (StringBuffer('SyncMetaCompanion(')
           ..write('scope: $scope, ')
           ..write('lastPullAt: $lastPullAt, ')
+          ..write('lastPullId: $lastPullId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1339,12 +1395,14 @@ typedef $$SyncMetaTableCreateCompanionBuilder =
     SyncMetaCompanion Function({
       required String scope,
       required int lastPullAt,
+      Value<String> lastPullId,
       Value<int> rowid,
     });
 typedef $$SyncMetaTableUpdateCompanionBuilder =
     SyncMetaCompanion Function({
       Value<String> scope,
       Value<int> lastPullAt,
+      Value<String> lastPullId,
       Value<int> rowid,
     });
 
@@ -1363,6 +1421,11 @@ class $$SyncMetaTableFilterComposer extends Composer<_$SyncDb, $SyncMetaTable> {
 
   ColumnFilters<int> get lastPullAt => $composableBuilder(
     column: $table.lastPullAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastPullId => $composableBuilder(
+    column: $table.lastPullId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1385,6 +1448,11 @@ class $$SyncMetaTableOrderingComposer
     column: $table.lastPullAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get lastPullId => $composableBuilder(
+    column: $table.lastPullId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SyncMetaTableAnnotationComposer
@@ -1401,6 +1469,11 @@ class $$SyncMetaTableAnnotationComposer
 
   GeneratedColumn<int> get lastPullAt => $composableBuilder(
     column: $table.lastPullAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastPullId => $composableBuilder(
+    column: $table.lastPullId,
     builder: (column) => column,
   );
 }
@@ -1438,20 +1511,24 @@ class $$SyncMetaTableTableManager
               ({
                 Value<String> scope = const Value.absent(),
                 Value<int> lastPullAt = const Value.absent(),
+                Value<String> lastPullId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncMetaCompanion(
                 scope: scope,
                 lastPullAt: lastPullAt,
+                lastPullId: lastPullId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String scope,
                 required int lastPullAt,
+                Value<String> lastPullId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncMetaCompanion.insert(
                 scope: scope,
                 lastPullAt: lastPullAt,
+                lastPullId: lastPullId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

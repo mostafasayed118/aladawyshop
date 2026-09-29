@@ -25,9 +25,10 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
 
   /// v1 = sync tables only (core baseline), v2 adds the three domain tables,
   /// v3 = D1 real-catalog columns (image → image_path rename + description,
-  /// min_qty, qty_multiple, is_new, source_url).
+  /// min_qty, qty_multiple, is_new, source_url),
+  /// v4 = composite pull cursor (`sync_meta.last_pull_id`, core SyncDb v2).
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -44,7 +45,7 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
             await m.createTable(quotes);
             await m.createTable(quoteItems);
           }
-          // v2 devices hold the old `image` column; fresh v1→v3 creates the
+          // v2 devices hold the old `image` column; fresh v1→v4 creates the
           // new schema directly. Rename is safe only coming from v2.
           if (from == 2) {
             await customStatement('ALTER TABLE products RENAME COLUMN image TO image_path');
@@ -53,6 +54,11 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
             await m.addColumn(products, products.qtyMultiple);
             await m.addColumn(products, products.isNew);
             await m.addColumn(products, products.sourceUrl);
+          }
+          // v3 predates the id tie-breaker on the pull cursor. Without it the
+          // engine cannot page past a tied `updated_at` group.
+          if (from < 4) {
+            await m.addColumn(syncMeta, syncMeta.lastPullId);
           }
         },
       );

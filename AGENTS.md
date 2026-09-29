@@ -26,6 +26,23 @@ adawy_monorepo/
   packages/adawy_l10n  (AppStrings + context.str, AR/EN)
   apps/                (one dir per company app; first: shop_app, company_id='supplies')
   apps/shop_app/lib/   (feature-first: main/app/injection + shared/ + data/ + features/catalog,quote,sync)
+  apps/pack_app/lib/   (company app 2: company_id='pack' — mirrors aladawypack.com,
+                        analysis in ../docs/aladawypack-analysis.md. Mock-only so far:
+                        shared/domain/pack_models.dart + shared/data/mock_data.dart,
+                        shell = 4 tabs (home/catalog/builder/about). DONE phase 1: home
+                        (hero, numbers, process, partners marquee, preview). DONE phase 2:
+                        real catalog (search + category FilterChips + grid), product
+                        detail (/catalog/:slug subroute, 404 on unknown slug, CTA -> /builder),
+                        about (story/vision/4 ISO/9 USPs/leadership+management/plants/
+                        export/contact). Images = CachedNetworkImage + icon fallback
+                        (offline bundling is a future task, see shop_app D1 note).
+                        Next: 9-step Bag Builder wizard (phase 3), then quote submit.
+                        Router is a factory `buildPackRouter()` (NOT a global — GoRouter
+                        state must not leak across instances/tests).
+                        TEST LESSONS: default test surface is tiny (266x200 logical) and
+                        ListView/GridView are lazy — set a tall viewport (1170x6300 @ dpr 3)
+                        when asserting built item counts; never pumpAndSettle (partners
+                        marquee ticker runs forever).)
 ```
 
 ## 3. HARD RULES (inherited from the demo — reject any change violating these)
@@ -101,6 +118,12 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
   per-page cursor commits stay (crash resume). A non-advancing page repeats
   until `maxPages` throws — loud, never silent. Fakes must model the documented
   server (honors `since`); offset-keyed scripts model a non-contractual server.
+* Pull cursor is **composite `(updated_at, id)`** (core SyncDb v2 → shop schema
+  v4, `sync_meta.last_pull_id`). PROVENANCE — anomaly **approved post-facto**
+  (2026-09-29): the cursor + `DioRpcPullTransport` landed unapproved from the
+  pull session; reviewed and KEPT because all 53 real rows share one
+  `server_updated_at`, so a scalar cursor silently drops every tied row.
+  Lesson: deviations get approved BEFORE landing, never silently.
 * Restart tests (close/reopen) need a **FILE** database in `systemTemp`
   (`NativeDatabase(File(...))`) — memory dies with the connection and proves
   nothing. Always `await db.close()` before reopen (Windows file lock).

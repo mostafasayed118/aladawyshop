@@ -52,9 +52,21 @@ class SyncOutbox extends Table {
 
 /// Pull cursors (sync-design.md §5): `scope` e.g. `quotes:supplies`.
 /// Lives in Drift next to the data — never in shared_preferences.
+///
+/// [lastPullId] is the SECOND half of the cursor. `lastPullAt` alone is not a
+/// unique sort key in practice: every row seeded or bulk-updated in one
+/// statement shares an `updated_at`, so an exclusive `updated_at > cursor`
+/// window skips the whole tied group on the next page. Pairing the timestamp
+/// with the row id makes the cursor total, which is what lets the server page
+/// without silently dropping rows.
 class SyncMeta extends Table {
   TextColumn get scope => text()();
   IntColumn get lastPullAt => integer()();
+
+  /// Tie-breaker half of the composite cursor (server row id). Empty string
+  /// means "no id yet" — it sorts before every uuid text, so a fresh cursor
+  /// still matches from the very beginning.
+  TextColumn get lastPullId => text().withDefault(const Constant(''))();
 
   @override
   Set<Column> get primaryKey => {scope};
@@ -64,6 +76,20 @@ class SyncMeta extends Table {
 class SyncDb extends _$SyncDb implements SyncSchemaDb {
   SyncDb(super.executor);
 
+  /// v2 adds `sync_meta.last_pull_id` (composite pull cursor).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+          await m.createTable(syncOutbox);
+          await m.createTable(syncMeta);
+        },
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.addColumn(syncMeta, syncMeta.lastPullId);
+          }
+        },
+      );
 }

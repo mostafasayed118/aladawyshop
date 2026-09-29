@@ -192,6 +192,9 @@ class OutboxService {
 
   // ── sync_meta (§5) ──
 
+  /// Timestamp half of the pull cursor. Kept for compatibility with scopes
+  /// that page on a unique key; new scopes should use [setPullCursor] so the
+  /// id tie-breaker travels with it.
   Future<void> setLastPull(String scope, int timestampMs) {
     return _db.into(_db.syncMeta).insertOnConflictUpdate(
           SyncMetaCompanion.insert(scope: scope, lastPullAt: timestampMs),
@@ -201,5 +204,25 @@ class OutboxService {
   Future<int?> getLastPull(String scope) async {
     final row = await (_db.select(_db.syncMeta)..where((t) => t.scope.equals(scope))).getSingleOrNull();
     return row?.lastPullAt;
+  }
+
+  /// Full composite cursor: `(timestampMs, rowId)`. Written in the SAME
+  /// transaction as the page apply (§5), so a crash mid-pull resumes from the
+  /// last committed page instead of losing the tied rows.
+  Future<void> setPullCursor(String scope, int timestampMs, String rowId) {
+    return _db.into(_db.syncMeta).insertOnConflictUpdate(
+          SyncMetaCompanion.insert(
+            scope: scope,
+            lastPullAt: timestampMs,
+            lastPullId: Value(rowId),
+          ),
+        );
+  }
+
+  /// Reads both halves. Returns `0` / `''` for a scope that has never pulled,
+  /// which is exactly the "match everything" position for the server.
+  Future<(int, String)> getPullCursor(String scope) async {
+    final row = await (_db.select(_db.syncMeta)..where((t) => t.scope.equals(scope))).getSingleOrNull();
+    return (row?.lastPullAt ?? 0, row?.lastPullId ?? '');
   }
 }

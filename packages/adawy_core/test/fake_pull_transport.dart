@@ -16,9 +16,16 @@ class FakePullTransport implements PullTransport {
     required int since,
     required int limit,
     required int offset,
+    String sinceId = '',
   }) async {
     _calls++;
-    calls.add({'scope': scope, 'since': since, 'limit': limit, 'offset': offset});
+    calls.add({
+      'scope': scope,
+      'since': since,
+      'since_id': sinceId,
+      'limit': limit,
+      'offset': offset,
+    });
     if (_calls == failOnCall) throw const PullException('boom');
     return script(scope, since, offset);
   }
