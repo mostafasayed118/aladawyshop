@@ -2,9 +2,9 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:shop_app/db/app_database.dart';
-import 'package:shop_app/db/repositories.dart';
-import 'package:shop_app/db/seed.dart';
+import 'package:shop_app/data/database/app_database.dart';
+import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/shop/catalog_cubit.dart';
 
 /// T8 gate: one load, local filter/search/tier-switch (no repo reload).

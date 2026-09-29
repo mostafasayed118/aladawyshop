@@ -5,7 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:shop_app/db/repositories.dart';
+import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/injection.dart';
 import 'cart_cubit.dart';
 import 'product_card.dart';

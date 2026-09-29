@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:shop_app/db/app_database.dart';
-import 'package:shop_app/db/repositories.dart';
+import 'package:shop_app/data/database/app_database.dart';
+import 'package:shop_app/data/repositories/repositories.dart';
 import 'pricing.dart';
 
 enum CatalogStatus { initial, loading, ready, failure }

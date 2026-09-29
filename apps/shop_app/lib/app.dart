@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'injection.dart';
-import 'router.dart';
+import 'shared/routing/router.dart';
 
 class ShopApp extends StatefulWidget {
   const ShopApp({super.key});

@@ -2,7 +2,7 @@ import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 
-import 'package:shop_app/db/app_database.dart';
+import 'package:shop_app/data/database/app_database.dart';
 import 'pricing.dart';
 
 /// Tappable product card (grid cell). Tap → detail via `push` (wired by the

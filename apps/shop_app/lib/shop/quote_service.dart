@@ -4,8 +4,8 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:shop_app/db/app_database.dart';
-import 'package:shop_app/db/repositories.dart';
+import 'package:shop_app/data/database/app_database.dart';
+import 'package:shop_app/data/repositories/repositories.dart';
 import 'cart_cubit.dart';
 import 'pricing.dart';
 

@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:shop_app/db/app_database.dart';
+import 'package:shop_app/data/database/app_database.dart';
 import 'pricing.dart';
 
 /// One cart line — the [Product] row is snapshotted at add-time, so the

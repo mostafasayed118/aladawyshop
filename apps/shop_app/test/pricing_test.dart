@@ -3,9 +3,9 @@ import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:shop_app/db/app_database.dart';
-import 'package:shop_app/db/repositories.dart';
-import 'package:shop_app/db/seed.dart';
+import 'package:shop_app/data/database/app_database.dart';
+import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/shop/pricing.dart';
 
 /// T8 gate: tier price selection is pure (instant switch, no reload).

@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'db/repositories.dart';
-import 'injection.dart';
-import 'shop/cart_cubit.dart';
-import 'shop/catalog_cubit.dart';
-import 'shop/catalog_page.dart';
-import 'shop/product_detail_page.dart';
-import 'shop/quote_page.dart';
-import 'shop/sync_bootstrap.dart';
-import 'shop/sync_cubit.dart';
+import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/injection.dart';
+import 'package:shop_app/shop/cart_cubit.dart';
+import 'package:shop_app/shop/catalog_cubit.dart';
+import 'package:shop_app/shop/catalog_page.dart';
+import 'package:shop_app/shop/product_detail_page.dart';
+import 'package:shop_app/shop/quote_page.dart';
+import 'package:shop_app/shop/sync_bootstrap.dart';
+import 'package:shop_app/shop/sync_cubit.dart';
 
 /// Auth-gated routes. Inter-layer navigation is `push` (Back works);
 /// the terminal biometric layer `go`es home, clearing the auth stack.

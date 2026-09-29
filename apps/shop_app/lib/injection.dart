@@ -7,10 +7,10 @@ import 'package:drift/native.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'config.dart';
-import 'db/app_database.dart';
-import 'db/repositories.dart';
-import 'db/seed.dart';
+import 'shared/config/shop_endpoints.dart';
+import 'data/database/app_database.dart';
+import 'data/repositories/repositories.dart';
+import 'data/database/seed.dart';
 import 'shop/cart_cubit.dart';
 import 'shop/connectivity.dart';
 import 'shop/quote_service.dart';

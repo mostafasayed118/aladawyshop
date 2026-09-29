@@ -5,8 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:shop_app/db/app_database.dart';
-import 'package:shop_app/db/seed.dart';
+import 'package:shop_app/data/database/app_database.dart';
+import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/shop/connectivity.dart';
 import 'package:shop_app/shop/sync_banner.dart';

@@ -3,9 +3,9 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:shop_app/db/app_database.dart';
-import 'package:shop_app/db/repositories.dart';
-import 'package:shop_app/db/seed.dart';
+import 'package:shop_app/data/database/app_database.dart';
+import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/data/database/seed.dart';
 
 /// T7 gates: tenant isolation per table, demo seed parity, price integrity,
 /// sync-link columns, and the company_id checklist question answered in code:

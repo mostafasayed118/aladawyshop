@@ -2,7 +2,7 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import 'app_database.dart';
+import 'package:shop_app/data/database/app_database.dart';
 
 /// Domain repositories — tenant filter comes from the injected
 /// [CompanyConfig] BY CONSTRUCTION (every query filters `company_id`),

@@ -1,4 +1,4 @@
-import 'package:shop_app/db/app_database.dart';
+import 'package:shop_app/data/database/app_database.dart';
 
 /// Pricing strategy (mirrors aladawyshop.com: same store code, two tiers).
 /// Pure functions over the loaded rows — switching tiers never reloads.
