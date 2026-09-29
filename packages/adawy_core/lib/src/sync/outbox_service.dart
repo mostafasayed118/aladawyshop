@@ -118,6 +118,34 @@ class OutboxService {
     return _ownRow(id);
   }
 
+  /// Parks a row as terminally `failed` WITHOUT touching `retry_count` —
+  /// for rejections that retrying can never fix (e.g. HTTP 400). The row
+  /// waits for the user's retry button; auto-push never selects it.
+  Future<void> markFailedFinal(String id, String error) => _updateStatus(
+        [id],
+        SyncOutboxCompanion(
+          status: const Value(OutboxStatus.failed),
+          lastError: Value(error),
+        ),
+      );
+
+  /// The user's "retry" button: `failed` → `pending` + `retry_count` reset.
+  /// The `idempotency_key` never changes (it never does, anywhere).
+  /// No-op unless the row is currently `failed` — double-tap safe.
+  Future<void> manualRetry(String id) {
+    return (_db.update(_db.syncOutbox)
+          ..where((t) =>
+              t.companyId.equals(companyId) &
+              t.id.equals(id) &
+              t.status.equals(OutboxStatus.failed.name)))
+        .write(SyncOutboxCompanion(
+      status: const Value(OutboxStatus.pending),
+      retryCount: const Value(0),
+      lastError: const Value(null),
+      updatedAt: Value(_nowMs()),
+    ));
+  }
+
   Future<void> _updateStatus(List<String> ids, SyncOutboxCompanion patch) {
     return (_db.update(_db.syncOutbox)
           ..where((t) => t.companyId.equals(companyId) & t.id.isIn(ids)))

@@ -71,6 +71,17 @@ melos run codegen           # Drift/build_runner in adawy_core (.g.dart is commi
 * Windows sqlite: `NativeDatabase.memory()` works out of the box in `flutter test`
   (verified Task 3 spike, `sqlite3 3.5.2`) — no `sqlite3.dll` setup needed for tests.
   Device builds get their sqlite via `sqlite3_flutter_libs` (added with `shop_app`).
+* Drift 2.35 lessons (verified against the compiler, not memory):
+  - `textEnum` columns take **String** in `where` filters — compare with
+    `OutboxStatus.syncing.name`, never `.value` (doesn't exist on enums).
+  - Companion `insert` takes **raw values** for required columns
+    (`status: OutboxStatus.pending`); `Value(...)` wrapping is for updates only.
+  - Build select statements in an explicit `query` variable — cascade chains
+    inside `return (...)` break parsing.
+* Outbox `failed` is **terminal until manual retry** (resolves sync-design §4 vs §7):
+  auto-push only ever considers `pending`; `failed` rows wait for the user's
+  retry button (`manualRetry` resets to `pending` + zeroes `retry_count`,
+  key unchanged). Enforced in `SyncEngine`, documented on the class.
 
 ## 6. Workflow
 
