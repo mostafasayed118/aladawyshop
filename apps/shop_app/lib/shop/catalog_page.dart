@@ -6,10 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'catalog_cubit.dart';
+import 'cart_cubit.dart';
 import 'product_card.dart';
 
 /// Shop catalog: 6 category chips + product grid + search + instant
-/// retail/wholesale switch. Card tap `push`es the detail screen.
+/// retail/wholesale switch. Card tap `push`es the detail screen, [+] adds to
+/// the quote cart, the AppBar cart button `push`es the quote page.
 class ShopCatalogPage extends StatelessWidget {
   const ShopCatalogPage({super.key});
 
@@ -20,7 +22,23 @@ class ShopCatalogPage extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final accent = Theme.of(context).brightness == Brightness.dark ? scheme.primary : scheme.secondary;
     return Scaffold(
-      appBar: AdawyAppBar(title: str.shopTitle, showBack: false),
+      appBar: AdawyAppBar(
+        title: str.shopTitle,
+        showBack: false,
+        actions: [
+          BlocBuilder<CartCubit, CartState>(
+            builder: (context, cart) => IconButton(
+              tooltip: str.quoteTitle,
+              icon: Badge(
+                isLabelVisible: cart.count > 0,
+                label: Text('${cart.count}'),
+                child: const Icon(Icons.shopping_cart_outlined),
+              ),
+              onPressed: () => context.push('/home/quote'),
+            ),
+          ),
+        ],
+      ),
       body: BlocBuilder<CatalogCubit, CatalogState>(
         builder: (context, s) {
           final cubit = context.read<CatalogCubit>();
@@ -107,6 +125,7 @@ class ShopCatalogPage extends StatelessWidget {
                         product: p,
                         strategy: s.strategy,
                         onTap: () => ctx.push('/home/product/${p.code}'),
+                        onAdd: () => ctx.read<CartCubit>().add(p),
                       ).animate(delay: (idx * 40).ms).fadeIn(duration: 300.ms);
                     },
                     childCount: s.visible.length,

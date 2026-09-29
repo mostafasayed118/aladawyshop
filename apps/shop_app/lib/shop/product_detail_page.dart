@@ -2,9 +2,12 @@ import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/db/repositories.dart';
 import 'package:shop_app/injection.dart';
+import 'cart_cubit.dart';
 import 'product_card.dart';
 
 /// Product detail — reached by `push` from the catalog card, so Back returns
@@ -87,6 +90,18 @@ class ProductDetailPage extends StatelessWidget {
                               color: accent, fontWeight: FontWeight.w800)),
                     ],
                   ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  icon: const Icon(Icons.add_shopping_cart_rounded),
+                  label: Text(str.addToQuote),
+                  onPressed: () {
+                    context.read<CartCubit>().add(p);
+                    context.push('/home/quote');
+                  },
                 ),
               ),
             ],

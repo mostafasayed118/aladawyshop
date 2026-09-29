@@ -11,7 +11,9 @@ class ProductCard extends StatelessWidget {
   final Product product;
   final PriceStrategy strategy;
   final VoidCallback onTap;
-  const ProductCard({super.key, required this.product, required this.strategy, required this.onTap});
+  final VoidCallback? onAdd;
+  const ProductCard(
+      {super.key, required this.product, required this.strategy, required this.onTap, this.onAdd});
 
   static List<Color> tintFor(String category, ColorScheme scheme) {
     return switch (category) {
@@ -90,6 +92,13 @@ class ProductCard extends StatelessWidget {
                 ),
                 if (p.wholesalePrice != null && p.wholesalePrice! < p.retailPrice)
                   Icon(Icons.trending_down_rounded, size: 13, color: accent),
+                if (onAdd != null)
+                  IconButton(
+                    tooltip: str.addToQuote,
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(Icons.add_circle_rounded, color: accent),
+                    onPressed: onAdd,
+                  ),
               ],
             ),
           ],

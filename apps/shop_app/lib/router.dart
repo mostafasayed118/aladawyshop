@@ -5,13 +5,18 @@ import 'package:go_router/go_router.dart';
 
 import 'db/repositories.dart';
 import 'injection.dart';
+import 'shop/cart_cubit.dart';
 import 'shop/catalog_cubit.dart';
 import 'shop/catalog_page.dart';
 import 'shop/product_detail_page.dart';
+import 'shop/quote_page.dart';
 
 /// Auth-gated routes. Inter-layer navigation is `push` (Back works);
 /// the terminal biometric layer `go`es home, clearing the auth stack.
 /// Prefill + hint values flow from the injected [AuthConfig] (DEMO-ONLY).
+///
+/// The [ShellRoute] below is the shop scope: [CatalogCubit] (filter + tier,
+/// single source) and [CartCubit] shared by catalog, detail and quote pages.
 final shopRouter = GoRouter(
   initialLocation: '/login',
   routes: [
@@ -52,15 +57,19 @@ final shopRouter = GoRouter(
         onAuthenticated: () => ctx.go('/home'),
       ),
     ),
-    GoRoute(
-      path: '/home',
-      builder: (_, _) => BlocProvider(
-        create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load(),
-        child: const ShopCatalogPage(),
+    ShellRoute(
+      builder: (_, _, child) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => sl<CartCubit>()),
+          BlocProvider(create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load()),
+        ],
+        child: child,
       ),
       routes: [
+        GoRoute(path: '/home', builder: (_, _) => const ShopCatalogPage()),
+        GoRoute(path: '/home/quote', builder: (_, _) => const QuotePage()),
         GoRoute(
-          path: 'product/:code',
+          path: '/home/product/:code',
           builder: (_, s) => ProductDetailPage(code: s.pathParameters['code']!),
         ),
       ],

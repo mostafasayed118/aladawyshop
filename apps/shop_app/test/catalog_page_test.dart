@@ -10,9 +10,11 @@ import 'package:shop_app/db/app_database.dart';
 import 'package:shop_app/db/repositories.dart';
 import 'package:shop_app/db/seed.dart';
 import 'package:shop_app/injection.dart';
+import 'package:shop_app/shop/cart_cubit.dart';
 import 'package:shop_app/shop/catalog_cubit.dart';
 import 'package:shop_app/shop/catalog_page.dart';
 import 'package:shop_app/shop/product_detail_page.dart';
+import 'package:shop_app/shop/quote_page.dart';
 
 /// T8 gate: catalog widget test — grid renders, chip filters, search filters,
 /// wholesale toggle reprices instantly, card tap `push`es detail (Back pops).
@@ -34,7 +36,7 @@ void main() {
     await db.close();
   });
 
-  Widget catalogHarness(CatalogCubit cubit) => MaterialApp(
+  Widget catalogHarness(CatalogCubit cubit, CartCubit cart) => MaterialApp(
         locale: const Locale('ar'),
         supportedLocales: const [Locale('ar'), Locale('en')],
         localizationsDelegates: const [
@@ -42,15 +44,18 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: BlocProvider.value(
-          value: cubit,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: cart),
+            BlocProvider.value(value: cubit),
+          ],
           child: const ShopCatalogPage(),
         ),
       );
 
   testWidgets('grid renders, chip + search filter, switch reprices', (t) async {
     final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
-    await t.pumpWidget(catalogHarness(cubit));
+    await t.pumpWidget(catalogHarness(cubit, CartCubit()));
     await t.pumpAndSettle();
     expect(find.text('كيس زيبر مكسرات'), findsOneWidget);
     expect(find.text('أعواد شيش طاووك'), findsOneWidget);
@@ -79,15 +84,21 @@ void main() {
     final router = GoRouter(
       initialLocation: '/home',
       routes: [
-        GoRoute(
-          path: '/home',
-          builder: (_, _) => BlocProvider(
-            create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load(),
-            child: const ShopCatalogPage(),
+        ShellRoute(
+          builder: (_, _, child) => MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => CartCubit()),
+              BlocProvider(
+                  create: (_) =>
+                      CatalogCubit(repo: sl<ProductRepository>())..load()),
+            ],
+            child: child,
           ),
           routes: [
+            GoRoute(path: '/home', builder: (_, _) => const ShopCatalogPage()),
+            GoRoute(path: '/home/quote', builder: (_, _) => const QuotePage()),
             GoRoute(
-              path: 'product/:code',
+              path: '/home/product/:code',
               builder: (_, s) => ProductDetailPage(code: s.pathParameters['code']!),
             ),
           ],

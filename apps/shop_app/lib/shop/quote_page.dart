@@ -1,0 +1,158 @@
+import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:shop_app/injection.dart';
+import 'cart_cubit.dart';
+import 'catalog_cubit.dart';
+import 'pricing.dart';
+import 'quote_service.dart';
+
+/// Quote cart — add/remove/quantities + **send without payment**.
+/// The tier follows the catalog switch (single source: [CatalogCubit]).
+class QuotePage extends StatefulWidget {
+  const QuotePage({super.key});
+
+  @override
+  State<QuotePage> createState() => _QuotePageState();
+}
+
+class _QuotePageState extends State<QuotePage> {
+  bool _sending = false;
+  String? _error;
+
+  Future<void> _send(CartCubit cart, bool wholesale) async {
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      await sl<QuoteService>().submitQuote(lines: cart.state.lines, wholesale: wholesale);
+      cart.clear();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.str.quoteSent)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = '$e');
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final wholesale = context.select<CatalogCubit, bool>((c) => c.state.wholesale);
+    return Scaffold(
+      appBar: AdawyAppBar(title: str.quoteTitle),
+      body: BlocBuilder<CartCubit, CartState>(
+        builder: (context, cart) {
+          final cubit = context.read<CartCubit>();
+          if (cart.lines.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: Text(str.quoteEmpty, textAlign: TextAlign.center, style: tt.bodyLarge),
+              ),
+            );
+          }
+          final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
+          return Column(
+            children: [
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Text(_error!,
+                      style: tt.bodySmall?.copyWith(color: scheme.error)),
+                ),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  itemCount: cart.lines.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                  itemBuilder: (_, i) => _line(context, cubit, cart.lines[i], strategy),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: GlassCard(
+                  child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Text(str.total, style: tt.titleMedium),
+                        const Spacer(),
+                        Text(
+                            '${cart.total(strategy).toStringAsFixed(0)} ${str.egp}',
+                            style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: _sending ? null : () => _send(cubit, wholesale),
+                        icon: _sending
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.send_rounded),
+                        label: Text(str.quoteSend),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _line(BuildContext context, CartCubit cubit, CartLine l, PriceStrategy strategy) {
+    final str = context.str;
+    final tt = Theme.of(context).textTheme;
+    final p = l.product;
+    final price = strategy.price(p);
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(str.productName(p.nameAr, p.nameEn), style: tt.titleSmall),
+                Text('#${p.code} • ${price.toStringAsFixed(0)} ${str.egp}',
+                    style: tt.bodySmall),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: str.remove,
+            icon: const Icon(Icons.remove_circle_outline_rounded),
+            onPressed: () => cubit.setQty(p.code, l.qty - 1),
+          ),
+          Text('${l.qty}', style: tt.titleMedium),
+          IconButton(
+            icon: const Icon(Icons.add_circle_outline_rounded),
+            onPressed: () => cubit.setQty(p.code, l.qty + 1),
+          ),
+          IconButton(
+            tooltip: str.remove,
+            icon: const Icon(Icons.delete_outline_rounded),
+            onPressed: () => cubit.remove(p.code),
+          ),
+        ],
+      ),
+    );
+  }
+}

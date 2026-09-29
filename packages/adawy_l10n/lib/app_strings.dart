@@ -94,6 +94,8 @@ class AppStrings {
   String get quoteSent =>
       isAr ? 'اترسل! هنأكد التوفر ونرد في نفس يوم العمل ✅' : 'Sent! We confirm stock within the same business day ✅';
   String get wholesaleCheaper => isAr ? 'سعر الجملة أقل ✔' : 'Wholesale cheaper ✔';
+  String get addToQuote => isAr ? 'أضف للعرض' : 'Add to quote';
+  String get remove => isAr ? 'حذف' : 'Remove';
 
   String categoryLabel(String arKey) {
     if (isAr) return arKey;

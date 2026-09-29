@@ -10,6 +10,8 @@ import 'package:path_provider/path_provider.dart';
 import 'config.dart';
 import 'db/app_database.dart';
 import 'db/repositories.dart';
+import 'shop/cart_cubit.dart';
+import 'shop/quote_service.dart';
 
 final sl = GetIt.instance;
 
@@ -73,6 +75,14 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
       () => QuoteRepository(db: sl<AppDatabase>(), company: sl<CompanyConfig>()));
   sl.registerLazySingleton(
       () => QuoteItemRepository(db: sl<AppDatabase>(), company: sl<CompanyConfig>()));
+  sl.registerLazySingleton(() => QuoteService(
+        quotes: sl(),
+        items: sl(),
+        products: sl(),
+        outbox: sl(),
+        company: sl(),
+      ));
+  sl.registerFactory(CartCubit.new);
 }
 
 Future<File> _dbFile() async {
