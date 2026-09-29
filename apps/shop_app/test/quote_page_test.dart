@@ -12,10 +12,10 @@ import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
-import 'package:shop_app/shop/connectivity.dart';
+import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
-import 'package:shop_app/shop/sync_cubit.dart';
+import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
 
 /// T9 gate (UI): prefilled cart → send → localized confirmation + cleared cart.

@@ -11,7 +11,7 @@ import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart'
 import 'package:shop_app/shared/domain/pricing.dart';
 import 'package:shop_app/features/quote/services/quote_pdf.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
-import 'package:shop_app/shop/sync_cubit.dart';
+import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
 /// Quote cart — add/remove/quantities + **send without payment**.
 /// The tier follows the catalog switch (single source: [CatalogCubit]).

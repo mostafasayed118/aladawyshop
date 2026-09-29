@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:shop_app/injection.dart';
-import 'connectivity.dart';
-import 'sync_cubit.dart';
+import 'package:shop_app/features/sync/services/connectivity.dart';
+import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
 /// Sync status banner (sync-design.md §8): online/offline dot + pending
 /// counter + "sync now" + last successful sync. The trailing switch flips the

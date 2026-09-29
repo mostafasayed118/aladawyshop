@@ -14,10 +14,10 @@ import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/pages/catalog_page.dart';
-import 'package:shop_app/shop/connectivity.dart';
+import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/catalog/presentation/pages/product_detail_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
-import 'package:shop_app/shop/sync_cubit.dart';
+import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
 
 /// T8 gate: catalog widget test — grid renders, chip filters, search filters,

@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/data/database/seed.dart';
-import 'package:shop_app/shop/connectivity.dart';
-import 'package:shop_app/shop/sync_cubit.dart';
+import 'package:shop_app/features/sync/services/connectivity.dart';
+import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
 
 /// T10 gates: counter follows the outbox stream, triggers drive the engines,

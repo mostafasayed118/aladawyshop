@@ -9,7 +9,7 @@ import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
-import 'package:shop_app/shop/sync_cubit.dart';
+import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
 
 /// sync-design.md §10 checklist, executed — not trusted:

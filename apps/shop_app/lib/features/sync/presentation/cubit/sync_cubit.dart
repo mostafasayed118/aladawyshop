@@ -6,7 +6,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
-import 'connectivity.dart';
+import 'package:shop_app/features/sync/services/connectivity.dart';
 
 class SyncState extends Equatable {
   final bool online;

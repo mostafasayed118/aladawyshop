@@ -12,9 +12,9 @@ import 'data/database/app_database.dart';
 import 'data/repositories/repositories.dart';
 import 'data/database/seed.dart';
 import 'features/quote/presentation/cubit/cart_cubit.dart';
-import 'shop/connectivity.dart';
+import 'features/sync/services/connectivity.dart';
 import 'features/quote/services/quote_service.dart';
-import 'shop/sync_cubit.dart';
+import 'features/sync/presentation/cubit/sync_cubit.dart';
 
 final sl = GetIt.instance;
 

@@ -8,9 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/injection.dart';
-import 'package:shop_app/shop/connectivity.dart';
-import 'package:shop_app/shop/sync_banner.dart';
-import 'package:shop_app/shop/sync_cubit.dart';
+import 'package:shop_app/features/sync/services/connectivity.dart';
+import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
+import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
 
 /// T10 gate (§8): banner mirrors connectivity + pending count + last success,

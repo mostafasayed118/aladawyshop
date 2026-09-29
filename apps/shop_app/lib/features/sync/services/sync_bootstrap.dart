@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'sync_cubit.dart';
+import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
 /// Trigger 1 (sync-design.md §3): runs once per shell lifetime, right after
 /// auth lands on `/home` — crash recovery, then push + products pull.

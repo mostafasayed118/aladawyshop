@@ -25,6 +25,7 @@ adawy_monorepo/
   packages/adawy_auth  (4-layer gate: password -> OTP -> pattern -> biometric)
   packages/adawy_l10n  (AppStrings + context.str, AR/EN)
   apps/                (one dir per company app; first: shop_app, company_id='supplies')
+  apps/shop_app/lib/   (feature-first: main/app/injection + shared/ + data/ + features/catalog,quote,sync)
 ```
 
 ## 3. HARD RULES (inherited from the demo — reject any change violating these)

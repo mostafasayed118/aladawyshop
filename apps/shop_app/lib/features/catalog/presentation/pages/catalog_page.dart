@@ -8,8 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
-import 'package:shop_app/shop/sync_banner.dart';
-import 'package:shop_app/shop/sync_cubit.dart';
+import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
+import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
 /// Shop catalog: 6 category chips + product grid + search + instant
 /// retail/wholesale switch. Card tap `push`es the detail screen, [+] adds to
