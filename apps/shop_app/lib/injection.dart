@@ -4,6 +4,7 @@ import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_core/adawy_core.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -31,13 +32,14 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
 
   sl.registerLazySingleton(SecureStorageService.new);
 
-  // DEMO-ONLY credentials — same values as the frozen demo gate.
-  // Production replaces this literal with `envied` secrets (T13).
-  // ignore: avoid_redundant_argument_values — explicit is the point here.
+  // DEMO-ONLY credentials — same values as the frozen demo gate. Gated by
+  // kDebugMode: a const condition const-folds, so the literals are ABSENT
+  // from release binaries (audit #5) — release autofills nothing.
+  // Production replaces this with `envied` secrets (T13).
   const authConfig = AuthConfig(
-    demoEmail: 'demo@adawygroup.com',
-    demoPassword: 'Adawy#2026',
-    demoOtp: '123456',
+    demoEmail: kDebugMode ? 'demo@adawygroup.com' : '',
+    demoPassword: kDebugMode ? 'Adawy#2026' : '',
+    demoOtp: kDebugMode ? '123456' : '',
   );
   sl.registerSingleton<AuthConfig>(authConfig);
   sl.registerLazySingleton(

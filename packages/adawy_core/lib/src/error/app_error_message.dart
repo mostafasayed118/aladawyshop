@@ -5,7 +5,9 @@ import 'dart:developer' as dev;
 /// Returns a generic bilingual message (repo convention: single string, AR +
 /// EN). The original error is logged for support/diagnostics and NEVER
 /// reaches the UI — no `$e`, no `toString()` leaks, no backend internals.
-String appErrorMessage(Object error) {
-  dev.log('app error', error: error);
+/// Pass the catch's stack (`catch (e, s)` → `stack: s`) so diagnostics keep
+/// the trace (audit #3 minor); existing two-arg call sites stay valid.
+String appErrorMessage(Object error, {StackTrace? stack}) {
+  dev.log('app error', error: error, stackTrace: stack);
   return 'تعذرت العملية / Operation failed';
 }

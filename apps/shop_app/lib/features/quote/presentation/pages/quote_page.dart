@@ -20,6 +20,15 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
 /// Quote cart — add/remove/quantities + **send without payment**.
 /// The tier follows the catalog switch (single source: [CatalogCubit]).
+
+/// Amiri ships as a bundled asset — load it ONCE per process (audit #3:
+/// every PDF action re-read it). A cached Future dedupes concurrent
+/// callers too; PDF output is unchanged.
+Future<ByteData>? _amiriFontCache;
+
+Future<ByteData> _amiriFont() =>
+    _amiriFontCache ??= rootBundle.load('assets/fonts/Amiri-Regular.ttf');
+
 class QuotePage extends StatefulWidget {
   const QuotePage({super.key});
 
@@ -42,8 +51,7 @@ class _QuotePageState extends State<QuotePage> {
     try {
       final str = context.str;
       final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
-      final fontBytes =
-          await rootBundle.load('assets/fonts/Amiri-Regular.ttf');
+      final fontBytes = await _amiriFont();
       return await buildQuotePdf(
         fontBytes: fontBytes,
         str: str,
@@ -59,8 +67,8 @@ class _QuotePageState extends State<QuotePage> {
         wholesale: wholesale,
         issuedAt: DateTime.now(),
       );
-    } catch (e) {
-      if (mounted) setState(() => _error = appErrorMessage(e));
+    } catch (e, s) {
+      if (mounted) setState(() => _error = appErrorMessage(e, stack: s));
       return null;
     } finally {
       if (mounted) setState(() => _pdfBusy = false);
@@ -89,8 +97,8 @@ class _QuotePageState extends State<QuotePage> {
         files: [XFile(file.path, mimeType: 'application/pdf')],
         text: context.str.quoteShareCover,
       ));
-    } catch (e) {
-      if (mounted) setState(() => _error = appErrorMessage(e));
+    } catch (e, s) {
+      if (mounted) setState(() => _error = appErrorMessage(e, stack: s));
     }
   }
 
@@ -108,9 +116,9 @@ class _QuotePageState extends State<QuotePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.str.quoteSent)),
       );
-    } catch (e) {
+    } catch (e, s) {
       if (!mounted) return;
-      setState(() => _error = appErrorMessage(e));
+      setState(() => _error = appErrorMessage(e, stack: s));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
