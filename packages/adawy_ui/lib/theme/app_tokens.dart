@@ -16,6 +16,7 @@ class AppSpacing {
   static const EdgeInsets pageLarge = EdgeInsets.all(20);
 }
 
+/// Corner-radius tokens — radii scale with the visual weight of surfaces.
 class AppRadius {
   static const double sm = 12;
   static const double md = 14;
@@ -29,6 +30,7 @@ class AppRadius {
   static BorderRadius get xlAll => BorderRadius.circular(xl);
 }
 
+/// Elevation/shadow tokens — soft ambient shadows, one depth language.
 class AppShadows {
   static List<BoxShadow> cardLight(BuildContext context) => [
         BoxShadow(
@@ -46,6 +48,7 @@ class AppShadows {
       ];
 }
 
+/// Motion tokens — shared durations/curves so transitions feel uniform.
 class AppMotion {
   static const Duration fast = Duration(milliseconds: 250);
   static const Duration med = Duration(milliseconds: 400);
