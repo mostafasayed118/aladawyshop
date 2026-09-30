@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { corsHeaders, json, readJsonWithLimit } from "../_shared/http.ts";
+import { corsHeaders, json, rateLimit, readJsonWithLimit } from "../_shared/http.ts";
 
 // push_outbox_batch: the write target for the sync outbox (sync-design §6).
 // Contract with DioSyncTransport (adawy_core):
@@ -21,11 +21,15 @@ import { corsHeaders, json, readJsonWithLimit } from "../_shared/http.ts";
 // Routing: `type` picks the operation. Only create_quote exists today;
 // future ops (update_quote, delete_quote, ...) join as new branches.
 //
-// Hardening (remediation 1.1 + 1.3, SEC-03/SEC-06/SEC-10):
+// Hardening (remediation 1.1 + 1.3, SEC-03/SEC-06/SEC-10; TASK 2 P1 + BUG):
 // - The user id is VERIFIED via `auth.getUser(jwt)` against the Auth server —
 //   the old raw-base64 `decodeJwtSub` accepted any self-signed token shape.
 // - CORS origins are pinned in `_shared/http.ts` (no more `*`).
 // - Body is capped at 64 KB before parsing.
+// - Per-IP rate limit: 30 pushes / hour -> 429 + Retry-After (same helper as
+//   pack-quote, higher limit because callers are authenticated sync clients).
+// - RPC validation errors (incl. `invalid_lines`) answer 422 FINAL — a 500
+//   would burn 10 outbox retries on a payload that can never succeed.
 
 const ALLOW_HEADERS =
   "authorization, x-client-info, apikey, content-type, idempotency-key, x-company-id";
@@ -50,6 +54,18 @@ Deno.serve(async (req: Request) => {
   const cors = corsHeaders(req, ALLOW_HEADERS, ALLOW_METHODS);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json(cors, { error: "method_not_allowed" }, 405);
+
+  const retryAfter = rateLimit(req, "push-outbox-batch", 30, 60 * 60_000);
+  if (retryAfter !== null) {
+    return new Response(JSON.stringify({ error: "rate_limited" }), {
+      status: 429,
+      headers: {
+        ...cors,
+        "Content-Type": "application/json",
+        "Retry-After": String(retryAfter),
+      },
+    });
+  }
 
   const idemKey = req.headers.get("idempotency-key") ?? "";
   if (!idemKey) return json(cors, { error: "missing_idempotency_key" }, 400);
@@ -131,10 +147,14 @@ Deno.serve(async (req: Request) => {
     p_payload: body,
   });
   if (error) {
+    // Every raise inside push_create_quote is a validation verdict
+    // (company_mismatch / invalid_lines / unknown_product:* / not_a_member):
+    // 422 FINAL, never 500 — a 500 would retry a doomed payload 10x.
     if (
       error.message.startsWith("unknown_product") ||
       error.message.includes("company_mismatch") ||
-      error.message.includes("not_a_member")
+      error.message.includes("not_a_member") ||
+      error.message.includes("invalid_lines")
     ) {
       return json(cors, { error: error.message }, 422);
     }
