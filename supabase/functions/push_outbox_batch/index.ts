@@ -12,20 +12,42 @@ import { corsHeaders, json, rateLimit, readJsonWithLimit } from "../_shared/http
 // other 4xx = final. A 2xx with an unreadable body is final too, so the
 // success shape below is EXACTLY what the transport parses.
 //
-// Idempotency: one Idempotency-Key = ONE operation. The key's outbox payload
-// is immutable, so a resend with the same key carries the same quote_id;
-// `quotes.id` (the client PK, race-free inside push_create_quote) dedupes
-// and the caller gets 200 + the ORIGINAL row — never 409 (a 409 would mark
-// an already-committed operation as terminally failed on the client).
+// v11 (TASK 30) — DUAL SHAPE, same endpoint/headers/limiter (one hit per
+// request either way):
+//   - OBJECT body → the legacy single-row path below, VERBATIM (v10).
+//   - ARRAY body  → BATCH path (TASK 27/28 contract, PM-approved): ONE call
+//     to public.push_create_quote_batch (per-row autonomy in SQL — a bad row
+//     never rolls back siblings), answering 200 ALWAYS for a structurally
+//     valid array with per-row verdicts in REQUEST ORDER:
+//         [{ key, ok, server_id, server_updated_at, error, retryable }, ...]
+//     Correlation is BY `key` (the row's idempotency key, carried in the
+//     body) — NEVER by index. The Idempotency-Key HEADER is NOT required in
+//     batch mode; keys ride in the body.
+//   - Row error classification (TS-side — SQL stays verdict-neutral):
+//     invalid_lines / unknown_product:* / company_mismatch / not_a_member /
+//     missing_key / invalid_row = FINAL (the payload can never succeed on
+//     retry); anything else = RETRYABLE (transient).
+//   - ORDER CHANGE vs v10 (documented): the legacy `missing_idempotency_key`
+//     400 now runs AFTER auth/membership (it moved into the legacy branch).
+//     A request with neither header nor session now answers 401 — same
+//     non-retryable class for the client; real clients always send both.
 //
-// Routing: `type` picks the operation. Only create_quote exists today;
-// future ops (update_quote, delete_quote, ...) join as new branches.
+// Idempotency: one Idempotency-Key = ONE operation (legacy); in batch mode
+// one in-body key = one row, deduped server-side on `quotes.id` (the frozen
+// RPC) — resends echo the ORIGINAL row, never 409. `quotes.id` (the client
+// PK, race-free inside push_create_quote) dedupes and the caller gets the
+// ORIGINAL row — a 409 would mark an already-committed operation as
+// terminally failed on the client.
+//
+// Routing: `type` picks the operation (legacy); future ops (update_quote,
+// delete_quote, ...) join as new branches.
 //
 // Hardening (remediation 1.1 + 1.3, SEC-03/SEC-06/SEC-10; TASK 2 P1 + BUG):
 // - The user id is VERIFIED via `auth.getUser(jwt)` against the Auth server —
 //   the old raw-base64 `decodeJwtSub` accepted any self-signed token shape.
 // - CORS origins are pinned in `_shared/http.ts` (no more `*`).
-// - Body is capped at 64 KB before parsing.
+// - Body is capped at 64 KB before parsing (batch included: the byte cap is
+//   the batch's real size bound; the client chunks at 20 rows / 48 KB).
 // - Per-IP rate limit: 30 pushes / hour -> 429 + Retry-After (same helper as
 //   pack-quote, higher limit because callers are authenticated sync clients).
 // - RPC validation errors (incl. `invalid_lines`) answer 422 FINAL — a 500
@@ -50,6 +72,125 @@ const validLine = (l: unknown): l is Line =>
   Number.isInteger((l as Line).qty) && (l as Line).qty > 0 &&
   typeof (l as Line).price === "number" && (l as Line).price > 0;
 
+// ── Batch path (v11, TASK 30) ─────────────────────────────────────────────
+
+type RpcClient = {
+  rpc: (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+};
+
+interface BatchRowVerdict {
+  key: string;
+  ok: boolean;
+  server_id: string | null;
+  server_updated_at: number | null;
+  error: string | null;
+  retryable: boolean;
+}
+
+// FINAL row errors = validation verdicts (SQL P0001 messages verbatim +
+// this function's own row-envelope errors). Anything else is transient.
+const FINAL_ROW_ERROR =
+  /^(invalid_lines|unknown_product:|company_mismatch|not_a_member|missing_key|invalid_row|invalid_batch)/;
+
+const badRow = (key: string, error: string): BatchRowVerdict => ({
+  key,
+  ok: false,
+  server_id: null,
+  server_updated_at: null,
+  error,
+  retryable: !FINAL_ROW_ERROR.test(error),
+});
+
+async function pushBatchRows(
+  supabase: RpcClient,
+  cors: Record<string, string>,
+  companyId: string,
+  rows: unknown[],
+): Promise<Response> {
+  // Structurally valid array, zero rows: the client engine never sends one
+  // (empty eligibility returns before any transport call). Answer the same
+  // FINAL envelope class the SQL would — there is nothing to retry.
+  if (rows.length === 0) return json(cors, { error: "invalid_batch" }, 422);
+
+  // Minimal per-row envelope validation — NO early exit: every broken row
+  // becomes its own verdict and the rest of the batch continues.
+  const verdicts: (BatchRowVerdict | null)[] = [];
+  const rpcRows: { key: string; payload: Record<string, unknown> }[] = [];
+  for (const row of rows) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) {
+      verdicts.push(badRow("", "invalid_row"));
+      continue;
+    }
+    const rec = row as Record<string, unknown>;
+    const key = typeof rec.key === "string" ? rec.key.trim() : "";
+    if (!key) {
+      verdicts.push(badRow("", "missing_key"));
+      continue;
+    }
+    if (!rec.payload || typeof rec.payload !== "object" || Array.isArray(rec.payload)) {
+      verdicts.push(badRow(key, "invalid_row"));
+      continue;
+    }
+    verdicts.push(null); // filled from the RPC result — BY KEY, never by index
+    rpcRows.push({ key, payload: rec.payload as Record<string, unknown> });
+  }
+
+  if (rpcRows.length > 0) {
+    const { data, error } = await supabase.rpc("push_create_quote_batch", {
+      p_company_id: companyId,
+      p_batch: rpcRows.map((r) => ({ idempotency_key: r.key, payload: r.payload })),
+    });
+    if (error) {
+      // The batch RPC itself failed (connection/permission/schema) — no row
+      // has a known verdict, so every RPC row is RETRYABLE.
+      console.error("push_create_quote_batch failed:", error.message);
+      let i = 0;
+      for (; i < verdicts.length; i++) {
+        if (verdicts[i] === null) verdicts[i] = badRow(rpcRows.shift()!.key, "batch_failed");
+      }
+    } else {
+      const byKey = new Map<string, Record<string, unknown>>();
+      if (Array.isArray(data)) {
+        for (const r of data as Record<string, unknown>[]) {
+          byKey.set(String(r.idempotency_key), r);
+        }
+      }
+      let i = 0;
+      for (; i < verdicts.length; i++) {
+        if (verdicts[i] !== null) continue;
+        const key = rpcRows.shift()!.key;
+        const got = byKey.get(key);
+        if (!got) {
+          // Contract gap: a submitted row got no verdict back. Resending is
+          // safe (per-row dedup), so RETRYABLE — never silently acked.
+          verdicts[i] = badRow(key, "missing_row_verdict");
+          continue;
+        }
+        const err = typeof got.error === "string" ? got.error : null;
+        if (err) {
+          verdicts[i] = badRow(key, err);
+          continue;
+        }
+        verdicts[i] = {
+          key,
+          ok: true,
+          server_id: got.server_id == null ? null : String(got.server_id),
+          server_updated_at: got.server_updated_at == null
+            ? null
+            : Number(got.server_updated_at),
+          error: null,
+          retryable: false,
+        };
+      }
+    }
+  }
+
+  return json(cors, verdicts, 200);
+}
+
 Deno.serve(async (req: Request) => {
   const cors = corsHeaders(req, ALLOW_HEADERS, ALLOW_METHODS);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -66,9 +207,6 @@ Deno.serve(async (req: Request) => {
       },
     });
   }
-
-  const idemKey = req.headers.get("idempotency-key") ?? "";
-  if (!idemKey) return json(cors, { error: "missing_idempotency_key" }, 400);
 
   const companyId = req.headers.get("x-company-id") ?? "";
   if (!companyId) return json(cors, { error: "missing_company_id" }, 400);
@@ -117,7 +255,18 @@ Deno.serve(async (req: Request) => {
   if (!parsed.ok || parsed.value === null || typeof parsed.value !== "object") {
     return json(cors, { error: "invalid_json" }, 400);
   }
-  const body = parsed.value as Record<string, unknown>;
+  const value = parsed.value;
+
+  // v11 dual shape (TASK 30): array = batch (per-row verdicts, 200 always);
+  // object = the legacy single-row path below, VERBATIM.
+  if (Array.isArray(value)) return pushBatchRows(supabase, cors, companyId, value);
+
+  // ── Legacy single-row path (v10 verbatim; keys in the HEADER) ────────────
+
+  const body = value as Record<string, unknown>;
+  const idemKey = req.headers.get("idempotency-key") ?? "";
+  if (!idemKey) return json(cors, { error: "missing_idempotency_key" }, 400);
+
   if (body.type !== "create_quote") {
     return json(cors, { error: "unsupported_type" }, 422);
   }
