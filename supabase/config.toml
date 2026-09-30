@@ -1,0 +1,23 @@
+# Adawy monorepo — Supabase project config (remediation 1.3, SEC-06).
+#
+# This file is COMMITTED so the gateway posture is reviewable in diffs, not
+# tribal knowledge. CI (Wave 2, 2.3) asserts these three `verify_jwt` values
+# match AGENTS.md. `supabase secrets set ADMIN_PIN=<random>` is a dashboard /
+# CLI step and is NOT recorded here.
+#
+# Deploy order: server first — the functions keep their current request
+# shapes, so old clients keep working across the deploy.
+
+project_id = "luypziuvhstbqdrfdqkl"
+
+[functions.push_outbox_batch]
+enabled = true
+verify_jwt = true
+
+[functions.pack-quote]
+enabled = true
+verify_jwt = true
+
+[functions.pack-admin-quotes]
+enabled = true
+verify_jwt = true

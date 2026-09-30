@@ -1,5 +1,9 @@
 import 'package:dio/dio.dart';
 
+// ignore_for_file: prefer_initializing_formals — the public `sleeper` param
+// feeds the private `_sleeper` field; `this._sleeper` would force every
+// caller (incl. dio_factory) to pass the private name `_sleeper:`.
+
 /// Retries idempotent GET (pull) requests only: 2s → 8s → 30s, max 3 retries,
 /// on network errors + 5xx + 429.
 ///

@@ -1,36 +1,50 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { corsHeaders, json, rateLimit } from "../_shared/http.ts";
 
 // pack-admin-quotes: reads pack_quotes for the pack_app admin screen.
 // Auth = two factors: gateway verify_jwt (public anon key is a valid JWT)
 // + X-Admin-Pin checked HERE (server-side; the client never stores it).
 // Row access stays service_role-only (pack_quotes RLS has zero policies).
+//
+// STAGE A hardening (remediation 1.2, SEC-01/SEC-11):
+// - FAILS CLOSED: no ADMIN_PIN secret -> 500 `misconfigured`, never a
+//   fallback. (The demo-only `?? '1971'` fallback is DELETED — set the
+//   secret before deploying: `supabase secrets set ADMIN_PIN=<random>`.)
+// - Per-IP throttle on the 401 path: 20 attempts / 10 min -> 429.
+//   (Full exponential backoff + lockout is Stage B with Supabase Auth,
+//   remediation 5.7, which deletes the PIN entirely.)
+// - The select lists ONLY the columns the admin UI renders.
 
-// TODO(prod): remove fallback, set via supabase secrets
-// (`supabase secrets set ADMIN_PIN=<random>` then delete the ?? fallback).
-// DEMO FALLBACK exists because the deploy token lacks
-// edge_functions_secrets_write — approved as demo-only 2026-09-29.
-const expectedPin = Deno.env.get("ADMIN_PIN") ?? "1971";
-
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-admin-pin",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-};
-
-const json = (body: unknown, status: number) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { ...cors, "Content-Type": "application/json" },
-  });
+const ALLOW_HEADERS =
+  "authorization, x-client-info, apikey, content-type, x-admin-pin";
+const ALLOW_METHODS = "GET, OPTIONS";
 
 Deno.serve(async (req: Request) => {
+  const cors = corsHeaders(req, ALLOW_HEADERS, ALLOW_METHODS);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  if (req.method !== "GET") return json(cors, { error: "method_not_allowed" }, 405);
+
+  const expectedPin = Deno.env.get("ADMIN_PIN");
+  if (!expectedPin) {
+    console.error("pack-admin-quotes: ADMIN_PIN secret is not set — failing closed");
+    return json(cors, { error: "misconfigured" }, 500);
+  }
+
+  const retryAfter = rateLimit(req, "pack-admin-pin", 20, 10 * 60_000);
+  if (retryAfter !== null) {
+    return new Response(JSON.stringify({ error: "rate_limited" }), {
+      status: 429,
+      headers: {
+        ...cors,
+        "Content-Type": "application/json",
+        "Retry-After": String(retryAfter),
+      },
+    });
+  }
 
   if ((req.headers.get("x-admin-pin") ?? "") !== expectedPin) {
-    return json({ error: "unauthorized" }, 401);
+    return json(cors, { error: "unauthorized" }, 401);
   }
 
   const supabase = createClient(
@@ -48,8 +62,8 @@ Deno.serve(async (req: Request) => {
 
   if (error) {
     console.error("pack_quotes select failed:", error.message);
-    return json({ error: "query_failed" }, 500);
+    return json(cors, { error: "query_failed" }, 500);
   }
 
-  return json({ quotes: data }, 200);
+  return json(cors, { quotes: data }, 200);
 });

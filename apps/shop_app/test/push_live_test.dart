@@ -16,7 +16,12 @@ import 'package:shop_app/shared/config/supabase_config.dart';
 /// normal suite (`melos run test`) never touches the cloud:
 ///
 ///   flutter test test/push_live_test.dart --dart-define=RUN_LIVE_PUSH=true
+///     --dart-define=TEST_USER_EMAIL=test@adawy.local
+///     --dart-define=TEST_USER_PASSWORD=...
 ///
+/// Credentials NEVER live in this file (SEC-07): they arrive via
+/// `--dart-define` from the operator's shell / CI secrets. An empty password
+/// fails fast with a clear message instead of attempting a doomed sign-in.
 /// Runs the REAL app stack headlessly (the GUI route cannot be driven from
 /// CI): SupabaseAuthClient (real gotrue sign-in) -> QuoteService (real Drift
 /// file DB, seeded catalog) -> SyncEngine + DioSyncTransport -> the deployed
@@ -50,11 +55,15 @@ void main() {
     ));
 
     // 1. REAL sign-in (the same client the app's AuthRepository delegates to).
+    // SEC-07: no committed credential — operator passes both via dart-define.
+    const testEmail = String.fromEnvironment('TEST_USER_EMAIL', defaultValue: 'test@adawy.local');
+    const testPassword = String.fromEnvironment('TEST_USER_PASSWORD');
+    expect(testPassword.isNotEmpty, isTrue, reason: 'pass --dart-define=TEST_USER_PASSWORD=... (never commit it)');
     final session = await SupabaseAuthClient(
       dio: dio,
       supabaseUrl: config.url,
       anonKey: config.anonKey,
-    ).signInWithPassword(email: 'test@adawy.local', password: 'Adawy#2026');
+    ).signInWithPassword(email: testEmail, password: testPassword);
     bearer = session.accessToken;
 
     // 2. Real file DB (same shape as the app's), seeded with the 53 products.

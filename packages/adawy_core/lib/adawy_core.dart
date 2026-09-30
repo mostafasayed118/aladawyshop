@@ -3,7 +3,7 @@
 /// Networking (DioFactory + interceptors), SecureStorage facade,
 /// CompanyConfig tenant identity, Either-based errors (dartz).
 /// Drift + sync outbox arrive in the next task (after the Windows codegen spike).
-library adawy_core;
+library;
 
 export 'src/net/auth_interceptor.dart';
 export 'src/net/api_key_interceptor.dart';

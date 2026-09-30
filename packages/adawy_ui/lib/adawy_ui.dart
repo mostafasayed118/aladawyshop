@@ -1,8 +1,11 @@
 /// Shared UI kit for Adawy apps.
 ///
-/// Extracted verbatim from the frozen demo (read-only) — same API, no changes.
+/// Forked from the frozen demo, then diverged: responsive helpers
+/// (`src/responsive/`), content-width cap, SectionHeader flex fix,
+/// dark-mode glass rules. The demo copy is untouched; this barrel is the
+/// monorepo source of truth (see monorepo README "Known divergences").
 /// Theme (colorScheme-driven), tokens, GlassCard, AdawyAppBar, SectionHeader.
-library adawy_ui;
+library;
 
 export 'src/preview/adawy_preview.dart';
 export 'src/responsive/adawy_grid.dart';

@@ -22,6 +22,9 @@ melos:
     test:
       run: melos exec --dir-exists=test -- "flutter test"
       description: Run tests in packages that have a test directory.
+    format:
+      run: melos exec -- "dart format --set-exit-if-changed ."
+      description: Check formatting across workspace packages.
     codegen:
       run: melos exec --scope=adawy_core --scope=shop_app -- "dart run build_runner build"
       description: Drift + build_runner codegen (.g.dart files are committed).

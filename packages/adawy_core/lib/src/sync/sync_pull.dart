@@ -70,13 +70,13 @@ class DioRpcPullTransport implements PullTransport {
   DioRpcPullTransport({
     required this.dio,
     required this.endpoint,
-    required String companyId,
+    required this.companyId,
     this.companyParam = 'p_company_id',
     this.sinceParam = 'p_since',
     this.sinceIdParam = 'p_since_id',
     this.limitParam = 'p_limit',
     this.offsetParam = 'p_offset',
-  }) : companyId = companyId;
+  });
 
   DioRpcPullTransport.withConfig({
     required this.dio,
@@ -129,8 +129,7 @@ class DioPullTransport implements PullTransport {
   final String endpoint;
   final String companyId;
 
-  DioPullTransport({required this.dio, required this.endpoint, required String companyId})
-      : companyId = companyId;
+  DioPullTransport({required this.dio, required this.endpoint, required this.companyId});
 
   DioPullTransport.withConfig({
     required this.dio,

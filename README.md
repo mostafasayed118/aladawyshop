@@ -92,12 +92,20 @@ Outputs in `build\app\outputs\flutter-apk\`:
 
 - Entry: **About tab → bottom "لوحة الإدارة"** → pushed full-screen `/admin`.
 - **DEMO PIN: `1971`** — typed per session in the UI; the client carries no secret.
-- **Known deviation (demo-accepted 2026-09-29):** the deploy token lacks
-  `edge_functions_secrets_write`, so `ADMIN_PIN` could not be set as a Supabase
-  project secret; the `pack-admin-quotes` Edge Function ships an
-  `ADMIN_PIN ?? '1971'` fallback behind a `TODO(prod)` comment.
-  Production path: `supabase secrets set ADMIN_PIN=<random>` + delete the
-  fallback + move to Supabase Auth + RLS admin-role policy, in a separate commit.
+- **STATUS 2026-09-30:** the `?? '1971'` fallback is DELETED — the function
+  fails closed (500 `misconfigured`) + throttles the PIN path (20/10min →
+  429). Do NOT deploy without `supabase secrets set ADMIN_PIN=<random>`.
+  Production path (5.7): Supabase Auth + RLS admin-role policy + delete the
+  PIN entirely, in a separate commit.
+
+## Known divergences from the frozen demo (`../adawy_super_app`, read-only)
+
+- `packages/adawy_ui` and `packages/adawy_auth` were forked from the demo,
+  then diverged (responsive helpers, SectionHeader flex fix, injected
+  `AuthConfig`, app-owned navigation). The demo copies are untouched; the
+  monorepo barrels are the source of truth.
+- Barrel doc comments used to claim "extracted verbatim" — corrected
+  2026-09-30 (remediation 4.2); they now say "forked, then diverged".
 
 ## Hard rules (full manual: `AGENTS.md`)
 

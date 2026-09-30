@@ -52,7 +52,7 @@ class DioSyncTransport implements SyncTransport {
   Future<PushOutcome> push(SyncOutboxData row) async {
     final Object body;
     try {
-      body = jsonDecode(row.payloadJson);
+      body = jsonDecode(row.payloadJson) as Object; // strict-casts: dynamic needs the cast.
     } catch (e) {
       return PushFailure(message: 'bad payload_json: $e', retryable: false);
     }

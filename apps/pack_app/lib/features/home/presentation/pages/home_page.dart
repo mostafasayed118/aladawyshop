@@ -418,7 +418,7 @@ class _PartnersMarqueeState extends State<_PartnersMarquee>
   }
 
   void _tick() {
-    if (!_scroll.hasClients) return;
+    if (!_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
     final now = _driver.lastElapsedDuration;
     if (now == null) return;
     final delta = (now - _last).inMicroseconds / 1e6 * _pxPerSecond;

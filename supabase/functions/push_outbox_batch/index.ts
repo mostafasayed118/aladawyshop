@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { corsHeaders, json, readJsonWithLimit } from "../_shared/http.ts";
 
 // push_outbox_batch: the write target for the sync outbox (sync-design §6).
 // Contract with DioSyncTransport (adawy_core):
@@ -19,34 +20,19 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 //
 // Routing: `type` picks the operation. Only create_quote exists today;
 // future ops (update_quote, delete_quote, ...) join as new branches.
+//
+// Hardening (remediation 1.1 + 1.3, SEC-03/SEC-06/SEC-10):
+// - The user id is VERIFIED via `auth.getUser(jwt)` against the Auth server —
+//   the old raw-base64 `decodeJwtSub` accepted any self-signed token shape.
+// - CORS origins are pinned in `_shared/http.ts` (no more `*`).
+// - Body is capped at 64 KB before parsing.
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, idempotency-key, x-company-id",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
-const json = (body: unknown, status: number) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { ...cors, "Content-Type": "application/json" },
-  });
+const ALLOW_HEADERS =
+  "authorization, x-client-info, apikey, content-type, idempotency-key, x-company-id";
+const ALLOW_METHODS = "POST, OPTIONS";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const decodeJwtSub = (jwt: string): string | null => {
-  try {
-    const part = jwt.split(".")[1];
-    const payload = JSON.parse(
-      atob(part.replace(/-/g, "+").replace(/_/g, "/")),
-    );
-    return typeof payload.sub === "string" ? payload.sub : null;
-  } catch {
-    return null;
-  }
-};
 
 interface Line {
   code: string;
@@ -61,21 +47,34 @@ const validLine = (l: unknown): l is Line =>
   typeof (l as Line).price === "number" && (l as Line).price > 0;
 
 Deno.serve(async (req: Request) => {
+  const cors = corsHeaders(req, ALLOW_HEADERS, ALLOW_METHODS);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (req.method !== "POST") return json(cors, { error: "method_not_allowed" }, 405);
 
   const idemKey = req.headers.get("idempotency-key") ?? "";
-  if (!idemKey) return json({ error: "missing_idempotency_key" }, 400);
+  if (!idemKey) return json(cors, { error: "missing_idempotency_key" }, 400);
 
   const companyId = req.headers.get("x-company-id") ?? "";
-  if (!companyId) return json({ error: "missing_company_id" }, 400);
+  if (!companyId) return json(cors, { error: "missing_company_id" }, 400);
 
   const auth = req.headers.get("authorization") ?? "";
   if (!auth.toLowerCase().startsWith("bearer ")) {
-    return json({ error: "unauthorized" }, 401);
+    return json(cors, { error: "unauthorized" }, 401);
   }
-  const sub = decodeJwtSub(auth.slice(7));
-  if (!sub) return json({ error: "unauthorized" }, 401);
+  const jwt = auth.slice(7).trim();
+  if (!jwt) return json(cors, { error: "unauthorized" }, 401);
+
+  // SEC-03: verify the JWT against the Auth server. A forged `sub` can no
+  // longer reach the membership check below.
+  const anon = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+  );
+  const { data: userData, error: userErr } = await anon.auth.getUser(jwt);
+  if (userErr || !userData.user) {
+    return json(cors, { error: "unauthorized" }, 401);
+  }
+  const sub = userData.user.id;
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -93,36 +92,38 @@ Deno.serve(async (req: Request) => {
     .maybeSingle();
   if (memErr) {
     console.error("membership lookup failed:", memErr.message);
-    return json({ error: "membership_check_failed" }, 500);
+    return json(cors, { error: "membership_check_failed" }, 500);
   }
-  if (!mem) return json({ error: "not_a_member" }, 403);
-  if (mem.role === "viewer") return json({ error: "viewer_denied" }, 403);
+  if (!mem) return json(cors, { error: "not_a_member" }, 403);
+  if (mem.role === "viewer") return json(cors, { error: "viewer_denied" }, 403);
 
-  const body = await req.json().catch(() => null);
-  if (body === null || typeof body !== "object") {
-    return json({ error: "invalid_json" }, 400);
+  const raw = await req.text().catch(() => null);
+  const parsed = raw === null ? { ok: false as const } : readJsonWithLimit(raw, 64 * 1024);
+  if (!parsed.ok || parsed.value === null || typeof parsed.value !== "object") {
+    return json(cors, { error: "invalid_json" }, 400);
   }
+  const body = parsed.value as Record<string, unknown>;
   if (body.type !== "create_quote") {
-    return json({ error: "unsupported_type" }, 422);
+    return json(cors, { error: "unsupported_type" }, 422);
   }
 
   // Payload validation — every 422 here is FINAL on the client (the payload
   // will never succeed on retry, so burning outbox attempts is wrong).
   if (typeof body.quote_id !== "string" || !UUID_RE.test(body.quote_id)) {
-    return json({ error: "invalid_quote_id" }, 422);
+    return json(cors, { error: "invalid_quote_id" }, 422);
   }
   if (body.company_id !== companyId) {
-    return json({ error: "company_mismatch" }, 422);
+    return json(cors, { error: "company_mismatch" }, 422);
   }
   if (body.tier !== "retail" && body.tier !== "wholesale") {
-    return json({ error: "invalid_tier" }, 422);
+    return json(cors, { error: "invalid_tier" }, 422);
   }
   if (typeof body.total !== "number" || !(body.total > 0)) {
-    return json({ error: "invalid_total" }, 422);
+    return json(cors, { error: "invalid_total" }, 422);
   }
   if (!Array.isArray(body.lines) || body.lines.length === 0 ||
       !body.lines.every(validLine)) {
-    return json({ error: "invalid_lines" }, 422);
+    return json(cors, { error: "invalid_lines" }, 422);
   }
 
   const { data, error } = await supabase.rpc("push_create_quote", {
@@ -130,20 +131,23 @@ Deno.serve(async (req: Request) => {
     p_payload: body,
   });
   if (error) {
-    if (error.message.startsWith("unknown_product") ||
-        error.message.includes("company_mismatch")) {
-      return json({ error: error.message }, 422);
+    if (
+      error.message.startsWith("unknown_product") ||
+      error.message.includes("company_mismatch") ||
+      error.message.includes("not_a_member")
+    ) {
+      return json(cors, { error: error.message }, 422);
     }
     console.error("push_create_quote failed:", error.message);
-    return json({ error: "push_failed" }, 500);
+    return json(cors, { error: "push_failed" }, 500);
   }
 
   const row = Array.isArray(data) ? data[0] : data;
   if (!row?.server_id || row?.server_updated_at == null) {
     console.error("unexpected rpc shape:", JSON.stringify(data));
-    return json({ error: "push_failed" }, 500);
+    return json(cors, { error: "push_failed" }, 500);
   }
-  return json(
+  return json(cors,
     {
       server_id: String(row.server_id),
       server_updated_at: Number(row.server_updated_at),

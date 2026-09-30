@@ -78,6 +78,9 @@ adawy_monorepo/
                         edge_functions_secrets_write exists): ADMIN_PIN not
                         settable as a project secret with the current CLI token
                         -> DEMO fallback `?? '1971'` lives in the function code
+                        (STATUS 2026-09-30: fallback DELETED, fails closed —
+                        see Security Decisions below; set the secret before
+                        deploying).
                         (client carries NO secret — PIN is typed per session).
                         PRODUCTION = Supabase Auth + RLS policy for the admin
                         role + delete the fallback. Flutter:
@@ -185,8 +188,9 @@ adawy_monorepo/
    no `runtimeType` in `==` (no Equatable subclasses here), no custom `toString`
    (nothing depends on it), `EquatableMixin` removed (we `extends Equatable`).
 6. **Known deviations (demo-accepted, tracked):**
-   - `pack-admin-quotes` Edge Function ships an `ADMIN_PIN ?? '1971'` DEMO
-     fallback — the deploy token lacks `edge_functions_secrets_write`, so the
+   - `pack-admin-quotes` Edge Function SHIPPED an `ADMIN_PIN ?? '1971'`
+     DEMO fallback (STATUS 2026-09-30: DELETED — fails closed + throttled,
+     see Security Decisions below) — the deploy token lacks `edge_functions_secrets_write`, so the
      project secret cannot be set yet (approved demo-only 2026-09-29; the
      client carries NO secret — the PIN is typed per session in the UI).
      When a capable token exists: `supabase secrets set ADMIN_PIN=<random>`
@@ -298,3 +302,28 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
 3. After changes: `pub get` + `analyze`; zero errors before reporting done.
 4. Answers short, factual, in the user's language (Egyptian Arabic); no praise fluff.
 5. Commit only when explicitly asked. Never push (no remote).
+
+## Deployment Posture — 2026-09-30
+- App will transition to **live with real PII** (PM decision).
+- Task 5.7 (Supabase Auth in pack_app + RLS admin policy + PIN removal) is
+  **MANDATORY** — not optional.
+- Hardened PIN (Task 1.2) is a resting state only; full auth replacement
+  required before go-live.
+
+## Security Decisions — 2026-09-30 (recorded, not optional)
+- Git-history residue (`Adawy#2026` in `push_live_test.dart:57` history):
+  ACCEPT residue AFTER rotation (private repo + rotated credential makes
+  filter-repo unnecessary) — but rotation (0.1) has NOT happened yet (no
+  dashboard access), so this decision is PENDING EXECUTION, not closed.
+- Live-test credential (SEC-07): as of 2026-09-30 the password NO LONGER
+  lives in code — it arrives via `--dart-define=TEST_USER_PASSWORD`.
+  The super_app demo login (`demo@adawygroup.com / Adawy#2026`) is a
+  SEPARATE documented demo fixture (super_app AGENTS.md §6), not a live
+  credential — do not "fix" it; replace it only when the demo gets real auth.
+- `pack-admin-quotes` (2026-09-30): `?? '1971'` fallback DELETED, function
+  fails closed (500 `misconfigured`) + per-IP throttle (20/10min -> 429).
+  Do NOT deploy without `supabase secrets set ADMIN_PIN=<random>` or the
+  admin screen breaks by design.
+- `supabase/config.toml` is the gateway source of truth (verify_jwt=true
+  ×3). Migration `20260930120000_harden_push_policies.sql` is WRITTEN but
+  NOT APPLIED (needs `supabase db dump` first + capable token).

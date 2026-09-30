@@ -1,5 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
+
+// ignore_for_file: prefer_initializing_formals — public `db`/`company` params
+// feed private `_db`/`_company` fields (tenant isolation by construction);
+// `this._db` would force callers to pass private names.
 import '../net/company_config.dart';
 import 'sync_db.dart';
 import 'sync_schema.dart';
