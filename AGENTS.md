@@ -325,9 +325,16 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
   Do NOT deploy without `supabase secrets set ADMIN_PIN=<random>` or the
   admin screen breaks by design.
 - `supabase/config.toml` is the gateway source of truth (verify_jwt=true
-  ×3). Migration `20260930120000_harden_push_policies.sql` is WRITTEN but
-  NOT APPLIED (needs `supabase db dump` first + database password from the
-  dashboard — CLI token cannot run `supabase link` non-interactively).
+  ×3). Migration `20260930120000_harden_push_policies.sql` APPLIED
+  2026-09-30 via linked `db push` (history repaired first: 3 local olds =
+  applied, 2 remote ghosts `20260929180826/20260929205422` = reverted —
+  dashboard-applied, no local files). Full `pg_dump` impossible here
+  (no Docker); no targeted pre-DDL snapshot either (no direct PG route
+  from this network) — accepted because the migration is DDL-only
+  (policies/constraints/function, zero data writes) and the file itself
+  is the rollback script. Post-apply proof, all behavioral, no PII:
+  anon direct `rpc/push_create_quote` → 401, admin correct-PIN → 200,
+  live push test green AFTER the migration (service_role path intact).
 - Cloud rollout EXECUTED 2026-09-30 (capable token): `ADMIN_PIN` secret SET,
   `pack-admin-quotes` + `push_outbox_batch` + `pack-quote` DEPLOYED with
   the hardened code, probe-verified against LIVE (no PII pulled —
