@@ -25,7 +25,6 @@ dependencies:
   get_it: ^9.3.0
   equatable: 3.0.0
   flutter_animate: 4.5.2
-  cached_network_image: ^4.0.2
   # Same versions as the workspace lock (pdf 3.13.1 pulls archive 4.3.0;
   # dartz 0.10.1 = adawy_core's Either). The `excel` package is unresolvable
   # here: every excel release needs xml <7 while pdf needs xml ^7 — xlsx is
