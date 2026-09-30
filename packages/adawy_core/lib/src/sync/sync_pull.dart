@@ -120,55 +120,6 @@ class DioRpcPullTransport implements PullTransport {
   }
 }
 
-/// GETs `?since=&company_id=&limit=&offset=`, expects a JSON list of maps.
-/// `X-Company-ID` comes from the injected Dio's interceptors; `company_id`
-/// also rides as a query param per the sync contract. Endpoint injected —
-/// never hardcoded here.
-class DioPullTransport implements PullTransport {
-  final Dio dio;
-  final String endpoint;
-  final String companyId;
-
-  DioPullTransport({required this.dio, required this.endpoint, required this.companyId});
-
-  DioPullTransport.withConfig({
-    required this.dio,
-    required this.endpoint,
-    required CompanyConfig company,
-  }) : companyId = company.companyId;
-
-  @override
-  Future<PullPage> fetchPage({
-    required String scope,
-    required int since,
-    required int limit,
-    required int offset,
-    String sinceId = '',
-  }) async {
-    try {
-      final res = await dio.get<Object>(
-        endpoint,
-        queryParameters: {
-          'scope': scope,
-          'since': since,
-          'since_id': sinceId,
-          'company_id': companyId,
-          'limit': limit,
-          'offset': offset,
-        },
-      );
-      final data = res.data is String ? _tryDecode(res.data as String) : res.data;
-      if (data is List) {
-        return PullPage(data.whereType<Map<String, dynamic>>().toList());
-      }
-      throw const PullException('expected a JSON list page');
-    } on DioException catch (e) {
-      final status = e.response?.statusCode;
-      throw PullException(status == null ? 'network: ${e.type.name}' : 'HTTP $status');
-    }
-  }
-}
-
 /// What one [PullEngine.pullScope] run did.
 class PullReport {
   final String scope;
