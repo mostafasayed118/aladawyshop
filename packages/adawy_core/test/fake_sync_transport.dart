@@ -2,7 +2,7 @@ import 'package:adawy_core/adawy_core.dart';
 
 /// Test-only transport: records call order, plays a per-row script.
 /// Never exported from the package barrel.
-class FakeSyncTransport implements SyncTransport {
+class FakeSyncTransport extends SyncTransport {
   final List<SyncOutboxData> calls = [];
   final Map<String, PushOutcome> script;
   final PushOutcome defaultOutcome;

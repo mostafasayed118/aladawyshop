@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'outbox_service.dart';
 import 'sync_db.dart';
 import 'sync_transport.dart';
@@ -59,6 +61,11 @@ class SyncEngine {
   /// Max rows pushed per trigger (§4: "e.g. 20").
   static const batchSize = 20;
 
+  /// Estimated-bytes ceiling per batch REQUEST (TASK 28): payload_json UTF-8
+  /// lengths summed. 48KB stays conservatively under the server's 64KB body
+  /// cap even after envelope + per-row key overhead.
+  static const maxBatchBytes = 48 * 1024;
+
   /// `backoff[min(retryCount - 1, 3)]` — index 0 applies after the 1st failure.
   static const backoffs = [
     Duration(seconds: 2),
@@ -80,8 +87,13 @@ class SyncEngine {
   /// Startup recovery — call ONCE at app open (after auth), before any push.
   Future<int> recover() => outbox.recoverSyncing();
 
-  /// Pushes one batch: oldest eligible rows, one by one. A failed row never
-  /// stops the rest of the batch. Returns what happened.
+  /// Pushes one batch: oldest eligible rows, batched per [chunkRows] and sent
+  /// with per-row autonomy (TASK 28) — a failed row never stops the rest.
+  /// Verdicts are applied per row, correlated by `idempotency_key` (NEVER by
+  /// index). A whole-batch retryable verdict (network/429/5xx) sends every
+  /// row of that chunk to [OutboxService.markFailed]; an envelope-final
+  /// verdict (400/422) parks every row via [OutboxService.markFailedFinal].
+  /// Returns what happened.
   Future<SyncReport> runPush() async {
     final now = _clock();
     final candidates = await outbox.nextBatch(batchSize);
@@ -94,26 +106,71 @@ class SyncEngine {
 
     final acked = <AckedPush>[];
     var failed = 0;
-    for (final row in eligible) {
-      final outcome = await transport.push(row);
-      switch (outcome) {
-        case PushSuccess(:final serverId, :final serverUpdatedAt):
-          await outbox.markAcked(row.id);
-          acked.add(AckedPush(
-            outboxId: row.id,
-            serverId: serverId,
-            serverUpdatedAt: serverUpdatedAt,
-          ));
-        case PushFailure(:final message, :final retryable):
-          failed++;
-          if (retryable) {
-            await outbox.markFailed(row.id, message);
-          } else {
-            await outbox.markFailedFinal(row.id, message);
+    for (final chunk in chunkRows(eligible)) {
+      final outcome = await transport.pushBatch(chunk);
+      switch (outcome.status) {
+        case BatchPushStatus.ok:
+          // Correlate by key, never by position (TASK 27 risk #1).
+          final byKey = {for (final v in outcome.rows) v.idempotencyKey: v};
+          for (final row in chunk) {
+            final verdict = byKey[row.idempotencyKey];
+            if (verdict == null) {
+              // A submitted row got no verdict (contract gap): resending is
+              // safe (server dedups per row), so retry — never silently ack.
+              failed++;
+              await outbox.markFailed(row.id, 'missing_row_verdict');
+            } else if (verdict.ok) {
+              await outbox.markAcked(row.id);
+              acked.add(AckedPush(
+                outboxId: row.id,
+                serverId: verdict.serverId!,
+                serverUpdatedAt: verdict.serverUpdatedAt!,
+              ));
+            } else if (verdict.retryable) {
+              failed++;
+              await outbox.markFailed(row.id, verdict.error ?? 'row_retryable');
+            } else {
+              failed++;
+              await outbox.markFailedFinal(row.id, verdict.error ?? 'row_final');
+            }
+          }
+        case BatchPushStatus.retryable:
+          failed += chunk.length;
+          for (final row in chunk) {
+            await outbox.markFailed(row.id, outcome.message ?? 'batch_retryable');
+          }
+        case BatchPushStatus.rejected:
+          failed += chunk.length;
+          for (final row in chunk) {
+            await outbox.markFailedFinal(row.id, outcome.message ?? 'batch_rejected');
           }
       }
     }
     return SyncReport(acked: acked, attempted: eligible.length, failed: failed);
+  }
+
+  /// Splits eligible rows into batch REQUESTS: at most [batchSize] rows AND
+  /// under [maxBatchBytes] estimated bytes per request; overflow spills into
+  /// further chunks in the SAME drain cycle. A single row over the ceiling
+  /// still ships alone (liveness — the server judges it on its own merits,
+  /// exactly like the legacy path).
+  static List<List<SyncOutboxData>> chunkRows(List<SyncOutboxData> rows) {
+    final chunks = <List<SyncOutboxData>>[];
+    var current = <SyncOutboxData>[];
+    var bytes = 0;
+    for (final row in rows) {
+      final rowBytes = utf8.encode(row.payloadJson).length;
+      if (current.isNotEmpty &&
+          (current.length >= batchSize || bytes + rowBytes > maxBatchBytes)) {
+        chunks.add(current);
+        current = <SyncOutboxData>[];
+        bytes = 0;
+      }
+      current.add(row);
+      bytes += rowBytes;
+    }
+    if (current.isNotEmpty) chunks.add(current);
+    return chunks;
   }
 
   /// The user's retry button: reopens a terminally `failed` row.
