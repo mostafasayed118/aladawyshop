@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/about/presentation/pages/about_page.dart';
+import '../../features/admin/data/pack_admin_auth.dart';
 import '../../features/admin/data/pack_admin_repository.dart';
 import '../../features/admin/presentation/admin_quotes_screen.dart';
 import '../../features/builder/data/pack_repository.dart';
@@ -88,7 +89,12 @@ GoRouter buildPackRouter() => GoRouter(
     GoRoute(
       path: '/admin',
       pageBuilder: (_, s) =>
-          _pushTransition(s, AdminQuotesScreen(repo: sl<PackAdminRepository>())),
+          _pushTransition(
+              s,
+              AdminQuotesScreen(
+                repo: sl<PackAdminRepository>(),
+                auth: sl<PackAdminAuth>(),
+              )),
     ),
   ],
   errorBuilder: (_, _) => const Scaffold(body: Center(child: Text('404'))),

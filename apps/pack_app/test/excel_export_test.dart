@@ -174,15 +174,18 @@ void main() {
   group('ExportQuotesUseCase', () {
     test('success returns the writer bytes and mapped rows', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack-admin-quotes',
-          (server) => server.reply(200, {'quotes': [_seedRow]}));
+      adapter.onGet('/pack_quotes',
+          (server) => server.reply(200, [_seedRow]));
       final writer = _RecordingWriter();
       final useCase = ExportQuotesUseCase(
-        repository: PackAdminRepository(dio: dio),
+        repository: PackAdminRepository(
+          dio: dio,
+          tokenProvider: () async => 'test-jwt',
+        ),
         writer: writer,
       );
 
-      final result = await useCase(pin: '1971', headers: _headers);
+      final result = await useCase(headers: _headers);
 
       expect(result.isRight(), isTrue);
       expect((result as Right<QuoteExportFailure, Uint8List>).value,
@@ -198,15 +201,18 @@ void main() {
 
     test('empty quote list is a success, writer receives no rows', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack-admin-quotes',
-          (server) => server.reply(200, {'quotes': []}));
+      adapter.onGet('/pack_quotes',
+          (server) => server.reply(200, []));
       final writer = _RecordingWriter();
       final useCase = ExportQuotesUseCase(
-        repository: PackAdminRepository(dio: dio),
+        repository: PackAdminRepository(
+          dio: dio,
+          tokenProvider: () async => 'test-jwt',
+        ),
         writer: writer,
       );
 
-      final result = await useCase(pin: '1971', headers: _headers);
+      final result = await useCase(headers: _headers);
 
       expect(result.isRight(), isTrue);
       expect(writer.lastRows, isEmpty);
@@ -214,14 +220,17 @@ void main() {
 
     test('401 maps to QuoteExportUnauthorized', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack-admin-quotes',
+      adapter.onGet('/pack_quotes',
           (server) => server.reply(401, {'error': 'unauthorized'}));
       final useCase = ExportQuotesUseCase(
-        repository: PackAdminRepository(dio: dio),
+        repository: PackAdminRepository(
+          dio: dio,
+          tokenProvider: () async => 'test-jwt',
+        ),
         writer: _RecordingWriter(),
       );
 
-      final result = await useCase(pin: '0000', headers: _headers);
+      final result = await useCase(headers: _headers);
 
       expect(result, isA<Left<QuoteExportFailure, Uint8List>>());
       expect(
@@ -232,14 +241,17 @@ void main() {
 
     test('transport failure maps to QuoteExportNetwork', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack-admin-quotes',
+      adapter.onGet('/pack_quotes',
           (server) => server.reply(500, {'error': 'boom'}));
       final useCase = ExportQuotesUseCase(
-        repository: PackAdminRepository(dio: dio),
+        repository: PackAdminRepository(
+          dio: dio,
+          tokenProvider: () async => 'test-jwt',
+        ),
         writer: _RecordingWriter(),
       );
 
-      final result = await useCase(pin: '1971', headers: _headers);
+      final result = await useCase(headers: _headers);
 
       expect(
         (result as Left<QuoteExportFailure, Uint8List>).value,
@@ -249,13 +261,16 @@ void main() {
 
     test('malformed body maps to QuoteExportBadResponse', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack-admin-quotes', (server) => server.reply(200, {'foo': 1}));
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, {'foo': 1}));
       final useCase = ExportQuotesUseCase(
-        repository: PackAdminRepository(dio: dio),
+        repository: PackAdminRepository(
+          dio: dio,
+          tokenProvider: () async => 'test-jwt',
+        ),
         writer: _RecordingWriter(),
       );
 
-      final result = await useCase(pin: '1971', headers: _headers);
+      final result = await useCase(headers: _headers);
 
       expect(
         (result as Left<QuoteExportFailure, Uint8List>).value,
@@ -265,14 +280,17 @@ void main() {
 
     test('writer failure maps to QuoteExportGeneration', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack-admin-quotes',
-          (server) => server.reply(200, {'quotes': [_seedRow]}));
+      adapter.onGet('/pack_quotes',
+          (server) => server.reply(200, [_seedRow]));
       final useCase = ExportQuotesUseCase(
-        repository: PackAdminRepository(dio: dio),
+        repository: PackAdminRepository(
+          dio: dio,
+          tokenProvider: () async => 'test-jwt',
+        ),
         writer: _RecordingWriter(shouldThrow: () => true),
       );
 
-      final result = await useCase(pin: '1971', headers: _headers);
+      final result = await useCase(headers: _headers);
 
       expect(
         (result as Left<QuoteExportFailure, Uint8List>).value,

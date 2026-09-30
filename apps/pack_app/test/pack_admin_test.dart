@@ -1,10 +1,12 @@
-﻿import 'package:dio/dio.dart';
+﻿import 'package:adawy_core/adawy_core.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pack_app/features/admin/data/pack_admin_auth.dart';
 import 'package:pack_app/features/admin/data/pack_admin_repository.dart';
 import 'package:pack_app/features/admin/presentation/admin_quotes_screen.dart';
 
@@ -29,30 +31,108 @@ const _seedRow = {
 };
 
 (Dio, DioAdapter) _mockedHttp() {
-  final dio = Dio(BaseOptions(baseUrl: 'https://test.functions/v1'));
+  final dio = Dio(BaseOptions(baseUrl: 'https://test.supabase.co/rest/v1'));
   final adapter = DioAdapter(dio: dio);
   return (dio, adapter);
 }
 
+PackAdminRepository _repo(Dio dio) =>
+    PackAdminRepository(dio: dio, tokenProvider: () async => 'test-jwt');
+
+/// In-memory auth double — no platform channels, no network.
+class FakePackAdminAuth implements PackAdminAuth {
+  bool signedIn;
+  String? loginError;
+  int signOuts = 0;
+
+  FakePackAdminAuth({this.signedIn = false, this.loginError});
+
+  @override
+  Future<bool> restore() async => signedIn;
+
+  @override
+  Future<void> signIn(
+      {required String email, required String password}) async {
+    if (loginError != null) throw SupabaseAuthException(loginError!);
+    signedIn = true;
+  }
+
+  @override
+  Future<void> signOut() async {
+    signedIn = false;
+    signOuts++;
+  }
+
+  @override
+  Future<String?> accessToken() async => signedIn ? 'fake-jwt' : null;
+}
+
+/// Secure storage double — the real one hits platform channels in tests.
+class MemoryStorage extends SecureStorageService {
+  String? refresh;
+  bool cleared = false;
+
+  MemoryStorage() : super(null);
+
+  @override
+  Future<bool> isSupabaseSession() async => !cleared;
+
+  @override
+  Future<String?> refreshToken() async => cleared ? null : refresh;
+
+  @override
+  Future<void> saveSupabaseSession({
+    required String accessToken,
+    required String refreshToken,
+  }) async {
+    refresh = refreshToken;
+  }
+
+  @override
+  Future<void> clear() async {
+    cleared = true;
+    refresh = null;
+  }
+}
+
+const _sessionBody = {
+  'access_token': 'new-access',
+  'refresh_token': 'new-refresh',
+  'user': {'id': 'user-1', 'email': 'admin@adawy.test'},
+  'expires_in': 3600,
+};
+
 void main() {
-  group('PackAdminRepository', () {
-    test('401 becomes PackAdminUnauthorized', () async {
-      final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack-admin-quotes',
-          (server) => server.reply(401, {'error': 'unauthorized'}));
-      final repo = PackAdminRepository(dio: dio);
-      expect(
-        () => repo.fetchQuotes(pin: '0000'),
-        throwsA(isA<PackAdminUnauthorized>()),
-      );
+  group('PackAdminRepository (PostgREST + user JWT)', () {
+    test('missing token becomes PackAdminUnauthorized', () {
+      final (dio, _) = _mockedHttp();
+      final repo = PackAdminRepository(
+          dio: dio, tokenProvider: () async => null);
+      expect(() => repo.fetchQuotes(),
+          throwsA(isA<PackAdminUnauthorized>()));
     });
 
-    test('parses the quotes list', () async {
+    test('401 becomes PackAdminUnauthorized', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack-admin-quotes',
-          (server) => server.reply(200, {'quotes': [_seedRow]}));
-      final repo = PackAdminRepository(dio: dio);
-      final quotes = await repo.fetchQuotes(pin: '1971');
+      adapter.onGet('/pack_quotes',
+          (server) => server.reply(401, {'message': 'unauthorized'}));
+      expect(() => _repo(dio).fetchQuotes(),
+          throwsA(isA<PackAdminUnauthorized>()));
+    });
+
+    test('403 becomes PackAdminUnauthorized', () async {
+      final (dio, adapter) = _mockedHttp();
+      adapter.onGet('/pack_quotes',
+          (server) => server.reply(403, {'message': 'forbidden'}));
+      expect(() => _repo(dio).fetchQuotes(),
+          throwsA(isA<PackAdminUnauthorized>()));
+    });
+
+    test('parses the quotes array', () async {
+      final (dio, adapter) = _mockedHttp();
+      adapter.onGet('/pack_quotes',
+          (server) => server.reply(200, [_seedRow]));
+      final quotes = await _repo(dio).fetchQuotes();
       expect(quotes, hasLength(1));
       final q = quotes.single;
       expect(q.reference, 'PK-2026-10001');
@@ -61,25 +141,130 @@ void main() {
       expect(q.createdAt, 1790700000000);
     });
 
-    test('empty list passes through', () async {
+    test('empty array passes through', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack-admin-quotes',
-          (server) => server.reply(200, {'quotes': []}));
-      final repo = PackAdminRepository(dio: dio);
-      expect(await repo.fetchQuotes(pin: '1971'), isEmpty);
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, []));
+      expect(await _repo(dio).fetchQuotes(), isEmpty);
     });
 
-    test('malformed body throws', () async {
+    test('non-array body throws', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack-admin-quotes',
+      adapter.onGet('/pack_quotes',
           (server) => server.reply(200, {'foo': 1}));
-      final repo = PackAdminRepository(dio: dio);
-      expect(() => repo.fetchQuotes(pin: '1971'), throwsA(isA<FormatException>()));
+      expect(() => _repo(dio).fetchQuotes(),
+          throwsA(isA<FormatException>()));
+    });
+  });
+
+  group('SupabasePackAdminAuth', () {
+    (Dio, DioAdapter) mockAuth() {
+      final dio = Dio(BaseOptions(baseUrl: 'https://test.supabase.co'));
+      return (dio, DioAdapter(dio: dio));
+    }
+
+    /// The auth client POSTs an absolute url with the grant embedded in the
+    /// path's query string, which Dio does NOT split into queryParameters —
+    /// so pin the grant via the POST body (partial map match), not the query.
+    void mockTokenGrant(
+        DioAdapter adapter, Map<String, Object> body, int code, Object reply) {
+      adapter.onPost(
+        // Absolute url => RequestOptions.path holds the full URL.
+        RegExp('/auth/v1/token'),
+        (server) => server.reply(code, reply),
+        data: body,
+      );
+    }
+
+    SupabaseAuthClient client(Dio dio) => SupabaseAuthClient(
+          dio: dio,
+          supabaseUrl: 'https://test.supabase.co',
+          anonKey: 'test-anon-key',
+        );
+
+    test('signIn adopts the session', () async {
+      final (dio, adapter) = mockAuth();
+      mockTokenGrant(adapter,
+          {'grant_type': 'password', 'email': 'a@b.c', 'password': 'pw'},
+          200, _sessionBody);
+      final storage = MemoryStorage();
+      final auth = SupabasePackAdminAuth(
+          authClient: client(dio), storage: storage);
+      await auth.signIn(email: 'a@b.c', password: 'pw');
+      expect(await auth.accessToken(), 'new-access');
+      expect(storage.refresh, 'new-refresh');
+    });
+
+    test('bad credentials surface the bilingual message', () async {
+      final (dio, adapter) = mockAuth();
+      mockTokenGrant(
+          adapter,
+          {'grant_type': 'password', 'email': 'a@b.c', 'password': 'wrong'},
+          400, {
+        'error': 'invalid_grant',
+        'error_description': 'Invalid login credentials',
+      });
+      final auth = SupabasePackAdminAuth(
+          authClient: client(dio), storage: MemoryStorage());
+      expect(
+        () => auth.signIn(email: 'a@b.c', password: 'wrong'),
+        throwsA(isA<SupabaseAuthException>()),
+      );
+      expect(await auth.accessToken(), isNull);
+    });
+
+    test('restore refreshes from the stored token', () async {
+      final (dio, adapter) = mockAuth();
+      mockTokenGrant(adapter,
+          {'grant_type': 'refresh_token', 'refresh_token': 'stored-refresh'},
+          200, _sessionBody);
+      final storage = MemoryStorage()..refresh = 'stored-refresh';
+      final auth = SupabasePackAdminAuth(
+          authClient: client(dio), storage: storage);
+      expect(await auth.restore(), isTrue);
+      expect(await auth.accessToken(), 'new-access');
+    });
+
+    test('restore fails closed and wipes on revoked refresh', () async {
+      final (dio, adapter) = mockAuth();
+      mockTokenGrant(
+          adapter,
+          {'grant_type': 'refresh_token', 'refresh_token': 'dead-refresh'},
+          400, {
+        'error': 'invalid_grant',
+        'error_description': 'Invalid Refresh Token',
+      });
+      final storage = MemoryStorage()..refresh = 'dead-refresh';
+      final auth = SupabasePackAdminAuth(
+          authClient: client(dio), storage: storage);
+      expect(await auth.restore(), isFalse);
+      expect(await auth.accessToken(), isNull);
+      expect(storage.cleared, isTrue);
+    });
+
+    test('signOut clears the session', () async {
+      final (dio, adapter) = mockAuth();
+      mockTokenGrant(adapter,
+          {'grant_type': 'password', 'email': 'a@b.c', 'password': 'pw'},
+          200, _sessionBody);
+      adapter.onPost(RegExp('/auth/v1/logout'),
+          (server) => server.reply(204, null),
+          data: Matchers.any);
+      final storage = MemoryStorage();
+      final auth = SupabasePackAdminAuth(
+          authClient: client(dio), storage: storage);
+      await auth.signIn(email: 'a@b.c', password: 'pw');
+      await auth.signOut();
+      expect(await auth.accessToken(), isNull);
+      expect(storage.cleared, isTrue);
     });
   });
 
   group('AdminQuotesScreen (widget)', () {
-    Future<void> pumpAdmin(WidgetTester tester, PackAdminRepository repo) async {
+    Future<void> pumpAdmin(
+      WidgetTester tester,
+      PackAdminRepository repo,
+      PackAdminAuth auth,
+    ) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
@@ -88,7 +273,7 @@ void main() {
         routes: [
           GoRoute(
             path: '/admin',
-            builder: (_, _) => AdminQuotesScreen(repo: repo),
+            builder: (_, _) => AdminQuotesScreen(repo: repo, auth: auth),
           ),
         ],
       );
@@ -103,18 +288,58 @@ void main() {
         ],
       ));
       await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
     }
-    testWidgets('wrong PIN surfaces the error', (tester) async {
-      final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack-admin-quotes',
-          (server) => server.reply(401, {'error': 'unauthorized'}));
-      await pumpAdmin(tester, PackAdminRepository(dio: dio));
-      await tester.enterText(find.byType(TextField), '0000');
+
+    Future<void> signInForm(WidgetTester tester) async {
+      await tester.enterText(find.byType(TextField).first, 'admin@adawy.test');
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.enterText(find.byType(TextField).last, 'secret');
       await tester.pump(const Duration(milliseconds: 100));
       await tester.tap(find.byType(FilledButton));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('رمز غير صحيح'), findsOneWidget);
+    }
+
+    testWidgets('login form signs in and shows the list', (tester) async {
+      final (dio, adapter) = _mockedHttp();
+      adapter.onGet('/pack_quotes',
+          (server) => server.reply(200, [_seedRow]));
+      await pumpAdmin(tester, _repo(dio), FakePackAdminAuth());
+      expect(find.text('تسجيل الدخول'), findsOneWidget);
+      await signInForm(tester);
+      expect(find.text('PK-2026-10001'), findsOneWidget);
+      expect(find.text('أحمد سيد'), findsOneWidget);
+    });
+
+    testWidgets('bad credentials surface the error', (tester) async {
+      final (dio, _) = _mockedHttp();
+      final auth = FakePackAdminAuth(loginError: 'Invalid login credentials');
+      await pumpAdmin(tester, _repo(dio), auth);
+      await signInForm(tester);
+      expect(find.text('Invalid login credentials'), findsOneWidget);
+    });
+
+    testWidgets('restored session skips the login form', (tester) async {
+      final (dio, adapter) = _mockedHttp();
+      adapter.onGet('/pack_quotes',
+          (server) => server.reply(200, [_seedRow]));
+      await pumpAdmin(tester, _repo(dio), FakePackAdminAuth(signedIn: true));
+      expect(find.text('تسجيل الدخول'), findsNothing);
+      expect(find.text('PK-2026-10001'), findsOneWidget);
+    });
+
+    testWidgets('sign-out returns to the login form', (tester) async {
+      final (dio, adapter) = _mockedHttp();
+      adapter.onGet('/pack_quotes',
+          (server) => server.reply(200, [_seedRow]));
+      final auth = FakePackAdminAuth(signedIn: true);
+      await pumpAdmin(tester, _repo(dio), auth);
+      expect(find.text('PK-2026-10001'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.logout_rounded));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('تسجيل الدخول'), findsOneWidget);
+      expect(auth.signOuts, 1);
     });
 
     // Bounded scroll: drag the sheet up until [finder] is BUILT AND TAPPABLE
@@ -130,21 +355,14 @@ void main() {
       fail('finder never became tappable: $finder');
     }
 
-    testWidgets('correct PIN shows the list, tap opens full details',
-        (tester) async {
+    testWidgets('tap opens full details', (tester) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack-admin-quotes',
-          (server) => server.reply(200, {'quotes': [_seedRow]}));
-      await pumpAdmin(tester, PackAdminRepository(dio: dio));
-      await tester.enterText(find.byType(TextField), '1971');
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(find.byType(FilledButton));
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pump(const Duration(milliseconds: 100));
+      adapter.onGet('/pack_quotes',
+          (server) => server.reply(200, [_seedRow]));
+      await pumpAdmin(tester, _repo(dio), FakePackAdminAuth());
+      await signInForm(tester);
 
       expect(find.text('PK-2026-10001'), findsOneWidget);
-      expect(find.text('أحمد سيد'), findsOneWidget);
-
       await tester.tap(find.text('PK-2026-10001'));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 200));
@@ -181,14 +399,9 @@ void main() {
 
     testWidgets('empty list shows the empty state', (tester) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack-admin-quotes',
-          (server) => server.reply(200, {'quotes': []}));
-      await pumpAdmin(tester, PackAdminRepository(dio: dio));
-      await tester.enterText(find.byType(TextField), '1971');
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(find.byType(FilledButton));
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pump(const Duration(milliseconds: 100));
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, []));
+      await pumpAdmin(tester, _repo(dio), FakePackAdminAuth());
+      await signInForm(tester);
       expect(find.text('مفيش طلبات لسه'), findsOneWidget);
     });
   });

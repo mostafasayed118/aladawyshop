@@ -1,15 +1,18 @@
-﻿import 'package:adawy_l10n/l10n_x.dart';
+﻿import 'package:adawy_core/adawy_core.dart';
+import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/pack_admin_auth.dart';
 import '../data/pack_admin_repository.dart';
 
 String _two(int v) => v.toString().padLeft(2, '0');
 
-/// Demo admin console: hidden entry from the About tab, pushed as a
-/// full-screen route. The PIN is typed per session and sent as a header to
-/// the Edge Function — nothing secret lives in the client.
+/// Admin console: hidden entry from the About tab, pushed as a full-screen
+/// route. Task 5.7 — entry is a real Supabase Auth login (email + password);
+/// the demo PIN is deleted. The session JWT authorizes the quotes read and
+/// row access is enforced by RLS — nothing secret lives in the client.
 ///
 /// Responsive (approved standard):
 /// mobile   — card list, tap opens a details bottom sheet
@@ -17,53 +20,117 @@ String _two(int v) => v.toString().padLeft(2, '0');
 /// desktop  — quote TABLE + details side panel
 class AdminQuotesScreen extends StatefulWidget {
   final PackAdminRepository repo;
-  const AdminQuotesScreen({super.key, required this.repo});
+  final PackAdminAuth auth;
+  const AdminQuotesScreen({super.key, required this.repo, required this.auth});
 
   @override
   State<AdminQuotesScreen> createState() => _AdminQuotesScreenState();
 }
 
 class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
-  final _pinController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _checkingSession = true;
   bool _loading = false;
-  bool _wrongPin = false;
+  String? _authError;
   bool _networkError = false;
   List<PackAdminQuote>? _quotes;
   PackAdminQuote? _selected;
 
   @override
+  void initState() {
+    super.initState();
+    _boot();
+  }
+
+  @override
   void dispose() {
-    _pinController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
-  Future<void> _unlock() async {
+  /// A stored refresh token signs the admin straight in; otherwise the
+  /// login form is shown. No silent failure — every path lands somewhere.
+  Future<void> _boot() async {
+    final restored = await widget.auth.restore();
+    if (!mounted) return;
+    if (restored) {
+      await _load();
+      return;
+    }
+    setState(() => _checkingSession = false);
+  }
+
+  Future<void> _signIn() async {
     setState(() {
       _loading = true;
-      _wrongPin = false;
+      _authError = null;
       _networkError = false;
     });
     try {
-      final quotes = await widget.repo.fetchQuotes(pin: _pinController.text);
+      await widget.auth.signIn(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+    } on SupabaseAuthException catch (e) {
       if (!mounted) return;
       setState(() {
-        _quotes = quotes;
-        _loading = false;
-        _selected = quotes.isEmpty ? null : quotes.first;
-      });
-    } on PackAdminUnauthorized {
-      if (!mounted) return;
-      setState(() {
-        _wrongPin = true;
+        _authError = e.message;
         _loading = false;
       });
+      return;
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _networkError = true;
         _loading = false;
       });
+      return;
     }
+    if (!mounted) return;
+    await _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final quotes = await widget.repo.fetchQuotes();
+      if (!mounted) return;
+      setState(() {
+        _quotes = quotes;
+        _loading = false;
+        _checkingSession = false;
+        _selected = quotes.isEmpty ? null : quotes.first;
+      });
+    } on PackAdminUnauthorized {
+      // Session died (or the user is not an admin) — back to the login
+      // form, never a stuck spinner.
+      if (!mounted) return;
+      await widget.auth.signOut();
+      if (!mounted) return;
+      setState(() {
+        _quotes = null;
+        _loading = false;
+        _checkingSession = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _networkError = true;
+        _loading = false;
+        _checkingSession = false;
+      });
+    }
+  }
+
+  Future<void> _signOut() async {
+    await widget.auth.signOut();
+    if (!mounted) return;
+    setState(() {
+      _quotes = null;
+      _selected = null;
+      _passwordController.clear();
+    });
   }
 
   void _copy(String value) {
@@ -86,34 +153,59 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
     // Structural decision (sheet vs panel vs table) is a WINDOW decision.
     final window = AppBreakpoints.windowOf(MediaQuery.sizeOf(context).width);
     return Scaffold(
-      appBar: AdawyAppBar(title: str.packAdminTitle),
-      body: _quotes == null
-          ? _lockedBody(str, scheme, tt)
-          : _quotesBody(str, tt, window),
+      appBar: AdawyAppBar(
+        title: str.packAdminTitle,
+        actions: [
+          if (_quotes != null)
+            IconButton(
+              tooltip: str.packAdminSignOut,
+              icon: const Icon(Icons.logout_rounded),
+              onPressed: _signOut,
+            ),
+        ],
+      ),
+      body: _checkingSession
+          ? const Center(child: CircularProgressIndicator())
+          : _quotes == null
+              ? _loginBody(str, scheme, tt)
+              : _quotesBody(str, tt, window),
     );
   }
 
-  Widget _lockedBody(AppStrings str, ColorScheme scheme, TextTheme tt) {
+  Widget _loginBody(AppStrings str, ColorScheme scheme, TextTheme tt) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.lock_outline_rounded, size: 40, color: scheme.primary),
+            Icon(Icons.admin_panel_settings_outlined,
+                size: 40, color: scheme.primary),
             const SizedBox(height: 16),
             SizedBox(
-              width: 220,
+              width: 280,
               child: TextField(
-                controller: _pinController,
-                obscureText: true,
-                keyboardType: TextInputType.number,
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
                 textAlign: TextAlign.center,
                 decoration: InputDecoration(
-                  labelText: str.packAdminPinLabel,
-                  errorText: _wrongPin ? str.packAdminWrongPin : null,
+                  labelText: str.packAdminEmailLabel,
                 ),
-                onSubmitted: (_) => _unlock(),
+                onSubmitted: (_) => _signIn(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: 280,
+              child: TextField(
+                controller: _passwordController,
+                obscureText: true,
+                textAlign: TextAlign.center,
+                decoration: InputDecoration(
+                  labelText: str.packAdminPasswordLabel,
+                  errorText: _authError,
+                ),
+                onSubmitted: (_) => _signIn(),
               ),
             ),
             if (_networkError) ...[
@@ -123,14 +215,14 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
             ],
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: _loading ? null : _unlock,
+              onPressed: _loading ? null : _signIn,
               child: _loading
                   ? const SizedBox(
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(str.packAdminUnlock),
+                  : Text(str.packAdminSignIn),
             ),
           ],
         ),

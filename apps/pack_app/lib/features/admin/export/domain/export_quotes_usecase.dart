@@ -21,12 +21,11 @@ class ExportQuotesUseCase {
     required this._writer,
   });
   Future<Either<QuoteExportFailure, Uint8List>> call({
-    required String pin,
     required QuoteExportHeaders headers,
   }) async {
     final List<PackAdminQuote> quotes;
     try {
-      quotes = await _repository.fetchQuotes(pin: pin);
+      quotes = await _repository.fetchQuotes();
     } on PackAdminUnauthorized {
       return const Left(QuoteExportUnauthorized());
     } on FormatException {

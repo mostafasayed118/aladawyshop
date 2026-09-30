@@ -418,14 +418,16 @@ class AppStrings {
   String get packSuccessNewQuote => isAr ? 'مواصفات جديدة' : 'Build another';
   String get packSuccessHome => isAr ? 'الرئيسية' : 'Home';
 
-  // Admin quotes screen (demo: hidden entry from About; the PIN is typed,
-  // never stored client-side — verification lives in the Edge Function).
+  // Admin quotes screen (Task 5.7: Supabase Auth login; the demo PIN is
+  // deleted — identity is the admin's user account + RLS).
   String get packAdminEntry => isAr ? 'لوحة الإدارة' : 'Admin console';
   String get packAdminTitle =>
       isAr ? 'عروض الأسعار الواردة' : 'Incoming quote requests';
-  String get packAdminPinLabel => isAr ? 'رمز الإدارة' : 'Admin PIN';
-  String get packAdminUnlock => isAr ? 'فتح' : 'Unlock';
-  String get packAdminWrongPin => isAr ? 'رمز غير صحيح' : 'Wrong PIN';
+  String get packAdminEmailLabel =>
+      isAr ? 'البريد الإلكتروني' : 'Email';
+  String get packAdminPasswordLabel => isAr ? 'كلمة المرور' : 'Password';
+  String get packAdminSignIn => isAr ? 'تسجيل الدخول' : 'Sign in';
+  String get packAdminSignOut => isAr ? 'تسجيل الخروج' : 'Sign out';
   String get packAdminEmpty => isAr ? 'مفيش طلبات لسه' : 'No requests yet';
   String get packAdminColRef => isAr ? 'المرجع' : 'Reference';
   String get packAdminColName => isAr ? 'العميل' : 'Customer';

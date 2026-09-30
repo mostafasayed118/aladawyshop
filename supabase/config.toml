@@ -1,9 +1,12 @@
 # Adawy monorepo — Supabase project config (remediation 1.3, SEC-06).
 #
 # This file is COMMITTED so the gateway posture is reviewable in diffs, not
-# tribal knowledge. CI (Wave 2, 2.3) asserts these three `verify_jwt` values
-# match AGENTS.md. `supabase secrets set ADMIN_PIN=<random>` is a dashboard /
-# CLI step and is NOT recorded here.
+# tribal knowledge. CI (Wave 2, 2.3) asserts these two `verify_jwt` values
+# match AGENTS.md.
+#
+# Task 5.7: `pack-admin-quotes` (PIN) is RETIRED — the admin console reads
+# `pack_quotes` directly through the `pack_quotes_admin_select` RLS policy
+# with the admin's own user JWT. No ADMIN_PIN secret exists anymore.
 #
 # Deploy order: server first — the functions keep their current request
 # shapes, so old clients keep working across the deploy.
@@ -15,9 +18,5 @@ enabled = true
 verify_jwt = true
 
 [functions.pack-quote]
-enabled = true
-verify_jwt = true
-
-[functions.pack-admin-quotes]
 enabled = true
 verify_jwt = true

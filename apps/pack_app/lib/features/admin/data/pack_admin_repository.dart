@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_initializing_formals
+// (same as pack_admin_auth: named params at the call-site, `_` fields).
 import 'package:dio/dio.dart';
 
 import '../../../shared/config/supabase_config.dart';
@@ -65,38 +67,65 @@ class PackAdminQuote {
   String get fullName => '$firstName $lastName'.trim();
 }
 
-/// Wrong admin PIN (function answers 401).
+/// No usable admin session (signed out, expired, or non-admin): the UI
+/// falls back to the login form. Task 5.7 replaced the PIN gate — there is
+/// no shared secret anymore; identity is the Supabase user + RLS.
 class PackAdminUnauthorized implements Exception {
   const PackAdminUnauthorized();
 }
 
-/// Reads incoming quotes through the `pack-admin-quotes` Edge Function.
-/// The PIN is supplied per call by the UI — it is never stored client-side;
-/// verification happens server-side against the function's ADMIN_PIN secret.
+/// Reads incoming quotes straight from PostgREST (`pack_quotes`) with the
+/// admin's own user JWT. Row access is enforced server-side by the
+/// `pack_quotes_admin_select` RLS policy (admins read their own company's
+/// rows; everyone else reads nothing) — the PIN Edge Function is retired.
 class PackAdminRepository {
   final Dio _dio;
+  final Future<String?> Function() _tokenProvider;
 
-  PackAdminRepository({Dio? dio, SupabaseConfig config = SupabaseConfig.fromEnvironment})
-      : _dio = dio ??
+  PackAdminRepository({
+    Dio? dio,
+    required Future<String?> Function() tokenProvider,
+    SupabaseConfig config = SupabaseConfig.fromEnvironment,
+  })  : _dio = dio ??
             Dio(BaseOptions(
-              baseUrl: '${config.url}/functions/v1',
-              headers: {'Authorization': 'Bearer ${config.anonKey}'},
+              baseUrl: '${config.url}/rest/v1',
+              headers: {'apikey': config.anonKey},
               connectTimeout: const Duration(seconds: 10),
               receiveTimeout: const Duration(seconds: 15),
-            ));
+            )),
+        _tokenProvider = tokenProvider;
 
-  Future<List<PackAdminQuote>> fetchQuotes({required String pin}) async {
+  /// Columns rendered by the admin console — exactly what [PackAdminQuote]
+  /// parses, nothing more (PII is already the point of this screen; no
+  /// wider select).
+  static const _columns = 'reference,product,layers,shape,size,material,'
+      'finish,extras,quantity,first_name,last_name,company,country,'
+      'email,phone,notes,created_at';
+
+  Future<List<PackAdminQuote>> fetchQuotes() async {
+    final token = await _tokenProvider();
+    if (token == null || token.isEmpty) throw const PackAdminUnauthorized();
     final List<dynamic> list;
     try {
-      final res = await _dio.get<Map<String, dynamic>>(
-        '/pack-admin-quotes',
-        options: Options(headers: {'X-Admin-Pin': pin}),
+      // Untyped get: PostgREST answers a bare JSON array, and only an
+      // explicit `is! List` check (not a generic cast) can reject a
+      // non-array body with a FormatException instead of a Dio throw.
+      final res = await _dio.get(
+        '/pack_quotes',
+        queryParameters: const {
+          'company_id': 'eq.pack',
+          'select': _columns,
+          'order': 'created_at.desc',
+          'limit': 100,
+        },
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
-      final raw = res.data?['quotes'];
-      if (raw is! List) throw const FormatException('pack-admin: no quotes');
+      final raw = res.data;
+      if (raw is! List) throw const FormatException('pack-admin: expected array');
       list = raw;
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) throw const PackAdminUnauthorized();
+      final code = e.response?.statusCode;
+      if (code == 401 || code == 403) throw const PackAdminUnauthorized();
       rethrow;
     }
     return [

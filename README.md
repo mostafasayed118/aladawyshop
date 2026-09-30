@@ -88,16 +88,19 @@ Outputs in `build\app\outputs\flutter-apk\`:
 > repository — quotes will not reach Supabase and the admin console will not
 > show them. The deliverable must carry `--dart-define=PACK_USE_REMOTE_API=true`.
 
-## Admin console (pack_app, demo)
+## Admin console (pack_app)
 
 - Entry: **About tab → bottom "لوحة الإدارة"** → pushed full-screen `/admin`.
-- **DEMO PIN: `48291567`** — typed per session in the UI; the client carries no secret.
-- **STATUS 2026-09-30:** the `?? '1971'` fallback is DELETED — the function
-  fails closed (500 `misconfigured`) + throttles the PIN path (20/10min →
-  429). Secret SET + all 3 functions DEPLOYED + probe-verified live
-  (oversize body → 400, correct PIN → 200, wrong PIN → 401).
-  Production path (5.7): Supabase Auth + RLS admin-role policy + delete the
-  PIN entirely, in a separate commit.
+- **Auth (Task 5.7, LIVE 2026-09-30):** email + password login via Supabase
+  Auth; the console reads `pack_quotes` directly through the
+  `pack_quotes_admin_select` RLS policy with the admin's own user JWT
+  (select own-company rows where `user_companies.role='admin'`).
+  Admin account: `pack-admin@adawygroup.com` (password handed to the
+  operator out-of-band — never in code). The `pack-admin-quotes` Edge
+  Function is RETIRED (deleted, `ADMIN_PIN` secret unset, retired URL → 404).
+- **STATUS 2026-09-30:** live-verified — admin JWT sees the row, anon sees
+  0, non-admin authed user sees 0 (test row submitted + deleted, table left
+  clean). `pack_app` tests: 105 green.
 
 ## Known divergences from the frozen demo (`../adawy_super_app`, read-only)
 

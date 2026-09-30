@@ -137,8 +137,24 @@ adawy_monorepo/
                         arm64 18.6MB, verified by timestamp); PK-2026-SEED1
                         deleted so the admin list starts clean for the demo.
                         NEXT: contact form (repeats the quote pattern),
-                        real auth for admin, plant photos on home hero (no
+                        plant photos on home hero (no
                         assets scraped for factories yet).
+                        DONE phase 7 (2026-09-30, Task 5.7 — real auth for
+                        admin, PIN era OVER): `pack-admin-quotes` Edge
+                        Function RETIRED (deleted, ADMIN_PIN secret unset,
+                        retired URL → 404); `20260930150000_pack_admin_rls.sql`
+                        APPLIED (`pack_quotes_admin_select` — own-company
+                        rows where user_companies.role='admin'; additive,
+                        anon reads still []); client reads PostgREST with the
+                        admin's user JWT (PackAdminAuth boundary on the
+                        shared SupabaseAuthClient + SecureStorageService,
+                        401/403 → PackAdminUnauthorized, login/restore/
+                        sign-out UI, PIN strings deleted from l10n).
+                        Admin `pack-admin@adawygroup.com` + (pack, admin)
+                        membership created, email confirmed. LIVE-VERIFIED:
+                        admin JWT → 1 row, anon → 0, non-admin authed → 0
+                        (TEST row via live pack-quote + deleted, table clean).
+                        pack_app tests: 105 green.
                         Router is a factory `buildPackRouter()` (NOT a global — GoRouter
                         state must not leak across instances/tests).
                         TEST LESSONS: default test surface is tiny (266x200 logical) and
@@ -153,7 +169,14 @@ adawy_monorepo/
                         keeps sibling pages built — scope TextForm finders with
                         find.descendant(of: find.byType(TheStepWidget), ...);
                         duplicate texts (nav label = hero badge, product name =
-                        category chip) — tap by icon or descendant-of-card finders.)
+                        category chip) — tap by icon or descendant-of-card finders;
+                        http_mock_adapter matches RequestOptions.path EXACTLY
+                        — a client posting an ABSOLUTE url (supabase auth)
+                        never matches a '/path' string, use a RegExp route;
+                        the grant query embedded in that url is NOT split
+                        into queryParameters, pin the grant via the POST body;
+                        Get-Content -Raw decorates strings (PSPath...) and
+                        breaks ConvertTo-Json — wrap in "$()".)
 ```
 
 ## 3. HARD RULES (inherited from the demo — reject any change violating these)
@@ -305,9 +328,7 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
 ## Deployment Posture — 2026-09-30
 - App will transition to **live with real PII** (PM decision).
 - Task 5.7 (Supabase Auth in pack_app + RLS admin policy + PIN removal) is
-  **MANDATORY** — not optional.
-- Hardened PIN (Task 1.2) is a resting state only; full auth replacement
-  required before go-live.
+  **DONE 2026-09-30** — the PIN era is over, admin access = user account + RLS.
 
 ## Security Decisions — 2026-09-30 (recorded, not optional)
 - Git-history residue (`Adawy#2026` in `push_live_test.dart:57` history):
@@ -320,10 +341,16 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
   The super_app demo login (`demo@adawygroup.com / Adawy#2026`) is a
   SEPARATE documented demo fixture (super_app AGENTS.md §6), not a live
   credential — do not "fix" it; replace it only when the demo gets real auth.
-- `pack-admin-quotes` (2026-09-30): `?? '1971'` fallback DELETED, function
-  fails closed (500 `misconfigured`) + per-IP throttle (20/10min -> 429).
-  Do NOT deploy without `supabase secrets set ADMIN_PIN=<random>` or the
-  admin screen breaks by design.
+- `pack-admin-quotes` (2026-09-30): `?? '1971'` fallback DELETED, then the
+  whole PIN era RETIRED under Task 5.7 — function DELETED from the project,
+  `ADMIN_PIN` secret UNSET, `supabase/functions/pack-admin-quotes/` removed
+  from the repo, retired URL → 404. Admin reads `pack_quotes` via
+  `pack_quotes_admin_select` RLS with the admin's own user JWT.
+  Admin account `pack-admin@adawygroup.com` + (`pack`,`admin`) membership
+  created 2026-09-30 (password handed to the operator out-of-band).
+  LIVE proof, behavioral: admin JWT → 1 row, anon → 0, non-admin authed
+  (supplies user) → 0; TEST row submitted through live `pack-quote`
+  then deleted (table left clean).
 - `supabase/config.toml` is the gateway source of truth (verify_jwt=true
   ×3). Migration `20260930120000_harden_push_policies.sql` APPLIED
   2026-09-30 via linked `db push` (history repaired first: 3 local olds =
