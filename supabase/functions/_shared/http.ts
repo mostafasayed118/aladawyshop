@@ -73,12 +73,17 @@ function rlSupabase() {
   );
 }
 
-function clientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
+export function clientIp(req: Request): string {
+  // TASK 20 live-probe evidence (2026-09-30): the platform REPLACES client
+  // X-Forwarded-For (spoofed entries never reached a bucket) and REJECTS a
+  // spoofed CF-Connecting-IP at the edge with 403 — so cf-connecting-ip is
+  // the platform-authoritative source; rightmost XFF is the fallback for a
+  // single trusted proxy hop.
+  const xff = req.headers.get("x-forwarded-for");
+  const xffLast = xff !== null ? xff.split(",").pop()!.trim() : "";
   return req.headers.get("cf-connecting-ip") ??
     req.headers.get("x-real-ip") ??
-    "unknown";
+    (xffLast !== "" ? xffLast : "unknown");
 }
 
 /// Fixed-window counter in Postgres via `rl_hit` (SECURITY DEFINER,
@@ -102,7 +107,6 @@ export async function rateLimit(
     p_bucket: clientIp(req),
     p_window_id: windowId,
     p_increment: 1,
-    p_max: limit,
   });
   if (error !== null) {
     console.error("rateLimit unavailable, failing closed:", error.message);
@@ -113,16 +117,44 @@ export async function rateLimit(
   return null;
 }
 
-/// Reads the body with a byte cap (remediation SEC-08/SEC-11). Returns
-/// `{ ok: false }` when the body is missing, oversized, or not JSON —
-/// callers answer 400/413 without touching the DB.
-export function readJsonWithLimit(
-  text: string | null,
+/// Reads the request body with a byte cap (remediation SEC-08/SEC-11; TASK
+/// 20: byte-accurate). Rejects BEFORE reading when a declared content-length
+/// exceeds the cap, streams the rest counting BYTES and aborts mid-stream
+/// past the cap (a lying small content-length cannot make us buffer the
+/// whole body), and parses from UTF-8 bytes — never from UTF-16 `.length`.
+/// Returns `{ ok: false }` when the body is missing, oversized, or not
+/// JSON — callers answer 400/413 without touching the DB.
+export async function readJsonWithLimit(
+  req: Request,
   maxBytes: number,
-): { ok: true; value: unknown } | { ok: false } {
-  if (text === null || text.length > maxBytes) return { ok: false };
+): Promise<{ ok: true; value: unknown } | { ok: false }> {
+  const declaredLen = req.headers.get("content-length");
+  if (declaredLen !== null) {
+    const declared = Number(declaredLen);
+    if (Number.isFinite(declared) && declared > maxBytes) return { ok: false };
+  }
+  const reader = req.body?.getReader();
+  if (!reader) return { ok: false };
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      return { ok: false };
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
   try {
-    return { ok: true, value: JSON.parse(text) };
+    return { ok: true, value: JSON.parse(new TextDecoder().decode(body)) };
   } catch {
     return { ok: false };
   }

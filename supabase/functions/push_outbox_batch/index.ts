@@ -113,8 +113,7 @@ Deno.serve(async (req: Request) => {
   if (!mem) return json(cors, { error: "not_a_member" }, 403);
   if (mem.role === "viewer") return json(cors, { error: "viewer_denied" }, 403);
 
-  const raw = await req.text().catch(() => null);
-  const parsed = raw === null ? { ok: false as const } : readJsonWithLimit(raw, 64 * 1024);
+  const parsed = await readJsonWithLimit(req, 64 * 1024);
   if (!parsed.ok || parsed.value === null || typeof parsed.value !== "object") {
     return json(cors, { error: "invalid_json" }, 400);
   }

@@ -44,8 +44,7 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const raw = await req.text().catch(() => null);
-  const parsed = raw === null ? { ok: false as const } : readJsonWithLimit(raw, 16 * 1024);
+  const parsed = await readJsonWithLimit(req, 16 * 1024);
   if (!parsed.ok || parsed.value === null || typeof parsed.value !== "object") {
     return json(cors, { error: "invalid_json" }, 400);
   }
