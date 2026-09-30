@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -59,7 +60,7 @@ class _QuotePageState extends State<QuotePage> {
         issuedAt: DateTime.now(),
       );
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = appErrorMessage(e));
       return null;
     } finally {
       if (mounted) setState(() => _pdfBusy = false);
@@ -89,7 +90,7 @@ class _QuotePageState extends State<QuotePage> {
         text: context.str.quoteShareCover,
       ));
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = appErrorMessage(e));
     }
   }
 
@@ -109,7 +110,7 @@ class _QuotePageState extends State<QuotePage> {
       );
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = '$e');
+      setState(() => _error = appErrorMessage(e));
     } finally {
       if (mounted) setState(() => _sending = false);
     }

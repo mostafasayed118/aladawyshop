@@ -69,7 +69,14 @@ class SyncCubit extends Cubit<SyncState> {
       if (!isClosed) emit(state.copy(pending: n));
     });
     _onlineSub = connectivity.stream.listen((online) {
-      if (!isClosed) emit(state.copy(online: online));
+      if (isClosed) return;
+      final reconnected = !state.online && online;
+      emit(state.copy(online: online));
+      // Trigger 2 (§3): offline→online re-runs the app-open sequence
+      // (recover + push + products pull). This subscription IS the
+      // trigger — no separate watch call needed. Guarded against
+      // doubling a pull already in flight.
+      if (reconnected && !state.syncing) initialSync();
     });
   }
 

@@ -205,6 +205,79 @@ void main() {
     expect((await repo.byCode('229'))!.retailPrice, 50.0);
   });
 
+  test('offline->online re-runs push + pull (trigger 2)', () async {
+    await makeCubit();
+    connectivity.setOnline(false);
+    await settle();
+    await outbox.enqueue(
+        entityType: 'quote', entityId: 'q1', operation: SyncOperation.create, payloadJson: '{}');
+    pullT.onFetch = () => [
+          {'code': '229', 'retail_price': 77, 'server_updated_at': 888},
+        ];
+    connectivity.setOnline(true);
+    await settle();
+    await settle();
+    // Reconnect flushed the outbox (push) and pulled the new price.
+    expect(pushT.calls, 1);
+    expect(pullT.calls, greaterThan(0));
+    final repo = ProductRepository(db: db, company: supplies);
+    expect((await repo.byCode('229'))!.retailPrice, 77.0);
+  });
+
+  test('tied server_updated_at rows all arrive across pages (53-row case)', () async {
+    // Every row shares ONE timestamp — a since-only cursor would stop
+    // after the first page. The composite (ts, id) cursor must deliver all.
+    // (The shared fake returns the whole window head, so this models the
+    // server's keyset+limit paging with a stateful page script.)
+    const ts = 424242;
+    final rows = List.generate(
+      5,
+      (i) => {
+        'server_id': 'srv-tie-$i',
+        'code': '229',
+        'retail_price': 100 + i,
+        'server_updated_at': ts,
+      },
+    );
+    var calls = 0;
+    pullT.onFetch = () {
+      calls++;
+      if (calls == 1) return rows.sublist(0, 2); // cursor ('',0) -> tie-0,1
+      if (calls == 2) return rows.sublist(2, 4); // cursor (ts,tie-1) -> tie-2,3
+      if (calls == 3) return rows.sublist(4); // cursor (ts,tie-3) -> tie-4
+      return [];
+    };
+    final engine = PullEngine(outbox: outbox, transport: pullT);
+    final applied = <int>[];
+    final report = await engine.pullScope(
+      scope: 'products',
+      apply: (records) async {
+        for (final r in records) {
+          applied.add((r['retail_price'] as num).toInt());
+        }
+      },
+      pageSize: 2,
+    );
+    expect(applied, [100, 101, 102, 103, 104]);
+    expect(report.cursor, ts);
+    expect(report.pagesFetched, 4); // 2+2+1+empty
+  });
+
+  test('non-advancing page repeats then maxPages throws loudly', () async {
+    // Records WITHOUT server_updated_at never move the cursor — the
+    // engine must repeat the window and trip the guard, never go silent.
+    // (server_id present so the window head actually contains the row.)
+    pullT.onFetch = () => [
+          {'server_id': 'srv-stuck', 'code': '229', 'retail_price': 1},
+        ];
+    final engine = PullEngine(outbox: outbox, transport: pullT);
+    await expectLater(
+      engine.pullScope(scope: 'products', apply: (_) async {}, maxPages: 3),
+      throwsA(isA<PullException>()),
+    );
+    expect(pullT.calls, 3);
+  });
+
   test('copy preserves lastError until a success clears it (CQ-06)', () {
     var s = const SyncState();
     s = s.copy(error: 'x');

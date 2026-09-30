@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
-/// Trigger 1 (sync-design.md §3): runs once per shell lifetime, right after
-/// auth lands on `/home` — crash recovery, then push + products pull.
+/// Triggers 1+2 (sync-design.md §3): runs once per shell lifetime, right
+/// after auth lands on `/home` — crash recovery, then push + products pull.
 /// Fire-and-forget by design: failures land in [SyncState.lastError].
 class SyncBootstrap extends StatefulWidget {
   final Widget child;
@@ -22,7 +23,14 @@ class _SyncBootstrapState extends State<SyncBootstrap> {
     super.didChangeDependencies();
     if (!_ran) {
       _ran = true;
-      context.read<SyncCubit>().initialSync();
+      final sync = context.read<SyncCubit>();
+      // Trigger 1, then reload the shelf: the catalog loaded once from
+      // seed at provider creation, so without this the app-open pull
+      // would update rows the UI never re-reads. (Trigger 2 lives in
+      // the cubit constructor — offline→online re-runs initialSync.)
+      sync.initialSync().then((_) {
+        if (mounted) context.read<CatalogCubit>().load();
+      });
     }
   }
 
