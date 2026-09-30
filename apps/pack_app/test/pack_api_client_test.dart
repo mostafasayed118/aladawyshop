@@ -95,7 +95,12 @@ void main() {
           (server) => server.reply(500, {'error': 'insert_failed'}),
           data: Matchers.any);
       final repo = RemotePackRepository(PackApiClient(dio: dio));
-      expect(await repo.submitQuote(_spec), isA<QuoteFailure>());
+      final result = await repo.submitQuote(_spec);
+      expect(result, isA<QuoteFailure>());
+      // CQ-07: generic message only — backend internals never leak out.
+      final detail = (result as QuoteFailure).detail ?? '';
+      expect(detail, isNot(contains('insert_failed')));
+      expect(detail, isNotEmpty);
     });
 
     test('payload is the exact snake_case contract', () async {

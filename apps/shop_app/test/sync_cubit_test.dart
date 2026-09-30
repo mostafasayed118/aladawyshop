@@ -204,4 +204,28 @@ void main() {
     final repo = ProductRepository(db: db, company: supplies);
     expect((await repo.byCode('229'))!.retailPrice, 50.0);
   });
+
+  test('copy preserves lastError until a success clears it (CQ-06)', () {
+    var s = const SyncState();
+    s = s.copy(error: 'x');
+    expect(s.copy(pending: 3).lastError, 'x');
+    expect(s.copy(pending: 3, clearError: true).lastError, isNull);
+  });
+
+  test('pull failure stores a generic lastError, kept then cleared (CQ-06/07)',
+      () async {
+    final cubit = await makeCubit();
+    pullT.onFetch = () => throw StateError('secret-boom');
+    await cubit.pullCatalog(onPulled: () async {});
+    expect(cubit.state.lastError, isNotNull);
+    expect(cubit.state.lastError, isNot(contains('secret-boom')));
+    // An unrelated tick (pending count) must not wipe it...
+    await cubit.refreshCount();
+    expect(cubit.state.lastError, isNotNull);
+    // ...but the next success does.
+    pullT.onFetch = null;
+    await cubit.pullCatalog(onPulled: () async {});
+    expect(cubit.state.lastError, isNull);
+    expect(cubit.state.lastSuccess, isNotNull);
+  });
 }

@@ -41,20 +41,36 @@ class SyncBanner extends StatelessWidget {
                   children: [
                     Text(
                       s.online ? str.online : str.offline,
-                      style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+                      style: tt.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     Text(
                       s.pending == 0 && s.lastSuccess != null
                           ? str.lastSync(clock(s.lastSuccess!))
                           : str.pendingSync(s.pending),
-                      style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                      style: tt.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
+                    // CQ-06: the preserved lastError surfaces here, localized
+                    // via str — never the raw exception text.
+                    if (s.lastError != null)
+                      Text(
+                        str.syncFailed,
+                        style: tt.labelSmall?.copyWith(color: scheme.error),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                   ],
                 ),
               ),
               if (s.syncing)
                 const SizedBox(
-                    width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               else
                 Flexible(
                   child: TextButton.icon(

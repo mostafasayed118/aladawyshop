@@ -119,6 +119,7 @@ class AppStrings {
   String get syncNow => isAr ? 'مزامنة الآن' : 'Sync now';
   String pendingSync(int n) => isAr ? '$n بانتظار المزامنة' : '$n pending sync';
   String lastSync(String time) => isAr ? 'آخر مزامنة ناجحة: $time' : 'Last synced: $time';
+  String get syncFailed => isAr ? 'تعذرت المزامنة' : 'Sync failed';
 
   String categoryLabel(String arKey) {
     if (isAr) return arKey;
@@ -194,9 +195,15 @@ class AppStrings {
   String get aiHint => isAr ? 'اسأل…' : 'Ask…';
   String aiBrain(String q) {
     if (isAr) {
-      if (q.contains('فين') || q.contains('أوردر')) return 'أوردر #AD-2091 في مرحلة الطباعة والتصنيع (70%) — التسليم خلال ٤ أيام ✅';
-      if (q.contains('إعادة') || q.contains('طلب')) return 'بناء على استهلاكك: رول فويل ١٠م هيخلص خلال ٩ أيام — أضيفه لطلب السعر؟';
-      if (q.contains('سعر') || q.contains('جملة')) return 'اللاصق الكريستال: قطاعي ٤٨ / جملة ٤٠ — الجملة أوفر لو فوق ٢٠ قطعة.';
+      if (q.contains('فين') || q.contains('أوردر')) {
+        return 'أوردر #AD-2091 في مرحلة الطباعة والتصنيع (70%) — التسليم خلال ٤ أيام ✅';
+      }
+      if (q.contains('إعادة') || q.contains('طلب')) {
+        return 'بناء على استهلاكك: رول فويل ١٠م هيخلص خلال ٩ أيام — أضيفه لطلب السعر؟';
+      }
+      if (q.contains('سعر') || q.contains('جملة')) {
+        return 'اللاصق الكريستال: قطاعي ٤٨ / جملة ٤٠ — الجملة أوفر لو فوق ٢٠ قطعة.';
+      }
       return 'فهمتك ✔ — حولتك لأفضل شركة في الإيكوسيستم للطلب ده (Studio → Pack → Print).';
     }
     if (q.toLowerCase().contains('where') || q.toLowerCase().contains('order')) {
@@ -205,7 +212,9 @@ class AppStrings {
     if (q.toLowerCase().contains('reorder') || q.toLowerCase().contains('suggest')) {
       return 'Based on usage: 10m foil roll runs out in 9 days — add it to the quote?';
     }
-    if (q.toLowerCase().contains('price')) return 'Crystal tape: retail 48 / wholesale 40 — wholesale wins above 20 pcs.';
+    if (q.toLowerCase().contains('price')) {
+      return 'Crystal tape: retail 48 / wholesale 40 — wholesale wins above 20 pcs.';
+    }
     return 'Got it ✔ — routed to the best ecosystem company (Studio → Pack → Print).';
   }
 

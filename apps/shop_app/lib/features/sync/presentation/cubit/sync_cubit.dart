@@ -21,14 +21,22 @@ class SyncState extends Equatable {
     this.lastError,
   });
 
-  SyncState copy({bool? online, int? pending, bool? syncing, DateTime? lastSuccess, String? error}) =>
-      SyncState(
-        online: online ?? this.online,
-        pending: pending ?? this.pending,
-        syncing: syncing ?? this.syncing,
-        lastSuccess: lastSuccess ?? this.lastSuccess,
-        lastError: error,
-      );
+  // CQ-06: lastError survives unrelated copies (a pending-count tick used
+  // to wipe it). Pass clearError:true only on a confirmed success.
+  SyncState copy({
+    bool? online,
+    int? pending,
+    bool? syncing,
+    DateTime? lastSuccess,
+    String? error,
+    bool clearError = false,
+  }) => SyncState(
+    online: online ?? this.online,
+    pending: pending ?? this.pending,
+    syncing: syncing ?? this.syncing,
+    lastSuccess: lastSuccess ?? this.lastSuccess,
+    lastError: clearError ? null : (error ?? lastError),
+  );
 
   @override
   List<Object?> get props => [online, pending, syncing, lastSuccess, lastError];
@@ -71,14 +79,14 @@ class SyncCubit extends Cubit<SyncState> {
     try {
       await push.recover();
     } catch (e) {
-      if (!isClosed) emit(state.copy(error: '$e'));
+      if (!isClosed) emit(state.copy(error: appErrorMessage(e)));
     }
     await syncNow();
     try {
       await pull.pullScope(scope: 'products', apply: productsApply);
       await refreshCount();
     } catch (e) {
-      if (!isClosed) emit(state.copy(error: '$e'));
+      if (!isClosed) emit(state.copy(error: appErrorMessage(e)));
     }
   }
 
@@ -88,9 +96,19 @@ class SyncCubit extends Cubit<SyncState> {
     emit(state.copy(syncing: true));
     try {
       await push.runPush();
-      if (!isClosed) emit(state.copy(syncing: false, lastSuccess: DateTime.now()));
+      if (!isClosed) {
+        emit(
+          state.copy(
+            syncing: false,
+            lastSuccess: DateTime.now(),
+            clearError: true,
+          ),
+        );
+      }
     } catch (e) {
-      if (!isClosed) emit(state.copy(syncing: false, error: '$e'));
+      if (!isClosed) {
+        emit(state.copy(syncing: false, error: appErrorMessage(e)));
+      }
     }
     await refreshCount();
   }
@@ -104,9 +122,19 @@ class SyncCubit extends Cubit<SyncState> {
     emit(state.copy(syncing: true));
     try {
       await pull.pullScope(scope: 'products', apply: productsApply);
-      if (!isClosed) emit(state.copy(syncing: false, lastSuccess: DateTime.now()));
+      if (!isClosed) {
+        emit(
+          state.copy(
+            syncing: false,
+            lastSuccess: DateTime.now(),
+            clearError: true,
+          ),
+        );
+      }
     } catch (e) {
-      if (!isClosed) emit(state.copy(syncing: false, error: '$e'));
+      if (!isClosed) {
+        emit(state.copy(syncing: false, error: appErrorMessage(e)));
+      }
     }
     await onPulled();
     await refreshCount();
@@ -123,7 +151,7 @@ class SyncCubit extends Cubit<SyncState> {
       final n = await outbox.pendingCount();
       if (!isClosed) emit(state.copy(pending: n));
     } catch (e) {
-      if (!isClosed) emit(state.copy(error: '$e'));
+      if (!isClosed) emit(state.copy(error: appErrorMessage(e)));
     }
   }
 

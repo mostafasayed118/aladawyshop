@@ -83,8 +83,11 @@ class AuthCubit extends Cubit<AuthState> {
       return;
     }
     final r = await repo.authenticateWithBiometrics();
-    r.fold(
-      (f) => emit(state.copyWith(status: AuthStatus.error, message: f.message)),
+    // CQ-05: await the fold — the right branch is async, and without await
+    // the authenticated emit raced the caller (flaky biometric tests).
+    await r.fold(
+      (f) async =>
+          emit(state.copyWith(status: AuthStatus.error, message: f.message)),
       (_) async {
         await store.setBio(true);
         emit(state.copyWith(status: AuthStatus.authenticated));

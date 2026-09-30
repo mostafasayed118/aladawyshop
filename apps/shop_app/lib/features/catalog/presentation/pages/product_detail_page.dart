@@ -13,15 +13,24 @@ import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart
 
 /// Product detail — reached by `push` from the catalog card, so Back returns
 /// to the grid (HARD RULES). Loads its row by store [code]; both tiers shown.
-class ProductDetailPage extends StatelessWidget {
+class ProductDetailPage extends StatefulWidget {
   final String code;
   const ProductDetailPage({super.key, required this.code});
+
+  @override
+  State<ProductDetailPage> createState() => _ProductDetailPageState();
+}
+
+class _ProductDetailPageState extends State<ProductDetailPage> {
+  // CQ-03: future hoisted out of build — rebuilding (theme toggle, cart
+  // badge, locale) must not re-fire the query.
+  late final _product = sl<ProductRepository>().byCode(widget.code);
 
   @override
   Widget build(BuildContext context) {
     final str = context.str;
     return FutureBuilder(
-      future: sl<ProductRepository>().byCode(code),
+      future: _product,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
           return Scaffold(
@@ -33,7 +42,7 @@ class ProductDetailPage extends StatelessWidget {
         if (p == null) {
           return Scaffold(
             appBar: AdawyAppBar(title: str.shopTitle),
-            body: Center(child: Text(code)),
+            body: Center(child: Text(widget.code)),
           );
         }
         final scheme = Theme.of(context).colorScheme;

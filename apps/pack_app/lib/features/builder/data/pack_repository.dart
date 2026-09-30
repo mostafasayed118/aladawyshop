@@ -1,3 +1,5 @@
+import 'package:adawy_core/adawy_core.dart';
+
 import '../../../../shared/domain/pack_models.dart';
 import 'pack_api_client.dart';
 
@@ -12,8 +14,8 @@ class QuoteSuccess extends QuoteResult {
 }
 
 class QuoteFailure extends QuoteResult {
-  /// Machine-readable cause for logs/tests. The UI still renders one generic
-  /// failure state — this never reaches user-visible strings directly.
+  /// Generic bilingual message (via appErrorMessage) — safe for the UI.
+  /// The original cause goes to the log, never here.
   final String? detail;
   const QuoteFailure([this.detail]);
 }
@@ -70,9 +72,9 @@ class RemotePackRepository implements PackRepository {
       final reference = await client.submitQuote(payload(spec));
       return QuoteSuccess(reference);
     } catch (e) {
-      // Was `catch (_)` — swallowed diagnostics. Keep the single UI failure
-      // state but preserve the cause for logs/tests.
-      return QuoteFailure(e.toString());
+      // CQ-07: generic bilingual message to the UI; the cause goes to the
+      // log inside appErrorMessage, never to user-visible strings.
+      return QuoteFailure(appErrorMessage(e));
     }
   }
 }

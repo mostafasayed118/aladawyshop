@@ -7,16 +7,11 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'injection.dart';
 import 'shared/routing/router.dart';
 
-class ShopApp extends StatefulWidget {
+/// CQ-08: the T13 demo-controls flag never landed (no DemoControlsScope in
+/// the tree) — dead `_ar` + stale ignore deleted. Locale is plain AR until
+/// a real language switcher arrives; do NOT resurrect the flag for it.
+class ShopApp extends StatelessWidget {
   const ShopApp({super.key});
-  @override
-  State<ShopApp> createState() => _ShopAppState();
-}
-
-class _ShopAppState extends State<ShopApp> {
-  // Mutable on purpose: T13 adds the AR/EN + theme demo controls.
-  // ignore: prefer_final_fields
-  bool _ar = true;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +22,7 @@ class _ShopAppState extends State<ShopApp> {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
-        locale: Locale(_ar ? 'ar' : 'en'),
+        locale: const Locale('ar'),
         supportedLocales: const [Locale('ar'), Locale('en')],
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
