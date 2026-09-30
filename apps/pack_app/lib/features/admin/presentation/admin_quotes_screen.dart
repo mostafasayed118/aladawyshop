@@ -1,4 +1,4 @@
-﻿import 'package:adawy_core/adawy_core.dart';
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -167,8 +167,8 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
       body: _checkingSession
           ? const Center(child: CircularProgressIndicator())
           : _quotes == null
-              ? _loginBody(str, scheme, tt)
-              : _quotesBody(str, tt, window),
+          ? _loginBody(str, scheme, tt)
+          : _quotesBody(str, tt, window),
     );
   }
 
@@ -179,8 +179,11 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.admin_panel_settings_outlined,
-                size: 40, color: scheme.primary),
+            Icon(
+              Icons.admin_panel_settings_outlined,
+              size: 40,
+              color: scheme.primary,
+            ),
             const SizedBox(height: 16),
             SizedBox(
               width: 280,
@@ -188,9 +191,7 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 textAlign: TextAlign.center,
-                decoration: InputDecoration(
-                  labelText: str.packAdminEmailLabel,
-                ),
+                decoration: InputDecoration(labelText: str.packAdminEmailLabel),
                 onSubmitted: (_) => _signIn(),
               ),
             ),
@@ -210,8 +211,10 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
             ),
             if (_networkError) ...[
               const SizedBox(height: 12),
-              Text(str.packAdminLoadError,
-                  style: tt.bodySmall?.copyWith(color: scheme.error)),
+              Text(
+                str.packAdminLoadError,
+                style: tt.bodySmall?.copyWith(color: scheme.error),
+              ),
             ],
             const SizedBox(height: 16),
             FilledButton(
@@ -253,11 +256,7 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
           VerticalDivider(width: 1, color: scheme.outlineVariant),
           SizedBox(
             width: detailsWidth,
-            child: _DetailsPanel(
-              quote: _selected,
-              str: str,
-              onCopy: _copy,
-            ),
+            child: _DetailsPanel(quote: _selected, str: str, onCopy: _copy),
           ),
         ],
       ),
@@ -265,7 +264,11 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
   }
 
   Widget _quoteList(
-      AppStrings str, TextTheme tt, List<PackAdminQuote> quotes, Color? selectedColor) {
+    AppStrings str,
+    TextTheme tt,
+    List<PackAdminQuote> quotes,
+    Color? selectedColor,
+  ) {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: quotes.length,
@@ -294,9 +297,12 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(q.reference,
-                        style: tt.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.bold)),
+                    Text(
+                      q.reference,
+                      style: tt.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Text(q.fullName, style: tt.bodySmall),
                   ],
@@ -312,10 +318,19 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
 
   /// Desktop table — scannable columns, tap a row to load its details in
   /// the side panel.
-  Widget _quoteTable(AppStrings str, TextTheme tt, ColorScheme scheme,
-      List<PackAdminQuote> quotes) {
-    TextStyle headerStyle = tt.labelMedium!.copyWith(color: scheme.onSurfaceVariant);
-    return SingleChildScrollView(
+  Widget _quoteTable(
+    AppStrings str,
+    TextTheme tt,
+    ColorScheme scheme,
+    List<PackAdminQuote> quotes,
+  ) {
+    TextStyle headerStyle = tt.labelMedium!.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
+    // 6.6: truly lazy — the old SingleChildScrollView laid out all 100 rows
+    // up front; the viewport (bounded by the Scaffold body) now builds only
+    // visible _QuoteRows.
+    return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -324,67 +339,50 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: scheme.surfaceContainerLowest,
-              border: Border(
-                  bottom: BorderSide(color: scheme.outlineVariant)),
+              border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
             ),
             child: Row(
               children: [
                 Expanded(
-                    flex: 3,
-                    child: Text(str.packAdminColRef, style: headerStyle)),
+                  flex: 3,
+                  child: Text(str.packAdminColRef, style: headerStyle),
+                ),
                 Expanded(
-                    flex: 4,
-                    child: Text(str.packAdminColName, style: headerStyle)),
+                  flex: 4,
+                  child: Text(str.packAdminColName, style: headerStyle),
+                ),
                 Expanded(
-                    flex: 2,
-                    child: Text(str.packAdminColProduct, style: headerStyle)),
+                  flex: 2,
+                  child: Text(str.packAdminColProduct, style: headerStyle),
+                ),
                 Expanded(
-                    flex: 3,
-                    child: Text(str.packAdminColDate, style: headerStyle)),
+                  flex: 3,
+                  child: Text(str.packAdminColDate, style: headerStyle),
+                ),
               ],
             ),
           ),
-          for (final q in quotes)
-            InkWell(
-              onTap: () => _onSelect(q),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: q == _selected
-                      ? scheme.surfaceContainerHighest
-                      : scheme.surface,
-                  border: Border(
-                      bottom: BorderSide(color: scheme.outlineVariant)),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                        flex: 3,
-                        child: Text(q.reference,
-                            style: tt.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.bold))),
-                    Expanded(flex: 4, child: Text(q.fullName, style: tt.bodyMedium)),
-                    Expanded(
-                        flex: 2,
-                        child: Text(q.product.isEmpty ? '—' : q.product,
-                            style: tt.bodyMedium)),
-                    Expanded(
-                        flex: 3,
-                        child: Text(_fmtDate(q.createdAt),
-                            style: tt.bodySmall)),
-                  ],
-                ),
-              ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: quotes.length,
+              itemBuilder: (context, i) {
+                final q = quotes[i];
+                return _QuoteRow(
+                  quote: q,
+                  selected: q == _selected,
+                  date: _fmtDate(q.createdAt),
+                  onTap: () => _onSelect(q),
+                );
+              },
             ),
+          ),
         ],
       ),
     );
   }
 
   void _onSelect(PackAdminQuote q) {
-    final window =
-        AppBreakpoints.windowOf(MediaQuery.sizeOf(context).width);
+    final window = AppBreakpoints.windowOf(MediaQuery.sizeOf(context).width);
     if (window == WindowSize.mobile) {
       _openDetails(q);
       return;
@@ -420,34 +418,58 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
 /// The quote detail rows — shared by the mobile bottom sheet and the
 /// tablet/desktop side panel.
 List<Widget> quoteDetailChildren(
-    PackAdminQuote q, AppStrings str, TextTheme tt, ColorScheme scheme) {
+  PackAdminQuote q,
+  AppStrings str,
+  TextTheme tt,
+  ColorScheme scheme,
+) {
   return [
-    Text(str.packAdminDetails,
-        style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
+    Text(
+      str.packAdminDetails,
+      style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant),
+    ),
     const SizedBox(height: 4),
-    Text(q.reference,
-        style: tt.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+    Text(
+      q.reference,
+      style: tt.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+    ),
     const SizedBox(height: 4),
     Text(_fmtDateTop(q.createdAt), style: tt.bodySmall),
     const SizedBox(height: 16),
-    Text(str.packAdminSpecSection,
-        style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+    Text(
+      str.packAdminSpecSection,
+      style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+    ),
     const SizedBox(height: 8),
     _DetailRow(str, str.packStepLayers, q.layers.isEmpty ? null : q.layers),
     _DetailRow(str, str.packStepShape, q.shape.isEmpty ? null : q.shape),
     _DetailRow(str, str.packStepSize, q.size.isEmpty ? null : q.size),
     _DetailRow(
-        str, str.packStepMaterial, q.material.isEmpty ? null : q.material),
+      str,
+      str.packStepMaterial,
+      q.material.isEmpty ? null : q.material,
+    ),
     _DetailRow(str, str.packStepFinish, q.finish.isEmpty ? null : q.finish),
-    _DetailRow(str, str.packStepExtras,
-        q.extras.isEmpty ? null : q.extras.join(', ')),
-    _DetailRow(str, str.packStepQuantity,
-        q.quantity.isEmpty ? null : q.quantity),
-    _DetailRow(str, str.packBuilderFrom,
-        q.product.isEmpty ? str.packAdminNoProduct : q.product),
+    _DetailRow(
+      str,
+      str.packStepExtras,
+      q.extras.isEmpty ? null : q.extras.join(', '),
+    ),
+    _DetailRow(
+      str,
+      str.packStepQuantity,
+      q.quantity.isEmpty ? null : q.quantity,
+    ),
+    _DetailRow(
+      str,
+      str.packBuilderFrom,
+      q.product.isEmpty ? str.packAdminNoProduct : q.product,
+    ),
     const SizedBox(height: 16),
-    Text(str.packAdminContactSection,
-        style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+    Text(
+      str.packAdminContactSection,
+      style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+    ),
     const SizedBox(height: 8),
     _DetailRow(str, str.packFieldFirstName, q.firstName),
     _DetailRow(str, str.packFieldLastName, q.lastName),
@@ -483,9 +505,11 @@ class _DetailsPanel extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     if (q == null) {
       return Center(
-          child: Text(str.packAdminEmpty,
-              style: tt.bodyMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant)));
+        child: Text(
+          str.packAdminEmpty,
+          style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+        ),
+      );
     }
     return Container(
       color: scheme.surfaceContainerLowest,
@@ -559,8 +583,10 @@ class _DetailRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 110,
-            child: Text(label,
-                style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            child: Text(
+              label,
+              style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
           ),
           Expanded(child: Text(value!, style: tt.bodyMedium)),
         ],
@@ -569,4 +595,58 @@ class _DetailRow extends StatelessWidget {
   }
 }
 
+/// One desktop-table row. Split out (6.6) so row selection rebuilds only the
+/// tapped + untapped rows instead of the whole 100-row column.
+class _QuoteRow extends StatelessWidget {
+  final PackAdminQuote quote;
+  final bool selected;
+  final String date;
+  final VoidCallback onTap;
+  const _QuoteRow({
+    required this.quote,
+    required this.selected,
+    required this.date,
+    required this.onTap,
+  });
 
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return RepaintBoundary(
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: selected ? scheme.surfaceContainerHighest : scheme.surface,
+            border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: Text(
+                  quote.reference,
+                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                ),
+              ),
+              Expanded(
+                flex: 4,
+                child: Text(quote.fullName, style: tt.bodyMedium),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  quote.product.isEmpty ? '—' : quote.product,
+                  style: tt.bodyMedium,
+                ),
+              ),
+              Expanded(flex: 3, child: Text(date, style: tt.bodySmall)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

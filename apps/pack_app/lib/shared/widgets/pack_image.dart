@@ -50,12 +50,16 @@ class PackImage extends StatelessWidget {
     return asset != null ? AssetImage(asset) : CachedNetworkImageProvider(url);
   }
 
-  Widget _network(BuildContext context) {
+  Widget _network(BuildContext context, int? cacheW, int? cacheH) {
     return CachedNetworkImage(
       imageUrl: imageUrl,
       fit: fit,
       width: width,
       height: height,
+      // 6.6: decode at display size — full-res decode per grid card wasted
+      // memory on every scroll.
+      memCacheWidth: cacheW,
+      memCacheHeight: cacheH,
       errorWidget: errorWidget ?? (_, _, _) => const SizedBox.shrink(),
       placeholder: placeholder,
     );
@@ -63,14 +67,24 @@ class PackImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Physical pixels for the decode cache; null keeps the default.
+    int? cacheDims(double? logical) {
+      if (logical == null) return null;
+      return (logical * MediaQuery.devicePixelRatioOf(context)).toInt();
+    }
+
+    final cacheW = cacheDims(width);
+    final cacheH = cacheDims(height);
     final asset = assetPathFor(imageUrl);
-    if (asset == null) return _network(context);
+    if (asset == null) return _network(context, cacheW, cacheH);
     return Image.asset(
       asset,
       fit: fit,
       width: width,
       height: height,
-      errorBuilder: (_, _, _) => _network(context),
+      cacheWidth: cacheW,
+      cacheHeight: cacheH,
+      errorBuilder: (_, _, _) => _network(context, cacheW, cacheH),
     );
   }
 }

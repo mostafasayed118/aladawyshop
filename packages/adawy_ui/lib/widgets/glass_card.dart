@@ -10,7 +10,13 @@ class GlassCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
   final bool highlight;
-  const GlassCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap, this.highlight = false});
+  const GlassCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.onTap,
+    this.highlight = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -19,21 +25,26 @@ class GlassCard extends StatelessWidget {
     final dark = theme.brightness == Brightness.dark;
     Widget card;
     if (dark) {
-      card = ClipRRect(
-        borderRadius: AppRadius.lgAll,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              color: scheme.surface.withValues(alpha: 0.72),
-              borderRadius: AppRadius.lgAll,
-              border: Border.all(
+      // 6.6: isolate the saveLayer — without this every scroll frame
+      // repaints all blurred cards on the page.
+      card = RepaintBoundary(
+        child: ClipRRect(
+          borderRadius: AppRadius.lgAll,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+            child: Container(
+              padding: padding,
+              decoration: BoxDecoration(
+                color: scheme.surface.withValues(alpha: 0.72),
+                borderRadius: AppRadius.lgAll,
+                border: Border.all(
                   color: highlight
                       ? scheme.primary.withValues(alpha: 0.45)
-                      : scheme.outlineVariant.withValues(alpha: 0.7)),
+                      : scheme.outlineVariant.withValues(alpha: 0.7),
+                ),
+              ),
+              child: child,
             ),
-            child: child,
           ),
         ),
       );
@@ -44,9 +55,16 @@ class GlassCard extends StatelessWidget {
           color: scheme.surface,
           borderRadius: AppRadius.lgAll,
           border: Border.all(
-              color: highlight ? scheme.secondary.withValues(alpha: 0.5) : theme.dividerColor),
+            color: highlight
+                ? scheme.secondary.withValues(alpha: 0.5)
+                : theme.dividerColor,
+          ),
           boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 16, offset: const Offset(0, 6)),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
           ],
         ),
         child: child,

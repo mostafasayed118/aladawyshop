@@ -27,10 +27,18 @@ class CatalogState extends Equatable {
     this.query = '',
   });
 
-  PriceStrategy get strategy => wholesale ? WholesaleStrategy() : RetailStrategy();
+  PriceStrategy get strategy =>
+      wholesale ? WholesaleStrategy() : RetailStrategy();
 
   @override
-  List<Object?> get props => [status, visible, categories, category, wholesale, query];
+  List<Object?> get props => [
+    status,
+    visible,
+    categories,
+    category,
+    wholesale,
+    query,
+  ];
 }
 
 class CatalogCubit extends Cubit<CatalogState> {
@@ -40,65 +48,68 @@ class CatalogCubit extends Cubit<CatalogState> {
   CatalogCubit({required this.repo}) : super(const CatalogState());
 
   Future<void> load() async {
+    final prev = state;
     emit(const CatalogState(status: CatalogStatus.loading));
     try {
       _all = await repo.all();
       final cats = _all.map((p) => p.category).toSet().toList()..sort();
-      emit(CatalogState(
-        status: CatalogStatus.ready,
-        visible: _all,
-        categories: cats,
-        category: state.category,
-        wholesale: state.wholesale,
-        query: state.query,
-      ));
-      _apply();
+      // Single ready emit with the preserved filters applied (was: ready
+      // emit + _apply emit back-to-back on every load).
+      final text = prev.query.trim();
+      final visible = _all.where((p) {
+        if (prev.category.isNotEmpty && p.category != prev.category) {
+          return false;
+        }
+        if (text.isNotEmpty) {
+          final hay = '${p.nameAr} ${p.nameEn} ${p.code}';
+          if (!hay.contains(text)) return false;
+        }
+        return true;
+      }).toList();
+      emit(
+        CatalogState(
+          status: CatalogStatus.ready,
+          visible: visible,
+          categories: cats,
+          category: prev.category,
+          wholesale: prev.wholesale,
+          query: prev.query,
+        ),
+      );
     } catch (_) {
       emit(const CatalogState(status: CatalogStatus.failure));
     }
   }
 
-  void pickCategory(String c) {
-    emit(_copy(category: c));
-    _apply();
-  }
+  // 6.6: one emit per action — the old copy-then-apply emitted twice per
+  // keystroke and rebuilt the whole CustomScrollView + 53 images per char.
+  void pickCategory(String c) => _apply(category: c);
 
-  void toggleWholesale(bool v) {
-    emit(_copy(wholesale: v));
-    _apply();
-  }
+  void toggleWholesale(bool v) => _apply(wholesale: v);
 
-  void search(String q) {
-    emit(_copy(query: q));
-    _apply();
-  }
+  void search(String q) => _apply(query: q);
 
-  CatalogState _copy({String? category, bool? wholesale, String? query}) => CatalogState(
-        status: state.status,
-        visible: state.visible,
-        categories: state.categories,
-        category: category ?? state.category,
-        wholesale: wholesale ?? state.wholesale,
-        query: query ?? state.query,
-      );
-
-  void _apply() {
-    final q = state.query.trim();
+  void _apply({String? category, bool? wholesale, String? query}) {
+    final cat = category ?? state.category;
+    final tier = wholesale ?? state.wholesale;
+    final text = (query ?? state.query).trim();
     final visible = _all.where((p) {
-      if (state.category.isNotEmpty && p.category != state.category) return false;
-      if (q.isNotEmpty) {
+      if (cat.isNotEmpty && p.category != cat) return false;
+      if (text.isNotEmpty) {
         final hay = '${p.nameAr} ${p.nameEn} ${p.code}';
-        if (!hay.contains(q)) return false;
+        if (!hay.contains(text)) return false;
       }
       return true;
     }).toList();
-    emit(CatalogState(
-      status: state.status,
-      visible: visible,
-      categories: state.categories,
-      category: state.category,
-      wholesale: state.wholesale,
-      query: state.query,
-    ));
+    emit(
+      CatalogState(
+        status: state.status,
+        visible: visible,
+        categories: state.categories,
+        category: cat,
+        wholesale: tier,
+        query: query ?? state.query,
+      ),
+    );
   }
 }

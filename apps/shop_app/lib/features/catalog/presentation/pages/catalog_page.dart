@@ -22,7 +22,9 @@ class ShopCatalogPage extends StatelessWidget {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final accent = Theme.of(context).brightness == Brightness.dark ? scheme.primary : scheme.secondary;
+    final accent = Theme.of(context).brightness == Brightness.dark
+        ? scheme.primary
+        : scheme.secondary;
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.shopTitle,
@@ -44,7 +46,8 @@ class ShopCatalogPage extends StatelessWidget {
       body: BlocBuilder<CatalogCubit, CatalogState>(
         builder: (context, s) {
           final cubit = context.read<CatalogCubit>();
-          if (s.status == CatalogStatus.loading || s.status == CatalogStatus.initial) {
+          if (s.status == CatalogStatus.loading ||
+              s.status == CatalogStatus.initial) {
             return const Center(child: CircularProgressIndicator());
           }
           if (s.status == CatalogStatus.failure) {
@@ -56,102 +59,124 @@ class ShopCatalogPage extends StatelessWidget {
             );
           }
           return RefreshIndicator(
-            onRefresh: () => context
-                .read<SyncCubit>()
-                .pullCatalog(onPulled: context.read<CatalogCubit>().load),
+            onRefresh: () => context.read<SyncCubit>().pullCatalog(
+              onPulled: context.read<CatalogCubit>().load,
+            ),
             child: CustomScrollView(
-            slivers: [
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: SyncBanner(),
+              slivers: [
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: SyncBanner(),
+                  ),
                 ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                  child: Column(
-                    children: [
-                      GlassCard(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: s.wholesale
-                                    ? accent.withValues(alpha: 0.14)
-                                    : scheme.surfaceContainerHighest.withValues(alpha: 0.6),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(Icons.sell_rounded,
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: Column(
+                      children: [
+                        GlassCard(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: s.wholesale
+                                      ? accent.withValues(alpha: 0.14)
+                                      : scheme.surfaceContainerHighest
+                                            .withValues(alpha: 0.6),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  Icons.sell_rounded,
                                   size: 20,
-                                  color: s.wholesale ? accent : scheme.onSurfaceVariant),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(str.wholesale, style: tt.titleSmall),
-                            ),
-                            Switch(value: s.wholesale, onChanged: cubit.toggleWholesale),
-                          ],
+                                  color: s.wholesale
+                                      ? accent
+                                      : scheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  str.wholesale,
+                                  style: tt.titleSmall,
+                                ),
+                              ),
+                              Switch(
+                                value: s.wholesale,
+                                onChanged: cubit.toggleWholesale,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      TextField(
-                        onChanged: cubit.search,
-                        textInputAction: TextInputAction.search,
-                        decoration: InputDecoration(
-                          hintText: str.search,
-                          prefixIcon: const Icon(Icons.search_rounded),
+                        const SizedBox(height: AppSpacing.md),
+                        TextField(
+                          onChanged: cubit.search,
+                          textInputAction: TextInputAction.search,
+                          decoration: InputDecoration(
+                            hintText: str.search,
+                            prefixIcon: const Icon(Icons.search_rounded),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      SizedBox(
-                        height: 44,
-                        child: ListView(
-                          scrollDirection: Axis.horizontal,
-                          children: [
-                            _chip(context, cubit, s, '', str.all),
-                            for (final c in s.categories) _chip(context, cubit, s, c, str.categoryLabel(c)),
-                          ],
+                        const SizedBox(height: AppSpacing.sm),
+                        SizedBox(
+                          height: 44,
+                          child: ListView(
+                            scrollDirection: Axis.horizontal,
+                            children: [
+                              _chip(context, cubit, s, '', str.all),
+                              for (final c in s.categories)
+                                _chip(
+                                  context,
+                                  cubit,
+                                  s,
+                                  c,
+                                  str.categoryLabel(c),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                    ],
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                sliver: SliverLayoutBuilder(
-                  builder: (_, constraints) => SliverGrid(
-                    // Responsive standard: 2/3/4 columns stretching with
-                    // the grid's LOCAL width.
-                    gridDelegate: adawyGridDelegate(
-                      constraints.crossAxisExtent,
-                      mobileColumns: 2,
-                      tabletColumns: 3,
-                      desktopColumns: 4,
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10,
-                      childAspectRatio: 0.78,
-                    ),
-                    delegate: SliverChildBuilderDelegate(
-                      (ctx, idx) {
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  sliver: SliverLayoutBuilder(
+                    builder: (_, constraints) => SliverGrid(
+                      // Responsive standard: 2/3/4 columns stretching with
+                      // the grid's LOCAL width.
+                      gridDelegate: adawyGridDelegate(
+                        constraints.crossAxisExtent,
+                        mobileColumns: 2,
+                        tabletColumns: 3,
+                        desktopColumns: 4,
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 10,
+                        childAspectRatio: 0.78,
+                      ),
+                      delegate: SliverChildBuilderDelegate((ctx, idx) {
                         final p = s.visible[idx];
+                        // 6.6: stagger capped at 10 — uncapped (idx*40ms)
+                        // held the last card ~2s on 53 rows for no benefit.
                         return ProductCard(
-                          product: p,
-                          strategy: s.strategy,
-                          onTap: () => ctx.push('/home/product/${p.code}'),
-                          onAdd: () => ctx.read<CartCubit>().add(p),
-                        ).animate(delay: (idx * 40).ms).fadeIn(duration: 300.ms);
-                      },
-                      childCount: s.visible.length,
+                              product: p,
+                              strategy: s.strategy,
+                              onTap: () => ctx.push('/home/product/${p.code}'),
+                              onAdd: () => ctx.read<CartCubit>().add(p),
+                            )
+                            .animate(delay: (idx.clamp(0, 10) * 40).ms)
+                            .fadeIn(duration: 300.ms);
+                      }, childCount: s.visible.length),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
             ),
           );
         },
@@ -159,7 +184,13 @@ class ShopCatalogPage extends StatelessWidget {
     );
   }
 
-  Widget _chip(BuildContext context, CatalogCubit cubit, CatalogState s, String key, String label) {
+  Widget _chip(
+    BuildContext context,
+    CatalogCubit cubit,
+    CatalogState s,
+    String key,
+    String label,
+  ) {
     final scheme = Theme.of(context).colorScheme;
     final sel = s.category == key;
     return Padding(
@@ -168,7 +199,9 @@ class ShopCatalogPage extends StatelessWidget {
         label: Text(label),
         selected: sel,
         showCheckmark: false,
-        avatar: sel ? Icon(Icons.check_rounded, size: 14, color: scheme.onPrimary) : null,
+        avatar: sel
+            ? Icon(Icons.check_rounded, size: 14, color: scheme.onPrimary)
+            : null,
         onSelected: (_) => cubit.pickCategory(key),
       ),
     );
