@@ -190,12 +190,11 @@ adawy_monorepo/
 6. **Known deviations (demo-accepted, tracked):**
    - `pack-admin-quotes` Edge Function SHIPPED an `ADMIN_PIN ?? '1971'`
      DEMO fallback (STATUS 2026-09-30: DELETED — fails closed + throttled,
-     see Security Decisions below) — the deploy token lacks `edge_functions_secrets_write`, so the
-     project secret cannot be set yet (approved demo-only 2026-09-29; the
-     client carries NO secret — the PIN is typed per session in the UI).
-     When a capable token exists: `supabase secrets set ADMIN_PIN=<random>`
-     + delete the fallback + move to Supabase Auth + RLS admin-role policy,
-     in a SEPARATE commit. A `TODO(prod)` comment sits above the fallback.
+     see Security Decisions below) — CLOSED 2026-09-30: capable token
+     arrived, `ADMIN_PIN` secret SET, fallback deleted, all 3 functions
+     deployed + probe-verified live (client carries NO secret — the PIN is
+     typed per session in the UI). Remaining: Supabase Auth + RLS
+     admin-role policy (Task 5.7), in a SEPARATE commit.
    - shop push totals: the client payload carries ONE total (the chosen
      tier); `push_create_quote` writes it to that tier's column and leaves
      the other 0 (no quotes pull exists in the demo — the columns are not
@@ -312,9 +311,10 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
 
 ## Security Decisions — 2026-09-30 (recorded, not optional)
 - Git-history residue (`Adawy#2026` in `push_live_test.dart:57` history):
-  ACCEPT residue AFTER rotation (private repo + rotated credential makes
-  filter-repo unnecessary) — but rotation (0.1) has NOT happened yet (no
-  dashboard access), so this decision is PENDING EXECUTION, not closed.
+  ACCEPT residue — CLOSED 2026-09-30: rotation (0.1) EXECUTED via public
+  Auth API (password changed, global sign-out revoked ALL sessions, old
+  password returns 400, new works). Private repo + dead credential makes
+  filter-repo unnecessary.
 - Live-test credential (SEC-07): as of 2026-09-30 the password NO LONGER
   lives in code — it arrives via `--dart-define=TEST_USER_PASSWORD`.
   The super_app demo login (`demo@adawygroup.com / Adawy#2026`) is a
@@ -326,4 +326,11 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
   admin screen breaks by design.
 - `supabase/config.toml` is the gateway source of truth (verify_jwt=true
   ×3). Migration `20260930120000_harden_push_policies.sql` is WRITTEN but
-  NOT APPLIED (needs `supabase db dump` first + capable token).
+  NOT APPLIED (needs `supabase db dump` first + database password from the
+  dashboard — CLI token cannot run `supabase link` non-interactively).
+- Cloud rollout EXECUTED 2026-09-30 (capable token): `ADMIN_PIN` secret SET,
+  `pack-admin-quotes` + `push_outbox_batch` + `pack-quote` DEPLOYED with
+  the hardened code, probe-verified against LIVE (no PII pulled —
+  status codes only): oversize body → 400 (new 16KB cap), correct PIN →
+  200, wrong PIN → 401. `test@adawy.local` rotated + globally signed out.
+  Live push test RE-RAN green with the rotated credential via dart-defines.

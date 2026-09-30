@@ -91,10 +91,11 @@ Outputs in `build\app\outputs\flutter-apk\`:
 ## Admin console (pack_app, demo)
 
 - Entry: **About tab → bottom "لوحة الإدارة"** → pushed full-screen `/admin`.
-- **DEMO PIN: `1971`** — typed per session in the UI; the client carries no secret.
+- **DEMO PIN: `48291567`** — typed per session in the UI; the client carries no secret.
 - **STATUS 2026-09-30:** the `?? '1971'` fallback is DELETED — the function
   fails closed (500 `misconfigured`) + throttles the PIN path (20/10min →
-  429). Do NOT deploy without `supabase secrets set ADMIN_PIN=<random>`.
+  429). Secret SET + all 3 functions DEPLOYED + probe-verified live
+  (oversize body → 400, correct PIN → 200, wrong PIN → 401).
   Production path (5.7): Supabase Auth + RLS admin-role policy + delete the
   PIN entirely, in a separate commit.
 
