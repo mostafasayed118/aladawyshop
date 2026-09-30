@@ -192,4 +192,130 @@ class DioSyncTransport extends SyncTransport {
       return PushFailure(message: '$label: ${e.message}', retryable: retryable);
     }
   }
+
+  // ── Batch wire impl (TASK 31; server v11 contract, proven TASK 30) ───────
+
+  /// Row-verdict error prefixes the server classifies as FINAL — the exact
+  /// mirror of the v11 `FINAL_ROW_ERROR` regex in `push_outbox_batch`.
+  /// Anything else (or an unreadable error) is treated as RETRYABLE: only
+  /// KNOWN-final strings park a row terminally, never a silent guess.
+  static final RegExp finalRowError = RegExp(
+    r'^(invalid_lines|unknown_product:|company_mismatch|not_a_member|missing_key|invalid_row|invalid_batch)',
+  );
+
+  /// Pushes one CHUNK as a single POST of a JSON ARRAY:
+  /// `[{"key": <idempotency_key>, "payload": <decoded payload_json>}, ...]`
+  ///
+  /// The server (v11) answers HTTP 200 ALWAYS for a structurally valid array
+  /// with one verdict per row — `{key, ok, server_id, server_updated_at,
+  /// error, retryable}` — so 200 carries per-row errors; batch-level
+  /// statuses stay reserved for request-level problems (network / 408 /
+  /// 429 / 5xx → [BatchPushOutcome.retryable]; other 4xx →
+  /// [BatchPushOutcome.rejected]).
+  ///
+  /// Verdict correlation is BY `key` (TASK 27 risk #1 — never by index):
+  /// response entries are keyed into a map, then assembled back in REQUEST
+  /// order. A submitted row with no verdict comes back as a RETRYABLE
+  /// `missing_row_verdict` (resending is safe — per-row server dedup on
+  /// `quotes.id`), never silently acked.
+  ///
+  /// Classification is LOCAL, from the server's error string through
+  /// [finalRowError] (same classes as v11 — the wire's `retryable` flag is
+  /// redundant by construction and not trusted). A row whose local
+  /// `payload_json` cannot be decoded gets its own FINAL `bad payload_json`
+  /// verdict and never blocks its siblings; if NO row survives decoding, no
+  /// request is sent at all (mirrors the legacy path). Never throws.
+  @override
+  Future<BatchPushOutcome> pushBatch(List<SyncOutboxData> rows) async {
+    if (rows.isEmpty) return const BatchPushOutcome.ok([]);
+
+    final encoded = <Map<String, Object?>>[];
+    final preFinal = <String, BatchRowOutcome>{};
+    for (final row in rows) {
+      try {
+        encoded.add({
+          'key': row.idempotencyKey,
+          'payload': jsonDecode(row.payloadJson) as Object,
+        });
+      } catch (e) {
+        preFinal[row.idempotencyKey] = BatchRowOutcome.failure(
+          key: row.idempotencyKey,
+          error: 'bad payload_json: $e',
+        );
+      }
+    }
+    if (encoded.isEmpty) {
+      return BatchPushOutcome.ok([for (final r in rows) preFinal[r.idempotencyKey]!]);
+    }
+
+    final Object data;
+    try {
+      final res = await dio.post<Object>(endpoint, data: encoded);
+      data = res.data is String
+          ? jsonDecode(res.data as String) as Object
+          : res.data as Object;
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      final retryable = status == null || status == 408 || status == 429 || status >= 500;
+      final label = status == null ? e.type.name : 'HTTP $status';
+      final message = '$label: ${e.message}';
+      return retryable
+          ? BatchPushOutcome.retryable(message)
+          : BatchPushOutcome.rejected(message);
+    } catch (e) {
+      // A 2xx (or transport glitch) with an unreadable body is a contract
+      // bug, not a transient — but only the PARSING failed here; the server
+      // may or may not have committed, so the safe verdict is retryable
+      // (resends dedup). Never throw (contract, TASK 28).
+      return BatchPushOutcome.retryable('bad batch envelope: $e');
+    }
+
+    if (data is! List) {
+      return const BatchPushOutcome.rejected('bad batch envelope: expected array');
+    }
+    final byKey = <String, BatchRowOutcome>{};
+    for (final entry in data) {
+      if (entry is! Map) continue;
+      final key = entry['key'];
+      if (key is! String || key.isEmpty) continue;
+      if (entry['ok'] == true) {
+        final sid = entry['server_id'];
+        final sua = entry['server_updated_at'];
+        byKey[key] = (sid is String && sid.isNotEmpty && sua is num)
+            ? BatchRowOutcome.success(
+                key: key,
+                serverId: sid,
+                serverUpdatedAt: sua.toInt(),
+              )
+            : BatchRowOutcome.failure(key: key, error: 'bad ok verdict shape');
+      } else {
+        final err = entry['error'];
+        final msg = err is String && err.isNotEmpty ? err : 'row error unreadable';
+        byKey[key] = BatchRowOutcome.failure(
+          key: key,
+          error: msg,
+          retryable: !finalRowError.hasMatch(msg),
+        );
+      }
+    }
+
+    final verdicts = <BatchRowOutcome>[];
+    for (final row in rows) {
+      final pre = preFinal[row.idempotencyKey];
+      if (pre != null) {
+        verdicts.add(pre);
+        continue;
+      }
+      final v = byKey[row.idempotencyKey];
+      verdicts.add(
+        v ??
+            BatchRowOutcome.failure(
+              key: row.idempotencyKey,
+              error: 'missing_row_verdict',
+              retryable: true,
+            ),
+      );
+    }
+    return BatchPushOutcome.ok(verdicts);
+  }
 }
