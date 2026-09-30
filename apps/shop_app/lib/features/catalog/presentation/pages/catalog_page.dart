@@ -48,7 +48,26 @@ class ShopCatalogPage extends StatelessWidget {
           final cubit = context.read<CatalogCubit>();
           if (s.status == CatalogStatus.loading ||
               s.status == CatalogStatus.initial) {
-            return const Center(child: CircularProgressIndicator());
+            // TASK 1 pilot: skeleton grid mirroring the real 2/3/4 layout
+            // instead of a bare spinner.
+            return AdawySkeleton(
+              child: LayoutBuilder(
+                builder: (_, constraints) => GridView.builder(
+                  padding: const EdgeInsets.all(16),
+                  gridDelegate: adawyGridDelegate(
+                    constraints.maxWidth,
+                    mobileColumns: 2,
+                    tabletColumns: 3,
+                    desktopColumns: 4,
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: 0.78,
+                  ),
+                  itemCount: 6,
+                  itemBuilder: (_, _) => const _CatalogSkeletonCard(),
+                ),
+              ),
+            );
           }
           if (s.status == CatalogStatus.failure) {
             return Center(
@@ -202,7 +221,42 @@ class ShopCatalogPage extends StatelessWidget {
         avatar: sel
             ? Icon(Icons.check_rounded, size: 14, color: scheme.onPrimary)
             : null,
-        onSelected: (_) => cubit.pickCategory(key),
+          onSelected: (_) => cubit.pickCategory(key),
+      ),
+    );
+  }
+}
+
+/// Placeholder card for the catalog skeleton pilot — plain containers only
+/// (no text, so nothing hardcoded); [AdawySkeleton] shades them while
+/// loading, and the surface color shows in tests with the gate disabled.
+class _CatalogSkeletonCard extends StatelessWidget {
+  const _CatalogSkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = Theme.of(context).colorScheme.surfaceContainerHighest;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: ColoredBox(color: surface)),
+          Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(height: 14, color: surface),
+                const SizedBox(height: 6),
+                FractionallySizedBox(
+                  widthFactor: 0.6,
+                  child: Container(height: 12, color: surface),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

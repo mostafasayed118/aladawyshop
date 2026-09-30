@@ -13,6 +13,7 @@ export 'src/net/dio_factory.dart';
 export 'src/net/retry_interceptor.dart';
 export 'src/net/supabase_auth_client.dart';
 export 'src/net/supabase_config.dart';
+export 'src/device/device_info_service.dart';
 export 'src/security/secure_storage_service.dart';
 export 'src/sync/outbox_service.dart';
 export 'src/sync/sync_db.dart';
