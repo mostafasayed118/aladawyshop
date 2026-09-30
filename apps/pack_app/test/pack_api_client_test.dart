@@ -134,4 +134,34 @@ void main() {
   test('SupabaseConfig defaults are configured', () {
     expect(SupabaseConfig.fromEnvironment.isConfigured, isTrue);
   });
+
+  test('payload key-set matches the pack-quote Edge Function contract', () {
+    // Cross-language lock (reframed 4.6): Dart cannot import the TS
+    // function, so this hardcoded list mirrors the insert fields in
+    // `supabase/functions/pack-quote/index.ts` (:82-102) — see its NOTE
+    // (:17-19). Any added/renamed key on EITHER side must break this
+    // test loudly: update both sides together, never one.
+    const contract = {
+      'product',
+      'layers',
+      'shape',
+      'size',
+      'material',
+      'finish',
+      'extras',
+      'quantity',
+      'first_name',
+      'last_name',
+      'company',
+      'country',
+      'email',
+      'phone',
+      'notes',
+    };
+    final keys = RemotePackRepository.payload(_spec).keys.toSet();
+    expect(keys, contract);
+    // TS-only extra: the `website` honeypot (:54-57) rejects any
+    // submission carrying it — the client must NEVER send it.
+    expect(keys, isNot(contains('website')));
+  });
 }
