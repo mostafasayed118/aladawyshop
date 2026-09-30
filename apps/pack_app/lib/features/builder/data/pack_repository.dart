@@ -12,7 +12,10 @@ class QuoteSuccess extends QuoteResult {
 }
 
 class QuoteFailure extends QuoteResult {
-  const QuoteFailure();
+  /// Machine-readable cause for logs/tests. The UI still renders one generic
+  /// failure state — this never reaches user-visible strings directly.
+  final String? detail;
+  const QuoteFailure([this.detail]);
 }
 
 /// Data source for the Bag Builder. The composition root picks between the
@@ -66,8 +69,10 @@ class RemotePackRepository implements PackRepository {
     try {
       final reference = await client.submitQuote(payload(spec));
       return QuoteSuccess(reference);
-    } catch (_) {
-      return QuoteFailure();
+    } catch (e) {
+      // Was `catch (_)` — swallowed diagnostics. Keep the single UI failure
+      // state but preserve the cause for logs/tests.
+      return QuoteFailure(e.toString());
     }
   }
 }

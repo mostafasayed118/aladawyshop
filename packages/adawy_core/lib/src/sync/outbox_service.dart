@@ -43,19 +43,28 @@ class OutboxService {
 
   /// Rows awaiting push for this company (`pending` only — `failed` is
   /// terminal until manual retry, `syncing` is in-flight).
+  ///
+  /// Uses `COUNT(*)` server-side: the old `get().then(length)` fetched every
+  /// row payload on each call and pushed full lists into [watchPendingCount].
   Future<int> pendingCount() async {
-    final query = _db.select(_db.syncOutbox)
-      ..where((t) =>
-          t.companyId.equals(companyId) & t.status.equals(OutboxStatus.pending.name));
-    return query.get().then((rows) => rows.length);
+    final count = _db.syncOutbox.id.count();
+    final row = await (_db.selectOnly(_db.syncOutbox)
+          ..addColumns([count])
+          ..where(_db.syncOutbox.companyId.equals(companyId) &
+              _db.syncOutbox.status.equals(OutboxStatus.pending.name)))
+        .getSingleOrNull();
+    return row?.read(count) ?? 0;
   }
 
   /// Live version of [pendingCount] — drives the sync UI counter (§8).
+  /// Emits the count only, never the row list.
   Stream<int> watchPendingCount() {
-    final query = _db.select(_db.syncOutbox)
-      ..where((t) =>
-          t.companyId.equals(companyId) & t.status.equals(OutboxStatus.pending.name));
-    return query.watch().map((rows) => rows.length);
+    final count = _db.syncOutbox.id.count();
+    final query = _db.selectOnly(_db.syncOutbox)
+      ..addColumns([count])
+      ..where(_db.syncOutbox.companyId.equals(companyId) &
+          _db.syncOutbox.status.equals(OutboxStatus.pending.name));
+    return query.watch().map((rows) => rows.firstOrNull?.read(count) ?? 0);
   }
 
   /// Exposed so app code can wrap its write + [enqueue] in one transaction.

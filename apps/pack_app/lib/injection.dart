@@ -9,7 +9,6 @@ import 'features/admin/export/domain/export_quotes_usecase.dart';
 import 'features/admin/export/domain/xlsx_writer.dart';
 import 'features/builder/data/pack_api_client.dart';
 import 'features/builder/data/pack_repository.dart';
-import 'shared/config/supabase_config.dart';
 
 final sl = GetIt.instance;
 
@@ -22,22 +21,43 @@ final sl = GetIt.instance;
 const _useRemoteApi = bool.fromEnvironment('PACK_USE_REMOTE_API');
 
 Future<void> initDI() async {
+  // Tenant identity: this binary IS the tenant (multitenancy.md §5).
+  final company = CompanyConfig('pack');
+  sl.registerSingleton<CompanyConfig>(company);
+  sl.registerLazySingleton(SecureStorageService.new);
+  const supabase = SupabaseConfig.fromEnvironment;
+  sl.registerSingleton<SupabaseConfig>(supabase);
+  // Single Dio with the shared interceptor chain (apikey/auth/company/retry).
+  // Previously bare Dio() here + in PackApiClient/PackAdminRepository skipped
+  // every interceptor — same project, two networking behaviors.
+  final dio = DioFactory.create(
+    company: company,
+    secureStorage: sl<SecureStorageService>(),
+    baseUrl: '${supabase.url}/functions/v1',
+    apiKey: supabase.anonKey,
+  );
+  sl.registerSingleton<Dio>(dio);
   sl.registerLazySingleton<PackRepository>(
     () => _useRemoteApi
-        ? RemotePackRepository(PackApiClient())
+        ? RemotePackRepository(PackApiClient(dio: sl<Dio>()))
         : MockPackRepository(),
   );
-  sl.registerLazySingleton(SecureStorageService.new);
   sl.registerLazySingleton<SupabaseAuthClient>(() => SupabaseAuthClient(
-        dio: Dio(),
-        supabaseUrl: SupabaseConfig.fromEnvironment.url,
-        anonKey: SupabaseConfig.fromEnvironment.anonKey,
+        dio: sl<Dio>(),
+        supabaseUrl: sl<SupabaseConfig>().url,
+        anonKey: sl<SupabaseConfig>().anonKey,
       ));
   sl.registerLazySingleton<PackAdminAuth>(() => SupabasePackAdminAuth(
         authClient: sl<SupabaseAuthClient>(),
         storage: sl<SecureStorageService>(),
       ));
   sl.registerLazySingleton<PackAdminRepository>(() => PackAdminRepository(
+        dio: DioFactory.create(
+          company: sl<CompanyConfig>(),
+          secureStorage: sl<SecureStorageService>(),
+          baseUrl: '${sl<SupabaseConfig>().url}/rest/v1',
+          apiKey: sl<SupabaseConfig>().anonKey,
+        ),
         tokenProvider: () => sl<PackAdminAuth>().accessToken(),
       ));
   sl.registerLazySingleton<XlsxWriter>(() => const ArchiveXlsxWriter());

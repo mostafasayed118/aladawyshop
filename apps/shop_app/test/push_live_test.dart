@@ -10,7 +10,6 @@ import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
-import 'package:shop_app/shared/config/supabase_config.dart';
 
 /// LIVE push against the real Supabase project — OFF by default so the
 /// normal suite (`melos run test`) never touches the cloud:
