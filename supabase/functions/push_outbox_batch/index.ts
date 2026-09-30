@@ -55,7 +55,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json(cors, { error: "method_not_allowed" }, 405);
 
-  const retryAfter = rateLimit(req, "push-outbox-batch", 30, 60 * 60_000);
+  const retryAfter = await rateLimit(req, "push-outbox-batch", 30, 60 * 60_000);
   if (retryAfter !== null) {
     return new Response(JSON.stringify({ error: "rate_limited" }), {
       status: 429,
