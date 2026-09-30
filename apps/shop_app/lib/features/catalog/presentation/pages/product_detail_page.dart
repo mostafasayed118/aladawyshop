@@ -69,12 +69,12 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         borderRadius: BorderRadius.circular(24),
                       ),
                       clipBehavior: Clip.antiAlias,
-                      child: Image.asset(
-                        p.imagePath,
+                      child: AdawyProductImage(
+                        imageUrl: p.imagePath,
                         fit: BoxFit.cover,
                         // Bundled real shelf imagery (D1); gradient icon stays
                         // as the offline fallback if a path is ever missing.
-                        errorBuilder: (_, _, _) => const Icon(
+                        errorWidget: (_, _, _) => const Icon(
                             Icons.inventory_2_rounded,
                             color: Colors.white,
                             size: 40),

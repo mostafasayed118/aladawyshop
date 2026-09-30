@@ -1,6 +1,6 @@
 ﻿import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
-import 'package:pack_app/shared/widgets/pack_image.dart';
+import 'package:pack_app/shared/data/pack_asset_prefixes.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -475,8 +475,9 @@ class _PartnerChip extends StatelessWidget {
             SizedBox(
               width: 28,
               height: 28,
-              child: PackImage(
+              child: AdawyProductImage(
                 imageUrl: partner.logoUrl!,
+                assetPrefixes: PackAssetPrefixes.table,
                 fit: BoxFit.contain,
                 errorWidget: (_, _, _) => Icon(Icons.storefront_rounded,
                     size: 20, color: scheme.onSurfaceVariant),
@@ -513,8 +514,9 @@ class _ProductPreviewCard extends StatelessWidget {
               Expanded(
                 child: SizedBox(
                   width: double.infinity,
-                  child: PackImage(
+                  child: AdawyProductImage(
                     imageUrl: product.imageUrl,
+                    assetPrefixes: PackAssetPrefixes.table,
                     fit: BoxFit.cover,
                     errorWidget: (_, _, _) => Container(
                       color: scheme.surfaceContainerHighest,

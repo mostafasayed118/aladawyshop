@@ -1,4 +1,5 @@
-﻿import 'package:pack_app/shared/widgets/pack_image.dart';
+﻿import 'package:adawy_ui/adawy_ui.dart';
+import 'package:pack_app/shared/data/pack_asset_prefixes.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/domain/pack_models.dart';
@@ -29,8 +30,9 @@ class ProductCard extends StatelessWidget {
             Flexible(
               child: AspectRatio(
                 aspectRatio: 1.4,
-                child: PackImage(
+                child: AdawyProductImage(
                   imageUrl: product.imageUrl,
+                  assetPrefixes: PackAssetPrefixes.table,
                   fit: BoxFit.cover,
                   errorWidget: (_, _, _) => Container(
                     color: scheme.surfaceContainerHighest,

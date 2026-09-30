@@ -2,7 +2,7 @@
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pack_app/shared/widgets/pack_image.dart';
+import 'package:pack_app/shared/data/pack_asset_prefixes.dart';
 
 import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/pack_models.dart';
@@ -239,7 +239,8 @@ class _PersonCard extends StatelessWidget {
             if (person.imageUrl != null)
               CircleAvatar(
                 radius: 24,
-                backgroundImage: PackImage.providerFor(person.imageUrl!),
+                backgroundImage: AdawyProductImage.providerFor(
+                    person.imageUrl!, PackAssetPrefixes.table),
                 onBackgroundImageError: (_, _) {},
               )
             else

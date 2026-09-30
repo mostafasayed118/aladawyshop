@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/pack_models.dart';
-import '../../../../shared/widgets/pack_image.dart';
+import '../../../../shared/data/pack_asset_prefixes.dart';
 import '../cubit/bag_builder_cubit.dart';
 import '../steps/builder_steps.dart';
 import 'submit_quote_screen.dart';
@@ -336,8 +336,9 @@ class _SpecPanel extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   child: AspectRatio(
                     aspectRatio: 2.4,
-                    child: PackImage(
+                    child: AdawyProductImage(
                       imageUrl: product.imageUrl,
+                      assetPrefixes: PackAssetPrefixes.table,
                       fit: BoxFit.cover,
                       errorWidget: (_, _, _) => Container(
                         color: scheme.surfaceContainerHighest,

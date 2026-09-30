@@ -76,7 +76,9 @@ void main() {
 
     // The gradient-icon fallback replaced the photo — no crash, no red box.
     expect(find.byIcon(Icons.inventory_2_rounded), findsOneWidget);
-    expect(find.byType(Image), findsOneWidget); // Image widget still mounted
+    // The fallback chain keeps its Image widgets mounted (failed asset leg +
+    // failed network leg), only the rendered leaf is the fallback.
+    expect(find.byType(Image), findsWidgets);
   });
 
   // ── wholesale badge (T1: DERIVED flag, never a stored column) ──

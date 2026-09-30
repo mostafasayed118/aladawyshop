@@ -1,6 +1,6 @@
 ﻿import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
-import 'package:pack_app/shared/widgets/pack_image.dart';
+import 'package:pack_app/shared/data/pack_asset_prefixes.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -127,8 +127,9 @@ class _DetailBodyState extends State<_DetailBody> {
       borderRadius: BorderRadius.circular(20),
       child: AspectRatio(
         aspectRatio: 1.6,
-        child: PackImage(
+        child: AdawyProductImage(
           imageUrl: product.imageUrl,
+          assetPrefixes: PackAssetPrefixes.table,
           fit: BoxFit.cover,
           errorWidget: (_, _, _) => Container(
             color: scheme.surfaceContainerHighest,

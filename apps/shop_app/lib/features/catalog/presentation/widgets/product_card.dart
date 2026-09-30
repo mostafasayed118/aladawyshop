@@ -57,11 +57,11 @@ class ProductCard extends StatelessWidget {
                   aspectRatio: 1,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    child: Image.asset(
-                      p.imagePath,
+                    child: AdawyProductImage(
+                      imageUrl: p.imagePath,
                       fit: BoxFit.cover,
                       cacheWidth: 300,
-                      errorBuilder: (_, _, _) => Container(
+                      errorWidget: (_, _, _) => Container(
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
