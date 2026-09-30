@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../data/pack_admin_auth.dart';
 import '../data/pack_admin_repository.dart';
+import 'admin_login_form.dart';
 import 'admin_quote_details.dart';
 
 /// Admin console: hidden entry from the About tab, pushed as a full-screen
@@ -142,7 +143,6 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     // Structural decision (sheet vs panel vs table) is a WINDOW decision.
     final window = AppBreakpoints.windowOf(MediaQuery.sizeOf(context).width);
@@ -161,69 +161,15 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
       body: _checkingSession
           ? const Center(child: CircularProgressIndicator())
           : _quotes == null
-          ? _loginBody(str, scheme, tt)
+          ? AdminLoginForm(
+              emailController: _emailController,
+              passwordController: _passwordController,
+              loading: _loading,
+              authError: _authError,
+              networkError: _networkError,
+              onSubmitted: _signIn,
+            )
           : _quotesBody(str, tt, window),
-    );
-  }
-
-  Widget _loginBody(AppStrings str, ColorScheme scheme, TextTheme tt) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.admin_panel_settings_outlined,
-              size: 40,
-              color: scheme.primary,
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: 280,
-              child: TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                textAlign: TextAlign.center,
-                decoration: InputDecoration(labelText: str.packAdminEmailLabel),
-                onSubmitted: (_) => _signIn(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: 280,
-              child: TextField(
-                controller: _passwordController,
-                obscureText: true,
-                textAlign: TextAlign.center,
-                decoration: InputDecoration(
-                  labelText: str.packAdminPasswordLabel,
-                  errorText: _authError,
-                ),
-                onSubmitted: (_) => _signIn(),
-              ),
-            ),
-            if (_networkError) ...[
-              const SizedBox(height: 12),
-              Text(
-                str.packAdminLoadError,
-                style: tt.bodySmall?.copyWith(color: scheme.error),
-              ),
-            ],
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _loading ? null : _signIn,
-              child: _loading
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(str.packAdminSignIn),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
