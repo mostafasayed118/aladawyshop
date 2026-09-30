@@ -323,7 +323,12 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
 2. Read relevant files before editing; never guess APIs or versions.
 3. After changes: `pub get` + `analyze`; zero errors before reporting done.
 4. Answers short, factual, in the user's language (Egyptian Arabic); no praise fluff.
-5. Commit only when explicitly asked. Never push (no remote).
+5. Commit only when explicitly asked. Never push without explicit PM approval
+   in the current task. Remote exists; pushes are PM-gated, session-by-session.
+6. Single-writer rule (TASK 19): live DB/DDL changes ONLY via repo migrations
+   + PM-approved prompt — no out-of-band hotfixes (dashboard/SQL editor).
+   Migrations touching a protected RPC (`supabase/functions/_sql/canonical/`)
+   must pass `melos run check:sql` — part of DoD.
 
 ## Deployment Posture — 2026-09-30
 - App will transition to **live with real PII** (PM decision).
