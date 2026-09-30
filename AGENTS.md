@@ -328,11 +328,13 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
   ×3). Migration `20260930120000_harden_push_policies.sql` APPLIED
   2026-09-30 via linked `db push` (history repaired first: 3 local olds =
   applied, 2 remote ghosts `20260929180826/20260929205422` = reverted —
-  dashboard-applied, no local files). Full `pg_dump` impossible here
-  (no Docker); no targeted pre-DDL snapshot either (no direct PG route
-  from this network) — accepted because the migration is DDL-only
-  (policies/constraints/function, zero data writes) and the file itself
-  is the rollback script. Post-apply proof, all behavioral, no PII:
+  dashboard-applied, no local files). Full backup TAKEN 2026-09-30 via
+  Docker (`supabase db dump --linked`, schema 22KB + data 32KB — live PII,
+  kept OUTSIDE the repo in the session temp dir, never commit). The schema
+  dump is ground-truth proof the migration is live: `push_create_quote`
+  replaced, `quotes_id_company_uniq` + `quote_items_quote_company_fk`
+  present, `quote_items_insert` policy present, old UPDATE policies ABSENT,
+  `REVOKE ALL FROM PUBLIC` + `GRANT TO service_role` on the RPC. Post-apply proof, all behavioral, no PII:
   anon direct `rpc/push_create_quote` → 401, admin correct-PIN → 200,
   live push test green AFTER the migration (service_role path intact).
 - Cloud rollout EXECUTED 2026-09-30 (capable token): `ADMIN_PIN` secret SET,
