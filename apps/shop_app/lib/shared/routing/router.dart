@@ -1,4 +1,6 @@
 import 'package:adawy_auth/adawy_auth.dart';
+import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +21,41 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 ///
 /// The [ShellRoute] below is the shop scope: [CatalogCubit] (filter + tier,
 /// single source) and [CartCubit] shared by catalog, detail and quote pages.
+///
+/// TASK 34-S8: unknown routes land on [shopErrorPage] — localized guidance
+/// with a way home, replacing the old bare hardcoded '404'.
+Widget shopErrorPage(BuildContext context, GoRouterState state) {
+  final str = context.str;
+  final scheme = Theme.of(context).colorScheme;
+  final tt = Theme.of(context).textTheme;
+  return Scaffold(
+    appBar: AdawyAppBar(title: str.shopTitle),
+    body: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.search_off_rounded,
+            size: 56,
+            color: scheme.onSurfaceVariant,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            str.packNoResults,
+            style: tt.bodyLarge,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          FilledButton.tonal(
+            onPressed: () => context.go('/home'),
+            child: Text(str.packNavHome),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 final shopRouter = GoRouter(
   initialLocation: '/login',
   routes: [
@@ -78,5 +115,5 @@ final shopRouter = GoRouter(
       ],
     ),
   ],
-  errorBuilder: (_, _) => const Scaffold(body: Center(child: Text('404'))),
+  errorBuilder: shopErrorPage,
 );
