@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:group_app/features/chat/presentation/cubit/chat_send_cubit.dart';
 import 'package:group_app/features/chat/presentation/widgets/message_composer.dart';
+import 'package:group_app/injection.dart';
 
 /// Recording gateway with an optional artificial round-trip delay — lets
 /// tests assert WHAT the composer sent and observe the sending state.
@@ -27,7 +28,10 @@ class RecordingGateway implements ChatSendGateway {
 }
 
 Future<void> _pumpDefault(WidgetTester tester) async {
-  // No gateway injected — the composer falls back to its Mock fake.
+  // No gateway injected — the composer default resolves ChatSendGateway
+  // from DI (production registers the real SupabaseChatSendGateway in
+  // injection.dart; this suite stubs the Mock fake into the container).
+  sl.registerLazySingleton<ChatSendGateway>(() => MockChatSendGateway());
   await tester.pumpWidget(
     MaterialApp(
       locale: const Locale('en'),
@@ -75,6 +79,8 @@ Future<void> _pumpWithGateway(
 }
 
 void main() {
+  tearDown(() => sl.reset());
+
   testWidgets('renders the hint and an enabled send button', (tester) async {
     await _pumpWithGateway(tester, RecordingGateway());
     expect(find.text('Write a message…'), findsOneWidget);
@@ -154,8 +160,8 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('default gateway (no injection) is the Mock fake — send '
-      'succeeds and clears', (tester) async {
+  testWidgets('default gateway (no injection) resolves via DI — registered '
+      'Mock sends and clears', (tester) async {
     await _pumpDefault(tester);
     await tester.enterText(find.byType(TextField), 'demo');
     await tester.pump();

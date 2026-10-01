@@ -3,14 +3,15 @@ import 'package:adawy_l10n/l10n_x.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../injection.dart';
 import '../cubit/chat_send_cubit.dart';
 
-/// Customer composer (G4b, Mock-first): text field + send button. Disabled
-/// while sending; errors surface as a SnackBar via context.str; colors come
-/// from the theme's colorScheme only. The gateway is injectable for tests —
-/// the default is the [MockChatSendGateway] fake, and the real transport
-/// plugs into the [ChatSendGateway] boundary (backend wiring task) without
-/// touching this widget.
+/// Customer composer (G4b): text field + send button. Disabled while
+/// sending; errors surface as a SnackBar via context.str; colors come from
+/// the theme's colorScheme only. The gateway is injectable for tests — the
+/// default resolves the DI-registered real transport
+/// ([SupabaseChatSendGateway], wired in injection.dart); the
+/// [MockChatSendGateway] fake stays available for tests via the same param.
 class MessageComposer extends StatefulWidget {
   final String conversationId;
   final ChatSendGateway? gateway;
@@ -40,7 +41,7 @@ class _MessageComposerState extends State<MessageComposer> {
     final scheme = Theme.of(context).colorScheme;
     return BlocProvider(
       create: (_) => ChatSendCubit(
-        widget.gateway ?? MockChatSendGateway(),
+        widget.gateway ?? sl<ChatSendGateway>(),
       ),
       child: BlocConsumer<ChatSendCubit, ChatSendState>(
         listenWhen: (prev, curr) => prev.status != curr.status,

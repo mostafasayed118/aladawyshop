@@ -11,8 +11,10 @@ import 'features/auth/presentation/cubit/staff_directory_cubit.dart';
 import 'features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'features/chat/data/chat_cache.dart';
 import 'features/chat/data/chat_database.dart';
+import 'features/chat/data/chat_send_transport.dart';
 import 'features/chat/data/realtime/chat_realtime_service.dart';
 import 'features/chat/data/realtime/chat_realtime_socket.dart';
+import 'features/chat/presentation/cubit/chat_send_cubit.dart';
 import 'features/companies/presentation/cubit/companies_cubit.dart';
 import 'features/home/presentation/cubit/home_cubit.dart';
 import 'features/search/presentation/cubit/search_cubit.dart';
@@ -95,6 +97,15 @@ Future<void> initDI() async {
         anonKey: sl<SupabaseConfig>().anonKey,
       ),
       cache: sl<ChatCache>(),
+    ),
+  );
+  // G4b-WIRE: the composer's DEFAULT send path — the real edge-function
+  // transport. MockChatSendGateway stays a test-only fake.
+  sl.registerLazySingleton<ChatSendGateway>(
+    () => SupabaseChatSendGateway(
+      dio: sl(),
+      anonKey: sl<SupabaseConfig>().anonKey,
+      authBoundary: sl<ChatAuthBoundary>(),
     ),
   );
 }
