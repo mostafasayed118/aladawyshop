@@ -90,9 +90,9 @@ void main() {
       company: company,
     );
 
-    // THREE offline writes -> three pending outbox rows.
+    // THREE offline writes -> three pending outbox rows (floor-compliant).
     final quoteIds = <String>[];
-    for (final (qty229, qty136) in [(1, 1), (2, 1), (1, 3)]) {
+    for (final (qty229, qty136) in [(24, 3), (36, 3), (24, 6)]) {
       quoteIds.add(await quoteService.submitQuote(
         lines: [CartLine(product: p229!, qty: qty229), CartLine(product: p136!, qty: qty136)],
         wholesale: true,

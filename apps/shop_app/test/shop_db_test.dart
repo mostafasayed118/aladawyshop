@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/data/database/seed.dart';
+import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/quote/services/quote_service.dart';
 
 /// T7 gates: tenant isolation per table, demo seed parity, price integrity,
 /// sync-link columns, and the company_id checklist question answered in code:
@@ -157,8 +159,19 @@ void main() {
     });
 
     test('quotes + items: pack quote invisible, items scoped by quote', () async {
-      final qid = await quotes.createDraft();
-      await items.add(quoteId: qid, productId: 'p1', qty: 2, priceSnapshot: 35);
+      // S-15 G8: cart submit is the only quote writer (createDraft retired).
+      final svc = QuoteService(
+        quotes: quotes,
+        items: items,
+        products: products,
+        outbox: OutboxService(db: db, company: supplies),
+        company: supplies,
+      );
+      final shelf = await products.all();
+      final qid = await svc.submitQuote(
+        lines: [CartLine(product: shelf.firstWhere((p) => p.code == '59'), qty: 20)],
+        wholesale: false,
+      );
       await db.into(db.quotes).insert(QuotesCompanion.insert(
         id: 'pack-q',
         companyId: 'pack',
@@ -198,10 +211,26 @@ void main() {
       expect(re.serverUpdatedAt, 1700000000000);
       expect(re.deletedAt, 1700000000001);
 
-      final qid = await quotes.createDraft();
+      // S-15 G8: quotes are born via cart submit (status 'sent', both totals).
+      // NOTE: '59' was just soft-deleted above to prove the products
+      // sync-link — the submit uses survivor '136' (S-15 G4 blocks deleted).
+      final svc = QuoteService(
+        quotes: quotes,
+        items: items,
+        products: products,
+        outbox: OutboxService(db: db, company: supplies),
+        company: supplies,
+      );
+      final shelf = await products.all();
+      final qid = await svc.submitQuote(
+        lines: [CartLine(product: shelf.firstWhere((p) => p.code == '136'), qty: 3)],
+        wholesale: false,
+      );
       final q = (await quotes.byId(qid))!;
       expect(q.serverId, isNull);
-      expect(q.status, 'draft');
+      expect(q.serverUpdatedAt, isNull);
+      expect(q.deletedAt, isNull);
+      expect(q.status, 'sent');
     });
   });
 

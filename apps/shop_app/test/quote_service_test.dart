@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:adawy_core/adawy_core.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,6 +13,10 @@ import 'package:shop_app/features/quote/services/quote_service.dart';
 
 /// T9 gates: one transaction (quote + items + outbox), atomic rollback
 /// (no orphans on mid-transaction failure), validation before any write.
+///
+/// CART-SUBMIT (S-15): floor-compliant qtys throughout (229: min 24 ×12,
+/// 136: min 3 ×1) + fresh-price money path + soft-delete/vanish/floor guards
+/// + stable-id retry dedupe (single row).
 void main() {
   late AppDatabase db;
   late CompanyConfig supplies;
@@ -35,11 +40,14 @@ void main() {
 
   tearDown(() async => db.close());
 
+  // Floor-compliant: 229 ×24 (min 24, mult 12) + 136 ×3 (min 3, mult 1).
+  // Retail: 24*40 + 3*245 = 960 + 735 = 1695.
+  // Wholesale: 24*38 + 3*242 = 912 + 726 = 1638.
   Future<List<CartLine>> lines() async {
     final all = await products.all();
     return [
-      CartLine(product: all.firstWhere((p) => p.code == '229'), qty: 2),
-      CartLine(product: all.firstWhere((p) => p.code == '136'), qty: 1),
+      CartLine(product: all.firstWhere((p) => p.code == '229'), qty: 24),
+      CartLine(product: all.firstWhere((p) => p.code == '136'), qty: 3),
     ];
   }
 
@@ -56,8 +64,8 @@ void main() {
       expect(q, isNotNull);
       expect(q!.status, 'sent');
       expect(q.companyId, 'supplies');
-      expect(q.totalRetail, 2 * 40.0 + 1 * 245.0);
-      expect(q.totalWholesale, 2 * 38.0 + 1 * 242.0);
+      expect(q.totalRetail, 24 * 40.0 + 3 * 245.0);
+      expect(q.totalWholesale, 24 * 38.0 + 3 * 242.0);
 
       final stored = await items.byQuote(id);
       expect(stored.length, 2);
@@ -73,7 +81,7 @@ void main() {
       expect(rows.single.status, OutboxStatus.pending);
       final payload = jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
       expect(payload['tier'], 'wholesale');
-      expect(payload['total'], 2 * 38.0 + 1 * 242.0);
+      expect(payload['total'], 24 * 38.0 + 3 * 242.0);
       expect((payload['lines'] as List).length, 2);
     });
 
@@ -81,6 +89,134 @@ void main() {
       final id = await service.submitQuote(lines: await lines(), wholesale: false);
       final stored = await items.byQuote(id);
       expect(stored.map((e) => e.priceSnapshot).toSet(), {40.0, 245.0});
+    });
+  });
+
+  group('CART-SUBMIT fresh-price money path (S-15 G3)', () {
+    test('stale CartLine snapshots are ignored — totals/items/payload use fresh rows', () async {
+      final all = await products.all();
+      final fresh229 = all.firstWhere((p) => p.code == '229');
+      final fresh136 = all.firstWhere((p) => p.code == '136');
+      // Simulate a cart held open across a pull: snapshots carry dead prices.
+      final stale = [
+        CartLine(
+            product: fresh229.copyWith(
+                retailPrice: 1.0, wholesalePrice: const Value(1.0)),
+            qty: 24),
+        CartLine(
+            product: fresh136.copyWith(
+                retailPrice: 2.0, wholesalePrice: const Value(2.0)),
+            qty: 3),
+      ];
+
+      final id = await service.submitQuote(lines: stale, wholesale: true);
+
+      final q = (await quotes.byId(id))!;
+      expect(q.totalWholesale, 24 * 38.0 + 3 * 242.0);
+      expect(q.totalRetail, 24 * 40.0 + 3 * 245.0);
+
+      final stored = await items.byQuote(id);
+      expect(stored.map((e) => e.priceSnapshot).toSet(), {38.0, 242.0});
+
+      final rows = await (db.select(db.syncOutbox)
+            ..where((t) => t.entityId.equals(id)))
+          .get();
+      final payload = jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
+      expect(payload['total'], 24 * 38.0 + 3 * 242.0);
+      final linePrices =
+          (payload['lines'] as List).map((e) => (e as Map)['price']).toSet();
+      expect(linePrices, {38.0, 242.0});
+    });
+  });
+
+  group('CART-SUBMIT soft-delete block (S-15 G4)', () {
+    test('deletedAt row blocks the whole submit, zero writes, codes named', () async {
+      final p229 = (await products.byCode('229'))!;
+      await (db.update(db.products)..where((t) => t.id.equals(p229.id))).write(
+        const ProductsCompanion(deletedAt: Value(1700000000000)),
+      );
+
+      await expectLater(
+        service.submitQuote(lines: await lines(), wholesale: false),
+        throwsA(isA<QuoteSoftDeletedException>()
+            .having((e) => e.codes, 'codes', contains('229'))),
+      );
+      expect(await quotes.all(), isEmpty);
+      expect(await outboxCount(), 0);
+    });
+  });
+
+  group('CART-SUBMIT vanish strip-no-submit (S-15 G5)', () {
+    test('unknown code throws vanished with the code, zero writes', () async {
+      final real = (await products.all()).first;
+      final ghost = [CartLine(product: real.copyWith(code: 'GHOST'), qty: 24)];
+      await expectLater(
+          service.submitQuote(lines: ghost, wholesale: false),
+          throwsA(isA<QuoteVanishedException>()
+              .having((e) => e.codes, 'codes', contains('GHOST'))));
+      expect(await quotes.all(), isEmpty);
+      expect(await outboxCount(), 0);
+    });
+
+    test('mixed cart: vanished line aborts before any write', () async {
+      final all = await products.all();
+      final real136 = all.firstWhere((p) => p.code == '136');
+      final ghost = real136.copyWith(code: 'GHOST');
+      await expectLater(
+        service.submitQuote(lines: [
+          CartLine(product: ghost, qty: 3),
+          CartLine(product: real136, qty: 3),
+        ], wholesale: false),
+        throwsA(isA<QuoteVanishedException>()),
+      );
+      expect(await quotes.all(), isEmpty);
+      expect(await outboxCount(), 0);
+    });
+  });
+
+  group('CART-SUBMIT floor block (S-15)', () {
+    test('below-min qty blocks with code + required floor, zero writes', () async {
+      final all = await products.all();
+      final bad = [
+        CartLine(product: all.firstWhere((p) => p.code == '229'), qty: 2),
+      ];
+      await expectLater(
+        service.submitQuote(lines: bad, wholesale: false),
+        throwsA(isA<QuoteFloorException>().having(
+            (e) => e.violations.single.code, 'code', '229').having(
+            (e) => e.violations.single.minQty, 'minQty', 24).having(
+            (e) => e.violations.single.qtyMultiple, 'multiple', 12)),
+      );
+      expect(await quotes.all(), isEmpty);
+      expect(await outboxCount(), 0);
+    });
+
+    test('off-multiple qty blocks even above min', () async {
+      final all = await products.all();
+      final bad = [
+        CartLine(product: all.firstWhere((p) => p.code == '229'), qty: 30),
+      ];
+      await expectLater(
+        service.submitQuote(lines: bad, wholesale: false),
+        throwsA(isA<QuoteFloorException>()),
+      );
+      expect(await quotes.all(), isEmpty);
+      expect(await outboxCount(), 0);
+    });
+  });
+
+  group('CART-SUBMIT stable-id retry dedupe (S-15 G7)', () {
+    test('same quoteId twice → single quotes row, single outbox row', () async {
+      final first =
+          await service.submitQuote(lines: await lines(), wholesale: false, quoteId: 'Q-RETRY');
+      expect(first, 'Q-RETRY');
+      await expectLater(
+        service.submitQuote(lines: await lines(), wholesale: false, quoteId: 'Q-RETRY'),
+        throwsA(anything),
+      );
+      expect((await quotes.all()).length, 1);
+      expect((await quotes.all()).single.id, 'Q-RETRY');
+      expect(await outboxCount(), 1);
     });
   });
 
@@ -138,15 +274,6 @@ void main() {
       final bad = await lines().then((l) => [CartLine(product: l.first.product, qty: 0)]);
       await expectLater(
           service.submitQuote(lines: bad, wholesale: false), throwsArgumentError);
-      expect(await quotes.all(), isEmpty);
-      expect(await outboxCount(), 0);
-    });
-
-    test('unknown product code throws', () async {
-      final real = (await products.all()).first;
-      final ghost = [CartLine(product: real.copyWith(code: 'GHOST'), qty: 1)];
-      await expectLater(
-          service.submitQuote(lines: ghost, wholesale: false), throwsStateError);
       expect(await quotes.all(), isEmpty);
       expect(await outboxCount(), 0);
     });

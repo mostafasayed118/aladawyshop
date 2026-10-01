@@ -547,4 +547,18 @@ class AppStrings {
   // TASK SHOP-QUOTE-RETRY: the failed receipt's way out — hands the stranded
   // outbox row back to SyncCubit.retryFailed (manualRetry → one push).
   String get shopQuoteRetry => isAr ? 'إعادة المحاولة' : 'Retry sync';
+
+  // CART-SUBMIT (S-15 G3/G4/G5/G7): submit-path guards. Fresh prices are the
+  // money path (CartLine snapshots may go stale across a pull); soft-deleted
+  // rows block with the codes named; vanished codes are auto-stripped with
+  // the stripped codes named for review; floors name code + required qty.
+  String quoteBlockedDeleted(String codes) => isAr
+      ? 'تعذر الإرسال — أصناف موقوفة: $codes'
+      : 'Cannot submit — discontinued items: $codes';
+  String quoteStrippedVanished(String codes) => isAr
+      ? 'اتشالت أصناف مش موجودة: $codes — راجع السلة قبل الإرسال'
+      : 'Removed unavailable items: $codes — review the cart before sending';
+  String quoteFloor(String code, int minQty, int multiple) => isAr
+      ? 'الصنف $code محتاج $minQty على الأقل وبمضاعفات $multiple'
+      : 'Item $code needs at least $minQty in multiples of $multiple';
 }

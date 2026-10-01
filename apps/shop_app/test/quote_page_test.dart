@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/adawy_l10n.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -59,7 +60,8 @@ void main() {
     final products = sl<ProductRepository>();
     final cart = CartCubit()
       ..add((await products.byCode('229'))!)
-      ..add((await products.byCode('229'))!);
+      ..add((await products.byCode('229'))!)
+      ..setQty('229', 24);
     final catalog = CatalogCubit(repo: products)..load();
     final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
     final sync = SyncCubit(
@@ -101,7 +103,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.textContaining('بكرة لاصق'), findsOneWidget);
-    expect(find.textContaining('80'), findsOneWidget); // 2 × 40 retail
+    expect(find.textContaining('960'), findsOneWidget); // 24 × 40 retail
 
     await t.tap(find.text('أرسل الطلب (بدون دفع)'));
     await t.pumpAndSettle();
@@ -118,7 +120,9 @@ void main() {
 
   testWidgets('TASK 34-S4: tier chip beside the total follows the catalog switch', (t) async {
     final products = sl<ProductRepository>();
-    final cart = CartCubit()..add((await products.byCode('229'))!);
+    final cart = CartCubit()
+      ..add((await products.byCode('229'))!)
+      ..setQty('229', 24);
     final catalog = CatalogCubit(repo: products)..load();
     final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
     final sync = SyncCubit(
@@ -167,8 +171,8 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text(const AppStrings('ar').retail), findsNothing);
     expect(find.text(const AppStrings('ar').wholesale), findsOneWidget);
-    // Total reprices beside the relabeled chip (229: wholesale 38).
-    expect(find.text('38 ج.م'), findsOneWidget);
+    // Total reprices beside the relabeled chip (229: 24 × wholesale 38).
+    expect(find.text('912 ج.م'), findsOneWidget);
 
     // SyncCubit is provided by value (never auto-closed) — close + flush.
     await sync.close();
@@ -177,7 +181,9 @@ void main() {
 
   testWidgets('TASK 33-S2: offline send shows the queued message, not "sent"', (t) async {
     final products = sl<ProductRepository>();
-    final cart = CartCubit()..add((await products.byCode('229'))!);
+    final cart = CartCubit()
+      ..add((await products.byCode('229'))!)
+      ..setQty('229', 24);
     final catalog = CatalogCubit(repo: products)..load();
     final connectivity = ManualConnectivity()..setOnline(false);
     final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
@@ -350,6 +356,136 @@ void main() {
     // Share never touches cart or the database — quote is only persisted on send.
     expect(cart.state.lines, hasLength(1));
     expect((await sl<QuoteRepository>().all()), isEmpty);
+
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
+  });
+
+  // CART-SUBMIT page guards (S-15): localized errors via context.str, cart
+  // retained except for auto-stripped vanished lines, zero writes on block.
+  Future<void> pumpQuotePage(
+    WidgetTester t, {
+    required CartCubit cart,
+    required CatalogCubit catalog,
+    required SyncCubit sync,
+  }) async {
+    await t.pumpWidget(MaterialApp.router(
+      routerConfig: GoRouter(
+        initialLocation: '/quote',
+        routes: [
+          GoRoute(
+            path: '/quote',
+            builder: (_, _) => MultiBlocProvider(
+              providers: [
+                BlocProvider.value(value: cart),
+                BlocProvider.value(value: catalog),
+                BlocProvider.value(value: sync),
+              ],
+              child: const QuotePage(),
+            ),
+          ),
+        ],
+      ),
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+    ));
+    await t.pumpAndSettle();
+  }
+
+  SyncCubit buildSync(OutboxService outbox) => SyncCubit(
+        push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
+        pull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+        quotesPull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+        quotesApply: (_) async {},
+        outbox: outbox,
+        connectivity: ManualConnectivity(),
+        productsApply: (_) async {},
+        writeDebounce: const Duration(milliseconds: 1),
+      );
+
+  testWidgets('CART-SUBMIT G5: vanished code auto-strips, keeps rest, no submit', (t) async {
+    final products = sl<ProductRepository>();
+    final real136 = (await products.byCode('136'))!;
+    final ghost = real136.copyWith(code: 'GHOST');
+    final cart = CartCubit()
+      ..add(ghost)
+      ..setQty('GHOST', 3)
+      ..add(real136)
+      ..setQty('136', 3);
+    final catalog = CatalogCubit(repo: products)..load();
+    final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
+    final sync = buildSync(outbox);
+
+    await pumpQuotePage(t, cart: cart, catalog: catalog, sync: sync);
+    expect(find.textContaining('#GHOST'), findsOneWidget);
+
+    await t.tap(find.text('أرسل الطلب (بدون دفع)'));
+    await t.pumpAndSettle();
+
+    // Stripped: ghost line gone, survivor kept, message names GHOST.
+    expect(find.textContaining('#GHOST'), findsNothing);
+    expect(find.textContaining('#136'), findsOneWidget);
+    expect(find.textContaining('GHOST'), findsOneWidget);
+    expect(cart.state.lines.map((l) => l.product.code), ['136']);
+    expect((await sl<QuoteRepository>().all()), isEmpty);
+    expect(await outbox.pendingCount(), 0);
+
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
+  });
+
+  testWidgets('CART-SUBMIT G4: soft-deleted line blocks, cart retained', (t) async {
+    final products = sl<ProductRepository>();
+    final p229 = (await products.byCode('229'))!;
+    await (db.update(db.products)..where((tbl) => tbl.id.equals(p229.id))).write(
+      const ProductsCompanion(deletedAt: Value(1700000000000)),
+    );
+    final cart = CartCubit()
+      ..add((await products.byCode('229'))!)
+      ..setQty('229', 24);
+    final catalog = CatalogCubit(repo: products)..load();
+    final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
+    final sync = buildSync(outbox);
+
+    await pumpQuotePage(t, cart: cart, catalog: catalog, sync: sync);
+
+    await t.tap(find.text('أرسل الطلب (بدون دفع)'));
+    await t.pumpAndSettle();
+
+    expect(find.textContaining('229'), findsWidgets);
+    expect(find.textContaining('موقوفة'), findsOneWidget);
+    expect(cart.state.lines, hasLength(1));
+    expect((await sl<QuoteRepository>().all()), isEmpty);
+    expect(await outbox.pendingCount(), 0);
+
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
+  });
+
+  testWidgets('CART-SUBMIT floor: below-min blocks, cart retained', (t) async {
+    final products = sl<ProductRepository>();
+    final cart = CartCubit()
+      ..add((await products.byCode('229'))!)
+      ..setQty('229', 2);
+    final catalog = CatalogCubit(repo: products)..load();
+    final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
+    final sync = buildSync(outbox);
+
+    await pumpQuotePage(t, cart: cart, catalog: catalog, sync: sync);
+
+    await t.tap(find.text('أرسل الطلب (بدون دفع)'));
+    await t.pumpAndSettle();
+
+    expect(find.textContaining('229'), findsWidgets);
+    expect(find.textContaining('محتاج'), findsOneWidget);
+    expect(cart.state.lines, hasLength(1));
+    expect((await sl<QuoteRepository>().all()), isEmpty);
+    expect(await outbox.pendingCount(), 0);
 
     await sync.close();
     await t.pump(const Duration(milliseconds: 200));

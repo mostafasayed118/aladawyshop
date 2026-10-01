@@ -90,8 +90,8 @@ void main() {
     );
     final quoteId = await quoteService.submitQuote(
       lines: [
-        CartLine(product: p229!, qty: 2),
-        CartLine(product: p136!, qty: 1),
+        CartLine(product: p229!, qty: 24),
+        CartLine(product: p136!, qty: 3),
       ],
       wholesale: true,
     );

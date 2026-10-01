@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:uuid/uuid.dart';
 
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
@@ -41,6 +42,11 @@ class _QuotePageState extends State<QuotePage> {
   bool _sending = false;
   bool _pdfBusy = false;
   String? _error;
+
+  /// Stable client quote id for the current _send attempt cycle (S-15 G7):
+  /// minted once, reused across user-visible retries until success (dedupe);
+  /// a new id is minted only after a successful submit.
+  String? _pendingQuoteId;
 
   /// Builds the printable PDF from the current cart snapshot (tier-resolved).
   /// Returns null and surfaces [_error] on failure.
@@ -115,8 +121,15 @@ class _QuotePageState extends State<QuotePage> {
       // means this quote joins a queue that has not drained; offline means
       // nothing will move until reconnect. Either way: no "sent" promise.
       final drainedBefore = (await sl<OutboxService>().pendingCount()) == 0;
-      final quoteId = await sl<QuoteService>()
-          .submitQuote(lines: cart.state.lines, wholesale: wholesale);
+      // S-15 G7: stable id across retries — same id until success (dedupe).
+      _pendingQuoteId ??= const Uuid().v4();
+      final quoteId = await sl<QuoteService>().submitQuote(
+        lines: cart.state.lines,
+        wholesale: wholesale,
+        quoteId: _pendingQuoteId,
+      );
+      // Success closes the attempt cycle — the next send mints a fresh id.
+      _pendingQuoteId = null;
       cart.clear();
       if (!mounted) return;
       // Trigger 4 (§3): debounced push 2s after the local write.
@@ -137,6 +150,25 @@ class _QuotePageState extends State<QuotePage> {
           ),
         ),
       );
+    } on QuoteVanishedException catch (e) {
+      // S-15 G5: auto-strip vanished codes, NO submit — the cart keeps the
+      // rest and the message names the stripped codes for review.
+      for (final code in e.codes) {
+        cart.remove(code);
+      }
+      if (!mounted) return;
+      setState(() => _error = context.str.quoteStrippedVanished(e.codes.join(', ')));
+    } on QuoteSoftDeletedException catch (e) {
+      // S-15 G4: soft-deleted lines block the whole submit — cart retained.
+      if (!mounted) return;
+      setState(() => _error = context.str.quoteBlockedDeleted(e.codes.join(', ')));
+    } on QuoteFloorException catch (e) {
+      // S-15: minQty/qtyMultiple floors block — each line names code + floor.
+      if (!mounted) return;
+      final msg = e.violations
+          .map((v) => context.str.quoteFloor(v.code, v.minQty, v.qtyMultiple))
+          .join('\n');
+      setState(() => _error = msg);
     } catch (e, s) {
       if (!mounted) return;
       setState(() => _error = appErrorMessage(e, stack: s));
@@ -182,10 +214,22 @@ class _QuotePageState extends State<QuotePage> {
         builder: (context, cart) {
           final cubit = context.read<CartCubit>();
           if (cart.lines.isEmpty) {
+            // S-15 G5: a vanish-strip may empty the cart — the stripped-codes
+            // message must stay visible above the empty state.
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.xl),
-                child: Text(str.quoteEmpty, textAlign: TextAlign.center, style: tt.bodyLarge),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_error != null)
+                      Text(_error!,
+                          textAlign: TextAlign.center,
+                          style: tt.bodySmall?.copyWith(color: scheme.error)),
+                    if (_error != null) const SizedBox(height: AppSpacing.sm),
+                    Text(str.quoteEmpty, textAlign: TextAlign.center, style: tt.bodyLarge),
+                  ],
+                ),
               ),
             );
           }

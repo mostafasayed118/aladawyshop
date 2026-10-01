@@ -56,8 +56,8 @@ void main() {
     Future<List<CartLine>> lines(AppDatabase db) async {
       final all = await ProductRepository(db: db, company: supplies).all();
       return [
-        CartLine(product: all.firstWhere((p) => p.code == '229'), qty: 2),
-        CartLine(product: all.firstWhere((p) => p.code == '136'), qty: 1),
+        CartLine(product: all.firstWhere((p) => p.code == '229'), qty: 24),
+        CartLine(product: all.firstWhere((p) => p.code == '136'), qty: 3),
       ];
     }
 
@@ -226,7 +226,7 @@ void main() {
       expect((await packProducts.byCode('X-1'))?.nameEn, 'Other tenant item');
 
       // Write path: a cross-tenant product is "unknown" to supplies —
-      // validation throws BEFORE any write (zero side effects).
+      // the vanish guard throws BEFORE any write (zero side effects).
       final foreign = (await (db.select(db.products)
                 ..where((t) => t.code.equals('X-1')))
               .getSingle());
@@ -239,7 +239,7 @@ void main() {
       );
       await expectLater(
         service.submitQuote(lines: [CartLine(product: foreign, qty: 1)], wholesale: false),
-        throwsStateError,
+        throwsA(isA<QuoteVanishedException>()),
       );
       expect(await QuoteRepository(db: db, company: supplies).all(), isEmpty);
       expect(await OutboxService(db: db, company: supplies).pendingCount(), 0);
@@ -256,7 +256,7 @@ void main() {
         company: supplies,
       );
       final id = await service.submitQuote(
-        lines: [CartLine(product: all.firstWhere((p) => p.code == '229'), qty: 1)],
+        lines: [CartLine(product: all.firstWhere((p) => p.code == '229'), qty: 24)],
         wholesale: false,
       );
 

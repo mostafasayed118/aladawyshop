@@ -122,12 +122,12 @@ void main() {
 
   testWidgets('receipt renders stored lines, both totals and the queued badge',
       (t) async {
-    // '229' ×2 (40 retail) + '59' ×1 (30) → retail 110 / wholesale 104.
+    // '229' ×24 (40 retail) + '59' ×20 (30) → retail 1560 / wholesale 1472.
     final p229 = (await sl<ProductRepository>().byCode('229'))!;
     final p59 = (await sl<ProductRepository>().byCode('59'))!;
     final id = await sl<QuoteService>().submitQuote(lines: [
-      CartLine(product: p229, qty: 2),
-      CartLine(product: p59, qty: 1),
+      CartLine(product: p229, qty: 24),
+      CartLine(product: p59, qty: 20),
     ], wholesale: false);
 
     await t.pumpWidget(wrap(QuoteReceiptPage(quoteId: id)));
@@ -136,12 +136,12 @@ void main() {
     // Item names resolve from the shelf join (local product ids).
     expect(find.textContaining('بكرة لاصق'), findsOneWidget);
     expect(find.textContaining('كوب شاي ورق'), findsOneWidget);
-    // Snapshot prices, not live ones: 2 × 40 and 1 × 30.
-    expect(find.text('2 × 40 ج.م'), findsOneWidget);
-    expect(find.text('1 × 30 ج.م'), findsOneWidget);
+    // Snapshot prices, not live ones: 24 × 40 and 20 × 30.
+    expect(find.text('24 × 40 ج.م'), findsOneWidget);
+    expect(find.text('20 × 30 ج.م'), findsOneWidget);
     // BOTH totals ride the receipt (the push carries one; local stores both).
-    expect(find.textContaining('110 ج.م'), findsOneWidget);
-    expect(find.textContaining('104 ج.م'), findsOneWidget);
+    expect(find.textContaining('1560 ج.م'), findsOneWidget);
+    expect(find.textContaining('1472 ج.م'), findsOneWidget);
     // The submit enqueued the outbox row in the same tx — still unacked.
     expect(find.text(str.shopQuoteReceiptQueued), findsOneWidget);
     // History entry point lives on the receipt.
@@ -149,7 +149,7 @@ void main() {
   });
 
   testWidgets('acknowledged outbox row flips the badge to synced', (t) async {
-    final id = await submit(code: '229', qty: 1);
+    final id = await submit(code: '229', qty: 24);
     final outbox = sl<OutboxService>();
     final batch = await outbox.nextBatch(10);
     expect(batch, hasLength(1));
@@ -163,7 +163,7 @@ void main() {
   });
 
   testWidgets('failed outbox row flips the badge to push-failed', (t) async {
-    final id = await submit(code: '229', qty: 1);
+    final id = await submit(code: '229', qty: 24);
     final outbox = sl<OutboxService>();
     final batch = await outbox.nextBatch(10);
     // Terminal rejection (markFailed bounces below maxAttempts) — the
@@ -178,15 +178,15 @@ void main() {
 
   testWidgets('history lists every local quote, newest first (tall viewport)',
       (t) async {
-    // Distinct tier totals: 110 / 12 / 22.
+    // Distinct tier totals: 1560 / 120 / 220.
     final p229 = (await sl<ProductRepository>().byCode('229'))!;
     final p59 = (await sl<ProductRepository>().byCode('59'))!;
     await sl<QuoteService>().submitQuote(lines: [
-      CartLine(product: p229, qty: 2),
-      CartLine(product: p59, qty: 1),
+      CartLine(product: p229, qty: 24),
+      CartLine(product: p59, qty: 20),
     ], wholesale: false);
-    await submit(code: '198', qty: 1); // 12
-    await submit(code: '212', qty: 1); // 22
+    await submit(code: '198', qty: 10); // 120
+    await submit(code: '212', qty: 10); // 220
 
     t.view.physicalSize = const Size(1170, 6300);
     t.view.devicePixelRatio = 3.0;
@@ -194,15 +194,15 @@ void main() {
     await t.pumpWidget(wrap(const QuotesHistoryPage()));
     await t.pumpAndSettle();
 
-    expect(find.textContaining('110 ج.م'), findsOneWidget);
-    expect(find.textContaining('12 ج.م'), findsOneWidget);
-    expect(find.textContaining('22 ج.م'), findsOneWidget);
+    expect(find.textContaining('1560 ج.م'), findsOneWidget);
+    expect(find.textContaining('120 ج.م'), findsOneWidget);
+    expect(find.textContaining('220 ج.م'), findsOneWidget);
     // Three unacked submissions → three queued badges.
     expect(find.text(str.shopQuoteReceiptQueued), findsNWidgets(3));
   });
 
   testWidgets('history row opens the receipt', (t) async {
-    await submit(code: '198', qty: 1); // '12 ج.م' row
+    await submit(code: '198', qty: 10); // '120 ج.م' row
 
     await t.pumpWidget(MaterialApp.router(
       routerConfig: GoRouter(
@@ -230,7 +230,7 @@ void main() {
     await t.pumpAndSettle();
 
     await t.tap(find.ancestor(
-      of: find.textContaining('12 ج.م'),
+      of: find.textContaining('120 ج.م'),
       matching: find.byType(InkWell),
     ));
     await t.pumpAndSettle();
@@ -242,7 +242,7 @@ void main() {
   testWidgets(
       'TASK SHOP-QUOTE-RETRY: failed badge → retry button; tap hands the '
       'row to SyncCubit (fake, zero live calls)', (t) async {
-    final id = await submit(code: '229', qty: 1);
+    final id = await submit(code: '229', qty: 24);
     final outbox = sl<OutboxService>();
     final batch = await outbox.nextBatch(10);
     await outbox.markFailedFinal(batch.single.id, 'boom');
@@ -308,7 +308,7 @@ void main() {
 
   testWidgets('TASK SHOP-QUOTE-RETRY: synced receipt shows NO retry button',
       (t) async {
-    final id = await submit(code: '229', qty: 1);
+    final id = await submit(code: '229', qty: 24);
     final outbox = sl<OutboxService>();
     final batch = await outbox.nextBatch(10);
     await outbox.markAcked(batch.single.id);
@@ -322,7 +322,7 @@ void main() {
 
   testWidgets('TASK SHOP-QUOTE-RETRY: queued receipt shows NO retry button',
       (t) async {
-    final id = await submit(code: '229', qty: 1);
+    final id = await submit(code: '229', qty: 24);
 
     await t.pumpWidget(wrap(QuoteReceiptPage(quoteId: id)));
     await t.pumpAndSettle();
