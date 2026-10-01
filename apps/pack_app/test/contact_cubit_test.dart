@@ -1,0 +1,123 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pack_app/features/contact/data/contact_repository.dart';
+import 'package:pack_app/features/contact/presentation/cubit/contact_cubit.dart';
+import 'package:pack_app/shared/domain/contact_models.dart';
+
+class FakeContactRepo implements ContactRepository {
+  final ContactResult result;
+  FakeContactRepo(this.result);
+  @override
+  Future<ContactResult> submitContact(ContactMessage message) async => result;
+}
+
+void main() {
+  group('ContactCubit', () {
+    test('initial: empty message, submit gated', () {
+      final cubit = ContactCubit();
+      expect(cubit.state.canSubmit, isFalse);
+      expect(cubit.state.isDone, isFalse);
+      expect(cubit.state.isSubmitting, isFalse);
+    });
+
+    test('name alone does not open the gate', () {
+      final cubit = ContactCubit()..updateName('أحمد');
+      expect(cubit.state.canSubmit, isFalse);
+    });
+
+    test('whitespace-only name does not open the gate', () {
+      final cubit = ContactCubit()
+        ..updateName('   ')
+        ..updateEmail('ahmed@test.com')
+        ..updatePhone('123456');
+      expect(cubit.state.canSubmit, isFalse);
+    });
+
+    test('email must contain @ (quote client rule)', () {
+      final cubit = ContactCubit()
+        ..updateName('أحمد')
+        ..updateEmail('ahmed-at-test')
+        ..updatePhone('123456');
+      expect(cubit.state.canSubmit, isFalse);
+      cubit.updateEmail('ahmed@test.com');
+      expect(cubit.state.canSubmit, isTrue);
+    });
+
+    test('phone needs at least 6 chars (quote client rule)', () {
+      final cubit = ContactCubit()
+        ..updateName('أحمد')
+        ..updateEmail('ahmed@test.com')
+        ..updatePhone('12345');
+      expect(cubit.state.canSubmit, isFalse);
+      cubit.updatePhone('123456');
+      expect(cubit.state.canSubmit, isTrue);
+    });
+
+    test('message body is optional', () {
+      final cubit = ContactCubit()
+        ..updateName('أحمد')
+        ..updateEmail('ahmed@test.com')
+        ..updatePhone('123456');
+      expect(cubit.state.canSubmit, isTrue);
+    });
+
+    test('submit success stores the reference', () async {
+      final cubit =
+          ContactCubit(repo: FakeContactRepo(ContactSuccess('CT-T-1')));
+      cubit
+        ..updateName('أحمد')
+        ..updateEmail('ahmed@test.com')
+        ..updatePhone('123456');
+      await cubit.submit();
+      expect(cubit.state.submittedRef, 'CT-T-1');
+      expect(cubit.state.isDone, isTrue);
+      expect(cubit.state.isSubmitting, isFalse);
+    });
+
+    test('submit is a no-op while the form is invalid', () async {
+      final cubit =
+          ContactCubit(repo: FakeContactRepo(ContactSuccess('CT-T-1')));
+      await cubit.submit();
+      expect(cubit.state.isDone, isFalse);
+    });
+
+    test('submit failure surfaces submitFailed', () async {
+      final cubit = ContactCubit(repo: FakeContactRepo(ContactFailure()));
+      cubit
+        ..updateName('أحمد')
+        ..updateEmail('ahmed@test.com')
+        ..updatePhone('123456');
+      await cubit.submit();
+      expect(cubit.state.submitFailed, isTrue);
+      expect(cubit.state.isDone, isFalse);
+    });
+
+    test('startNewMessage resets everything', () async {
+      final cubit =
+          ContactCubit(repo: FakeContactRepo(ContactSuccess('CT-T-1')));
+      cubit
+        ..updateName('أحمد')
+        ..updateEmail('ahmed@test.com')
+        ..updatePhone('123456');
+      await cubit.submit();
+      cubit.startNewMessage();
+      expect(cubit.state.isDone, isFalse);
+      expect(cubit.state.canSubmit, isFalse);
+      expect(cubit.state.message.name, isEmpty);
+    });
+  });
+
+  group('MockContactRepository', () {
+    test('returns CT-<year>-<seq> after the 600ms round-trip', () async {
+      final repo = MockContactRepository();
+      final r1 = await repo.submitContact(const ContactMessage(
+          name: 'أحمد', email: 'ahmed@test.com', phone: '123456'));
+      expect(r1, isA<ContactSuccess>());
+      final ref1 = (r1 as ContactSuccess).reference;
+      expect(ref1, startsWith('CT-${DateTime.now().year}-'));
+      final r2 = await repo.submitContact(const ContactMessage());
+      final ref2 = (r2 as ContactSuccess).reference;
+      expect(int.parse(ref2.split('-').last),
+          int.parse(ref1.split('-').last) + 1);
+    });
+  });
+}

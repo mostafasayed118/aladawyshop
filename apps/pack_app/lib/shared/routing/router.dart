@@ -12,11 +12,15 @@ import '../../features/builder/presentation/cubit/bag_builder_cubit.dart';
 import '../../features/builder/presentation/pages/bag_builder_screen.dart';
 import '../../features/catalog/presentation/pages/catalog_page.dart';
 import '../../features/catalog/presentation/pages/product_detail_page.dart';
+import '../../features/contact/data/contact_repository.dart';
+import '../../features/contact/presentation/cubit/contact_cubit.dart';
+import '../../features/contact/presentation/pages/contact_screen.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../injection.dart';
 
 /// App shell: bottom NavigationBar over an IndexedStack (tab state kept).
-/// Detail screens (product, contact) join as pushed routes in later phases.
+/// Tabs: home, catalog, builder, about, contact. Detail screens (product)
+/// and the admin console join as pushed routes.
 ///
 /// Shared pushed-route transition: fade + gentle upward slide, 250ms —
 /// used by every secondary screen (detail, admin) so pushes feel one voice.
@@ -82,6 +86,19 @@ GoRouter buildPackRouter() => GoRouter(
         StatefulShellBranch(routes: [
           GoRoute(path: '/about', builder: (_, _) => const AboutPage()),
         ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/contact',
+            builder: (_, _) => BlocProvider(
+              create: (_) => ContactCubit(
+                repo: sl.isRegistered<ContactRepository>()
+                    ? sl<ContactRepository>()
+                    : null,
+              ),
+              child: const ContactScreen(),
+            ),
+          ),
+        ]),
       ],
     ),
     // Pushed FULL-SCREEN over the shell (outside the branches): the admin
@@ -119,6 +136,7 @@ class _PackShell extends StatelessWidget {
           NavigationDestination(icon: const Icon(Icons.inventory_2_outlined), selectedIcon: const Icon(Icons.inventory_2_rounded), label: str.packNavCatalog),
           NavigationDestination(icon: const Icon(Icons.tune_outlined), selectedIcon: const Icon(Icons.tune_rounded), label: str.packNavBuilder),
           NavigationDestination(icon: const Icon(Icons.info_outline_rounded), selectedIcon: const Icon(Icons.info_rounded), label: str.packNavAbout),
+          NavigationDestination(icon: const Icon(Icons.mail_outline_rounded), selectedIcon: const Icon(Icons.mail_rounded), label: str.packNavContact),
         ],
       ),
     );

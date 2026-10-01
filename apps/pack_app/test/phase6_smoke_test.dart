@@ -14,6 +14,7 @@ void main() {
       str.packNavHome,
       str.packNavCatalog,
       str.packNavBuilder,
+      str.packNavContact,
       str.packNavAbout,
     ]) {
       await tester.tap(find.text(nav).last);

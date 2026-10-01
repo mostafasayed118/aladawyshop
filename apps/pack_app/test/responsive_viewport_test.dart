@@ -22,6 +22,7 @@ void main() {
       str.packNavHome,
       str.packNavCatalog,
       str.packNavBuilder,
+      str.packNavContact,
       str.packNavAbout,
       str.packNavHome,
     ]) {
