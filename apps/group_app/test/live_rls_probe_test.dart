@@ -6,9 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 ///   flutter test test/live_rls_probe_test.dart --dart-define=RUN_LIVE_RLS=true
 ///     --dart-define=SUPABASE_SERVICE_ROLE_KEY=...
+///     --dart-define=TEST_PROBE_PASSWORD=...
 ///
-/// SEC-07: the service_role key NEVER lives in this file — the operator
-/// passes it via --dart-define (`supabase projects api-keys --project-ref
+/// SEC-07 (mirrors shop push_live_test.dart): NEITHER the service_role key
+/// NOR the throwaway probe users' password lives in this file — the operator
+/// passes both via --dart-define (`supabase projects api-keys --project-ref
 /// luypziuvhstbqdrfdqkl` / dashboard). Probing users are throwaway
 /// (timestamped) and deleted in cleanup.
 ///
@@ -31,6 +33,15 @@ void main() {
   if (serviceKey.isEmpty) {
     throw StateError(
       'pass --dart-define=SUPABASE_SERVICE_ROLE_KEY=... (never commit it)',
+    );
+  }
+
+  // SEC-07: the throwaway probe users' password is operator-supplied too —
+  // never committed (rotation is a PM live window).
+  const password = String.fromEnvironment('TEST_PROBE_PASSWORD');
+  if (password.isEmpty) {
+    throw StateError(
+      'pass --dart-define=TEST_PROBE_PASSWORD=... (never commit it)',
     );
   }
 
@@ -71,7 +82,6 @@ void main() {
       final custAEmail = 'probe-g4a-a-$stamp@adawy.local';
       final custBEmail = 'probe-g4a-b-$stamp@adawy.local';
       final staffEmail = 'probe-g4a-s-$stamp@adawy.local';
-      const password = 'Probe#G4a!2026x';
 
       Future<String> createUser(String email, String displayName) async {
         final res = await admin.post(

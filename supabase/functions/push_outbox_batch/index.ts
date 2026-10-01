@@ -32,6 +32,18 @@ import { corsHeaders, json, rateLimit, readJsonWithLimit } from "../_shared/http
 //     A request with neither header nor session now answers 401 — same
 //     non-retryable class for the client; real clients always send both.
 //
+// v12 (S-SEC, 2026-10-01):
+//   - OWNER STAMPING: payload.user_id is OVERWRITTEN with the verified JWT
+//     sub before every RPC call (batch rows + legacy body) — the
+//     client-stamped value is an ignored input now, so attribution can no
+//     longer be forged by the payload.
+//   - ROW-ERROR SANITIZING: the batch RPC returns raw `sqlerrm` per row —
+//     contract tokens pass through verbatim, `unknown_product:<code>` keeps
+//     its FINAL contract with the code token sanitized to
+//     [A-Za-z0-9_-]{1,64}, and EVERYTHING ELSE collapses to the generic
+//     `batch_failed` (retryable — the safe direction). Postgres error text
+//     never reaches the client.
+//
 // Idempotency: one Idempotency-Key = ONE operation (legacy); in batch mode
 // one in-body key = one row, deduped server-side on `quotes.id` (the frozen
 // RPC) — resends echo the ORIGINAL row, never 409. `quotes.id` (the client
@@ -104,10 +116,35 @@ const badRow = (key: string, error: string): BatchRowVerdict => ({
   retryable: !FINAL_ROW_ERROR.test(error),
 });
 
+// v12: the batch wrapper returns `sqlerrm` VERBATIM per row
+// (20261003000005:64) — arbitrary Postgres error text must never reach the
+// client. Whitelist style mirrors the legacy path below: exact contract
+// tokens pass; `unknown_product:<code>` keeps the FINAL contract with the
+// code token sanitized to [A-Za-z0-9_-]{1,64}; everything else →
+// `batch_failed` (RETRYABLE by FINAL_ROW_ERROR — only KNOWN-final strings
+// may park a row terminally, so the generic token must stay retryable).
+const CONTRACT_ROW_ERROR =
+  /^(invalid_lines|company_mismatch|not_a_member|missing_key|invalid_row|invalid_batch)$/;
+
+const sanitizeRowError = (raw: string): string => {
+  if (CONTRACT_ROW_ERROR.test(raw)) return raw;
+  if (raw.startsWith("unknown_product:")) {
+    const code = raw.slice("unknown_product:".length)
+      .replace(/[^A-Za-z0-9_-]/g, "")
+      .slice(0, 64);
+    // Keep the `unknown_product:` prefix even for a code that sanitizes to
+    // nothing — the prefix is the client's FINAL class; dropping it would
+    // turn a permanently-invalid row into a retry loop.
+    return `unknown_product:${code || "_"}`;
+  }
+  return "batch_failed";
+};
+
 async function pushBatchRows(
   supabase: RpcClient,
   cors: Record<string, string>,
   companyId: string,
+  sub: string,
   rows: unknown[],
 ): Promise<Response> {
   // Structurally valid array, zero rows: the client engine never sends one
@@ -135,7 +172,12 @@ async function pushBatchRows(
       continue;
     }
     verdicts.push(null); // filled from the RPC result — BY KEY, never by index
-    rpcRows.push({ key, payload: rec.payload as Record<string, unknown> });
+    rpcRows.push({
+      key,
+      // v12 owner stamping: the verified JWT sub overwrites whatever the
+      // client stamped — payload.user_id is an ignored input now.
+      payload: { ...(rec.payload as Record<string, unknown>), user_id: sub },
+    });
   }
 
   if (rpcRows.length > 0) {
@@ -171,7 +213,8 @@ async function pushBatchRows(
         }
         const err = typeof got.error === "string" ? got.error : null;
         if (err) {
-          verdicts[i] = badRow(key, err);
+          // v12: raw sqlerrm is sanitized before it leaves the server.
+          verdicts[i] = badRow(key, sanitizeRowError(err));
           continue;
         }
         verdicts[i] = {
@@ -259,7 +302,9 @@ Deno.serve(async (req: Request) => {
 
   // v11 dual shape (TASK 30): array = batch (per-row verdicts, 200 always);
   // object = the legacy single-row path below, VERBATIM.
-  if (Array.isArray(value)) return pushBatchRows(supabase, cors, companyId, value);
+  if (Array.isArray(value)) {
+    return pushBatchRows(supabase, cors, companyId, sub, value);
+  }
 
   // ── Legacy single-row path (v10 verbatim; keys in the HEADER) ────────────
 
@@ -290,6 +335,10 @@ Deno.serve(async (req: Request) => {
     return json(cors, { error: "invalid_lines" }, 422);
   }
 
+  // v12 owner stamping: the verified JWT sub overwrites whatever the client
+  // stamped — attribution is decided by the server, never the payload.
+  body.user_id = sub;
+
   const { data, error } = await supabase.rpc("push_create_quote", {
     p_company_id: companyId,
     p_payload: body,
@@ -298,13 +347,12 @@ Deno.serve(async (req: Request) => {
     // Every raise inside push_create_quote is a validation verdict
     // (company_mismatch / invalid_lines / unknown_product:* / not_a_member):
     // 422 FINAL, never 500 — a 500 would retry a doomed payload 10x.
-    if (
-      error.message.startsWith("unknown_product") ||
-      error.message.includes("company_mismatch") ||
-      error.message.includes("not_a_member") ||
-      error.message.includes("invalid_lines")
-    ) {
-      return json(cors, { error: error.message }, 422);
+    // v12: the echoed message goes through the same sanitizer as the batch
+    // path — the unknown_product code token is whitelisted-charset-safe and
+    // raw sqlerrm never leaves (anything unclassified = push_failed 500).
+    const sanitized = sanitizeRowError(error.message);
+    if (sanitized !== "batch_failed") {
+      return json(cors, { error: sanitized }, 422);
     }
     console.error("push_create_quote failed:", error.message);
     return json(cors, { error: "push_failed" }, 500);
