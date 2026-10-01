@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/adawy_l10n.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -13,7 +16,43 @@ import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
+import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
+import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/injection.dart';
+import 'fakes.dart';
+
+/// TASK SHOP-QUOTE-RETRY: records retry taps and holds the retry open on
+/// [gate] so the queued-while-retrying badge is observable. Engine
+/// transports stay the shared fakes and retryFailed is overridden — the
+/// engine seam is never reached, so the suite makes ZERO live calls.
+class _FakeSyncCubit extends SyncCubit {
+  final Completer<void> gate;
+  final FakePushTransport pushT;
+  final FakePullTransport pullT;
+  int retryCalls = 0;
+
+  _FakeSyncCubit(Completer<void> gate, {required OutboxService outbox})
+      : this._raw(gate, outbox, FakePushTransport(), FakePullTransport());
+
+  _FakeSyncCubit._raw(
+    this.gate,
+    OutboxService outbox,
+    this.pushT,
+    this.pullT,
+  ) : super(
+          push: SyncEngine(outbox: outbox, transport: pushT),
+          pull: PullEngine(outbox: outbox, transport: pullT),
+          outbox: outbox,
+          connectivity: ManualConnectivity(),
+          productsApply: (_) async {},
+        );
+
+  @override
+  Future<void> retryFailed() async {
+    retryCalls++;
+    await gate.future;
+  }
+}
 
 /// TASK SHOP-RECEIPT: client-only receipt + history over the locally
 /// persisted quotes/quote_items/outbox rows (audit option B — no server).
@@ -196,5 +235,97 @@ void main() {
 
     expect(find.textContaining('أعواد شيش طاووك'), findsOneWidget);
     expect(find.text(str.shopQuoteReceiptTitle), findsOneWidget);
+  });
+
+  testWidgets(
+      'TASK SHOP-QUOTE-RETRY: failed badge → retry button; tap hands the '
+      'row to SyncCubit (fake, zero live calls)', (t) async {
+    final id = await submit(code: '229', qty: 1);
+    final outbox = sl<OutboxService>();
+    final batch = await outbox.nextBatch(10);
+    await outbox.markFailedFinal(batch.single.id, 'boom');
+    final gate = Completer<void>();
+    final sync = _FakeSyncCubit(gate, outbox: outbox);
+
+    // TALL viewport lesson: the receipt is a lazy ListView — build it all.
+    t.view.physicalSize = const Size(1170, 6300);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+
+    await t.pumpWidget(MaterialApp.router(
+      routerConfig: GoRouter(
+        initialLocation: '/',
+        routes: [
+          GoRoute(
+            path: '/',
+            // BlocProvider<SyncCubit>.value — NOT bare .value: `sync` is a
+            // _FakeSyncCubit, and bare inference would provide that subtype,
+            // which context.read<SyncCubit>() can never find.
+            builder: (_, _) => BlocProvider<SyncCubit>.value(
+              value: sync,
+              child: QuoteReceiptPage(quoteId: id),
+            ),
+          ),
+        ],
+      ),
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+    ));
+    await t.pumpAndSettle();
+
+    final retryButton = find.byKey(const Key('quote_receipt_retry'));
+    expect(find.text(str.shopQuoteReceiptFailed), findsOneWidget);
+    expect(retryButton, findsOneWidget);
+
+    await t.tap(retryButton);
+    await t.pump(); // _retry pins the badge to queued on the first frame
+    expect(find.text(str.shopQuoteReceiptQueued), findsOneWidget);
+    expect(find.text(str.shopQuoteReceiptFailed), findsNothing);
+    expect(retryButton, findsNothing); // hidden while retrying (double-tap)
+    expect(sync.retryCalls, 1);
+
+    gate.complete(); // the push attempt returns
+    await t.pumpAndSettle();
+    // The fake never flipped the row — the honest re-derive lands on failed
+    // and the way out reappears.
+    expect(find.text(str.shopQuoteReceiptFailed), findsOneWidget);
+    expect(retryButton, findsOneWidget);
+    // Zero live calls: the overridden retry never reached either transport.
+    expect(sync.pushT.calls, 0);
+    expect(sync.pullT.calls, 0);
+
+    // SyncCubit is provided by value (never auto-closed) — close + flush.
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
+  });
+
+  testWidgets('TASK SHOP-QUOTE-RETRY: synced receipt shows NO retry button',
+      (t) async {
+    final id = await submit(code: '229', qty: 1);
+    final outbox = sl<OutboxService>();
+    final batch = await outbox.nextBatch(10);
+    await outbox.markAcked(batch.single.id);
+
+    await t.pumpWidget(wrap(QuoteReceiptPage(quoteId: id)));
+    await t.pumpAndSettle();
+
+    expect(find.text(str.shopQuoteReceiptSynced), findsOneWidget);
+    expect(find.byKey(const Key('quote_receipt_retry')), findsNothing);
+  });
+
+  testWidgets('TASK SHOP-QUOTE-RETRY: queued receipt shows NO retry button',
+      (t) async {
+    final id = await submit(code: '229', qty: 1);
+
+    await t.pumpWidget(wrap(QuoteReceiptPage(quoteId: id)));
+    await t.pumpAndSettle();
+
+    expect(find.text(str.shopQuoteReceiptQueued), findsOneWidget);
+    expect(find.byKey(const Key('quote_receipt_retry')), findsNothing);
   });
 }

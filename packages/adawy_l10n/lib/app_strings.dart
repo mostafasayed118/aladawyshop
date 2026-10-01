@@ -543,4 +543,8 @@ class AppStrings {
   String get shopQuoteReceiptSynced => isAr ? 'تم التأكيد' : 'Synced';
   String get shopQuoteReceiptFailed =>
       isAr ? 'تعذر الإرسال' : 'Push failed';
+
+  // TASK SHOP-QUOTE-RETRY: the failed receipt's way out — hands the stranded
+  // outbox row back to SyncCubit.retryFailed (manualRetry → one push).
+  String get shopQuoteRetry => isAr ? 'إعادة المحاولة' : 'Retry sync';
 }

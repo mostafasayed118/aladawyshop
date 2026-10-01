@@ -6,6 +6,7 @@ import 'package:adawy_ui/adawy_ui.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:printing/printing.dart';
@@ -14,6 +15,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/services/quote_pdf.dart';
+import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/injection.dart';
 
 /// TASK SHOP-RECEIPT (audit option B — client-only): the receipt for one
@@ -26,6 +28,11 @@ import 'package:shop_app/injection.dart';
 /// Sync badge source of truth: the outbox row enqueued in the SAME
 /// transaction as the quote (`entityType: 'quote'`, [QuoteService]):
 /// `acked` → synced, `failed` → push failed, anything else → queued.
+/// TASK SHOP-QUOTE-RETRY: `failed` additionally renders a retry CTA that
+/// hands the stranded row back to [SyncCubit.retryFailed] (manualRetry →
+/// one push; offline-safe — rows wait as `pending` for the reconnect
+/// trigger). While the retry runs the badge reads queued (the row IS
+/// pending), and on return it re-derives from the row.
 
 enum QuoteSyncState { queued, synced, failed }
 
@@ -114,6 +121,13 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
   // re-fire the queries.
   late final Future<QuoteReceiptData?> _data = _load();
 
+  // TASK SHOP-QUOTE-RETRY: `true` between the tap and the re-derive — the
+  // badge is pinned to queued (the row flips to pending inside the cubit).
+  // Fresh post-retry truth, resolved from the outbox row once the attempt
+  // returns (synced on success / queued while offline / failed again).
+  bool _retrying = false;
+  QuoteSyncState? _syncOverride;
+
   Future<QuoteReceiptData?> _load() async {
     final db = sl<AppDatabase>();
     final company = sl<CompanyConfig>();
@@ -188,6 +202,24 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
     }
   }
 
+  /// TASK SHOP-QUOTE-RETRY: the only exit from a stranded receipt. Delegates
+  /// to [SyncCubit.retryFailed] via context (no new cubit, no engine change);
+  /// double-tap safe — the button hides itself on the first frame. When the
+  /// attempt returns, the badge re-derives from the outbox row.
+  Future<void> _retry() async {
+    if (_retrying) return;
+    setState(() => _retrying = true);
+    await context.read<SyncCubit>().retryFailed();
+    if (!mounted) return;
+    final fresh = await resolveQuoteSyncState(
+        sl<AppDatabase>(), sl<CompanyConfig>(), widget.quoteId);
+    if (!mounted) return;
+    setState(() {
+      _retrying = false;
+      _syncOverride = fresh;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final str = context.str;
@@ -219,8 +251,13 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
               ),
             );
           }
+          final syncState = _retrying
+              ? QuoteSyncState.queued
+              : (_syncOverride ?? data.syncState);
           return _ReceiptBody(
             data: data,
+            syncState: syncState,
+            onRetry: syncState == QuoteSyncState.failed ? _retry : null,
             onPreview: () => _previewPdf(data),
             onShare: () => _sharePdf(data),
           );
@@ -232,13 +269,22 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
 
 class _ReceiptBody extends StatelessWidget {
   final QuoteReceiptData data;
+
+  /// Displayed sync state — usually [QuoteReceiptData.syncState], overridden
+  /// to queued while a retry runs / after one returns (SHOP-QUOTE-RETRY).
+  final QuoteSyncState syncState;
+
+  /// Non-null ONLY in the failed state — the retry CTA (SHOP-QUOTE-RETRY).
+  final VoidCallback? onRetry;
   final VoidCallback onPreview;
   final VoidCallback onShare;
 
   const _ReceiptBody({
     required this.data,
+    required this.syncState,
     required this.onPreview,
     required this.onShare,
+    this.onRetry,
   });
 
   @override
@@ -257,9 +303,21 @@ class _ReceiptBody extends StatelessWidget {
                 style: tt.titleMedium,
               ),
             ),
-            QuoteSyncBadge(state: data.syncState),
+            QuoteSyncBadge(state: syncState),
           ],
         ),
+        if (onRetry != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              key: const Key('quote_receipt_retry'),
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(str.shopQuoteRetry),
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.md),
         GlassCard(
           child: Column(
