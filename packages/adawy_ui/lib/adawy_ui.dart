@@ -14,6 +14,7 @@ export 'src/responsive/adawy_grid.dart';
 export 'src/responsive/app_breakpoints.dart';
 export 'src/responsive/responsive_layout_builder.dart';
 export 'src/responsive/responsive_two_pane.dart';
+export 'src/routing/push_transition.dart';
 export 'theme/app_colors.dart';
 export 'theme/app_theme.dart';
 export 'theme/app_tokens.dart';

@@ -1,4 +1,5 @@
 import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -22,29 +23,9 @@ import '../../injection.dart';
 /// Tabs: home, catalog, builder, about, contact. Detail screens (product)
 /// and the admin console join as pushed routes.
 ///
-/// Shared pushed-route transition: fade + gentle upward slide, 250ms —
-/// used by every secondary screen (detail, admin) so pushes feel one voice.
-CustomTransitionPage<void> _pushTransition(GoRouterState s, Widget child) =>
-    CustomTransitionPage<void>(
-      key: s.pageKey,
-      child: child,
-      transitionDuration: const Duration(milliseconds: 250),
-      reverseTransitionDuration: const Duration(milliseconds: 200),
-      transitionsBuilder: (_, animation, _, child) {
-        final curved =
-            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
-        return FadeTransition(
-          opacity: curved,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.03),
-              end: Offset.zero,
-            ).animate(curved),
-            child: child,
-          ),
-        );
-      },
-    );
+/// Shared pushed-route transition: `pushTransition` from adawy_ui
+/// (TASK ROUTER-UNIFY) — fade + upward slide, 250ms, used by every
+/// secondary screen (detail, admin) so pushes feel one voice.
 
 /// Factory function, not a global: each PackApp owns its own GoRouter so
 /// navigation state never leaks between instances (widget tests included).
@@ -64,7 +45,7 @@ GoRouter buildPackRouter() => GoRouter(
             routes: [
               GoRoute(
                 path: ':slug',
-                pageBuilder: (_, s) => _pushTransition(
+                pageBuilder: (_, s) => pushTransition(
                   s,
                   ProductDetailPage(slug: s.pathParameters['slug']!),
                 ),
@@ -106,7 +87,7 @@ GoRouter buildPackRouter() => GoRouter(
     GoRoute(
       path: '/admin',
       pageBuilder: (_, s) =>
-          _pushTransition(
+          pushTransition(
               s,
               AdminQuotesScreen(
                 repo: sl<PackAdminRepository>(),

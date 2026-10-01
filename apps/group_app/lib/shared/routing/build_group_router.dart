@@ -57,7 +57,7 @@ GoRouter buildGroupRouter() => GoRouter(
     // precedent) — back returns to the tab it was opened from.
     GoRoute(
       path: '/company/:id',
-      pageBuilder: (_, state) => _pushTransition(
+      pageBuilder: (_, state) => pushTransition(
         state,
         CompanyDetailPage(companyId: state.pathParameters['id']!),
       ),
@@ -67,7 +67,7 @@ GoRouter buildGroupRouter() => GoRouter(
       pageBuilder: (_, state) {
         final companyId = state.pathParameters['companyId']!;
         final slug = state.pathParameters['slug']!;
-        return _pushTransition(state, switch (companyId) {
+        return pushTransition(state, switch (companyId) {
           'pack' => PackProductDetailPage(slug: slug),
           'supplies' => ShopItemDetailPage(code: slug),
           _ => const _UnknownProductView(),
@@ -76,13 +76,13 @@ GoRouter buildGroupRouter() => GoRouter(
     ),
     GoRoute(
       path: '/search',
-      pageBuilder: (_, state) => _pushTransition(state, const SearchPage()),
+      pageBuilder: (_, state) => pushTransition(state, const SearchPage()),
     ),
     // G4c inbox thread — pushed full-screen on top of the shell (read
     // path; back returns to the chat tab).
     GoRoute(
       path: '/chat/thread/:id',
-      pageBuilder: (_, state) => _pushTransition(
+      pageBuilder: (_, state) => pushTransition(
         state,
         ChatThreadPage(conversationId: state.pathParameters['id']!),
       ),
@@ -90,12 +90,12 @@ GoRouter buildGroupRouter() => GoRouter(
     // G4a customer auth — pushed full-screen on top of the shell.
     GoRoute(
       path: '/auth/login',
-      pageBuilder: (_, state) => _pushTransition(state, const GroupLoginPage()),
+      pageBuilder: (_, state) => pushTransition(state, const GroupLoginPage()),
     ),
     GoRoute(
       path: '/auth/signup',
       pageBuilder: (_, state) =>
-          _pushTransition(state, const GroupSignupPage()),
+          pushTransition(state, const GroupSignupPage()),
     ),
   ],
   errorBuilder: (_, _) => const Scaffold(body: Center(child: Text('404'))),
@@ -115,25 +115,9 @@ class _UnknownProductView extends StatelessWidget {
   }
 }
 
-/// Shared pushed-route transition (pack phase-6): fade + 3% up slide, 250ms.
-CustomTransitionPage<void> _pushTransition(GoRouterState state, Widget child) {
-  return CustomTransitionPage<void>(
-    key: state.pageKey,
-    child: child,
-    transitionDuration: const Duration(milliseconds: 250),
-    reverseTransitionDuration: const Duration(milliseconds: 250),
-    transitionsBuilder: (_, animation, _, child) => FadeTransition(
-      opacity: animation,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 0.03),
-          end: Offset.zero,
-        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
-        child: child,
-      ),
-    ),
-  );
-}
+/// Shared pushed-route transition: `pushTransition` from adawy_ui
+/// (TASK ROUTER-UNIFY) — fade + upward slide, 250ms/200ms, easeOutCubic
+/// (group adopted pack's values; the 50ms reverse diff is imperceptible).
 
 class _GroupShell extends StatelessWidget {
   final StatefulNavigationShell shell;
