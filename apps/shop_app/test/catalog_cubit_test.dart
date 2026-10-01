@@ -60,4 +60,25 @@ void main() {
     cubit.search('');
     expect(cubit.state.visible.length, demoSeedProductCount);
   });
+
+  test('TASK 34-P6: copyWith overrides only the given fields', () {
+    final s = cubit.state;
+    final next = s.copyWith(
+      status: CatalogStatus.failure,
+      wholesale: true,
+      query: '229',
+    );
+    // Overridden fields carry the new values...
+    expect(next.status, CatalogStatus.failure);
+    expect(next.wholesale, isTrue);
+    expect(next.query, '229');
+    // ...everything else is preserved verbatim.
+    expect(next.visible, same(s.visible));
+    expect(next.categories, same(s.categories));
+    expect(next.category, s.category);
+    // The original state is untouched (immutable contract).
+    expect(s.status, CatalogStatus.ready);
+    expect(s.wholesale, isFalse);
+    expect(s.query, isEmpty);
+  });
 }

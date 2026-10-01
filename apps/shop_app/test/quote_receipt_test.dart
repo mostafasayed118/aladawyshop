@@ -13,6 +13,7 @@ import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
@@ -75,11 +76,20 @@ void main() {
   }
 
   // AdawyAppBar reads context.canPop() — a Router must wrap every page.
+  // TASK 34-P5: the receipt's shelf join reads through CatalogCubit — the
+  // harness provides it exactly like the real shell does.
   Widget wrap(Widget child) => MaterialApp.router(
         routerConfig: GoRouter(
           initialLocation: '/',
           routes: [
-            GoRoute(path: '/', builder: (_, _) => child),
+            GoRoute(
+              path: '/',
+              builder: (_, _) => BlocProvider(
+                create: (_) =>
+                    CatalogCubit(repo: sl<ProductRepository>())..load(),
+                child: child,
+              ),
+            ),
           ],
         ),
         locale: const Locale('ar'),
@@ -214,8 +224,11 @@ void main() {
           ),
           GoRoute(
             path: '/home/quotes/:id',
-            builder: (_, s) =>
-                QuoteReceiptPage(quoteId: s.pathParameters['id']!),
+            builder: (_, s) => BlocProvider(
+              create: (_) =>
+                  CatalogCubit(repo: sl<ProductRepository>())..load(),
+              child: QuoteReceiptPage(quoteId: s.pathParameters['id']!),
+            ),
           ),
         ],
       ),
@@ -263,8 +276,15 @@ void main() {
             // BlocProvider<SyncCubit>.value — NOT bare .value: `sync` is a
             // _FakeSyncCubit, and bare inference would provide that subtype,
             // which context.read<SyncCubit>() can never find.
-            builder: (_, _) => BlocProvider<SyncCubit>.value(
-              value: sync,
+            // TASK 34-P5: CatalogCubit rides along for the shelf join.
+            builder: (_, _) => MultiBlocProvider(
+              providers: [
+                BlocProvider<SyncCubit>.value(value: sync),
+                BlocProvider(
+                  create: (_) =>
+                      CatalogCubit(repo: sl<ProductRepository>())..load(),
+                ),
+              ],
               child: QuoteReceiptPage(quoteId: id),
             ),
           ),

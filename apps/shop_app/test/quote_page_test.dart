@@ -58,7 +58,7 @@ void main() {
 
   testWidgets('send succeeds: quoteSent + empty cart', (t) async {
     final products = sl<ProductRepository>();
-    final cart = CartCubit()
+    final cart = CartCubit(quotes: sl<QuoteService>())
       ..add((await products.byCode('229'))!)
       ..add((await products.byCode('229'))!)
       ..setQty('229', 24);
@@ -120,7 +120,7 @@ void main() {
 
   testWidgets('TASK 34-S4: tier chip beside the total follows the catalog switch', (t) async {
     final products = sl<ProductRepository>();
-    final cart = CartCubit()
+    final cart = CartCubit(quotes: sl<QuoteService>())
       ..add((await products.byCode('229'))!)
       ..setQty('229', 24);
     final catalog = CatalogCubit(repo: products)..load();
@@ -181,7 +181,7 @@ void main() {
 
   testWidgets('TASK 33-S2: offline send shows the queued message, not "sent"', (t) async {
     final products = sl<ProductRepository>();
-    final cart = CartCubit()
+    final cart = CartCubit(quotes: sl<QuoteService>())
       ..add((await products.byCode('229'))!)
       ..setQty('229', 24);
     final catalog = CatalogCubit(repo: products)..load();
@@ -288,7 +288,7 @@ void main() {
     });
 
     final products = sl<ProductRepository>();
-    final cart = CartCubit()..add((await products.byCode('229'))!);
+    final cart = CartCubit(quotes: sl<QuoteService>())..add((await products.byCode('229'))!);
     final catalog = CatalogCubit(repo: products)..load();
     final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
     final sync = SyncCubit(
@@ -412,7 +412,7 @@ void main() {
     final products = sl<ProductRepository>();
     final real136 = (await products.byCode('136'))!;
     final ghost = real136.copyWith(code: 'GHOST');
-    final cart = CartCubit()
+    final cart = CartCubit(quotes: sl<QuoteService>())
       ..add(ghost)
       ..setQty('GHOST', 3)
       ..add(real136)
@@ -445,7 +445,7 @@ void main() {
     await (db.update(db.products)..where((tbl) => tbl.id.equals(p229.id))).write(
       const ProductsCompanion(deletedAt: Value(1700000000000)),
     );
-    final cart = CartCubit()
+    final cart = CartCubit(quotes: sl<QuoteService>())
       ..add((await products.byCode('229'))!)
       ..setQty('229', 24);
     final catalog = CatalogCubit(repo: products)..load();
@@ -469,7 +469,7 @@ void main() {
 
   testWidgets('CART-SUBMIT floor: below-min blocks, cart retained', (t) async {
     final products = sl<ProductRepository>();
-    final cart = CartCubit()
+    final cart = CartCubit(quotes: sl<QuoteService>())
       ..add((await products.byCode('229'))!)
       ..setQty('229', 2);
     final catalog = CatalogCubit(repo: products)..load();
