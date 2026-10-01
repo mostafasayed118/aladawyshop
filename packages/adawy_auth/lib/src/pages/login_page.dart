@@ -3,6 +3,7 @@ import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../auth_error_l10n.dart';
 import '../cubit/auth_cubit.dart';
 
 /// Layer 1: password gate.
@@ -38,8 +39,9 @@ class _LoginPageState extends State<LoginPage> {
       body: BlocListener<AuthCubit, AuthState>(
         listener: (_, s) {
           if (s.status == AuthStatus.otpRequired) widget.onOtpRequired();
-          if (s.status == AuthStatus.error && s.message != null) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.message!)));
+          if (s.status == AuthStatus.error && s.code != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(str.authError(s.code!))));
           }
         },
         child: ListView(

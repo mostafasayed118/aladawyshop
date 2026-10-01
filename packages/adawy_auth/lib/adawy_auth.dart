@@ -8,6 +8,7 @@
 library;
 
 export 'src/auth_config.dart';
+export 'src/auth_error_l10n.dart';
 export 'src/auth_repository.dart';
 export 'src/cubit/auth_cubit.dart';
 export 'src/pages/biometric_page.dart';

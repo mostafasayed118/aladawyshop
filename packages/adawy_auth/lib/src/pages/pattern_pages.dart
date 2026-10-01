@@ -3,6 +3,7 @@ import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../auth_error_l10n.dart';
 import '../cubit/auth_cubit.dart';
 import 'pattern_lock.dart';
 
@@ -21,8 +22,9 @@ class PatternSetupPage extends StatelessWidget {
       body: BlocListener<AuthCubit, AuthState>(
         listener: (_, s) {
           if (s.status == AuthStatus.biometricRequired) onBiometricRequired();
-          if (s.status == AuthStatus.error && s.message != null) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.message!)));
+          if (s.status == AuthStatus.error && s.code != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(str.authError(s.code!))));
           }
         },
         child: ListView(
@@ -62,6 +64,10 @@ class PatternLockPage extends StatelessWidget {
       body: BlocListener<AuthCubit, AuthState>(
         listener: (_, s) {
           if (s.status == AuthStatus.biometricRequired) onBiometricRequired();
+          if (s.status == AuthStatus.error && s.code != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(str.authError(s.code!))));
+          }
         },
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.xl),

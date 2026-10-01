@@ -18,10 +18,28 @@ class SignUpOutcome {
   });
 }
 
-/// Typed auth error (bilingual message, like the frozen demo).
+/// Stable, locale-agnostic auth error codes (TASK 34-S7). [AuthFailure.code]
+/// carries one of these; pages map it to a localized AppStrings getter —
+/// backend text and credentials never reach the UI.
+enum AuthErrorCode {
+  invalidCredentials,
+  signupUnavailable,
+  signupFailed,
+  networkFallback,
+  otpWrong,
+  patternTooShort,
+  patternWrong,
+  biometricFailed,
+  biometricUnsupported,
+}
+
+/// Typed auth error. [code] is the stable machine code the UI localizes;
+/// [message] is a diagnostic-only token (never rendered by adawy_auth pages,
+/// never carries backend text or credentials).
 class AuthFailure {
+  final AuthErrorCode? code;
   final String message;
-  const AuthFailure(this.message);
+  const AuthFailure(this.message, {this.code});
 }
 
 /// Repository pattern: real Supabase sign-in with a demo fallback.
@@ -62,8 +80,8 @@ class AuthRepository {
   }) async {
     final backend = auth;
     if (backend == null) {
-      return const Left(
-          AuthFailure('التسجيل غير متاح الآن / Sign-up unavailable'));
+      return const Left(AuthFailure('auth.signup_unavailable',
+          code: AuthErrorCode.signupUnavailable));
     }
     try {
       final result = await backend.signUp(
@@ -83,13 +101,16 @@ class AuthRepository {
         needsEmailConfirmation: result.needsEmailConfirmation,
         signedIn: session != null,
       ));
-    } on SupabaseAuthException catch (e) {
-      return Left(AuthFailure(e.message));
+    } on SupabaseAuthException catch (_) {
+      // No backend passthrough: a stable code, localized by the page.
+      return const Left(
+          AuthFailure('auth.signup_failed', code: AuthErrorCode.signupFailed));
     }
   }
 
   Future<Either<AuthFailure, String>> login(String email, String pass) async {
     final backend = auth;
+    var backendTrouble = false;
     if (backend != null) {
       try {
         final session = await backend.signInWithPassword(email: email, password: pass);
@@ -102,18 +123,23 @@ class AuthRepository {
       } on SupabaseAuthException catch (e) {
         // A credential rejection is final — do not fall through to the demo
         // gate, or a wrong password would be silently accepted locally.
+        // D1: no backend text, no hardcoded fallback — code only.
         if (e.statusCode == 400 || e.statusCode == 401 || e.statusCode == 422) {
-          return Left(AuthFailure(
-              '${e.message}\n'
-              'Wrong credentials — check the email and password.'));
+          return const Left(AuthFailure('auth.invalid_credentials',
+              code: AuthErrorCode.invalidCredentials));
         }
         // Network/server trouble: fall through to the offline demo gate.
+        backendTrouble = true;
       }
     }
-    return _demoLogin(email, pass);
+    return _demoLogin(email, pass, backendTrouble: backendTrouble);
   }
 
-  Future<Either<AuthFailure, String>> _demoLogin(String email, String pass) async {
+  Future<Either<AuthFailure, String>> _demoLogin(
+    String email,
+    String pass, {
+    bool backendTrouble = false,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 700));
     if (email.trim() == config.demoEmail && pass == config.demoPassword) {
       // DEMO token: NOT a JWT. Sync calls carrying it are anonymous.
@@ -121,9 +147,15 @@ class AuthRepository {
       await store.setOtpVerified(false);
       return const Right('otp_required');
     }
+    // D2: the failure NEVER embeds demoEmail/demoPassword — the page
+    // localizes the code; the login hint pill shows the demo credentials
+    // when the app injects them.
     return Left(AuthFailure(
-        'بيانات غلط — جرّب ${config.demoEmail} / ${config.demoPassword}\n'
-        'Wrong credentials — try ${config.demoEmail} / ${config.demoPassword}'));
+      backendTrouble ? 'auth.network_fallback' : 'auth.invalid_credentials',
+      code: backendTrouble
+          ? AuthErrorCode.networkFallback
+          : AuthErrorCode.invalidCredentials,
+    ));
   }
 
   Future<Either<AuthFailure, bool>> verifyOtp(String code) async {
@@ -132,7 +164,8 @@ class AuthRepository {
       await store.setOtpVerified(true);
       return const Right(true);
     }
-    return const Left(AuthFailure('كود OTP غلط / Wrong OTP code'));
+    return const Left(
+        AuthFailure('auth.otp_wrong', code: AuthErrorCode.otpWrong));
   }
 
   Future<bool> canUseBiometrics() async {
@@ -151,9 +184,12 @@ class AuthRepository {
         biometricOnly: false,
       );
       if (ok) return const Right(true);
-      return const Left(AuthFailure('فشل التحقق البيومتري / Biometric failed'));
-    } catch (e) {
-      return Left(AuthFailure('الجهاز لا يدعم البصمة: $e'));
+      return const Left(AuthFailure('auth.biometric_failed',
+          code: AuthErrorCode.biometricFailed));
+    } catch (_) {
+      // D5: never interpolate the raw device exception into user-visible text.
+      return const Left(AuthFailure('auth.biometric_unsupported',
+          code: AuthErrorCode.biometricUnsupported));
     }
   }
 }

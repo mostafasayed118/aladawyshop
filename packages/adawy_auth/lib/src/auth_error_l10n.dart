@@ -1,0 +1,20 @@
+import 'package:adawy_l10n/l10n_x.dart';
+
+import 'auth_repository.dart';
+
+/// TASK 34-S7: the ONLY place auth codes become user-visible text.
+/// Pages render [authError] — never the raw [AuthFailure.message], which is
+/// a diagnostic-only token free of backend text and credentials.
+extension AuthErrorL10n on AppStrings {
+  String authError(AuthErrorCode code) => switch (code) {
+        AuthErrorCode.invalidCredentials => authInvalidCredentials,
+        AuthErrorCode.signupUnavailable => authSignupUnavailable,
+        AuthErrorCode.signupFailed => authSignupFailed,
+        AuthErrorCode.networkFallback => authNetworkFallback,
+        AuthErrorCode.otpWrong => authOtpWrong,
+        AuthErrorCode.patternTooShort => authPatternTooShort,
+        AuthErrorCode.patternWrong => authPatternWrong,
+        AuthErrorCode.biometricFailed => authBiometricFailed,
+        AuthErrorCode.biometricUnsupported => authBiometricUnsupported,
+      };
+}

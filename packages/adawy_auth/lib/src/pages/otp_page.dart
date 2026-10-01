@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pinput/pinput.dart';
+import '../auth_error_l10n.dart';
 import '../cubit/auth_cubit.dart';
 
 /// Layer 2: two-factor OTP. [onPatternSetup]/[onPatternRequired] must
@@ -38,8 +39,9 @@ class OtpPage extends StatelessWidget {
         listener: (_, s) {
           if (s.status == AuthStatus.patternSetup) onPatternSetup();
           if (s.status == AuthStatus.patternRequired) onPatternRequired();
-          if (s.status == AuthStatus.error && s.message != null) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.message!)));
+          if (s.status == AuthStatus.error && s.code != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(str.authError(s.code!))));
           }
         },
         child: ListView(

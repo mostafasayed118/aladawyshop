@@ -236,13 +236,18 @@ void main() {
       await cubit.close();
     });
 
-    test('error message points at the injected credentials', () async {
+    test('demo failure maps to a stable code and leaks NO credentials (D2)',
+        () async {
       final store = SecureStorageService(MemorySecureStorage());
       final repo = AuthRepository(store, testConfig, FakeBio());
       final r = await repo.login('x', 'y');
       expect(r.isLeft(), isTrue);
       r.fold(
-        (f) => expect(f.message, contains('test@adawy.test')),
+        (f) {
+          expect(f.code, AuthErrorCode.invalidCredentials);
+          expect(f.message, isNot(contains('test@adawy.test')));
+          expect(f.message, isNot(contains('Test#1234')));
+        },
         (_) => fail('expected Left'),
       );
     });

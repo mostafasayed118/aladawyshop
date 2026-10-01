@@ -55,6 +55,24 @@ class AppStrings {
       isAr ? 'فعّل الدخول بالبصمة أو Passkey للحماية الكاملة' : 'Enable biometric or Passkey for full protection';
   String get bioCta => isAr ? 'تحقق بالبصمة / Passkey' : 'Verify with Biometric / Passkey';
   String get bioSkip => isAr ? 'تخطي (وضع الديمو)' : 'Skip (demo mode)';
+  // Auth failure codes (TASK 34-S7): the repository/cubit emit stable codes;
+  // pages map them here — backend text and credentials never reach the UI.
+  String get authInvalidCredentials =>
+      isAr ? 'البريد الإلكتروني أو كلمة السر غلط — حاول تاني' : 'Wrong email or password — try again';
+  String get authSignupUnavailable =>
+      isAr ? 'التسجيل غير متاح الآن' : 'Sign-up unavailable right now';
+  String get authSignupFailed =>
+      isAr ? 'تعذر إنشاء الحساب — راجع البيانات وحاول تاني' : "Couldn't create the account — check the details and try again";
+  String get authNetworkFallback =>
+      isAr ? 'مفيش اتصال بالسيرفر — اتأكد من الإنترنت وحاول تاني' : 'No server connection — check your internet and try again';
+  String get authOtpWrong => isAr ? 'كود OTP غلط' : 'Wrong OTP code';
+  String get authPatternTooShort =>
+      isAr ? 'ارسم ٤ نقط على الأقل' : 'Draw at least 4 dots';
+  String get authPatternWrong => isAr ? 'النمط غلط' : 'Wrong pattern';
+  String get authBiometricFailed =>
+      isAr ? 'فشل التحقق البيومتري' : 'Biometric verification failed';
+  String get authBiometricUnsupported =>
+      isAr ? 'الجهاز لا يدعم البصمة' : 'This device does not support biometrics';
 
   // ── Onboarding ──
   List<(String, String)> get onboarding => isAr
