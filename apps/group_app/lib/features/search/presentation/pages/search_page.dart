@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_l10n/app_strings_group.dart';
 import 'package:adawy_ui/adawy_ui.dart';
@@ -50,13 +52,37 @@ class _SearchView extends StatelessWidget {
   }
 }
 
-class _SearchBody extends StatelessWidget {
+/// TASK 34-P3: search keystrokes are debounced 250ms — the field updates
+/// live while the cubit filter fires once after typing settles.
+class _SearchBody extends StatefulWidget {
   final SearchState state;
 
   const _SearchBody({required this.state});
 
   @override
+  State<_SearchBody> createState() => _SearchBodyState();
+}
+
+class _SearchBodyState extends State<_SearchBody> {
+  Timer? _searchDebounce;
+
+  void _onQueryChanged(String q) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(
+      const Duration(milliseconds: 250),
+      () => context.read<SearchCubit>().setQuery(q),
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state;
     final str = context.str;
     final locale = Localizations.localeOf(context).languageCode;
     return Column(
@@ -64,7 +90,7 @@ class _SearchBody extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: TextField(
-            onChanged: context.read<SearchCubit>().setQuery,
+            onChanged: _onQueryChanged,
             decoration: InputDecoration(
               hintText: str.groupSearchHint,
               prefixIcon: const Icon(Icons.search_rounded),
