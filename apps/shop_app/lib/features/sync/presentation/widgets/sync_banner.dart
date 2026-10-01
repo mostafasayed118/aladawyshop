@@ -1,5 +1,6 @@
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -9,7 +10,8 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
 /// Sync status banner (sync-design.md §8): online/offline dot + pending
 /// counter + "sync now" + last successful sync. The trailing switch flips the
-/// DEMO-ONLY [ManualConnectivity] (stand-in for `connectivity_plus`).
+/// DEMO-ONLY [ManualConnectivity] (stand-in for `connectivity_plus`) —
+/// TASK 34-S14: debug builds only (see the kDebugMode gate below).
 class SyncBanner extends StatelessWidget {
   const SyncBanner({super.key});
 
@@ -100,10 +102,16 @@ class SyncBanner extends StatelessWidget {
                     label: Text(str.syncNow),
                   ),
                 ),
-              Switch(
-                value: s.online,
-                onChanged: (v) => sl<ManualConnectivity>().setOnline(v),
-              ),
+              // TASK 34-S14: the manual connectivity switch is a diagnostic
+              // tool for the DEMO-ONLY [ManualConnectivity] stand-in, not
+              // customer UI — release builds hide it entirely (kDebugMode is
+              // a compile-time constant, so the branch tree-shakes away).
+              // Tests are unaffected: the flutter test VM runs in debug mode.
+              if (kDebugMode)
+                Switch(
+                  value: s.online,
+                  onChanged: (v) => sl<ManualConnectivity>().setOnline(v),
+                ),
             ],
           ),
         );
