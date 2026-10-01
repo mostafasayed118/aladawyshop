@@ -11,6 +11,7 @@ import '../../../../injection.dart';
 import '../../../auth/data/chat_auth_boundary.dart';
 import '../../../auth/presentation/cubit/chat_auth_cubit.dart';
 import '../../../auth/presentation/cubit/staff_directory_cubit.dart';
+import '../../../../shared/widgets/auth_gate_sheet.dart';
 import '../../data/chat_cache.dart';
 import '../../data/realtime/chat_realtime_service.dart';
 import '../cubit/chat_inbox_cubit.dart';
@@ -61,52 +62,6 @@ class _GroupChatPageState extends State<GroupChatPage> {
     unawaited(_startRealtime(sl<ChatAuthCubit>().state));
   }
 
-  void _showAuthSheet(BuildContext context) {
-    final str = context.str;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                str.groupAuthSignedOutTitle,
-                style: Theme.of(context).textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                str.groupAuthSignedOutBody,
-                style: Theme.of(context).textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: () {
-                  Navigator.of(sheetContext).pop();
-                  context.push('/auth/login');
-                },
-                child: Text(str.groupAuthLoginCta),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                onPressed: () {
-                  Navigator.of(sheetContext).pop();
-                  context.push('/auth/signup');
-                },
-                child: Text(str.groupAuthCreateAccountCta),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
@@ -125,7 +80,7 @@ class _GroupChatPageState extends State<GroupChatPage> {
               // the shell's tab-tap moment.)
               if (_hadSession) {
                 _hadSession = false;
-                _showAuthSheet(context);
+                unawaited(showGroupAuthSheet(context));
               }
               return;
             }
@@ -147,7 +102,7 @@ class _GroupChatPageState extends State<GroupChatPage> {
               _ => _SignedOutView(
                 onLogin: () => context.push('/auth/login'),
                 onSignup: () => context.push('/auth/signup'),
-                errorText: state.status == ChatAuthStatus.error
+                errorText: state.status == ChatAuthStatus.failure
                     ? state.message
                     : null,
               ),
@@ -392,7 +347,7 @@ class _InboxSection extends StatelessWidget {
               child: Text(str.groupChatInboxLoading),
             ),
           ),
-          ChatInboxStatus.error => Center(
+          ChatInboxStatus.failure => Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Text(str.groupLoadError),

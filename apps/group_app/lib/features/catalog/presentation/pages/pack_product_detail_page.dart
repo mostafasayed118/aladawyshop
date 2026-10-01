@@ -123,7 +123,7 @@ class _PackDetailViewState extends State<_PackDetailView> {
             case CatalogStatus.initial:
             case CatalogStatus.loading:
               return const Center(child: CircularProgressIndicator());
-            case CatalogStatus.error:
+            case CatalogStatus.failure:
               return Center(child: Text(str.groupLoadError));
             case CatalogStatus.ready:
               final product = state.content!.packProducts

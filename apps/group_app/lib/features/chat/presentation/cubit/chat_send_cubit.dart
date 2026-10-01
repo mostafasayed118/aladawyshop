@@ -51,14 +51,14 @@ class MockChatSendGateway implements ChatSendGateway {
   }
 }
 
-enum ChatSendStatus { idle, sending, sent, error }
+enum ChatSendStatus { idle, sending, sent, failure }
 
 class ChatSendState extends Equatable {
   final ChatSendStatus status;
 
   const ChatSendState({this.status = ChatSendStatus.idle});
 
-  ChatSendState copyWith(ChatSendStatus? status) =>
+  ChatSendState copyWith({ChatSendStatus? status}) =>
       ChatSendState(status: status ?? this.status);
 
   @override
@@ -96,19 +96,20 @@ class ChatSendCubit extends Cubit<ChatSendState> {
   }) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty || state.status == ChatSendStatus.sending) return;
-    emit(state.copyWith(ChatSendStatus.sending));
+    emit(state.copyWith(status: ChatSendStatus.sending));
     try {
       final verdict = await _gateway.send(conversationId, trimmed);
       if (isClosed) return;
       emit(state.copyWith(
-        verdict is ChatSendSent ? ChatSendStatus.sent : ChatSendStatus.error,
+        status:
+            verdict is ChatSendSent ? ChatSendStatus.sent : ChatSendStatus.failure,
       ));
       await _reconcile(verdict);
     } catch (_) {
-      // Any transport throw collapses into the single error state — the UI
+      // Any transport throw collapses into the single failure state — the UI
       // surfaces one generic message (groupChatSendError), never internals.
       if (isClosed) return;
-      emit(state.copyWith(ChatSendStatus.error));
+      emit(state.copyWith(status: ChatSendStatus.failure));
     }
   }
 
@@ -132,5 +133,5 @@ class ChatSendCubit extends Cubit<ChatSendState> {
 
   /// Consumed by the UI after surfacing sent/error, so the next send
   /// starts from a clean idle state.
-  void reset() => emit(state.copyWith(ChatSendStatus.idle));
+  void reset() => emit(state.copyWith(status: ChatSendStatus.idle));
 }

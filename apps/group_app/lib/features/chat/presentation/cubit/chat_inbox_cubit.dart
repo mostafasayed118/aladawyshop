@@ -1,14 +1,16 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/chat_cache.dart';
 import '../../data/chat_database.dart';
 import '../../data/chat_models.dart';
+import '../../data/chat_tables.dart';
 import '../../data/realtime/chat_realtime_service.dart';
 
-enum ChatInboxStatus { initial, loading, ready, error }
+enum ChatInboxStatus { initial, loading, ready, failure }
 
 class ChatInboxState extends Equatable {
   final ChatInboxStatus status;
@@ -77,7 +79,7 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
       );
     } catch (_) {
       if (isClosed) return;
-      emit(state.copyWith(status: ChatInboxStatus.error));
+      emit(state.copyWith(status: ChatInboxStatus.failure));
     }
   }
 
@@ -97,17 +99,63 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     }
   }
 
-  /// Re-reads the open thread (and the list) — the realtime hook calls
-  /// this when messageUpdates fires.
+  /// Re-reads the list + the open thread. Used ONLY by the staff queue's
+  /// post-action reconcile (an assign/close mutates conversation rows
+  /// server-side, so an honest re-read is required there). The realtime
+  /// MESSAGE handler must NOT come through here — it patches state in
+  /// place ([onMessageDelivered]); a full re-read per message was the
+  /// pre-fix O(n) hot path.
   Future<void> refresh() async {
     final id = state.selectedId;
     await load();
     if (id != null) await select(id);
   }
 
+  /// A message DELIVERED by the realtime feed: patch the state in place —
+  /// upsert the single [MessageEntity] as a thread row (keeping the
+  /// createdAt-ascending order the cache guarantees) and patch the ONE
+  /// matching conversation row's lastMessageAt (advance-only). Zero cache
+  /// reads — the cache write itself already happened in the service.
+  void onMessageDelivered(MessageEntity m) {
+    final messages = [...state.messages]..removeWhere((e) => e.id == m.id);
+    final row = ChatMessage(
+      id: m.id,
+      conversationId: m.conversationId,
+      companyId: m.companyId,
+      senderId: m.senderId,
+      senderRole: m.senderRole,
+      senderName: m.senderName,
+      body: m.body,
+      clientMessageId: m.clientMessageId,
+      createdAt: m.createdAt,
+      sendStatus: ChatSendStatus.sent,
+    );
+    var at = messages.indexWhere((e) => e.createdAt > row.createdAt);
+    if (at < 0) at = messages.length;
+    messages.insert(at, row);
+
+    emit(
+      state.copyWith(
+        messages: messages,
+        conversations: [
+          for (final c in state.conversations)
+            if (c.id == m.conversationId) _patchLastMessage(c, m) else c,
+        ],
+      ),
+    );
+  }
+
+  /// Advance-only lastMessageAt patch: never regress a newer stamp.
+  ChatConversation _patchLastMessage(ChatConversation c, MessageEntity m) {
+    final last = c.lastMessageAt;
+    if (last != null && last >= m.createdAt) return c;
+    return c.copyWith(lastMessageAt: Value(m.createdAt));
+  }
+
   /// Attaches the live message feed for the selected thread: subscribes
-  /// [service] to the conversation and re-reads the cache on every matching
-  /// message event. No-op when no thread is selected. Idempotent per thread.
+  /// [service] to the conversation and patches state in place on every
+  /// matching message event ([onMessageDelivered]). No-op when no thread is
+  /// selected. Idempotent per thread.
   Future<void> watchThread(ChatRealtimeService service) async {
     final id = state.selectedId;
     if (id == null) return;
@@ -118,9 +166,7 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     await service.watchConversation(id);
     _messageSub = service.messageUpdates
         .where((m) => m.conversationId == id)
-        .listen((_) {
-          unawaited(refresh());
-        });
+        .listen(onMessageDelivered);
   }
 
   /// Detaches the live feed (cancels this cubit's stream tap + the service

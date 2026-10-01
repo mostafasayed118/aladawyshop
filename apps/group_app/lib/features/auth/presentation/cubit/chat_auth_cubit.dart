@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/chat_auth_boundary.dart';
 import '../../data/chat_auth_gateway.dart';
 
-enum ChatAuthStatus { unknown, signedOut, busy, verifyEmail, signedIn, error }
+enum ChatAuthStatus { unknown, signedOut, busy, verifyEmail, signedIn, failure }
 
 class ChatAuthState extends Equatable {
   final ChatAuthStatus status;
@@ -69,7 +69,7 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
     r.fold(
       (f) => emit(
         ChatAuthState(
-          status: ChatAuthStatus.error,
+          status: ChatAuthStatus.failure,
           message: f.message,
           identity: null,
         ),
@@ -78,7 +78,7 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
         if (identity == null) {
           emit(
             const ChatAuthState(
-              status: ChatAuthStatus.error,
+              status: ChatAuthStatus.failure,
               message:
                   'تعذّر الاتصال بالسيرفر — جرب تاني / Network unreachable — try again',
             ),
@@ -108,7 +108,7 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
     if (failure != null) {
       emit(
         ChatAuthState(
-          status: ChatAuthStatus.error,
+          status: ChatAuthStatus.failure,
           message: failure.message,
           identity: null,
         ),
@@ -133,7 +133,7 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
     if (identity == null) {
       emit(
         const ChatAuthState(
-          status: ChatAuthStatus.error,
+          status: ChatAuthStatus.failure,
           message: 'حصل خطأ — جرب تاني / Something went wrong — try again',
         ),
       );

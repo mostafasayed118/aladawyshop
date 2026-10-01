@@ -75,7 +75,7 @@ void main() {
       await cubit.send(conversationId: 'c1', text: 'hello');
       await _drain();
 
-      expect(statuses, [ChatSendStatus.sending, ChatSendStatus.error]);
+      expect(statuses, [ChatSendStatus.sending, ChatSendStatus.failure]);
       await sub.cancel();
       await cubit.close();
     });
@@ -88,7 +88,7 @@ void main() {
       await cubit.send(conversationId: 'c1', text: 'hello');
       await _drain();
 
-      expect(statuses, [ChatSendStatus.sending, ChatSendStatus.error]);
+      expect(statuses, [ChatSendStatus.sending, ChatSendStatus.failure]);
       await sub.cancel();
       await cubit.close();
     });
@@ -126,7 +126,7 @@ void main() {
         ScriptedGateway([const ChatSendFailed()]),
       );
       await cubit.send(conversationId: 'c1', text: 'hello');
-      expect(cubit.state.status, ChatSendStatus.error);
+      expect(cubit.state.status, ChatSendStatus.failure);
 
       cubit.reset();
       expect(cubit.state.status, ChatSendStatus.idle);

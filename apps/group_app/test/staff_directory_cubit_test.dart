@@ -67,7 +67,7 @@ void main() {
     () async {
       final cubit = StaffDirectoryCubit(_FakeRepo(throws: true));
       await cubit.load();
-      expect(cubit.state.status, StaffDirectoryStatus.error);
+      expect(cubit.state.status, StaffDirectoryStatus.failure);
       expect(cubit.state.networkError, isTrue);
       expect(cubit.state.isStaff, isFalse);
     },

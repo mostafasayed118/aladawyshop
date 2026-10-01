@@ -142,7 +142,7 @@ class _StaffTile extends StatelessWidget {
             // The cache will re-read from the server on the next load; the
             // refresh surfaces the action's effect from the cache path.
             unawaited(context.read<ChatInboxCubit>().refresh());
-          } else if (state.status == ThreadActionsStatus.error) {
+          } else if (state.status == ThreadActionsStatus.failure) {
             messenger.showSnackBar(
               SnackBar(content: Text(str.groupChatStaffActionError)),
             );

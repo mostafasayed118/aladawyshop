@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/staff_directory_repository.dart';
 
-enum StaffDirectoryStatus { initial, loading, ready, error }
+enum StaffDirectoryStatus { initial, loading, ready, failure }
 
 class StaffDirectoryState extends Equatable {
   final StaffDirectoryStatus status;
@@ -62,7 +62,7 @@ class StaffDirectoryCubit extends Cubit<StaffDirectoryState> {
       if (isClosed) return;
       final isStaff = role == GroupRole.admin || role == GroupRole.manager;
       emit(
-        StaffDirectoryState(
+        state.copyWith(
           status: StaffDirectoryStatus.ready,
           isStaff: isStaff,
           role: role,
@@ -71,7 +71,7 @@ class StaffDirectoryCubit extends Cubit<StaffDirectoryState> {
     } on DioException {
       if (isClosed) return;
       emit(
-        state.copyWith(status: StaffDirectoryStatus.error, networkError: true),
+        state.copyWith(status: StaffDirectoryStatus.failure, networkError: true),
       );
     }
   }

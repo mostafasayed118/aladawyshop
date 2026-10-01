@@ -23,24 +23,27 @@ class CatalogCubit extends Cubit<CatalogState> {
       ));
     } on FormatException catch (e) {
       emit(state.copyWith(
-        status: CatalogStatus.error,
-        error: e.message,
+        status: CatalogStatus.failure,
+        failure: e.message,
       ));
     }
   }
 }
 
-enum CatalogStatus { initial, loading, ready, error }
+enum CatalogStatus { initial, loading, ready, failure }
 
 class CatalogState extends Equatable {
   final CatalogStatus status;
   final CatalogContent? content;
-  final String? error;
+
+  /// Technical failure detail (debug/parity only — the UI shows the
+  /// localized groupLoadError line, never this).
+  final String? failure;
 
   const CatalogState({
     required this.status,
     this.content,
-    this.error,
+    this.failure,
   });
 
   const CatalogState.initial() : this(status: CatalogStatus.initial);
@@ -48,14 +51,14 @@ class CatalogState extends Equatable {
   CatalogState copyWith({
     CatalogStatus? status,
     CatalogContent? content,
-    String? error,
+    String? failure,
   }) =>
       CatalogState(
         status: status ?? this.status,
         content: content ?? this.content,
-        error: error,
+        failure: failure,
       );
 
   @override
-  List<Object?> get props => [status, content, error];
+  List<Object?> get props => [status, content, failure];
 }

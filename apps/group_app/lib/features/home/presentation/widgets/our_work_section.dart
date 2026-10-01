@@ -33,7 +33,7 @@ class OurWorkSection extends StatelessWidget {
                 padding: EdgeInsets.all(16),
                 child: Center(child: CircularProgressIndicator()),
               );
-            case CatalogStatus.error:
+            case CatalogStatus.failure:
               return Padding(
                 padding: const EdgeInsets.all(16),
                 child: Center(child: Text(str.groupLoadError)),

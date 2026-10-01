@@ -38,7 +38,7 @@ class _CompaniesView extends StatelessWidget {
           switch (state.status) {
             case CompaniesStatus.loading:
               return const Center(child: CircularProgressIndicator());
-            case CompaniesStatus.error:
+            case CompaniesStatus.failure:
               return Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

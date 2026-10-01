@@ -95,7 +95,7 @@ class _GroupSignupPageState extends State<GroupSignupPage> {
                 ),
                 onSubmitted: (_) => _submit(),
               ),
-              if (state.status == ChatAuthStatus.error) ...[
+              if (state.status == ChatAuthStatus.failure) ...[
                 const SizedBox(height: 12),
                 Text(
                   state.message ?? str.groupAuthGenericError,

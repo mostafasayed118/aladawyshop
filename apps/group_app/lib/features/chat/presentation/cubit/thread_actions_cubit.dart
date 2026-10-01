@@ -56,7 +56,7 @@ class MockThreadActionsGateway implements ThreadActionsGateway {
 /// working to spin the right button.
 enum ThreadActionKind { assign, close }
 
-enum ThreadActionsStatus { idle, working, done, error }
+enum ThreadActionsStatus { idle, working, done, failure }
 
 class ThreadActionsState extends Equatable {
   final ThreadActionsStatus status;
@@ -105,24 +105,23 @@ class ThreadActionsCubit extends Cubit<ThreadActionsState> {
     // Single in-flight guard: a second call (either verb) while one action
     // is working is ignored.
     if (state.status == ThreadActionsStatus.working) return;
-    emit(ThreadActionsState(status: ThreadActionsStatus.working, kind: kind));
+    emit(state.copyWith(status: ThreadActionsStatus.working, kind: kind));
     try {
       final verdict = await call();
       if (isClosed) return;
       emit(
-        ThreadActionsState(
+        state.copyWith(
           status: verdict is ThreadActionsSent
               ? ThreadActionsStatus.done
-              : ThreadActionsStatus.error,
-          kind: kind,
+              : ThreadActionsStatus.failure,
         ),
       );
     } catch (_) {
-      // Any transport throw collapses into the single error state — the UI
+      // Any transport throw collapses into the single failure state — the UI
       // surfaces one generic message (groupChatStaffActionError), never
       // internals.
       if (isClosed) return;
-      emit(ThreadActionsState(status: ThreadActionsStatus.error, kind: kind));
+      emit(state.copyWith(status: ThreadActionsStatus.failure));
     }
   }
 

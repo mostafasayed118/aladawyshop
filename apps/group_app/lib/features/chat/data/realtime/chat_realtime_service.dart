@@ -68,6 +68,7 @@ class ChatRealtimeService {
   }
 
   /// Sign-out / teardown: drop all subscriptions + unauth the socket.
+  /// Restart-safe: the streams stay open so the service can start again.
   Future<void> stop() async {
     for (final sub in _messageSubs.values) {
       await sub.cancel();
@@ -78,6 +79,19 @@ class ChatRealtimeService {
     _customerId = null;
     _authed = false;
     await socket.setAuth(null);
+  }
+
+  bool _disposed = false;
+
+  /// TERMINAL teardown: [stop] + close both broadcast controllers. After
+  /// this the service is dead for good (listening to either stream throws)
+  /// — later events are no-ops (the isClosed guards in the handlers).
+  Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
+    await stop();
+    await _messagesController.close();
+    await _conversationsController.close();
   }
 
   void _onConversation(ConversationEntity e) {

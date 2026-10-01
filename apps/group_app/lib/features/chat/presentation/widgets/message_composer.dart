@@ -49,7 +49,7 @@ class _MessageComposerState extends State<MessageComposer> {
           if (state.status == ChatSendStatus.sent) {
             _controller.clear();
             context.read<ChatSendCubit>().reset();
-          } else if (state.status == ChatSendStatus.error) {
+          } else if (state.status == ChatSendStatus.failure) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(str.groupChatSendError)),
             );

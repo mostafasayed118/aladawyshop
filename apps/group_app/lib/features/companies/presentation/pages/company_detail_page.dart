@@ -56,7 +56,7 @@ class _CompanyDetailView extends StatelessWidget {
           switch (state.status) {
             case CompaniesStatus.loading:
               return const Center(child: CircularProgressIndicator());
-            case CompaniesStatus.error:
+            case CompaniesStatus.failure:
               return Center(child: Text(str.groupLoadError));
             case CompaniesStatus.ready:
               final content = state.content!;

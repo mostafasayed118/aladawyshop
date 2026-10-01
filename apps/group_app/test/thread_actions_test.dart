@@ -256,7 +256,7 @@ void main() {
 
       expect(statuses, [
         ThreadActionsStatus.working,
-        ThreadActionsStatus.error,
+        ThreadActionsStatus.failure,
       ]);
       expect(cubit.state.kind, ThreadActionKind.assign);
       await sub.cancel();
@@ -273,7 +273,7 @@ void main() {
 
       expect(statuses, [
         ThreadActionsStatus.working,
-        ThreadActionsStatus.error,
+        ThreadActionsStatus.failure,
       ]);
       await sub.cancel();
       await cubit.close();
@@ -302,7 +302,7 @@ void main() {
         ScriptedGateway([const ThreadActionsFailed()]),
       );
       await cubit.assignToMe('c1');
-      expect(cubit.state.status, ThreadActionsStatus.error);
+      expect(cubit.state.status, ThreadActionsStatus.failure);
 
       cubit.reset();
       expect(cubit.state.status, ThreadActionsStatus.idle);

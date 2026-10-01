@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../shared/content/group_content_models.dart';
 import '../../../../shared/content/group_content_repository.dart';
 
-enum HomeStatus { loading, ready, error }
+enum HomeStatus { loading, ready, failure }
 
 class HomeState extends Equatable {
   final HomeStatus status;
@@ -34,9 +34,9 @@ class HomeCubit extends Cubit<HomeState> {
     emit(state.copyWith(status: HomeStatus.loading));
     try {
       final content = await _repo.load();
-      emit(HomeState(status: HomeStatus.ready, content: content));
+      emit(state.copyWith(status: HomeStatus.ready, content: content));
     } on Object {
-      emit(const HomeState(status: HomeStatus.error));
+      emit(state.copyWith(status: HomeStatus.failure));
     }
   }
 }

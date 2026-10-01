@@ -20,6 +20,15 @@ class ProductCard extends StatelessWidget {
     this.width = 150,
   });
 
+  /// Decode budget: display width × DPR, clamped to the bundled masters'
+  /// native 600px. Stretch callers pass `double.infinity` — then (and for
+  /// any degenerate DPR) the decode caps at the source resolution.
+  int _cacheWidth(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    if (!width.isFinite || !dpr.isFinite || dpr <= 0) return 600;
+    return (width * dpr).round().clamp(1, 600);
+  }
+
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
@@ -44,6 +53,9 @@ class ProductCard extends StatelessWidget {
                   product.image,
                   width: double.infinity,
                   fit: BoxFit.cover,
+                  // Decode at display size (card width × DPR) — the bundled
+                  // 600×600 webp masters decode full-size otherwise.
+                  cacheWidth: _cacheWidth(context),
                   errorBuilder: (_, _, _) => Container(
                     color: scheme.surfaceContainerHighest,
                     alignment: Alignment.center,

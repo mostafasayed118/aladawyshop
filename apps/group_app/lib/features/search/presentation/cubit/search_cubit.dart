@@ -40,7 +40,7 @@ class SearchCubit extends Cubit<SearchState> {
       );
       emit(s);
     } on FormatException catch (e) {
-      emit(state.copyWith(status: SearchStatus.error, error: e.message));
+      emit(state.copyWith(status: SearchStatus.failure, failure: e.message));
     }
   }
 
@@ -107,7 +107,7 @@ class SearchCubit extends Cubit<SearchState> {
   }
 }
 
-enum SearchStatus { initial, loading, ready, error }
+enum SearchStatus { initial, loading, ready, failure }
 
 enum CatalogCompanyFilter { all, pack, supplies }
 
@@ -118,7 +118,10 @@ class SearchState extends Equatable {
   final String query;
   final CatalogCompanyFilter company;
   final List<CatalogHit> results;
-  final String? error;
+
+  /// Technical failure detail (debug/parity only — the UI shows the
+  /// localized groupLoadError line, never this).
+  final String? failure;
 
   const SearchState({
     required this.status,
@@ -127,7 +130,7 @@ class SearchState extends Equatable {
     this.query = '',
     this.company = CatalogCompanyFilter.all,
     this.results = const [],
-    this.error,
+    this.failure,
   });
 
   const SearchState.initial() : this(status: SearchStatus.initial);
@@ -139,7 +142,7 @@ class SearchState extends Equatable {
     String? query,
     CatalogCompanyFilter? company,
     List<CatalogHit>? results,
-    String? error,
+    String? failure,
   }) =>
       SearchState(
         status: status ?? this.status,
@@ -148,10 +151,10 @@ class SearchState extends Equatable {
         query: query ?? this.query,
         company: company ?? this.company,
         results: results ?? this.results,
-        error: error,
+        failure: failure,
       );
 
   @override
   List<Object?> get props =>
-      [status, content, companyNames, query, company, results, error];
+      [status, content, companyNames, query, company, results, failure];
 }

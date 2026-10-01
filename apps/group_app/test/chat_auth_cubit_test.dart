@@ -88,7 +88,7 @@ void main() {
         ),
       );
       await cubit.signIn('c@test.dev', 'bad');
-      expect(cubit.state.status, ChatAuthStatus.error);
+      expect(cubit.state.status, ChatAuthStatus.failure);
       expect(cubit.state.message, 'Invalid login credentials');
       expect(cubit.state.identity, isNull);
     });
@@ -100,7 +100,7 @@ void main() {
           _FakeGateway(loginHandler: () => const Right(null)),
         );
         await cubit.signIn('x@y.z', 'pw');
-        expect(cubit.state.status, ChatAuthStatus.error);
+        expect(cubit.state.status, ChatAuthStatus.failure);
         expect(cubit.state.message, contains('Network unreachable'));
       },
     );
@@ -145,7 +145,7 @@ void main() {
         ),
       );
       await cubit.createAccount('c@test.dev', 'pw', 'Mustafa');
-      expect(cubit.state.status, ChatAuthStatus.error);
+      expect(cubit.state.status, ChatAuthStatus.failure);
       expect(cubit.state.message, 'User already registered');
     });
 

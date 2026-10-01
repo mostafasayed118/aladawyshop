@@ -59,7 +59,7 @@ class _HomeViewState extends State<_HomeView> {
           switch (state.status) {
             case HomeStatus.loading:
               return const Center(child: CircularProgressIndicator());
-            case HomeStatus.error:
+            case HomeStatus.failure:
               return _ErrorView(onRetry: () => context.read<HomeCubit>().load());
             case HomeStatus.ready:
               return _HomeBody(

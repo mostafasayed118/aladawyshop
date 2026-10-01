@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../shared/content/group_content_models.dart';
 import '../../../../shared/content/group_content_repository.dart';
 
-enum CompaniesStatus { loading, ready, error }
+enum CompaniesStatus { loading, ready, failure }
 
 class CompaniesState extends Equatable {
   final CompaniesStatus status;
@@ -36,12 +36,14 @@ class CompaniesCubit extends Cubit<CompaniesState> {
     if (state.status == CompaniesStatus.ready) return;
     emit(state.copyWith(status: CompaniesStatus.loading));
     try {
-      emit(CompaniesState(
-        status: CompaniesStatus.ready,
-        content: await _repo.load(),
-      ));
+      emit(
+        state.copyWith(
+          status: CompaniesStatus.ready,
+          content: await _repo.load(),
+        ),
+      );
     } on Object {
-      emit(const CompaniesState(status: CompaniesStatus.error));
+      emit(state.copyWith(status: CompaniesStatus.failure));
     }
   }
 }

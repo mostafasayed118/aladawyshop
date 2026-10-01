@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:group_app/features/chat/data/chat_cache.dart';
@@ -192,6 +194,38 @@ void main() {
       socket.subscribedTopics.where((t) => t.startsWith('conversations:')),
       ['conversations:cust-1', 'conversations:cust-2'],
     );
+  });
+
+  test('dispose closes the broadcast streams (terminal teardown)', () async {
+    await service.startForCustomer(customerId: 'cust-1', accessToken: 'jwt-a');
+    await service.watchConversation('c1');
+    final convSub = socket.subscriptions.first;
+    final msgSub = socket.subscriptions.last;
+
+    await service.dispose();
+    expect(convSub.cancelled, isTrue);
+    expect(msgSub.cancelled, isTrue);
+    expect(socket.authTokens.last, isNull); // stop() ran inside dispose
+    // Both broadcast controllers are closed — a late listener gets onDone.
+    final messagesDone = Completer<void>();
+    service.messageUpdates.listen((_) {}, onDone: messagesDone.complete);
+    await messagesDone.future;
+    final conversationsDone = Completer<void>();
+    service.conversationUpdates.listen((_) {}, onDone: conversationsDone.complete);
+    await conversationsDone.future;
+    // A late event after dispose is a no-op (isClosed guards), never throws.
+    socket.emit('messages:c1', {
+      'id': 'm1',
+      'conversation_id': 'c1',
+      'company_id': 'group',
+      'sender_role': 'customer',
+      'sender_name': 'Mustafa',
+      'body': 'hello',
+      'created_at': 1000,
+    });
+    await Future<void>.delayed(Duration.zero);
+    // Double dispose is safe.
+    await service.dispose();
   });
 
   test('a cache write failure never kills the realtime stream', () async {

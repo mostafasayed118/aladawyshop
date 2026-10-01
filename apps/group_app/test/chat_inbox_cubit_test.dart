@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:group_app/features/chat/data/chat_cache.dart';
 import 'package:group_app/features/chat/data/chat_database.dart';
 import 'package:group_app/features/chat/data/chat_models.dart';
+import 'package:group_app/features/chat/data/realtime/chat_realtime_service.dart';
+import 'package:group_app/features/chat/data/realtime/chat_realtime_socket.dart';
 import 'package:group_app/features/chat/presentation/cubit/chat_inbox_cubit.dart';
 
 ConversationEntity _conversation({String id = 'c1'}) => ConversationEntity(
@@ -110,7 +112,7 @@ void main() {
   test('load: cache failure → error state (never throws)', () async {
     final cubit = ChatInboxCubit(_FailingCache(db));
     await cubit.load();
-    expect(cubit.state.status, ChatInboxStatus.error);
+    expect(cubit.state.status, ChatInboxStatus.failure);
     await cubit.close();
   });
 
@@ -127,6 +129,148 @@ void main() {
     expect(cubit.state.messages.single.id, 'm1');
     await cubit.close();
   });
+
+  test('watchThread + fake feed: 1 delivered message → NO cache re-read',
+      () async {
+    await cache.upsertConversation(_conversation());
+    final spy = _CountingCache(db, cache);
+    final service = ChatRealtimeService(socket: _InboxFakeSocket(), cache: cache);
+    await service.startForCustomer(customerId: 'cust-1', accessToken: 'jwt-a');
+
+    final cubit = ChatInboxCubit(spy);
+    await cubit.load();
+    await cubit.select('c1');
+    await cubit.watchThread(service);
+    final convReadsBefore = spy.reads.conversationReads;
+    expect(convReadsBefore, 1);
+    final msgReadsBefore = spy.reads.messageReads;
+    expect(msgReadsBefore, 1);
+
+    // The realtime service fires ONE delivered message (the real feed is
+    // the listen() source; here the fake socket proves the full wiring).
+    (service.socket as _InboxFakeSocket).emit('messages:c1', {
+      'id': 'm1',
+      'conversation_id': 'c1',
+      'company_id': 'group',
+      'sender_role': 'staff',
+      'sender_name': 'Support',
+      'body': 'hello from staff',
+      'created_at': 1500,
+    });
+    await Future<void>.delayed(Duration.zero);
+
+    expect(cubit.state.messages.single.id, 'm1');
+    expect(cubit.state.conversations.single.lastMessageAt, 1500);
+    // THE PROOF: the handler did zero cache reads — no load() full re-read.
+    expect(spy.reads.conversationReads, convReadsBefore);
+    expect(spy.reads.messageReads, msgReadsBefore);
+    await cubit.close();
+    await service.dispose();
+  });
+
+  test('onMessageDelivered: upsert keeps createdAt-ascending order', () async {
+    await cache.upsertConversation(_conversation());
+    await cache.upsertMessage(_message(id: 'm2', createdAt: 2000));
+    final cubit = ChatInboxCubit(cache);
+    await cubit.select('c1');
+    expect(cubit.state.messages.single.id, 'm2');
+
+    cubit.onMessageDelivered(_message(id: 'm1', createdAt: 1000));
+    cubit.onMessageDelivered(_message(id: 'm3', createdAt: 3000));
+    expect(
+      cubit.state.messages.map((m) => m.id).toList(),
+      ['m1', 'm2', 'm3'],
+    );
+    await cubit.close();
+  });
+
+  test('onMessageDelivered: same-id redelivery is an UPSERT, not a dupe',
+      () async {
+    await cache.upsertConversation(_conversation());
+    await cache.upsertMessage(_message(id: 'm1', createdAt: 1000));
+    final cubit = ChatInboxCubit(cache);
+    await cubit.select('c1');
+
+    cubit.onMessageDelivered(_message(id: 'm1', createdAt: 1000));
+    expect(cubit.state.messages, hasLength(1));
+    expect(cubit.state.messages.single.body, 'hello m1');
+    await cubit.close();
+  });
+
+  test('onMessageDelivered: lastMessageAt is advance-only', () async {
+    await cache.upsertConversation(_conversation());
+    final cubit = ChatInboxCubit(cache);
+    await cubit.load();
+
+    cubit.onMessageDelivered(_message(id: 'm1', createdAt: 5000));
+    expect(cubit.state.conversations.single.lastMessageAt, 5000);
+    // An older/stale row never regresses the stamp.
+    cubit.onMessageDelivered(_message(id: 'm0', createdAt: 2000));
+    expect(cubit.state.conversations.single.lastMessageAt, 5000);
+    await cubit.close();
+  });
+}
+
+class _CacheReads {
+  int conversationReads = 0;
+  int messageReads = 0;
+}
+
+/// Counts conversations()/messages() reads while delegating to the real
+/// cache — the spy behind the "1 message → no load call" proof.
+class _CountingCache extends ChatCache {
+  final ChatCache _inner;
+  final reads = _CacheReads();
+
+  _CountingCache(super.db, this._inner);
+
+  @override
+  Future<List<ChatConversation>> conversations() {
+    reads.conversationReads++;
+    return _inner.conversations();
+  }
+
+  @override
+  Future<List<ChatMessage>> messages(String conversationId) {
+    reads.messageReads++;
+    return _inner.messages(conversationId);
+  }
+}
+
+/// Minimal fake socket for the end-to-end handler wiring test.
+class _InboxFakeSocket implements ChatRealtimeSocket {
+  final Map<String, void Function(Map<String, dynamic>)> callbacks = {};
+
+  @override
+  Future<void> setAuth(String? token) async {}
+
+  @override
+  ChatRealtimeSubscription subscribeMessages({
+    required String conversationId,
+    required void Function(Map<String, dynamic> newRow) onChange,
+  }) {
+    callbacks['messages:$conversationId'] = onChange;
+    return _NoopSub();
+  }
+
+  @override
+  ChatRealtimeSubscription subscribeCustomerConversations({
+    required String customerId,
+    required void Function(Map<String, dynamic> newRow) onChange,
+  }) {
+    callbacks['conversations:$customerId'] = onChange;
+    return _NoopSub();
+  }
+
+  @override
+  Future<void> close() async {}
+
+  void emit(String key, Map<String, dynamic> row) => callbacks[key]!(row);
+}
+
+class _NoopSub implements ChatRealtimeSubscription {
+  @override
+  Future<void> cancel() async {}
 }
 
 /// Deterministic cache failure: a closed in-memory database answers selects

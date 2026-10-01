@@ -18,6 +18,7 @@ import '../../features/companies/presentation/pages/company_detail_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/search/presentation/pages/search_page.dart';
 import '../../injection.dart';
+import '../widgets/auth_gate_sheet.dart';
 
 /// Factory function, not a global: each GroupApp owns its own GoRouter so
 /// navigation state never leaks between instances (widget tests included).
@@ -138,56 +139,10 @@ class _GroupShell extends StatelessWidget {
         final cubit = sl<ChatAuthCubit>();
         await cubit.bootstrap();
         if (cubit.state.status == ChatAuthStatus.signedOut && context.mounted) {
-          _showAuthSheet(context);
+          unawaited(showGroupAuthSheet(context));
         }
       }());
     }
-  }
-
-  void _showAuthSheet(BuildContext context) {
-    final str = context.str;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                str.groupAuthSignedOutTitle,
-                style: Theme.of(context).textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                str.groupAuthSignedOutBody,
-                style: Theme.of(context).textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: () {
-                  Navigator.of(sheetContext).pop();
-                  context.push('/auth/login');
-                },
-                child: Text(str.groupAuthLoginCta),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                onPressed: () {
-                  Navigator.of(sheetContext).pop();
-                  context.push('/auth/signup');
-                },
-                child: Text(str.groupAuthCreateAccountCta),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   @override
