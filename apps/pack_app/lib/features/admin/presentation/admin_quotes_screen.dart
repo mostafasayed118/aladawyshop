@@ -4,15 +4,25 @@ import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../contact/contact_admin_repository.dart';
+import '../contact/contact_admin_section.dart';
 import '../data/pack_admin_auth.dart';
 import '../data/pack_admin_repository.dart';
 import 'admin_login_form.dart';
 import 'admin_quote_details.dart';
 
+/// Which console is active inside the admin screen. TASK CONTACT-ADMIN:
+/// the contact messages console joins the quotes console under one
+/// session — same login, same JWT, two RLS-backed reads.
+enum _AdminTab { quotes, messages }
+
 /// Admin console: hidden entry from the About tab, pushed as a full-screen
 /// route. Task 5.7 — entry is a real Supabase Auth login (email + password);
 /// the demo PIN is deleted. The session JWT authorizes the quotes read and
 /// row access is enforced by RLS — nothing secret lives in the client.
+/// TASK CONTACT-ADMIN: a segmented toggle adds the contact messages
+/// console under the SAME session (pack_contact_messages via
+/// pack_contact_admin_select RLS).
 ///
 /// Responsive (approved standard):
 /// mobile   — card list, tap opens a details bottom sheet
@@ -21,7 +31,17 @@ import 'admin_quote_details.dart';
 class AdminQuotesScreen extends StatefulWidget {
   final PackAdminRepository repo;
   final PackAdminAuth auth;
-  const AdminQuotesScreen({super.key, required this.repo, required this.auth});
+
+  /// Contact messages read — defaults to a [ContactAdminRepository] on the
+  /// SAME [auth] boundary (the /admin route injects auth from sl). Tests
+  /// inject a dio-backed fake here; router/injection stay untouched.
+  final ContactAdminRepository? contactRepo;
+  const AdminQuotesScreen({
+    super.key,
+    required this.repo,
+    required this.auth,
+    this.contactRepo,
+  });
 
   @override
   State<AdminQuotesScreen> createState() => _AdminQuotesScreenState();
@@ -36,6 +56,8 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
   bool _networkError = false;
   List<PackAdminQuote>? _quotes;
   PackAdminQuote? _selected;
+  _AdminTab _tab = _AdminTab.quotes;
+  ContactAdminRepository? _contactRepo;
 
   @override
   void initState() {
@@ -129,7 +151,34 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
     setState(() {
       _quotes = null;
       _selected = null;
+      _tab = _AdminTab.quotes;
       _passwordController.clear();
+    });
+  }
+
+  /// The contact console rides the SAME session: its repo defaults to the
+  /// screen's own auth boundary (the /admin route injects it from sl —
+  /// router/injection untouched).
+  Widget _contactBody() {
+    _contactRepo ??= widget.contactRepo ??
+        ContactAdminRepository(tokenProvider: () => widget.auth.accessToken());
+    return ContactAdminSection(
+      repo: _contactRepo!,
+      onUnauthorized: _onContactUnauthorized,
+    );
+  }
+
+  Future<void> _onContactUnauthorized() async {
+    // Same contract as a quotes 401/403: dead or non-admin session →
+    // sign out, back to the login form, never a stuck spinner.
+    await widget.auth.signOut();
+    if (!mounted) return;
+    setState(() {
+      _quotes = null;
+      _selected = null;
+      _tab = _AdminTab.quotes;
+      _loading = false;
+      _checkingSession = false;
     });
   }
 
@@ -169,7 +218,38 @@ class _AdminQuotesScreenState extends State<AdminQuotesScreen> {
               networkError: _networkError,
               onSubmitted: _signIn,
             )
-          : _quotesBody(str, tt, window),
+          : Column(
+              children: [
+                _tabBar(str),
+                Expanded(
+                  child: _tab == _AdminTab.quotes
+                      ? _quotesBody(str, tt, window)
+                      : _contactBody(),
+                ),
+              ],
+            ),
+    );
+  }
+
+  /// Quotes / messages toggle — visible only once signed in.
+  Widget _tabBar(AppStrings str) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: SegmentedButton<_AdminTab>(
+        segments: [
+          ButtonSegment(
+            value: _AdminTab.quotes,
+            label: Text(str.packContactAdminQuotesTab),
+          ),
+          ButtonSegment(
+            value: _AdminTab.messages,
+            label: Text(str.packContactAdminMessagesTab),
+          ),
+        ],
+        selected: {_tab},
+        onSelectionChanged: (selection) =>
+            setState(() => _tab = selection.first),
+      ),
     );
   }
 

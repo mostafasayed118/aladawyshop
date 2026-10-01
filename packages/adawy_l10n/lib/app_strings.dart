@@ -515,4 +515,18 @@ class AppStrings {
   String get packContactSuccessRef => isAr ? 'رقم المرجع' : 'Reference';
   String get packContactSuccessNew => isAr ? 'رسالة جديدة' : 'Send another';
   String get packContactSuccessHome => isAr ? 'الرئيسية' : 'Home';
+
+  // Admin contact messages section (TASK CONTACT-ADMIN): the messages
+  // console inside the admin screen, reading `pack_contact_messages` via
+  // the pack_contact_admin_select RLS policy. Tab labels + section strings;
+  // field/copy/error labels reuse the existing packAdmin*/packField* getters.
+  String get packContactAdminQuotesTab =>
+      isAr ? 'عروض الأسعار' : 'Quotes';
+  String get packContactAdminMessagesTab => isAr ? 'الرسايل' : 'Messages';
+  String get packContactAdminEmpty =>
+      isAr ? 'مفيش رسايل لسه' : 'No messages yet';
+  String get packContactAdminDetails =>
+      isAr ? 'تفاصيل الرسالة' : 'Message details';
+  String get packContactAdminMessageSection =>
+      isAr ? 'نص الرسالة' : 'Message';
 }
