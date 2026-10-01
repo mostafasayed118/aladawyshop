@@ -166,6 +166,18 @@ class OutboxService {
         const SyncOutboxCompanion(status: Value(OutboxStatus.acked)),
       );
 
+  /// TASK 34-P4: batched [markAcked] — ONE update for a whole chunk of
+  /// server-confirmed rows (same patch, same `updated_at` refresh). Additive;
+  /// the single-row method stays for one-off callers.
+  Future<void> markAckedAll(Iterable<String> ids) {
+    final idList = ids.toList();
+    if (idList.isEmpty) return Future.value();
+    return _updateStatus(
+      idList,
+      const SyncOutboxCompanion(status: Value(OutboxStatus.acked)),
+    );
+  }
+
   /// Records a failed attempt: `retry_count + 1` + `last_error`. At
   /// [maxAttempts] the row parks as `failed` for manual retry (§7);
   /// otherwise it returns to `pending` for the next trigger.

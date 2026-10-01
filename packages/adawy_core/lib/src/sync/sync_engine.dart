@@ -112,6 +112,9 @@ class SyncEngine {
         case BatchPushStatus.ok:
           // Correlate by key, never by position (TASK 27 risk #1).
           final byKey = {for (final v in outcome.rows) v.idempotencyKey: v};
+          // TASK 34-P4: acks batch into ONE update after the verdict sweep
+          // (was: one UPDATE per acked row inside the loop).
+          final ackedIds = <String>[];
           for (final row in chunk) {
             final verdict = byKey[row.idempotencyKey];
             if (verdict == null) {
@@ -120,7 +123,7 @@ class SyncEngine {
               failed++;
               await outbox.markFailed(row.id, 'missing_row_verdict');
             } else if (verdict.ok) {
-              await outbox.markAcked(row.id);
+              ackedIds.add(row.id);
               acked.add(AckedPush(
                 outboxId: row.id,
                 serverId: verdict.serverId!,
@@ -134,6 +137,7 @@ class SyncEngine {
               await outbox.markFailedFinal(row.id, verdict.error ?? 'row_final');
             }
           }
+          await outbox.markAckedAll(ackedIds);
         case BatchPushStatus.retryable:
           failed += chunk.length;
           for (final row in chunk) {
