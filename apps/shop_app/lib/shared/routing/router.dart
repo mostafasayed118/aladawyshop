@@ -56,7 +56,10 @@ Widget shopErrorPage(BuildContext context, GoRouterState state) {
   );
 }
 
-final shopRouter = GoRouter(
+/// Factory function, not a global: each ShopApp owns its own GoRouter so
+/// navigation state never leaks between instances (widget tests included) —
+/// pack/group parity.
+GoRouter buildShopRouter() => GoRouter(
   initialLocation: '/login',
   routes: [
     GoRoute(

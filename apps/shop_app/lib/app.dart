@@ -29,7 +29,7 @@ class ShopApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        routerConfig: shopRouter,
+        routerConfig: buildShopRouter(),
       ),
     );
   }
