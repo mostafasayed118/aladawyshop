@@ -6,12 +6,18 @@
 
 ## 1. SDK (pinned by environment, not FVM — yet)
 
-* Current SDK is the **system install**: `Flutter 3.49.0-1.0.pre-57 / Dart 3.12.2`
-  (same version the frozen demo runs on; verified by `flutter --version`).
+* Current SDK is the **system install**: `Flutter 3.47.5 stable / Dart 3.13.4`
+  (upgraded from `3.49.0-1.0.pre-57 / Dart 3.12.2` by TASK SDK-EXEC, 2026-10-01 —
+  the pre-release string ran ahead of stable, but stable now ships the newer Dart;
+  verified by `flutter --version`).
 * FVM is **not installed** on this machine, so there is no `.fvmrc`.
   SDK pinning is deferred to the first real stable upgrade — do not attempt `fvm use` blindly.
-* Every member pubspec uses `environment: sdk: ^3.12.0`. If `flutter analyze` ever complains
+* Every member pubspec uses `environment: sdk: ^3.12.0` (caret accepts 3.13.x — no edit
+  was needed for the 3.47.5 upgrade). If `flutter analyze` ever complains
   about an SDK constraint mismatch, fix it in this task — zero issues is the gate.
+* `flutter pub get` on the 3.47 toolchain auto-adds additive `analyzer.exclude`
+  blocks (`build/**`, platform dirs) to each member's `analysis_options.yaml`.
+  KEEP them (pure additions, upstream-recommended) — do not fight the tool.
 
 ## 2. Layout
 
@@ -223,6 +229,20 @@ adawy_monorepo/
      the other 0 (no quotes pull exists in the demo — the columns are not
      read anywhere yet). TODO(prod): when a quotes list/view is built,
      extend the payload to carry both totals or recompute server-side.
+   - **TASK SDK-EXEC (2026-10-01) — bump outcomes under Flutter 3.47.5 / Dart 3.13.4:**
+     KEPT: build_runner 2.16.1 (+ analyzer 13.3, build 4.0.11, `_fe_analyzer_shared` 103 —
+     solver-held), sqlite3 3.7.0 (root-declared), meta 1.19.0 + intl 0.20.3 (lock refresh).
+     **REVERTED (GOVERNANCE-HOLD):** `google_fonts` stays **8.2.1** — 9.0.0 pulls
+     `material_ui 1.5.0` which exports its own `TextTheme`, colliding with Flutter's in
+     `adawy_ui/lib/theme/app_theme.dart:12-14` (`cairoTextTheme` return type break);
+     bumping = rework of `_cairo`, separate task. `device_preview` stays **1.3.1** — the OLD
+     `ui.HitTestCallback` rejection is OBSOLETE (the API now EXISTS in 3.47.5:
+     `sky_engine/lib/ui/platform_dispatcher.dart:47,1401`), but 3.0.0 fails AOT anyway with a
+     NEW break: `DevicePreview` became a no-arg `BindingBase` class — the
+     `DevicePreview(enabled:, builder:)` widget call in `adawy_ui/lib/src/preview/adawy_preview.dart:23`
+     no longer compiles (`flutter build apk --release`, `:app:compileFlutterBuildRelease` red).
+     Bumping = API migration of `adawyPreview`, separate task. Update the adawy_ui yaml
+     comment when either lands.
 7. **Responsive standard (approved 2026-09-30, binding):** breakpoints
    mobile <600 / tablet 600–1023 / desktop >=1024; wide >=1440 is a
    content-cap ONLY (`AdawyContentWidth`), never a fourth layout.
@@ -251,13 +271,17 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
 ```
 
 * Codegen: generated `.g.dart` files are **committed** — analyze must pass with no
-  extra step. `build_runner 2.15` dropped `--delete-conflicting-outputs`; plain
-  `build` is the command (inside the `codegen` script).
+  extra step. `build_runner 2.15+` dropped `--delete-conflicting-outputs`; plain
+  `build` is the command (inside the `codegen` script). Verified byte-identical
+  `.g.dart` output on 2.16.1 (TASK SDK-EXEC).
 * Windows sqlite: `NativeDatabase.memory()` works out of the box in `flutter test`
-  (verified Task 3 spike, `sqlite3 3.5.2`) — no `sqlite3.dll` setup needed for tests.
+  (verified Task 3 spike on `sqlite3 3.5.2`, re-verified 3.7.0 — TASK SDK-EXEC) —
+  no `sqlite3.dll` setup needed for tests.
   Device sqlite comes from `sqlite3` 3.x itself (native assets) — do NOT add
   `sqlite3_flutter_libs`: `0.6.0+eol` is a no-op shim (verified T7 on pub.dev),
-  removed from `shop_app`.
+  removed from `shop_app` (the root pubspec still carries the shim for legacy
+  tooling + now declares `sqlite3: ^3.7.0` explicitly so the drift transitive
+  is lock-managed/upgradable — pub cannot target-upgrade an undeclared package).
 * New-app Android scaffold (mandatory — `pack_app`/`print_app` will hit the same
   Windows hole): copy the Kotlin-cache fix into `android/gradle.properties`
   (`kotlin.incremental=false` + `org.gradle.caching=false` + `org.gradle.daemon=false`,

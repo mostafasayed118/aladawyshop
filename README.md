@@ -13,7 +13,7 @@ GlassCard, AdawyAppBar, SectionHeader), `adawy_auth` (4-layer gate), `adawy_l10n
 
 ## Requirements
 
-- Flutter `3.49.0-1.0.pre-57` / Dart `3.12.2` (system install — no FVM yet)
+- Flutter `3.47.5 stable` / Dart `3.13.4` (system install — no FVM yet)
 - Melos **7.8.2 exact** — the global activation must match the workspace version:
 
 ```powershell
