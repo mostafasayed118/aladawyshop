@@ -1,11 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// One staff action's outcome. The real transport (PostgREST update on
-/// conversations, guarded server-side by `conversations_staff_update`)
-/// returns this verdict in a LATER wiring task; [MockThreadActionsGateway]
-/// scripts it for the demo and tests. Mirror of the ChatSendGateway
-/// boundary (G4b-CLIENT).
+/// One staff action's outcome. The real transport ([SupabaseThreadActionsGateway]
+/// in thread_actions_transport.dart) returns it from the RLS-guarded
+/// PostgREST update on conversations (server-side `conversations_staff_update`);
+/// [MockThreadActionsGateway] scripts it for tests. Mirror of the
+/// ChatSendGateway boundary (G4b-CLIENT).
 sealed class ThreadActionsVerdict {
   const ThreadActionsVerdict();
 }
@@ -19,19 +19,19 @@ class ThreadActionsFailed extends ThreadActionsVerdict {
 }
 
 /// Transport boundary for staff actions on one conversation. The real
-/// implementation (RLS-guarded PostgREST update) ships in a SEPARATE
-/// parallel task — this stays an interface + fake only; no network lives
-/// here.
+/// implementation (RLS-guarded PostgREST update) lives in
+/// thread_actions_transport.dart ([SupabaseThreadActionsGateway], DI as the
+/// queue view's default) — no network lives here.
 abstract class ThreadActionsGateway {
   Future<ThreadActionsVerdict> assignToMe(String conversationId);
   Future<ThreadActionsVerdict> closeThread(String conversationId);
 }
 
-/// Mock-first fake: simulates the network round-trip (300ms) and returns
+/// Test-only fake: simulates the network round-trip (300ms) and returns
 /// the VERDICTS QUEUED at construction, in order (default: always sent).
-/// The backend wiring task's real gateway will implement
-/// [ThreadActionsGateway] directly and drop in without touching the cubit
-/// or the queue view.
+/// The real gateway ([SupabaseThreadActionsGateway]) implements
+/// [ThreadActionsGateway] directly and is the queue view's default — the
+/// Mock drops in via the same gateway param in tests.
 class MockThreadActionsGateway implements ThreadActionsGateway {
   final List<ThreadActionsVerdict> verdicts;
   int _cursor = 0;
@@ -83,8 +83,8 @@ class ThreadActionsState extends Equatable {
   List<Object?> get props => [status, kind];
 }
 
-/// Staff actions on one conversation (G4b, Mock-first): idle -> working ->
-/// done/error. ONE in-flight action at a time across both verbs — the
+/// Staff actions on one conversation (G4b): idle -> working -> done/error.
+/// ONE in-flight action at a time across both verbs — the
 /// server-side flow (queued -> assigned -> closed) is sequential and the
 /// RLS-guarded update must not race concurrent taps.
 class ThreadActionsCubit extends Cubit<ThreadActionsState> {

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../injection.dart';
 import '../../../auth/data/staff_directory_repository.dart';
 import '../../data/chat_database.dart';
 import '../cubit/chat_inbox_cubit.dart';
@@ -31,12 +32,13 @@ bool staffQueueVisible({
 
 /// Staff queue section: the RLS-visible subset of [conversations] for
 /// [userId]/[role]; tap pushes the thread. Each tile mounts the G4b staff
-/// actions (assign to me / close) Mock-first — the gateway is injectable
-/// for tests, the default is the [MockThreadActionsGateway] fake, and the
-/// real transport plugs into the [ThreadActionsGateway] boundary (backend
-/// wiring task) without touching this widget. Rendered only for staff (the
-/// caller guards with [StaffDirectoryCubit]; a non-staff role yields the
-/// empty state, never a crash).
+/// actions (assign to me / close) — the gateway is injectable for tests;
+/// the default resolves the DI-registered real transport
+/// ([SupabaseThreadActionsGateway], wired in injection.dart) and the
+/// [MockThreadActionsGateway] fake stays available for tests via the same
+/// param. Rendered only for staff (the caller guards with
+/// [StaffDirectoryCubit]; a non-staff role yields the empty state, never a
+/// crash).
 class StaffQueueView extends StatelessWidget {
   final List<ChatConversation> conversations;
   final String userId;
@@ -128,7 +130,7 @@ class _StaffTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final str = context.str;
     return BlocProvider(
-      create: (_) => ThreadActionsCubit(gateway ?? MockThreadActionsGateway()),
+      create: (_) => ThreadActionsCubit(gateway ?? sl<ThreadActionsGateway>()),
       child: BlocConsumer<ThreadActionsCubit, ThreadActionsState>(
         listenWhen: (prev, curr) => prev.status != curr.status,
         listener: (context, state) {

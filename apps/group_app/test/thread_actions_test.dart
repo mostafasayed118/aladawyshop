@@ -14,6 +14,7 @@ import 'package:group_app/features/chat/data/chat_models.dart';
 import 'package:group_app/features/chat/presentation/cubit/chat_inbox_cubit.dart';
 import 'package:group_app/features/chat/presentation/cubit/thread_actions_cubit.dart';
 import 'package:group_app/features/chat/presentation/widgets/staff_queue_view.dart';
+import 'package:group_app/injection.dart';
 
 /// Immediate scripted gateway for cubit tests (no 300ms wait) — records
 /// every call it receives, shared script across both verbs.
@@ -121,6 +122,15 @@ Future<ChatInboxCubit> _pumpQueueView(
   Locale locale = const Locale('en'),
 }) async {
   final inbox = ChatInboxCubit(cache);
+  if (gateway == null) {
+    // No gateway injected — the queue view default resolves
+    // ThreadActionsGateway from DI (production registers the real
+    // SupabaseThreadActionsGateway in injection.dart; this suite stubs the
+    // Mock fake into the container).
+    sl.registerLazySingleton<ThreadActionsGateway>(
+      () => MockThreadActionsGateway(),
+    );
+  }
   // TALL viewport lesson (list tests): default test surface is too short —
   // pump with 1200px height so every tile + action row is built and
   // hittable.
@@ -175,6 +185,7 @@ void main() {
   });
 
   tearDown(() => db.close());
+  tearDown(() => sl.reset());
 
   group('ThreadActionsCubit', () {
     test('initial state is idle', () {
@@ -438,8 +449,8 @@ void main() {
       await _dismissSnackBar(tester);
     });
 
-    testWidgets('default gateway (no injection) is the Mock fake — assign '
-        'succeeds with the done SnackBar', (tester) async {
+    testWidgets('default gateway (no injection) resolves via DI — registered '
+        'Mock sends with the done SnackBar', (tester) async {
       await cache.upsertConversation(_conversation(id: 'c1'));
       await _pumpQueueView(tester, cache: cache);
 

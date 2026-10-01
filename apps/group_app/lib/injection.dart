@@ -14,7 +14,9 @@ import 'features/chat/data/chat_database.dart';
 import 'features/chat/data/chat_send_transport.dart';
 import 'features/chat/data/realtime/chat_realtime_service.dart';
 import 'features/chat/data/realtime/chat_realtime_socket.dart';
+import 'features/chat/data/thread_actions_transport.dart';
 import 'features/chat/presentation/cubit/chat_send_cubit.dart';
+import 'features/chat/presentation/cubit/thread_actions_cubit.dart';
 import 'features/companies/presentation/cubit/companies_cubit.dart';
 import 'features/home/presentation/cubit/home_cubit.dart';
 import 'features/search/presentation/cubit/search_cubit.dart';
@@ -103,6 +105,17 @@ Future<void> initDI() async {
   // transport. MockChatSendGateway stays a test-only fake.
   sl.registerLazySingleton<ChatSendGateway>(
     () => SupabaseChatSendGateway(
+      dio: sl(),
+      anonKey: sl<SupabaseConfig>().anonKey,
+      authBoundary: sl<ChatAuthBoundary>(),
+    ),
+  );
+  // G4b-STAFF-REAL: the staff queue's DEFAULT actions path — the real
+  // RLS-guarded PostgREST transport (conversations_staff_update enforces
+  // admin/manager server-side). MockThreadActionsGateway stays a test-only
+  // fake.
+  sl.registerLazySingleton<ThreadActionsGateway>(
+    () => SupabaseThreadActionsGateway(
       dio: sl(),
       anonKey: sl<SupabaseConfig>().anonKey,
       authBoundary: sl<ChatAuthBoundary>(),
