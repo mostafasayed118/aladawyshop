@@ -10,6 +10,7 @@ import 'features/admin/export/domain/xlsx_writer.dart';
 import 'features/builder/data/pack_api_client.dart';
 import 'features/builder/data/pack_repository.dart';
 import 'features/contact/data/contact_repository.dart';
+import 'features/contact/data/remote_contact_repository.dart';
 
 final sl = GetIt.instance;
 
@@ -43,9 +44,13 @@ Future<void> initDI() async {
         ? RemotePackRepository(PackApiClient(dio: sl<Dio>()))
         : MockPackRepository(),
   );
-  // Contact form (PACK NEXT): Mock-first — the real `pack-contact` backend
-  // is a later task. Mirrors the quote repo wiring above.
-  sl.registerLazySingleton<ContactRepository>(() => MockContactRepository());
+  // Contact form: Mock-first — opt into the real `pack-contact` backend
+  // with --dart-define=PACK_USE_CONTACT_API=true. Mirrors the quote repo
+  // wiring above.
+  const useContactApi = bool.fromEnvironment('PACK_USE_CONTACT_API');
+  sl.registerLazySingleton<ContactRepository>(() => useContactApi
+      ? RemoteContactRepository(PackContactApiClient(dio: sl<Dio>()))
+      : MockContactRepository());
   sl.registerLazySingleton<SupabaseAuthClient>(() => SupabaseAuthClient(
         dio: sl<Dio>(),
         supabaseUrl: sl<SupabaseConfig>().url,
