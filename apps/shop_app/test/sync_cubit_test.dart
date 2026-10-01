@@ -86,6 +86,43 @@ void main() {
     expect(pushT.calls, 0);
   });
 
+  test('TASK 33-S3: retryFailed resets failed rows and pushes them', () async {
+    final cubit = await makeCubit();
+    final r1 = await outbox.enqueue(
+        entityType: 'quote', entityId: 'q1', operation: SyncOperation.create, payloadJson: '{}');
+    final r2 = await outbox.enqueue(
+        entityType: 'quote', entityId: 'q2', operation: SyncOperation.create, payloadJson: '{}');
+    await outbox.markFailedFinal(r1.id, 'row_final');
+    await outbox.markFailedFinal(r2.id, 'row_final');
+    await settle();
+    expect(await outbox.failedCount(), 2);
+    expect(cubit.state.failed, 2); // own live stream, not the pending one
+    // runPush is pending-only — a stranded quote NEVER moves via syncNow.
+    await cubit.syncNow();
+    expect(pushT.calls, 0);
+    // The retry path: failed → pending → pushed → drained.
+    await cubit.retryFailed();
+    expect(pushT.calls, 2);
+    expect(await outbox.failedCount(), 0);
+    expect(await outbox.pendingCount(), 0);
+    expect(cubit.state.failed, 0);
+  });
+
+  test('TASK 33-S3: failed counter survives unrelated copies and success clears only lastError',
+      () async {
+    final cubit = await makeCubit();
+    final r1 = await outbox.enqueue(
+        entityType: 'quote', entityId: 'q1', operation: SyncOperation.create, payloadJson: '{}');
+    await outbox.markFailedFinal(r1.id, 'row_final');
+    await settle();
+    expect(cubit.state.failed, 1);
+    // An empty successful sync stamps lastSuccess + clears lastError, but a
+    // parked row must still be visible afterwards.
+    await cubit.syncNow();
+    expect(cubit.state.lastSuccess, isNotNull);
+    expect(cubit.state.failed, 1);
+  });
+
   test('syncAfterWrite debounces rapid writes into one push', () async {
     final cubit = await makeCubit();
     await outbox.enqueue(

@@ -62,6 +62,17 @@ class SyncBanner extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
+                    // TASK 33-S3: terminally failed rows are invisible in the
+                    // pending counter (pending-only by design) and lastError
+                    // is cleared by any later successful sync — so the failed
+                    // count renders on its own line, driven by failedCount.
+                    if (s.failed > 0)
+                      Text(
+                        str.failedSync(s.failed),
+                        style: tt.labelSmall?.copyWith(color: scheme.error),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                   ],
                 ),
               ),
@@ -70,6 +81,16 @@ class SyncBanner extends StatelessWidget {
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else if (s.failed > 0)
+                // Retry replaces sync-now while failed rows exist — it ends
+                // in the same push (syncNow), so nothing is lost.
+                Flexible(
+                  child: TextButton.icon(
+                    onPressed: cubit.retryFailed,
+                    icon: const Icon(Icons.replay_rounded, size: 18),
+                    label: Text(str.retry),
+                  ),
                 )
               else
                 Flexible(

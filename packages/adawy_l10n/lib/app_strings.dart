@@ -129,6 +129,11 @@ class AppStrings {
   String pendingSync(int n) => isAr ? '$n بانتظار المزامنة' : '$n pending sync';
   String lastSync(String time) => isAr ? 'آخر مزامنة ناجحة: $time' : 'Last synced: $time';
   String get syncFailed => isAr ? 'تعذرت المزامنة' : 'Sync failed';
+  // TASK 33-S3: terminally failed outbox rows (quotes here) — shown on their
+  // own red line in the sync banner; the retry button reuses str.retry.
+  String failedSync(int n) => isAr
+      ? 'فشل مزامنة $n عنصر'
+      : '$n item(s) failed to sync';
 
   String categoryLabel(String arKey) {
     if (isAr) return arKey;

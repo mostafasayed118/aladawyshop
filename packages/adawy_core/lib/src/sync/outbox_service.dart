@@ -67,6 +67,41 @@ class OutboxService {
     return query.watch().map((rows) => rows.firstOrNull?.read(count) ?? 0);
   }
 
+  /// TASK 33-S3: rows parked as terminally `failed` for this company (§7).
+  /// Counted separately from [pendingCount] because `failed` never re-enters
+  /// the auto-push stream — only the user's retry moves it, so hiding it in
+  /// the pending counter would make a stranded quote read as all-clear.
+  Future<int> failedCount() async {
+    final count = _db.syncOutbox.id.count();
+    final row = await (_db.selectOnly(_db.syncOutbox)
+          ..addColumns([count])
+          ..where(_db.syncOutbox.companyId.equals(companyId) &
+              _db.syncOutbox.status.equals(OutboxStatus.failed.name)))
+        .getSingleOrNull();
+    return row?.read(count) ?? 0;
+  }
+
+  /// Live version of [failedCount] — drives the sync banner's failed line.
+  Stream<int> watchFailedCount() {
+    final count = _db.syncOutbox.id.count();
+    final query = _db.selectOnly(_db.syncOutbox)
+      ..addColumns([count])
+      ..where(_db.syncOutbox.companyId.equals(companyId) &
+          _db.syncOutbox.status.equals(OutboxStatus.failed.name));
+    return query.watch().map((rows) => rows.firstOrNull?.read(count) ?? 0);
+  }
+
+  /// Ids of terminally `failed` rows, oldest first — the input for a bulk
+  /// [manualRetry] sweep (SyncCubit.retryFailed).
+  Future<List<String>> failedIds() {
+    final query = _db.select(_db.syncOutbox)
+      ..where((t) =>
+          t.companyId.equals(companyId) &
+          t.status.equals(OutboxStatus.failed.name))
+      ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]);
+    return query.map((r) => r.id).get();
+  }
+
   /// Exposed so app code can wrap its write + [enqueue] in one transaction.
   SyncSchemaDb get db => _db;
 

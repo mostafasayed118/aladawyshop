@@ -9,6 +9,7 @@ import 'package:shop_app/features/sync/services/connectivity.dart';
 class SyncState extends Equatable {
   final bool online;
   final int pending;
+  final int failed;
   final bool syncing;
   final DateTime? lastSuccess;
   final String? lastError;
@@ -16,6 +17,7 @@ class SyncState extends Equatable {
   const SyncState({
     this.online = true,
     this.pending = 0,
+    this.failed = 0,
     this.syncing = false,
     this.lastSuccess,
     this.lastError,
@@ -26,6 +28,7 @@ class SyncState extends Equatable {
   SyncState copy({
     bool? online,
     int? pending,
+    int? failed,
     bool? syncing,
     DateTime? lastSuccess,
     String? error,
@@ -33,13 +36,14 @@ class SyncState extends Equatable {
   }) => SyncState(
     online: online ?? this.online,
     pending: pending ?? this.pending,
+    failed: failed ?? this.failed,
     syncing: syncing ?? this.syncing,
     lastSuccess: lastSuccess ?? this.lastSuccess,
     lastError: clearError ? null : (error ?? lastError),
   );
 
   @override
-  List<Object?> get props => [online, pending, syncing, lastSuccess, lastError];
+  List<Object?> get props => [online, pending, failed, syncing, lastSuccess, lastError];
 }
 
 /// Owns the four foreground triggers (sync-design.md §3) + the §8 UI state.
@@ -54,6 +58,7 @@ class SyncCubit extends Cubit<SyncState> {
   final Duration writeDebounce;
 
   StreamSubscription? _pendingSub;
+  StreamSubscription? _failedSub;
   StreamSubscription? _onlineSub;
   Timer? _debounce;
 
@@ -67,6 +72,11 @@ class SyncCubit extends Cubit<SyncState> {
   }) : super(SyncState(online: connectivity.isOnline)) {
     _pendingSub = outbox.watchPendingCount().listen((n) {
       if (!isClosed) emit(state.copy(pending: n));
+    });
+    // TASK 33-S3: failed rows live outside the pending counter (pending-only
+    // by design) — without their own stream a stranded quote reads all-clear.
+    _failedSub = outbox.watchFailedCount().listen((n) {
+      if (!isClosed) emit(state.copy(failed: n));
     });
     _onlineSub = connectivity.stream.listen((online) {
       if (isClosed) return;
@@ -153,6 +163,18 @@ class SyncCubit extends Cubit<SyncState> {
     _debounce = Timer(writeDebounce, () => syncNow());
   }
 
+  /// TASK 33-S3 (§7): the only exit from terminal `failed` — reset every
+  /// failed row to `pending` (retry_count zeroed, idempotency key unchanged),
+  /// then one push attempt. Offline-safe: rows wait as `pending` for the
+  /// reconnect trigger, so the button works with the switch off too.
+  Future<void> retryFailed() async {
+    final ids = await outbox.failedIds();
+    for (final id in ids) {
+      await outbox.manualRetry(id);
+    }
+    if (ids.isNotEmpty) await syncNow();
+  }
+
   Future<void> refreshCount() async {
     try {
       final n = await outbox.pendingCount();
@@ -166,6 +188,7 @@ class SyncCubit extends Cubit<SyncState> {
   Future<void> close() {
     _debounce?.cancel();
     _pendingSub?.cancel();
+    _failedSub?.cancel();
     _onlineSub?.cancel();
     return super.close();
   }

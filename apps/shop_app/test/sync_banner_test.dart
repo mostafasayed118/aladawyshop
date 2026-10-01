@@ -102,4 +102,32 @@ void main() {
       await t.pump(const Duration(milliseconds: 200));
     }
   });
+
+  testWidgets('TASK 33-S3: failed rows show a red count + retry button that drains them', (t) async {
+    final r1 = await outbox.enqueue(
+        entityType: 'quote', entityId: 'q1', operation: SyncOperation.create, payloadJson: '{}');
+    final r2 = await outbox.enqueue(
+        entityType: 'quote', entityId: 'q2', operation: SyncOperation.create, payloadJson: '{}');
+    await outbox.markFailedFinal(r1.id, 'row_final');
+    await outbox.markFailedFinal(r2.id, 'row_final');
+    final cubit = makeCubit();
+    try {
+      await pumpBanner(t, cubit);
+      await t.pumpAndSettle();
+
+      expect(find.text('فشل مزامنة 2 عنصر'), findsOneWidget);
+      expect(find.text('إعادة المحاولة'), findsOneWidget);
+      // The retry button replaces sync-now while failed rows exist.
+      expect(find.text('مزامنة الآن'), findsNothing);
+
+      await t.tap(find.text('إعادة المحاولة'));
+      await t.pumpAndSettle();
+      expect(pushT.calls, 2);
+      expect(find.textContaining('فشل مزامنة'), findsNothing);
+      expect(find.textContaining('آخر مزامنة ناجحة'), findsOneWidget);
+    } finally {
+      await cubit.close();
+      await t.pump(const Duration(milliseconds: 200));
+    }
+  });
 }
