@@ -25,7 +25,7 @@ class SyncState extends Equatable {
 
   // CQ-06: lastError survives unrelated copies (a pending-count tick used
   // to wipe it). Pass clearError:true only on a confirmed success.
-  SyncState copy({
+  SyncState copyWith({
     bool? online,
     int? pending,
     int? failed,
@@ -63,9 +63,9 @@ class SyncCubit extends Cubit<SyncState> {
   final PullApplier quotesApply;
   final Duration writeDebounce;
 
-  StreamSubscription? _pendingSub;
-  StreamSubscription? _failedSub;
-  StreamSubscription? _onlineSub;
+  StreamSubscription<int>? _pendingSub;
+  StreamSubscription<int>? _failedSub;
+  StreamSubscription<bool>? _onlineSub;
   Timer? _debounce;
 
   SyncCubit({
@@ -79,17 +79,17 @@ class SyncCubit extends Cubit<SyncState> {
     this.writeDebounce = const Duration(seconds: 2),
   }) : super(SyncState(online: connectivity.isOnline)) {
     _pendingSub = outbox.watchPendingCount().listen((n) {
-      if (!isClosed) emit(state.copy(pending: n));
+      if (!isClosed) emit(state.copyWith(pending: n));
     });
     // TASK 33-S3: failed rows live outside the pending counter (pending-only
     // by design) — without their own stream a stranded quote reads all-clear.
     _failedSub = outbox.watchFailedCount().listen((n) {
-      if (!isClosed) emit(state.copy(failed: n));
+      if (!isClosed) emit(state.copyWith(failed: n));
     });
     _onlineSub = connectivity.stream.listen((online) {
       if (isClosed) return;
       final reconnected = !state.online && online;
-      emit(state.copy(online: online));
+      emit(state.copyWith(online: online));
       // Trigger 2 (§3): offline→online re-runs the app-open sequence
       // (recover + push + products pull). This subscription IS the
       // trigger — no separate watch call needed. Guarded against
@@ -105,7 +105,7 @@ class SyncCubit extends Cubit<SyncState> {
     try {
       await push.recover();
     } catch (e) {
-      if (!isClosed) emit(state.copy(error: appErrorMessage(e)));
+      if (!isClosed) emit(state.copyWith(error: appErrorMessage(e)));
     }
     await syncNow();
     try {
@@ -113,19 +113,19 @@ class SyncCubit extends Cubit<SyncState> {
       await quotesPull.pullScope(scope: 'quotes', apply: quotesApply);
       await refreshCount();
     } catch (e) {
-      if (!isClosed) emit(state.copy(error: appErrorMessage(e)));
+      if (!isClosed) emit(state.copyWith(error: appErrorMessage(e)));
     }
   }
 
   /// Manual "sync now" (§8 button). Skipped silently when offline/busy.
   Future<void> syncNow() async {
     if (state.syncing || !state.online) return;
-    emit(state.copy(syncing: true));
+    emit(state.copyWith(syncing: true));
     try {
       await push.runPush();
       if (!isClosed) {
         emit(
-          state.copy(
+          state.copyWith(
             syncing: false,
             lastSuccess: DateTime.now(),
             clearError: true,
@@ -134,7 +134,7 @@ class SyncCubit extends Cubit<SyncState> {
       }
     } catch (e) {
       if (!isClosed) {
-        emit(state.copy(syncing: false, error: appErrorMessage(e)));
+        emit(state.copyWith(syncing: false, error: appErrorMessage(e)));
       }
     }
     await refreshCount();
@@ -147,13 +147,13 @@ class SyncCubit extends Cubit<SyncState> {
       await onPulled();
       return;
     }
-    emit(state.copy(syncing: true));
+    emit(state.copyWith(syncing: true));
     try {
       await pull.pullScope(scope: 'products', apply: productsApply);
       await quotesPull.pullScope(scope: 'quotes', apply: quotesApply);
       if (!isClosed) {
         emit(
-          state.copy(
+          state.copyWith(
             syncing: false,
             lastSuccess: DateTime.now(),
             clearError: true,
@@ -162,7 +162,7 @@ class SyncCubit extends Cubit<SyncState> {
       }
     } catch (e) {
       if (!isClosed) {
-        emit(state.copy(syncing: false, error: appErrorMessage(e)));
+        emit(state.copyWith(syncing: false, error: appErrorMessage(e)));
       }
     }
     await onPulled();
@@ -190,9 +190,9 @@ class SyncCubit extends Cubit<SyncState> {
   Future<void> refreshCount() async {
     try {
       final n = await outbox.pendingCount();
-      if (!isClosed) emit(state.copy(pending: n));
+      if (!isClosed) emit(state.copyWith(pending: n));
     } catch (e) {
-      if (!isClosed) emit(state.copy(error: appErrorMessage(e)));
+      if (!isClosed) emit(state.copyWith(error: appErrorMessage(e)));
     }
   }
 

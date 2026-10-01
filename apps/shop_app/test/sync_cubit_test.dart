@@ -335,11 +335,11 @@ void main() {
     expect(pullT.calls, 3);
   });
 
-  test('copy preserves lastError until a success clears it (CQ-06)', () {
+  test('copyWith preserves lastError until a success clears it (CQ-06)', () {
     var s = const SyncState();
-    s = s.copy(error: 'x');
-    expect(s.copy(pending: 3).lastError, 'x');
-    expect(s.copy(pending: 3, clearError: true).lastError, isNull);
+    s = s.copyWith(error: 'x');
+    expect(s.copyWith(pending: 3).lastError, 'x');
+    expect(s.copyWith(pending: 3, clearError: true).lastError, isNull);
   });
 
   test('pull failure stores a generic lastError, kept then cleared (CQ-06/07)',
