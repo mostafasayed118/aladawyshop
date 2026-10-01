@@ -203,6 +203,31 @@ void main() {
     expect(await columnsAt(const Size(390, 1200)), 2); // mobile unchanged
   });
 
+  testWidgets('TASK 34-S5: search clear suffix appears with a query, tap restores the shelf', (t) async {
+    final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
+    await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
+    await t.pumpAndSettle();
+
+    // Empty query → no clear button.
+    expect(find.byIcon(Icons.close_rounded), findsNothing);
+
+    await t.enterText(find.byType(TextField), 'صنف مش موجودش خالص');
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+
+    // One tap clears the field AND the query — grid restored, no dead text.
+    await t.tap(find.byIcon(Icons.close_rounded));
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.close_rounded), findsNothing);
+    expect(find.text('صنف مش موجودش خالص'), findsNothing);
+    expect(find.text('كيس زيبر مكسرات'), findsOneWidget);
+    expect(cubit.state.query, isEmpty);
+
+    // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(milliseconds: 200));
+  });
+
   testWidgets('TASK 33-S1: zero hits → noResults guidance, clear filters → grid restored', (t) async {
     final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
     await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));

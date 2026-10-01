@@ -149,13 +149,32 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        TextField(
-                          controller: _searchController,
-                          onChanged: cubit.search,
-                          textInputAction: TextInputAction.search,
-                          decoration: InputDecoration(
-                            hintText: str.search,
-                            prefixIcon: const Icon(Icons.search_rounded),
+                        // TASK 34-S5: listening to the controller directly —
+                        // the clear suffix must appear/disappear with the
+                        // visible text, not with a cubit rebuild round-trip.
+                        ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _searchController,
+                          builder: (context, value, _) => TextField(
+                            controller: _searchController,
+                            onChanged: cubit.search,
+                            textInputAction: TextInputAction.search,
+                            decoration: InputDecoration(
+                              hintText: str.search,
+                              prefixIcon: const Icon(Icons.search_rounded),
+                              // Suffix only when there is something to clear;
+                              // semantics via the existing clearFilters string
+                              // (the empty state equates query + filters).
+                              suffixIcon: value.text.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      tooltip: str.clearFilters,
+                                      icon: const Icon(Icons.close_rounded),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        cubit.search('');
+                                      },
+                                    ),
+                            ),
                           ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
