@@ -85,7 +85,7 @@ class _ContactForm extends StatelessWidget {
                 maxLines: 4,
                 onChanged: cubit.updateMessageText,
               ),
-              if (state.submitFailed) ...[
+              if (state.failure != null) ...[
                 const SizedBox(height: 8),
                 Text(str.packContactError,
                     style: tt.bodySmall?.copyWith(color: scheme.error)),

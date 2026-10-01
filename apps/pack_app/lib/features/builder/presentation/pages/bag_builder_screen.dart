@@ -216,7 +216,7 @@ class _Wizard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (state.submitFailed) ...[
+              if (state.failure != null) ...[
                 const SizedBox(height: 8),
                 Text(str.packSubmitError,
                     style: tt.bodySmall?.copyWith(color: scheme.error),

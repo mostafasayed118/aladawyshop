@@ -8,17 +8,23 @@ import '../../data/remote_contact_repository.dart';
 /// One contact-form state: the message being typed and the submit outcome.
 /// Validation gates mirror the quote flow's client rules (name present,
 /// email contains '@', phone at least 6 chars).
+/// TASK T6: the submit outcome carries the TYPED failure (`failure != null`
+/// means failed) instead of a bare bool flag.
 class ContactState extends Equatable {
   final ContactMessage message;
   final bool isSubmitting;
   final String? submittedRef;
-  final bool submitFailed;
+
+  /// Set when [ContactRepository.submitContact] returned [ContactFailure];
+  /// the UI renders the localized error, [ContactFailure.detail] stays
+  /// diagnostic.
+  final ContactFailure? failure;
 
   const ContactState({
     this.message = const ContactMessage(),
     this.isSubmitting = false,
     this.submittedRef,
-    this.submitFailed = false,
+    this.failure,
   });
 
   bool get isDone => submittedRef != null;
@@ -34,19 +40,20 @@ class ContactState extends Equatable {
     ContactMessage? message,
     bool? isSubmitting,
     String? submittedRef,
-    bool? submitFailed,
+    ContactFailure? failure,
+    bool clearFailure = false,
   }) {
     return ContactState(
       message: message ?? this.message,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       submittedRef: submittedRef ?? this.submittedRef,
-      submitFailed: submitFailed ?? this.submitFailed,
+      failure: clearFailure ? null : (failure ?? this.failure),
     );
   }
 
   @override
   List<Object?> get props =>
-      [message, isSubmitting, submittedRef, submitFailed];
+      [message, isSubmitting, submittedRef, failure];
 }
 
 class ContactCubit extends Cubit<ContactState> {
@@ -74,13 +81,14 @@ class ContactCubit extends Cubit<ContactState> {
 
   Future<void> submit() async {
     if (!state.canSubmit || state.isSubmitting) return;
-    emit(state.copyWith(isSubmitting: true, submitFailed: false));
+    emit(state.copyWith(isSubmitting: true, clearFailure: true));
     final result = await repo.submitContact(state.message);
     switch (result) {
       case ContactSuccess(:final reference):
-        emit(state.copyWith(isSubmitting: false, submittedRef: reference));
-      case ContactFailure():
-        emit(state.copyWith(isSubmitting: false, submitFailed: true));
+        emit(state.copyWith(
+            isSubmitting: false, submittedRef: reference, clearFailure: true));
+      case final ContactFailure f:
+        emit(state.copyWith(isSubmitting: false, failure: f));
     }
   }
 

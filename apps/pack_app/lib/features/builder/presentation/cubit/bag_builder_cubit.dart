@@ -6,19 +6,24 @@ import '../../data/pack_repository.dart';
 
 /// One wizard state: current step (0..8), the spec being built and the
 /// submit outcome. Option ids reference [buildOptions] in mock_data.
+/// TASK T6: the submit outcome carries the TYPED failure (`failure != null`
+/// means failed) instead of a bare bool flag.
 class BagBuilderState extends Equatable {
   final int step;
   final BuildSpec spec;
   final bool isSubmitting;
   final String? submittedRef;
-  final bool submitFailed;
+
+  /// Set when [PackRepository.submitQuote] returned [QuoteFailure]; the UI
+  /// renders the localized error, [QuoteFailure.detail] stays diagnostic.
+  final QuoteFailure? failure;
 
   const BagBuilderState({
     this.step = 0,
     this.spec = const BuildSpec(),
     this.isSubmitting = false,
     this.submittedRef,
-    this.submitFailed = false,
+    this.failure,
   });
 
   bool get isDone => submittedRef != null;
@@ -43,20 +48,21 @@ class BagBuilderState extends Equatable {
     BuildSpec? spec,
     bool? isSubmitting,
     String? submittedRef,
-    bool? submitFailed,
+    QuoteFailure? failure,
+    bool clearFailure = false,
   }) {
     return BagBuilderState(
       step: step ?? this.step,
       spec: spec ?? this.spec,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       submittedRef: submittedRef ?? this.submittedRef,
-      submitFailed: submitFailed ?? this.submitFailed,
+      failure: clearFailure ? null : (failure ?? this.failure),
     );
   }
 
   @override
   List<Object?> get props =>
-      [step, spec, isSubmitting, submittedRef, submitFailed];
+      [step, spec, isSubmitting, submittedRef, failure];
 }
 
 class BagBuilderCubit extends Cubit<BagBuilderState> {
@@ -99,7 +105,8 @@ class BagBuilderCubit extends Cubit<BagBuilderState> {
 
   void next() {
     if (!state.canProceed) return;
-    emit(state.copyWith(step: (state.step + 1).clamp(0, 8), submitFailed: false));
+    emit(state.copyWith(
+        step: (state.step + 1).clamp(0, 8), clearFailure: true));
   }
 
   void back() => emit(state.copyWith(step: (state.step - 1).clamp(0, 8)));
@@ -109,13 +116,14 @@ class BagBuilderCubit extends Cubit<BagBuilderState> {
 
   Future<void> submit() async {
     if (!state.canProceed || state.isSubmitting) return;
-    emit(state.copyWith(isSubmitting: true, submitFailed: false));
+    emit(state.copyWith(isSubmitting: true, clearFailure: true));
     final result = await _repo.submitQuote(state.spec);
     switch (result) {
       case QuoteSuccess(:final reference):
-        emit(state.copyWith(isSubmitting: false, submittedRef: reference));
-      case QuoteFailure():
-        emit(state.copyWith(isSubmitting: false, submitFailed: true));
+        emit(state.copyWith(
+            isSubmitting: false, submittedRef: reference, clearFailure: true));
+      case final QuoteFailure f:
+        emit(state.copyWith(isSubmitting: false, failure: f));
     }
   }
 

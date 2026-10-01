@@ -92,14 +92,14 @@ void main() {
       expect(cubit.state.isDone, isFalse);
     });
 
-    test('submit failure surfaces submitFailed', () async {
+    test('submit failure surfaces the typed failure', () async {
       final cubit = ContactCubit(repo: FakeContactRepo(ContactFailure()));
       cubit
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
         ..updatePhone('123456');
       await cubit.submit();
-      expect(cubit.state.submitFailed, isTrue);
+      expect(cubit.state.failure, isNotNull);
       expect(cubit.state.isDone, isFalse);
     });
 
@@ -148,7 +148,7 @@ void main() {
         ..updateEmail('ahmed@test.com')
         ..updatePhone('123456');
       await cubit.submit();
-      expect(cubit.state.submitFailed, isTrue);
+      expect(cubit.state.failure, isNotNull);
       expect(cubit.state.isDone, isFalse);
       expect(cubit.state.isSubmitting, isFalse);
     });

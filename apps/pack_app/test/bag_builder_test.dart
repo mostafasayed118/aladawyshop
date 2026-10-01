@@ -107,12 +107,12 @@ void main() {
       expect(cubit.state.isDone, isFalse);
     });
 
-    test('submit failure surfaces submitFailed', () async {
+    test('submit failure surfaces the typed failure', () async {
       final cubit = BagBuilderCubit(repo: FakeRepo(QuoteFailure()));
       cubit.goTo(8);
       cubit.updateSpec(cubit.state.spec.copyWith(email: 'a@b.com', phone: '123456'));
       await cubit.submit();
-      expect(cubit.state.submitFailed, isTrue);
+      expect(cubit.state.failure, isNotNull);
       expect(cubit.state.isDone, isFalse);
     });
 
