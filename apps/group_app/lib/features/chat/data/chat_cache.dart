@@ -52,6 +52,12 @@ class ChatCache {
 
   /// Flip the local send status on the row carrying [clientMessageId] — the
   /// idempotency key the server dedups on (unique partial index).
+  ///
+  /// The ABSENT-row no-op is POLICY, not a gap (G4b-SEND-STATUS): no local
+  /// echo means no placeholder row exists before the realtime insert lands,
+  /// so a send verdict racing the feed legitimately finds nothing to mark —
+  /// the feed is authoritative for arrivals (its insert writes `sent`).
+  /// Never turn this into an upsert/placeholder write.
   Future<void> markSendStatus({
     required String clientMessageId,
     required ChatSendStatus status,
