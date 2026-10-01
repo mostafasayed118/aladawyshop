@@ -42,10 +42,10 @@ PackAdminRepository _repo(Dio dio) =>
 /// In-memory auth double — no platform channels, no network.
 class FakePackAdminAuth implements PackAdminAuth {
   bool signedIn;
-  String? loginError;
+  bool loginThrows;
   int signOuts = 0;
 
-  FakePackAdminAuth({this.signedIn = false, this.loginError});
+  FakePackAdminAuth({this.signedIn = false, this.loginThrows = false});
 
   @override
   Future<bool> restore() async => signedIn;
@@ -53,7 +53,11 @@ class FakePackAdminAuth implements PackAdminAuth {
   @override
   Future<void> signIn(
       {required String email, required String password}) async {
-    if (loginError != null) throw SupabaseAuthException(loginError!);
+    if (loginThrows) {
+      // Same typed code the production boundary throws for a 400/401/422.
+      throw const PackAdminAuthException(
+          PackAdminAuthErrorCode.invalidCredentials);
+    }
     signedIn = true;
   }
 
@@ -194,7 +198,7 @@ void main() {
       expect(storage.refresh, 'new-refresh');
     });
 
-    test('bad credentials surface the bilingual message', () async {
+    test('bad credentials map to the typed invalidCredentials code', () async {
       final (dio, adapter) = mockAuth();
       mockTokenGrant(
           adapter,
@@ -205,11 +209,33 @@ void main() {
       });
       final auth = SupabasePackAdminAuth(
           authClient: client(dio), storage: MemoryStorage());
-      expect(
+      // TASK T3: the GoTrue detail text never escapes the boundary — the
+      // caller gets a typed code to localize.
+      await expectLater(
         () => auth.signIn(email: 'a@b.c', password: 'wrong'),
-        throwsA(isA<SupabaseAuthException>()),
+        throwsA(
+          isA<PackAdminAuthException>().having(
+              (e) => e.code, 'code', PackAdminAuthErrorCode.invalidCredentials),
+        ),
       );
       expect(await auth.accessToken(), isNull);
+    });
+
+    test('server trouble maps to the typed networkFallback code', () async {
+      final (dio, adapter) = mockAuth();
+      mockTokenGrant(
+          adapter,
+          {'grant_type': 'password', 'email': 'a@b.c', 'password': 'pw'},
+          503, {'error': 'service_unavailable'});
+      final auth = SupabasePackAdminAuth(
+          authClient: client(dio), storage: MemoryStorage());
+      await expectLater(
+        () => auth.signIn(email: 'a@b.c', password: 'pw'),
+        throwsA(
+          isA<PackAdminAuthException>().having(
+              (e) => e.code, 'code', PackAdminAuthErrorCode.networkFallback),
+        ),
+      );
     });
 
     test('restore refreshes from the stored token', () async {
@@ -312,12 +338,15 @@ void main() {
       expect(find.text('أحمد سيد'), findsOneWidget);
     });
 
-    testWidgets('bad credentials surface the error', (tester) async {
+    testWidgets('bad credentials surface the localized error', (tester) async {
       final (dio, _) = _mockedHttp();
-      final auth = FakePackAdminAuth(loginError: 'Invalid login credentials');
+      final auth = FakePackAdminAuth(loginThrows: true);
       await pumpAdmin(tester, _repo(dio), auth);
       await signInForm(tester);
-      expect(find.text('Invalid login credentials'), findsOneWidget);
+      // TASK T3: the raw GoTrue text is gone — the typed code localizes.
+      expect(
+          find.text('البريد الإلكتروني أو كلمة السر غلط — حاول تاني'),
+          findsOneWidget);
     });
 
     testWidgets('restored session skips the login form', (tester) async {

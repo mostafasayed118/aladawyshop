@@ -3,6 +3,18 @@
 // prefix per file convention — the initializer list is intentional).
 import 'package:adawy_core/adawy_core.dart';
 
+/// Stable, locale-agnostic codes for admin sign-in failures (TASK T3 —
+/// GoTrue/detail text never reaches the UI; the screen localizes the code
+/// via the S-7 AppStrings getters).
+enum PackAdminAuthErrorCode { invalidCredentials, networkFallback }
+
+/// Typed sign-in failure. [code] is the machine code the UI localizes —
+/// no backend text or credentials ride on it.
+class PackAdminAuthException implements Exception {
+  final PackAdminAuthErrorCode code;
+  const PackAdminAuthException(this.code);
+}
+
 /// Session boundary for the admin console (Task 5.7: real Supabase Auth,
 /// the demo PIN is deleted).
 ///
@@ -14,8 +26,9 @@ abstract class PackAdminAuth {
   /// console can proceed straight to the quotes list.
   Future<bool> restore();
 
-  /// Email + password sign-in. Throws [SupabaseAuthException] (its `message`
-  /// is already bilingual) on bad credentials, unconfirmed email, throttle.
+  /// Email + password sign-in. Throws [PackAdminAuthException] on failure —
+  /// the UI localizes [PackAdminAuthErrorCode]; GoTrue's raw `detail` text
+  /// never crosses this boundary.
   Future<void> signIn({required String email, required String password});
 
   /// Revokes server-side (best effort) and wipes local session state.
@@ -54,8 +67,20 @@ class SupabasePackAdminAuth implements PackAdminAuth {
 
   @override
   Future<void> signIn({required String email, required String password}) async {
-    final session =
-        await _auth.signInWithPassword(email: email, password: password);
+    final SupabaseSession session;
+    try {
+      session =
+          await _auth.signInWithPassword(email: email, password: password);
+    } on SupabaseAuthException catch (e) {
+      // Same classification as adawy_auth's login (TASK 34-S7): 400/401/422
+      // are credential rejections; anything else (incl. no response) is
+      // server/network trouble. No backend text escapes this boundary.
+      throw PackAdminAuthException(
+        (e.statusCode == 400 || e.statusCode == 401 || e.statusCode == 422)
+            ? PackAdminAuthErrorCode.invalidCredentials
+            : PackAdminAuthErrorCode.networkFallback,
+      );
+    }
     await _adopt(session);
   }
 
