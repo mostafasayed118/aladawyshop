@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/chat_cache.dart';
 import '../../data/chat_database.dart';
+import '../../data/chat_models.dart';
+import '../../data/realtime/chat_realtime_service.dart';
 
 enum ChatInboxStatus { initial, loading, ready, error }
 
@@ -48,10 +52,15 @@ class ChatInboxState extends Equatable {
 }
 
 /// Inbox read path (G4c): conversations + one open thread, both served from
-/// the Drift [ChatCache] the realtime service feeds. The customer SEND path
-/// is the G4b edge function (out of scope) — this cubit never writes.
+/// the Drift [ChatCache] the realtime service feeds. [watchThread] attaches
+/// the live message feed for the open thread; the customer SEND path is the
+/// G4b edge function (out of scope) — this cubit never writes.
 class ChatInboxCubit extends Cubit<ChatInboxState> {
   final ChatCache _cache;
+
+  StreamSubscription<MessageEntity>? _messageSub;
+  ChatRealtimeService? _watchedService;
+  String? _watchedId;
 
   ChatInboxCubit(this._cache) : super(const ChatInboxState());
 
@@ -88,11 +97,49 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     }
   }
 
-  /// Re-reads the open thread (and the list) — the realtime hook in G4c-2
-  /// calls this when messageUpdates fires.
+  /// Re-reads the open thread (and the list) — the realtime hook calls
+  /// this when messageUpdates fires.
   Future<void> refresh() async {
     final id = state.selectedId;
     await load();
     if (id != null) await select(id);
+  }
+
+  /// Attaches the live message feed for the selected thread: subscribes
+  /// [service] to the conversation and re-reads the cache on every matching
+  /// message event. No-op when no thread is selected. Idempotent per thread.
+  Future<void> watchThread(ChatRealtimeService service) async {
+    final id = state.selectedId;
+    if (id == null) return;
+    if (_watchedService == service && _watchedId == id) return;
+    await unwatchThread();
+    _watchedService = service;
+    _watchedId = id;
+    await service.watchConversation(id);
+    _messageSub = service.messageUpdates
+        .where((m) => m.conversationId == id)
+        .listen((_) {
+          unawaited(refresh());
+        });
+  }
+
+  /// Detaches the live feed (cancels this cubit's stream tap + the service
+  /// subscription). Safe to call when nothing is watched.
+  Future<void> unwatchThread() async {
+    final service = _watchedService;
+    final id = _watchedId;
+    _watchedService = null;
+    _watchedId = null;
+    await _messageSub?.cancel();
+    _messageSub = null;
+    if (service != null && id != null) {
+      await service.unwatchConversation(id);
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await unwatchThread();
+    await super.close();
   }
 }
