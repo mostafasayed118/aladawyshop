@@ -113,6 +113,65 @@ void main() {
     await t.pump(const Duration(milliseconds: 200));
   });
 
+  testWidgets('TASK 33-S2: offline send shows the queued message, not "sent"', (t) async {
+    final products = sl<ProductRepository>();
+    final cart = CartCubit()..add((await products.byCode('229'))!);
+    final catalog = CatalogCubit(repo: products)..load();
+    final connectivity = ManualConnectivity()..setOnline(false);
+    final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
+    final sync = SyncCubit(
+      push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
+      pull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      outbox: outbox,
+      connectivity: connectivity,
+      productsApply: (_) async {},
+      writeDebounce: const Duration(milliseconds: 1),
+    );
+
+    await t.pumpWidget(MaterialApp.router(
+      routerConfig: GoRouter(
+        initialLocation: '/quote',
+        routes: [
+          GoRoute(
+            path: '/quote',
+            builder: (_, _) => MultiBlocProvider(
+              providers: [
+                BlocProvider.value(value: cart),
+                BlocProvider.value(value: catalog),
+                BlocProvider.value(value: sync),
+              ],
+              child: const QuotePage(),
+            ),
+          ),
+        ],
+      ),
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+    ));
+    await t.pumpAndSettle();
+
+    await t.tap(find.text('أرسل الطلب (بدون دفع)'));
+    await t.pumpAndSettle();
+
+    // Honest queue wording — the quote only lives in the local outbox.
+    expect(find.textContaining('هيتزامن'), findsOneWidget);
+    expect(find.textContaining('اترسل!'), findsNothing);
+    expect(find.textContaining('فاضي'), findsOneWidget);
+    expect(cart.state.lines, isEmpty);
+    expect((await sl<QuoteRepository>().all()).length, 1);
+    expect(await outbox.pendingCount(), 1);
+
+    // SyncCubit is provided by value (never auto-closed) — close + flush.
+    await sync.close();
+    connectivity.dispose();
+    await t.pump(const Duration(milliseconds: 200));
+  });
+
   testWidgets('share succeeds: PDF lands in temp, share call carries file + mime + translated cover',
       (t) async {
     const providerChannel = MethodChannel('plugins.flutter.io/path_provider');

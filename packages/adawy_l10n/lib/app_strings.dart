@@ -96,6 +96,10 @@ class AppStrings {
   String get quoteSend => isAr ? 'أرسل الطلب (بدون دفع)' : 'Send request (no payment)';
   String get quoteSent =>
       isAr ? 'اترسل! هنأكد التوفر ونرد في نفس يوم العمل ✅' : 'Sent! We confirm stock within the same business day ✅';
+  // TASK 33-S2: local-first send with nothing pushed yet (offline or pending
+  // rows) — honest queue wording instead of promising an office reply.
+  String get quoteSentQueued =>
+      isAr ? 'تم الحفظ — هيتزامن أول ما النت يرجع' : 'Saved — will sync when online';
   String get wholesaleCheaper => isAr ? 'سعر الجملة أقل ✔' : 'Wholesale cheaper ✔';
   /// Shelf badge: this item has a real wholesale tier (wholesale < retail).
   String get wholesaleItem => isAr ? 'صنف جملة' : 'Wholesale item';

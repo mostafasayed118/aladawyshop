@@ -108,13 +108,26 @@ class _QuotePageState extends State<QuotePage> {
       _error = null;
     });
     try {
+      // TASK 33-S2: snapshot the outbox BEFORE the local write — a fresh row
+      // is always "pending" (push is debounced 2s), so reading pending after
+      // the write would make queued/sent meaningless. Pre-write pending>0
+      // means this quote joins a queue that has not drained; offline means
+      // nothing will move until reconnect. Either way: no "sent" promise.
+      final drainedBefore = (await sl<OutboxService>().pendingCount()) == 0;
       await sl<QuoteService>().submitQuote(lines: cart.state.lines, wholesale: wholesale);
       cart.clear();
       if (!mounted) return;
       // Trigger 4 (§3): debounced push 2s after the local write.
-      context.read<SyncCubit>().syncAfterWrite();
+      final sync = context.read<SyncCubit>();
+      sync.syncAfterWrite();
+      if (!mounted) return;
+      final queued = !sync.state.online || !drainedBefore;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.str.quoteSent)),
+        SnackBar(
+          content: Text(
+            queued ? context.str.quoteSentQueued : context.str.quoteSent,
+          ),
+        ),
       );
     } catch (e, s) {
       if (!mounted) return;
