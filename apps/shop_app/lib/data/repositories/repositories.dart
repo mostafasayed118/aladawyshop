@@ -50,20 +50,7 @@ class ProductRepository {
 class QuoteRepository {
   final AppDatabase db;
   final CompanyConfig company;
-  final String Function() _newId;
-  QuoteRepository({required this.db, required this.company, String Function()? newId})
-      : _newId = newId ?? const Uuid().v4;
-
-  /// T7: draft shell only — items, totals and lifecycle grow in T9.
-  Future<String> createDraft() async {
-    final id = _newId();
-    await db.into(db.quotes).insert(QuotesCompanion.insert(
-          id: id,
-          companyId: company.companyId,
-          createdAt: DateTime.now().millisecondsSinceEpoch,
-        ));
-    return id;
-  }
+  QuoteRepository({required this.db, required this.company});
 
   Future<List<Quote>> all() => (db.select(db.quotes)
         ..where((t) => t.companyId.equals(company.companyId)))
