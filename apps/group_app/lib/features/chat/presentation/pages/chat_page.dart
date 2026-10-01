@@ -15,6 +15,7 @@ import '../../data/chat_cache.dart';
 import '../../data/realtime/chat_realtime_service.dart';
 import '../cubit/chat_inbox_cubit.dart';
 import '../widgets/conversation_tile.dart';
+import '../widgets/staff_queue_view.dart';
 
 /// Chat tab (G4a): the account gate + session surface. The conversation inbox
 /// UI arrives in G4c; today a signed-in user sees their identity, the staff
@@ -281,6 +282,23 @@ class _SignedInView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // One inbox cubit for the whole signed-in surface: the conversation
+    // list and the staff queue read the same cached rows.
+    return BlocProvider(
+      create: (_) => ChatInboxCubit(sl<ChatCache>())..load(),
+      child: _SignedInBody(identity: identity, busy: busy),
+    );
+  }
+}
+
+class _SignedInBody extends StatelessWidget {
+  final ChatIdentity identity;
+  final bool busy;
+
+  const _SignedInBody({required this.identity, required this.busy});
+
+  @override
+  Widget build(BuildContext context) {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     return ListView(
@@ -346,6 +364,9 @@ class _SignedInView extends StatelessWidget {
         const SizedBox(height: 8),
         // Inbox (G4c read path): cached conversations; tap pushes the thread.
         const _InboxSection(),
+        const SizedBox(height: 16),
+        // Staff queue (G4c): RLS-mirrored subset, staff only.
+        _StaffQueueSection(identity: identity),
         const SizedBox(height: 32),
         OutlinedButton(
           onPressed: busy ? null : () => sl<ChatAuthCubit>().signOut(),
@@ -362,41 +383,67 @@ class _InboxSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    return BlocProvider(
-      create: (_) => ChatInboxCubit(sl<ChatCache>())..load(),
-      child: BlocBuilder<ChatInboxCubit, ChatInboxState>(
-        builder: (context, state) {
-          return switch (state.status) {
-            ChatInboxStatus.initial || ChatInboxStatus.loading => Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Text(str.groupChatInboxLoading),
-              ),
+    return BlocBuilder<ChatInboxCubit, ChatInboxState>(
+      builder: (context, state) {
+        return switch (state.status) {
+          ChatInboxStatus.initial || ChatInboxStatus.loading => Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Text(str.groupChatInboxLoading),
             ),
-            ChatInboxStatus.error => Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Text(str.groupLoadError),
-              ),
+          ),
+          ChatInboxStatus.error => Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Text(str.groupLoadError),
             ),
-            ChatInboxStatus.ready when state.conversations.isEmpty => Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Text(str.groupChatInboxEmpty),
-              ),
+          ),
+          ChatInboxStatus.ready when state.conversations.isEmpty => Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Text(str.groupChatInboxEmpty),
             ),
-            _ => Column(
-              children: [
-                for (final c in state.conversations)
-                  ConversationTile(
-                    conversation: c,
-                    onTap: () => context.push('/chat/thread/${c.id}'),
-                  ),
-              ],
-            ),
-          };
-        },
-      ),
+          ),
+          _ => Column(
+            children: [
+              for (final c in state.conversations)
+                ConversationTile(
+                  conversation: c,
+                  onTap: () => context.push('/chat/thread/${c.id}'),
+                ),
+            ],
+          ),
+        };
+      },
+    );
+  }
+}
+
+class _StaffQueueSection extends StatelessWidget {
+  final ChatIdentity identity;
+
+  const _StaffQueueSection({required this.identity});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<StaffDirectoryCubit, StaffDirectoryState>(
+      builder: (context, staff) {
+        if (staff.status != StaffDirectoryStatus.ready || !staff.isStaff) {
+          return const SizedBox.shrink();
+        }
+        return BlocBuilder<ChatInboxCubit, ChatInboxState>(
+          builder: (context, inbox) {
+            if (inbox.status != ChatInboxStatus.ready) {
+              return const SizedBox.shrink();
+            }
+            return StaffQueueView(
+              conversations: inbox.conversations,
+              userId: identity.userId,
+              role: staff.role,
+            );
+          },
+        );
+      },
     );
   }
 }

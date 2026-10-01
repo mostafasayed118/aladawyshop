@@ -48,6 +48,11 @@ class StaffDirectoryCubit extends Cubit<StaffDirectoryState> {
 
   StaffDirectoryCubit(this.repository) : super(const StaffDirectoryState());
 
+  /// The caller's role on the 'group' tenant (null = plain customer).
+  /// Read-only convenience over [StaffDirectoryState.role] for the G4c staff
+  /// queue view; no behavior change to the existing staff chip.
+  GroupRole? get role => state.role;
+
   Future<void> load() async {
     emit(
       state.copyWith(status: StaffDirectoryStatus.loading, networkError: false),

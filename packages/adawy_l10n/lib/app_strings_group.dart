@@ -121,4 +121,9 @@ extension GroupStrings on AppStrings {
       isAr ? 'لا توجد محادثات بعد' : 'No conversations yet';
   String get groupChatInboxLoading =>
       isAr ? 'جارٍ تحميل المحادثات…' : 'Loading conversations…';
+  // ── Group G4c: staff queue (RLS-mirrored) ──
+  String get groupChatStaffQueueTitle =>
+      isAr ? 'قائمة الفريق' : 'Staff queue';
+  String get groupChatStaffQueueEmpty =>
+      isAr ? 'لا توجد محادثات في قائمتك' : 'Nothing in your queue';
 }
