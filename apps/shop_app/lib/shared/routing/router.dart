@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
@@ -104,7 +106,15 @@ GoRouter buildShopRouter() => GoRouter(
     ShellRoute(
       builder: (_, _, child) => MultiBlocProvider(
         providers: [
-          BlocProvider(create: (_) => sl<CartCubit>()),
+          BlocProvider(create: (_) {
+            final cart = sl<CartCubit>();
+            // S-15 G1: boot restore — draft lines return from the device-local
+            // table resolved against the CURRENT shelf (fresh prices, unknown
+            // codes pruned silently). Fire-and-forget: the shell paints with
+            // an empty cart and the restored lines land on the next frame.
+            unawaited(cart.restore());
+            return cart;
+          }),
           BlocProvider(create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load()),
           BlocProvider(create: (_) => sl<SyncCubit>()),
         ],

@@ -2120,12 +2120,222 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
   }
 }
 
+class $CartDraftTable extends CartDraft
+    with TableInfo<$CartDraftTable, CartDraftData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CartDraftTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyMeta = const VerificationMeta('qty');
+  @override
+  late final GeneratedColumn<int> qty = GeneratedColumn<int>(
+    'qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [code, qty];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cart_draft';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CartDraftData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('qty')) {
+      context.handle(
+        _qtyMeta,
+        qty.isAcceptableOrUnknown(data['qty']!, _qtyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {code};
+  @override
+  CartDraftData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CartDraftData(
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      qty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty'],
+      )!,
+    );
+  }
+
+  @override
+  $CartDraftTable createAlias(String alias) {
+    return $CartDraftTable(attachedDatabase, alias);
+  }
+}
+
+class CartDraftData extends DataClass implements Insertable<CartDraftData> {
+  /// Store code from aladawyshop.com (unique per tenant).
+  final String code;
+  final int qty;
+  const CartDraftData({required this.code, required this.qty});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['code'] = Variable<String>(code);
+    map['qty'] = Variable<int>(qty);
+    return map;
+  }
+
+  CartDraftCompanion toCompanion(bool nullToAbsent) {
+    return CartDraftCompanion(code: Value(code), qty: Value(qty));
+  }
+
+  factory CartDraftData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CartDraftData(
+      code: serializer.fromJson<String>(json['code']),
+      qty: serializer.fromJson<int>(json['qty']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'code': serializer.toJson<String>(code),
+      'qty': serializer.toJson<int>(qty),
+    };
+  }
+
+  CartDraftData copyWith({String? code, int? qty}) =>
+      CartDraftData(code: code ?? this.code, qty: qty ?? this.qty);
+  CartDraftData copyWithCompanion(CartDraftCompanion data) {
+    return CartDraftData(
+      code: data.code.present ? data.code.value : this.code,
+      qty: data.qty.present ? data.qty.value : this.qty,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CartDraftData(')
+          ..write('code: $code, ')
+          ..write('qty: $qty')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(code, qty);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CartDraftData &&
+          other.code == this.code &&
+          other.qty == this.qty);
+}
+
+class CartDraftCompanion extends UpdateCompanion<CartDraftData> {
+  final Value<String> code;
+  final Value<int> qty;
+  final Value<int> rowid;
+  const CartDraftCompanion({
+    this.code = const Value.absent(),
+    this.qty = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CartDraftCompanion.insert({
+    required String code,
+    required int qty,
+    this.rowid = const Value.absent(),
+  }) : code = Value(code),
+       qty = Value(qty);
+  static Insertable<CartDraftData> custom({
+    Expression<String>? code,
+    Expression<int>? qty,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (code != null) 'code': code,
+      if (qty != null) 'qty': qty,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CartDraftCompanion copyWith({
+    Value<String>? code,
+    Value<int>? qty,
+    Value<int>? rowid,
+  }) {
+    return CartDraftCompanion(
+      code: code ?? this.code,
+      qty: qty ?? this.qty,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (qty.present) {
+      map['qty'] = Variable<int>(qty.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CartDraftCompanion(')
+          ..write('code: $code, ')
+          ..write('qty: $qty, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ProductsTable products = $ProductsTable(this);
   late final $QuotesTable quotes = $QuotesTable(this);
   late final $QuoteItemsTable quoteItems = $QuoteItemsTable(this);
+  late final $CartDraftTable cartDraft = $CartDraftTable(this);
   late final Index productsCompanyIdx = Index(
     'products_company_idx',
     'CREATE INDEX products_company_idx ON products (company_id)',
@@ -2146,6 +2356,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     products,
     quotes,
     quoteItems,
+    cartDraft,
     productsCompanyIdx,
     quotesCompanyIdx,
     quoteItemsCompanyQuoteIdx,
@@ -3365,6 +3576,151 @@ typedef $$QuoteItemsTableProcessedTableManager =
       QuoteItem,
       PrefetchHooks Function({bool quoteId})
     >;
+typedef $$CartDraftTableCreateCompanionBuilder =
+    CartDraftCompanion Function({
+      required String code,
+      required int qty,
+      Value<int> rowid,
+    });
+typedef $$CartDraftTableUpdateCompanionBuilder =
+    CartDraftCompanion Function({
+      Value<String> code,
+      Value<int> qty,
+      Value<int> rowid,
+    });
+
+class $$CartDraftTableFilterComposer
+    extends Composer<_$AppDatabase, $CartDraftTable> {
+  $$CartDraftTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CartDraftTableOrderingComposer
+    extends Composer<_$AppDatabase, $CartDraftTable> {
+  $$CartDraftTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CartDraftTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CartDraftTable> {
+  $$CartDraftTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<int> get qty =>
+      $composableBuilder(column: $table.qty, builder: (column) => column);
+}
+
+class $$CartDraftTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CartDraftTable,
+          CartDraftData,
+          $$CartDraftTableFilterComposer,
+          $$CartDraftTableOrderingComposer,
+          $$CartDraftTableAnnotationComposer,
+          $$CartDraftTableCreateCompanionBuilder,
+          $$CartDraftTableUpdateCompanionBuilder,
+          (
+            CartDraftData,
+            BaseReferences<_$AppDatabase, $CartDraftTable, CartDraftData>,
+          ),
+          CartDraftData,
+          PrefetchHooks Function()
+        > {
+  $$CartDraftTableTableManager(_$AppDatabase db, $CartDraftTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CartDraftTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CartDraftTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CartDraftTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> code = const Value.absent(),
+                Value<int> qty = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CartDraftCompanion(code: code, qty: qty, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String code,
+                required int qty,
+                Value<int> rowid = const Value.absent(),
+              }) =>
+                  CartDraftCompanion.insert(code: code, qty: qty, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CartDraftTable, CartDraftData>(table),
+                  BaseReferences<_$AppDatabase, $CartDraftTable, CartDraftData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CartDraftTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CartDraftTable,
+      CartDraftData,
+      $$CartDraftTableFilterComposer,
+      $$CartDraftTableOrderingComposer,
+      $$CartDraftTableAnnotationComposer,
+      $$CartDraftTableCreateCompanionBuilder,
+      $$CartDraftTableUpdateCompanionBuilder,
+      (
+        CartDraftData,
+        BaseReferences<_$AppDatabase, $CartDraftTable, CartDraftData>,
+      ),
+      CartDraftData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3375,4 +3731,6 @@ class $AppDatabaseManager {
       $$QuotesTableTableManager(_db, _db.quotes);
   $$QuoteItemsTableTableManager get quoteItems =>
       $$QuoteItemsTableTableManager(_db, _db.quoteItems);
+  $$CartDraftTableTableManager get cartDraft =>
+      $$CartDraftTableTableManager(_db, _db.cartDraft);
 }

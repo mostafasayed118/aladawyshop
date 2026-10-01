@@ -87,6 +87,25 @@ class Quotes extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// S-15 G1 (TASK CART-DRAFT): device-local draft-cart rows — the ONLY
+/// persistence for the unsubmitted cart (PM P1: lightweight `cart_draft
+/// (code, qty)`, NOT draft quote rows — history/receipt stay untouched).
+/// Codes only: prices are re-resolved from the CURRENT shelf at restore
+/// (PM P2) — a persisted price snapshot here would be a bug. Deliberately
+/// NO company/user columns (approved deviation from the §2 checklist):
+/// device-local + survives logout (PM P5); the binary IS the tenant.
+/// Deleted only after submit success (quote_page `_send` → [CartCubit.clear]
+/// fires solely on the post-`submitQuote` success path) — never on logout.
+class CartDraft extends Table {
+  /// Store code from aladawyshop.com (unique per tenant).
+  TextColumn get code => text()();
+
+  IntColumn get qty => integer()();
+
+  @override
+  Set<Column> get primaryKey => {code};
+}
+
 @TableIndex(name: 'quote_items_company_quote_idx', columns: {#companyId, #quoteId})
 class QuoteItems extends Table {
   TextColumn get id => text()();

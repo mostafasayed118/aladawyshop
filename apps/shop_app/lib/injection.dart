@@ -12,6 +12,7 @@ import 'shared/config/shop_endpoints.dart';
 import 'shared/auth/shop_auth_uid.dart';
 import 'data/database/app_database.dart';
 import 'data/repositories/repositories.dart';
+import 'data/repositories/cart_draft_repository.dart';
 import 'data/repositories/product_pull_mapper.dart';
 import 'data/repositories/quote_pull_applier.dart';
 import 'data/database/seed.dart';
@@ -139,7 +140,12 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
         company: sl(),
         resolveUid: sl<ShopAuthUid>().uid,
       ));
-  sl.registerFactory(CartCubit.new);
+  // S-15 G1: draft-cart durability — device-local table + fresh-shelf
+  // resolver handed to every CartCubit (restore at shell boot, debounced
+  // saves, post-submit clear).
+  sl.registerLazySingleton<CartDraftStore>(() => DriftCartDraftStore(sl<AppDatabase>()));
+  sl.registerFactory(
+      () => CartCubit(drafts: sl<CartDraftStore>(), products: sl<ProductRepository>()));
   // Sync UI stack (§8 + §3 triggers). Connectivity is a DEMO-ONLY manual
   // switch until `connectivity_plus` lands (same policy as AuthConfig).
   sl.registerSingleton(ManualConnectivity());
