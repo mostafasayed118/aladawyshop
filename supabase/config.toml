@@ -24,3 +24,7 @@ verify_jwt = true
 [functions.pack-contact]
 enabled = true
 verify_jwt = true
+
+[functions.chat-send]
+enabled = true
+verify_jwt = true
