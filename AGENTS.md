@@ -232,10 +232,11 @@ adawy_monorepo/
    - **TASK SDK-EXEC (2026-10-01) — bump outcomes under Flutter 3.47.5 / Dart 3.13.4:**
      KEPT: build_runner 2.16.1 (+ analyzer 13.3, build 4.0.11, `_fe_analyzer_shared` 103 —
      solver-held), sqlite3 3.7.0 (root-declared), meta 1.19.0 + intl 0.20.3 (lock refresh).
-     **REVERTED (GOVERNANCE-HOLD):** `google_fonts` stays **8.2.1** — 9.0.0 pulls
-     `material_ui 1.5.0` which exports its own `TextTheme`, colliding with Flutter's in
-     `adawy_ui/lib/theme/app_theme.dart:12-14` (`cairoTextTheme` return type break);
-     bumping = rework of `_cairo`, separate task. `device_preview` stays **1.3.1** — the OLD
+      **CLOSED 2026-10-01 (TASK GF9, commit effc5ca):** `google_fonts` is now **9.0.0** —
+      the `material_ui 1.5.0` forked-`TextTheme` collision was fixed by dropping
+      `cairoTextTheme(base)` (its param/return are the fork's type, unfixable by import
+      prefix) and building via `base.copyWith(...)` + the 3 remaining styles through
+      `GoogleFonts.cairo(textStyle:)` — byte-equivalent output. `device_preview` stays **1.3.1** — the OLD
      `ui.HitTestCallback` rejection is OBSOLETE (the API now EXISTS in 3.47.5:
      `sky_engine/lib/ui/platform_dispatcher.dart:47,1401`), but 3.0.0 fails AOT anyway with a
      NEW break: `DevicePreview` became a no-arg `BindingBase` class — the
