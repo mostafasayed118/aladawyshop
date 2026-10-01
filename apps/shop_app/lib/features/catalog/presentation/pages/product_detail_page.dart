@@ -59,7 +59,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    str.packNoResults,
+                    str.shopNotFound,
                     style: tt.bodyLarge,
                     textAlign: TextAlign.center,
                   ),

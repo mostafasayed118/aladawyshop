@@ -232,14 +232,14 @@ void main() {
     await t.pumpAndSettle();
 
     // Localized not-found body + the offending code as data.
-    expect(find.text(const AppStrings('ar').packNoResults), findsOneWidget);
+    expect(find.text(const AppStrings('ar').shopNotFound), findsOneWidget);
     expect(find.text('#NOPE'), findsOneWidget);
 
     // The CTA has a way home even with an empty stack.
     await t.tap(find.text(const AppStrings('ar').back));
     await t.pumpAndSettle();
     expect(find.text('CATALOG'), findsOneWidget);
-    expect(find.text(const AppStrings('ar').packNoResults), findsNothing);
+    expect(find.text(const AppStrings('ar').shopNotFound), findsNothing);
   });
 
   testWidgets('TASK 34-S5: search clear suffix appears with a query, tap restores the shelf', (t) async {

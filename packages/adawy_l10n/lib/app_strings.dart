@@ -152,6 +152,11 @@ class AppStrings {
   String failedSync(int n) => isAr
       ? 'فشل مزامنة $n عنصر'
       : '$n item(s) failed to sync';
+  // TASK L10N-RENAME: shop-scoped copies of the pack getters shop screens
+  // used to reuse (packNoResults/packNavHome stay for pack_app consumers —
+  // values are byte-identical, only the getter names are shop-scoped).
+  String get shopNotFound => isAr ? 'مفيش نتائج مطابقة' : 'No matching results';
+  String get shopGoHome => isAr ? 'الرئيسية' : 'Home';
 
   String categoryLabel(String arKey) {
     if (isAr) return arKey;

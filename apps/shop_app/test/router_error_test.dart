@@ -35,14 +35,14 @@ void main() {
     await t.pumpAndSettle();
 
     // Localized body (no bare '404' text anywhere) under the standard bar.
-    expect(find.text(const AppStrings('ar').packNoResults), findsOneWidget);
+    expect(find.text(const AppStrings('ar').shopNotFound), findsOneWidget);
     expect(find.text('404'), findsNothing);
     expect(find.byIcon(Icons.search_off_rounded), findsOneWidget);
 
     // The way home actually lands on /home.
-    await t.tap(find.text(const AppStrings('ar').packNavHome));
+    await t.tap(find.text(const AppStrings('ar').shopGoHome));
     await t.pumpAndSettle();
     expect(find.text('HOME-MARKER'), findsOneWidget);
-    expect(find.text(const AppStrings('ar').packNoResults), findsNothing);
+    expect(find.text(const AppStrings('ar').shopNotFound), findsNothing);
   });
 }

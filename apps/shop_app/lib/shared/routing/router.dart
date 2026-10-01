@@ -41,14 +41,14 @@ Widget shopErrorPage(BuildContext context, GoRouterState state) {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            str.packNoResults,
+            str.shopNotFound,
             style: tt.bodyLarge,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.md),
           FilledButton.tonal(
             onPressed: () => context.go('/home'),
-            child: Text(str.packNavHome),
+            child: Text(str.shopGoHome),
           ),
         ],
       ),
