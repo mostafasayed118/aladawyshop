@@ -1,6 +1,12 @@
 -- canonical — migrations must keep these invariants.
 -- Source: pg_get_functiondef('public.push_create_quote(text,jsonb)'::regprocedure),
--- captured verbatim from live 2026-09-30 (TASK 18b/19; def_md5 ba14c36e39ee1493badd0e51cbc9ac69).
+-- captured verbatim from live 2026-09-30 (TASK 18b/19; def_md5
+-- ba14c36e39ee1493badd0e51cbc9ac69), then evolved by TASK QUOTES-PUSH
+-- (2026-10-04): + quotes.user_id owner attribution (NULL-tolerant —
+-- payloads without user_id keep working) and BOTH computed totals written
+-- (§4.6 — the tier case-zeroing is deleted; never zero a tier again).
+-- Re-capture verbatim from live in the PM window after the migration
+-- (20261004000001) applies.
 -- This file is REFERENCE ONLY — never applied by `db push` (it lives outside
 -- supabase/migrations/). `melos run check:sql` (scripts/check_function_drift.ps1)
 -- fails any migration whose NEWEST definition of this function drops an
@@ -9,6 +15,7 @@
 CREATE OR REPLACE FUNCTION public.push_create_quote(p_company_id text, p_payload jsonb)
  RETURNS TABLE(server_id uuid, server_updated_at bigint)
  LANGUAGE plpgsql
+ SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 declare
@@ -41,13 +48,19 @@ begin
     v_wholesale := v_wholesale + v_unit * coalesce(v_prod.wholesale_price, v_prod.retail_price);
   end loop;
 
-  insert into quotes (id, company_id, status, total_retail, total_wholesale)
+  -- QUOTES-PUSH (2026-10-04): owner attribution + BOTH computed totals.
+  -- user_id is NULL-tolerant: a payload without it writes NULL (legacy/
+  -- company payloads keep working); both computed totals are stored — the
+  -- old `case when v_is_wholesale then 0 ...` zeroing of the non-chosen
+  -- tier is gone. Never zero a tier again.
+  insert into quotes (id, company_id, user_id, status, total_retail, total_wholesale)
   values (
     (p_payload->>'quote_id')::uuid,
     p_company_id,
+    (p_payload->>'user_id')::uuid,
     'sent',
-    case when v_is_wholesale then 0 else v_retail end,
-    case when v_is_wholesale then v_wholesale else 0 end
+    v_retail,
+    v_wholesale
   )
   on conflict (id) do nothing
   returning * into v_quote;
@@ -84,3 +97,9 @@ $function$
 -- INVARIANT: v_snapshot := coalesce(v_prod.wholesale_price
 -- INVARIANT: on conflict (id) do nothing
 -- INVARIANT: and company_id = p_company_id
+-- QUOTES-PUSH (2026-10-04) — these two catch the regressions this task fixed:
+-- owner attribution must stay in the insert:
+-- INVARIANT: (p_payload->>'user_id')::uuid
+-- plain computed totals (a reintroduced `case ... else v_retail end` zeroing
+-- would no longer contain this exact substring):
+-- INVARIANT: v_retail,
