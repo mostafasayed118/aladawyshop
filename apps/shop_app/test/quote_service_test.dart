@@ -84,6 +84,35 @@ void main() {
     });
   });
 
+  group('payload owner attribution (QUOTES-PULL)', () {
+    Future<Map<String, dynamic>> payloadOf(String id) async {
+      final rows = await (db.select(db.syncOutbox)
+            ..where((t) => t.entityId.equals(id)))
+          .get();
+      return jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
+    }
+
+    test('payload carries the resolved auth uid', () async {
+      final withUid = QuoteService(
+        quotes: quotes,
+        items: items,
+        products: products,
+        outbox: outbox,
+        company: supplies,
+        resolveUid: () async => 'uid-1234',
+      );
+      final id = await withUid.submitQuote(lines: await lines(), wholesale: false);
+      expect((await payloadOf(id))['user_id'], 'uid-1234');
+    });
+
+    test('demo/offline session (no resolver) submits ownerless — null uid', () async {
+      final id = await service.submitQuote(lines: await lines(), wholesale: false);
+      final payload = await payloadOf(id);
+      expect(payload.containsKey('user_id'), isTrue);
+      expect(payload['user_id'], isNull);
+    });
+  });
+
   group('atomicity — failure leaves no orphans', () {
     test('PK clash mid-setup: 0 new quotes, 0 items, 0 outbox rows', () async {
       await db.into(db.quotes).insert(

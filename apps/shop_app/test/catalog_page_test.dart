@@ -48,6 +48,8 @@ void main() {
     return SyncCubit(
       push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
       pull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      quotesPull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      quotesApply: (_) async {},
       outbox: outbox,
       connectivity: sl<ManualConnectivity>(),
       productsApply: (_) async {},

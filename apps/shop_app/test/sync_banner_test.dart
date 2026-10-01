@@ -56,6 +56,8 @@ void main() {
   SyncCubit makeCubit() => SyncCubit(
         push: SyncEngine(outbox: outbox, transport: pushT),
         pull: PullEngine(outbox: outbox, transport: pullT),
+        quotesPull: PullEngine(outbox: outbox, transport: pullT),
+        quotesApply: (_) async {},
         outbox: outbox,
         connectivity: connectivity,
         productsApply: (_) async {},

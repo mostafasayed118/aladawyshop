@@ -65,6 +65,8 @@ void main() {
     final sync = SyncCubit(
       push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
       pull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      quotesPull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      quotesApply: (_) async {},
       outbox: outbox,
       connectivity: ManualConnectivity(),
       productsApply: (_) async {},
@@ -122,6 +124,8 @@ void main() {
     final sync = SyncCubit(
       push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
       pull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      quotesPull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      quotesApply: (_) async {},
       outbox: outbox,
       connectivity: ManualConnectivity(),
       productsApply: (_) async {},
@@ -180,6 +184,8 @@ void main() {
     final sync = SyncCubit(
       push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
       pull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      quotesPull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      quotesApply: (_) async {},
       outbox: outbox,
       connectivity: connectivity,
       productsApply: (_) async {},
@@ -282,6 +288,8 @@ void main() {
     final sync = SyncCubit(
       push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
       pull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      quotesPull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      quotesApply: (_) async {},
       outbox: outbox,
       connectivity: ManualConnectivity(),
       productsApply: (_) async {},

@@ -9,12 +9,15 @@ import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'shared/config/shop_endpoints.dart';
+import 'shared/auth/shop_auth_uid.dart';
 import 'data/database/app_database.dart';
 import 'data/repositories/repositories.dart';
 import 'data/repositories/product_pull_mapper.dart';
+import 'data/repositories/quote_pull_applier.dart';
 import 'data/database/seed.dart';
 import 'features/quote/presentation/cubit/cart_cubit.dart';
 import 'features/sync/services/connectivity.dart';
+import 'features/sync/services/quotes_pull_transport.dart';
 import 'features/quote/services/quote_service.dart';
 import 'features/sync/presentation/cubit/sync_cubit.dart';
 
@@ -85,6 +88,27 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
         endpoint: sl<ShopEndpoints>().pullPath,
         company: sl<CompanyConfig>(),
       ));
+  // SECOND pull pair (TASK QUOTES-PULL): the quotes table straight from
+  // PostgREST (no read RPC exists). Named registrations so both engine
+  // pairs coexist; the unnamed pair above stays the products default.
+  sl.registerLazySingleton<PullTransport>(
+    () => DioQuotesPullTransport.withConfig(
+      dio: sl<Dio>(),
+      endpoint: sl<ShopEndpoints>().quotesPath,
+      company: sl<CompanyConfig>(),
+    ),
+    instanceName: 'quotesPull',
+  );
+  sl.registerLazySingleton(
+    () => PullEngine(
+      outbox: sl<OutboxService>(),
+      transport: sl<PullTransport>(instanceName: 'quotesPull'),
+    ),
+    instanceName: 'quotesPull',
+  );
+
+  // Auth-uid seam for quote owner attribution (offline JWT decode).
+  sl.registerLazySingleton(() => ShopAuthUid.fromStorage(sl<SecureStorageService>()));
 
   final db = dbOverride ?? AppDatabase(NativeDatabase.createInBackground(await _dbFile()));
   // Registered BOTH ways: SyncSchemaDb for the sync stack (OutboxService /
@@ -113,6 +137,7 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
         products: sl(),
         outbox: sl(),
         company: sl(),
+        resolveUid: sl<ShopAuthUid>().uid,
       ));
   sl.registerFactory(CartCubit.new);
   // Sync UI stack (§8 + §3 triggers). Connectivity is a DEMO-ONLY manual
@@ -121,6 +146,9 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
   sl.registerFactory(() => SyncCubit(
         push: sl(),
         pull: sl(),
+        quotesPull: sl<PullEngine>(instanceName: 'quotesPull'),
+        quotesApply: (records) => applyQuoteRecords(
+            sl<AppDatabase>(), sl<CompanyConfig>(), sl<OutboxService>(), records),
         outbox: sl(),
         connectivity: sl(),
         productsApply: (records) =>

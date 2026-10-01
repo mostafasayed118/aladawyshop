@@ -42,6 +42,8 @@ class _FakeSyncCubit extends SyncCubit {
   ) : super(
           push: SyncEngine(outbox: outbox, transport: pushT),
           pull: PullEngine(outbox: outbox, transport: pullT),
+          quotesPull: PullEngine(outbox: outbox, transport: pullT),
+          quotesApply: (_) async {},
           outbox: outbox,
           connectivity: ManualConnectivity(),
           productsApply: (_) async {},

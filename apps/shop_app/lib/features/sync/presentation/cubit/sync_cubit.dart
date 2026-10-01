@@ -55,6 +55,12 @@ class SyncCubit extends Cubit<SyncState> {
   final OutboxService outbox;
   final ManualConnectivity connectivity;
   final PullApplier productsApply;
+
+  /// Second pull pair (TASK QUOTES-PULL): the `quotes` scope over PostgREST.
+  /// Server quote rows land in the local quotes/quote_items tables the
+  /// history + receipt pages already read.
+  final PullEngine quotesPull;
+  final PullApplier quotesApply;
   final Duration writeDebounce;
 
   StreamSubscription? _pendingSub;
@@ -65,6 +71,8 @@ class SyncCubit extends Cubit<SyncState> {
   SyncCubit({
     required this.push,
     required this.pull,
+    required this.quotesPull,
+    required this.quotesApply,
     required this.outbox,
     required this.connectivity,
     required this.productsApply,
@@ -90,7 +98,8 @@ class SyncCubit extends Cubit<SyncState> {
     });
   }
 
-  /// Trigger 1 (after auth): crash recovery once, then push + products pull.
+  /// Trigger 1 (after auth): crash recovery once, then push + products pull
+  /// + quotes pull (TASK QUOTES-PULL).
   /// Failures land in [SyncState.lastError] — the UI never crashes on sync.
   Future<void> initialSync() async {
     try {
@@ -101,6 +110,7 @@ class SyncCubit extends Cubit<SyncState> {
     await syncNow();
     try {
       await pull.pullScope(scope: 'products', apply: productsApply);
+      await quotesPull.pullScope(scope: 'quotes', apply: quotesApply);
       await refreshCount();
     } catch (e) {
       if (!isClosed) emit(state.copy(error: appErrorMessage(e)));
@@ -130,7 +140,8 @@ class SyncCubit extends Cubit<SyncState> {
     await refreshCount();
   }
 
-  /// Trigger 3 (pull-to-refresh): products pull, then [onPulled] reloads UI.
+  /// Trigger 3 (pull-to-refresh): products + quotes pulls, then [onPulled]
+  /// reloads UI.
   Future<void> pullCatalog({required Future<void> Function() onPulled}) async {
     if (state.syncing || !state.online) {
       await onPulled();
@@ -139,6 +150,7 @@ class SyncCubit extends Cubit<SyncState> {
     emit(state.copy(syncing: true));
     try {
       await pull.pullScope(scope: 'products', apply: productsApply);
+      await quotesPull.pullScope(scope: 'quotes', apply: quotesApply);
       if (!isClosed) {
         emit(
           state.copy(

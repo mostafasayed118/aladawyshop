@@ -16,11 +16,16 @@ class ShopEndpoints {
   /// PostgREST path for the pull RPC (`get_products_for_company`).
   final String rpcPath;
 
+  /// PostgREST table path for the quotes pull (TASK QUOTES-PULL — no read
+  /// RPC exists; RLS `quotes_read`/`quotes_owner_read` is the gate).
+  final String quotesPath;
+
   const ShopEndpoints({
     required this.baseUrl,
     required this.pushPath,
     required this.pullPath,
     this.rpcPath = '/rest/v1/rpc/get_products_for_company',
+    this.quotesPath = '/rest/v1/quotes',
   });
 
   /// Frozen placeholder — no sync backend behind it. Kept so the original

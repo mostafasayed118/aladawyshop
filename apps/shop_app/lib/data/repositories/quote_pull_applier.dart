@@ -1,0 +1,146 @@
+import 'package:adawy_core/adawy_core.dart';
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:shop_app/data/database/app_database.dart';
+
+/// Transactional merge for the `quotes` pull scope (sync-design §5, TASK
+/// QUOTES-PULL). Server rows land in the SAME local `quotes`/`quote_items`
+/// tables the receipt + history pages read — a pulled quote shows up in
+/// history with no UI change.
+///
+/// Merge rule (§5 transactional): UPSERT BY `server_id`, SKIPPING anything
+/// [OutboxService.hasPendingOutbox] flags as unacked — local is newer until
+/// the server acks this device's push. Twin resolution, in order:
+///   1. `quotes.server_id == <server id>` (hard link),
+///   2. `quotes.id == <server id>` — the push path creates the server row
+///      with the payload's `quote_id`, so a quote pushed from THIS device
+///      matches by primary key even before `server_id` is backfilled.
+///
+/// A quote with no local twin is inserted fresh (id = server id) together
+/// with its embedded `quote_items` page; a known twin is updated only when
+/// the incoming `server_updated_at` is strictly newer (same guard as the
+/// products master merge). Item `product_id` arrives as the SERVER product
+/// id and is resolved to the local shelf row via `products.server_id`,
+/// falling back to the raw server id (the receipt renders those as '—').
+///
+/// Runs inside the pull engine's transaction (cursor + apply commit as one)
+/// — plain statements, no tx here.
+Future<void> applyQuoteRecords(
+  AppDatabase db,
+  CompanyConfig company,
+  OutboxService outbox,
+  List<Map<String, dynamic>> records,
+) async {
+  for (final r in records) {
+    final serverId = r['server_id'] as String?;
+    if (serverId == null || serverId.isEmpty) continue;
+    final incomingTs = (r['server_updated_at'] as num?)?.toInt();
+
+    // Local twin: hard server link first, then the push-path id match.
+    var existing = await (db.select(db.quotes)
+          ..where((t) =>
+              t.companyId.equals(company.companyId) & t.serverId.equals(serverId)))
+        .getSingleOrNull();
+    existing ??= await (db.select(db.quotes)
+          ..where((t) =>
+              t.companyId.equals(company.companyId) & t.id.equals(serverId)))
+        .getSingleOrNull();
+
+    // §5: local is newer until acked — never overwrite a row this device
+    // still owns (its pending/failed/syncing push would be clobbered).
+    if (existing != null &&
+        await outbox.hasPendingOutbox(entityType: 'quote', entityId: existing.id)) {
+      continue;
+    }
+
+    if (existing == null) {
+      if (r['deleted_at'] != null) continue; // tombstone for an unknown row
+      await _insertServerQuote(db, company, serverId, incomingTs, r);
+    } else {
+      final current = existing.serverUpdatedAt;
+      if (incomingTs == null || (current != null && incomingTs <= current)) continue;
+      await (db.update(db.quotes)..where((t) => t.id.equals(existing!.id))).write(
+            QuotesCompanion(
+              status: Value((r['status'] as String?) ?? existing.status),
+              totalRetail:
+                  Value((((r['total_retail'] as num?) ?? 0)).toDouble()),
+              totalWholesale:
+                  Value((((r['total_wholesale'] as num?) ?? 0)).toDouble()),
+              deletedAt: Value((r['deleted_at'] as num?)?.toInt()),
+              serverId: Value(serverId),
+              serverUpdatedAt: Value(incomingTs),
+            ),
+          );
+      await _replaceItems(db, company, serverId, r['quote_items']);
+    }
+  }
+}
+
+Future<void> _insertServerQuote(
+  AppDatabase db,
+  CompanyConfig company,
+  String serverId,
+  int? incomingTs,
+  Map<String, dynamic> r,
+) async {
+  await db.into(db.quotes).insert(
+        QuotesCompanion.insert(
+          id: serverId,
+          companyId: company.companyId,
+          status: Value((r['status'] as String?) ?? 'sent'),
+          totalRetail: Value((((r['total_retail'] as num?) ?? 0)).toDouble()),
+          totalWholesale:
+              Value((((r['total_wholesale'] as num?) ?? 0)).toDouble()),
+          createdAt: (r['created_at'] as num?)?.toInt() ??
+              DateTime.now().millisecondsSinceEpoch,
+          serverId: Value(serverId),
+          serverUpdatedAt: Value(incomingTs),
+        ),
+      );
+  await _replaceItems(db, company, serverId, r['quote_items']);
+}
+
+/// Detail rows re-sync wholesale from the server page: delete-then-insert is
+/// idempotent under cursor replays and matches the server ledger exactly.
+/// Item ids reuse the server item uuid when present.
+Future<void> _replaceItems(
+  AppDatabase db,
+  CompanyConfig company,
+  String quoteId,
+  Object? rawItems,
+) async {
+  await (db.delete(db.quoteItems)
+        ..where((t) =>
+            t.companyId.equals(company.companyId) & t.quoteId.equals(quoteId)))
+      .go();
+  if (rawItems is! List) return;
+
+  // Server product id -> local shelf id (products.server_id link).
+  final byServerProductId = <String, String>{};
+  for (final p in await (db.select(db.products)
+        ..where((t) => t.companyId.equals(company.companyId)))
+      .get()) {
+    final sid = p.serverId;
+    if (sid != null && sid.isNotEmpty) byServerProductId[sid] = p.id;
+  }
+
+  for (final raw in rawItems) {
+    if (raw is! Map) continue;
+    final serverProductId = raw['product_id'];
+    if (serverProductId is! String || serverProductId.isEmpty) continue;
+    final rawItemId = raw['id'];
+    await db.into(db.quoteItems).insert(
+          QuoteItemsCompanion.insert(
+            id: rawItemId is String && rawItemId.isNotEmpty
+                ? rawItemId
+                : const Uuid().v4(),
+            companyId: company.companyId,
+            quoteId: quoteId,
+            productId: byServerProductId[serverProductId] ?? serverProductId,
+            qty: Value(((raw['qty'] as num?) ?? 1).toInt()),
+            priceSnapshot: (((raw['price_snapshot'] as num?) ?? 0)).toDouble(),
+          ),
+        );
+  }
+}

@@ -1,0 +1,107 @@
+import 'dart:convert';
+
+import 'package:adawy_core/adawy_core.dart';
+import 'package:dio/dio.dart';
+
+/// Second pull transport (TASK QUOTES-PULL): GETs the `quotes` table straight
+/// from PostgREST — NO read RPC exists for quotes. The gate is RLS
+/// (`quotes_read` company-wide + `quotes_owner_read`), the credential is the
+/// user's own JWT riding the injected Dio's `AuthInterceptor`; `apikey` rides
+/// the same Dio's headers.
+///
+/// Cursor: the engine's composite `(updated_at, id)` maps to ONE PostgREST
+/// window filter — `updated_at.gt.<since>` OR (`updated_at.eq.<since>` AND
+/// `id.gt.<sinceId>`) — ordered ascending, so page N+1 continues exactly
+/// after page N's last row even when many rows share a timestamp (bulk
+/// updates stamp ties; a scalar cursor silently drops them). The first page
+/// has an empty `sinceId` and uses the bare `gt` filter: `id` is uuid and
+/// `gt.""` is not valid uuid input. `offset` is ignored — always 0 (T11 §10):
+/// the window head is re-queried after every cursor commit; accumulating an
+/// offset on top of an advancing cursor double-skips (proven data-loss bug).
+///
+/// Rows come back shaped for [PullEngine]: every record carries the canonical
+/// `server_id`/`server_updated_at` keys (the engine's composite cursor reads
+/// exactly these) plus the raw columns and the embedded `quote_items` page
+/// for the applier. Endpoint injected — never hardcoded here.
+class DioQuotesPullTransport implements PullTransport {
+  final Dio dio;
+  final String endpoint;
+
+  /// Tenant this transport instance is bound to (travels as
+  /// `company_id=eq.<id>` — PostgREST filters AND-combine with the window).
+  final String companyId;
+
+  /// Embedded detail rows ride one request (FK embedding — no N+1).
+  static const _select = 'id,status,total_retail,total_wholesale,deleted_at,'
+      'created_at,updated_at,quote_items(id,product_id,qty,price_snapshot)';
+
+  DioQuotesPullTransport({
+    required this.dio,
+    required this.endpoint,
+    required this.companyId,
+  });
+
+  DioQuotesPullTransport.withConfig({
+    required this.dio,
+    required this.endpoint,
+    required CompanyConfig company,
+  }) : companyId = company.companyId;
+
+  @override
+  Future<PullPage> fetchPage({
+    required String scope,
+    required int since,
+    required int limit,
+    required int offset,
+    String sinceId = '',
+  }) async {
+    // First page (no tie-breaker yet): bare `gt` — `id.gt.""` would be
+    // invalid uuid input. Later pages: the composite `or` window.
+    final filters = <String, Object?>{
+      'select': _select,
+      'company_id': 'eq.$companyId',
+      'order': 'updated_at.asc,id.asc',
+      'limit': limit,
+      if (sinceId.isEmpty)
+        'updated_at': 'gt.$since'
+      else
+        'or': '(updated_at.gt.$since,and(updated_at.eq.$since,id.gt.$sinceId))',
+    };
+    try {
+      final res = await dio.get<Object>(
+        endpoint,
+        queryParameters: filters,
+      );
+      final data = res.data is String ? _tryDecode(res.data as String) : res.data;
+      if (data is! List) {
+        throw const PullException('expected a JSON list page');
+      }
+      final records = <Map<String, dynamic>>[];
+      for (final row in data) {
+        if (row is! Map) continue;
+        final r = Map<String, dynamic>.from(row);
+        // Canonical keys the engine's composite cursor reads — PostgREST
+        // returns the raw column names.
+        final id = r['id'];
+        final ts = r['updated_at'];
+        if (id is String && id.isNotEmpty && ts is num) {
+          r['server_id'] = id;
+          r['server_updated_at'] = ts.toInt();
+        }
+        records.add(r);
+      }
+      return PullPage(records);
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      throw PullException(status == null ? 'network: ${e.type.name}' : 'HTTP $status');
+    }
+  }
+}
+
+Object? _tryDecode(String body) {
+  try {
+    return jsonDecode(body);
+  } catch (_) {
+    return null;
+  }
+}

@@ -5,6 +5,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shop_app/shared/config/shop_endpoints.dart';
+import 'package:shop_app/shared/auth/shop_auth_uid.dart';
+import 'package:shop_app/features/sync/services/quotes_pull_transport.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/injection.dart';
@@ -29,6 +31,13 @@ void main() {
     expect(sl<PullTransport>(), isA<DioRpcPullTransport>());
     expect(sl<SyncEngine>(), isNotNull);
     expect(sl<PullEngine>(), isNotNull);
+    // Second pull pair (QUOTES-PULL): quotes straight from PostgREST,
+    // registered BESIDE the products pair (named instances).
+    expect(sl<PullTransport>(instanceName: 'quotesPull'),
+        isA<DioQuotesPullTransport>());
+    expect(sl<PullEngine>(instanceName: 'quotesPull'), isNotNull);
+    expect(sl<ShopEndpoints>().quotesPath, '/rest/v1/quotes');
+    expect(sl<ShopAuthUid>(), isNotNull);
     expect(sl<AuthCubit>(), isNotNull);
     expect(sl<ProductRepository>(), isNotNull);
     expect(sl<QuoteRepository>(), isNotNull);

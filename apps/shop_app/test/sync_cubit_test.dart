@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/data/repositories/product_pull_mapper.dart';
+import 'package:shop_app/data/repositories/quote_pull_applier.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
@@ -25,6 +26,8 @@ void main() {
     final cubit = SyncCubit(
       push: SyncEngine(outbox: outbox, transport: pushT),
       pull: PullEngine(outbox: outbox, transport: pullT),
+      quotesPull: PullEngine(outbox: outbox, transport: pullT),
+      quotesApply: (records) => applyQuoteRecords(db, supplies, outbox, records),
       outbox: outbox,
       connectivity: connectivity,
       productsApply: (records) => applyProductRecords(db, supplies, records),
@@ -156,6 +159,23 @@ void main() {
     expect(reloaded, isTrue);
     final repo = ProductRepository(db: db, company: supplies);
     expect((await repo.byCode('229'))!.retailPrice, 99.0);
+  });
+
+  test('QUOTES-PULL: the quotes scope runs beside products on both pull triggers',
+      () async {
+    final cubit = await makeCubit();
+    pullT.onFetch = () => [
+          {'code': '229', 'retail_price': 99, 'server_updated_at': 999999}
+        ];
+    await cubit.pullCatalog(onPulled: () async {});
+    // The quotes scope committed its OWN per-scope cursor (sync_meta) —
+    // proof the second engine pair ran beside the products one.
+    expect((await outbox.getPullCursor('quotes')).$1, 999999);
+    expect((await outbox.getPullCursor('products')).$1, 999999);
+    // A second trigger re-runs both scopes; the committed cursors keep the
+    // windows empty (no double-apply, no cursor drift).
+    await cubit.initialSync();
+    expect((await outbox.getPullCursor('quotes')).$1, 999999);
   });
 
   test('applier skips older records and unknown codes', () async {

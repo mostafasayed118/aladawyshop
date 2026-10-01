@@ -25,6 +25,11 @@ class QuoteService {
   final ProductRepository products;
   final OutboxService outbox;
   final CompanyConfig company;
+
+  /// Resolves the signed-in auth uid for owner attribution (TASK QUOTES-PULL,
+  /// `ShopAuthUid`). Null = demo/offline gate — the server writes user_id
+  /// NULL-tolerantly (push_create_quote, 20261004000000_quotes_owner.sql).
+  final Future<String?> Function()? resolveUid;
   final String Function() _newId;
 
   QuoteService({
@@ -33,6 +38,7 @@ class QuoteService {
     required this.products,
     required this.outbox,
     required this.company,
+    this.resolveUid,
     String Function()? newId,
   }) : _newId = newId ?? const Uuid().v4;
 
@@ -51,6 +57,7 @@ class QuoteService {
     }
 
     final id = quoteId ?? _newId();
+    final uid = await resolveUid?.call();
     final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
     final now = DateTime.now().millisecondsSinceEpoch;
     double retail = 0, whole = 0;
@@ -64,6 +71,9 @@ class QuoteService {
       'type': 'create_quote', // server routes by this (push_outbox_batch)
       'quote_id': id,
       'company_id': company.companyId,
+      // QUOTES-PULL: owner attribution — the signed-in auth uid; null keeps
+      // the legacy ownerless row (server is NULL-tolerant).
+      'user_id': uid,
       'tier': wholesale ? 'wholesale' : 'retail',
       'total': total,
       'lines': [
