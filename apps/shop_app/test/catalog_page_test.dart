@@ -203,6 +203,45 @@ void main() {
     expect(await columnsAt(const Size(390, 1200)), 2); // mobile unchanged
   });
 
+  testWidgets('TASK 34-S16: unknown product code → localized body + way back to the grid', (t) async {
+    // Deep-link shape: the unknown detail is the entry route — no stack to
+    // pop, so the CTA must go('/home') instead.
+    final router = GoRouter(
+      initialLocation: '/home/product/NOPE',
+      routes: [
+        GoRoute(
+          path: '/home',
+          builder: (_, _) => const Scaffold(body: Text('CATALOG')),
+        ),
+        GoRoute(
+          path: '/home/product/:code',
+          builder: (_, s) => ProductDetailPage(code: s.pathParameters['code']!),
+        ),
+      ],
+    );
+    await t.pumpWidget(MaterialApp.router(
+      routerConfig: router,
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+    ));
+    await t.pumpAndSettle();
+
+    // Localized not-found body + the offending code as data.
+    expect(find.text(const AppStrings('ar').packNoResults), findsOneWidget);
+    expect(find.text('#NOPE'), findsOneWidget);
+
+    // The CTA has a way home even with an empty stack.
+    await t.tap(find.text(const AppStrings('ar').back));
+    await t.pumpAndSettle();
+    expect(find.text('CATALOG'), findsOneWidget);
+    expect(find.text(const AppStrings('ar').packNoResults), findsNothing);
+  });
+
   testWidgets('TASK 34-S5: search clear suffix appears with a query, tap restores the shelf', (t) async {
     final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
     await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));

@@ -29,6 +29,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return FutureBuilder(
       future: _product,
       builder: (context, snap) {
@@ -40,13 +42,44 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         }
         final p = snap.data;
         if (p == null) {
+          // TASK 34-S16: unknown store code — the old body rendered only the
+          // raw code string: not localized, no way back. The CTA pops to the
+          // catalog the page was pushed from; go('/home') covers the
+          // deep-link case where the stack is empty.
           return Scaffold(
             appBar: AdawyAppBar(title: str.shopTitle),
-            body: Center(child: Text(widget.code)),
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.search_off_rounded,
+                    size: 56,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    str.packNoResults,
+                    style: tt.bodyLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    '#${widget.code}',
+                    style:
+                        tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  FilledButton.tonal(
+                    onPressed: () =>
+                        context.canPop() ? context.pop() : context.go('/home'),
+                    child: Text(str.back),
+                  ),
+                ],
+              ),
+            ),
           );
         }
-        final scheme = Theme.of(context).colorScheme;
-        final tt = Theme.of(context).textTheme;
         final accent =
             Theme.of(context).brightness == Brightness.dark ? scheme.primary : scheme.secondary;
         final tint = ProductCard.tintFor(p.category, scheme);
