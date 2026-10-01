@@ -12,6 +12,7 @@ import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/catalog/presentation/pages/pack_product_detail_page.dart';
 import '../../features/catalog/presentation/pages/shop_item_detail_page.dart';
 import '../../features/chat/presentation/pages/chat_page.dart';
+import '../../features/chat/presentation/pages/chat_thread_page.dart';
 import '../../features/companies/presentation/pages/companies_page.dart';
 import '../../features/companies/presentation/pages/company_detail_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
@@ -76,6 +77,15 @@ GoRouter buildGroupRouter() => GoRouter(
     GoRoute(
       path: '/search',
       pageBuilder: (_, state) => _pushTransition(state, const SearchPage()),
+    ),
+    // G4c inbox thread — pushed full-screen on top of the shell (read
+    // path; back returns to the chat tab).
+    GoRoute(
+      path: '/chat/thread/:id',
+      pageBuilder: (_, state) => _pushTransition(
+        state,
+        ChatThreadPage(conversationId: state.pathParameters['id']!),
+      ),
     ),
     // G4a customer auth — pushed full-screen on top of the shell.
     GoRoute(

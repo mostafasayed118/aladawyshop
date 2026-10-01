@@ -11,7 +11,10 @@ import '../../../../injection.dart';
 import '../../../auth/data/chat_auth_boundary.dart';
 import '../../../auth/presentation/cubit/chat_auth_cubit.dart';
 import '../../../auth/presentation/cubit/staff_directory_cubit.dart';
+import '../../data/chat_cache.dart';
 import '../../data/realtime/chat_realtime_service.dart';
+import '../cubit/chat_inbox_cubit.dart';
+import '../widgets/conversation_tile.dart';
 
 /// Chat tab (G4a): the account gate + session surface. The conversation inbox
 /// UI arrives in G4c; today a signed-in user sees their identity, the staff
@@ -335,20 +338,65 @@ class _SignedInView extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 32),
-        Center(
-          child: Text(
-            str.groupChatOpensSoon,
-            style: Theme.of(context).textTheme.bodyLarge,
-            textAlign: TextAlign.center,
-          ),
+        const SizedBox(height: 16),
+        Text(
+          str.groupChatInboxTitle,
+          style: Theme.of(context).textTheme.titleMedium,
         ),
+        const SizedBox(height: 8),
+        // Inbox (G4c read path): cached conversations; tap pushes the thread.
+        const _InboxSection(),
         const SizedBox(height: 32),
         OutlinedButton(
           onPressed: busy ? null : () => sl<ChatAuthCubit>().signOut(),
           child: Text(str.groupAuthSignOut),
         ),
       ],
+    );
+  }
+}
+
+class _InboxSection extends StatelessWidget {
+  const _InboxSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return BlocProvider(
+      create: (_) => ChatInboxCubit(sl<ChatCache>())..load(),
+      child: BlocBuilder<ChatInboxCubit, ChatInboxState>(
+        builder: (context, state) {
+          return switch (state.status) {
+            ChatInboxStatus.initial || ChatInboxStatus.loading => Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Text(str.groupChatInboxLoading),
+              ),
+            ),
+            ChatInboxStatus.error => Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Text(str.groupLoadError),
+              ),
+            ),
+            ChatInboxStatus.ready when state.conversations.isEmpty => Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Text(str.groupChatInboxEmpty),
+              ),
+            ),
+            _ => Column(
+              children: [
+                for (final c in state.conversations)
+                  ConversationTile(
+                    conversation: c,
+                    onTap: () => context.push('/chat/thread/${c.id}'),
+                  ),
+              ],
+            ),
+          };
+        },
+      ),
     );
   }
 }

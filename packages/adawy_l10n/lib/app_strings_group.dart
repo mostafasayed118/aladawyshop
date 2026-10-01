@@ -115,4 +115,10 @@ extension GroupStrings on AppStrings {
   String get groupChatOpensSoon => isAr
       ? 'المحادثة هتفتح في التحديث الجاي'
       : 'Chat opens in the next update';
+  // ── Group G4c: chat inbox (read path) ──
+  String get groupChatInboxTitle => isAr ? 'المحادثات' : 'Conversations';
+  String get groupChatInboxEmpty =>
+      isAr ? 'لا توجد محادثات بعد' : 'No conversations yet';
+  String get groupChatInboxLoading =>
+      isAr ? 'جارٍ تحميل المحادثات…' : 'Loading conversations…';
 }
