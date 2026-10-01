@@ -44,7 +44,7 @@ class SupabasePackAdminAuth implements PackAdminAuth {
     if (refresh == null || refresh.isEmpty) return false;
     try {
       final session = await _auth.refresh(refreshToken: refresh);
-      return _adopt(session);
+      return await _adopt(session);
     } on SupabaseAuthException {
       await _storage.clear();
       _accessToken = null;
