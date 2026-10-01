@@ -23,9 +23,11 @@ class BiometricPage extends StatelessWidget {
       body: BlocListener<AuthCubit, AuthState>(
         listener: (_, s) {
           if (s.status == AuthStatus.authenticated) onAuthenticated();
-          if (s.status == AuthStatus.error && s.code != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(str.authError(s.code!))));
+          if (s.status == AuthStatus.error) {
+            // TASK T4: code-less error emits fall back to the generic code.
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content:
+                    Text(str.authError(s.code ?? AuthErrorCode.networkFallback))));
           }
         },
         child: ListView(

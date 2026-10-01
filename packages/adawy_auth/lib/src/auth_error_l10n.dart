@@ -2,6 +2,8 @@ import 'package:adawy_l10n/l10n_x.dart';
 
 import 'auth_repository.dart';
 
+export 'auth_repository.dart' show AuthErrorCode;
+
 /// TASK 34-S7: the ONLY place auth codes become user-visible text.
 /// Pages render [authError] — never the raw [AuthFailure.message], which is
 /// a diagnostic-only token free of backend text and credentials.

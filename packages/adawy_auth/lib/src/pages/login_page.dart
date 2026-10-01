@@ -30,6 +30,13 @@ class _LoginPageState extends State<LoginPage> {
   bool _obscure = true;
 
   @override
+  void dispose() {
+    _email.dispose();
+    _pass.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
@@ -39,9 +46,12 @@ class _LoginPageState extends State<LoginPage> {
       body: BlocListener<AuthCubit, AuthState>(
         listener: (_, s) {
           if (s.status == AuthStatus.otpRequired) widget.onOtpRequired();
-          if (s.status == AuthStatus.error && s.code != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(str.authError(s.code!))));
+          if (s.status == AuthStatus.error) {
+            // TASK T4: code-less error emits (defensive) fall back to the
+            // generic code — the SnackBar never dereferences a null code.
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content:
+                    Text(str.authError(s.code ?? AuthErrorCode.networkFallback))));
           }
         },
         child: ListView(

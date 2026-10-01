@@ -39,9 +39,11 @@ class OtpPage extends StatelessWidget {
         listener: (_, s) {
           if (s.status == AuthStatus.patternSetup) onPatternSetup();
           if (s.status == AuthStatus.patternRequired) onPatternRequired();
-          if (s.status == AuthStatus.error && s.code != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(str.authError(s.code!))));
+          if (s.status == AuthStatus.error) {
+            // TASK T4: code-less error emits fall back to the generic code.
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content:
+                    Text(str.authError(s.code ?? AuthErrorCode.networkFallback))));
           }
         },
         child: ListView(
