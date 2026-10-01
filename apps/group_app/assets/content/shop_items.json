@@ -1,0 +1,963 @@
+{
+    "meta":  {
+                 "companyId":  "supplies",
+                 "source":  "apps/shop_app/lib/data/database/seed.dart (site JSON-LD of aladawyshop.com, 2026-09-29, owner consent; images bundled from apps/shop_app/assets/products/)",
+                 "capturedAt":  "2026-10-01"
+             },
+    "items":  [
+                  {
+                      "code":  "59",
+                      "name":  {
+                                   "ar":  "كوب شاي ورق ٧ أونصة",
+                                   "en":  "Paper Tea Cup, 7 oz"
+                               },
+                      "category":  "مستلزمات المائدة",
+                      "retail":  30,
+                      "wholesale":  28,
+                      "unit":  "باكو",
+                      "description":  "كوب ورق بجدار واحد لتقديم الشاي. متوفر بعمق.",
+                      "minQty":  20,
+                      "qtyMultiple":  10,
+                      "bestSeller":  true,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/59.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/paper-tea-cup-7oz/"
+                  },
+                  {
+                      "code":  "136",
+                      "name":  {
+                                   "ar":  "كيس زيبر مكسرات",
+                                   "en":  "Zipper Nut Bags"
+                               },
+                      "category":  "أكياس وتغليف",
+                      "retail":  245,
+                      "wholesale":  242,
+                      "unit":  "كيلو",
+                      "description":  "أكياس زيبر قابلة لإعادة الغلق للمكسرات والمواد الجافة، تُباع بالكيلو.",
+                      "minQty":  3,
+                      "qtyMultiple":  1,
+                      "bestSeller":  true,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/136.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/zipper-nut-bags/"
+                  },
+                  {
+                      "code":  "363",
+                      "name":  {
+                                   "ar":  "رول فويل ١٠ متر",
+                                   "en":  "Aluminium Foil Roll, 10 m"
+                               },
+                      "category":  "فويل وورق",
+                      "retail":  60,
+                      "wholesale":  60,
+                      "unit":  "رول",
+                      "description":  "فويل مطبخ عشرة أمتار. متوفر بكميات طول السنة.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  true,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/363.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/foil-roll-10m/"
+                  },
+                  {
+                      "code":  "229",
+                      "name":  {
+                                   "ar":  "بكرة لاصق كريستال ١٥٠ متر",
+                                   "en":  "Crystal Tape, 150 m"
+                               },
+                      "category":  "لواصق",
+                      "retail":  40,
+                      "wholesale":  38,
+                      "unit":  "قطعة",
+                      "description":  "لاصق تغليف شفاف، بكرة ١٥٠ مترًا. صنف سريع دائم.",
+                      "minQty":  24,
+                      "qtyMultiple":  12,
+                      "bestSeller":  true,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/229.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/crystal-tape-150m/"
+                  },
+                  {
+                      "code":  "198",
+                      "name":  {
+                                   "ar":  "أعواد شيش طاووك",
+                                   "en":  "Shish Tawook Skewers"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  12,
+                      "wholesale":  10,
+                      "unit":  "باكو",
+                      "description":  "أعواد بامبو بثلاثة أطوال. حركة كثيفة في موسم الشوي.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  true,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/198.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/skewer-sticks/"
+                  },
+                  {
+                      "code":  "445",
+                      "name":  {
+                                   "ar":  "جوانتي ماسك قطن",
+                                   "en":  "Cotton Grip Gloves"
+                               },
+                      "category":  "العناية بالمنزل",
+                      "retail":  45,
+                      "wholesale":  45,
+                      "unit":  "قطعة",
+                      "description":  "جوانتي قطن بكف مانع للانزلاق، لحمل الصواني الساخنة.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  true,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/445.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/cotton-grip-gloves/"
+                  },
+                  {
+                      "code":  "224",
+                      "name":  {
+                                   "ar":  "كوب شاي ورق ٩ أونصة",
+                                   "en":  "Paper Tea Cup, 9 oz"
+                               },
+                      "category":  "مستلزمات المائدة",
+                      "retail":  32,
+                      "wholesale":  30,
+                      "unit":  "باكو",
+                      "description":  "كوب الشاي الأكبر — نفس الجدار وسعة أكبر.",
+                      "minQty":  20,
+                      "qtyMultiple":  10,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/224.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/paper-tea-cup-9oz/"
+                  },
+                  {
+                      "code":  "107",
+                      "name":  {
+                                   "ar":  "كوب قهوة ٤ أونصة",
+                                   "en":  "Coffee Cup, 4 oz"
+                               },
+                      "category":  "مستلزمات المائدة",
+                      "retail":  25,
+                      "wholesale":  23,
+                      "unit":  "باكو",
+                      "description":  "مقاس الإسبريسو والقهوة التركي، جدار واحد.",
+                      "minQty":  20,
+                      "qtyMultiple":  10,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/107.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/coffee-cup-4oz/"
+                  },
+                  {
+                      "code":  "212",
+                      "name":  {
+                                   "ar":  "كوب سعودي أبيض",
+                                   "en":  "Saudi Cup, White"
+                               },
+                      "category":  "مستلزمات المائدة",
+                      "retail":  22,
+                      "wholesale":  20,
+                      "unit":  "باكو",
+                      "description":  "كوب سعودي بدون يد، أبيض، خمسون في الباكو.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/212.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/saudi-cup-white/"
+                  },
+                  {
+                      "code":  "308",
+                      "name":  {
+                                   "ar":  "معلقة تركي أبيض",
+                                   "en":  "Turkish Spoon, White"
+                               },
+                      "category":  "مستلزمات المائدة",
+                      "retail":  20,
+                      "wholesale":  17,
+                      "unit":  "باكو",
+                      "description":  "معلقة بلاستيك بيضاء قصيرة، خمسون في الباكو.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/308.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/turkish-spoon-white/"
+                  },
+                  {
+                      "code":  "71",
+                      "name":  {
+                                   "ar":  "معالق ألوان",
+                                   "en":  "Coloured Spoons"
+                               },
+                      "category":  "مستلزمات المائدة",
+                      "retail":  15,
+                      "wholesale":  12,
+                      "unit":  "باكو",
+                      "description":  "ألوان متنوعة، خمسة وعشرون في الباكو.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/71.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/colored-spoons/"
+                  },
+                  {
+                      "code":  "216",
+                      "name":  {
+                                   "ar":  "شاليموه سوستة",
+                                   "en":  "Flexible Straws"
+                               },
+                      "category":  "مستلزمات المائدة",
+                      "retail":  25,
+                      "wholesale":  20,
+                      "unit":  "باكو",
+                      "description":  "شاليموه قابل للثني بألوان متنوعة.",
+                      "minQty":  20,
+                      "qtyMultiple":  10,
+                      "bestSeller":  false,
+                      "isNew":  true,
+                      "image":  "assets/images/supplies/216.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/flexible-straws/"
+                  },
+                  {
+                      "code":  "329",
+                      "name":  {
+                                   "ar":  "ورق كات كيك",
+                                   "en":  "Cupcake Liners"
+                               },
+                      "category":  "مستلزمات المائدة",
+                      "retail":  20,
+                      "wholesale":  20,
+                      "unit":  "باكو",
+                      "description":  "ورق مقاوم للدهون للكب كيك وتقطيع التورت.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/329.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/cupcake-liners/"
+                  },
+                  {
+                      "code":  "386",
+                      "name":  {
+                                   "ar":  "مفرش سفرة",
+                                   "en":  "Table Cover Roll"
+                               },
+                      "category":  "مستلزمات المائدة",
+                      "retail":  80,
+                      "wholesale":  80,
+                      "unit":  "رول",
+                      "description":  "مفرش سفرة يُستخدم مرة واحدة، يُباع بالكيلو.",
+                      "minQty":  5,
+                      "qtyMultiple":  1,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/386.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/table-cover-roll/"
+                  },
+                  {
+                      "code":  "283",
+                      "name":  {
+                                   "ar":  "رول سفرة ألوان",
+                                   "en":  "Coloured Table Roll"
+                               },
+                      "category":  "مستلزمات المائدة",
+                      "retail":  40,
+                      "wholesale":  40,
+                      "unit":  "رول",
+                      "description":  "رول سفرة نصف كيلو بالألوان للمناسبات والتقديم.",
+                      "minQty":  5,
+                      "qtyMultiple":  1,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/283.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/table-roll-colored/"
+                  },
+                  {
+                      "code":  "4",
+                      "name":  {
+                                   "ar":  "كيس أورينتد سادة",
+                                   "en":  "Oriented Plain Bags"
+                               },
+                      "category":  "أكياس وتغليف",
+                      "retail":  140,
+                      "wholesale":  135,
+                      "unit":  "كيلو",
+                      "description":  "أكياس فيلم أورينتد شفافة بدون طباعة، بأربعة مقاسات.",
+                      "minQty":  5,
+                      "qtyMultiple":  1,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/4.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/oriented-plain-bags/"
+                  },
+                  {
+                      "code":  "354",
+                      "name":  {
+                                   "ar":  "رول أكياس ثلاجة",
+                                   "en":  "Fridge Bag Roll"
+                               },
+                      "category":  "أكياس وتغليف",
+                      "retail":  40,
+                      "wholesale":  35,
+                      "unit":  "باكو",
+                      "description":  "أكياس ثلاجة ٢٠ × ٣٥ سم على رول مخرّم.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/354.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/fridge-bags-roll/"
+                  },
+                  {
+                      "code":  "352",
+                      "name":  {
+                                   "ar":  "رول قمامة",
+                                   "en":  "Bin Liner Roll"
+                               },
+                      "category":  "أكياس وتغليف",
+                      "retail":  70,
+                      "wholesale":  70,
+                      "unit":  "كيلو",
+                      "description":  "أكياس قمامة على رول، تُباع بالكيلو.",
+                      "minQty":  5,
+                      "qtyMultiple":  1,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/352.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/garbage-bag-roll/"
+                  },
+                  {
+                      "code":  "74",
+                      "name":  {
+                                   "ar":  "شنط أهلاً وسهلاً",
+                                   "en":  "Ahlan Wa Sahlan Carriers"
+                               },
+                      "category":  "أكياس وتغليف",
+                      "retail":  85,
+                      "wholesale":  82,
+                      "unit":  "كيلو",
+                      "description":  "شنط مطبوعة بثلاثة مقاسات.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/74.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/welcome-bags/"
+                  },
+                  {
+                      "code":  "314",
+                      "name":  {
+                                   "ar":  "شنطة وردة يد خارجية",
+                                   "en":  "Rose Handle Carrier"
+                               },
+                      "category":  "أكياس وتغليف",
+                      "retail":  150,
+                      "wholesale":  147,
+                      "unit":  "كيلو",
+                      "description":  "شنطة مطبوعة بيد خارجية.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  true,
+                      "image":  "assets/images/supplies/314.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/rose-handle-bag/"
+                  },
+                  {
+                      "code":  "358",
+                      "name":  {
+                                   "ar":  "ورق اير فراير مدور",
+                                   "en":  "Air Fryer Liners, Round"
+                               },
+                      "category":  "فويل وورق",
+                      "retail":  100,
+                      "wholesale":  100,
+                      "unit":  "باكو",
+                      "description":  "ورق مخرّم مدور، مائة في الباكو.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  true,
+                      "image":  "assets/images/supplies/358.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/air-fryer-paper-round/"
+                  },
+                  {
+                      "code":  "418",
+                      "name":  {
+                                   "ar":  "رول فوطة ممتصة للزيت",
+                                   "en":  "Oil-Absorbing Towel Roll"
+                               },
+                      "category":  "فويل وورق",
+                      "retail":  45,
+                      "wholesale":  45,
+                      "unit":  "رول",
+                      "description":  "رول ورق ممتص لتصفية المقليات.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  false,
+                      "isNew":  true,
+                      "image":  "assets/images/supplies/418.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/oil-absorbing-towel/"
+                  },
+                  {
+                      "code":  "328",
+                      "name":  {
+                                   "ar":  "رول استيكر رمضان ٥ متر",
+                                   "en":  "Ramadan Sticker Roll, 5 m"
+                               },
+                      "category":  "فويل وورق",
+                      "retail":  45,
+                      "wholesale":  45,
+                      "unit":  "رول",
+                      "description":  "ورق استيكر مطبوع بأشكال موسمية. يُطلب بكثافة قبل رمضان.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/328.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/ramadan-sticker-roll/"
+                  },
+                  {
+                      "code":  "211",
+                      "name":  {
+                                   "ar":  "مناديل جيب وايت",
+                                   "en":  "Pocket Tissues, White"
+                               },
+                      "category":  "فويل وورق",
+                      "retail":  25,
+                      "wholesale":  20,
+                      "unit":  "باكو",
+                      "description":  "عشرة باكوات في الشريط، أبيض سادة.",
+                      "minQty":  20,
+                      "qtyMultiple":  10,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/211.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/pocket-tissues/"
+                  },
+                  {
+                      "code":  "242",
+                      "name":  {
+                                   "ar":  "بكر لاصق ألوان",
+                                   "en":  "Coloured Tape"
+                               },
+                      "category":  "لواصق",
+                      "retail":  160,
+                      "wholesale":  155,
+                      "unit":  "كيلو",
+                      "description":  "لاصق تغليف ملون يُباع بالكيلو.",
+                      "minQty":  3,
+                      "qtyMultiple":  1,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/242.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/colored-tape/"
+                  },
+                  {
+                      "code":  "158",
+                      "name":  {
+                                   "ar":  "مسدس شمع تايواني",
+                                   "en":  "Glue Gun, Taiwanese"
+                               },
+                      "category":  "لواصق",
+                      "retail":  225,
+                      "wholesale":  225,
+                      "unit":  "قطعة",
+                      "description":  "مسدس شمع ساخن للتغليف وأعمال العرض.",
+                      "minQty":  6,
+                      "qtyMultiple":  3,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/158.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/glue-gun/"
+                  },
+                  {
+                      "code":  "384",
+                      "name":  {
+                                   "ar":  "كيس شمع مسدس ٢٥ قطعة",
+                                   "en":  "Glue Sticks, 25 pcs"
+                               },
+                      "category":  "لواصق",
+                      "retail":  160,
+                      "wholesale":  120,
+                      "unit":  "باكو",
+                      "description":  "أصابع شمع ساخن مطابقة للمسدس، خمسة وعشرون في الكيس.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/384.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/glue-sticks/"
+                  },
+                  {
+                      "code":  "253",
+                      "name":  {
+                                   "ar":  "ولاعة غاز",
+                                   "en":  "Gas Lighter"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  30,
+                      "wholesale":  30,
+                      "unit":  "قطعة",
+                      "description":  "ولاعة طويلة العنق قابلة لإعادة التعبئة للبوتاجاز والشوايات.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/253.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/gas-lighter/"
+                  },
+                  {
+                      "code":  "396",
+                      "name":  {
+                                   "ar":  "ولاعة غاز لوكس",
+                                   "en":  "Gas Lighter, Deluxe"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  30,
+                      "wholesale":  30,
+                      "unit":  "قطعة",
+                      "description":  "جسم أثقل، لهب قابل للضبط، ومحبس أفضل.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/396.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/gas-lighter-deluxe/"
+                  },
+                  {
+                      "code":  "397",
+                      "name":  {
+                                   "ar":  "مصفي كبيرة",
+                                   "en":  "Strainer, Large"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  60,
+                      "wholesale":  60,
+                      "unit":  "قطعة",
+                      "description":  "مصفاة شبكية كبيرة مفردة.",
+                      "minQty":  6,
+                      "qtyMultiple":  3,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/397.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/large-strainer/"
+                  },
+                  {
+                      "code":  "319",
+                      "name":  {
+                                   "ar":  "طقم مصفي استيل كبير",
+                                   "en":  "Steel Strainer Set, Large"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  70,
+                      "wholesale":  70,
+                      "unit":  "طقم",
+                      "description":  "مصافي استانلس متداخلة بالمقاس الكبير.",
+                      "minQty":  4,
+                      "qtyMultiple":  2,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/319.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/steel-strainer-set-large/"
+                  },
+                  {
+                      "code":  "256",
+                      "name":  {
+                                   "ar":  "طقم مصفي استيل صغير",
+                                   "en":  "Steel Strainer Set, Small"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  55,
+                      "wholesale":  55,
+                      "unit":  "طقم",
+                      "description":  "مصافي استانلس متداخلة بالمقاس الصغير.",
+                      "minQty":  4,
+                      "qtyMultiple":  2,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/256.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/steel-strainer-set-small/"
+                  },
+                  {
+                      "code":  "337",
+                      "name":  {
+                                   "ar":  "طقم مصفي استيل ألوان",
+                                   "en":  "Steel Strainer Set, Coloured"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  60,
+                      "wholesale":  60,
+                      "unit":  "طقم",
+                      "description":  "طقم مصافي استانلس مطلي بألوان متنوعة.",
+                      "minQty":  4,
+                      "qtyMultiple":  2,
+                      "bestSeller":  false,
+                      "isNew":  true,
+                      "image":  "assets/images/supplies/337.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/steel-strainer-set-colored/"
+                  },
+                  {
+                      "code":  "45",
+                      "name":  {
+                                   "ar":  "قشارة بطاطس يد خشب",
+                                   "en":  "Peeler, Wooden Handle"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  13,
+                      "wholesale":  13,
+                      "unit":  "قطعة",
+                      "description":  "سلاح كربوني ويد خشب مخروطة.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/45.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/peeler-wood-handle/"
+                  },
+                  {
+                      "code":  "122",
+                      "name":  {
+                                   "ar":  "قشارة بطاطس بلاستيك لوكس",
+                                   "en":  "Peeler, Plastic Deluxe"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  24,
+                      "wholesale":  24,
+                      "unit":  "قطعة",
+                      "description":  "قبضة مصبوبة وسلاح استانلس دوّار.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/122.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/peeler-plastic-deluxe/"
+                  },
+                  {
+                      "code":  "149",
+                      "name":  {
+                                   "ar":  "عصارة ليمون استانلس",
+                                   "en":  "Lemon Squeezer, Stainless"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  45,
+                      "wholesale":  45,
+                      "unit":  "قطعة",
+                      "description":  "عصارة استانلس بمفصل لليمون.",
+                      "minQty":  6,
+                      "qtyMultiple":  3,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/149.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/lemon-squeezer/"
+                  },
+                  {
+                      "code":  "371",
+                      "name":  {
+                                   "ar":  "معلقة سيليكون",
+                                   "en":  "Silicone Spoon"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  35,
+                      "wholesale":  35,
+                      "unit":  "قطعة",
+                      "description":  "معلقة سيليكون مقاومة للحرارة، تُباع بالقطعة.",
+                      "minQty":  6,
+                      "qtyMultiple":  3,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/371.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/silicone-spoon/"
+                  },
+                  {
+                      "code":  "370",
+                      "name":  {
+                                   "ar":  "طقم معالق خشب ٣×١",
+                                   "en":  "Wooden Spoon Set, 3-in-1"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  45,
+                      "wholesale":  45,
+                      "unit":  "طقم",
+                      "description":  "ثلاث أدوات خشب مخروطة في الطقم.",
+                      "minQty":  6,
+                      "qtyMultiple":  3,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/370.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/wooden-spoon-set/"
+                  },
+                  {
+                      "code":  "334",
+                      "name":  {
+                                   "ar":  "طقم كاتشب وسط",
+                                   "en":  "Ketchup Dispenser Set, Medium"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  35,
+                      "wholesale":  35,
+                      "unit":  "طقم",
+                      "description":  "زجاجات ضغط لتقديم الصوص على المائدة.",
+                      "minQty":  6,
+                      "qtyMultiple":  3,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/334.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/ketchup-dispenser-set/"
+                  },
+                  {
+                      "code":  "409",
+                      "name":  {
+                                   "ar":  "زمزمية إليجانت",
+                                   "en":  "Elegant Water Bottle"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  35,
+                      "wholesale":  35,
+                      "unit":  "قطعة",
+                      "description":  "زمزمية معزولة بغطاء لولبي.",
+                      "minQty":  6,
+                      "qtyMultiple":  3,
+                      "bestSeller":  false,
+                      "isNew":  true,
+                      "image":  "assets/images/supplies/409.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/water-bottle-elegant/"
+                  },
+                  {
+                      "code":  "332",
+                      "name":  {
+                                   "ar":  "جوانتي مطبخ",
+                                   "en":  "Kitchen Gloves"
+                               },
+                      "category":  "أدوات المطبخ",
+                      "retail":  50,
+                      "wholesale":  50,
+                      "unit":  "قطعة",
+                      "description":  "جوانتي مطاط مبطن للغسيل والتحضير.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/332.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/kitchen-gloves/"
+                  },
+                  {
+                      "code":  "263",
+                      "name":  {
+                                   "ar":  "فوطة ماركات ألوان",
+                                   "en":  "Kitchen Towels, Assorted"
+                               },
+                      "category":  "العناية بالمنزل",
+                      "retail":  30,
+                      "wholesale":  30,
+                      "unit":  "قطعة",
+                      "description":  "فوط قطن ماركات بألوان متنوعة.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/263.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/kitchen-towels/"
+                  },
+                  {
+                      "code":  "272",
+                      "name":  {
+                                   "ar":  "مشبك خشب زان",
+                                   "en":  "Beech Clothespins"
+                               },
+                      "category":  "العناية بالمنزل",
+                      "retail":  30,
+                      "wholesale":  30,
+                      "unit":  "باكو",
+                      "description":  "مشابك زان بزنبرك، باكو جاهز للرف.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/272.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/beech-clothespins/"
+                  },
+                  {
+                      "code":  "235",
+                      "name":  {
+                                   "ar":  "مشبك بلاستيك",
+                                   "en":  "Plastic Clothespins"
+                               },
+                      "category":  "العناية بالمنزل",
+                      "retail":  17,
+                      "wholesale":  17,
+                      "unit":  "باكو",
+                      "description":  "مشابك بلاستيك بزنبرك بألوان متنوعة.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/235.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/plastic-clothespins/"
+                  },
+                  {
+                      "code":  "264",
+                      "name":  {
+                                   "ar":  "مشبك بطانية",
+                                   "en":  "Blanket Clips"
+                               },
+                      "category":  "العناية بالمنزل",
+                      "retail":  25,
+                      "wholesale":  25,
+                      "unit":  "باكو",
+                      "description":  "مشابك كبيرة للبطاطين والغسيل الثقيل.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/264.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/blanket-clips/"
+                  },
+                  {
+                      "code":  "444",
+                      "name":  {
+                                   "ar":  "شماعة بلاستيك لوكس",
+                                   "en":  "Plastic Hangers, Deluxe"
+                               },
+                      "category":  "العناية بالمنزل",
+                      "retail":  70,
+                      "wholesale":  70,
+                      "unit":  "باكو",
+                      "description":  "شماعات مصبوبة بكتف مشكّل.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/444.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/plastic-hanger/"
+                  },
+                  {
+                      "code":  "232",
+                      "name":  {
+                                   "ar":  "سلك مواعين استانلس",
+                                   "en":  "Stainless Steel Scourer"
+                               },
+                      "category":  "العناية بالمنزل",
+                      "retail":  6,
+                      "wholesale":  5.75,
+                      "unit":  "قطعة",
+                      "description":  "سلك استانلس للحلل والصواني.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/232.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/steel-scourer/"
+                  },
+                  {
+                      "code":  "325",
+                      "name":  {
+                                   "ar":  "شياطة سوداء",
+                                   "en":  "Black Scouring Pad"
+                               },
+                      "category":  "العناية بالمنزل",
+                      "retail":  60,
+                      "wholesale":  60,
+                      "unit":  "باكو",
+                      "description":  "ليفة سوداء ثقيلة للاحتراق العنيد.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/325.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/black-scourer/"
+                  },
+                  {
+                      "code":  "448",
+                      "name":  {
+                                   "ar":  "لبفة مغربي ألوان",
+                                   "en":  "Moroccan Loofah"
+                               },
+                      "category":  "العناية بالمنزل",
+                      "retail":  20,
+                      "wholesale":  20,
+                      "unit":  "قطعة",
+                      "description":  "ليفة استحمام خشنة بألوان متنوعة.",
+                      "minQty":  10,
+                      "qtyMultiple":  5,
+                      "bestSeller":  false,
+                      "isNew":  true,
+                      "image":  "assets/images/supplies/448.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/moroccan-loofah/"
+                  },
+                  {
+                      "code":  "335",
+                      "name":  {
+                                   "ar":  "هراشة خشب",
+                                   "en":  "Wooden Scrubber"
+                               },
+                      "category":  "العناية بالمنزل",
+                      "retail":  20,
+                      "wholesale":  20,
+                      "unit":  "قطعة",
+                      "description":  "فرشة تنظيف خشب بشعيرات قاسية.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/335.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/wooden-scrubber/"
+                  },
+                  {
+                      "code":  "339",
+                      "name":  {
+                                   "ar":  "مضرب ذباب",
+                                   "en":  "Fly Swatter"
+                               },
+                      "category":  "العناية بالمنزل",
+                      "retail":  8,
+                      "wholesale":  8,
+                      "unit":  "قطعة",
+                      "description":  "مضرب بلاستيك مرن، يُباع بالقطعة.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/339.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/fly-swatter/"
+                  },
+                  {
+                      "code":  "312",
+                      "name":  {
+                                   "ar":  "نفتالين بالكيس",
+                                   "en":  "Naphthalene Balls"
+                               },
+                      "category":  "العناية بالمنزل",
+                      "retail":  40,
+                      "wholesale":  37,
+                      "unit":  "باكو",
+                      "description":  "كرات نفتالين معبأة للتخزين ودواليب الملابس.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/312.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/naphthalene-balls/"
+                  },
+                  {
+                      "code":  "262",
+                      "name":  {
+                                   "ar":  "معطر جو",
+                                   "en":  "Air Freshener"
+                               },
+                      "category":  "العناية بالمنزل",
+                      "retail":  65,
+                      "wholesale":  65,
+                      "unit":  "قطعة",
+                      "description":  "معطر جو بخاخ بروائح متنوعة.",
+                      "minQty":  12,
+                      "qtyMultiple":  6,
+                      "bestSeller":  false,
+                      "isNew":  false,
+                      "image":  "assets/images/supplies/262.webp",
+                      "sourceUrl":  "https://aladawyshop.com/product/air-freshener/"
+                  }
+              ]
+}

@@ -1,0 +1,300 @@
+{
+  "meta": {
+    "companyId": "group",
+    "source": "https://adawygroup.com",
+    "capturedAt": "2026-09-30",
+    "notes": "Site is the source of truth. Profile PDF numbers (65+ years / 100+ clients) deliberately NOT used. The site claims ten public companies but publicly lists six subsidiaries plus the group itself."
+  },
+  "stats": [
+    { "id": "founded", "value": 1971, "plus": false, "label": { "ar": "سنة التأسيس", "en": "Founded" } },
+    { "id": "years", "value": 56, "plus": true, "label": { "ar": "عاما من الخبرة العائلية", "en": "Years of Family Enterprise" } },
+    { "id": "companies", "value": 10, "plus": false, "label": { "ar": "شركات معلنة في المنظومة", "en": "Public Ecosystem Companies" } },
+    { "id": "businesses", "value": 35, "plus": true, "label": { "ar": "شركة داخل المنظومة", "en": "Businesses in the ecosystem" } },
+    { "id": "clients", "value": 1600, "plus": true, "label": { "ar": "عميل", "en": "Clients" } }
+  ],
+  "about": {
+    "mission": {
+      "ar": "بناء أنظمة مترابطة حول احتياجات البزنس الحقيقية، لمساعدة الشركات الطموحة على النمو بوضوح وهيكل وقدرة أكبر على التوسع.",
+      "en": "Build connected systems around real business needs, helping ambitious businesses grow with greater clarity, structure and scalability."
+    },
+    "vision": {
+      "ar": "بناء مستقبل نمو الأعمال المترابط من خلال منظومة متكاملة ذات حضور إقليمي ودولي.",
+      "en": "Build the future of connected business growth through one integrated ecosystem with regional and international reach."
+    },
+    "founder": {
+      "name": { "ar": "أحمد العدوي", "en": "Ahmed Aladawy" },
+      "role": { "ar": "المؤسس", "en": "Founder" },
+      "quote": {
+        "ar": "النمو الحقيقي لا يعني أن تضيف المزيد، بل أن تصبح أكثر قدرة.",
+        "en": "True growth is not about adding more, but about becoming more."
+      }
+    },
+    "values": [
+      {
+        "title": { "ar": "التكامل", "en": "Integration" },
+        "body": { "ar": "نبني كل قدرة لتتصل بغيرها، ونتشارك سياق المشروع ومعاييره وقراراته حتى يتحرك التنفيذ من دون بدايات متكررة.", "en": "Every capability is built to connect. We share context, standards and decisions so the work can move without unnecessary restarts." }
+      },
+      {
+        "title": { "ar": "التفكير طويل المدى", "en": "Long-Term Thinking" },
+        "body": { "ar": "نتخذ قراراتنا للعقد القادم لا للربع المالي فقط، ونستثمر في علاقات وأنظمة تتراكم قيمتها مع الوقت.", "en": "We make choices for the decade, not the quarter, and invest in relationships and systems that can continue to compound." }
+      },
+      {
+        "title": { "ar": "التميز التشغيلي", "en": "Operational Excellence" },
+        "body": { "ar": "نحدد الجودة من خلال مسؤولية واضحة وعمليات قابلة للتكرار ونقاط مراجعة تظل ظاهرة أثناء التنفيذ.", "en": "Quality is defined through clear ownership, repeatable processes and checks that remain visible throughout execution." }
+      },
+      {
+        "title": { "ar": "الابتكار من خلال التنفيذ", "en": "Innovation Through Execution" },
+        "body": { "ar": "تكتسب الفكرة قيمتها عندما تنجح في الإنتاج وتصل إلى السوق وتتطور من الاستخدام الحقيقي.", "en": "An idea earns its value when it works in production, reaches the market and improves through real use." }
+      },
+      {
+        "title": { "ar": "الشراكة", "en": "Partnership" },
+        "body": { "ar": "نبدأ من أهداف العميل وقيوده، ونستمر في المشاركة في القرارات التي تصنع النتيجة.", "en": "We work from the client's objectives and constraints, then remain involved in the decisions that shape the outcome." }
+      }
+    ],
+    "pillars": [
+      {
+        "title": { "ar": "خبرة عائلية", "en": "Family Built" },
+        "badge": { "ar": "منذ ١٩٧١", "en": "Since 1971" },
+        "body": { "ar": "خبرة صناعية تطورت عبر أجيال، وقرارات تبنى على الاستمرارية والمسؤولية وقيمة البزنس على المدى الطويل.", "en": "Industrial experience developed across generations, with decisions made for continuity, responsibility and long-term business value." }
+      },
+      {
+        "title": { "ar": "تخصصات مترابطة", "en": "Specialists Connected" },
+        "badge": { "ar": "١٠ شركات أساسية", "en": "Ten Core Companies" },
+        "body": { "ar": "تعمل العلامة والتغليف والطباعة والتوريد والتسويق والنمو من خلال هيكل واحد منسق.", "en": "Branding, packaging, print, supplies, marketing and business growth operate through one coordinated structure." }
+      },
+      {
+        "title": { "ar": "تسليم منظم", "en": "Operational Handoffs" },
+        "badge": { "ar": "مصمم للتكامل", "en": "Designed Together" },
+        "body": { "ar": "تستلم كل شركة سياق المشروع ومعاييره والقرارات التي بنيت خلال المراحل السابقة.", "en": "Each company receives the context, standards and decisions created during the stages that came before it." }
+      },
+      {
+        "title": { "ar": "مسؤولية واحدة", "en": "One Ownership" },
+        "badge": { "ar": "بريف واحد", "en": "Briefed Once" },
+        "body": { "ar": "تنسق المجموعة العمل، وتحافظ على البريف، وتظل مسؤولة عبر كل المراحل المطلوبة.", "en": "The group coordinates the work, protects the original brief and remains accountable across every required stage." }
+      }
+    ],
+    "executionFlow": [
+      {
+        "title": { "ar": "اتجاه البزنس", "en": "Business Direction" },
+        "body": { "ar": "توضح مجموعة عدوى الهدف والفجوات والقدرات التي يحتاج إليها البزنس فعليا.", "en": "Adawy Group clarifies the objective, exposes the gaps and defines which capabilities the business actually needs." }
+      },
+      {
+        "title": { "ar": "تنفيذ مترابط", "en": "Connected Execution" },
+        "body": { "ar": "تعمل الشركات المتخصصة المختارة من سياق واحد، مع مسؤولية واضحة عبر تصميم العلامة والتغليف والطباعة والتوريد والتسويق.", "en": "The selected specialist companies work from one context, with clear ownership across brand design, packaging, print, supply and marketing." }
+      },
+      {
+        "title": { "ar": "استمرار النمو", "en": "Growth Continuity" },
+        "body": { "ar": "تراجع Adawy Marketing Solutions وBusiness Development والمجموعة استجابة السوق وتحول النتيجة إلى قرار منسق جديد.", "en": "Adawy Marketing Solutions, Business Development and the group review market response and turn the result into the next coordinated decision." }
+      }
+    ],
+    "journey": [
+      { "stage": { "ar": "اكتشف", "en": "Discover" }, "detail": { "ar": "احتياج البزنس", "en": "Business Need" } },
+      { "stage": { "ar": "ابن", "en": "Build" }, "detail": { "ar": "اتجاه التشغيل", "en": "Operating Direction" } },
+      { "stage": { "ar": "ابتكر", "en": "Create" }, "detail": { "ar": "نظام العلامة", "en": "Brand System" } },
+      { "stage": { "ar": "أنتج", "en": "Produce" }, "detail": { "ar": "مخرجات حقيقية", "en": "Physical Output" } },
+      { "stage": { "ar": "سوق", "en": "Market" }, "detail": { "ar": "تنفيذ السوق", "en": "Market Execution" } },
+      { "stage": { "ar": "قس", "en": "Measure" }, "detail": { "ar": "القرار التالي", "en": "Next Decision" } }
+    ],
+    "industries": [
+      { "ar": "الأغذية والمشروبات", "en": "Food & Beverage" },
+      { "ar": "السلع الاستهلاكية والتجزئة", "en": "FMCG & Retail" },
+      { "ar": "التصنيع", "en": "Manufacturing" },
+      { "ar": "الزراعة والتصدير", "en": "Agriculture & Export" },
+      { "ar": "الضيافة", "en": "Hospitality" },
+      { "ar": "الرعاية الصحية", "en": "Healthcare" },
+      { "ar": "العقارات", "en": "Real Estate" },
+      { "ar": "الخدمات اللوجستية", "en": "Logistics" }
+    ]
+  },
+  "timeline": [
+    {
+      "year": "1971",
+      "title": { "ar": "الجذور", "en": "Roots" },
+      "body": { "ar": "بدأت خبرة العائلة في تصنيع وطباعة مواد التعبئة والتغليف المرن والبلاستيك، وتكون معها فهم عملي للخامات والإنتاج والتجارة الصناعية.", "en": "The family entered the manufacturing and printing of flexible packaging and plastics, building practical knowledge of materials, production and industrial trade." }
+    },
+    {
+      "year": "1986",
+      "title": { "ar": "الإنتاج", "en": "Production" },
+      "body": { "ar": "توسعت أنشطة العائلة في التغليف إلى التصنيع، لتترسخ الخبرة الصناعية التي سبقت تأسيس المجموعة الحديثة.", "en": "Family packaging operations expanded into established manufacturing, strengthening the industrial base behind the group's later development." }
+    },
+    {
+      "year": "2000",
+      "title": { "ar": "التأسيس", "en": "Formation" },
+      "body": { "ar": "بدأ أحمد العدوي في بناء مجموعة عدوى الحديثة حول نموذج أوسع لتنفيذ الأعمال وتحقيق النمو.", "en": "Ahmed Aladawy began building the modern group around a broader model for business execution and growth." }
+    },
+    {
+      "year": "2004",
+      "title": { "ar": "الإبداع", "en": "Creation" },
+      "body": { "ar": "انضمت استراتيجية العلامة والتصميم لربط طريقة تصنيع المنتج بالطريقة التي يصل بها إلى السوق.", "en": "Brand strategy and design were added to connect how products are made with how markets receive them." }
+    },
+    {
+      "year": "2020",
+      "title": { "ar": "التكامل", "en": "Integration" },
+      "body": { "ar": "ارتبط التصميم والتغليف والطباعة والتوريد والتسويق وتطوير الأعمال داخل هيكل تشغيلي أكثر تكاملا.", "en": "Design, packaging, print, supplies, marketing and business development were aligned through a more connected operating structure." }
+    },
+    {
+      "year": "present",
+      "title": { "ar": "اليوم", "en": "Today" },
+      "body": { "ar": "تمثل عشر شركات معلنة منظومة تضم أكثر من ٣٥ شركة وتخدم أكثر من ١٦٠٠ عميل.", "en": "Ten public companies now represent an ecosystem of more than 35 businesses serving over 1,600 clients." }
+    }
+  ],
+  "companies": [
+    {
+      "id": "group",
+      "name": { "ar": "مجموعة عدوى", "en": "Adawy Group" },
+      "sector": { "ar": "تنسيق المنظومة", "en": "Ecosystem Coordination" },
+      "tagline": { "ar": "تحدد الاتجاه، وتنسق عمل الشركات، وتبني النظام الذي ينقل احتياج العميل إلى تنفيذ مترابط.", "en": "Sets direction, coordinates the companies and builds the systems that carry businesses from need to execution." },
+      "about": { "ar": "تربط مجموعة عدوى عشر شركات متخصصة داخل هيكل تشغيلي واحد. تنتقل الاستراتيجية إلى بناء العلامة والتغليف والطباعة والتوريد والتسويق وتطوير الأعمال من دون إعادة شرح المشروع عند كل مرحلة. هذه الشركات لم تجمع تحت اسم واحد فقط، بل بنيت لتكمل كل منها ما بدأته الأخرى.", "en": "Adawy Group connects ten specialist companies through one operating structure. Strategy moves into brand, packaging, print, supply, marketing and business development without the brief being rebuilt at every handoff. The companies were unified, not collected — each one built to receive the work of the one before it." },
+      "offeringsTitle": { "ar": "ما تقدمه المجموعة", "en": "What the group provides" },
+      "offerings": [
+        { "ar": "تحديد الاتجاه", "en": "Direction setting" },
+        { "ar": "تنسيق الشركات", "en": "Company coordination" },
+        { "ar": "بناء أنظمة التشغيل", "en": "Operating systems" }
+      ],
+      "url": "https://adawygroup.com/en",
+      "imageAsset": null
+    },
+    {
+      "id": "studio",
+      "name": { "ar": "Adawy Studio", "en": "Adawy Studio" },
+      "sector": { "ar": "استراتيجية العلامة والتصميم", "en": "Brand Strategy & Design" },
+      "tagline": { "ar": "استراتيجية وتصميم يمنحان البزنس موقعا واضحا وهوية ونظاما قادرا على النمو.", "en": "Brand strategy and design that gives each business a clear position, identity and system for growth." },
+      "about": { "ar": "Adawy Studio هي شركة استراتيجية العلامات والتصميم داخل مجموعة عدوى. تعمل مع المؤسسين والعلامات القائمة وشركات المجموعة لتحديد ما يمثله البزنس وكيف يظهر هذا الموقع عبر نقاط التواصل المختلفة. يطور الاستوديو التسمية والاستراتيجية والهوية البصرية وتصميمات التغليف والواجهات الرقمية والموشن واتجاه الحملات كنظام واحد. ويسمح قربه من فرق التغليف والطباعة والتسويق باختبار القرارات الإبداعية مقابل متطلبات الإنتاج والتنفيذ في السوق قبل أن تصبح تكلفة تعديلها مرتفعة.", "en": "Adawy Studio is the brand strategy and design company within Adawy Group. It works with founders, established brands and the group's companies to define what a business stands for and how that position appears across every touchpoint. The studio develops naming, strategy, visual identity, packaging artwork, digital interfaces, motion and campaign direction as one connected system. Working beside packaging, print and marketing teams allows creative decisions to be tested against production needs and market execution before they become expensive to change." },
+      "offeringsTitle": { "ar": "ما نصممه", "en": "What we create" },
+      "offerings": [
+        { "ar": "استراتيجية العلامة", "en": "Brand Strategy" },
+        { "ar": "الهوية البصرية", "en": "Visual Identity" },
+        { "ar": "تصميم التغليف", "en": "Packaging Design" },
+        { "ar": "التجربة الرقمية", "en": "Digital Experience" },
+        { "ar": "اتجاه الحملات", "en": "Campaign Direction" }
+      ],
+      "url": "https://adawygroup.com/en/ecosystem/studio",
+      "imageAsset": null
+    },
+    {
+      "id": "pack",
+      "name": { "ar": "Adawy Pack", "en": "Adawy Pack" },
+      "sector": { "ar": "تصنيع التغليف", "en": "Packaging Manufacturing" },
+      "tagline": { "ar": "تغليف يطور حول المنتج وظروف الإنتاج وسلسلة التوريد والسوق الذي يجب أن يصل إليه.", "en": "Packaging developed around the product, production conditions, supply chain and market it must reach." },
+      "about": { "ar": "Adawy Pack هي شركة التغليف داخل مجموعة عدوى. تطور وتنتج التغليف المرن والغذائي وحلول الورق والكرافت والتغليف الصلب وPET والأكواب والإكسسوارات والتغليف التجاري للمصانع وعلامات السلع الاستهلاكية والعلامات الخاصة وأصحاب البراندات والمصدرين. يبدأ العمل من المنتج والظروف التي يجب أن يتحملها، ثم ينتقل إلى اختيار الخامة والهيكل وتجهيز التصميم والإنتاج.", "en": "Adawy Pack is the packaging company within Adawy Group. It develops and produces flexible and food packaging, paper and kraft solutions, rigid packaging, PET formats, cups, accessories and commercial packaging for factories, FMCG brands, private labels, brand owners and exporters. The work begins with the product and the conditions it must survive, then moves through material selection, structure, artwork readiness and production." },
+      "offeringsTitle": { "ar": "ما ننتجه", "en": "What we produce" },
+      "offerings": [
+        { "ar": "التغليف المرن", "en": "Flexible Packaging" },
+        { "ar": "تغليف الأغذية", "en": "Food Packaging" },
+        { "ar": "الورق والكرافت", "en": "Paper & Kraft" },
+        { "ar": "التغليف الصلب وPET", "en": "Rigid & PET" },
+        { "ar": "تطوير التغليف", "en": "Packaging Development" }
+      ],
+      "url": "https://adawygroup.com/en/ecosystem/pack",
+      "imageAsset": "assets/images/pack/stand-up-pouch.webp"
+    },
+    {
+      "id": "print",
+      "name": { "ar": "Adawy Print", "en": "Adawy Print" },
+      "sector": { "ar": "الطباعة التجارية", "en": "Commercial Printing" },
+      "tagline": { "ar": "إنتاج طباعي يحافظ على اللون والتفاصيل والثبات من الملف المعتمد إلى كامل الكمية.", "en": "Print production that protects colour, detail and consistency from the approved file to the final quantity." },
+      "about": { "ar": "Adawy Print هي شركة الطباعة التجارية داخل مجموعة عدوى. تنقل التصميم المعتمد عبر التجهيز والطباعة الأوفست والرقمية والكبيرة، ثم تكمل العمل بالتشطيب والتجليد. تخدم العلامات وفرق الشركات والتجزئة وشركات المجموعة عندما يجب أن يتحول التصميم إلى منتج فعلي ثابت الجودة بالكميات التجارية. يبدأ دورها قبل تشغيل الماكينة من خلال مراجعة الملفات واللون المتوقع والخامة والفورمات والتشطيب، حتى يتناسب مسار الإنتاج مع طريقة استخدام المطبوع.", "en": "Adawy Print is the commercial printing company within Adawy Group. It takes approved artwork through prepress, offset, digital and large-format production, then completes the job through finishing and binding. The company works with brands, corporate teams, retailers and the group's companies when a design must become a consistent physical object at commercial quantity. Its role begins before the press runs: checking files, colour expectations, stock, format and finishing so the chosen production route matches the way the piece will be used." },
+      "offeringsTitle": { "ar": "ما نطبعه", "en": "What we print" },
+      "offerings": [
+        { "ar": "طباعة الأوفست", "en": "Offset Printing" },
+        { "ar": "الطباعة الرقمية", "en": "Digital Printing" },
+        { "ar": "الطباعة الكبيرة", "en": "Large Format" },
+        { "ar": "التجهيز الطباعي", "en": "Prepress" },
+        { "ar": "التشطيب والتجليد", "en": "Finishing & Binding" }
+      ],
+      "url": "https://adawygroup.com/en/ecosystem/print",
+      "imageAsset": null
+    },
+    {
+      "id": "supplies",
+      "name": { "ar": "Adawy Supplies", "en": "Adawy Supplies" },
+      "sector": { "ar": "التوريدات", "en": "Supplies" },
+      "tagline": { "ar": "مشتريات وتوريد ينظمان حول ما يحتاجه التشغيل وموعد الاحتياج ومعدل تكراره.", "en": "Procurement and supply organized around what the operation needs, when it needs it and how often it repeats." },
+      "about": { "ar": "Adawy Supplies هي شركة المشتريات والتوريد داخل مجموعة عدوى. تدعم البزنس الذي يعتمد على احتياجات مكتبية أو صناعية متكررة ولا يحتمل فجوات في التوافر. تحدد الشركة المواصفات، وتبحث عن مصدر التوريد، وتنسق الحركة اللوجستية، وتساعد على تنظيم المخزون حول الاستهلاك الفعلي. دورها عملي: تقليل الوقت الضائع بين موردين منفصلين، وتحسين وضوح الاحتياجات المتكررة، والحفاظ على حركة العناصر الأساسية إلى التشغيل وفق جدول منظم.", "en": "Adawy Supplies is the procurement and supply company within Adawy Group. It supports businesses that depend on recurring office or industrial requirements and cannot afford gaps in availability. The company identifies the specification, sources the requirement, coordinates logistics and helps organize inventory around actual consumption. Its role is practical: reduce the time spent chasing separate suppliers, improve visibility over recurring needs and keep essential items moving toward the operation on a planned schedule." },
+      "offeringsTitle": { "ar": "ما نورده", "en": "What we supply" },
+      "offerings": [
+        { "ar": "المشتريات", "en": "Procurement" },
+        { "ar": "التوريدات المكتبية", "en": "Office Supplies" },
+        { "ar": "التوريدات الصناعية", "en": "Industrial Supplies" },
+        { "ar": "التنسيق اللوجستي", "en": "Logistics Coordination" },
+        { "ar": "إدارة المخزون", "en": "Inventory Management" }
+      ],
+      "url": "https://adawygroup.com/en/ecosystem/supplies",
+      "imageAsset": "assets/images/supplies/107.webp"
+    },
+    {
+      "id": "marketing",
+      "name": { "ar": "Adawy Marketing Solutions", "en": "Adawy Marketing Solutions" },
+      "sector": { "ar": "التسويق والنمو", "en": "Marketing & Growth" },
+      "tagline": { "ar": "تسويق يبنى حول ما يحتاج البزنس من السوق أن يفهمه ويختاره ويفعله بعد ذلك.", "en": "Marketing built around what the business needs the market to understand, choose and do next." },
+      "about": { "ar": "Adawy Marketing Solutions هي شركة التسويق والنمو داخل مجموعة عدوى. تربط استراتيجية التسويق والحملات الرقمية وإنتاج المحتوى وشراء الإعلام وتحليل الأداء بهدف تجاري محدد. تبدأ بعد وضوح اتجاه البزنس والعلامة، وتحول هذا الاتجاه إلى رسائل ومحتوى وتوزيع وقياس. تخدم العملاء بشكل مستقل، وتعمل عبر المنظومة عندما تحتاج قرارات العلامة أو التغليف أو الطباعة أو تطوير الأعمال إلى الوصول للسوق من خلال خطة واحدة منسقة.", "en": "Adawy Marketing Solutions is the marketing and growth company within Adawy Group. It connects marketing strategy, digital campaigns, content production, media buying and performance analytics to a defined commercial objective. The company works after the business and brand direction are clear, turning that direction into messages, content, distribution and measurement. It serves clients independently and works across the ecosystem when brand, packaging, print or business development decisions need to reach the market through one coordinated plan." },
+      "offeringsTitle": { "ar": "ما نديره", "en": "What we run" },
+      "offerings": [
+        { "ar": "استراتيجية التسويق", "en": "Marketing Strategy" },
+        { "ar": "الحملات الرقمية", "en": "Digital Campaigns" },
+        { "ar": "إنتاج المحتوى", "en": "Content Production" },
+        { "ar": "شراء الإعلام", "en": "Media Buying" },
+        { "ar": "تحليل الأداء", "en": "Performance Analytics" }
+      ],
+      "url": "https://adawygroup.com/en/ecosystem/marketing",
+      "imageAsset": null
+    },
+    {
+      "id": "business-development",
+      "name": { "ar": "Adawy Business Development", "en": "Adawy Business Development" },
+      "sector": { "ar": "تطوير الأعمال", "en": "Business Development" },
+      "tagline": { "ar": "تطوير أعمال يختبر الفرصة ويبني مسارها ويربط القدرات المطلوبة لتنفيذها.", "en": "Business development that tests the opportunity, builds the route and connects the capabilities required to pursue it." },
+      "about": { "ar": "Adawy Business Development هي شركة الشراكات والتوسع داخل مجموعة عدوى. تعمل مع الشركات التي تدرس سوقا جديدا أو شراكة تجارية أو مسار نمو أو فرصة استثمارية. تراجع الفرصة، وتوضح نموذج البزنس، وتحدد العلاقات والقدرات ومتطلبات التشغيل اللازمة للتحرك. داخل المنظومة، تستطيع ربط العلامة والتغليف والطباعة والتوريد والتسويق بالمسار التجاري، بدلا من ترك الاستراتيجية منفصلة عن خطوات التنفيذ التالية.", "en": "Adawy Business Development is the partnerships and expansion company within Adawy Group. It works with businesses evaluating a new market, commercial partnership, growth route or investment opportunity. The company studies the opportunity, clarifies the business model and identifies the relationships, capabilities and operating requirements needed to move forward. Inside the ecosystem, it can connect brand, packaging, print, supply and marketing execution to the commercial route instead of leaving the strategy separated from what must happen next." },
+      "offeringsTitle": { "ar": "ما نفتحه", "en": "What we open" },
+      "offerings": [
+        { "ar": "استراتيجية البزنس", "en": "Business Strategy" },
+        { "ar": "الشراكات", "en": "Partnerships" },
+        { "ar": "دخول الأسواق", "en": "Market Entry" },
+        { "ar": "التوسع في الأسواق", "en": "Market Expansion" },
+        { "ar": "الاستشارات الاستثمارية", "en": "Investment Advisory" }
+      ],
+      "url": "https://adawygroup.com/en/ecosystem/business-development",
+      "imageAsset": null
+    }
+  ],
+  "contact": {
+    "phone": "+20 100 000 2091",
+    "email": "info@adawygroup.com",
+    "address": {
+      "ar": "كوديل إيست مول، مبنى لوتس ١, شارع التسعين الشمالي، القاهرة الجديدة، مصر",
+      "en": "Codill East Mall, Lotus Building 1, North 90 Street, New Cairo, Egypt"
+    }
+  },
+  "locations": [
+    {
+      "id": "hq-new-cairo",
+      "kind": "hq",
+      "companyId": "group",
+      "name": { "ar": "المقر الرئيسي — القاهرة الجديدة", "en": "Headquarters — New Cairo" },
+      "address": { "ar": "كوديل إيست مول، مبنى لوتس ١, شارع التسعين الشمالي، القاهرة الجديدة، مصر", "en": "Codill East Mall, Lotus Building 1, North 90 Street, New Cairo, Egypt" },
+      "lat": 30.0234,
+      "lng": 31.4685,
+      "source": "https://adawygroup.com/en/contact"
+    },
+    {
+      "id": "pack-10th-ramadan",
+      "kind": "plant",
+      "companyId": "pack",
+      "name": { "ar": "مصنع مدينة العاشر من رمضان", "en": "10th of Ramadan City plant" },
+      "address": { "ar": "مدينة العاشر من رمضان، الشرقية، مصر", "en": "10th of Ramadan City, Sharqia, Egypt" },
+      "lat": 30.2994,
+      "lng": 31.7384,
+      "source": "aladawypack.com — verified during pack_app about phase (one factory)"
+    },
+    {
+      "id": "pack-mansoura",
+      "kind": "plant",
+      "companyId": "pack",
+      "name": { "ar": "مصنعا المنصورة", "en": "Mansoura plants" },
+      "address": { "ar": "المنصورة، الدقهلية، مصر", "en": "Mansoura, Dakahlia, Egypt" },
+      "lat": 31.0409,
+      "lng": 31.3785,
+      "source": "aladawypack.com — verified during pack_app about phase (two factories)"
+    }
+  ]
+}

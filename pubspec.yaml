@@ -6,7 +6,8 @@ environment:
   sdk: ^3.12.0
 
 workspace:
-  # NOTE: `apps/*` matches shop_app now (an empty glob would fail resolution).
+  # NOTE: `apps/*` matches shop_app + pack_app + group_app now (an empty
+  # glob would fail resolution).
   - packages/*
   - apps/*
 

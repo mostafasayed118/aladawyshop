@@ -1,0 +1,198 @@
+{
+  "meta": {
+    "companyId": "pack",
+    "source": "apps/pack_app/lib/shared/data/mock_data.dart (mirror of aladawypack.com, 2026-09-29, owner-consented; images bundled from apps/pack_app/assets/pack/products/)",
+    "capturedAt": "2026-10-01"
+  },
+  "laminateLayers": [
+    { "index": 1, "code": "BOPP",  "role": { "ar": "سطح الطباعة",          "en": "Print surface" } },
+    { "index": 2, "code": "PET",   "role": { "ar": "المتانة الميكانيكية",   "en": "Mechanical strength" } },
+    { "index": 3, "code": "ALU",   "role": { "ar": "حاجز الأكسجين والضوء", "en": "Oxygen & light barrier" } },
+    { "index": 4, "code": "BOPA",  "role": { "ar": "مقاومة الثقب",         "en": "Puncture resistance" } },
+    { "index": 5, "code": "LDPE",  "role": { "ar": "طبقة اللحام الحراري",   "en": "Heat-seal layer" } },
+    { "index": 6, "code": "LLDPE", "role": { "ar": "طبقة اللحام الحراري",   "en": "Heat-seal layer" } },
+    { "index": 7, "code": "HDPE",  "role": { "ar": "طبقة اللحام الحراري",   "en": "Heat-seal layer" } }
+  ],
+  "products": [
+    {
+      "slug": "flexible-rolls",
+      "name": { "ar": "رولات مرنة", "en": "Flexible rolls" },
+      "desc": { "ar": "لامينيت متعدد الطبقات على الرول — جاهز لخط التعبئة لديك.", "en": "Multi-layer laminate on the reel — ready for your form-fill-seal line." },
+      "category": "rolls",
+      "image": "assets/images/pack/flexible-rolls.webp",
+      "layers": "1–5",
+      "materials": null,
+      "colors": "10+",
+      "finish": null,
+      "closure": null
+    },
+    {
+      "slug": "plastic-and-paper-bags",
+      "name": { "ar": "أكياس بلاستيك وورق", "en": "Plastic & paper bags" },
+      "desc": { "ar": "أكياس مطبوعة بلاستيك أو ورق لامينيت للتجارة وخدمة الأغذية.", "en": "Printed bags in plastic film or paper laminate for retail and food service." },
+      "category": "bags",
+      "image": "assets/images/pack/plastic-and-paper-bags.webp",
+      "layers": "2–4",
+      "materials": null,
+      "colors": "10+",
+      "finish": "gloss · matte · spot",
+      "closure": null
+    },
+    {
+      "slug": "plastic-t-shirt-bag",
+      "name": { "ar": "كيس تي شيرت", "en": "T-shirt bag" },
+      "desc": { "ar": "أكياس سوبر ماركت بمقبض vest من HDPE أو LDPE، مطبوعة حتى 6 ألوان.", "en": "HDPE or LDPE vest-handle carriers for supermarkets, printed to six colours." },
+      "category": "bags",
+      "image": "assets/images/pack/plastic-t-shirt-bag.webp",
+      "layers": null,
+      "materials": "HDPE · LDPE",
+      "colors": "6+",
+      "finish": null,
+      "closure": null
+    },
+    {
+      "slug": "soft-handle-bag",
+      "name": { "ar": "كيس بمقبض ناعم", "en": "Soft handle bag" },
+      "desc": { "ar": "حلقة ناعمة ملحومة لا تجرح اليد — خيار التجارة والملابس الفاخرة.", "en": "A premium carrier with a soft welded loop handle — apparel and specialty retail." },
+      "category": "bags",
+      "image": "assets/images/pack/soft-handle-bag.webp",
+      "layers": null,
+      "materials": "LDPE · LLDPE",
+      "colors": "10+",
+      "finish": "gloss · matte",
+      "closure": null
+    },
+    {
+      "slug": "loop-handle-bag",
+      "name": { "ar": "كيس بمقبض حلقي", "en": "Loop handle bag" },
+      "desc": { "ar": "مقبض patch معزز للأحمال التقيلة، من LDPE أو PET.", "en": "A reinforced patch-and-loop handle bag for heavier retail loads." },
+      "category": "bags",
+      "image": "assets/images/pack/loop-handle-bag.webp",
+      "layers": null,
+      "materials": "LDPE · PET",
+      "colors": "10+",
+      "finish": null,
+      "closure": null
+    },
+    {
+      "slug": "stand-up-pouch",
+      "name": { "ar": "كيس واقف", "en": "Stand-up pouch" },
+      "desc": { "ar": "دويباك واقف على الرف وحده — الافتراضي للصوص والسناكس والقهوة.", "en": "A gusseted doypack that stands unaided — the default for sauces, snacks, coffee." },
+      "category": "specialty",
+      "image": "assets/images/pack/stand-up-pouch.webp",
+      "layers": "3–4",
+      "materials": "PET · ALU · LDPE",
+      "colors": "10+",
+      "finish": null,
+      "closure": null
+    },
+    {
+      "slug": "stand-up-pouch-with-zipper",
+      "name": { "ar": "كيس واقف بسحّاب", "en": "Stand-up pouch with zipper" },
+      "desc": { "ar": "دويباك بسحّاب press-to-close — لكل حاجة العميل مش بيكملها في مرة.", "en": "The doypack with an integral press-to-close zipper — resealable after opening." },
+      "category": "specialty",
+      "image": "assets/images/pack/stand-up-pouch-with-zipper.webp",
+      "layers": "3–4",
+      "materials": null,
+      "colors": "10+",
+      "finish": null,
+      "closure": "press-to-close"
+    },
+    {
+      "slug": "box-bag-with-pocket-zipper",
+      "name": { "ar": "كيس بوكس بسحّاب جيبي", "en": "Box bag with pocket zipper" },
+      "desc": { "ar": "قاع مسطح أو بوكس بخمسة أوجه طباعة وسحّاب جيبي — الشكل الفاخر للقهوة والرز.", "en": "Flat- or box-bottom pouch with five printable panels and a pocket zipper." },
+      "category": "specialty",
+      "image": "assets/images/pack/box-bag-with-pocket-zipper.webp",
+      "layers": "3–4",
+      "materials": null,
+      "colors": null,
+      "finish": "matte · spot",
+      "closure": "pocket zipper"
+    },
+    {
+      "slug": "three-side-bag-with-zipper",
+      "name": { "ar": "كيس ثلاثي الغلق بسحّاب", "en": "Three side seal bag with zipper" },
+      "desc": { "ar": "بوش flat بثلاث حواف مسدولة وسحّاب — اقتصادي في الفيلم والرف.", "en": "A flat three-edge-sealed pouch with a press-to-close zipper." },
+      "category": "specialty",
+      "image": "assets/images/pack/three-side-bag-with-zipper.webp",
+      "layers": "2–3",
+      "materials": null,
+      "colors": null,
+      "finish": null,
+      "closure": "press-to-close"
+    },
+    {
+      "slug": "die-cut-bag",
+      "name": { "ar": "كيس مقصوص", "en": "Die cut bag" },
+      "desc": { "ar": "مقبض مقصوص من الكيس نفسه — الحامل الحديث النظيف للتجارة.", "en": "A punched-handle carrier with no applied handle to delaminate." },
+      "category": "bags",
+      "image": "assets/images/pack/die-cut-bag.webp",
+      "layers": null,
+      "materials": "LDPE · HDPE",
+      "colors": "10+",
+      "finish": null,
+      "closure": null
+    },
+    {
+      "slug": "center-seal-bag",
+      "name": { "ar": "كيس غلق وسطي", "en": "Centre seal bag" },
+      "desc": { "ar": "كيس pillow بخياطة خلفية — الأسرع على خط التعبئة الرأسي والأرخص وحدة.", "en": "The back-seam pillow bag — fastest on a vertical filling line, cheapest per unit." },
+      "category": "bags",
+      "image": "assets/images/pack/center-seal-bag.webp",
+      "layers": "1–3",
+      "materials": null,
+      "colors": "10+",
+      "finish": null,
+      "closure": null
+    },
+    {
+      "slug": "slider-zipper-lock-bag",
+      "name": { "ar": "كيس بسحّاب سلايدر", "en": "Slider zipper lock bag" },
+      "desc": { "ar": "غلق بمسطرة منزلقة أسهل في الفتح — شكل المجمّدات والمنتجات الطازجة.", "en": "Closed by a moulded slider — easier to open, obviously resealed; frozen and fresh." },
+      "category": "specialty",
+      "image": "assets/images/pack/slider-zipper-lock-bag.webp",
+      "layers": null,
+      "materials": "PET · LDPE",
+      "colors": null,
+      "finish": null,
+      "closure": "slider"
+    },
+    {
+      "slug": "courier-bag",
+      "name": { "ar": "كيس شحن (كوريير)", "en": "Courier bag" },
+      "desc": { "ar": "مابل LDPE co-ex بطبعة معتمة وشريط غلق دائم، بجيب مستندات عند الطلب.", "en": "Co-extruded LDPE mailers, permanent tape closure, opaque wall, doc pouch on request." },
+      "category": "bags",
+      "image": "assets/images/pack/courier-bag.webp",
+      "layers": null,
+      "materials": "LDPE · co-ex",
+      "colors": null,
+      "finish": null,
+      "closure": "permanent tape"
+    },
+    {
+      "slug": "spout-pouch",
+      "name": { "ar": "كيس بصنبور", "en": "Spout pouch" },
+      "desc": { "ar": "كيس واقف بصنبور وغطاء — للعصير والصوص والمنظفات السائلة؛ أخف من الزجاجة.", "en": "A stand-up pouch with a welded spout and screw cap — juice, sauce, liquid detergent." },
+      "category": "specialty",
+      "image": "assets/images/pack/spout-pouch.webp",
+      "layers": "3–4",
+      "materials": "PET · ALU · LDPE",
+      "colors": null,
+      "finish": null,
+      "closure": "spout + cap"
+    },
+    {
+      "slug": "ice-cream-cone",
+      "name": { "ar": "غلاف كون الآيس كريم", "en": "Ice-cream cone sleeve" },
+      "desc": { "ar": "أكمام BOPP أو ورق من خط مخصص، معتمدة للتماس الغذائي ISO 22000.", "en": "Printed BOPP or paper cone sleeves, food-contact certified under ISO 22000." },
+      "category": "specialty",
+      "image": "assets/images/pack/ice-cream-cone.webp",
+      "layers": null,
+      "materials": "BOPP · paper",
+      "colors": "10+",
+      "finish": null,
+      "closure": null
+    }
+  ]
+}
