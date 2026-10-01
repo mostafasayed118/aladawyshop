@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../shared/domain/contact_models.dart';
 import '../../data/contact_repository.dart';
+import '../../data/remote_contact_repository.dart';
 
 /// One contact-form state: the message being typed and the submit outcome.
 /// Validation gates mirror the quote flow's client rules (name present,
@@ -49,10 +50,14 @@ class ContactState extends Equatable {
 }
 
 class ContactCubit extends Cubit<ContactState> {
-  final ContactRepository _repo;
+  /// Live-first default: the deployed `pack-contact` backend. Tests/demo
+  /// inject [MockContactRepository] explicitly (or via the router's DI
+  /// fallback when GetIt is seeded). Exposed read-only so the default wiring
+  /// is assertable without submitting (a submit would be a real call).
+  final ContactRepository repo;
 
   ContactCubit({ContactRepository? repo})
-      : _repo = repo ?? MockContactRepository(),
+      : repo = repo ?? RemoteContactRepository(PackContactApiClient()),
         super(const ContactState());
 
   void updateName(String value) =>
@@ -70,7 +75,7 @@ class ContactCubit extends Cubit<ContactState> {
   Future<void> submit() async {
     if (!state.canSubmit || state.isSubmitting) return;
     emit(state.copyWith(isSubmitting: true, submitFailed: false));
-    final result = await _repo.submitContact(state.message);
+    final result = await repo.submitContact(state.message);
     switch (result) {
       case ContactSuccess(:final reference):
         emit(state.copyWith(isSubmitting: false, submittedRef: reference));

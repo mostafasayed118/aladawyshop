@@ -17,9 +17,10 @@ class ContactFailure extends ContactResult {
   const ContactFailure([this.detail]);
 }
 
-/// Data source for the contact form. Mock-first (mirrors the quote flow):
-/// the real `pack-contact` backend is a LATER task — the composition root
-/// picks the implementation, callers never change.
+/// Data source for the contact form. The composition root (injection.dart)
+/// picks the implementation: [RemoteContactRepository] by default, this mock
+/// via --dart-define=PACK_USE_CONTACT_MOCK=true (tests/demo). Callers never
+/// change.
 abstract class ContactRepository {
   Future<ContactResult> submitContact(ContactMessage message);
 }

@@ -2,10 +2,22 @@ import 'package:adawy_l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pack_app/app.dart';
+import 'package:pack_app/features/contact/data/contact_repository.dart';
 import 'package:pack_app/features/contact/presentation/pages/contact_screen.dart';
+import 'package:pack_app/injection.dart';
 
 void main() {
   final str = AppStrings('ar');
+
+  // PACK-API-DEFAULT: the cubit default is now the LIVE remote repo. The
+  // router prefers a registered ContactRepository — seed the mock so these
+  // full-flow submit tests stay offline (zero live calls).
+  setUp(() {
+    sl.registerLazySingleton<ContactRepository>(() => MockContactRepository());
+  });
+  tearDown(() {
+    sl.reset();
+  });
 
   void useTallView(WidgetTester tester) {
     tester.view.physicalSize = const Size(1170, 6300);

@@ -44,13 +44,14 @@ Future<void> initDI() async {
         ? RemotePackRepository(PackApiClient(dio: sl<Dio>()))
         : MockPackRepository(),
   );
-  // Contact form: Mock-first — opt into the real `pack-contact` backend
-  // with --dart-define=PACK_USE_CONTACT_API=true. Mirrors the quote repo
-  // wiring above.
-  const useContactApi = bool.fromEnvironment('PACK_USE_CONTACT_API');
-  sl.registerLazySingleton<ContactRepository>(() => useContactApi
-      ? RemoteContactRepository(PackContactApiClient(dio: sl<Dio>()))
-      : MockContactRepository());
+  // Contact form: live-first — the deployed `pack-contact` backend is the
+  // default; tests/demo opt back into the mock with
+  // --dart-define=PACK_USE_CONTACT_MOCK=true. Mirrors the quote repo
+  // wiring above (inverted polarity).
+  const useContactMock = bool.fromEnvironment('PACK_USE_CONTACT_MOCK');
+  sl.registerLazySingleton<ContactRepository>(() => useContactMock
+      ? MockContactRepository()
+      : RemoteContactRepository(PackContactApiClient(dio: sl<Dio>())));
   sl.registerLazySingleton<SupabaseAuthClient>(() => SupabaseAuthClient(
         dio: sl<Dio>(),
         supabaseUrl: sl<SupabaseConfig>().url,

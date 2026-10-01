@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pack_app/features/contact/data/contact_repository.dart';
+import 'package:pack_app/features/contact/data/remote_contact_repository.dart';
 import 'package:pack_app/features/contact/presentation/cubit/contact_cubit.dart';
 import 'package:pack_app/shared/domain/contact_models.dart';
 
@@ -10,22 +12,32 @@ class FakeContactRepo implements ContactRepository {
   Future<ContactResult> submitContact(ContactMessage message) async => result;
 }
 
+/// Fake client for the remote-default error-mapping test: throws like a
+/// transport failure would — no Dio, no socket, zero live calls.
+class ThrowingContactClient extends PackContactApiClient {
+  ThrowingContactClient()
+      : super(dio: Dio(BaseOptions(baseUrl: 'https://test.functions/v1')));
+  @override
+  Future<String> submitContact(Map<String, dynamic> payload) async =>
+      throw Exception('transport down');
+}
+
 void main() {
   group('ContactCubit', () {
     test('initial: empty message, submit gated', () {
-      final cubit = ContactCubit();
+      final cubit = ContactCubit(repo: MockContactRepository());
       expect(cubit.state.canSubmit, isFalse);
       expect(cubit.state.isDone, isFalse);
       expect(cubit.state.isSubmitting, isFalse);
     });
 
     test('name alone does not open the gate', () {
-      final cubit = ContactCubit()..updateName('أحمد');
+      final cubit = ContactCubit(repo: MockContactRepository())..updateName('أحمد');
       expect(cubit.state.canSubmit, isFalse);
     });
 
     test('whitespace-only name does not open the gate', () {
-      final cubit = ContactCubit()
+      final cubit = ContactCubit(repo: MockContactRepository())
         ..updateName('   ')
         ..updateEmail('ahmed@test.com')
         ..updatePhone('123456');
@@ -33,7 +45,7 @@ void main() {
     });
 
     test('email must contain @ (quote client rule)', () {
-      final cubit = ContactCubit()
+      final cubit = ContactCubit(repo: MockContactRepository())
         ..updateName('أحمد')
         ..updateEmail('ahmed-at-test')
         ..updatePhone('123456');
@@ -43,7 +55,7 @@ void main() {
     });
 
     test('phone needs at least 6 chars (quote client rule)', () {
-      final cubit = ContactCubit()
+      final cubit = ContactCubit(repo: MockContactRepository())
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
         ..updatePhone('12345');
@@ -53,7 +65,7 @@ void main() {
     });
 
     test('message body is optional', () {
-      final cubit = ContactCubit()
+      final cubit = ContactCubit(repo: MockContactRepository())
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
         ..updatePhone('123456');
@@ -118,6 +130,27 @@ void main() {
       final ref2 = (r2 as ContactSuccess).reference;
       expect(int.parse(ref2.split('-').last),
           int.parse(ref1.split('-').last) + 1);
+    });
+  });
+
+  group('Remote-first defaults (PACK-API-DEFAULT)', () {
+    test('bare cubit wires the remote repository by default', () {
+      final cubit = ContactCubit();
+      expect(cubit.repo, isA<RemoteContactRepository>());
+      expect(cubit.repo, isNot(isA<MockContactRepository>()));
+    });
+
+    test('transport throw collapses to the cubit failure state', () async {
+      final cubit = ContactCubit(
+          repo: RemoteContactRepository(ThrowingContactClient()));
+      cubit
+        ..updateName('أحمد')
+        ..updateEmail('ahmed@test.com')
+        ..updatePhone('123456');
+      await cubit.submit();
+      expect(cubit.state.submitFailed, isTrue);
+      expect(cubit.state.isDone, isFalse);
+      expect(cubit.state.isSubmitting, isFalse);
     });
   });
 }
