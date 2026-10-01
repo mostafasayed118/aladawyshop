@@ -132,4 +132,13 @@ extension GroupStrings on AppStrings {
   String get groupChatSendError => isAr
       ? 'تعذّر إرسال الرسالة — جرب تاني'
       : 'Message failed to send — try again';
+  // ── Group G4b: staff thread actions (assign/close — Mock-first) ──
+  String get groupChatAssignToMe => isAr ? 'أسندها إليّ' : 'Assign to me';
+  String get groupChatCloseThread =>
+      isAr ? 'إغلاق المحادثة' : 'Close thread';
+  String get groupChatStaffActionDone =>
+      isAr ? 'تم التنفيذ — حدّثنا القائمة' : 'Done — queue refreshed';
+  String get groupChatStaffActionError => isAr
+      ? 'تعذّر تنفيذ الإجراء — جرب تاني'
+      : 'Action failed — try again';
 }

@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_l10n/app_strings_group.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../auth/data/staff_directory_repository.dart';
 import '../../data/chat_database.dart';
+import '../cubit/chat_inbox_cubit.dart';
+import '../cubit/thread_actions_cubit.dart';
 import 'conversation_tile.dart';
 
 /// Client mirror of the `conversations_read` staff predicate (migration
@@ -25,7 +30,11 @@ bool staffQueueVisible({
 }
 
 /// Staff queue section: the RLS-visible subset of [conversations] for
-/// [userId]/[role]; tap pushes the thread. Rendered only for staff (the
+/// [userId]/[role]; tap pushes the thread. Each tile mounts the G4b staff
+/// actions (assign to me / close) Mock-first — the gateway is injectable
+/// for tests, the default is the [MockThreadActionsGateway] fake, and the
+/// real transport plugs into the [ThreadActionsGateway] boundary (backend
+/// wiring task) without touching this widget. Rendered only for staff (the
 /// caller guards with [StaffDirectoryCubit]; a non-staff role yields the
 /// empty state, never a crash).
 class StaffQueueView extends StatelessWidget {
@@ -33,11 +42,16 @@ class StaffQueueView extends StatelessWidget {
   final String userId;
   final GroupRole? role;
 
+  /// Optional override — the queue view itself does NOT reach the
+  /// service locator; the caller (chat page) constructs it already.
+  final ThreadActionsGateway? gateway;
+
   const StaffQueueView({
     super.key,
     required this.conversations,
     required this.userId,
     required this.role,
+    this.gateway,
   });
 
   @override
@@ -69,11 +83,115 @@ class StaffQueueView extends StatelessWidget {
           )
         else
           for (final c in queue)
-            ConversationTile(
+            _StaffTile(
               conversation: c,
-              onTap: () => context.push('/chat/thread/${c.id}'),
+              userId: userId,
+              gateway: gateway,
             ),
       ],
+    );
+  }
+}
+
+/// One queue row: the existing [ConversationTile] plus the two action
+/// affordances mounted under it. Success refreshes the inbox this view
+/// reads from ([ChatInboxCubit.refresh]); failure surfaces one localized
+/// SnackBar; colors come from the theme's colorScheme only.
+class _StaffTile extends StatelessWidget {
+  final ChatConversation conversation;
+  final String userId;
+  final ThreadActionsGateway? gateway;
+
+  const _StaffTile({
+    required this.conversation,
+    required this.userId,
+    this.gateway,
+  });
+
+  Widget _actionIcon(
+    ThreadActionsState state,
+    ThreadActionKind kind,
+    IconData icon,
+  ) {
+    final spinning = state.status == ThreadActionsStatus.working &&
+        state.kind == kind;
+    return spinning
+        ? const SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : Icon(icon);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return BlocProvider(
+      create: (_) => ThreadActionsCubit(gateway ?? MockThreadActionsGateway()),
+      child: BlocConsumer<ThreadActionsCubit, ThreadActionsState>(
+        listenWhen: (prev, curr) => prev.status != curr.status,
+        listener: (context, state) {
+          final messenger = ScaffoldMessenger.of(context);
+          if (state.status == ThreadActionsStatus.done) {
+            messenger.showSnackBar(
+              SnackBar(content: Text(str.groupChatStaffActionDone)),
+            );
+            // The cache will re-read from the server on the next load; the
+            // refresh surfaces the action's effect from the cache path.
+            unawaited(context.read<ChatInboxCubit>().refresh());
+          } else if (state.status == ThreadActionsStatus.error) {
+            messenger.showSnackBar(
+              SnackBar(content: Text(str.groupChatStaffActionError)),
+            );
+          }
+          context.read<ThreadActionsCubit>().reset();
+        },
+        builder: (context, state) {
+          final working = state.status == ThreadActionsStatus.working;
+          final cubit = context.read<ThreadActionsCubit>();
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ConversationTile(
+                conversation: conversation,
+                onTap: () => context.push('/chat/thread/${conversation.id}'),
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 16),
+                child: Row(
+                  children: [
+                    if (conversation.assignedTo != userId)
+                      TextButton.icon(
+                        onPressed: working
+                            ? null
+                            : () => cubit.assignToMe(conversation.id),
+                        icon: _actionIcon(
+                          state,
+                          ThreadActionKind.assign,
+                          Icons.person_add_alt_1,
+                        ),
+                        label: Text(str.groupChatAssignToMe),
+                      ),
+                    if (conversation.status != 'closed')
+                      TextButton.icon(
+                        onPressed: working
+                            ? null
+                            : () => cubit.closeThread(conversation.id),
+                        icon: _actionIcon(
+                          state,
+                          ThreadActionKind.close,
+                          Icons.task_alt,
+                        ),
+                        label: Text(str.groupChatCloseThread),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
