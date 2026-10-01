@@ -27,6 +27,22 @@ class SupabaseSession {
       'SupabaseSession(user: $userId, expiresIn: ${expiresIn}s)'; // no tokens
 }
 
+/// Outcome of `POST /auth/v1/signup` (customer self-service, G4a).
+///
+/// When the project requires email confirmation (Supabase default), the
+/// response carries the user but NO tokens — [needsEmailConfirmation] is true
+/// and the UI shows the "verify your email" state. With auto-confirm a full
+/// session comes back in [session] and the caller can persist it directly.
+class SupabaseSignUpResult {
+  final SupabaseSession? session;
+  final bool needsEmailConfirmation;
+
+  const SupabaseSignUpResult({
+    required this.session,
+    required this.needsEmailConfirmation,
+  });
+}
+
 /// Typed failure so callers can render a bilingual message without parsing
 /// Dio exceptions (mirrors `AuthFailure` in adawy_auth).
 class SupabaseAuthException implements Exception {
@@ -93,6 +109,44 @@ class SupabaseAuthClient {
       'password': password,
     }, 'grant_type=password');
     return _sessionFrom(res);
+  }
+
+  /// `POST /auth/v1/signup` — customer self-service (group_app G4a).
+  ///
+  /// [userData] lands in the user's `raw_user_meta_data` (GoTrue `data`
+  /// param) — the chat tables read `display_name` from there server-side.
+  /// Does NOT touch storage: the caller decides what a "signed up" state
+  /// means (email-verification pending vs an adopted session).
+  Future<SupabaseSignUpResult> signUp({
+    required String email,
+    required String password,
+    Map<String, Object?> userData = const {},
+  }) async {
+    Response<Object> res;
+    try {
+      res = await dio.post<Object>(
+        '$supabaseUrl/auth/v1/signup',
+        data: {'email': email.trim(), 'password': password, 'data': userData},
+        options: Options(headers: _headers),
+      );
+    } on DioException catch (e) {
+      throw SupabaseAuthException(_messageFor(e), e.response?.statusCode);
+    }
+    final data = res.data;
+    if (data is! Map) {
+      throw const SupabaseAuthException('unexpected signup response shape');
+    }
+    final token = data['access_token'] as String?;
+    if (token != null && token.isNotEmpty) {
+      return SupabaseSignUpResult(
+        session: _sessionFrom(res),
+        needsEmailConfirmation: false,
+      );
+    }
+    return const SupabaseSignUpResult(
+      session: null,
+      needsEmailConfirmation: true,
+    );
   }
 
   /// `POST /auth/v1/token?grant_type=refresh_token`

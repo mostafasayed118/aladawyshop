@@ -3,6 +3,21 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:local_auth/local_auth.dart';
 
+/// Result of a shared-repo sign-up: the project auto-confirms emails, so
+/// either a session landed in secure storage already (`needsEmailConfirmation
+/// == false`) or the user must check their inbox first.
+class SignUpOutcome {
+  final bool needsEmailConfirmation;
+
+  /// True when a real session landed in secure storage right away
+  /// (auto-confirm project). False = demo gate / nothing stored.
+  final bool signedIn;
+  const SignUpOutcome({
+    required this.needsEmailConfirmation,
+    this.signedIn = false,
+  });
+}
+
 /// Typed auth error (bilingual message, like the frozen demo).
 class AuthFailure {
   final String message;
@@ -35,6 +50,43 @@ class AuthRepository {
   /// The demo gate leaves this false; the UI/sync layer can use it to explain
   /// why a pull returned nothing.
   Future<bool> hasRealSession() => store.isSupabaseSession();
+
+  /// Real sign-up (G4a chat customers). On success the session — when the
+  /// project auto-confirms — is persisted exactly like [login], so a later
+  /// [login]-style restore finds it. Email-confirmation projects return
+  /// [SignUpOutcome.needsEmailConfirmation] with nothing stored.
+  Future<Either<AuthFailure, SignUpOutcome>> signUp({
+    required String email,
+    required String password,
+    required String displayName,
+  }) async {
+    final backend = auth;
+    if (backend == null) {
+      return const Left(
+          AuthFailure('التسجيل غير متاح الآن / Sign-up unavailable'));
+    }
+    try {
+      final result = await backend.signUp(
+        email: email,
+        password: password,
+        userData: {'display_name': displayName},
+      );
+      final session = result.session;
+      if (session != null) {
+        await store.saveSupabaseSession(
+          accessToken: session.accessToken,
+          refreshToken: session.refreshToken,
+        );
+        await store.setOtpVerified(false);
+      }
+      return Right(SignUpOutcome(
+        needsEmailConfirmation: result.needsEmailConfirmation,
+        signedIn: session != null,
+      ));
+    } on SupabaseAuthException catch (e) {
+      return Left(AuthFailure(e.message));
+    }
+  }
 
   Future<Either<AuthFailure, String>> login(String email, String pass) async {
     final backend = auth;
