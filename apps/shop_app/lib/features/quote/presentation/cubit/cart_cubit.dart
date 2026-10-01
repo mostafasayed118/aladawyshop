@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/cart_draft_repository.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
 
 /// One cart line — the [Product] row is snapshotted at add-time, so the
@@ -32,6 +33,9 @@ class CartState extends Equatable {
   int get count => lines.fold(0, (n, l) => n + l.qty);
   double total(PriceStrategy s) => lines.fold(0, (n, l) => n + l.total(s));
 
+  CartState copyWith({List<CartLine>? lines}) =>
+      CartState(lines: lines ?? this.lines);
+
   @override
   List<Object?> get props => [lines];
 }
@@ -46,6 +50,11 @@ class CartState extends Equatable {
 class CartCubit extends Cubit<CartState> {
   final CartDraftStore? drafts;
   final ProductRepository? products;
+
+  /// TASK 34-P5 seam: submit goes through the cubit — the quote page never
+  /// touches `sl<QuoteService>` directly. Null = direct-construction tests /
+  /// UI harnesses that never submit.
+  final QuoteService? quotes;
   final Duration saveDebounce;
   Timer? _saveTimer;
 
@@ -56,8 +65,24 @@ class CartCubit extends Cubit<CartState> {
   CartCubit({
     this.drafts,
     this.products,
+    this.quotes,
     this.saveDebounce = const Duration(milliseconds: 300),
   }) : super(const CartState());
+
+  /// TASK 34-P5 seam: submits the CURRENT cart through [QuoteService]
+  /// (fresh-price guards + floors + stable quote id all live there). Throws
+  /// [StateError] when the service was never wired (harness cubits).
+  Future<String> submitQuote({required bool wholesale, String? quoteId}) {
+    final service = quotes;
+    if (service == null) {
+      throw StateError('CartCubit.submitQuote: QuoteService not wired');
+    }
+    return service.submitQuote(
+      lines: state.lines,
+      wholesale: wholesale,
+      quoteId: quoteId,
+    );
+  }
 
   void add(Product p) {
     final lines = [...state.lines];

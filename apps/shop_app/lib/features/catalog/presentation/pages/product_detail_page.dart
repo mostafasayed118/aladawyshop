@@ -5,10 +5,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:shop_app/data/repositories/repositories.dart';
-import 'package:shop_app/injection.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
 
 /// Product detail — reached by `push` from the catalog card, so Back returns
@@ -24,7 +23,9 @@ class ProductDetailPage extends StatefulWidget {
 class _ProductDetailPageState extends State<ProductDetailPage> {
   // CQ-03: future hoisted out of build — rebuilding (theme toggle, cart
   // badge, locale) must not re-fire the query.
-  late final _product = sl<ProductRepository>().byCode(widget.code);
+  // TASK 34-P5: the row resolves through the shell-scoped CatalogCubit —
+  // the page no longer reaches into the service locator directly.
+  late final _product = context.read<CatalogCubit>().byCode(widget.code);
 
   @override
   Widget build(BuildContext context) {

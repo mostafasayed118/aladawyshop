@@ -30,6 +30,25 @@ class CatalogState extends Equatable {
   PriceStrategy get strategy =>
       wholesale ? WholesaleStrategy() : RetailStrategy();
 
+  /// TASK 34-P6: standard state contract — copyWith for every shop cubit
+  /// state (failure rides `status`, as before).
+  CatalogState copyWith({
+    CatalogStatus? status,
+    List<Product>? visible,
+    List<String>? categories,
+    String? category,
+    bool? wholesale,
+    String? query,
+  }) =>
+      CatalogState(
+        status: status ?? this.status,
+        visible: visible ?? this.visible,
+        categories: categories ?? this.categories,
+        category: category ?? this.category,
+        wholesale: wholesale ?? this.wholesale,
+        query: query ?? this.query,
+      );
+
   @override
   List<Object?> get props => [
     status,
@@ -46,6 +65,15 @@ class CatalogCubit extends Cubit<CatalogState> {
   List<Product> _all = [];
 
   CatalogCubit({required this.repo}) : super(const CatalogState());
+
+  /// TASK 34-P5 seam: the detail page resolves its row through THIS cubit —
+  /// pages never touch `sl<ProductRepository>` directly. Same query as
+  /// before (by store code), one indirection added.
+  Future<Product?> byCode(String code) => repo.byCode(code);
+
+  /// TASK 34-P5 seam: the receipt page's shelf join reads through THIS
+  /// cubit (was `sl<ProductRepository>().all()` in the page).
+  Future<List<Product>> allProducts() => repo.all();
 
   Future<void> load() async {
     final prev = state;
@@ -101,11 +129,11 @@ class CatalogCubit extends Cubit<CatalogState> {
       }
       return true;
     }).toList();
+    // 6.6: one emit per action — the old copy-then-apply emitted twice per
+    // keystroke and rebuilt the whole CustomScrollView + 53 images per char.
     emit(
-      CatalogState(
-        status: state.status,
+      state.copyWith(
         visible: visible,
-        categories: state.categories,
         category: cat,
         wholesale: tier,
         query: query ?? state.query,

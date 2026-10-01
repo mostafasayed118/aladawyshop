@@ -144,8 +144,11 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
   // resolver handed to every CartCubit (restore at shell boot, debounced
   // saves, post-submit clear).
   sl.registerLazySingleton<CartDraftStore>(() => DriftCartDraftStore(sl<AppDatabase>()));
-  sl.registerFactory(
-      () => CartCubit(drafts: sl<CartDraftStore>(), products: sl<ProductRepository>()));
+  sl.registerFactory(() => CartCubit(
+        drafts: sl<CartDraftStore>(),
+        products: sl<ProductRepository>(),
+        quotes: sl<QuoteService>(),
+      ));
   // Sync UI stack (§8 + §3 triggers). Connectivity is a DEMO-ONLY manual
   // switch until `connectivity_plus` lands (same policy as AuthConfig).
   sl.registerSingleton(ManualConnectivity());

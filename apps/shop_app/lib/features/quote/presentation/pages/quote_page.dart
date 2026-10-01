@@ -122,9 +122,10 @@ class _QuotePageState extends State<QuotePage> {
       // nothing will move until reconnect. Either way: no "sent" promise.
       final drainedBefore = (await sl<OutboxService>().pendingCount()) == 0;
       // S-15 G7: stable id across retries — same id until success (dedupe).
+      // TASK 34-P5: the submit goes through the cart cubit (the page never
+      // touches sl<QuoteService> directly).
       _pendingQuoteId ??= const Uuid().v4();
-      final quoteId = await sl<QuoteService>().submitQuote(
-        lines: cart.state.lines,
+      final quoteId = await cart.submitQuote(
         wholesale: wholesale,
         quoteId: _pendingQuoteId,
       );
