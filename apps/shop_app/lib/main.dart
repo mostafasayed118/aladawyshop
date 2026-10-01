@@ -8,7 +8,7 @@ import 'app.dart';
 import 'injection.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  adawyPreviewBinding(); // define on → DevicePreview binding; else plain boot
   // window_manager is desktop-only: on Android/iOS its method channel has no
   // implementation (MissingPluginException) — the OS owns the window there.
   if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
