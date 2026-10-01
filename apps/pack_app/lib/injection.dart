@@ -9,6 +9,7 @@ import 'features/admin/export/domain/export_quotes_usecase.dart';
 import 'features/admin/export/domain/xlsx_writer.dart';
 import 'features/builder/data/pack_api_client.dart';
 import 'features/builder/data/pack_repository.dart';
+import 'features/contact/data/contact_repository.dart';
 
 final sl = GetIt.instance;
 
@@ -42,6 +43,9 @@ Future<void> initDI() async {
         ? RemotePackRepository(PackApiClient(dio: sl<Dio>()))
         : MockPackRepository(),
   );
+  // Contact form (PACK NEXT): Mock-first — the real `pack-contact` backend
+  // is a later task. Mirrors the quote repo wiring above.
+  sl.registerLazySingleton<ContactRepository>(() => MockContactRepository());
   sl.registerLazySingleton<SupabaseAuthClient>(() => SupabaseAuthClient(
         dio: sl<Dio>(),
         supabaseUrl: sl<SupabaseConfig>().url,

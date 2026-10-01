@@ -489,4 +489,30 @@ class AppStrings {
   String get packAdminCopied => isAr ? 'تم النسخ' : 'Copied';
   String get packAdminNoProduct =>
       isAr ? 'بدون منتج محدد' : 'No product linked';
+
+  // Contact tab (PACK NEXT): message form mirroring the quote flow
+  // (Mock-first, ref CT-<year>-<seq>; real backend is a later task).
+  String get packNavContact => isAr ? 'تواصل' : 'Contact';
+  String get packContactHeading => isAr ? 'ابعتلنا رسالة' : 'Send us a message';
+  String get packContactHeadingSub => isAr
+      ? 'الفريق بيراجع رسالتك ويرجع لك خلال يوم عمل.'
+      : 'Our team will review your message and get back within one business day.';
+  String get packContactFieldName => isAr ? 'الاسم بالكامل' : 'Full name';
+  String get packContactFieldEmail => isAr ? 'البريد الإلكتروني' : 'Email';
+  String get packContactFieldPhone => isAr ? 'رقم الموبايل' : 'Phone number';
+  String get packContactFieldMessage => isAr
+      ? 'رسالتك (اختياري)'
+      : 'Your message (optional)';
+  String get packContactSendCta => isAr ? 'ابعت الرسالة' : 'Send message';
+  String get packContactSending => isAr ? 'جاري الإرسال…' : 'Sending…';
+  String get packContactError =>
+      isAr ? 'تعذر الإرسال — جرب تاني' : 'Could not send — please try again';
+  String get packContactSuccessTitle =>
+      isAr ? 'وصلتنا رسالتك' : 'We got your message';
+  String get packContactSuccessBody => isAr
+      ? 'فريق التواصل هيراجع رسالتك ويرجع لك خلال يوم عمل.'
+      : 'Our contact team will review your message and get back within one business day.';
+  String get packContactSuccessRef => isAr ? 'رقم المرجع' : 'Reference';
+  String get packContactSuccessNew => isAr ? 'رسالة جديدة' : 'Send another';
+  String get packContactSuccessHome => isAr ? 'الرئيسية' : 'Home';
 }
