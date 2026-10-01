@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:adawy_core/adawy_core.dart';
+import 'package:adawy_l10n/adawy_l10n.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -107,6 +108,63 @@ void main() {
     expect(find.textContaining('فاضي'), findsOneWidget);
     expect(cart.state.lines, isEmpty);
     expect((await sl<QuoteRepository>().all()).length, 1);
+
+    // SyncCubit is provided by value (never auto-closed) — close + flush.
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
+  });
+
+  testWidgets('TASK 34-S4: tier chip beside the total follows the catalog switch', (t) async {
+    final products = sl<ProductRepository>();
+    final cart = CartCubit()..add((await products.byCode('229'))!);
+    final catalog = CatalogCubit(repo: products)..load();
+    final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
+    final sync = SyncCubit(
+      push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
+      pull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+      outbox: outbox,
+      connectivity: ManualConnectivity(),
+      productsApply: (_) async {},
+      writeDebounce: const Duration(milliseconds: 1),
+    );
+
+    await t.pumpWidget(MaterialApp.router(
+      routerConfig: GoRouter(
+        initialLocation: '/quote',
+        routes: [
+          GoRoute(
+            path: '/quote',
+            builder: (_, _) => MultiBlocProvider(
+              providers: [
+                BlocProvider.value(value: cart),
+                BlocProvider.value(value: catalog),
+                BlocProvider.value(value: sync),
+              ],
+              child: const QuotePage(),
+            ),
+          ),
+        ],
+      ),
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+    ));
+    await t.pumpAndSettle();
+
+    // Retail is the default tier — the chip says so beside the total.
+    expect(find.text(const AppStrings('ar').retail), findsOneWidget);
+
+    // Flip the catalog switch (the single tier source) → the chip relabels.
+    catalog.toggleWholesale(true);
+    await t.pumpAndSettle();
+    expect(find.text(const AppStrings('ar').retail), findsNothing);
+    expect(find.text(const AppStrings('ar').wholesale), findsOneWidget);
+    // Total reprices beside the relabeled chip (229: wholesale 38).
+    expect(find.text('38 ج.م'), findsOneWidget);
 
     // SyncCubit is provided by value (never auto-closed) — close + flush.
     await sync.close();

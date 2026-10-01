@@ -206,6 +206,20 @@ class _QuotePageState extends State<QuotePage> {
                     Row(
                       children: [
                         Text(str.total, style: tt.titleMedium),
+                        const SizedBox(width: AppSpacing.sm),
+                        // TASK 34-S4: the active tier rides beside the total —
+                        // a price without its tier is ambiguous. It follows
+                        // the catalog switch (the context.select above is the
+                        // single source); flipping it there reprices and
+                        // relabels this chip together.
+                        Chip(
+                          label: Text(wholesale ? str.wholesale : str.retail),
+                          visualDensity: VisualDensity.compact,
+                          labelStyle:
+                              tt.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+                          backgroundColor: scheme.surfaceContainerHighest
+                              .withValues(alpha: 0.6),
+                        ),
                         const Spacer(),
                         Text(
                             '${cart.total(strategy).toStringAsFixed(0)} ${str.egp}',
