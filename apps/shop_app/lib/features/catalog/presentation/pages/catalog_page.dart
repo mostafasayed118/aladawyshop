@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -5,15 +7,21 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
 import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
+import 'package:shop_app/shared/domain/pricing.dart';
 
 /// Shop catalog: 6 category chips + product grid + search + instant
 /// retail/wholesale switch. Card tap `push`es the detail screen, [+] adds to
 /// the quote cart, the AppBar cart button `push`es the quote page.
+///
+/// TASK 34-P6: the former 236-line build is split into the private widgets
+/// below — no behavior change. TASK 34-P3: search keystrokes are debounced
+/// 250ms (each keystroke used to re-filter 53 rows + rebuild the grid live).
 class ShopCatalogPage extends StatefulWidget {
   const ShopCatalogPage({super.key});
 
@@ -27,8 +35,31 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
   // the dead query on screen while the grid restores behind it.
   final _searchController = TextEditingController();
 
+  // TASK 34-P3: the keystroke lands in the field immediately (the clear
+  // suffix listens to the controller), but the CUBIT filter waits 250ms so
+  // fast typing filters once, not per character.
+  Timer? _searchDebounce;
+
+  void _onSearchChanged(String q) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(
+      const Duration(milliseconds: 250),
+      () => context.read<CatalogCubit>().search(q),
+    );
+  }
+
+  /// Clear actions bypass the debounce: the user asked for a clean slate —
+  /// cancel the pending keystroke and clear now.
+  void _clearSearch() {
+    _searchDebounce?.cancel();
+    _searchDebounce = null;
+    _searchController.clear();
+    context.read<CatalogCubit>().search('');
+  }
+
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -36,28 +67,11 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final scheme = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final accent = Theme.of(context).brightness == Brightness.dark
-        ? scheme.primary
-        : scheme.secondary;
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.shopTitle,
         showBack: false,
-        actions: [
-          BlocBuilder<CartCubit, CartState>(
-            builder: (context, cart) => IconButton(
-              tooltip: str.quoteTitle,
-              icon: Badge(
-                isLabelVisible: cart.count > 0,
-                label: Text('${cart.count}'),
-                child: const Icon(Icons.shopping_cart_outlined),
-              ),
-              onPressed: () => context.push('/home/quote'),
-            ),
-          ),
-        ],
+        actions: const [_CartAppBarAction()],
       ),
       body: BlocBuilder<CatalogCubit, CatalogState>(
         builder: (context, s) {
@@ -66,24 +80,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
               s.status == CatalogStatus.initial) {
             // TASK 1 pilot: skeleton grid mirroring the real 2/3/4 layout
             // instead of a bare spinner.
-            return AdawySkeleton(
-              child: LayoutBuilder(
-                builder: (_, constraints) => GridView.builder(
-                  padding: const EdgeInsets.all(16),
-                  gridDelegate: adawyGridDelegate(
-                    constraints.maxWidth,
-                    mobileColumns: 2,
-                    tabletColumns: 3,
-                    desktopColumns: 4,
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 0.78,
-                  ),
-                  itemCount: 6,
-                  itemBuilder: (_, _) => const _CatalogSkeletonCard(),
-                ),
-              ),
-            );
+            return const _CatalogSkeletonGrid();
           }
           if (s.status == CatalogStatus.failure) {
             return Center(
@@ -110,90 +107,24 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                     child: Column(
                       children: [
-                        GlassCard(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: s.wholesale
-                                      ? accent.withValues(alpha: 0.14)
-                                      : scheme.surfaceContainerHighest
-                                            .withValues(alpha: 0.6),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Icon(
-                                  Icons.sell_rounded,
-                                  size: 20,
-                                  color: s.wholesale
-                                      ? accent
-                                      : scheme.onSurfaceVariant,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  str.wholesale,
-                                  style: tt.titleSmall,
-                                ),
-                              ),
-                              Switch(
-                                value: s.wholesale,
-                                onChanged: cubit.toggleWholesale,
-                              ),
-                            ],
-                          ),
+                        _TierSwitchCard(
+                          wholesale: s.wholesale,
+                          onToggle: cubit.toggleWholesale,
                         ),
                         const SizedBox(height: AppSpacing.md),
                         // TASK 34-S5: listening to the controller directly —
                         // the clear suffix must appear/disappear with the
                         // visible text, not with a cubit rebuild round-trip.
-                        ValueListenableBuilder<TextEditingValue>(
-                          valueListenable: _searchController,
-                          builder: (context, value, _) => TextField(
-                            controller: _searchController,
-                            onChanged: cubit.search,
-                            textInputAction: TextInputAction.search,
-                            decoration: InputDecoration(
-                              hintText: str.search,
-                              prefixIcon: const Icon(Icons.search_rounded),
-                              // Suffix only when there is something to clear;
-                              // semantics via the existing clearFilters string
-                              // (the empty state equates query + filters).
-                              suffixIcon: value.text.isEmpty
-                                  ? null
-                                  : IconButton(
-                                      tooltip: str.clearFilters,
-                                      icon: const Icon(Icons.close_rounded),
-                                      onPressed: () {
-                                        _searchController.clear();
-                                        cubit.search('');
-                                      },
-                                    ),
-                            ),
-                          ),
+                        _SearchField(
+                          controller: _searchController,
+                          onChanged: _onSearchChanged,
+                          onClear: _clearSearch,
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        SizedBox(
-                          height: 44,
-                          child: ListView(
-                            scrollDirection: Axis.horizontal,
-                            children: [
-                              _chip(context, cubit, s, '', str.all),
-                              for (final c in s.categories)
-                                _chip(
-                                  context,
-                                  cubit,
-                                  s,
-                                  c,
-                                  str.categoryLabel(c),
-                                ),
-                            ],
-                          ),
+                        _CategoryChips(
+                          categories: s.categories,
+                          selected: s.category,
+                          onPick: cubit.pickCategory,
                         ),
                         const SizedBox(height: AppSpacing.sm),
                       ],
@@ -204,65 +135,12 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                 // guided, not a blank void under live chips.
                 if (s.visible.isEmpty)
                   SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.xl),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.search_off_rounded,
-                            size: 56,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          Text(
-                            str.noResults,
-                            textAlign: TextAlign.center,
-                            style: tt.bodyLarge,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          FilledButton.tonal(
-                            onPressed: () {
-                              _searchController.clear();
-                              cubit.search('');
-                              cubit.pickCategory('');
-                            },
-                            child: Text(str.clearFilters),
-                          ),
-                        ],
-                      ),
-                    ),
+                    child: _EmptyResults(onClearFilters: () {
+                      _clearSearch();
+                      cubit.pickCategory('');
+                    }),
                   ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                  sliver: SliverLayoutBuilder(
-                    builder: (_, constraints) => SliverGrid(
-                      // Responsive standard: 2/3/4 columns stretching with
-                      // the grid's LOCAL width.
-                      gridDelegate: adawyGridDelegate(
-                        constraints.crossAxisExtent,
-                        mobileColumns: 2,
-                        tabletColumns: 3,
-                        desktopColumns: 4,
-                        mainAxisSpacing: 10,
-                        crossAxisSpacing: 10,
-                        childAspectRatio: 0.78,
-                      ),
-                      delegate: SliverChildBuilderDelegate((ctx, idx) {
-                        final p = s.visible[idx];
-                        // 6.6: stagger capped at 10 — uncapped (idx*40ms)
-                        // held the last card ~2s on 53 rows for no benefit.
-                        return ProductCard(
-                              product: p,
-                              strategy: s.strategy,
-                              onTap: () => ctx.push('/home/product/${p.code}'),
-                              onAdd: () => ctx.read<CartCubit>().add(p),
-                            )
-                            .animate(delay: (idx.clamp(0, 10) * 40).ms)
-                            .fadeIn(duration: 300.ms);
-                      }, childCount: s.visible.length),
-                    ),
-                  ),
-                ),
+                _ProductGrid(products: s.visible, strategy: s.strategy),
               ],
             ),
           );
@@ -270,16 +148,154 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
       ),
     );
   }
+}
 
-  Widget _chip(
-    BuildContext context,
-    CatalogCubit cubit,
-    CatalogState s,
-    String key,
-    String label,
-  ) {
+/// AppBar cart entry: badge count over a `push`ed quote page.
+class _CartAppBarAction extends StatelessWidget {
+  const _CartAppBarAction();
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return BlocBuilder<CartCubit, CartState>(
+      builder: (context, cart) => IconButton(
+        tooltip: str.quoteTitle,
+        icon: Badge(
+          isLabelVisible: cart.count > 0,
+          label: Text('${cart.count}'),
+          child: const Icon(Icons.shopping_cart_outlined),
+        ),
+        onPressed: () => context.push('/home/quote'),
+      ),
+    );
+  }
+}
+
+/// Instant retail/wholesale switch — the tier source for the whole app
+/// (quote page chips + totals follow it).
+class _TierSwitchCard extends StatelessWidget {
+  final bool wholesale;
+  final ValueChanged<bool> onToggle;
+
+  const _TierSwitchCard({required this.wholesale, required this.onToggle});
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
     final scheme = Theme.of(context).colorScheme;
-    final sel = s.category == key;
+    final tt = Theme.of(context).textTheme;
+    final accent = Theme.of(context).brightness == Brightness.dark
+        ? scheme.primary
+        : scheme.secondary;
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 10,
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: wholesale
+                  ? accent.withValues(alpha: 0.14)
+                  : scheme.surfaceContainerHighest.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              Icons.sell_rounded,
+              size: 20,
+              color: wholesale ? accent : scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              str.wholesale,
+              style: tt.titleSmall,
+            ),
+          ),
+          Switch(
+            value: wholesale,
+            onChanged: onToggle,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Search field with the clear suffix (S-5): the suffix tracks the raw
+/// controller text; the query itself arrives debounced via [onChanged].
+class _SearchField extends StatelessWidget {
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+
+  const _SearchField({
+    required this.controller,
+    required this.onChanged,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, _) => TextField(
+        controller: controller,
+        onChanged: onChanged,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: str.search,
+          prefixIcon: const Icon(Icons.search_rounded),
+          // Suffix only when there is something to clear; semantics via the
+          // existing clearFilters string (the empty state equates query +
+          // filters).
+          suffixIcon: value.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: str.clearFilters,
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: onClear,
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The 6 category chips ('' = all), horizontal scroll, 44px tall row.
+class _CategoryChips extends StatelessWidget {
+  final List<String> categories;
+  final String selected;
+  final ValueChanged<String> onPick;
+
+  const _CategoryChips({
+    required this.categories,
+    required this.selected,
+    required this.onPick,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          _chip(context, '', str.all),
+          for (final c in categories) _chip(context, c, str.categoryLabel(c)),
+        ],
+      ),
+    );
+  }
+
+  Widget _chip(BuildContext context, String key, String label) {
+    final scheme = Theme.of(context).colorScheme;
+    final sel = selected == key;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
@@ -289,7 +305,113 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
         avatar: sel
             ? Icon(Icons.check_rounded, size: 14, color: scheme.onPrimary)
             : null,
-          onSelected: (_) => cubit.pickCategory(key),
+        onSelected: (_) => onPick(key),
+      ),
+    );
+  }
+}
+
+/// Zero search hits (or an empty shelf): guided clear, never a blank void.
+class _EmptyResults extends StatelessWidget {
+  final VoidCallback onClearFilters;
+
+  const _EmptyResults({required this.onClearFilters});
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        children: [
+          Icon(
+            Icons.search_off_rounded,
+            size: 56,
+            color: scheme.onSurfaceVariant,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            str.noResults,
+            textAlign: TextAlign.center,
+            style: tt.bodyLarge,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          FilledButton.tonal(
+            onPressed: onClearFilters,
+            child: Text(str.clearFilters),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The product grid: 2/3/4 columns stretching with the grid's LOCAL width
+/// (responsive standard), staggered fade capped at 10.
+class _ProductGrid extends StatelessWidget {
+  final List<Product> products;
+  final PriceStrategy strategy;
+
+  const _ProductGrid({required this.products, required this.strategy});
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      sliver: SliverLayoutBuilder(
+        builder: (_, constraints) => SliverGrid(
+          gridDelegate: adawyGridDelegate(
+            constraints.crossAxisExtent,
+            mobileColumns: 2,
+            tabletColumns: 3,
+            desktopColumns: 4,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 0.78,
+          ),
+          delegate: SliverChildBuilderDelegate((ctx, idx) {
+            final p = products[idx];
+            // 6.6: stagger capped at 10 — uncapped (idx*40ms) held the last
+            // card ~2s on 53 rows for no benefit.
+            return ProductCard(
+                  product: p,
+                  strategy: strategy,
+                  onTap: () => ctx.push('/home/product/${p.code}'),
+                  onAdd: () => ctx.read<CartCubit>().add(p),
+                )
+                .animate(delay: (idx.clamp(0, 10) * 40).ms)
+                .fadeIn(duration: 300.ms);
+          }, childCount: products.length),
+        ),
+      ),
+    );
+  }
+}
+
+/// TASK 1 pilot skeleton: the real 2/3/4 layout with placeholder cards.
+class _CatalogSkeletonGrid extends StatelessWidget {
+  const _CatalogSkeletonGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    return AdawySkeleton(
+      child: LayoutBuilder(
+        builder: (_, constraints) => GridView.builder(
+          padding: const EdgeInsets.all(16),
+          gridDelegate: adawyGridDelegate(
+            constraints.maxWidth,
+            mobileColumns: 2,
+            tabletColumns: 3,
+            desktopColumns: 4,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 0.78,
+          ),
+          itemCount: 6,
+          itemBuilder: (_, _) => const _CatalogSkeletonCard(),
+        ),
       ),
     );
   }

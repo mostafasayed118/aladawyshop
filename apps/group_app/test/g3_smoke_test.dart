@@ -75,9 +75,10 @@ void main() {
     expect(find.byType(SearchPage), findsOneWidget);
 
     // enterText then pump BEFORE asserting — the cubit rebuild needs a
-    // frame flush (AGENTS §2 stale-closure lesson).
+    // frame flush (AGENTS §2 stale-closure lesson). TASK 34-P3: the field
+    // debounces 250ms before the cubit query lands.
     await tester.enterText(find.byType(TextField), 'tea');
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Paper Tea Cup, 7 oz'), findsOneWidget);
@@ -93,7 +94,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.enterText(find.byType(TextField), 'tea');
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
 
     await tester.tap(find.text('Paper Tea Cup, 7 oz'));

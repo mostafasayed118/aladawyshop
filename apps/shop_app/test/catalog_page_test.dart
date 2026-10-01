@@ -101,7 +101,9 @@ void main() {
 
     await t.tap(find.text('الكل'));
     await t.pumpAndSettle();
+    // TASK 34-P3: search is debounced 250ms — advance the fake clock first.
     await t.enterText(find.byType(TextField), 'شاليموه');
+    await t.pump(const Duration(milliseconds: 300));
     await t.pumpAndSettle();
     expect(find.text('شاليموه سوستة'), findsOneWidget);
     expect(find.text('كيس زيبر مكسرات'), findsNothing);
@@ -109,6 +111,7 @@ void main() {
     // زيبر 136: retail 245 (real site price), wholesale tier 242 reprices
     // instantly on the toggle.
     await t.enterText(find.byType(TextField), 'زيبر');
+    await t.pump(const Duration(milliseconds: 300));
     await t.pumpAndSettle();
     expect(find.textContaining('245 ج.م'), findsOneWidget);
     // Two Switches on screen (wholesale + banner connectivity): the wholesale
@@ -208,6 +211,8 @@ void main() {
   testWidgets('TASK 34-S16: unknown product code → localized body + way back to the grid', (t) async {
     // Deep-link shape: the unknown detail is the entry route — no stack to
     // pop, so the CTA must go('/home') instead.
+    // TASK 34-P5: the detail page reads its row through CatalogCubit — the
+    // harness provides the shell-scoped cubit just like the real shell does.
     final router = GoRouter(
       initialLocation: '/home/product/NOPE',
       routes: [
@@ -217,7 +222,11 @@ void main() {
         ),
         GoRoute(
           path: '/home/product/:code',
-          builder: (_, s) => ProductDetailPage(code: s.pathParameters['code']!),
+          builder: (_, s) => BlocProvider(
+            create: (_) =>
+                CatalogCubit(repo: sl<ProductRepository>())..load(),
+            child: ProductDetailPage(code: s.pathParameters['code']!),
+          ),
         ),
       ],
     );
@@ -253,6 +262,7 @@ void main() {
     expect(find.byIcon(Icons.close_rounded), findsNothing);
 
     await t.enterText(find.byType(TextField), 'صنف مش موجودش خالص');
+    await t.pump(const Duration(milliseconds: 300));
     await t.pumpAndSettle();
     expect(find.byIcon(Icons.close_rounded), findsOneWidget);
 
@@ -275,6 +285,7 @@ void main() {
     await t.pumpAndSettle();
 
     await t.enterText(find.byType(TextField), 'صنف مش موجودش خالص');
+    await t.pump(const Duration(milliseconds: 300));
     await t.pumpAndSettle();
     expect(find.text(const AppStrings('ar').noResults), findsOneWidget);
     expect(find.text(const AppStrings('ar').clearFilters), findsOneWidget);
@@ -286,6 +297,31 @@ void main() {
     expect(find.text(const AppStrings('ar').noResults), findsNothing);
     // The controlled field itself was emptied too — no dead query left.
     expect(find.text('صنف مش موجودش خالص'), findsNothing);
+
+    // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(milliseconds: 200));
+  });
+
+  testWidgets('TASK 34-P3: search keystrokes are debounced 250ms — no filter until the window elapses', (t) async {
+    final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
+    await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
+    await t.pumpAndSettle();
+
+    await t.enterText(find.byType(TextField), 'شاليموه');
+    // One frame flush — pumpAndSettle advances the fake clock in 100ms
+    // steps and would fire the timer. Before the window elapses: the field
+    // shows the text, the cubit query is untouched — no per-keystroke
+    // re-filter of the 53-row shelf.
+    await t.pump();
+    expect(cubit.state.query, isEmpty);
+    expect(find.text('كيس زيبر مكسرات'), findsOneWidget);
+
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pumpAndSettle();
+    expect(cubit.state.query, 'شاليموه');
+    expect(find.text('شاليموه سوستة'), findsOneWidget);
+    expect(find.text('كيس زيبر مكسرات'), findsNothing);
 
     // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
     await t.pumpWidget(const SizedBox());

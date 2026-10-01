@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -84,14 +86,37 @@ class _CatalogView extends StatelessWidget {
 
 /// Search field + category chips — shared by the inline (mobile), drawer
 /// (tablet) and sidebar (desktop) placements.
-class _FiltersPanel extends StatelessWidget {
+/// TASK 34-P3: search keystrokes are debounced 250ms (the field updates
+/// live; the cubit filter fires once after typing settles).
+class _FiltersPanel extends StatefulWidget {
   final bool inPanel;
   const _FiltersPanel({required this.inPanel});
 
   @override
+  State<_FiltersPanel> createState() => _FiltersPanelState();
+}
+
+class _FiltersPanelState extends State<_FiltersPanel> {
+  Timer? _searchDebounce;
+
+  void _onSearchChanged(String q) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(
+      const Duration(milliseconds: 250),
+      () => context.read<CatalogCubit>().search(q),
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final padding = inPanel ? const EdgeInsets.all(16) : const EdgeInsets.fromLTRB(16, 12, 16, 4);
+    final padding = widget.inPanel ? const EdgeInsets.all(16) : const EdgeInsets.fromLTRB(16, 12, 16, 4);
     return Padding(
       padding: padding,
       child: Column(
@@ -99,14 +124,14 @@ class _FiltersPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
-            onChanged: context.read<CatalogCubit>().search,
+            onChanged: _onSearchChanged,
             decoration: InputDecoration(
               hintText: str.packSearchHint,
               prefixIcon: const Icon(Icons.search_rounded),
             ),
           ),
           Padding(
-            padding: EdgeInsets.only(top: inPanel ? 12 : 10, bottom: inPanel ? 0 : 4),
+            padding: EdgeInsets.only(top: widget.inPanel ? 12 : 10, bottom: widget.inPanel ? 0 : 4),
             child: BlocBuilder<CatalogCubit, CatalogState>(
               buildWhen: (a, b) => a.category != b.category,
               builder: (_, state) => Wrap(

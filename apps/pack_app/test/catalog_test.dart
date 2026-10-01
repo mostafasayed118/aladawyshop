@@ -103,11 +103,14 @@ void main() {
     testWidgets('search narrows results + empty state', (tester) async {
       await pumpCatalog(tester);
 
+      // TASK 34-P3: search is debounced 250ms — advance the fake clock.
       await tester.enterText(find.byType(TextField), 'zipper');
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(ProductCard, skipOffstage: false), findsNWidgets(4));
 
       await tester.enterText(find.byType(TextField), 'لا يوجد شيء');
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text(AppStrings('ar').packNoResults), findsOneWidget);
     });
@@ -173,7 +176,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.text('404'), findsOneWidget);
+      // TASK 34-S16 shape (shop): the unknown slug renders the localized
+      // not-found view (message + #slug + back CTA), never a bare '404'.
+      final str = AppStrings('ar');
+      expect(find.text(str.packNoResults), findsOneWidget);
+      expect(find.text('#no-such-format'), findsOneWidget);
+      expect(find.text(str.back), findsOneWidget);
     });
   });
 }
