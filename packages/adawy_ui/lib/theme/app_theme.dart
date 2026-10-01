@@ -10,8 +10,7 @@ class AppTheme {
   static const _borderLight = Color(0xFFE2DCCB);
 
   static TextTheme _cairo(TextTheme base, Color body) {
-    final t = GoogleFonts.cairoTextTheme(base);
-    return t.copyWith(
+    return base.copyWith(
       displayLarge: GoogleFonts.cairo(fontSize: 28, fontWeight: FontWeight.w900, height: 1.2, color: body),
       displayMedium: GoogleFonts.cairo(fontSize: 24, fontWeight: FontWeight.w800, height: 1.25, color: body),
       headlineSmall: GoogleFonts.cairo(fontSize: 20, fontWeight: FontWeight.w800, height: 1.3, color: body),
@@ -24,6 +23,9 @@ class AppTheme {
       labelLarge: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w700, height: 1.4, color: body),
       labelMedium: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w600, height: 1.4, color: body),
       labelSmall: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, height: 1.4, color: body),
+      displaySmall: GoogleFonts.cairo(textStyle: base.displaySmall),
+      headlineLarge: GoogleFonts.cairo(textStyle: base.headlineLarge),
+      headlineMedium: GoogleFonts.cairo(textStyle: base.headlineMedium),
     );
   }
 

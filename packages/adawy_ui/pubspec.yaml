@@ -13,7 +13,7 @@ dependencies:
   adawy_l10n: ^0.1.0
   # Exact pins matching the frozen demo baseline (no behavior change):
   go_router: 18.0.2
-  google_fonts: 8.2.1
+  google_fonts: 9.0.0
   flutter_animate: 4.5.2
   # PM-approved (TASK 1): vector logos/icons + skeleton loading states.
   skeletonizer: ^3.0.0
