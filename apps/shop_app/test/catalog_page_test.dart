@@ -202,4 +202,27 @@ void main() {
     expect(await columnsAt(const Size(1200, 1200)), 4); // desktop
     expect(await columnsAt(const Size(390, 1200)), 2); // mobile unchanged
   });
+
+  testWidgets('TASK 33-S1: zero hits → noResults guidance, clear filters → grid restored', (t) async {
+    final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
+    await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
+    await t.pumpAndSettle();
+
+    await t.enterText(find.byType(TextField), 'صنف مش موجودش خالص');
+    await t.pumpAndSettle();
+    expect(find.text(const AppStrings('ar').noResults), findsOneWidget);
+    expect(find.text(const AppStrings('ar').clearFilters), findsOneWidget);
+    expect(find.text('كيس زيبر مكسرات'), findsNothing);
+
+    await t.tap(find.text(const AppStrings('ar').clearFilters));
+    await t.pumpAndSettle();
+    expect(find.text('كيس زيبر مكسرات'), findsOneWidget);
+    expect(find.text(const AppStrings('ar').noResults), findsNothing);
+    // The controlled field itself was emptied too — no dead query left.
+    expect(find.text('صنف مش موجودش خالص'), findsNothing);
+
+    // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(milliseconds: 200));
+  });
 }

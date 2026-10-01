@@ -101,6 +101,11 @@ class AppStrings {
   String get wholesaleItem => isAr ? 'صنف جملة' : 'Wholesale item';
   String get addToQuote => isAr ? 'أضف للعرض' : 'Add to quote';
   String get remove => isAr ? 'حذف' : 'Remove';
+  // Catalog empty state (TASK 33-S1): zero search hits or zero products.
+  String get noResults => isAr
+      ? 'مفيش نتائج مطابقة — عدّل البحث أو امسح الفلاتر'
+      : 'No matching results — adjust the search or clear the filters';
+  String get clearFilters => isAr ? 'مسح الفلاتر' : 'Clear filters';
   // ── Quote PDF (T11: bundled Amiri TTF, RTL via pdf pkg bidi) ──
   String get quotePdfTitle => isAr ? 'عرض سعر' : 'Quotation';
   String get pdfCode => isAr ? 'الكود' : 'Code';

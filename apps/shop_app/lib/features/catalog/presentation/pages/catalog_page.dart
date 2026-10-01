@@ -14,8 +14,24 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 /// Shop catalog: 6 category chips + product grid + search + instant
 /// retail/wholesale switch. Card tap `push`es the detail screen, [+] adds to
 /// the quote cart, the AppBar cart button `push`es the quote page.
-class ShopCatalogPage extends StatelessWidget {
+class ShopCatalogPage extends StatefulWidget {
   const ShopCatalogPage({super.key});
+
+  @override
+  State<ShopCatalogPage> createState() => _ShopCatalogPageState();
+}
+
+class _ShopCatalogPageState extends State<ShopCatalogPage> {
+  // TASK 33-S1: controlled field so the empty-state's clear-filters action
+  // can empty the visible text too — an uncontrolled TextField would keep
+  // the dead query on screen while the grid restores behind it.
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +150,7 @@ class ShopCatalogPage extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.md),
                         TextField(
+                          controller: _searchController,
                           onChanged: cubit.search,
                           textInputAction: TextInputAction.search,
                           decoration: InputDecoration(
@@ -164,6 +181,38 @@ class ShopCatalogPage extends StatelessWidget {
                     ),
                   ),
                 ),
+                // TASK 33-S1: zero search hits (or an empty shelf) must be
+                // guided, not a blank void under live chips.
+                if (s.visible.isEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.search_off_rounded,
+                            size: 56,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            str.noResults,
+                            textAlign: TextAlign.center,
+                            style: tt.bodyLarge,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          FilledButton.tonal(
+                            onPressed: () {
+                              _searchController.clear();
+                              cubit.search('');
+                              cubit.pickCategory('');
+                            },
+                            child: Text(str.clearFilters),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                   sliver: SliverLayoutBuilder(
