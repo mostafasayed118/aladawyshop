@@ -20,3 +20,7 @@ verify_jwt = true
 [functions.pack-quote]
 enabled = true
 verify_jwt = true
+
+[functions.pack-contact]
+enabled = true
+verify_jwt = true
