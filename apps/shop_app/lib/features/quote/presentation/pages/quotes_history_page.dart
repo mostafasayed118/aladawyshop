@@ -25,11 +25,23 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   // re-fire the queries.
   late final Future<List<_HistoryRow>> _rows = _load();
 
+  // TASK 34-P2: 3 queries per visit regardless of N (was 1 + 2N — per-quote
+  // item reads + per-quote outbox reads): quotes page + items page + one
+  // outbox `IN` query, joined in memory.
   Future<List<_HistoryRow>> _load() async {
     final quotes = await sl<QuoteRepository>().all();
+    final itemsByQuote = <String, List<QuoteItem>>{};
+    for (final i in await sl<QuoteItemRepository>().all()) {
+      (itemsByQuote[i.quoteId] ??= []).add(i);
+    }
+    final syncStates = await resolveQuoteSyncStates(
+      sl<AppDatabase>(),
+      sl<CompanyConfig>(),
+      quotes.map((q) => q.id),
+    );
     final rows = <_HistoryRow>[];
     for (final q in quotes) {
-      final items = await sl<QuoteItemRepository>().byQuote(q.id);
+      final items = itemsByQuote[q.id] ?? const <QuoteItem>[];
       final snapshotSum =
           items.fold<double>(0, (n, i) => n + i.priceSnapshot * i.qty);
       final wholesale = isWholesaleTier(
@@ -39,8 +51,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
       );
       rows.add(_HistoryRow(
         quote: q,
-        syncState: await resolveQuoteSyncState(
-            sl<AppDatabase>(), sl<CompanyConfig>(), q.id),
+        syncState: syncStates[q.id] ?? QuoteSyncState.queued,
         total: wholesale ? q.totalWholesale : q.totalRetail,
         wholesale: wholesale,
       ));

@@ -14,6 +14,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/quote/services/quote_pdf.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/injection.dart';
@@ -56,6 +57,25 @@ Future<QuoteSyncState> resolveQuoteSyncState(
             t.entityId.equals(quoteId)))
       .getSingleOrNull();
   return quoteSyncStateFor(row?.status);
+}
+
+/// TASK 34-P2: batched variant of [resolveQuoteSyncState] for list pages —
+/// ONE outbox query for N quotes. Ids absent from the map read as queued
+/// (drafts are never enqueued; the submit flow always is).
+Future<Map<String, QuoteSyncState>> resolveQuoteSyncStates(
+  AppDatabase db,
+  CompanyConfig company,
+  Iterable<String> quoteIds,
+) async {
+  final ids = quoteIds.toList();
+  if (ids.isEmpty) return const {};
+  final rows = await (db.select(db.syncOutbox)
+        ..where((t) =>
+            t.companyId.equals(company.companyId) &
+            t.entityType.equals('quote') &
+            t.entityId.isIn(ids)))
+      .get();
+  return {for (final r in rows) r.entityId: quoteSyncStateFor(r.status)};
 }
 
 /// Infers the submission tier from the stored snapshot sum: the client
@@ -129,15 +149,17 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
   QuoteSyncState? _syncOverride;
 
   Future<QuoteReceiptData?> _load() async {
+    // TASK 34-P5: the shelf rows come through the shell-scoped CatalogCubit
+    // — the page no longer reaches into the service locator for products.
+    // Read BEFORE the first await (no BuildContext across async gaps).
+    final shelf = await context.read<CatalogCubit>().allProducts();
     final db = sl<AppDatabase>();
     final company = sl<CompanyConfig>();
     final quote = await sl<QuoteRepository>().byId(widget.quoteId);
     if (quote == null) return null;
     final items = await sl<QuoteItemRepository>().byQuote(quote.id);
     // Receipts reference the LOCAL product id; the shelf join is read-time.
-    final products = {
-      for (final p in await sl<ProductRepository>().all()) p.id: p,
-    };
+    final products = {for (final p in shelf) p.id: p};
     final syncState = await resolveQuoteSyncState(db, company, quote.id);
     return QuoteReceiptData(
       quote: quote,

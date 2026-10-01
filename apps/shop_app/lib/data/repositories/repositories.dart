@@ -89,4 +89,10 @@ class QuoteItemRepository {
   Future<List<QuoteItem>> byQuote(String quoteId) => (db.select(db.quoteItems)
         ..where((t) => t.companyId.equals(company.companyId) & t.quoteId.equals(quoteId)))
       .get();
+
+  /// Every quote item for the company — the batched input for list pages
+  /// (TASK 34-P2: history groups this in memory instead of 1 query/quote).
+  Future<List<QuoteItem>> all() => (db.select(db.quoteItems)
+        ..where((t) => t.companyId.equals(company.companyId)))
+      .get();
 }
