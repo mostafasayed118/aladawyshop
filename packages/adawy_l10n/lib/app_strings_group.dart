@@ -126,4 +126,10 @@ extension GroupStrings on AppStrings {
       isAr ? 'قائمة الفريق' : 'Staff queue';
   String get groupChatStaffQueueEmpty =>
       isAr ? 'لا توجد محادثات في قائمتك' : 'Nothing in your queue';
+  // ── Group G4b: send path (composer) ──
+  String get groupChatSendHint => isAr ? 'اكتب رسالة…' : 'Write a message…';
+  String get groupChatSendTooltip => isAr ? 'إرسال' : 'Send';
+  String get groupChatSendError => isAr
+      ? 'تعذّر إرسال الرسالة — جرب تاني'
+      : 'Message failed to send — try again';
 }
