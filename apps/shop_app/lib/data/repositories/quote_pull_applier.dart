@@ -32,6 +32,11 @@ Future<void> applyQuoteRecords(
   OutboxService outbox,
   List<Map<String, dynamic>> records,
 ) async {
+  if (records.isEmpty) return;
+  // TASK 34-P1: ONE products scan per BATCH — the server→local id map used
+  // to be rebuilt inside every _replaceItems (a full products re-read per
+  // quote; an N-quote page paid N shelf scans).
+  final byServerProductId = await _loadServerProductIdMap(db, company);
   for (final r in records) {
     final serverId = r['server_id'] as String?;
     if (serverId == null || serverId.isEmpty) continue;
@@ -56,7 +61,7 @@ Future<void> applyQuoteRecords(
 
     if (existing == null) {
       if (r['deleted_at'] != null) continue; // tombstone for an unknown row
-      await _insertServerQuote(db, company, serverId, incomingTs, r);
+      await _insertServerQuote(db, company, serverId, incomingTs, r, byServerProductId);
     } else {
       final current = existing.serverUpdatedAt;
       if (incomingTs == null || (current != null && incomingTs <= current)) continue;
@@ -72,9 +77,25 @@ Future<void> applyQuoteRecords(
               serverUpdatedAt: Value(incomingTs),
             ),
           );
-      await _replaceItems(db, company, serverId, r['quote_items']);
+      await _replaceItems(db, company, serverId, r['quote_items'], byServerProductId);
     }
   }
+}
+
+/// Server product id -> local shelf id (products.server_id link), computed
+/// once per batch and shared by every quote's detail-page merge.
+Future<Map<String, String>> _loadServerProductIdMap(
+  AppDatabase db,
+  CompanyConfig company,
+) async {
+  final byServerProductId = <String, String>{};
+  for (final p in await (db.select(db.products)
+        ..where((t) => t.companyId.equals(company.companyId)))
+      .get()) {
+    final sid = p.serverId;
+    if (sid != null && sid.isNotEmpty) byServerProductId[sid] = p.id;
+  }
+  return byServerProductId;
 }
 
 Future<void> _insertServerQuote(
@@ -83,6 +104,7 @@ Future<void> _insertServerQuote(
   String serverId,
   int? incomingTs,
   Map<String, dynamic> r,
+  Map<String, String> byServerProductId,
 ) async {
   await db.into(db.quotes).insert(
         QuotesCompanion.insert(
@@ -98,32 +120,25 @@ Future<void> _insertServerQuote(
           serverUpdatedAt: Value(incomingTs),
         ),
       );
-  await _replaceItems(db, company, serverId, r['quote_items']);
+  await _replaceItems(db, company, serverId, r['quote_items'], byServerProductId);
 }
 
 /// Detail rows re-sync wholesale from the server page: delete-then-insert is
 /// idempotent under cursor replays and matches the server ledger exactly.
-/// Item ids reuse the server item uuid when present.
+/// Item ids reuse the server item uuid when present. Product ids resolve
+/// through the batch-scoped [byServerProductId] map (TASK 34-P1).
 Future<void> _replaceItems(
   AppDatabase db,
   CompanyConfig company,
   String quoteId,
   Object? rawItems,
+  Map<String, String> byServerProductId,
 ) async {
   await (db.delete(db.quoteItems)
         ..where((t) =>
             t.companyId.equals(company.companyId) & t.quoteId.equals(quoteId)))
       .go();
   if (rawItems is! List) return;
-
-  // Server product id -> local shelf id (products.server_id link).
-  final byServerProductId = <String, String>{};
-  for (final p in await (db.select(db.products)
-        ..where((t) => t.companyId.equals(company.companyId)))
-      .get()) {
-    final sid = p.serverId;
-    if (sid != null && sid.isNotEmpty) byServerProductId[sid] = p.id;
-  }
 
   for (final raw in rawItems) {
     if (raw is! Map) continue;
