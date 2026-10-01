@@ -10,6 +10,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # AdawyAppShell hosts MaterialApp.router — the global delegates live here
+  # so apps don't re-declare them (TASK APP-SHELL).
+  flutter_localizations:
+    sdk: flutter
   adawy_l10n: ^0.1.0
   # Exact pins matching the frozen demo baseline (no behavior change):
   go_router: 18.0.2

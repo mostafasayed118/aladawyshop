@@ -99,19 +99,36 @@ GoRouter buildGroupRouter() => GoRouter(
           pushTransition(state, const GroupSignupPage()),
     ),
   ],
-  errorBuilder: (_, _) => const Scaffold(body: Center(child: Text('404'))),
+  // TASK 34-S8 shape (shop/pack): unknown routes used to land on a bare
+  // '404' — localized guidance with a way home now (shared AdawyNotFoundView).
+  errorBuilder: (context, _) {
+    final str = context.str;
+    return Scaffold(
+      appBar: AdawyAppBar(title: str.groupNavHome),
+      body: AdawyNotFoundView(
+        message: str.packNoResults,
+        actionLabel: str.packNavHome,
+        onAction: () => context.go('/home'),
+      ),
+    );
+  },
 );
 
-/// Unknown tenant in a product deep link — same plain 404 as the router's
-/// errorBuilder (content-less, no lookup to hang on).
+/// Unknown tenant in a product deep link — same not-found view as the
+/// router's errorBuilder (localized, with a way home; no lookup to hang on).
 class _UnknownProductView extends StatelessWidget {
   const _UnknownProductView();
 
   @override
   Widget build(BuildContext context) {
+    final str = context.str;
     return Scaffold(
-      appBar: AdawyAppBar(title: context.str.groupNavCompanies),
-      body: const Center(child: Text('404')),
+      appBar: AdawyAppBar(title: str.groupNavCompanies),
+      body: AdawyNotFoundView(
+        message: str.packNoResults,
+        actionLabel: str.packNavHome,
+        onAction: () => context.go('/home'),
+      ),
     );
   }
 }

@@ -93,9 +93,15 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('unknown tenant -> plain 404', (tester) async {
+    testWidgets('unknown tenant -> localized not-found, not a crash',
+        (tester) async {
       await pump(tester, '/product/studio/anything');
-      expect(find.text('404'), findsOneWidget);
+      // TASK 34-S8 shape (shop/pack): the plain '404' became the localized
+      // not-found view with a way home (the Home token appears twice —
+      // app bar title + CTA).
+      final str = AppStrings('en');
+      expect(find.text(str.packNoResults), findsOneWidget);
+      expect(find.text(str.packNavHome), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   });

@@ -17,9 +17,18 @@ class ProductDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final product = products.where((p) => p.slug == slug).firstOrNull;
     if (product == null) {
+      // TASK 34-S16 shape (shop): unknown slug was a bare '404' — localized
+      // guidance now; the CTA pops when pushed, go('/home') covers the
+      // deep-link case where the stack is empty.
+      final str = context.str;
       return Scaffold(
-        appBar: AdawyAppBar(title: context.str.packNavCatalog),
-        body: const Center(child: Text('404')),
+        appBar: AdawyAppBar(title: str.packNavCatalog),
+        body: AdawyNotFoundView(
+          message: str.packNoResults,
+          code: '#$slug',
+          actionLabel: str.back,
+          onAction: () => context.canPop() ? context.pop() : context.go('/home'),
+        ),
       );
     }
     return _DetailBody(product: product);

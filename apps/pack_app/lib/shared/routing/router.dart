@@ -95,7 +95,19 @@ GoRouter buildPackRouter() => GoRouter(
               )),
     ),
   ],
-  errorBuilder: (_, _) => const Scaffold(body: Center(child: Text('404'))),
+  // TASK 34-S8 shape (shop): unknown routes used to land on a bare '404' —
+  // localized guidance with a way home now (shared AdawyNotFoundView).
+  errorBuilder: (context, _) {
+    final str = context.str;
+    return Scaffold(
+      appBar: AdawyAppBar(title: str.packNavHome),
+      body: AdawyNotFoundView(
+        message: str.packNoResults,
+        actionLabel: str.packNavHome,
+        onAction: () => context.go('/home'),
+      ),
+    );
+  },
 );
 class _PackShell extends StatelessWidget {
   final StatefulNavigationShell shell;
