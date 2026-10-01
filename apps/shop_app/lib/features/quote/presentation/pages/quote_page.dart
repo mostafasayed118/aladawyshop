@@ -6,6 +6,7 @@ import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
@@ -114,7 +115,8 @@ class _QuotePageState extends State<QuotePage> {
       // means this quote joins a queue that has not drained; offline means
       // nothing will move until reconnect. Either way: no "sent" promise.
       final drainedBefore = (await sl<OutboxService>().pendingCount()) == 0;
-      await sl<QuoteService>().submitQuote(lines: cart.state.lines, wholesale: wholesale);
+      final quoteId = await sl<QuoteService>()
+          .submitQuote(lines: cart.state.lines, wholesale: wholesale);
       cart.clear();
       if (!mounted) return;
       // Trigger 4 (§3): debounced push 2s after the local write.
@@ -126,6 +128,12 @@ class _QuotePageState extends State<QuotePage> {
         SnackBar(
           content: Text(
             queued ? context.str.quoteSentQueued : context.str.quoteSent,
+          ),
+          // TASK SHOP-RECEIPT: success handoff — the local quote id opens the
+          // receipt (/home/quotes/:id). Submit flow itself is unchanged.
+          action: SnackBarAction(
+            label: context.str.shopQuoteReceiptTitle,
+            onPressed: () => context.push('/home/quotes/$quoteId'),
           ),
         ),
       );

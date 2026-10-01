@@ -1,0 +1,126 @@
+import 'package:adawy_core/adawy_core.dart';
+import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:shop_app/data/database/app_database.dart';
+import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
+import 'package:shop_app/injection.dart';
+
+/// TASK SHOP-RECEIPT (audit option B — client-only): the list of locally
+/// persisted quotes (newest first). Each row shows its date, the
+/// submission-tier total (inferred from the stored snapshot sum — see
+/// [isWholesaleTier]) and the outbox sync badge; tapping pushes the receipt.
+class QuotesHistoryPage extends StatefulWidget {
+  const QuotesHistoryPage({super.key});
+
+  @override
+  State<QuotesHistoryPage> createState() => _QuotesHistoryPageState();
+}
+
+class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
+  // CQ-03: future hoisted out of build — theme/locale rebuilds must not
+  // re-fire the queries.
+  late final Future<List<_HistoryRow>> _rows = _load();
+
+  Future<List<_HistoryRow>> _load() async {
+    final quotes = await sl<QuoteRepository>().all();
+    final rows = <_HistoryRow>[];
+    for (final q in quotes) {
+      final items = await sl<QuoteItemRepository>().byQuote(q.id);
+      final snapshotSum =
+          items.fold<double>(0, (n, i) => n + i.priceSnapshot * i.qty);
+      final wholesale = isWholesaleTier(
+        snapshotSum: snapshotSum,
+        totalRetail: q.totalRetail,
+        totalWholesale: q.totalWholesale,
+      );
+      rows.add(_HistoryRow(
+        quote: q,
+        syncState: await resolveQuoteSyncState(
+            sl<AppDatabase>(), sl<CompanyConfig>(), q.id),
+        total: wholesale ? q.totalWholesale : q.totalRetail,
+        wholesale: wholesale,
+      ));
+    }
+    rows.sort((a, b) => b.quote.createdAt.compareTo(a.quote.createdAt));
+    return rows;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return Scaffold(
+      appBar: AdawyAppBar(title: str.shopQuotesTitle),
+      body: FutureBuilder<List<_HistoryRow>>(
+        future: _rows,
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final rows = snap.data ?? const [];
+          if (rows.isEmpty) {
+            return Center(
+              child: Text(
+                str.shopQuotesEmpty,
+                textAlign: TextAlign.center,
+              ),
+            );
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            itemCount: rows.length,
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+            itemBuilder: (_, i) => _row(context, rows[i]),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _row(BuildContext context, _HistoryRow r) {
+    final str = context.str;
+    final tt = Theme.of(context).textTheme;
+    return GlassCard(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => context.push('/home/quotes/${r.quote.id}'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  formatQuoteDate(str.pdfDate, r.quote.createdAt),
+                  style: tt.titleSmall,
+                ),
+              ),
+              QuoteSyncBadge(state: r.syncState),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                '${r.total.toStringAsFixed(0)} ${str.egp}',
+                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HistoryRow {
+  final Quote quote;
+  final QuoteSyncState syncState;
+  final double total;
+  final bool wholesale;
+
+  const _HistoryRow({
+    required this.quote,
+    required this.syncState,
+    required this.total,
+    required this.wholesale,
+  });
+}

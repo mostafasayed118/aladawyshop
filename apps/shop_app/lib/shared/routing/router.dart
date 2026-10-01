@@ -12,6 +12,8 @@ import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart'
 import 'package:shop_app/features/catalog/presentation/pages/catalog_page.dart';
 import 'package:shop_app/features/catalog/presentation/pages/product_detail_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
+import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
+import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.dart';
 import 'package:shop_app/features/sync/services/sync_bootstrap.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
@@ -114,6 +116,18 @@ GoRouter buildShopRouter() => GoRouter(
         GoRoute(
           path: '/home/product/:code',
           builder: (_, s) => ProductDetailPage(code: s.pathParameters['code']!),
+        ),
+        // TASK SHOP-RECEIPT: local quote history + per-quote receipt. Both
+        // read ONLY the locally persisted rows (audit option B) — no server
+        // surface. The receipt is the submit-snackbar action target.
+        GoRoute(
+          path: '/home/quotes',
+          builder: (_, _) => const QuotesHistoryPage(),
+        ),
+        GoRoute(
+          path: '/home/quotes/:id',
+          builder: (_, s) =>
+              QuoteReceiptPage(quoteId: s.pathParameters['id']!),
         ),
       ],
     ),

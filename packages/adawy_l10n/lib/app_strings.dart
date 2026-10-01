@@ -529,4 +529,18 @@ class AppStrings {
       isAr ? 'تفاصيل الرسالة' : 'Message details';
   String get packContactAdminMessageSection =>
       isAr ? 'نص الرسالة' : 'Message';
+
+  // Quote receipt + local history (TASK SHOP-RECEIPT): client-only screens
+  // reading the locally-persisted quotes/quote_items rows. Sync-state badge
+  // labels mirror the outbox statuses (queued/synced/failed); date + total
+  // formatting reuses the existing str.total/retail/wholesale/egp getters.
+  String get shopQuoteReceiptTitle =>
+      isAr ? 'إيصال عرض السعر' : 'Quote receipt';
+  String get shopQuotesTitle => isAr ? 'عروضي السابقة' : 'My quotes';
+  String get shopQuotesEmpty => isAr ? 'مفيش عروض لسه' : 'No quotes yet';
+  String get shopQuoteReceiptQueued =>
+      isAr ? 'قيد المزامنة' : 'Syncing…';
+  String get shopQuoteReceiptSynced => isAr ? 'تم التأكيد' : 'Synced';
+  String get shopQuoteReceiptFailed =>
+      isAr ? 'تعذر الإرسال' : 'Push failed';
 }

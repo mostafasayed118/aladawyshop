@@ -1,0 +1,387 @@
+import 'dart:io';
+
+import 'package:adawy_core/adawy_core.dart';
+import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
+import 'package:drift/drift.dart' hide Column;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:printing/printing.dart';
+import 'package:share_plus/share_plus.dart';
+
+import 'package:shop_app/data/database/app_database.dart';
+import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/features/quote/services/quote_pdf.dart';
+import 'package:shop_app/injection.dart';
+
+/// TASK SHOP-RECEIPT (audit option B — client-only): the receipt for one
+/// locally persisted quote. Reads ONLY local rows — quotes via
+/// [QuoteRepository.byId], items via [QuoteItemRepository.byQuote], product
+/// names from the shelf, and the outbox row for the sync badge. No new
+/// server surface (the quotes table has no owner column and
+/// `push_create_quote` is frozen — QUOTES-AUDIT).
+///
+/// Sync badge source of truth: the outbox row enqueued in the SAME
+/// transaction as the quote (`entityType: 'quote'`, [QuoteService]):
+/// `acked` → synced, `failed` → push failed, anything else → queued.
+
+enum QuoteSyncState { queued, synced, failed }
+
+QuoteSyncState quoteSyncStateFor(OutboxStatus? status) => switch (status) {
+      OutboxStatus.acked => QuoteSyncState.synced,
+      OutboxStatus.failed => QuoteSyncState.failed,
+      _ => QuoteSyncState.queued,
+    };
+
+/// Resolves the outbox state of one local quote. A missing row still maps to
+/// queued (drafts never enqueued; the submit flow always does).
+Future<QuoteSyncState> resolveQuoteSyncState(
+  AppDatabase db,
+  CompanyConfig company,
+  String quoteId,
+) async {
+  final row = await (db.select(db.syncOutbox)
+        ..where((t) =>
+            t.companyId.equals(company.companyId) &
+            t.entityType.equals('quote') &
+            t.entityId.equals(quoteId)))
+      .getSingleOrNull();
+  return quoteSyncStateFor(row?.status);
+}
+
+/// Infers the submission tier from the stored snapshot sum: the client
+/// computes the tier total FROM the same snapshots (quote_service), so the
+/// sum equals exactly one of the two stored totals. Wholesale <= retail per
+/// product, so the totals alone cannot disambiguate.
+bool isWholesaleTier({
+  required double snapshotSum,
+  required double totalRetail,
+  required double totalWholesale,
+}) =>
+    (snapshotSum - totalWholesale).abs() <= (snapshotSum - totalRetail).abs();
+
+String formatQuoteDate(String dateLabel, int epochMs) {
+  String two(int v) => v.toString().padLeft(2, '0');
+  final d = DateTime.fromMillisecondsSinceEpoch(epochMs);
+  // Numeric + slash separators are locale-neutral (no intl dependency).
+  return '$dateLabel: ${d.year}/${two(d.month)}/${two(d.day)} '
+      '${two(d.hour)}:${two(d.minute)}';
+}
+
+/// One loaded receipt row: the quote, its items, and the joined shelf rows.
+class QuoteReceiptData {
+  final Quote quote;
+  final List<QuoteItem> items;
+  final Map<String, Product> products;
+  final QuoteSyncState syncState;
+
+  const QuoteReceiptData({
+    required this.quote,
+    required this.items,
+    required this.products,
+    required this.syncState,
+  });
+
+  double get snapshotSum =>
+      items.fold(0, (n, i) => n + i.priceSnapshot * i.qty);
+
+  bool get wholesale => isWholesaleTier(
+        snapshotSum: snapshotSum,
+        totalRetail: quote.totalRetail,
+        totalWholesale: quote.totalWholesale,
+      );
+}
+
+/// Amiri ships as a bundled asset — load ONCE per process (audit #3, same
+/// cache pattern as the cart page). PDF output is unchanged.
+Future<ByteData>? _amiriFontCache;
+Future<ByteData> _amiriFont() =>
+    _amiriFontCache ??= rootBundle.load('assets/fonts/Amiri-Regular.ttf');
+
+class QuoteReceiptPage extends StatefulWidget {
+  final String quoteId;
+
+  const QuoteReceiptPage({super.key, required this.quoteId});
+
+  @override
+  State<QuoteReceiptPage> createState() => _QuoteReceiptPageState();
+}
+
+class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
+  // CQ-03: future hoisted out of build — theme/locale rebuilds must not
+  // re-fire the queries.
+  late final Future<QuoteReceiptData?> _data = _load();
+
+  Future<QuoteReceiptData?> _load() async {
+    final db = sl<AppDatabase>();
+    final company = sl<CompanyConfig>();
+    final quote = await sl<QuoteRepository>().byId(widget.quoteId);
+    if (quote == null) return null;
+    final items = await sl<QuoteItemRepository>().byQuote(quote.id);
+    // Receipts reference the LOCAL product id; the shelf join is read-time.
+    final products = {
+      for (final p in await sl<ProductRepository>().all()) p.id: p,
+    };
+    final syncState = await resolveQuoteSyncState(db, company, quote.id);
+    return QuoteReceiptData(
+      quote: quote,
+      items: items,
+      products: products,
+      syncState: syncState,
+    );
+  }
+
+  /// Re-renders the printable PDF from the STORED snapshots (not live
+  /// prices — prices move, receipts don't). Tier label comes from
+  /// [QuoteReceiptData.wholesale].
+  Future<Uint8List?> _buildPdf(QuoteReceiptData data) async {
+    try {
+      final str = context.str;
+      return await buildQuotePdf(
+        fontBytes: await _amiriFont(),
+        str: str,
+        lines: [
+          for (final i in data.items)
+            QuotePdfLine(
+              code: data.products[i.productId]?.code ?? '—',
+              name: str.productName(
+                data.products[i.productId]?.nameAr ?? '—',
+                data.products[i.productId]?.nameEn ?? '—',
+              ),
+              qty: i.qty,
+              unitPrice: i.priceSnapshot,
+            ),
+        ],
+        wholesale: data.wholesale,
+        issuedAt: DateTime.fromMillisecondsSinceEpoch(data.quote.createdAt),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _previewPdf(QuoteReceiptData data) async {
+    final bytes = await _buildPdf(data);
+    if (bytes == null || !mounted) return;
+    await Printing.layoutPdf(onLayout: (_) async => bytes);
+  }
+
+  /// share_plus v13 needs a real file on disk (cart-page lesson) — bytes go
+  /// to the temp dir first; the cover text rides along in [ShareParams].
+  Future<void> _sharePdf(QuoteReceiptData data) async {
+    final bytes = await _buildPdf(data);
+    if (bytes == null || !mounted) return;
+    try {
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/quote-$stamp.pdf');
+      await file.writeAsBytes(bytes);
+      if (!mounted) return;
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile(file.path, mimeType: 'application/pdf')],
+        text: context.str.quoteShareCover,
+      ));
+    } catch (_) {
+      // Share sheet unavailable — no-op rather than a dead-end error.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return Scaffold(
+      appBar: AdawyAppBar(title: str.shopQuoteReceiptTitle),
+      body: FutureBuilder<QuoteReceiptData?>(
+        future: _data,
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final data = snap.data;
+          if (data == null) {
+            // Deep link to an unknown/local-absent quote — shop 404 copy +
+            // back CTA, same shape as the product detail miss.
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(str.shopNotFound, textAlign: TextAlign.center),
+                  const SizedBox(height: AppSpacing.md),
+                  FilledButton.tonal(
+                    onPressed: () => context.canPop()
+                        ? context.pop()
+                        : context.go('/home'),
+                    child: Text(str.shopGoHome),
+                  ),
+                ],
+              ),
+            );
+          }
+          return _ReceiptBody(
+            data: data,
+            onPreview: () => _previewPdf(data),
+            onShare: () => _sharePdf(data),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ReceiptBody extends StatelessWidget {
+  final QuoteReceiptData data;
+  final VoidCallback onPreview;
+  final VoidCallback onShare;
+
+  const _ReceiptBody({
+    required this.data,
+    required this.onPreview,
+    required this.onShare,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final tt = Theme.of(context).textTheme;
+    final quote = data.quote;
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                formatQuoteDate(str.pdfDate, quote.createdAt),
+                style: tt.titleMedium,
+              ),
+            ),
+            QuoteSyncBadge(state: data.syncState),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        GlassCard(
+          child: Column(
+            children: [
+              for (final i in data.items)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    str.productName(
+                      data.products[i.productId]?.nameAr ?? '—',
+                      data.products[i.productId]?.nameEn ?? '—',
+                    ),
+                    style: tt.titleSmall,
+                  ),
+                  subtitle: Text(
+                    '${i.qty} × ${i.priceSnapshot.toStringAsFixed(0)} ${str.egp}',
+                    style: tt.bodySmall,
+                  ),
+                  trailing: Text(
+                    '${(i.priceSnapshot * i.qty).toStringAsFixed(0)} ${str.egp}',
+                    style: tt.titleSmall,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        GlassCard(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '${str.total} (${str.retail}): '
+                  '${quote.totalRetail.toStringAsFixed(0)} ${str.egp}',
+                  style: tt.titleSmall,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${str.total} (${str.wholesale}): '
+                  '${quote.totalWholesale.toStringAsFixed(0)} ${str.egp}',
+                  style: tt.titleSmall,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.tonalIcon(
+                onPressed: onPreview,
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: Text(str.pdfPreview),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: onShare,
+                icon: const Icon(Icons.share_outlined),
+                label: Text(str.pdfShare),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () => context.push('/home/quotes'),
+            icon: const Icon(Icons.receipt_long_outlined),
+            label: Text(str.shopQuotesTitle),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Outbox status chip — colorScheme-only surfaces (hard rule 2).
+class QuoteSyncBadge extends StatelessWidget {
+  final QuoteSyncState state;
+
+  const QuoteSyncBadge({super.key, required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final scheme = Theme.of(context).colorScheme;
+    final (String label, Color bg, Color fg) = switch (state) {
+      QuoteSyncState.synced => (
+          str.shopQuoteReceiptSynced,
+          scheme.primaryContainer,
+          scheme.onPrimaryContainer,
+        ),
+      QuoteSyncState.failed => (
+          str.shopQuoteReceiptFailed,
+          scheme.errorContainer,
+          scheme.onErrorContainer,
+        ),
+      QuoteSyncState.queued => (
+          str.shopQuoteReceiptQueued,
+          scheme.surfaceContainerHighest,
+          scheme.onSurface,
+        ),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context)
+            .textTheme
+            .labelSmall
+            ?.copyWith(color: fg, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
