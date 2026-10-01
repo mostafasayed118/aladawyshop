@@ -25,7 +25,8 @@ final sl = GetIt.instance;
 /// Customer auth has NO demo fallback: group_app talks to real Supabase Auth
 /// from day one (G4a). The empty demo credentials make AuthRepository's
 /// offline demo gate inert — the gateway additionally detects its failure
-/// message and maps it to a network error so no demo session can ever start.
+/// code (AuthErrorCode.networkFallback) and maps it to a network error so no
+/// demo session can ever start.
 const _chatAuthConfig = AuthConfig(
   demoEmail: 'demo@adawygroup.com',
   demoPassword: '',
@@ -75,7 +76,6 @@ Future<void> initDI() async {
     () => AuthRepositoryChatAuthGateway(
       sharedRepository: sl(),
       sessionBoundary: sl(),
-      authConfig: _chatAuthConfig,
     ),
   );
   sl.registerLazySingleton<ChatAuthCubit>(() => ChatAuthCubit(sl()));

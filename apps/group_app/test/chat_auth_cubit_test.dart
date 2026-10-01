@@ -1,4 +1,5 @@
 import 'package:adawy_auth/adawy_auth.dart';
+import 'package:adawy_core/adawy_core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:group_app/features/auth/data/chat_auth_boundary.dart';
@@ -160,50 +161,128 @@ void main() {
   });
 
   group('AuthRepositoryChatAuthGateway (demo-fallback mapping)', () {
-    const demoEmail = 'demo@adawygroup.com';
-
-    test('repo failure mentioning the demo email → network error', () async {
-      // Real AuthRepository cannot be faked here without a Dio stack; the
-      // mapping logic is exercised through the cubit-side contract: a
-      // failure whose message embeds demoEmail must be replaced. This test
-      // pins the GATEWAY's mapping contract via its public API — the
-      // integration (real repo) runs in the live probe.
-      final gateway = _MappingProbeGateway(demoEmail: demoEmail);
-      final result = await gateway.mapFailure(
-        const AuthFailure('offline — try demo@$demoEmail instead'),
+    test('networkFallback CODE → network error (typed demo-gate)', () async {
+      final gateway = AuthRepositoryChatAuthGateway(
+        sharedRepository: _FakeAuthRepository(
+          loginResult: const Left(
+            AuthFailure(
+              'auth.network_fallback',
+              code: AuthErrorCode.networkFallback,
+            ),
+          ),
+        ),
+        sessionBoundary: _FakeBoundary(null),
       );
+      final result = await gateway.login(email: 'c@test.dev', password: 'pw');
       expect(
         result.fold((f) => f.message, (_) => ''),
         contains('Network unreachable'),
       );
     });
 
-    test('repo failure NOT mentioning the demo email passes through', () async {
-      final gateway = _MappingProbeGateway(demoEmail: demoEmail);
-      final result = await gateway.mapFailure(
-        const AuthFailure('Invalid login credentials'),
+    test('invalidCredentials code passes through (NOT a network error)',
+        () async {
+      final gateway = AuthRepositoryChatAuthGateway(
+        sharedRepository: _FakeAuthRepository(
+          loginResult: const Left(
+            AuthFailure(
+              'auth.invalid_credentials',
+              code: AuthErrorCode.invalidCredentials,
+            ),
+          ),
+        ),
+        sessionBoundary: _FakeBoundary(null),
       );
+      final result = await gateway.login(email: 'c@test.dev', password: 'bad');
       expect(
         result.fold((f) => f.message, (_) => ''),
-        'Invalid login credentials',
+        'auth.invalid_credentials',
       );
+    });
+
+    test('legacy demo-email MESSAGE without the code passes through', () async {
+      // Guards the S-7 switch: string matching is gone — only f.code maps.
+      const demoEmail = 'demo@adawygroup.com';
+      final gateway = AuthRepositoryChatAuthGateway(
+        sharedRepository: _FakeAuthRepository(
+          loginResult: const Left(
+            AuthFailure('offline — try demo@$demoEmail instead'),
+          ),
+        ),
+        sessionBoundary: _FakeBoundary(null),
+      );
+      final result = await gateway.login(email: 'x@y.z', password: 'pw');
+      expect(
+        result.fold((f) => f.message, (_) => ''),
+        contains(demoEmail),
+      );
+    });
+
+    test('login success without a real session → network error', () async {
+      final gateway = AuthRepositoryChatAuthGateway(
+        sharedRepository: _FakeAuthRepository(
+          loginResult: const Right('otp_required'),
+        ),
+        sessionBoundary: _FakeBoundary(null),
+      );
+      final result = await gateway.login(email: 'c@test.dev', password: 'pw');
+      expect(
+        result.fold((f) => f.message, (_) => ''),
+        contains('Network unreachable'),
+      );
+    });
+
+    test('login success WITH a real session → identity', () async {
+      final gateway = AuthRepositoryChatAuthGateway(
+        sharedRepository: _FakeAuthRepository(
+          loginResult: const Right('otp_required'),
+          realSession: true,
+        ),
+        sessionBoundary: _FakeBoundary(_identity),
+      );
+      final result = await gateway.login(email: 'c@test.dev', password: 'pw');
+      expect(result.fold((_) => null, (id) => id), _identity);
     });
   });
 }
 
-/// Thin probe exposing the gateway's private mapping rule without spinning a
-/// real AuthRepository (Dio-free contract test).
-class _MappingProbeGateway {
-  final String demoEmail;
-  _MappingProbeGateway({required this.demoEmail});
+/// Dio-free AuthRepository fake: overrides the two touchpoints the gateway
+/// uses (login + hasRealSession) so no network or platform channel runs.
+class _FakeAuthRepository extends AuthRepository {
+  final Either<AuthFailure, String> loginResult;
+  final bool realSession;
 
-  static const _networkMessage =
-      'تعذّر الاتصال بالسيرفر — جرب تاني / Network unreachable — try again';
+  _FakeAuthRepository({required this.loginResult, this.realSession = false})
+    : super(
+        SecureStorageService(),
+        const AuthConfig(
+          demoEmail: 'demo@adawygroup.com',
+          demoPassword: '',
+          demoOtp: '',
+        ),
+      );
 
-  Future<Either<AuthFailure, ChatIdentity?>> mapFailure(AuthFailure f) async {
-    if (f.message.contains(demoEmail)) {
-      return Left(const AuthFailure(_networkMessage));
-    }
-    return Left(f);
-  }
+  @override
+  Future<Either<AuthFailure, String>> login(String email, String pass) async =>
+      loginResult;
+
+  @override
+  Future<bool> hasRealSession() async => realSession;
+}
+
+class _FakeBoundary implements ChatAuthBoundary {
+  final ChatIdentity? id;
+  _FakeBoundary(this.id);
+
+  @override
+  Future<ChatIdentity?> restore() async => id;
+
+  @override
+  Future<void> signOut() async {}
+
+  @override
+  Future<String?> accessToken() async => null;
+
+  @override
+  Future<ChatIdentity?> identity() async => id;
 }

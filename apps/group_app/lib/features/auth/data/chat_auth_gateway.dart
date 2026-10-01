@@ -32,15 +32,12 @@ abstract class ChatAuthGateway {
 class AuthRepositoryChatAuthGateway implements ChatAuthGateway {
   final AuthRepository _repository;
   final ChatAuthBoundary _boundary;
-  final AuthConfig _config;
 
   AuthRepositoryChatAuthGateway({
     required AuthRepository sharedRepository,
     required ChatAuthBoundary sessionBoundary,
-    required AuthConfig authConfig,
   }) : _repository = sharedRepository,
-       _boundary = sessionBoundary,
-       _config = authConfig;
+       _boundary = sessionBoundary;
 
   static const _networkMessage =
       'تعذّر الاتصال بالسيرفر — جرب تاني / Network unreachable — try again';
@@ -55,9 +52,10 @@ class AuthRepositoryChatAuthGateway implements ChatAuthGateway {
       (f) async {
         // The shared repo's only non-credential fallthrough is the offline
         // demo gate (network/server trouble -> demo gate -> always rejected):
-        // its failure text embeds the demo email verbatim. Chat customers get
-        // a network error instead of demo credentials.
-        if (f.message.contains(_config.demoEmail)) {
+        // since S-7 it surfaces as AuthErrorCode.networkFallback (D2: the
+        // failure text never embeds credentials). Chat customers get a
+        // network error instead of demo credentials.
+        if (f.code == AuthErrorCode.networkFallback) {
           return const Left(AuthFailure(_networkMessage));
         }
         return Left(f);
