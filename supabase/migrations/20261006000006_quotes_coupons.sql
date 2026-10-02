@@ -38,9 +38,12 @@ create table if not exists coupons (
 -- ever become registry rows, so RPC errors echoing a code are pre-safe.
 
 alter table coupons enable row level security;
+-- SERVER-FIX (2026-10-06): auth.uid() wrapped as (select auth.uid()) — the
+-- DB-HARDEN initplan pattern (20261006000002) — evaluated ONCE per statement
+-- instead of per row; pre-empts the advisor initplan WARN. Semantics identical.
 create policy coupons_read on coupons
   for select using (
-    company_id in (select company_id from user_companies where user_id = auth.uid())
+    company_id in (select company_id from user_companies where user_id = (select auth.uid()))
   );
 
 create trigger coupons_set_updated_at before update on coupons

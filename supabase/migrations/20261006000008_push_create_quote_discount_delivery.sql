@@ -32,6 +32,17 @@
 -- (unknown/expired) -> invalid_delivery -> invalid_lines/unknown_product.
 -- Idempotent resend (conflict path) returns the ORIGINAL row — the coupon
 -- is never re-applied.
+--
+-- SERVER-FIX (2026-10-06): the jsonb-null cure. jsonb null != SQL NULL —
+-- `('{"a":null}'::jsonb -> 'a') IS NOT NULL` is TRUE and jsonb_typeof of it
+-- is 'null', so the previous `x->'k' is not null and jsonb_typeof(...) <>
+-- 'string'` pattern RAISED for explicit JSON nulls. The Dart builder ALWAYS
+-- emits `note` (null when empty, MNT-09) and the TS layer treats null AND
+-- absent as valid — every no-note quote submit failed server-side under
+-- 20261006000005. Cure everywhere: raise only when
+--   jsonb_typeof(v) IS NOT NULL AND jsonb_typeof(v) NOT IN ('string','null')
+-- (absent = SQL NULL = typeof NULL = pass; jsonb null = 'null' = pass);
+-- the >280 length cap is checked ONLY when jsonb_typeof(v) = 'string'.
 
 CREATE OR REPLACE FUNCTION public.push_create_quote(p_company_id text, p_payload jsonb)
  RETURNS TABLE(server_id uuid, server_updated_at bigint)
@@ -61,11 +72,14 @@ begin
   -- Coupon (optional): format first — nothing outside the sanitized
   -- token charset is ever echoed; then the company-scoped registry row
   -- (soft-deleted rows are unknown); then expiry (epoch-ms, at-or-after
-  -- the instant is expired).
-  if p_payload->'coupon' is not null then
-    if jsonb_typeof(p_payload->'coupon') <> 'string' then
-      raise exception 'invalid_coupon' using errcode = 'P0001';
-    end if;
+  -- the instant is expired). SERVER-FIX: absent (SQL NULL) AND JSON null
+  -- both pass — only a real non-string JSON value raises invalid_coupon;
+  -- the string path (format + registry + expiry) runs only for strings.
+  if jsonb_typeof(p_payload->'coupon') is not null
+     and jsonb_typeof(p_payload->'coupon') not in ('string', 'null') then
+    raise exception 'invalid_coupon' using errcode = 'P0001';
+  end if;
+  if jsonb_typeof(p_payload->'coupon') = 'string' then
     v_code := p_payload->>'coupon';
     if v_code !~ '^[A-Za-z0-9_-]{1,64}$' then
       raise exception 'invalid_coupon' using errcode = 'P0001';
@@ -82,18 +96,19 @@ begin
   end if;
 
   -- Delivery texts (optional): the SAME contract as the T2a note —
-  -- JSON null/absent pass; a non-string value or a string over 280
-  -- chars is invalid_delivery. Stored verbatim beyond that.
-  if p_payload->'delivery_address' is not null
-     and jsonb_typeof(p_payload->'delivery_address') <> 'string' then
+  -- SERVER-FIX jsonb-null cure: absent (SQL NULL) AND JSON null both
+  -- pass; only a real non-string JSON value is invalid_delivery, and the
+  -- 280 cap is checked only for actual strings. Stored verbatim beyond that.
+  if jsonb_typeof(p_payload->'delivery_address') is not null
+     and jsonb_typeof(p_payload->'delivery_address') not in ('string', 'null') then
     raise exception 'invalid_delivery' using errcode = 'P0001';
   end if;
   if jsonb_typeof(p_payload->'delivery_address') = 'string'
      and char_length(p_payload->>'delivery_address') > 280 then
     raise exception 'invalid_delivery' using errcode = 'P0001';
   end if;
-  if p_payload->'delivery_slot' is not null
-     and jsonb_typeof(p_payload->'delivery_slot') <> 'string' then
+  if jsonb_typeof(p_payload->'delivery_slot') is not null
+     and jsonb_typeof(p_payload->'delivery_slot') not in ('string', 'null') then
     raise exception 'invalid_delivery' using errcode = 'P0001';
   end if;
   if jsonb_typeof(p_payload->'delivery_slot') = 'string'
@@ -106,10 +121,11 @@ begin
       raise exception 'invalid_lines' using errcode = 'P0001';
     end if;
     -- T2a note contract (mirrors push_outbox_batch v13 validNote): the key
-    -- is always emitted by the Dart builder — JSON null/absent pass; a
-    -- non-string JSON value or a string over 280 chars is invalid_lines.
-    if v_line->'note' is not null
-       and jsonb_typeof(v_line->'note') <> 'string' then
+    -- is always emitted by the Dart builder — SERVER-FIX jsonb-null cure:
+    -- absent (SQL NULL) AND JSON null both pass; only a real non-string
+    -- JSON value or a string over 280 chars is invalid_lines.
+    if jsonb_typeof(v_line->'note') is not null
+       and jsonb_typeof(v_line->'note') not in ('string', 'null') then
       raise exception 'invalid_lines' using errcode = 'P0001';
     end if;
     if jsonb_typeof(v_line->'note') = 'string'

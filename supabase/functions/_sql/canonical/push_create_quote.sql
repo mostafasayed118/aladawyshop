@@ -17,6 +17,15 @@
 -- verdicts: malformed -> bare `invalid_coupon`; unknown/expired ->
 -- `invalid_coupon:<code>` — both FINAL TS-side with the token sanitized
 -- to [A-Za-z0-9_-]{1,64} (push_outbox_batch v14).
+-- SERVER-FIX (2026-10-06): jsonb-null cure mirrored from (20261006000008) —
+-- jsonb null != SQL NULL (`'{"a":null}'::jsonb -> 'a' IS NOT NULL` is TRUE,
+-- its jsonb_typeof is 'null'), so the previous `->'k' is not null and
+-- jsonb_typeof(...) <> 'string'` guards RAISED on explicit JSON nulls
+-- (the Dart builder ALWAYS emits `note`, null when empty — MNT-09 — so
+-- every no-note quote submit failed under live 20261006000005). Cure:
+-- raise only when `jsonb_typeof(v) IS NOT NULL AND jsonb_typeof(v) NOT IN
+-- ('string','null')`; the >280 cap is checked ONLY when the value is a
+-- string. JSON null and absent BOTH pass, matching the TS layer.
 -- (20261006000008). Re-capture verbatim from live in the PM window after
 -- the migration applies.
 -- This file is REFERENCE ONLY — never applied by `db push` (it lives outside
@@ -49,10 +58,11 @@ begin
 
   v_is_wholesale := (p_payload->>'tier' = 'wholesale');
 
-  if p_payload->'coupon' is not null then
-    if jsonb_typeof(p_payload->'coupon') <> 'string' then
-      raise exception 'invalid_coupon' using errcode = 'P0001';
-    end if;
+  if jsonb_typeof(p_payload->'coupon') is not null
+     and jsonb_typeof(p_payload->'coupon') not in ('string', 'null') then
+    raise exception 'invalid_coupon' using errcode = 'P0001';
+  end if;
+  if jsonb_typeof(p_payload->'coupon') = 'string' then
     v_code := p_payload->>'coupon';
     if v_code !~ '^[A-Za-z0-9_-]{1,64}$' then
       raise exception 'invalid_coupon' using errcode = 'P0001';
@@ -68,16 +78,16 @@ begin
     end if;
   end if;
 
-  if p_payload->'delivery_address' is not null
-     and jsonb_typeof(p_payload->'delivery_address') <> 'string' then
+  if jsonb_typeof(p_payload->'delivery_address') is not null
+     and jsonb_typeof(p_payload->'delivery_address') not in ('string', 'null') then
     raise exception 'invalid_delivery' using errcode = 'P0001';
   end if;
   if jsonb_typeof(p_payload->'delivery_address') = 'string'
      and char_length(p_payload->>'delivery_address') > 280 then
     raise exception 'invalid_delivery' using errcode = 'P0001';
   end if;
-  if p_payload->'delivery_slot' is not null
-     and jsonb_typeof(p_payload->'delivery_slot') <> 'string' then
+  if jsonb_typeof(p_payload->'delivery_slot') is not null
+     and jsonb_typeof(p_payload->'delivery_slot') not in ('string', 'null') then
     raise exception 'invalid_delivery' using errcode = 'P0001';
   end if;
   if jsonb_typeof(p_payload->'delivery_slot') = 'string'
@@ -89,8 +99,8 @@ begin
     if (v_line->>'qty')::int is null or (v_line->>'qty')::int <= 0 then
       raise exception 'invalid_lines' using errcode = 'P0001';
     end if;
-    if v_line->'note' is not null
-       and jsonb_typeof(v_line->'note') <> 'string' then
+    if jsonb_typeof(v_line->'note') is not null
+       and jsonb_typeof(v_line->'note') not in ('string', 'null') then
       raise exception 'invalid_lines' using errcode = 'P0001';
     end if;
     if jsonb_typeof(v_line->'note') = 'string'
