@@ -19,7 +19,7 @@ dependencies:
   flutter_animate: 4.5.2
   flutter_bloc: ^9.1.1
   local_auth: 3.0.2
-  pinput: ^6.0.2
+  pinput: 7.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
