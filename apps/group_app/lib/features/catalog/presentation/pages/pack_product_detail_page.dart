@@ -212,7 +212,7 @@ class _DetailBody extends StatelessWidget {
               const SizedBox(height: 20),
               SectionHeader(title: str.packDetailSpecs),
               const SizedBox(height: 8),
-              _specsCard(specs, tt, scheme),
+              AdawySpecCard(specs: specs),
               const SizedBox(height: 20),
               SectionHeader(title: str.packLaminateTitle),
               const SizedBox(height: 4),
@@ -263,50 +263,6 @@ class _DetailBody extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _specsCard(
-    Map<String, String> specs,
-    TextTheme tt,
-    ColorScheme scheme,
-  ) {
-    return GlassCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          for (final entry in specs.entries)
-            Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          entry.key,
-                          style: tt.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        entry.value,
-                        style: tt.titleSmall,
-                        textDirection: TextDirection.ltr,
-                      ),
-                    ],
-                  ),
-                ),
-                if (entry.key != specs.keys.last)
-                  Divider(height: 1, indent: 16, color: scheme.outlineVariant),
-              ],
-            ),
-        ],
       ),
     );
   }
