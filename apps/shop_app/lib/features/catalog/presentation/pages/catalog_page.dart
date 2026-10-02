@@ -8,7 +8,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
+import 'package:app_settings/app_settings.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/features/catalog/presentation/cubit/voice_search_cubit.dart';
+import 'package:shop_app/features/catalog/services/voice_search_recognizer.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
 import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
@@ -23,11 +26,16 @@ import 'package:shop_app/shared/domain/pricing.dart';
 /// below — no behavior change. TASK 34-P3: search keystrokes are debounced
 /// 250ms (each keystroke used to re-filter 53 rows + rebuild the grid live).
 class ShopCatalogPage extends StatefulWidget {
-  const ShopCatalogPage({super.key, this.coachMarkStore});
+  const ShopCatalogPage({super.key, this.coachMarkStore, this.voiceRecognizer});
 
   /// T1: injectable for widget tests; null = the real SharedPreferences-
   /// backed store (fail-closed when unavailable).
   final CoachMarkStore? coachMarkStore;
+
+  /// T3: injectable for widget tests; null = the real platform recognizer.
+  /// Voice search is catalog-only, so its cubit is page-local (the shell
+  /// providers are for cross-page state).
+  final VoiceSearchRecognizer Function()? voiceRecognizer;
 
   @override
   State<ShopCatalogPage> createState() => _ShopCatalogPageState();
@@ -75,92 +83,116 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    return Scaffold(
-      appBar: AdawyAppBar(
-        title: str.shopTitle,
-        showBack: false,
-        actions: const [_CartAppBarAction()],
+    return BlocProvider<VoiceSearchCubit>(
+      create: (_) => VoiceSearchCubit(
+        recognizer: widget.voiceRecognizer ?? SpeechToTextRecognizer.new,
       ),
-      body: BlocBuilder<CatalogCubit, CatalogState>(
-        builder: (context, s) {
-          final cubit = context.read<CatalogCubit>();
-          if (s.status == CatalogStatus.loading ||
-              s.status == CatalogStatus.initial) {
-            // TASK 1 pilot: skeleton grid mirroring the real 2/3/4 layout
-            // instead of a bare spinner.
-            return const _CatalogSkeletonGrid();
-          }
-          if (s.status == CatalogStatus.failure) {
-            return Center(
-              child: FilledButton.tonal(
-                onPressed: cubit.load,
-                child: Text(str.retry),
-              ),
+      child: Scaffold(
+        appBar: AdawyAppBar(
+          title: str.shopTitle,
+          showBack: false,
+          actions: const [_CartAppBarAction()],
+        ),
+        // T3: recognized words ride the EXISTING typed-search path — fill the
+        // controlled field and hand off to the same debounced _onSearchChanged.
+        // Empty words (no match / cleared session) = silent no-op: the field
+        // and the query are never touched.
+        body: BlocListener<VoiceSearchCubit, VoiceSearchState>(
+          listenWhen: (a, b) => a.words != b.words,
+          listener: (context, vs) {
+            if (vs.words.isEmpty) return;
+            _searchController.text = vs.words;
+            _searchController.selection = TextSelection.collapsed(
+              offset: vs.words.length,
             );
-          }
-          return RefreshIndicator(
-            onRefresh: () => context.read<SyncCubit>().pullCatalog(
-              onPulled: context.read<CatalogCubit>().load,
-            ),
-            child: CustomScrollView(
-              slivers: [
-                const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: SyncBanner(),
+            _onSearchChanged(vs.words);
+          },
+          child: BlocBuilder<CatalogCubit, CatalogState>(
+            builder: (context, s) {
+              final cubit = context.read<CatalogCubit>();
+              if (s.status == CatalogStatus.loading ||
+                  s.status == CatalogStatus.initial) {
+                // TASK 1 pilot: skeleton grid mirroring the real 2/3/4 layout
+                // instead of a bare spinner.
+                return const _CatalogSkeletonGrid();
+              }
+              if (s.status == CatalogStatus.failure) {
+                return Center(
+                  child: FilledButton.tonal(
+                    onPressed: cubit.load,
+                    child: Text(str.retry),
                   ),
+                );
+              }
+              return RefreshIndicator(
+                onRefresh: () => context.read<SyncCubit>().pullCatalog(
+                  onPulled: context.read<CatalogCubit>().load,
                 ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                    child: Column(
-                      children: [
-                        _TierSwitchCard(
-                          wholesale: s.wholesale,
-                          onToggle: cubit.toggleWholesale,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        // TASK 34-S5: listening to the controller directly —
-                        // the clear suffix must appear/disappear with the
-                        // visible text, not with a cubit rebuild round-trip.
-                        _SearchField(
-                          controller: _searchController,
-                          onChanged: _onSearchChanged,
-                          onClear: _clearSearch,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        // T1: shows-once hint pointing at the category row.
-                        AdawyCoachMark(
-                          markId: _kCategorySwitcherMarkId,
-                          message: str.shopCoachCategorySwitcher,
-                          store: widget.coachMarkStore,
-                          child: _CategoryChips(
-                            categories: s.categories,
-                            selected: s.category,
-                            onPick: cubit.pickCategory,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                      ],
+                child: CustomScrollView(
+                  slivers: [
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: SyncBanner(),
+                      ),
                     ),
-                  ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                        child: Column(
+                          children: [
+                            _TierSwitchCard(
+                              wholesale: s.wholesale,
+                              onToggle: cubit.toggleWholesale,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            // TASK 34-S5: listening to the controller directly —
+                            // the clear suffix must appear/disappear with the
+                            // visible text, not with a cubit rebuild round-trip.
+                            _SearchField(
+                              controller: _searchController,
+                              onChanged: _onSearchChanged,
+                              onClear: _clearSearch,
+                            ),
+                            // T3: live session feedback — listening / denied
+                            // (rationale + open-settings) / error. Shrinks away
+                            // in idle so the layout is byte-identical to before.
+                            const _VoiceSearchStrip(),
+                            const SizedBox(height: AppSpacing.sm),
+                            // T1: shows-once hint pointing at the category row.
+                            AdawyCoachMark(
+                              markId: _kCategorySwitcherMarkId,
+                              message: str.shopCoachCategorySwitcher,
+                              store: widget.coachMarkStore,
+                              child: _CategoryChips(
+                                categories: s.categories,
+                                selected: s.category,
+                                onPick: cubit.pickCategory,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // TASK 33-S1: zero search hits (or an empty shelf) must be
+                    // guided, not a blank void under live chips.
+                    if (s.visible.isEmpty)
+                      SliverToBoxAdapter(
+                        child: _EmptyResults(
+                          onClearFilters: () {
+                            _clearSearch();
+                            cubit.pickCategory('');
+                          },
+                        ),
+                      ),
+                    _ProductGrid(products: s.visible, strategy: s.strategy),
+                  ],
                 ),
-                // TASK 33-S1: zero search hits (or an empty shelf) must be
-                // guided, not a blank void under live chips.
-                if (s.visible.isEmpty)
-                  SliverToBoxAdapter(
-                    child: _EmptyResults(
-                      onClearFilters: () {
-                        _clearSearch();
-                        cubit.pickCategory('');
-                      },
-                    ),
-                  ),
-                _ProductGrid(products: s.visible, strategy: s.strategy),
-              ],
-            ),
-          );
-        },
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -255,18 +287,116 @@ class _SearchField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: str.search,
           prefixIcon: const Icon(Icons.search_rounded),
-          // Suffix only when there is something to clear; semantics via the
-          // existing clearFilters string (the empty state equates query +
-          // filters).
-          suffixIcon: value.text.isEmpty
-              ? null
-              : IconButton(
+          // T3: the mic is ALWAYS visible (voice is an entry, never a
+          // blocker); the clear suffix still only appears with text.
+          // Semantics via the existing clearFilters string (the empty state
+          // equates query + filters).
+          suffixIcon: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (value.text.isNotEmpty)
+                IconButton(
                   tooltip: str.clearFilters,
                   icon: const Icon(Icons.close_rounded),
                   onPressed: onClear,
                 ),
+              const _VoiceButton(),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// T3: the mic entry — toggles a voice session; primary-tinted while
+/// listening so the live state is visible at the entry point itself.
+class _VoiceButton extends StatelessWidget {
+  const _VoiceButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return BlocBuilder<VoiceSearchCubit, VoiceSearchState>(
+      builder: (context, vs) {
+        final listening = vs.status == VoiceSearchStatus.listening;
+        return IconButton(
+          tooltip: str.voiceSearchHint,
+          icon: Icon(
+            listening ? Icons.mic_rounded : Icons.mic_none_rounded,
+            color: listening ? Theme.of(context).colorScheme.primary : null,
+          ),
+          onPressed: () => context.read<VoiceSearchCubit>().toggle(),
+        );
+      },
+    );
+  }
+}
+
+/// T3: inline feedback under the search field. Idle shrinks to nothing so
+/// the layout matches the pre-voice page exactly; denied explains WHY and
+/// offers the OS settings hop (the only way out of a denied mic).
+class _VoiceSearchStrip extends StatelessWidget {
+  const _VoiceSearchStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final str = context.str;
+    return BlocBuilder<VoiceSearchCubit, VoiceSearchState>(
+      builder: (context, vs) => switch (vs.status) {
+        VoiceSearchStatus.idle => const SizedBox.shrink(),
+        VoiceSearchStatus.listening => Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.sm),
+          child: Row(
+            children: [
+              Icon(Icons.graphic_eq_rounded, size: 18, color: scheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  str.voiceSearchListening,
+                  style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              ),
+            ],
+          ),
+        ),
+        VoiceSearchStatus.denied => Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.sm),
+          child: Row(
+            children: [
+              Icon(Icons.mic_off_rounded, size: 18, color: scheme.error),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  str.voiceSearchDenied,
+                  style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              ),
+              TextButton(
+                onPressed: AppSettings.openAppSettings,
+                child: Text(str.voiceSearchOpenSettings),
+              ),
+            ],
+          ),
+        ),
+        VoiceSearchStatus.error => Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.sm),
+          child: Row(
+            children: [
+              Icon(Icons.error_outline_rounded, size: 18, color: scheme.error),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  str.voiceSearchError,
+                  style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              ),
+            ],
+          ),
+        ),
+      },
     );
   }
 }

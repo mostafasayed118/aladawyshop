@@ -613,4 +613,28 @@ class AppStrings {
   String get coachDismiss => isAr ? 'إغلاق' : 'Dismiss';
   String get shopCoachCategorySwitcher =>
       isAr ? 'بدّل بين الأقسام من هنا' : 'Switch categories from here';
+
+  // ── Cart line notes (TASK T2b) ──
+  // The 280 cap is CartLine.maxNoteLength and the counter is numeric
+  // (TextField maxLength) — deliberately no string for either.
+  String get cartAddNote => isAr ? 'إضافة ملاحظة' : 'Add note';
+  String get cartNoteHint => isAr
+      ? 'ملاحظة للصنف — بتظهر في عرض السعر'
+      : 'Note for this item — shows on the quote';
+
+  // ── Voice search (TASK T3) ──
+  // The mic tooltip + the three inline strip states under the search field.
+  // Recognized words themselves are never a string literal — they come from
+  // the recognizer.
+  String get voiceSearchHint => isAr ? 'بحث بالصوت' : 'Search by voice';
+  String get voiceSearchListening => isAr
+      ? 'بتسمع… اتكلم دلوقتي'
+      : 'Listening… speak now';
+  String get voiceSearchDenied => isAr
+      ? 'صلاحية المايك مش مفعّلة'
+      : 'Microphone permission is off';
+  String get voiceSearchOpenSettings => isAr ? 'الإعدادات' : 'Open settings';
+  String get voiceSearchError => isAr
+      ? 'التعرف على الصوت فشل — اكتب بدلها'
+      : 'Voice recognition failed — type instead';
 }

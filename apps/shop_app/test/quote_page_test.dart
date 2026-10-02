@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/data/repositories/cart_draft_repository.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
@@ -531,6 +532,59 @@ void main() {
     expect((await sl<QuoteRepository>().all()), isEmpty);
     expect(await outbox.pendingCount(), 0);
 
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
+  });
+
+  testWidgets('T2b: note field → cubit holds it; draft restore brings it back', (
+    t,
+  ) async {
+    final products = sl<ProductRepository>();
+    final store = DriftCartDraftStore(db);
+    final cart = CartCubit(
+      drafts: store,
+      products: products,
+      quotes: sl<QuoteService>(),
+      saveDebounce: const Duration(milliseconds: 1),
+    );
+    cart.add((await products.byCode('229'))!);
+    final catalog = CatalogCubit(repo: products)..load();
+    final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
+    final sync = buildSync(outbox);
+
+    await pumpQuotePage(t, cart: cart, catalog: catalog, sync: sync);
+
+    // The affordance expands the field: 280 cap + numeric counter (no string).
+    await t.tap(find.text(const AppStrings('ar').cartAddNote));
+    await t.pumpAndSettle();
+    final field = t.widget<TextField>(find.byType(TextField));
+    expect(field.maxLength, CartLine.maxNoteLength);
+
+    await t.enterText(find.byType(TextField), 'تسليم الأحد قبل الجمعة');
+    await t.pumpAndSettle();
+    expect(cart.state.lines.single.note, 'تسليم الأحد قبل الجمعة');
+    expect(find.textContaining('/280'), findsOneWidget);
+
+    // The debounced draft save carries the note.
+    await t.pump(const Duration(milliseconds: 10));
+    expect((await store.load()).single.note, 'تسليم الأحد قبل الجمعة');
+
+    // Kill-restart: a fresh cubit restores from the same store — the page
+    // shows the note collapsed and opening the editor fills the field.
+    final cart2 = CartCubit(drafts: store, products: products);
+    await cart2.restore();
+    expect(cart2.state.lines.single.note, 'تسليم الأحد قبل الجمعة');
+    await pumpQuotePage(t, cart: cart2, catalog: catalog, sync: sync);
+    expect(find.text('تسليم الأحد قبل الجمعة'), findsOneWidget);
+    await t.tap(find.text('تسليم الأحد قبل الجمعة'));
+    await t.pumpAndSettle();
+    expect(
+      t.widget<TextField>(find.byType(TextField)).controller!.text,
+      'تسليم الأحد قبل الجمعة',
+    );
+
+    await cart.close();
+    await cart2.close();
     await sync.close();
     await t.pump(const Duration(milliseconds: 200));
   });
