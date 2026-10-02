@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../auth/data/chat_auth_boundary.dart';
 import '../presentation/cubit/thread_actions_cubit.dart';
+import 'authed_headers.dart';
 
 /// Real staff thread-actions transport (G4b-STAFF-REAL): PATCHes the
 /// conversation row over PostgREST under the signed-in staff account's
@@ -14,12 +15,10 @@ import '../presentation/cubit/thread_actions_cubit.dart';
 /// `{assigned_to: <own uid>}` (assign) or `{status: 'closed'}` (close).
 ///
 /// Every failure collapses into [ThreadActionsFailed]: non-2xx (Dio raises
-/// for them), transport throws, and a signed-out boundary (fails fast with
-/// zero HTTP traffic — same gate as the send transport). The queue view
-/// surfaces ONE generic message (groupChatStaffActionError) and no new l10n
-/// ships in this task. The explicit Authorization header is belt-and-braces
-/// alongside the shared Dio's AuthInterceptor (same secure-storage token,
-/// so they always agree).
+/// for them), transport throws, and a signed-out boundary (the shared guard
+/// in authed_headers.dart fails fast with zero HTTP traffic — same gate as
+/// the send transport). The queue view surfaces ONE generic message
+/// (groupChatStaffActionError) and no new l10n ships in this task.
 class SupabaseThreadActionsGateway implements ThreadActionsGateway {
   final Dio dio;
   final String anonKey;
@@ -37,19 +36,19 @@ class SupabaseThreadActionsGateway implements ThreadActionsGateway {
 
   @override
   Future<ThreadActionsVerdict> assignToMe(String conversationId) async {
-    final token = await authBoundary.accessToken();
-    if (token == null || token.isEmpty) return const ThreadActionsFailed();
+    final headers = await authedHeadersFor(authBoundary, anonKey);
+    if (headers == null) return const ThreadActionsFailed();
     final identity = await authBoundary.identity();
     final uid = identity?.userId;
     if (uid == null || uid.isEmpty) return const ThreadActionsFailed();
-    return _patch(conversationId, {'assigned_to': uid}, token);
+    return _patch(conversationId, {'assigned_to': uid}, headers);
   }
 
   @override
   Future<ThreadActionsVerdict> closeThread(String conversationId) async {
-    final token = await authBoundary.accessToken();
-    if (token == null || token.isEmpty) return const ThreadActionsFailed();
-    return _patch(conversationId, const {'status': 'closed'}, token);
+    final headers = await authedHeadersFor(authBoundary, anonKey);
+    if (headers == null) return const ThreadActionsFailed();
+    return _patch(conversationId, const {'status': 'closed'}, headers);
   }
 
   /// 2xx resolves → [ThreadActionsSent]; anything else — Dio raises for
@@ -58,20 +57,14 @@ class SupabaseThreadActionsGateway implements ThreadActionsGateway {
   Future<ThreadActionsVerdict> _patch(
     String conversationId,
     Map<String, Object?> body,
-    String token,
+    Map<String, String> headers,
   ) async {
     try {
       await dio.patch<Object>(
         _endpoint,
         queryParameters: {'id': 'eq.$conversationId'},
         data: body,
-        options: Options(
-          headers: {
-            'apikey': anonKey,
-            'Authorization': 'Bearer $token',
-            'Content-Type': 'application/json',
-          },
-        ),
+        options: Options(headers: headers),
       );
       return const ThreadActionsSent();
     } catch (_) {

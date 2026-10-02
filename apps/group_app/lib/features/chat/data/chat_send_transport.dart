@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../auth/data/chat_auth_boundary.dart';
 import '../presentation/cubit/chat_send_cubit.dart';
+import 'authed_headers.dart';
 
 /// Real chat-send transport (G4b-WIRE): POSTs the deployed `chat-send` Edge
 /// Function (verify_jwt=true) with the signed-in chat account's access token
@@ -14,12 +15,11 @@ import '../presentation/cubit/chat_send_cubit.dart';
 /// field is `body` — never `text`.
 ///
 /// Every failure collapses into [ChatSendFailed]: non-2xx (Dio raises for
-/// them), transport throws, and a signed-out boundary (fails fast with zero
-/// HTTP traffic). The composer surfaces ONE generic message
-/// (groupChatSendError) — conversation_closed/rate_limited have no distinct
-/// l10n getters today, and no new strings ship in this task. The explicit
-/// Authorization header is belt-and-braces alongside the shared Dio's
-/// AuthInterceptor (same secure-storage token, so they always agree).
+/// them), transport throws, and a signed-out boundary (the shared guard in
+/// authed_headers.dart fails fast with zero HTTP traffic). The composer
+/// surfaces ONE generic message (groupChatSendError) —
+/// conversation_closed/rate_limited have no distinct l10n getters today,
+/// and no new strings ship in this task.
 class SupabaseChatSendGateway implements ChatSendGateway {
   final Dio dio;
   final String anonKey;
@@ -39,8 +39,8 @@ class SupabaseChatSendGateway implements ChatSendGateway {
 
   @override
   Future<ChatSendVerdict> send(String conversationId, String text) async {
-    final token = await authBoundary.accessToken();
-    if (token == null || token.isEmpty) return const ChatSendFailed();
+    final headers = await authedHeadersFor(authBoundary, anonKey);
+    if (headers == null) return const ChatSendFailed();
     try {
       await dio.post<Object>(
         _endpoint,
@@ -51,13 +51,7 @@ class SupabaseChatSendGateway implements ChatSendGateway {
           // server-side (unique partial index on client_message_id).
           'client_message_id': _uuid.v4(),
         },
-        options: Options(
-          headers: {
-            'apikey': anonKey,
-            'Authorization': 'Bearer $token',
-            'Content-Type': 'application/json',
-          },
-        ),
+        options: Options(headers: headers),
       );
       return const ChatSendSent();
     } catch (_) {
