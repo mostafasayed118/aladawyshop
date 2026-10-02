@@ -114,6 +114,10 @@ extension GroupStrings on AppStrings {
       isAr ? 'لا توجد محادثات بعد' : 'No conversations yet';
   String get groupChatInboxLoading =>
       isAr ? 'جارٍ تحميل المحادثات…' : 'Loading conversations…';
+  // L10N-FOLLOWUP (2026-10-02): tooltip for the icon-only load-more
+  // affordance at the head of a paged thread (G4c paging).
+  String get groupChatLoadEarlier =>
+      isAr ? 'تحميل الرسائل الأقدم' : 'Load earlier messages';
   // ── Group G4c: staff queue (RLS-mirrored) ──
   String get groupChatStaffQueueTitle => isAr ? 'قائمة الفريق' : 'Staff queue';
   String get groupChatStaffQueueEmpty =>

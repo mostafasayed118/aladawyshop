@@ -648,6 +648,12 @@ class AppStrings {
   String get couponApplied => isAr ? 'تم تطبيق الخصم ✔' : 'Coupon applied ✔';
   String get deliveryAddress => isAr ? 'عنوان التوصيل' : 'Delivery address';
   String get deliverySlot => isAr ? 'ميعاد التوصيل' : 'Delivery slot';
+  // L10N-FOLLOWUP (2026-10-02): label for the delivery fee line in the
+  // quote PDF footer (SHOP-CLIENT task 3 left it a bare signed amount).
+  String get deliveryFee => isAr ? 'رسوم التوصيل' : 'Delivery fee';
   String get orderConfirmed => isAr ? 'تم تأكيد الأوردر' : 'Order confirmed';
   String get orderCancelled => isAr ? 'تم إلغاء الأوردر' : 'Order cancelled';
+  // L10N-FOLLOWUP (2026-10-02): dedicated badge copy for the `ordered`
+  // lifecycle state — the shop badge used the orders-tab label before.
+  String get orderOrdered => isAr ? 'تم الطلب' : 'Order placed';
 }

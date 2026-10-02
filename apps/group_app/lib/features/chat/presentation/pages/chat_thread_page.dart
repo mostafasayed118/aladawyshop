@@ -72,8 +72,7 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
                   }
                   // Load-more (G4c paging): the newest cache page loads with
                   // select(); older history walks in page by page. Icon-only
-                  // affordance — no l10n string exists for a text label
-                  // (L10N-NEEDED: "Load earlier messages").
+                  // affordance with a localized tooltip (hard rule 1).
                   return ListView.builder(
                     padding: const EdgeInsets.all(16),
                     itemCount:
@@ -94,6 +93,7 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
                                   ),
                                 )
                               : IconButton(
+                                  tooltip: str.groupChatLoadEarlier,
                                   icon: const Icon(
                                     Icons.keyboard_double_arrow_up_rounded,
                                   ),

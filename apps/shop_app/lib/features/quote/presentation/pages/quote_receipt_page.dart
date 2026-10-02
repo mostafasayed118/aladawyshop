@@ -464,13 +464,18 @@ class QuoteSyncBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
-    // SHOP-CLIENT (task 2): the three lifecycle states reuse the closest
-    // existing str.* copy (L10N-NEEDED entries in the task report propose
-    // dedicated badge labels) and scheme-only containers (hard rule 2).
+    // L10N-FOLLOWUP (2026-10-02): the three lifecycle states use their
+    // dedicated badge copy (orderConfirmed / orderOrdered / orderCancelled);
+    // only the outbox states keep the receipt labels. Scheme-only
+    // containers (hard rule 2).
     final (String label, Color bg, Color fg) = switch (state) {
-      QuoteSyncState.synced ||
-      QuoteSyncState.confirmed => (
+      QuoteSyncState.synced => (
         str.shopQuoteReceiptSynced,
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
+      ),
+      QuoteSyncState.confirmed => (
+        str.orderConfirmed,
         scheme.primaryContainer,
         scheme.onPrimaryContainer,
       ),
@@ -480,7 +485,7 @@ class QuoteSyncBadge extends StatelessWidget {
         scheme.onErrorContainer,
       ),
       QuoteSyncState.cancelled => (
-        str.remove,
+        str.orderCancelled,
         scheme.errorContainer,
         scheme.onErrorContainer,
       ),
@@ -490,7 +495,7 @@ class QuoteSyncBadge extends StatelessWidget {
         scheme.onSurface,
       ),
       QuoteSyncState.ordered => (
-        str.tabs[2],
+        str.orderOrdered,
         scheme.secondaryContainer,
         scheme.onSecondaryContainer,
       ),

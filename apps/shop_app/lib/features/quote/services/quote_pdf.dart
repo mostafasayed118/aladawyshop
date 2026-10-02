@@ -190,14 +190,14 @@ Future<Uint8List> buildQuotePdf({
               tableDirection: pw.TextDirection.rtl,
             ),
             pw.SizedBox(height: 12),
-            // SHOP-CLIENT task 1: the applied coupon rides as a muted row —
-            // its CODE is the label (data, not a string literal); the
-            // engine already clamped the discount to the subtotal.
+            // L10N-FOLLOWUP (2026-10-02): the coupon row carries the
+            // localized couponCode label — the code stays data, the engine
+            // already clamped the discount to the subtotal.
             if (discount > 0)
               pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 4),
                 child: pw.Text(
-                  '${couponCode == null || couponCode.isEmpty ? '' : '$couponCode '}'
+                  '${str.couponCode}: ${couponCode == null || couponCode.isEmpty ? '' : '$couponCode '}'
                   '-${discount.toStringAsFixed(0)} ${str.egp}',
                   style: noteStyle,
                 ),
@@ -228,19 +228,19 @@ Future<Uint8List> buildQuotePdf({
                     pw.Divider(color: muted, thickness: 0.5),
                     if (hasAddress)
                       pw.Text(
-                        address,
+                        '${str.deliveryAddress}: $address',
                         style: noteStyle,
                         textDirection: pw.TextDirection.rtl,
                       ),
                     if (hasSlotNote)
                       pw.Text(
-                        slotNote,
+                        '${str.deliverySlot}: $slotNote',
                         style: noteStyle,
                         textDirection: pw.TextDirection.rtl,
                       ),
                     if (fee > 0)
                       pw.Text(
-                        '+${fee.toStringAsFixed(0)} ${str.egp}',
+                        '${str.deliveryFee}: +${fee.toStringAsFixed(0)} ${str.egp}',
                         style: noteStyle,
                       ),
                   ],
