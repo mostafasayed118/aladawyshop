@@ -41,3 +41,11 @@ dependencies:
   # Declared explicitly so the transitive (via drift) is lock-managed and
   # upgradable; no member imports package:sqlite3 directly.
   sqlite3: ^3.7.0
+
+dependency_overrides:
+  # jni_flutter 1.0.4 is RETRACTED on pub.dev (evicted TASK DEPS-REFRESH 2026-10-02).
+  # Parent holding it: path_provider_android 2.3.1 (pub-latest) demands >=1.0.4,
+  # so the solver alone cannot leave the retracted release. Forced to 1.0.3, the
+  # newest good version. REMOVE this override when path_provider_android drops or
+  # loosens its jni_flutter constraint (verify with `flutter pub outdated`).
+  jni_flutter: 1.0.3
