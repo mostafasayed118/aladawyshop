@@ -6,10 +6,9 @@
 /// (str.couponInvalid — one shared line for all rejections).
 /// `now` is always caller-supplied so expiry is deterministic and testable.
 ///
-/// SERVER-NEEDED (REPORT): [CouponEngine.demoCatalog] is client-only and
-/// in-memory — real coupons need a server table + validation RPC, and the
-/// quote payload keys to carry the discount (today the coupon is
-/// display-only: it never touches the submit money path).
+/// SHOP-CLOSE-LOOP: the applicable-coupon CATALOG is caller-supplied (the
+/// server registry via `DioCouponCatalog`; the old client-only demo list
+/// moved to a test fixture) — the engine never invents applicable coupons.
 enum CouponKind { percent, fixed }
 
 enum CouponFailureKind { invalid, expired }
@@ -49,34 +48,15 @@ class CouponDefinition {
 }
 
 class CouponEngine {
-  /// CLIENT-ONLY demo catalog (SERVER-NEEDED in the task report). Codes are
-  /// matched case-insensitively after trim. `final`, not `const` — DateTime
-  /// is not const-constructible (dart:core).
-  static final List<CouponDefinition> demoCatalog = [
-    const CouponDefinition(
-      code: 'WELCOME10',
-      kind: CouponKind.percent,
-      value: 10,
-    ),
-    const CouponDefinition(code: 'SAVE25', kind: CouponKind.fixed, value: 25),
-    const CouponDefinition(
-      code: 'BIG50',
-      kind: CouponKind.percent,
-      value: 20,
-      maxDiscount: 50,
-    ),
-    CouponDefinition(
-      code: 'EXPIRED1',
-      kind: CouponKind.fixed,
-      value: 10,
-      validUntil: DateTime(2026, 9, 30, 23, 59, 59),
-    ),
-  ];
-
-  /// Case-insensitive trimmed lookup; null = unknown code.
-  static CouponDefinition? find(String code, {List<CouponDefinition>? catalog}) {
+  /// Case-insensitive trimmed lookup against [catalog]; null = unknown code.
+  /// [catalog] is REQUIRED — production passes the server catalog
+  /// (`DioCouponCatalog.fetch`), tests pass the demo fixture.
+  static CouponDefinition? find(
+    String code, {
+    required List<CouponDefinition> catalog,
+  }) {
     final wanted = code.trim().toUpperCase();
-    for (final def in catalog ?? demoCatalog) {
+    for (final def in catalog) {
       if (def.code.toUpperCase() == wanted) return def;
     }
     return null;

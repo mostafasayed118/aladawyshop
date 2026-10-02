@@ -372,6 +372,10 @@ void main() {
   //     same payload verbatim)
   // T2a: lines grew `note` — ALWAYS emitted, null when empty, so the line
   // key-set is stable and the server mirrors see one line shape.
+  // SHOP-CLOSE-LOOP: the quote level grew `coupon` (registry CODE — the
+  // discount is computed server-side) + `delivery_address`/`delivery_slot`
+  // (verbatim strings <=280 chars) — ALWAYS emitted, null when absent, same
+  // always-emit rationale.
   // Any added/renamed key on EITHER side must break this test loudly:
   // update all three together, never one.
   group('payload contract (MNT-09)', () {
@@ -393,6 +397,9 @@ void main() {
         'user_id', // null here (no resolver) — the KEY is the contract
         'tier',
         'total',
+        'coupon', // null here (none applied) — the KEY is the contract
+        'delivery_address', // null here (no draft) — the KEY is the contract
+        'delivery_slot', // null here (no draft) — the KEY is the contract
         'lines',
       };
       expect(payload.keys.toSet(), contract);
@@ -412,6 +419,50 @@ void main() {
       expect(payload['type'], 'create_quote');
     });
 
+    test(
+      'SHOP-CLOSE-LOOP: absent coupon/delivery emit null (keys present, value null)',
+      () async {
+        final id = await service.submitQuote(
+          lines: await lines(),
+          wholesale: false,
+        );
+        final rows = await (db.select(
+          db.syncOutbox,
+        )..where((t) => t.entityId.equals(id))).get();
+        final payload =
+            jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
+        // JSON null, not absent — the always-emit shape the server mirrors
+        // see for every cart (the TS contract passes both, we emit one).
+        expect(payload.containsKey('coupon'), isTrue);
+        expect(payload['coupon'], isNull);
+        expect(payload.containsKey('delivery_address'), isTrue);
+        expect(payload['delivery_address'], isNull);
+        expect(payload.containsKey('delivery_slot'), isTrue);
+        expect(payload['delivery_slot'], isNull);
+      },
+    );
+
+    test(
+      'SHOP-CLOSE-LOOP: applied coupon + delivery draft ride as strings',
+      () async {
+        final id = await service.submitQuote(
+          lines: await lines(),
+          wholesale: false,
+          couponCode: 'SAVE25',
+          deliveryAddress: '١٥ شارع التحرير',
+          deliverySlot: 'الأحد صباحا',
+        );
+        final rows = await (db.select(
+          db.syncOutbox,
+        )..where((t) => t.entityId.equals(id))).get();
+        final payload =
+            jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
+        expect(payload['coupon'], 'SAVE25');
+        expect(payload['delivery_address'], '١٥ شارع التحرير');
+        expect(payload['delivery_slot'], 'الأحد صباحا');
+      },
+    );
+
     test('note-less lines emit note: null (key present, value null)', () async {
       final id = await service.submitQuote(
         lines: await lines(),
@@ -426,6 +477,85 @@ void main() {
         expect((line as Map).containsKey('note'), isTrue);
         expect(line['note'], isNull);
       }
+    });
+  });
+
+  // ── SHOP-CLOSE-LOOP: the server's 280-char delivery caps, mirrored ──
+  // `delivery_address`/`delivery_slot` longer than 280 are per-row FINAL
+  // `invalid_delivery` server-side — the client rejects BEFORE submit
+  // (zero writes) naming the field, so an oversized draft never leaves.
+  group('delivery 280 cap (SHOP-CLOSE-LOOP)', () {
+    test('281-char address blocks, names the field, zero writes', () async {
+      await expectLater(
+        service.submitQuote(
+          lines: await lines(),
+          wholesale: false,
+          deliveryAddress: 'a' * (maxDeliveryFieldLength + 1),
+        ),
+        throwsA(
+          isA<QuoteDeliveryException>().having(
+            (e) => e.fields,
+            'fields',
+            [QuoteDeliveryField.address],
+          ),
+        ),
+      );
+      expect(await quotes.all(), isEmpty);
+      expect(await outboxCount(), 0);
+    });
+
+    test('281-char slot blocks, names the field, zero writes', () async {
+      await expectLater(
+        service.submitQuote(
+          lines: await lines(),
+          wholesale: false,
+          deliverySlot: 'a' * (maxDeliveryFieldLength + 1),
+        ),
+        throwsA(
+          isA<QuoteDeliveryException>().having(
+            (e) => e.fields,
+            'fields',
+            [QuoteDeliveryField.slot],
+          ),
+        ),
+      );
+      expect(await quotes.all(), isEmpty);
+      expect(await outboxCount(), 0);
+    });
+
+    test('both fields oversized block together', () async {
+      await expectLater(
+        service.submitQuote(
+          lines: await lines(),
+          wholesale: false,
+          deliveryAddress: 'a' * (maxDeliveryFieldLength + 1),
+          deliverySlot: 'a' * (maxDeliveryFieldLength + 1),
+        ),
+        throwsA(
+          isA<QuoteDeliveryException>().having(
+            (e) => e.fields,
+            'fields',
+            [QuoteDeliveryField.address, QuoteDeliveryField.slot],
+          ),
+        ),
+      );
+      expect(await outboxCount(), 0);
+    });
+
+    test('280-char boundary passes and rides the payload verbatim', () async {
+      final address = 'a' * maxDeliveryFieldLength;
+      final id = await service.submitQuote(
+        lines: await lines(),
+        wholesale: false,
+        deliveryAddress: address,
+      );
+      final rows = await (db.select(
+        db.syncOutbox,
+      )..where((t) => t.entityId.equals(id))).get();
+      final payload =
+          jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
+      expect(payload['delivery_address'], address);
+      expect(payload['delivery_slot'], isNull);
     });
   });
 

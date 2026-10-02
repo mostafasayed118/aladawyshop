@@ -17,6 +17,7 @@ import 'data/repositories/product_pull_mapper.dart';
 import 'data/repositories/quote_pull_applier.dart';
 import 'data/database/seed.dart';
 import 'features/quote/presentation/cubit/cart_cubit.dart';
+import 'features/quote/services/coupon_catalog.dart';
 import 'features/sync/services/connectivity.dart';
 import 'features/sync/services/quotes_pull_transport.dart';
 import 'features/quote/services/quote_lifecycle_service.dart';
@@ -192,11 +193,24 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
   sl.registerLazySingleton<CartDraftStore>(
     () => DriftCartDraftStore(sl<AppDatabase>()),
   );
+  // SHOP-CLOSE-LOOP: the SERVER coupon catalog — PostgREST GET with the
+  // member JWT (silent-empty on any failure); the cart validates applies
+  // against it (the demo catalog is a test fixture now).
+  sl.registerLazySingleton<DioCouponCatalog>(
+    () => DioCouponCatalog(
+      dio: sl<Dio>(),
+      endpoint: sl<ShopEndpoints>().couponsPath,
+      anonKey: sl<SupabaseConfig>().anonKey,
+      resolveToken: sl<ShopAuthUid>().memberJwt,
+      companyId: sl<CompanyConfig>().companyId,
+    ),
+  );
   sl.registerFactory(
     () => CartCubit(
       drafts: sl<CartDraftStore>(),
       products: sl<ProductRepository>(),
       quotes: sl<QuoteService>(),
+      couponCatalog: sl<DioCouponCatalog>().fetch,
     ),
   );
   // Sync UI stack (§8 + §3 triggers). Connectivity is a DEMO-ONLY manual

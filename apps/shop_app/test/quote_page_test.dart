@@ -555,15 +555,22 @@ void main() {
     await pumpQuotePage(t, cart: cart, catalog: catalog, sync: sync);
 
     // The affordance expands the field: 280 cap + numeric counter (no string).
+    // SHOP-CLOSE-LOOP: the page now also carries the coupon field + the two
+    // delivery TextFields (bottom card) — scope every TextField finder to the
+    // note editor (it precedes the bottom card in traversal order).
     await t.tap(find.text(const AppStrings('ar').cartAddNote));
     await t.pumpAndSettle();
-    final field = t.widget<TextField>(find.byType(TextField));
+    final noteField = find.byType(TextField).first;
+    final field = t.widget<TextField>(noteField);
     expect(field.maxLength, CartLine.maxNoteLength);
 
-    await t.enterText(find.byType(TextField), 'تسليم الأحد قبل الجمعة');
+    await t.enterText(noteField, 'تسليم الأحد قبل الجمعة');
     await t.pumpAndSettle();
     expect(cart.state.lines.single.note, 'تسليم الأحد قبل الجمعة');
-    expect(find.textContaining('/280'), findsOneWidget);
+    expect(
+      find.descendant(of: noteField, matching: find.textContaining('/280')),
+      findsOneWidget,
+    );
 
     // The debounced draft save carries the note.
     await t.pump(const Duration(milliseconds: 10));
@@ -579,7 +586,7 @@ void main() {
     await t.tap(find.text('تسليم الأحد قبل الجمعة'));
     await t.pumpAndSettle();
     expect(
-      t.widget<TextField>(find.byType(TextField)).controller!.text,
+      t.widget<TextField>(noteField).controller!.text,
       'تسليم الأحد قبل الجمعة',
     );
 

@@ -656,4 +656,13 @@ class AppStrings {
   // L10N-FOLLOWUP (2026-10-02): dedicated badge copy for the `ordered`
   // lifecycle state — the shop badge used the orders-tab label before.
   String get orderOrdered => isAr ? 'تم الطلب' : 'Order placed';
+
+  // ── SHOP-CLOSE-LOOP (append-only) ──
+  // The server's 280-char delivery caps are mirrored client-side: an
+  // oversized draft BLOCKS the submit (zero writes) and this message names
+  // the offending field — the label itself rides in as [field]
+  // (str.deliveryAddress / str.deliverySlot), so one getter covers both.
+  String deliveryTooLong(String field) => isAr
+      ? '$field أطول من الحد المسموح (٢٨٠ حرفًا)'
+      : '$field is too long (280 characters max)';
 }

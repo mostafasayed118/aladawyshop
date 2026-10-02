@@ -1,4 +1,5 @@
 import 'package:adawy_core/adawy_core.dart';
+import 'package:adawy_l10n/adawy_l10n.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,47 +16,56 @@ import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
 import 'package:shop_app/features/quote/services/coupon_engine.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
+import 'demo_coupons.dart';
 
-/// SHOP-CLIENT tasks 1+3: the pure coupon engine (percent/fixed, caps, typed
-/// failures) and its DISPLAY-ONLY wiring into CartCubit totals + the
-/// in-memory delivery draft. The submit money path is untouched.
+/// SHOP-CLIENT tasks 1+3 + SHOP-CLOSE-LOOP: the pure coupon engine
+/// (percent/fixed, caps, typed failures), its wiring into CartCubit totals +
+/// the in-memory delivery draft, and the page display. Applies validate
+/// against a CALLER-SUPPLIED catalog — tests pass the demo fixture (the
+/// production source is the server catalog, DioCouponCatalog).
 void main() {
   final now = DateTime(2026, 10, 2, 12);
 
   group('CouponEngine (pure)', () {
     test('valid percent: WELCOME10 takes 10% of the subtotal', () {
-      final def = CouponEngine.find('welcome10')!; // case-insensitive
+      final def = CouponEngine.find(
+        'welcome10',
+        catalog: demoCouponCatalog,
+      )!; // case-insensitive
       expect(def.kind, CouponKind.percent);
       expect(CouponEngine.compute(def: def, subtotal: 200, now: now), 20.0);
     });
 
     test('valid fixed: SAVE25 takes a flat 25', () {
-      final def = CouponEngine.find('SAVE25')!;
+      final def = CouponEngine.find('SAVE25', catalog: demoCouponCatalog)!;
       expect(def.kind, CouponKind.fixed);
       expect(CouponEngine.compute(def: def, subtotal: 100, now: now), 25.0);
     });
 
     test('over-cap clamp: BIG50 caps at 50, subtotal caps on top', () {
-      final big = CouponEngine.find('BIG50')!;
+      final big = CouponEngine.find('BIG50', catalog: demoCouponCatalog)!;
       // 20% of 1000 = 200 → per-coupon cap 50.
       expect(CouponEngine.compute(def: big, subtotal: 1000, now: now), 50.0);
       // Under the cap: 20% of 100 = 20.
       expect(CouponEngine.compute(def: big, subtotal: 100, now: now), 20.0);
       // Subtotal clamp: fixed 25 on a 10 subtotal can never overpay.
-      final save = CouponEngine.find('SAVE25')!;
+      final save = CouponEngine.find('SAVE25', catalog: demoCouponCatalog)!;
       expect(CouponEngine.compute(def: save, subtotal: 10, now: now), 10.0);
     });
 
     test('invalid code path: unknown codes find nothing', () {
       // The typed invalid failure surfaces at the lookup/cubit boundary —
       // compute() only ever receives a RESOLVED definition.
-      expect(CouponEngine.find('NOPE'), isNull);
-      expect(CouponEngine.find('  '), isNull);
+      expect(CouponEngine.find('NOPE', catalog: demoCouponCatalog), isNull);
+      expect(CouponEngine.find('  ', catalog: demoCouponCatalog), isNull);
     });
 
     test('expired throws a typed CouponFailure.expired (inclusive boundary)',
         () {
-      final def = CouponEngine.find('EXPIRED1')!;
+      final def = CouponEngine.find(
+        'EXPIRED1',
+        catalog: demoCouponCatalog,
+      )!;
       expect(
         () => CouponEngine.compute(def: def, subtotal: 100, now: now),
         throwsA(
@@ -92,16 +102,19 @@ void main() {
       await db.close();
     });
 
-    setUp(() => cart = CartCubit());
+    setUp(
+      () => cart = CartCubit(couponCatalog: () async => demoCouponCatalog),
+    );
     tearDown(() => cart.close());
 
     Product byCode(String code) => all.firstWhere((p) => p.code == code);
 
-    test('applyCoupon stores the definition; payable reprices per tier', () {
+    test('applyCoupon stores the definition; payable reprices per tier',
+        () async {
       // '229': retail 40 / wholesale 38.
       cart.add(byCode('229'));
       cart.add(byCode('229'));
-      cart.applyCoupon('WELCOME10', now: now);
+      await cart.applyCoupon('WELCOME10', now: now);
       expect(cart.state.coupon?.code, 'WELCOME10');
       expect(cart.state.total(RetailStrategy()), 80.0);
       expect(cart.state.discount(RetailStrategy()), 8.0);
@@ -110,10 +123,11 @@ void main() {
       expect(cart.state.payable(WholesaleStrategy()), closeTo(68.4, 0.001));
     });
 
-    test('unknown code throws CouponFailure.invalid; state unchanged', () {
+    test('unknown code throws CouponFailure.invalid; state unchanged',
+        () async {
       cart.add(byCode('229'));
-      expect(
-        () => cart.applyCoupon('NOPE', now: now),
+      await expectLater(
+        cart.applyCoupon('NOPE', now: now),
         throwsA(
           isA<CouponFailure>().having(
             (f) => f.kind,
@@ -126,10 +140,11 @@ void main() {
       expect(cart.state.payable(RetailStrategy()), 40.0);
     });
 
-    test('expired code throws CouponFailure.expired; state unchanged', () {
+    test('expired code throws CouponFailure.expired; state unchanged',
+        () async {
       cart.add(byCode('229'));
-      expect(
-        () => cart.applyCoupon('EXPIRED1', now: now),
+      await expectLater(
+        cart.applyCoupon('EXPIRED1', now: now),
         throwsA(
           isA<CouponFailure>().having(
             (f) => f.kind,
@@ -141,9 +156,9 @@ void main() {
       expect(cart.state.coupon, isNull);
     });
 
-    test('clearCoupon reverts the payable to the plain total', () {
+    test('clearCoupon reverts the payable to the plain total', () async {
       cart.add(byCode('229'));
-      cart.applyCoupon('SAVE25', now: now);
+      await cart.applyCoupon('SAVE25', now: now);
       expect(cart.state.payable(RetailStrategy()), 15.0); // 40 − 25
       cart.clearCoupon();
       expect(cart.state.coupon, isNull);
@@ -176,11 +191,12 @@ void main() {
       final c = CartCubit(
         drafts: drafts,
         products: products,
+        couponCatalog: () async => demoCouponCatalog,
         saveDebounce: const Duration(milliseconds: 1),
       );
       try {
         c.add((await products.byCode('229'))!);
-        c.applyCoupon('WELCOME10', now: now);
+        await c.applyCoupon('WELCOME10', now: now);
         c.setDelivery(address: '١٥ شارع التحرير', slotNote: 'الأحد صباحا', fee: 15);
         // Flush the debounced draft save, then boot-restore.
         await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -207,10 +223,10 @@ void main() {
         db: db,
         company: CompanyConfig('supplies'),
       );
-      final cart = CartCubit()
+      final cart = CartCubit(couponCatalog: () async => demoCouponCatalog)
         ..add((await products.byCode('229'))!)
-        ..add((await products.byCode('229'))!)
-        ..applyCoupon('WELCOME10', now: DateTime(2026, 10, 2, 12));
+        ..add((await products.byCode('229'))!);
+      await cart.applyCoupon('WELCOME10', now: DateTime(2026, 10, 2, 12));
 
       // Tall viewport (repo lesson): the cart page is a lazy ListView.
       t.view.physicalSize = const Size(1170, 6300);
@@ -309,6 +325,153 @@ void main() {
       // 40 + 15 — the fee row is data-only (amount is the information).
       expect(find.text('+15 ج.م'), findsOneWidget);
       expect(find.text('55 ج.م'), findsOneWidget);
+
+      await cart.close();
+      await db.close();
+      await t.pump(const Duration(milliseconds: 200));
+    });
+
+    testWidgets(
+      'SHOP-CLOSE-LOOP coupon entry: apply through the SERVER-catalog seam; '
+      'invalid keeps the typed code for correction',
+      (t) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      await seedSupplies(db, CompanyConfig('supplies'));
+      final products = ProductRepository(
+        db: db,
+        company: CompanyConfig('supplies'),
+      );
+      final cart = CartCubit(couponCatalog: () async => demoCouponCatalog)
+        ..add((await products.byCode('229'))!);
+
+      t.view.physicalSize = const Size(1170, 6300);
+      t.view.devicePixelRatio = 1.0;
+      addTearDown(t.view.reset);
+
+      await t.pumpWidget(
+        MaterialApp.router(
+          routerConfig: GoRouter(
+            initialLocation: '/quote',
+            routes: [
+              GoRoute(
+                path: '/quote',
+                builder: (_, _) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider.value(value: cart),
+                    BlocProvider(create: (_) => CatalogCubit(repo: products)),
+                  ],
+                  child: const QuotePage(),
+                ),
+              ),
+            ],
+          ),
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+        ),
+      );
+      await t.pumpAndSettle();
+      final str = const AppStrings('ar');
+
+      // The coupon field is the one carrying the offer icon.
+      final couponField = find.ancestor(
+        of: find.byIcon(Icons.local_offer_outlined),
+        matching: find.byType(TextField),
+      );
+      // Unknown code → the field's own invalid line; the text STAYS so the
+      // user can correct the typo (the field is not cleared on failure).
+      await t.enterText(couponField, 'NOPE');
+      await t.pump();
+      await t.tap(find.byIcon(Icons.check_rounded));
+      await t.pumpAndSettle();
+      expect(find.text(str.couponInvalid), findsOneWidget);
+      expect(cart.state.coupon, isNull);
+      expect(find.text(str.couponCode), findsOneWidget); // label intact
+
+      // Correcting to a server-catalog code applies: applied status line +
+      // the applied-code row; the entry is cleared.
+      await t.enterText(couponField, 'WELCOME10');
+      await t.pump();
+      await t.tap(find.byIcon(Icons.check_rounded));
+      await t.pumpAndSettle();
+      expect(find.text(str.couponApplied), findsOneWidget);
+      expect(find.text('WELCOME10'), findsOneWidget);
+      // One '229' = 40 subtotal; 10% = 4.
+      expect(find.text('-4 ج.م'), findsOneWidget);
+      expect(find.text('36 ج.م'), findsOneWidget);
+      expect(cart.state.coupon?.code, 'WELCOME10');
+
+      await cart.close();
+      await db.close();
+      await t.pump(const Duration(milliseconds: 200));
+    });
+
+    testWidgets('SHOP-CLOSE-LOOP delivery entry: keystrokes mirror into the '
+        'cubit draft; no fee appears (nothing sets one)', (t) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      await seedSupplies(db, CompanyConfig('supplies'));
+      final products = ProductRepository(
+        db: db,
+        company: CompanyConfig('supplies'),
+      );
+      final cart = CartCubit()..add((await products.byCode('229'))!);
+
+      t.view.physicalSize = const Size(1170, 6300);
+      t.view.devicePixelRatio = 1.0;
+      addTearDown(t.view.reset);
+
+      await t.pumpWidget(
+        MaterialApp.router(
+          routerConfig: GoRouter(
+            initialLocation: '/quote',
+            routes: [
+              GoRoute(
+                path: '/quote',
+                builder: (_, _) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider.value(value: cart),
+                    BlocProvider(create: (_) => CatalogCubit(repo: products)),
+                  ],
+                  child: const QuotePage(),
+                ),
+              ),
+            ],
+          ),
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+        ),
+      );
+      await t.pumpAndSettle();
+      final str = const AppStrings('ar');
+
+      final addressField = find.ancestor(
+        of: find.text(str.deliveryAddress),
+        matching: find.byType(TextField),
+      );
+      final slotField = find.ancestor(
+        of: find.text(str.deliverySlot),
+        matching: find.byType(TextField),
+      );
+      await t.enterText(addressField, '١٥ شارع التحرير');
+      await t.pumpAndSettle();
+      await t.enterText(slotField, 'الأحد صباحا');
+      await t.pumpAndSettle();
+
+      expect(cart.state.deliveryAddress, '١٥ شارع التحرير');
+      expect(cart.state.deliverySlotNote, 'الأحد صباحا');
+      expect(cart.state.deliveryFee, isNull);
+      // Typing the address did NOT clobber the slot and vice versa —
+      // setDelivery passes the sibling text on every keystroke.
+      expect(find.text('40 ج.م'), findsOneWidget);
 
       await cart.close();
       await db.close();

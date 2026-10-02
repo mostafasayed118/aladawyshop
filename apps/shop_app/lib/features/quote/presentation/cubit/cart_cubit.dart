@@ -46,13 +46,16 @@ class CartLine extends Equatable {
   List<Object?> get props => [product, qty, note];
 }
 
-/// SHOP-CLIENT: `coupon` is the applied coupon definition (DISPLAY-ONLY —
-/// it never enters the submit money path: QuoteService totals and the
-/// outbox payload are untouched). The delivery draft fields
-/// (`deliveryAddress`/`deliverySlotNote`/`deliveryFee`) are IN-MEMORY ONLY:
-/// they survive [CartCubit.restore] (copyWith preservation) but not process
-/// death — the draft store schema carries no delivery columns
-/// (SERVER-NEEDED: delivery columns in the task report).
+/// SHOP-CLOSE-LOOP: `coupon` is the applied coupon definition — its CODE
+/// rides the submit payload (registry-validated server-side; the discount is
+/// computed SERVER-side as `least(coupon.amount, chosen-tier gross)`), while
+/// the client-side [CartState.discount] figure stays display-only. The
+/// delivery draft fields (`deliveryAddress`/`deliverySlotNote`/
+/// `deliveryFee`) are IN-MEMORY: address + slot note ride the payload as
+/// strings; the fee stays client-only display (no fee schedule exists — the
+/// server owns delivery fee and never accepts one from the payload). They
+/// survive [CartCubit.restore] (copyWith preservation) but not process
+/// death — the draft store schema carries no delivery columns.
 class CartState extends Equatable {
   final List<CartLine> lines;
   final CouponDefinition? coupon;
@@ -144,6 +147,12 @@ class CartCubit extends Cubit<CartState> {
   /// touches `sl<QuoteService>` directly. Null = direct-construction tests /
   /// UI harnesses that never submit.
   final QuoteService? quotes;
+
+  /// SHOP-CLOSE-LOOP seam: fetches the SERVER coupon catalog (production:
+  /// `DioCouponCatalog.fetch` tear-off — PostgREST + member JWT,
+  /// silent-empty on any failure). Null = tests / harnesses without a
+  /// backend: every apply degrades to the typed invalid failure.
+  final Future<List<CouponDefinition>> Function()? couponCatalog;
   final Duration saveDebounce;
   Timer? _saveTimer;
 
@@ -155,12 +164,15 @@ class CartCubit extends Cubit<CartState> {
     this.drafts,
     this.products,
     this.quotes,
+    this.couponCatalog,
     this.saveDebounce = const Duration(milliseconds: 300),
   }) : super(const CartState());
 
   /// TASK 34-P5 seam: submits the CURRENT cart through [QuoteService]
   /// (fresh-price guards + floors + stable quote id all live there). Throws
   /// [StateError] when the service was never wired (harness cubits).
+  /// SHOP-CLOSE-LOOP: the applied coupon CODE + the delivery draft texts
+  /// ride along (always-emit quote-level payload keys, null when absent).
   Future<String> submitQuote({required bool wholesale, String? quoteId}) {
     final service = quotes;
     if (service == null) {
@@ -169,6 +181,9 @@ class CartCubit extends Cubit<CartState> {
     return service.submitQuote(
       lines: state.lines,
       wholesale: wholesale,
+      couponCode: state.coupon?.code,
+      deliveryAddress: state.deliveryAddress,
+      deliverySlot: state.deliverySlotNote,
       quoteId: quoteId,
     );
   }
@@ -237,14 +252,20 @@ class CartCubit extends Cubit<CartState> {
     _scheduleDraftSave();
   }
 
-  /// SHOP-CLIENT: validates + applies a coupon (display-only — see
-  /// [CartState.coupon]). Throws [CouponFailure.invalid] for an unknown
-  /// code and [CouponFailure.expired] past the validity window; both map
-  /// onto the single dedicated `str.couponInvalid` line (all coupon
-  /// rejections share one user-facing copy). No draft save: the coupon
-  /// does not persist (no schema change).
-  void applyCoupon(String code, {DateTime? now}) {
-    final def = CouponEngine.find(code);
+  /// SHOP-CLOSE-LOOP: validates + applies a coupon AGAINST THE SERVER
+  /// CATALOG — one fetch per apply (silent-empty on any failure, so offline
+  /// ⇒ no coupons apply and the field degrades to the typed invalid line).
+  /// Throws [CouponFailure.invalid] for a code the catalog doesn't know and
+  /// [CouponFailure.expired] past the validity window; both map onto the
+  /// single dedicated `str.couponInvalid` line (all coupon rejections share
+  /// one user-facing copy). No draft save: the coupon does not persist (no
+  /// schema change).
+  Future<void> applyCoupon(String code, {DateTime? now}) async {
+    final fetch = couponCatalog;
+    final catalog = fetch == null
+        ? const <CouponDefinition>[]
+        : await fetch();
+    final def = CouponEngine.find(code, catalog: catalog);
     if (def == null) throw CouponFailure.invalid(code.trim());
     CouponEngine.ensureValid(def, now: now);
     emit(state.copyWith(coupon: def));
@@ -254,8 +275,11 @@ class CartCubit extends Cubit<CartState> {
   void clearCoupon() => emit(state.copyWith(coupon: null));
 
   /// SHOP-CLIENT: sets/clears the in-memory delivery draft — null clears a
-  /// field. Never persisted (no DB columns) and never part of the submit
-  /// payload; the PDF preview footer is the only surface that renders it.
+  /// field. Never persisted (no DB columns). SHOP-CLOSE-LOOP: the address +
+  /// slot note DO ride the submit payload now (strings <=280 chars, capped
+  /// by [QuoteService]'s mirrored guard); `fee` stays client-only display —
+  /// the server owns the delivery fee and never accepts one from the
+  /// payload; the PDF preview footer is the display surface.
   void setDelivery({String? address, String? slotNote, double? fee}) {
     emit(
       state.copyWith(

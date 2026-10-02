@@ -20,12 +20,17 @@ class ShopEndpoints {
   /// RPC exists; RLS `quotes_read`/`quotes_owner_read` is the gate).
   final String quotesPath;
 
+  /// PostgREST table path for the server coupon catalog (SHOP-CLOSE-LOOP —
+  /// member-JWT RLS reads; `DioCouponCatalog` is the only consumer).
+  final String couponsPath;
+
   const ShopEndpoints({
     required this.baseUrl,
     required this.pushPath,
     required this.pullPath,
     this.rpcPath = '/rest/v1/rpc/get_products_for_company',
     this.quotesPath = '/rest/v1/quotes',
+    this.couponsPath = '/rest/v1/coupons',
   });
 
   /// Frozen placeholder — no sync backend behind it. Kept so the original

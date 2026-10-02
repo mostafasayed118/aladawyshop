@@ -51,6 +51,26 @@ class QuoteFloorException implements Exception {
       'QuoteFloorException: ${violations.map((v) => v.code).join(', ')}';
 }
 
+/// SHOP-CLOSE-LOOP: the server caps BOTH delivery texts at 280 chars
+/// (per-row FINAL `invalid_delivery`) — the same caps are mirrored
+/// client-side, so an oversized draft never leaves the device.
+enum QuoteDeliveryField { address, slot }
+
+/// Which delivery field(s) broke the 280 cap — the page names each via
+/// `str.deliveryTooLong(<field label>)`. Blocks the whole submit, zero
+/// writes (same guard style as vanish/soft-delete/floor).
+class QuoteDeliveryException implements Exception {
+  final List<QuoteDeliveryField> fields;
+  const QuoteDeliveryException(this.fields);
+  @override
+  String toString() =>
+      'QuoteDeliveryException: ${fields.map((f) => f.name).join(', ')}';
+}
+
+/// The server-side cap for `delivery_address` / `delivery_slot` (string
+/// <=280 else FINAL) — mirrored here and used as the entry `maxLength`.
+const int maxDeliveryFieldLength = 280;
+
 /// Resolved submit line — the FRESH products row + the cart qty (+ note).
 class _FreshLine {
   final Product product;
@@ -105,9 +125,20 @@ class QuoteService {
   /// (same id → same outbox entity); defaults to uuid v4. Callers that retry
   /// a user-visible send (quote_page `_send`) pass a STABLE id across retries
   /// until success — a new id is minted only after a successful submit.
+  ///
+  /// SHOP-CLOSE-LOOP: [couponCode] / [deliveryAddress] / [deliverySlot] are
+  /// the cart's applied coupon code + delivery draft — quote-level keys the
+  /// server accepts (v14). All three are ALWAYS emitted (JSON null when
+  /// absent — same always-emit rationale as the per-line note key: the TS
+  /// validator + SQL writer only ever see one payload shape). The discount
+  /// itself is computed SERVER-side (`least(coupon.amount, chosen-tier
+  /// gross)`); the client sends only the code, never an amount.
   Future<String> submitQuote({
     required List<CartLine> lines,
     required bool wholesale,
+    String? couponCode,
+    String? deliveryAddress,
+    String? deliverySlot,
     String? quoteId,
   }) async {
     if (lines.isEmpty) throw ArgumentError('quote is empty');
@@ -150,10 +181,22 @@ class QuoteService {
     }
 
     // Guard order: vanished strips first (page removes them, keeps the rest);
-    // the next attempt then surfaces soft-delete / floor blocks on survivors.
+    // the next attempt then surfaces soft-delete / floor / delivery blocks
+    // on survivors.
     if (vanished.isNotEmpty) throw QuoteVanishedException(vanished);
     if (softDeleted.isNotEmpty) throw QuoteSoftDeletedException(softDeleted);
     if (floors.isNotEmpty) throw QuoteFloorException(floors);
+    // SHOP-CLOSE-LOOP: mirror the server's 280-char delivery caps — reject
+    // (block the whole submit naming the field), zero writes, before the
+    // transaction (same guard style as vanish/soft-delete/floor).
+    final tooLong = <QuoteDeliveryField>[
+      if (deliveryAddress != null &&
+          deliveryAddress.length > maxDeliveryFieldLength)
+        QuoteDeliveryField.address,
+      if (deliverySlot != null && deliverySlot.length > maxDeliveryFieldLength)
+        QuoteDeliveryField.slot,
+    ];
+    if (tooLong.isNotEmpty) throw QuoteDeliveryException(tooLong);
 
     final id = quoteId ?? _newId();
     final uid = await resolveUid?.call();
@@ -175,6 +218,15 @@ class QuoteService {
       'user_id': uid,
       'tier': wholesale ? 'wholesale' : 'retail',
       'total': total,
+      // SHOP-CLOSE-LOOP: the three quote-level OPTIONAL keys are ALWAYS
+      // emitted (null when absent — same rationale as the line note key, so
+      // the MNT-09 key-set stays stable). `coupon` is the registry CODE
+      // (server validates + computes the discount); the delivery texts are
+      // stored verbatim (<=280 chars, guarded above). No `delivery_fee` —
+      // the server owns the fee and never accepts it from the payload.
+      'coupon': couponCode,
+      'delivery_address': deliveryAddress,
+      'delivery_slot': deliverySlot,
       'lines': [
         // T2a: the note key is ALWAYS emitted per line (null when empty) —
         // the MNT-09 key-set stays stable across note/no-note carts, so the

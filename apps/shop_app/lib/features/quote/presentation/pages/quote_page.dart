@@ -16,6 +16,7 @@ import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/features/quote/services/coupon_engine.dart';
 import 'package:shop_app/features/quote/services/quote_pdf.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
@@ -42,6 +43,27 @@ class _QuotePageState extends State<QuotePage> {
   bool _sending = false;
   bool _pdfBusy = false;
   String? _error;
+
+  /// SHOP-CLOSE-LOOP: coupon entry + delivery draft entry. The controllers
+  /// live on the PAGE state (one per process, like the note maps); the
+  /// delivery texts seed once from the cart state (restore may have
+  /// resurrected a draft before the page opened) and stay the input source
+  /// afterwards — every change mirrors into the cubit via `_setDelivery`.
+  final TextEditingController _couponCtrl = TextEditingController();
+  final TextEditingController _addressCtrl = TextEditingController();
+  final TextEditingController _slotCtrl = TextEditingController();
+
+  /// Last apply failed against the catalog — the field shows the invalid
+  /// line until a successful apply (or an applied coupon) supersedes it.
+  bool _couponRejected = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final cart = context.read<CartCubit>().state;
+    _addressCtrl.text = cart.deliveryAddress ?? '';
+    _slotCtrl.text = cart.deliverySlotNote ?? '';
+  }
 
   /// Stable client quote id for the current _send attempt cycle (S-15 G7):
   /// minted once, reused across user-visible retries until success (dedupe);
@@ -95,7 +117,44 @@ class _QuotePageState extends State<QuotePage> {
     for (final f in _noteFocus.values) {
       f.dispose();
     }
+    _couponCtrl.dispose();
+    _addressCtrl.dispose();
+    _slotCtrl.dispose();
     super.dispose();
+  }
+
+  /// SHOP-CLOSE-LOOP: applies the typed code through the cubit's SERVER
+  /// catalog seam. A typed [CouponFailure] flips the field to its invalid
+  /// line (str.couponInvalid — the field owns the copy); success clears the
+  /// entry (the applied-code row below becomes the label) and drops the
+  /// invalid state.
+  Future<void> _applyCoupon(CartCubit cubit, String code) async {
+    try {
+      await cubit.applyCoupon(code);
+    } on CouponFailure {
+      if (!mounted) return;
+      setState(() => _couponRejected = true);
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _couponRejected = false;
+      _couponCtrl.clear();
+    });
+  }
+
+  /// SHOP-CLOSE-LOOP: mirrors BOTH delivery texts into the cubit on every
+  /// keystroke (setDelivery replaces the whole draft — passing the sibling
+  /// prevents one field from clearing the other). The fee rides through
+  /// unchanged; nothing here ever sets one (no fee schedule exists).
+  void _setDelivery(CartCubit cubit) {
+    final address = _addressCtrl.text;
+    final slot = _slotCtrl.text;
+    cubit.setDelivery(
+      address: address.isEmpty ? null : address,
+      slotNote: slot.isEmpty ? null : slot,
+      fee: cubit.state.deliveryFee,
+    );
   }
 
   /// Builds the printable PDF from the current cart snapshot (tier-resolved).
@@ -109,8 +168,9 @@ class _QuotePageState extends State<QuotePage> {
       final str = context.str;
       final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
       final fontBytes = await _amiriFont();
-      // SHOP-CLIENT: the applied coupon + in-memory delivery draft ride the
-      // preview (display-only — the submit payload stays untouched).
+      // SHOP-CLOSE-LOOP: the applied coupon + delivery draft ride the
+      // preview; the submit payload now carries the coupon CODE + the
+      // delivery texts (the discount itself stays server-computed).
       return await buildQuotePdf(
         fontBytes: fontBytes,
         str: str,
@@ -234,6 +294,20 @@ class _QuotePageState extends State<QuotePage> {
           .map((v) => context.str.quoteFloor(v.code, v.minQty, v.qtyMultiple))
           .join('\n');
       setState(() => _error = msg);
+    } on QuoteDeliveryException catch (e) {
+      // SHOP-CLOSE-LOOP: the 280 caps are mirrored client-side — an
+      // oversized draft blocks the submit naming each offending field.
+      if (!mounted) return;
+      final msg = e.fields
+          .map(
+            (f) => context.str.deliveryTooLong(
+              f == QuoteDeliveryField.address
+                  ? context.str.deliveryAddress
+                  : context.str.deliverySlot,
+            ),
+          )
+          .join('\n');
+      setState(() => _error = msg);
     } catch (e, s) {
       if (!mounted) return;
       setState(() => _error = appErrorMessage(e, stack: s));
@@ -337,6 +411,51 @@ class _QuotePageState extends State<QuotePage> {
                 child: GlassCard(
                   child: Column(
                     children: [
+                      // SHOP-CLOSE-LOOP: coupon ENTRY — the typed code goes
+                      // through the cubit's SERVER catalog seam (validated
+                      // apply); the field's own status line carries the
+                      // applied/invalid copy.
+                      AdawyCouponField(
+                        controller: _couponCtrl,
+                        status: cart.coupon != null
+                            ? CouponFieldStatus.applied
+                            : (_couponRejected
+                                  ? CouponFieldStatus.invalid
+                                  : CouponFieldStatus.none),
+                        onSubmitted: (code) => _applyCoupon(cubit, code),
+                      ),
+                      // SHOP-CLOSE-LOOP: delivery draft entry — address +
+                      // slot note ride the payload; both capped at the
+                      // server's 280 (maxLength + the service guard). No
+                      // fee entry — no fee schedule exists client-side.
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: TextField(
+                          controller: _addressCtrl,
+                          maxLength: maxDeliveryFieldLength,
+                          maxLines: 2,
+                          textInputAction: TextInputAction.next,
+                          onChanged: (_) => _setDelivery(cubit),
+                          decoration: InputDecoration(
+                            labelText: str.deliveryAddress,
+                            isDense: true,
+                            border: const OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                      TextField(
+                        controller: _slotCtrl,
+                        maxLength: maxDeliveryFieldLength,
+                        maxLines: 2,
+                        textInputAction: TextInputAction.done,
+                        onChanged: (_) => _setDelivery(cubit),
+                        decoration: InputDecoration(
+                          labelText: str.deliverySlot,
+                          isDense: true,
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
                       Row(
                         children: [
                           Text(str.total, style: tt.titleMedium),
@@ -370,9 +489,9 @@ class _QuotePageState extends State<QuotePage> {
                       // SHOP-CLIENT task 1: the applied coupon row — the CODE
                       // is the label (data, not a string literal); tapping the
                       // X reverts the display total to the plain subtotal.
-                      // Application goes through CartCubit.applyCoupon (no
-                      // entry field yet — the dedicated str.couponCode label
-                      // already exists for it).
+                      // SHOP-CLOSE-LOOP: application now goes through the
+                      // AdawyCouponField above → CartCubit.applyCoupon
+                      // (server catalog).
                       if (cart.coupon != null && cart.discount(strategy) > 0)
                         Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.xs),
