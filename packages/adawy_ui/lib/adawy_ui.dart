@@ -19,6 +19,7 @@ export 'theme/app_colors.dart';
 export 'theme/app_theme.dart';
 export 'theme/app_tokens.dart';
 export 'widgets/adawy_app_shell.dart';
+export 'widgets/adawy_count_up_grid.dart';
 export 'widgets/adawy_laminate_exploder.dart';
 export 'widgets/adawy_logo.dart';
 export 'widgets/adawy_not_found.dart';

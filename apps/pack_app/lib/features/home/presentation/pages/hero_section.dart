@@ -6,17 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/pack_models.dart';
 
-String thousands(int v) {
-  final s = v.toString();
-  final buf = StringBuffer();
-  for (var i = 0; i < s.length; i++) {
-    buf.write(s[i]);
-    final remaining = s.length - i - 1;
-    if (remaining > 0 && remaining % 3 == 0) buf.write(',');
-  }
-  return buf.toString();
-}
-
 /// Hero band. Mobile: full-bleed stacked hero, by-the-numbers below on the
 /// page surface. Tablet/desktop: ONE primary band with the hero text and the
 /// numbers grid side by side (approved Home spec); content capped at the
@@ -151,17 +140,15 @@ class HeroContent extends StatelessWidget {
   }
 }
 
-/// By-the-numbers grid. The four stats count up once on first paint,
-/// staggered left-to-right via interval curves (a single shared clock —
-/// no per-stat timers, so tests stay deterministic). Honors
-/// MediaQuery.disableAnimations (reduced motion = static values).
-class NumbersGrid extends StatefulWidget {
+/// By-the-numbers grid — the shared adawy_ui `AdawyCountUpGrid` (W4 S-2
+/// extraction of the former app-local stateful copy) fed this app's four
+/// site stats. Fixed 2-column shell (the narrow side-by-side hero pane
+/// passes a taller cell via [aspectRatio]; 1.85 is the tuned mobile value).
+class NumbersGrid extends StatelessWidget {
   final SiteNumbers numbers;
 
-  /// Cell aspect (w/h). 1.85 is the tuned mobile value; the narrow
-  /// side-by-side hero pane passes a taller cell so the count-up number +
-  /// label keep headroom (test-font AHEM glyphs exaggerate, but the layout
-  /// must survive them — AGENTS lesson).
+  /// Cell aspect (w/h). Test-font AHEM glyphs exaggerate overflow, but the
+  /// layout must still survive them — AGENTS lesson.
   final double aspectRatio;
   const NumbersGrid({
     super.key,
@@ -170,109 +157,37 @@ class NumbersGrid extends StatefulWidget {
   });
 
   @override
-  State<NumbersGrid> createState() => _NumbersGridState();
-}
-
-class _NumbersGridState extends State<NumbersGrid>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _clock = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // Reduced motion (and the test binding) pins the clock to the final
-      // state — never leave it at zero.
-      if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
-        _clock.value = 1;
-      } else {
-        _clock.forward();
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _clock.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final tt = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final n = widget.numbers;
-    final stats = [
-      (target: n.foundedYear, suffix: '', group: false, label: str.packFounded),
-      (
-        target: n.capacityTonsPerYear,
-        suffix: ' t/yr',
-        group: true,
-        label: str.packCapacity,
-      ),
-      (
-        target: n.printColors,
-        suffix: '+',
-        group: false,
-        label: str.packPrintColors,
-      ),
-      (
-        target: n.maxWebWidthMm,
-        suffix: ' mm',
-        group: true,
-        label: str.packWebWidth,
-      ),
-    ];
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: widget.aspectRatio,
-      children: [
-        for (final (i, stat) in stats.indexed)
-          GlassCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AnimatedBuilder(
-                  animation: _clock,
-                  builder: (context, _) {
-                    final curve = Interval(
-                      0.12 * i,
-                      1,
-                      curve: Curves.easeOutCubic,
-                    );
-                    final value = (stat.target * curve.transform(_clock.value))
-                        .round();
-                    final text = stat.group
-                        ? '${thousands(value)}${stat.suffix}'
-                        : '$value${stat.suffix}';
-                    return Text(
-                      text,
-                      style: tt.titleLarge?.copyWith(color: scheme.secondary),
-                      textDirection: TextDirection.ltr,
-                    );
-                  },
-                ),
-                Text(
-                  stat.label,
-                  style: tt.labelSmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
+    final n = numbers;
+    return AdawyCountUpGrid(
+      stats: [
+        AdawyCountUpStat(target: n.foundedYear, label: str.packFounded),
+        AdawyCountUpStat(
+          target: n.capacityTonsPerYear,
+          grouped: true,
+          suffix: ' t/yr',
+          label: str.packCapacity,
+        ),
+        AdawyCountUpStat(
+          target: n.printColors,
+          suffix: '+',
+          label: str.packPrintColors,
+        ),
+        AdawyCountUpStat(
+          target: n.maxWebWidthMm,
+          grouped: true,
+          suffix: ' mm',
+          label: str.packWebWidth,
+        ),
       ],
+      delegateBuilder: (constraints) =>
+          SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: aspectRatio,
+          ),
     );
   }
 }
