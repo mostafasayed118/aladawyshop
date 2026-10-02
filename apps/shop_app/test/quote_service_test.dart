@@ -88,11 +88,12 @@ void main() {
         expect(rows.single.entityType, 'quote');
         expect(rows.single.entityId, id);
         expect(rows.single.status, OutboxStatus.pending);
+        // Payload tier value proves the wholesale strategy end-to-end; the
+        // payload key-set + total are owned by the MNT-09 contract group +
+        // the fresh-money test below (no duplication).
         final payload =
             jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
         expect(payload['tier'], 'wholesale');
-        expect(payload['total'], 24 * 38.0 + 3 * 242.0);
-        expect((payload['lines'] as List).length, 2);
       },
     );
 
@@ -305,7 +306,8 @@ void main() {
           wholesale: false,
         );
         final payload = await payloadOf(id);
-        expect(payload.containsKey('user_id'), isTrue);
+        // Key presence is pinned by the MNT-09 contract test; this pins the
+        // ownerless VALUE (null uid) for the demo/offline gate.
         expect(payload['user_id'], isNull);
       },
     );
@@ -356,6 +358,53 @@ void main() {
       );
       expect(await quotes.all(), isEmpty);
       expect(await outboxCount(), 0);
+    });
+  });
+
+  // ── MNT-09: the quote push payload contract, pinned EXACTLY ──
+  // Cross-language lock: Dart cannot import TS/SQL, so these hardcoded
+  // key-sets mirror the payload consumed by BOTH server mirrors —
+  //   TS validator: supabase/functions/push_outbox_batch/index.ts:294-323
+  //     (legacy object path; it re-stamps `user_id` from the verified JWT)
+  //   SQL writer:   supabase/functions/_sql/canonical/push_create_quote.sql:31-60
+  //     (push_create_quote_batch.sql:48 forwards the same payload verbatim)
+  // Any added/renamed key on EITHER side must break this test loudly:
+  // update all three together, never one.
+  group('payload contract (MNT-09)', () {
+    test('key-set matches the push contract exactly', () async {
+      final id = await service.submitQuote(
+        lines: await lines(),
+        wholesale: true,
+      );
+      final rows = await (db.select(
+        db.syncOutbox,
+      )..where((t) => t.entityId.equals(id))).get();
+      final payload =
+          jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
+
+      const contract = {
+        'type',
+        'quote_id',
+        'company_id',
+        'user_id', // null here (no resolver) — the KEY is the contract
+        'tier',
+        'total',
+        'lines',
+      };
+      expect(payload.keys.toSet(), contract);
+
+      // Every line carries EXACTLY the contract keys (no more, no less).
+      for (final line in payload['lines'] as List) {
+        expect(
+          (line as Map).keys.toSet(),
+          const {'code', 'qty', 'price'},
+        );
+      }
+
+      // Routing discriminator VALUE (beyond the key-set): push_outbox_batch
+      // (:298) answers `unsupported_type` for anything but 'create_quote' —
+      // a silent value drift would 422 in production with tests green.
+      expect(payload['type'], 'create_quote');
     });
   });
 }
