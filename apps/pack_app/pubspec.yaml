@@ -31,6 +31,11 @@ dependencies:
   # written directly on archive instead (see features/admin/export).
   archive: 4.3.0
   dartz: 0.10.1
+  # Export wiring (TASK PACK-EXPORT-WIRING): same pins as shop_app's quote
+  # share path — bytes go to the temp dir first (share_plus v13 needs a real
+  # file on disk), the share sheet opens from there.
+  share_plus: ^13.3.0
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

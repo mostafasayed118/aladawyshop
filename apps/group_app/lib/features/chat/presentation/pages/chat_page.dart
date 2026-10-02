@@ -18,13 +18,28 @@ import '../cubit/chat_inbox_cubit.dart';
 import '../widgets/conversation_tile.dart';
 import '../widgets/staff_queue_view.dart';
 
-/// Chat tab (G4a): the account gate + session surface. The conversation inbox
-/// UI arrives in G4c; today a signed-in user sees their identity, the staff
-/// chip (when they hold an admin/manager 'group' row) and a coming-soon line,
-/// while the realtime service feeds the local cache in the background.
+/// Chat tab (G4a gate + G4c inbox): the account gate + session surface. A
+/// signed-in user sees their identity, the staff chip (when they hold an
+/// admin/manager 'group' row), their conversation inbox and — for staff —
+/// the RLS-mirrored staff queue, while the realtime service feeds the local
+/// cache in the background (customer feed on sign-in, staff feed as soon as
+/// the staff directory confirms the role).
 ///
 /// Signed-out user landing on the tab → bottom sheet with login/signup CTA
 /// (G4a scope 3).
+///
+/// Avatar-initial policy (G4c cleanup): the display name's first character,
+/// uppercased; an empty name falls back to the email's first character —
+/// every signed-in identity carries an email, so the glyph is a real letter
+/// (the old bare '?' placeholder is retired).
+String chatAvatarInitial(ChatIdentity identity) {
+  final name = identity.displayName;
+  if (name.isNotEmpty) return name.characters.first.toUpperCase();
+  final mail = identity.email;
+  if (mail.isNotEmpty) return mail.characters.first.toUpperCase();
+  return '?';
+}
+
 class GroupChatPage extends StatefulWidget {
   const GroupChatPage({super.key});
 
@@ -68,7 +83,14 @@ class _GroupChatPageState extends State<GroupChatPage> {
       value: sl<ChatAuthCubit>(),
       child: BlocProvider.value(
         value: sl<StaffDirectoryCubit>(),
-        child: BlocConsumer<ChatAuthCubit, ChatAuthState>(
+        child: BlocListener<StaffDirectoryCubit, StaffDirectoryState>(
+          listenWhen: (prev, next) => prev.status != next.status,
+          listener: (context, staff) {
+            if (staff.status == StaffDirectoryStatus.ready && staff.isStaff) {
+              unawaited(_startStaffRealtime());
+            }
+          },
+          child: BlocConsumer<ChatAuthCubit, ChatAuthState>(
           listenWhen: (prev, next) => prev.status != next.status,
           listener: (context, state) {
             if (state.status == ChatAuthStatus.signedOut) {
@@ -110,6 +132,7 @@ class _GroupChatPageState extends State<GroupChatPage> {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -122,6 +145,16 @@ class _GroupChatPageState extends State<GroupChatPage> {
       customerId: identity.userId,
       accessToken: token,
     );
+  }
+
+  /// The STAFF feed starts only once the staff directory confirms the role
+  /// (it loads after sign-in) — the service is idempotent, so repeated
+  /// readiness emissions never re-subscribe. RLS scopes what arrives; the
+  /// queue view re-filters with `staffQueueVisible`.
+  Future<void> _startStaffRealtime() async {
+    final token = await sl<ChatAuthBoundary>().accessToken();
+    if (token == null || token.isEmpty) return;
+    await sl<ChatRealtimeService>().startForStaff(accessToken: token);
   }
 }
 
@@ -263,11 +296,7 @@ class _SignedInBody extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 24,
-              child: Text(
-                identity.displayName.isNotEmpty
-                    ? identity.displayName.characters.first.toUpperCase()
-                    : '?',
-              ),
+              child: Text(chatAvatarInitial(identity)),
             ),
             const SizedBox(width: 12),
             Expanded(

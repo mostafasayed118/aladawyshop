@@ -50,6 +50,11 @@ class FakeSocket implements ChatRealtimeSocket {
       _bind('conversations:$customerId', 'conversations:$customerId', onChange);
 
   @override
+  ChatRealtimeSubscription subscribeStaffConversations({
+    required void Function(Map<String, dynamic> newRow) onChange,
+  }) => _bind('conversations:staff', 'conversations:staff', onChange);
+
+  @override
   Future<void> close() async {}
 
   void emit(String key, Map<String, dynamic> row) => callbacks[key]!(row);

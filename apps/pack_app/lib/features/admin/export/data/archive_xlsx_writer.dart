@@ -27,12 +27,26 @@ class ArchiveXlsxWriter implements XlsxWriter {
   Uint8List buildQuotesSheet(
     List<QuoteExportRow> rows,
     QuoteExportHeaders headers,
-  ) {
+  ) => buildSheet(
+    sheetName: headers.sheetName,
+    headerRow: headers.columns,
+    rows: [for (final r in rows) r.cells],
+  );
+
+  /// The generic single-sheet build the quote export delegates to — reused
+  /// verbatim by the contact-messages export (TASK PACK-EXPORT-WIRING).
+  /// Same minimal-OOXML contract: one sheet, header + data rows, inline
+  /// escaped strings.
+  Uint8List buildSheet({
+    required String sheetName,
+    required List<String> headerRow,
+    required List<List<String>> rows,
+  }) {
     final sheet = StringBuffer(_xmlDecl)
       ..write('<worksheet xmlns="$_mainNs"><sheetData>');
-    _writeRow(sheet, 1, headers.columns);
+    _writeRow(sheet, 1, headerRow);
     for (var i = 0; i < rows.length; i++) {
-      _writeRow(sheet, i + 2, rows[i].cells);
+      _writeRow(sheet, i + 2, rows[i]);
     }
     sheet.write('</sheetData></worksheet>');
 
@@ -42,7 +56,7 @@ class ArchiveXlsxWriter implements XlsxWriter {
       ..add(
         ArchiveFile.string(
           'xl/workbook.xml',
-          _workbook(_escape(headers.sheetName)),
+          _workbook(_escape(sheetName)),
         ),
       )
       ..add(ArchiveFile.string('xl/_rels/workbook.xml.rels', _workbookRels))

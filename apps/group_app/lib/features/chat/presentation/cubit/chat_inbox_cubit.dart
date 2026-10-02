@@ -21,12 +21,22 @@ class ChatInboxState extends Equatable {
   final List<ChatMessage> messages;
   final bool messagesLoading;
 
+  /// True when the open thread has messages OLDER than [messages] — the
+  /// load-more affordance in the thread view. False = the cache head of the
+  /// thread is on screen.
+  final bool hasEarlierMessages;
+
+  /// An earlier-page fetch is in flight (load-more spinner).
+  final bool earlierLoading;
+
   const ChatInboxState({
     this.status = ChatInboxStatus.initial,
     this.conversations = const [],
     this.selectedId,
     this.messages = const [],
     this.messagesLoading = false,
+    this.hasEarlierMessages = false,
+    this.earlierLoading = false,
   });
 
   ChatInboxState copyWith({
@@ -35,12 +45,16 @@ class ChatInboxState extends Equatable {
     String? selectedId,
     List<ChatMessage>? messages,
     bool? messagesLoading,
+    bool? hasEarlierMessages,
+    bool? earlierLoading,
   }) => ChatInboxState(
     status: status ?? this.status,
     conversations: conversations ?? this.conversations,
     selectedId: selectedId ?? this.selectedId,
     messages: messages ?? this.messages,
     messagesLoading: messagesLoading ?? this.messagesLoading,
+    hasEarlierMessages: hasEarlierMessages ?? this.hasEarlierMessages,
+    earlierLoading: earlierLoading ?? this.earlierLoading,
   );
 
   @override
@@ -50,6 +64,8 @@ class ChatInboxState extends Equatable {
     selectedId,
     messages,
     messagesLoading,
+    hasEarlierMessages,
+    earlierLoading,
   ];
 }
 
@@ -78,17 +94,66 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     }
   }
 
-  /// Opens [conversationId] and loads its cached messages (oldest first —
-  /// the cache orders by createdAt ascending).
+  /// Opens [conversationId] and loads the NEWEST cache page of its messages
+  /// (oldest-first within the page — the cache ordering contract). Earlier
+  /// history walks in through [loadEarlierMessages].
   Future<void> select(String conversationId) async {
     emit(state.copyWith(selectedId: conversationId, messagesLoading: true));
     try {
-      final msgs = await _cache.messages(conversationId);
+      final msgs = await _cache.messagesPage(conversationId);
+      final hasEarlier = await _cache.messageCount(
+        conversationId,
+        beforeExclusiveMs: msgs.isEmpty ? null : msgs.first.createdAt,
+      );
       if (isClosed) return;
-      emit(state.copyWith(messages: msgs, messagesLoading: false));
+      emit(
+        state.copyWith(
+          messages: msgs,
+          messagesLoading: false,
+          hasEarlierMessages: hasEarlier > 0,
+        ),
+      );
     } catch (_) {
       if (isClosed) return;
       emit(state.copyWith(messagesLoading: false));
+    }
+  }
+
+  /// Loads the previous page of the open thread and PREPENDS it (ascending
+  /// order preserved). No-op when nothing is open, a fetch is running, or
+  /// the thread head is already loaded. The guard uses the loaded page's
+  /// first stamp as the exclusive upper bound, so a page boundary can never
+  /// duplicate or skip a row.
+  Future<void> loadEarlierMessages() async {
+    if (state.earlierLoading ||
+        !state.hasEarlierMessages ||
+        state.selectedId == null ||
+        state.messages.isEmpty) {
+      return;
+    }
+    emit(state.copyWith(earlierLoading: true));
+    final id = state.selectedId!;
+    final before = state.messages.first.createdAt;
+    try {
+      final earlier = await _cache.messagesPage(
+        id,
+        beforeExclusiveMs: before,
+      );
+      final hasEarlier = await _cache.messageCount(
+        id,
+        beforeExclusiveMs: earlier.isEmpty ? before : earlier.first.createdAt,
+      );
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          messages: [...earlier, ...state.messages],
+          hasEarlierMessages: hasEarlier > 0,
+          earlierLoading: false,
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(state.copyWith(earlierLoading: false));
     }
   }
 

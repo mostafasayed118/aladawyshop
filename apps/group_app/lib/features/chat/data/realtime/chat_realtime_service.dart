@@ -8,8 +8,12 @@ import 'chat_realtime_socket.dart';
 /// on messages (filter conversation_id) and conversations (filter
 /// customer_id) using the user's access token, and mirrors every received row
 /// into the local Drift cache while re-emitting it on a stream for the UI.
-/// STAFF subscriptions arrive in G4c (scope: staff see queued/assigned
-/// threads — a different filter set).
+/// STAFF (G4c): [startForStaff] subscribes the conversations INSERT+UPDATE
+/// feed unfiltered — realtime enforces the `conversations_read` RLS
+/// predicate (queued OR assigned-to-me OR admin), so only visible rows
+/// arrive; the UI re-filters with `staffQueueVisible`. Customer and staff
+/// subscriptions may coexist on one session (a staff member is also a
+/// customer); [stop] tears both down.
 class ChatRealtimeService {
   final ChatRealtimeSocket socket;
   final ChatCache cache;
@@ -26,6 +30,7 @@ class ChatRealtimeService {
       _conversationsController.stream;
 
   ChatRealtimeSubscription? _conversationSub;
+  ChatRealtimeSubscription? _staffSub;
   final Map<String, ChatRealtimeSubscription> _messageSubs = {};
   String? _customerId;
   bool _authed = false;
@@ -45,6 +50,21 @@ class ChatRealtimeService {
     _customerId = customerId;
     _conversationSub = socket.subscribeCustomerConversations(
       customerId: customerId,
+      onChange: (row) => _onConversation(ConversationEntity.fromJson(row)),
+    );
+  }
+
+  /// Signs the socket in and subscribes the STAFF conversation feed
+  /// (INSERT + UPDATE, RLS-scoped server-side — see
+  /// [ChatRealtimeSocket.subscribeStaffConversations]). Idempotent: the
+  /// staff directory cubit may report readiness more than once per session.
+  /// Coexists with [startForCustomer] — the message/conversation handlers
+  /// and [stop] are shared.
+  Future<void> startForStaff({required String accessToken}) async {
+    await socket.setAuth(accessToken);
+    _authed = true;
+    if (_staffSub != null) return;
+    _staffSub = socket.subscribeStaffConversations(
       onChange: (row) => _onConversation(ConversationEntity.fromJson(row)),
     );
   }
@@ -76,6 +96,8 @@ class ChatRealtimeService {
     _messageSubs.clear();
     await _conversationSub?.cancel();
     _conversationSub = null;
+    await _staffSub?.cancel();
+    _staffSub = null;
     _customerId = null;
     _authed = false;
     await socket.setAuth(null);

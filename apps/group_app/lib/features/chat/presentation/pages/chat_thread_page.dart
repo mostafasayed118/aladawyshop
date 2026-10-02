@@ -70,11 +70,45 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
                   if (state.messages.isEmpty) {
                     return Center(child: Text(str.groupChatInboxEmpty));
                   }
+                  // Load-more (G4c paging): the newest cache page loads with
+                  // select(); older history walks in page by page. Icon-only
+                  // affordance — no l10n string exists for a text label
+                  // (L10N-NEEDED: "Load earlier messages").
                   return ListView.builder(
                     padding: const EdgeInsets.all(16),
-                    itemCount: state.messages.length,
-                    itemBuilder: (context, i) =>
-                        MessageBubble(message: state.messages[i]),
+                    itemCount:
+                        state.messages.length +
+                        (state.hasEarlierMessages ? 1 : 0),
+                    itemBuilder: (context, i) {
+                      if (i == 0 && state.hasEarlierMessages) {
+                        return Center(
+                          child: state.earlierLoading
+                              ? const Padding(
+                                  padding: EdgeInsets.all(8),
+                                  child: SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                )
+                              : IconButton(
+                                  icon: const Icon(
+                                    Icons.keyboard_double_arrow_up_rounded,
+                                  ),
+                                  onPressed: () =>
+                                      context
+                                          .read<ChatInboxCubit>()
+                                          .loadEarlierMessages(),
+                                ),
+                        );
+                      }
+                      final m = state.messages[state.hasEarlierMessages
+                          ? i - 1
+                          : i];
+                      return MessageBubble(message: m);
+                    },
                   );
                 },
               ),

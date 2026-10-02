@@ -102,6 +102,11 @@ class MessageEntity {
     companyId: _str(m['company_id']),
     senderId: m['sender_id']?.toString(),
     senderRole: _str(m['sender_role']),
+    // Policy (G4c cleanup, deliberate mirror of the server's
+    // messages_fill_sender_name default): when the row carries no
+    // sender_name, the server stores the email local-part — this parser
+    // keeps whatever arrived verbatim; an EMPTY name renders as the
+    // system/ai bubble (see MessageBubble), never a crash.
     senderName: _str(m['sender_name']),
     body: _str(m['body']),
     clientMessageId: m['client_message_id']?.toString(),

@@ -55,6 +55,11 @@ class FakeSocket implements ChatRealtimeSocket {
       _bind('conversations:$customerId', 'conversations:$customerId', onChange);
 
   @override
+  ChatRealtimeSubscription subscribeStaffConversations({
+    required void Function(Map<String, dynamic> newRow) onChange,
+  }) => _bind('conversations:staff', 'conversations:staff', onChange);
+
+  @override
   Future<void> close() async {}
 
   void emit(String key, Map<String, dynamic> row) => callbacks[key]!(row);
@@ -246,6 +251,71 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(received.single.id, 'c1');
     await sub.cancel();
+  });
+
+  test('startForStaff pushes the token + subscribes the staff feed', () async {
+    await service.startForStaff(accessToken: 'staff-jwt');
+    expect(socket.authTokens, ['staff-jwt']);
+    expect(socket.subscribedTopics, ['conversations:staff']);
+  });
+
+  test('startForStaff is idempotent (repeated readiness emissions)', () async {
+    await service.startForStaff(accessToken: 'staff-jwt');
+    await service.startForStaff(accessToken: 'staff-jwt-2');
+    expect(
+      socket.subscribedTopics.where((t) => t == 'conversations:staff'),
+      hasLength(1),
+    );
+    // The fresh token still reached the socket.
+    expect(socket.authTokens, ['staff-jwt', 'staff-jwt-2']);
+  });
+
+  test('staff conversation event → cache row + stream emission', () async {
+    await service.startForStaff(accessToken: 'staff-jwt');
+    final received = <ConversationEntity>[];
+    final sub = service.conversationUpdates.listen(received.add);
+
+    socket.emit('conversations:staff', {
+      'id': 'c9',
+      'company_id': 'group',
+      'customer_id': 'cust-7',
+      'status': 'queued',
+      'mode': 'ai',
+      'created_at': 2000,
+      'updated_at': 2000,
+    });
+    await Future<void>.delayed(Duration.zero);
+
+    final convs = await service.cache.conversations();
+    expect(convs.single.id, 'c9');
+    expect(received.single.customerId, 'cust-7');
+    await sub.cancel();
+  });
+
+  test('staff + customer feeds coexist; stop tears BOTH down', () async {
+    await service.startForCustomer(
+      customerId: 'cust-1',
+      accessToken: 'jwt-a',
+    );
+    await service.startForStaff(accessToken: 'jwt-a');
+    expect(socket.subscribedTopics, [
+      'conversations:cust-1',
+      'conversations:staff',
+    ]);
+
+    await service.stop();
+    expect(
+      socket.subscriptions.every((s) => s.cancelled),
+      isTrue,
+      reason: 'customer, staff and every message sub must all be cancelled',
+    );
+    expect(socket.authTokens.last, isNull);
+    // Restart-safe: the staff feed can start again after a stop.
+    await service.startForStaff(accessToken: 'jwt-b');
+    expect(
+      socket.subscribedTopics.where((t) => t == 'conversations:staff'),
+      hasLength(2),
+    );
   });
 }
 

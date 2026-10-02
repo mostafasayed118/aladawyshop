@@ -1,9 +1,18 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../injection.dart';
 import '../../contact/contact_admin_repository.dart';
 import '../../data/pack_admin_auth.dart';
 import '../../data/pack_admin_repository.dart';
+import '../../export/data/archive_xlsx_writer.dart';
+import '../../export/domain/export_contact_messages_usecase.dart';
+import '../../export/domain/export_quotes_usecase.dart';
+import '../../export/domain/quote_export_failure.dart';
+import '../../export/domain/quote_export_headers.dart';
 
 /// Which console is active inside the admin screen. TASK CONTACT-ADMIN:
 /// the contact messages console joins the quotes console under one
@@ -36,6 +45,16 @@ class AdminQuotesState extends Equatable {
 
   final AdminTab tab;
 
+  /// TASK PACK-FILTERS: in-memory date range on the quotes list — the fetch
+  /// stays unfiltered (no API change); filtering happens on the loaded
+  /// list. Day-granularity (from 00:00 inclusive, to 23:59:59.999).
+  final DateTime? filterFrom;
+  final DateTime? filterTo;
+
+  /// An export (quotes or contact messages) is generating in flight — the
+  /// app-bar action shows a spinner instead of re-firing.
+  final bool exporting;
+
   const AdminQuotesState({
     this.checkingSession = true,
     this.loading = false,
@@ -44,9 +63,44 @@ class AdminQuotesState extends Equatable {
     this.quotes,
     this.selected,
     this.tab = AdminTab.quotes,
+    this.filterFrom,
+    this.filterTo,
+    this.exporting = false,
   });
 
   bool get signedIn => quotes != null;
+
+  /// The quotes list AFTER the in-memory filter — the bodies render this.
+  /// No filter set = the full list (identical instance).
+  List<PackAdminQuote> get filteredQuotes {
+    final all = quotes;
+    if (all == null) return const [];
+    if (filterFrom == null && filterTo == null) return all;
+    final fromMs = filterFrom == null
+        ? null
+        : DateTime(
+            filterFrom!.year,
+            filterFrom!.month,
+            filterFrom!.day,
+          ).millisecondsSinceEpoch;
+    final toMs = filterTo == null
+        ? null
+        : DateTime(
+            filterTo!.year,
+            filterTo!.month,
+            filterTo!.day,
+            23,
+            59,
+            59,
+            999,
+          ).millisecondsSinceEpoch;
+    return [
+      for (final q in all)
+        if ((fromMs == null || q.createdAt >= fromMs) &&
+            (toMs == null || q.createdAt <= toMs))
+          q,
+    ];
+  }
 
   AdminQuotesState copyWith({
     bool? checkingSession,
@@ -59,6 +113,10 @@ class AdminQuotesState extends Equatable {
     PackAdminQuote? selected,
     bool clearSelected = false,
     AdminTab? tab,
+    DateTime? filterFrom,
+    DateTime? filterTo,
+    bool clearFilter = false,
+    bool? exporting,
   }) {
     return AdminQuotesState(
       checkingSession: checkingSession ?? this.checkingSession,
@@ -70,6 +128,9 @@ class AdminQuotesState extends Equatable {
       quotes: clearQuotes ? null : (quotes ?? this.quotes),
       selected: clearSelected ? null : (selected ?? this.selected),
       tab: tab ?? this.tab,
+      filterFrom: clearFilter ? null : (filterFrom ?? this.filterFrom),
+      filterTo: clearFilter ? null : (filterTo ?? this.filterTo),
+      exporting: exporting ?? this.exporting,
     );
   }
 
@@ -82,6 +143,9 @@ class AdminQuotesState extends Equatable {
     quotes,
     selected,
     tab,
+    filterFrom,
+    filterTo,
+    exporting,
   ];
 }
 
@@ -98,11 +162,21 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
   final ContactAdminRepository? injectedContactRepo;
   ContactAdminRepository? _contactRepo;
 
+  /// TASK PACK-EXPORT-WIRING: injectable export use cases (tests pass
+  /// fakes); defaults resolve in the getters below — quotes via sl, contact
+  /// over this console's own contact repo + the shared ArchiveXlsxWriter.
+  final ExportQuotesUseCase? injectedQuotesExport;
+  final ExportContactMessagesUseCase? injectedContactExport;
+
   AdminQuotesCubit({
     required this.auth,
     required this.repo,
     ContactAdminRepository? contactRepo,
+    ExportQuotesUseCase? quotesExport,
+    ExportContactMessagesUseCase? contactExport,
   }) : injectedContactRepo = contactRepo,
+       injectedQuotesExport = quotesExport,
+       injectedContactExport = contactExport,
        super(const AdminQuotesState());
 
   /// The contact console rides the SAME session: its repo defaults to the
@@ -110,6 +184,16 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
   ContactAdminRepository contactRepo() => _contactRepo ??=
       injectedContactRepo ??
       ContactAdminRepository(tokenProvider: () => auth.accessToken());
+
+  ExportQuotesUseCase get quotesExportUseCase =>
+      injectedQuotesExport ?? sl<ExportQuotesUseCase>();
+
+  ExportContactMessagesUseCase get contactExportUseCase =>
+      injectedContactExport ??
+      ExportContactMessagesUseCase(
+        repository: contactRepo(),
+        writer: const ArchiveXlsxWriter(),
+      );
 
   /// A stored refresh token signs the admin straight in; otherwise the
   /// login form is shown.
@@ -180,6 +264,7 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
       state.copyWith(
         clearQuotes: true,
         clearSelected: true,
+        clearFilter: true,
         tab: AdminTab.quotes,
         loading: false,
         checkingSession: false,
@@ -195,6 +280,69 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
 
   void setTab(AdminTab tab) => emit(state.copyWith(tab: tab));
 
+  /// TASK PACK-FILTERS: the caller passes picked range ends; both null
+  /// clears. Mutually independent ends (from-only = "since day X").
+  void setDateFilter({DateTime? from, DateTime? to}) => emit(
+    state.copyWith(filterFrom: from, filterTo: to, clearFilter: false),
+  );
+
+  void clearDateFilter() =>
+      emit(state.copyWith(clearFilter: true, filterFrom: null, filterTo: null));
+
+  /// TASK PACK-EXPORT-WIRING: runs the quotes export. Returns the xlsx
+  /// bytes on success (the UI writes + shares the file); null on failure —
+  /// a dead session signs out (same contract as a fetch 401), anything
+  /// else flips [networkError] for the localized snackbar.
+  Future<Uint8List?> exportQuotes({
+    required ExportQuotesUseCase useCase,
+    required QuoteExportHeaders headers,
+  }) async {
+    if (state.exporting) return null;
+    emit(state.copyWith(exporting: true));
+    final result = await useCase(headers: headers);
+    if (isClosed) return null;
+    Uint8List? bytes;
+    QuoteExportFailure? failure;
+    result.fold((f) => failure = f, (b) => bytes = b);
+    if (failure != null) {
+      await _onExportFailure(failure!);
+      return null;
+    }
+    emit(state.copyWith(exporting: false));
+    return bytes;
+  }
+
+  /// Same contract as [exportQuotes], against the contact console's repo.
+  Future<Uint8List?> exportContacts({
+    required ExportContactMessagesUseCase useCase,
+    required ContactExportHeaders headers,
+  }) async {
+    if (state.exporting) return null;
+    emit(state.copyWith(exporting: true));
+    final result = await useCase(headers: headers);
+    if (isClosed) return null;
+    Uint8List? bytes;
+    QuoteExportFailure? failure;
+    result.fold((f) => failure = f, (b) => bytes = b);
+    if (failure != null) {
+      await _onExportFailure(failure!);
+      return null;
+    }
+    emit(state.copyWith(exporting: false));
+    return bytes;
+  }
+
+  Future<void> _onExportFailure(QuoteExportFailure failure) async {
+    emit(state.copyWith(exporting: false));
+    if (failure is QuoteExportUnauthorized) {
+      // Dead/non-admin session mid-export → the login form, same as a
+      // quotes fetch 401. Awaited: the caller checks state right after.
+      await _signedOut();
+    } else {
+      emit(state.copyWith(networkError: true));
+    }
+  }
+
   Future<void> _signedOut() async {
     await auth.signOut();
     if (isClosed) return;
@@ -202,6 +350,7 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
       state.copyWith(
         clearQuotes: true,
         clearSelected: true,
+        clearFilter: true,
         loading: false,
         checkingSession: false,
       ),

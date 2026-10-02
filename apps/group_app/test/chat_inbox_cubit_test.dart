@@ -139,7 +139,8 @@ void main() {
       final convReadsBefore = spy.reads.conversationReads;
       expect(convReadsBefore, 1);
       final msgReadsBefore = spy.reads.messageReads;
-      expect(msgReadsBefore, 1);
+      // Paged select: 1 page read + 1 has-more count.
+      expect(msgReadsBefore, 2);
 
       // The realtime service fires ONE delivered message (the real feed is
       // the listen() source; here the fake socket proves the full wiring).
@@ -230,6 +231,29 @@ class _CountingCache extends ChatCache {
     reads.messageReads++;
     return _inner.messages(conversationId);
   }
+
+  @override
+  Future<List<ChatMessage>> messagesPage(
+    String conversationId, {
+    int limit = ChatCache.messagePageSize,
+    int? beforeExclusiveMs,
+  }) {
+    reads.messageReads++;
+    return _inner.messagesPage(
+      conversationId,
+      limit: limit,
+      beforeExclusiveMs: beforeExclusiveMs,
+    );
+  }
+
+  @override
+  Future<int> messageCount(String conversationId, {int? beforeExclusiveMs}) {
+    reads.messageReads++;
+    return _inner.messageCount(
+      conversationId,
+      beforeExclusiveMs: beforeExclusiveMs,
+    );
+  }
 }
 
 /// Minimal fake socket for the end-to-end handler wiring test.
@@ -254,6 +278,14 @@ class _InboxFakeSocket implements ChatRealtimeSocket {
     required void Function(Map<String, dynamic> newRow) onChange,
   }) {
     callbacks['conversations:$customerId'] = onChange;
+    return _NoopSub();
+  }
+
+  @override
+  ChatRealtimeSubscription subscribeStaffConversations({
+    required void Function(Map<String, dynamic> newRow) onChange,
+  }) {
+    callbacks['conversations:staff'] = onChange;
     return _NoopSub();
   }
 

@@ -5,8 +5,9 @@ import 'chat_models.dart';
 import 'chat_tables.dart';
 
 /// Local chat cache (G4a v1): mirror server rows into Drift, key the local
-/// send status by client_message_id. Read helpers exist for the inbox task
-/// (G4c); today the realtime service is the only writer.
+/// send status by client_message_id. The realtime service and the local
+/// send path are the writers; the inbox/thread cubits read through the
+/// helpers below (full list for the inbox, paged reads for the thread).
 class ChatCache {
   final ChatDatabase db;
 
@@ -77,6 +78,53 @@ class ChatCache {
             ..where((tbl) => tbl.conversationId.equals(conversationId))
             ..orderBy([(tbl) => OrderingTerm.asc(tbl.createdAt)]))
           .get();
+
+  /// Page size for the paged thread read — the thread view loads the LAST
+  /// page first and walks backwards via [loadEarlierMessages] in the cubit.
+  static const messagePageSize = 50;
+
+  /// One page of [conversationId]'s messages, ASCENDING (the thread order),
+  /// taken from the newest `limit` rows at or before [beforeExclusiveMs]
+  /// (null = the newest page). The DESC+limit select reads only the tail of
+  /// the thread; the reversal restores the cache-ascending contract.
+  Future<List<ChatMessage>> messagesPage(
+    String conversationId, {
+    int limit = messagePageSize,
+    int? beforeExclusiveMs,
+  }) async {
+    final rows =
+        await (db.select(db.chatMessages)
+              ..where(
+                (tbl) =>
+                    tbl.conversationId.equals(conversationId) &
+                    (beforeExclusiveMs == null
+                        ? const Constant(true)
+                        : tbl.createdAt.isSmallerThanValue(beforeExclusiveMs)),
+              )
+              ..orderBy([(tbl) => OrderingTerm.desc(tbl.createdAt)])
+              ..limit(limit))
+            .get();
+    return rows.reversed.toList();
+  }
+
+  /// How many messages [conversationId] has strictly before
+  /// [beforeExclusiveMs] (or in total when null) — the has-more signal for
+  /// the thread's load-more affordance.
+  Future<int> messageCount(String conversationId, {int? beforeExclusiveMs}) {
+    final countExp = db.chatMessages.id.count();
+    final query =
+        db.chatMessages.selectOnly()
+          ..addColumns([countExp])
+          ..where(
+            db.chatMessages.conversationId.equals(conversationId) &
+                (beforeExclusiveMs == null
+                    ? const Constant(true)
+                    : db.chatMessages.createdAt.isSmallerThanValue(
+                        beforeExclusiveMs,
+                      )),
+          );
+    return query.getSingle().then((r) => r.read(countExp) ?? 0);
+  }
 
   Future<ChatMessage?> messageByClientMessageId(String clientMessageId) =>
       (db.select(db.chatMessages)

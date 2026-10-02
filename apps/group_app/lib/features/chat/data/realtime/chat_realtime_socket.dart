@@ -21,6 +21,17 @@ abstract class ChatRealtimeSocket {
     required void Function(Map<String, dynamic> newRow) onChange,
   });
 
+  /// INSERT + UPDATE events on public.conversations for the signed-in STAFF
+  /// member — deliberately UNFILTERED: the customer_id eq-filter used for
+  /// customers cannot express the staff predicate (queued OR assigned-to-me
+  /// OR admin). Realtime enforces the same `conversations_read` RLS the
+  /// REST API does, so an unfiltered subscription only ever delivers rows
+  /// the member is allowed to see; the client re-filters with
+  /// `staffQueueVisible` for rendering.
+  ChatRealtimeSubscription subscribeStaffConversations({
+    required void Function(Map<String, dynamic> newRow) onChange,
+  });
+
   Future<void> close();
 }
 
@@ -119,6 +130,45 @@ class SupabaseRealtimeSocket implements ChatRealtimeSocket {
     value: customerId,
     onChange: onChange,
   );
+
+  @override
+  ChatRealtimeSubscription subscribeStaffConversations({
+    required void Function(Map<String, dynamic> newRow) onChange,
+  }) {
+    // ONE channel carrying both event kinds — INSERT (a new queued thread)
+    // and UPDATE (assign/close/mode flips). A single unsubscribe tears the
+    // whole staff feed down.
+    final channel = _client.channel(
+      'public:conversations:staff',
+      const RealtimeChannelConfig(),
+    );
+    for (final event in const [
+      PostgresChangeEvent.insert,
+      PostgresChangeEvent.update,
+    ]) {
+      channel.onPostgresChanges(
+        event: event,
+        schema: 'public',
+        table: 'conversations',
+        callback: (payload) {
+          try {
+            onChange(Map<String, dynamic>.from(payload.newRecord));
+          } catch (e) {
+            onSubscriptionError?.call(e);
+          }
+        },
+      );
+    }
+    channel.subscribe((status, error) {
+      if (status == RealtimeSubscribeStatus.channelError ||
+          status == RealtimeSubscribeStatus.timedOut) {
+        onSubscriptionError?.call(
+          error ?? StateError('realtime subscribe $status on staff feed'),
+        );
+      }
+    });
+    return _ChannelSubscription(channel);
+  }
 
   @override
   Future<void> close() => _client.disconnect();

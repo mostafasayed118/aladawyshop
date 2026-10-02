@@ -1,13 +1,21 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../contact/contact_admin_repository.dart';
 import '../contact/contact_admin_section.dart';
 import '../data/pack_admin_auth.dart';
 import '../data/pack_admin_repository.dart';
+import '../export/domain/export_contact_messages_usecase.dart';
+import '../export/domain/export_quotes_usecase.dart';
+import '../export/domain/quote_export_headers.dart';
 import 'admin_login_form.dart';
 import 'admin_quote_details.dart';
 import 'admin_quote_list.dart';
@@ -35,19 +43,34 @@ class AdminQuotesScreen extends StatelessWidget {
   /// SAME [auth] boundary (the /admin route injects auth from sl). Tests
   /// inject a dio-backed fake here; router/injection stay untouched.
   final ContactAdminRepository? contactRepo;
+
+  /// TASK PACK-EXPORT-WIRING: the quotes export use case — defaults to the
+  /// DI-registered one; tests inject a fake. Null-aware: the cubit carries
+  /// whatever the screen got.
+  final ExportQuotesUseCase? quotesExport;
+
+  /// The contact-messages export — defaults to a use case over this
+  /// screen's [contactRepo] + [ArchiveXlsxWriter]; tests inject a fake.
+  final ExportContactMessagesUseCase? contactExport;
   const AdminQuotesScreen({
     super.key,
     required this.repo,
     required this.auth,
     this.contactRepo,
+    this.quotesExport,
+    this.contactExport,
   });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          AdminQuotesCubit(auth: auth, repo: repo, contactRepo: contactRepo)
-            ..boot(),
+      create: (_) => AdminQuotesCubit(
+        auth: auth,
+        repo: repo,
+        contactRepo: contactRepo,
+        quotesExport: quotesExport,
+        contactExport: contactExport,
+      )..boot(),
       child: const _AdminQuotesView(),
     );
   }
@@ -61,6 +84,106 @@ class _AdminQuotesView extends StatelessWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(context.str.packAdminCopied)));
+  }
+
+  /// TASK PACK-FILTERS: Material date-range picker (localized by the app
+  /// locale — no custom strings needed). Dismissal keeps the current
+  /// filter; picking a range applies it; sign-out resets (cubit contract).
+  Future<void> _pickDateFilter(
+    BuildContext context,
+    AdminQuotesCubit cubit,
+  ) async {
+    final state = cubit.state;
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2024),
+      lastDate: DateTime(now.year + 1),
+      currentDate: now,
+      initialDateRange: (state.filterFrom != null && state.filterTo != null)
+          ? DateTimeRange(start: state.filterFrom!, end: state.filterTo!)
+          : null,
+    );
+    if (picked == null) return;
+    cubit.setDateFilter(from: picked.start, to: picked.end);
+  }
+
+  /// TASK PACK-EXPORT-WIRING: build the localized headers for the active
+  /// tab, run the matching use case, write the bytes to a temp file and
+  /// open the share sheet — the exact shop_app quote-PDF pattern
+  /// (share_plus v13 needs a real file on disk). A share-sheet absence
+  /// (desktop/test) is a silent no-op; failures surface the localized
+  /// load-error snackbar; a dead session lands back on the login form via
+  /// the cubit's 401 contract.
+  Future<void> _export(
+    BuildContext context,
+    AdminQuotesCubit cubit,
+    AdminTab tab,
+  ) async {
+    final str = context.str;
+    final messenger = ScaffoldMessenger.of(context);
+    final Uint8List? bytes;
+    if (tab == AdminTab.quotes) {
+      bytes = await cubit.exportQuotes(
+        useCase: cubit.quotesExportUseCase,
+        headers: QuoteExportHeaders(
+          sheetName: str.packContactAdminQuotesTab,
+          reference: str.packAdminColRef,
+          customer: str.packAdminColName,
+          company: str.packFieldCompany,
+          product: str.packAdminColProduct,
+          quantity: str.packStepQuantity,
+          email: str.packFieldEmail,
+          phone: str.packFieldPhone,
+          notes: str.packFieldNotes,
+          date: str.packAdminColDate,
+        ),
+      );
+    } else {
+      bytes = await cubit.exportContacts(
+        useCase: cubit.contactExportUseCase,
+        headers: ContactExportHeaders(
+          sheetName: str.packContactAdminMessagesTab,
+          reference: str.packAdminColRef,
+          name: str.packAdminColName,
+          email: str.packFieldEmail,
+          phone: str.packFieldPhone,
+          message: str.packContactAdminMessageSection,
+          date: str.packAdminColDate,
+        ),
+      );
+    }
+    if (bytes == null) {
+      if (!cubit.isClosed && cubit.state.networkError && context.mounted) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(str.packAdminLoadError)));
+      }
+      return;
+    }
+    try {
+      final dir = await getTemporaryDirectory();
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      final name = tab == AdminTab.quotes
+          ? 'pack-quotes-$stamp.xlsx'
+          : 'pack-contact-messages-$stamp.xlsx';
+      final file = File('${dir.path}/$name');
+      await file.writeAsBytes(bytes, flush: true);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile(
+              file.path,
+              mimeType:
+                  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ),
+          ],
+        ),
+      );
+    } catch (_) {
+      // Share sheet unavailable (desktop/test) — the file is still written;
+      // no-op rather than a dead-end error.
+    }
   }
 
   void _openDetails(BuildContext context, PackAdminQuote q) {
@@ -118,12 +241,38 @@ class _AdminQuotesView extends StatelessWidget {
       appBar: AdawyAppBar(
         title: str.packAdminTitle,
         actions: [
-          if (state.signedIn)
+          if (state.signedIn) ...[
+            // TASK PACK-FILTERS: date-range filter over the loaded quotes
+            // (in-memory only). Active filter = filled icon.
+            if (state.tab == AdminTab.quotes)
+              IconButton(
+                icon: Icon(
+                  (state.filterFrom == null && state.filterTo == null)
+                      ? Icons.filter_alt_outlined
+                      : Icons.filter_alt,
+                ),
+                onPressed: () => _pickDateFilter(context, cubit),
+              ),
+            // TASK PACK-EXPORT-WIRING: export the active console's rows to
+            // xlsx and open the share sheet.
+            IconButton(
+              icon: state.exporting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.ios_share),
+              onPressed: state.exporting
+                  ? null
+                  : () => unawaited(_export(context, cubit, state.tab)),
+            ),
             IconButton(
               tooltip: str.packAdminSignOut,
               icon: const Icon(Icons.logout_rounded),
               onPressed: () => cubit.signOut(),
             ),
+          ],
         ],
       ),
       body: state.checkingSession
@@ -215,7 +364,9 @@ class _QuotesBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final quotes = state.quotes!;
+    // TASK PACK-FILTERS: bodies render the in-memory FILTERED list — the
+    // raw fetch stays untouched (no API change).
+    final quotes = state.filteredQuotes;
     if (quotes.isEmpty) {
       return Center(child: Text(str.packAdminEmpty));
     }
