@@ -161,14 +161,27 @@ class _AdminQuotesView extends StatelessWidget {
       }
       return;
     }
+    // PACK-GROUP-VERIFY: write and share get SEPARATE guards — a file
+    // failure must surface (it used to be swallowed as a silent success),
+    // while a missing share sheet (desktop/test) stays a silent no-op.
+    final File file;
     try {
       final dir = await getTemporaryDirectory();
       final stamp = DateTime.now().millisecondsSinceEpoch;
       final name = tab == AdminTab.quotes
           ? 'pack-quotes-$stamp.xlsx'
           : 'pack-contact-messages-$stamp.xlsx';
-      final file = File('${dir.path}/$name');
+      file = File('${dir.path}/$name');
       await file.writeAsBytes(bytes, flush: true);
+    } catch (_) {
+      if (context.mounted && !cubit.isClosed) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(str.packAdminLoadError)));
+      }
+      return;
+    }
+    try {
       await SharePlus.instance.share(
         ShareParams(
           files: [

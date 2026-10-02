@@ -224,6 +224,40 @@ void main() {
       expect(writer.lastRows, isEmpty);
     });
 
+    test(
+      'the fetch carries the FULL bounded-ALL cap — limit=10000, not the '
+      '100-row repository default (PACK-GROUP-VERIFY truncation fix)',
+      () async {
+        final (dio, adapter) = _mockedHttp();
+        // A strict query match: a wrong limit never finds a handler and the
+        // request fails → the test goes red.
+        adapter.onGet(
+          '/pack_quotes',
+          queryParameters: {
+            'company_id': 'eq.pack',
+            'select':
+                'reference,product,layers,shape,size,material,finish,extras,'
+                'quantity,first_name,last_name,company,country,email,phone,'
+                'notes,created_at',
+            'order': 'created_at.desc',
+            'limit': ExportQuotesUseCase.exportRowCap,
+          },
+          (server) => server.reply(200, []),
+        );
+        final useCase = ExportQuotesUseCase(
+          repository: PackAdminRepository(
+            dio: dio,
+            tokenProvider: () async => 'test-jwt',
+          ),
+          writer: _RecordingWriter(),
+        );
+
+        final result = await useCase(headers: _headers);
+
+        expect(result.isRight(), isTrue);
+      },
+    );
+
     test('401 maps to QuoteExportUnauthorized', () async {
       final (dio, adapter) = _mockedHttp();
       adapter.onGet(

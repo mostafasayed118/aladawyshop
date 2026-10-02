@@ -80,7 +80,16 @@ class ExportContactRow {
 /// [ExportQuotesUseCase]) into a single xlsx sheet through the SAME
 /// [ArchiveXlsxWriter]. An empty list is a SUCCESS producing a
 /// headers-only file, never a failure.
+///
+/// PACK-GROUP-VERIFY: the fetch carries an EXPLICIT [exportRowCap] — the
+/// repository default (100) silently truncated the sheet. The cap is the
+/// documented bounded-ALL contract of this MVP export.
 class ExportContactMessagesUseCase {
+  /// Upper bound on rows pulled for one export — an honest bounded-ALL
+  /// (the console list itself pages at 100; an export walking back months
+  /// of history stays far below this).
+  static const exportRowCap = 10000;
+
   final ContactAdminRepository _repository;
   final ArchiveXlsxWriter _writer;
 
@@ -95,7 +104,7 @@ class ExportContactMessagesUseCase {
   }) async {
     final List<ContactAdminMessage> messages;
     try {
-      messages = await _repository.fetchMessages();
+      messages = await _repository.fetchMessages(limit: exportRowCap);
     } on ContactAdminUnauthorized {
       return const Left(QuoteExportUnauthorized());
     } on FormatException {

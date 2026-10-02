@@ -236,22 +236,29 @@ class _CountingCache extends ChatCache {
   Future<List<ChatMessage>> messagesPage(
     String conversationId, {
     int limit = ChatCache.messagePageSize,
-    int? beforeExclusiveMs,
+    int? beforeCreatedAtMs,
+    String? beforeId,
   }) {
     reads.messageReads++;
     return _inner.messagesPage(
       conversationId,
       limit: limit,
-      beforeExclusiveMs: beforeExclusiveMs,
+      beforeCreatedAtMs: beforeCreatedAtMs,
+      beforeId: beforeId,
     );
   }
 
   @override
-  Future<int> messageCount(String conversationId, {int? beforeExclusiveMs}) {
+  Future<int> messageCount(
+    String conversationId, {
+    int? beforeCreatedAtMs,
+    String? beforeId,
+  }) {
     reads.messageReads++;
     return _inner.messageCount(
       conversationId,
-      beforeExclusiveMs: beforeExclusiveMs,
+      beforeCreatedAtMs: beforeCreatedAtMs,
+      beforeId: beforeId,
     );
   }
 }

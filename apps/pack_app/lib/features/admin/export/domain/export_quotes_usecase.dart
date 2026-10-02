@@ -12,7 +12,15 @@ import 'xlsx_writer.dart';
 /// Exports ALL incoming admin quotes (no filters — MVP) into a single xlsx
 /// sheet. An empty quote list is a SUCCESS producing a headers-only file,
 /// never a failure.
+///
+/// PACK-GROUP-VERIFY: the fetch carries an EXPLICIT [exportRowCap] — the
+/// repository default (100) silently truncated the sheet. The cap is the
+/// documented bounded-ALL contract of this MVP export.
 class ExportQuotesUseCase {
+  /// Upper bound on rows pulled for one export (mirrors
+  /// [ExportContactMessagesUseCase.exportRowCap]).
+  static const exportRowCap = 10000;
+
   final PackAdminRepository _repository;
   final XlsxWriter _writer;
 
@@ -22,7 +30,7 @@ class ExportQuotesUseCase {
   }) async {
     final List<PackAdminQuote> quotes;
     try {
-      quotes = await _repository.fetchQuotes();
+      quotes = await _repository.fetchQuotes(limit: exportRowCap);
     } on PackAdminUnauthorized {
       return const Left(QuoteExportUnauthorized());
     } on FormatException {

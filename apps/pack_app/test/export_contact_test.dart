@@ -124,6 +124,30 @@ void main() {
       expect(sheet, isNot(contains('<row r="2">')));
     });
 
+    test(
+      'the fetch carries the FULL bounded-ALL cap — limit=10000, not the '
+      '100-row repository default (PACK-GROUP-VERIFY truncation fix)',
+      () async {
+        final (dio, adapter) = _mockedHttp();
+        // A strict query match: a wrong limit never finds a handler and the
+        // request fails → the test goes red.
+        adapter.onGet(
+          '/pack_contact_messages',
+          queryParameters: {
+            'select': 'ref,name,email,phone,message,created_at',
+            'order': 'created_at.desc',
+            'limit': ExportContactMessagesUseCase.exportRowCap,
+          },
+          (server) => server.reply(200, []),
+        );
+        final result = await ExportContactMessagesUseCase(
+          repository: _contactRepo(dio),
+          writer: const ArchiveXlsxWriter(),
+        )(headers: _headers);
+        expect(result.isRight(), isTrue);
+      },
+    );
+
     test('401/403 maps to QuoteExportUnauthorized', () async {
       final (dio, adapter) = _mockedHttp();
       adapter.onGet(

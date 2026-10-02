@@ -140,6 +140,15 @@ class _GroupChatPageState extends State<GroupChatPage> {
     final identity = state.identity;
     if (identity == null) return;
     final token = await sl<ChatAuthBoundary>().accessToken();
+    // RACE GUARD (PACK-GROUP-VERIFY): the token fetch awaits — a sign-out
+    // that landed meanwhile must not resurrect a subscription on a stale
+    // JWT (stop() already tore the session plumbing down).
+    final current = sl<ChatAuthCubit>().state;
+    if (current.status == ChatAuthStatus.signedOut ||
+        current.status == ChatAuthStatus.unknown ||
+        current.identity == null) {
+      return;
+    }
     if (token == null || token.isEmpty) return;
     await sl<ChatRealtimeService>().startForCustomer(
       customerId: identity.userId,
@@ -150,9 +159,18 @@ class _GroupChatPageState extends State<GroupChatPage> {
   /// The STAFF feed starts only once the staff directory confirms the role
   /// (it loads after sign-in) — the service is idempotent, so repeated
   /// readiness emissions never re-subscribe. RLS scopes what arrives; the
-  /// queue view re-filters with `staffQueueVisible`.
+  /// queue view re-filters with `staffQueueVisible`. Same sign-out race
+  /// guard as [_startRealtime] + a readiness re-check after the awaits.
   Future<void> _startStaffRealtime() async {
     final token = await sl<ChatAuthBoundary>().accessToken();
+    final authed = sl<ChatAuthCubit>().state;
+    final staff = sl<StaffDirectoryCubit>().state;
+    if (authed.status == ChatAuthStatus.signedOut ||
+        authed.status == ChatAuthStatus.unknown ||
+        authed.identity == null) {
+      return;
+    }
+    if (staff.status != StaffDirectoryStatus.ready || !staff.isStaff) return;
     if (token == null || token.isEmpty) return;
     await sl<ChatRealtimeService>().startForStaff(accessToken: token);
   }

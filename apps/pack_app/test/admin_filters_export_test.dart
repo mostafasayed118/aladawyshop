@@ -1,8 +1,9 @@
-import 'dart:typed_data';
+import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
@@ -193,6 +194,20 @@ void main() {
       expect(cubit.state.filterFrom, isNull);
     });
 
+    test('setDateFilter with no ends clears (documented contract)', () async {
+      await cubit.boot();
+      final day = DateTime.fromMillisecondsSinceEpoch(1790700000000);
+      final dayStart = DateTime(day.year, day.month, day.day);
+      cubit.setDateFilter(from: dayStart, to: dayStart);
+      expect(cubit.state.filteredQuotes, hasLength(1));
+      // Both null = clear — the original implementation silently kept the
+      // stale filter (PACK-GROUP-VERIFY).
+      cubit.setDateFilter();
+      expect(cubit.state.filterFrom, isNull);
+      expect(cubit.state.filterTo, isNull);
+      expect(cubit.state.filteredQuotes, hasLength(2));
+    });
+
     test(
       'exportQuotes success returns the bytes and never flips the error flag',
       () async {
@@ -245,6 +260,26 @@ void main() {
   });
 
   group('AdminQuotesScreen — TASK PACK-EXPORT-WIRING (widget)', () {
+    /// Mocks the path_provider method channel — [writeSucceeds] false makes
+    /// getTemporaryDirectory throw (the silent-success regression harness).
+    /// No extra dev dependency: the raw method channel is the seam.
+    void mockTempDir(WidgetTester tester, {required bool writeSucceeds}) {
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        writeSucceeds
+            ? (call) async => switch (call.method) {
+                'getTemporaryDirectory' => Directory.systemTemp
+                    .createTempSync('pack_export_test')
+                    .path,
+                _ => null,
+              }
+            : (call) async => throw PlatformException(code: 'unavailable'),
+      );
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null));
+    }
+
     Future<void> pumpAdmin(
       WidgetTester tester, {
       required PackAdminRepository repo,
@@ -254,10 +289,12 @@ void main() {
       ContactAdminRepository? contactRepo,
       Size physicalSize = const Size(1170, 2532),
       double devicePixelRatio = 3.0,
+      bool tempDirWorks = true,
     }) async {
       tester.view.physicalSize = physicalSize;
       tester.view.devicePixelRatio = devicePixelRatio;
       addTearDown(tester.view.reset);
+      mockTempDir(tester, writeSucceeds: tempDirWorks);
       final router = GoRouter(
         initialLocation: '/admin',
         routes: [
@@ -330,6 +367,34 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('تعذر التحميل — جرب تاني'), findsOneWidget);
+    });
+
+    testWidgets('FILE-WRITE failure surfaces the localized error too — '
+        'never a silent success (PACK-GROUP-VERIFY)', (tester) async {
+      final (dio, adapter) = _mockedHttp();
+      adapter.onGet(
+        '/pack_quotes',
+        (server) => server.reply(200, [_quoteA]),
+      );
+      await pumpAdmin(
+        tester,
+        repo: _repo(dio),
+        auth: FakePackAdminAuth(signedIn: true),
+        quotesExport: _FakeQuotesExport(),
+        tempDirWorks: false, // getTemporaryDirectory throws
+      );
+      await tester.tap(find.byIcon(Icons.ios_share));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('تعذر التحميل — جرب تاني'), findsOneWidget);
+      // And the export action is re-enabled (the spinner cleared).
+      final button = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.ios_share),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(button.onPressed, isNotNull);
     });
 
     testWidgets('messages tab export routes to the contact use case',

@@ -84,46 +84,75 @@ class ChatCache {
   static const messagePageSize = 50;
 
   /// One page of [conversationId]'s messages, ASCENDING (the thread order),
-  /// taken from the newest `limit` rows at or before [beforeExclusiveMs]
-  /// (null = the newest page). The DESC+limit select reads only the tail of
-  /// the thread; the reversal restores the cache-ascending contract.
+  /// taken from the newest `limit` rows strictly before the COMPOSITE cursor
+  /// ([beforeCreatedAtMs], [beforeId]) in the (createdAt DESC, id DESC) total
+  /// order (null cursor = the newest page). The DESC+limit select reads only
+  /// the tail of the thread; the reversal restores the cache-ascending
+  /// contract.
+  ///
+  /// WHY COMPOSITE (PACK-GROUP-VERIFY): a scalar createdAt cursor silently
+  /// drops rows TIED at the page boundary (same-millisecond stamps — the
+  /// pull-paging lesson: a scalar cursor skips every tied row). The
+  /// (createdAt, id) pair is a total order, so a page boundary can never
+  /// duplicate or skip a row. A null [beforeId] degrades to the pure
+  /// timestamp bound (used by direct count probes).
   Future<List<ChatMessage>> messagesPage(
     String conversationId, {
     int limit = messagePageSize,
-    int? beforeExclusiveMs,
+    int? beforeCreatedAtMs,
+    String? beforeId,
   }) async {
     final rows =
         await (db.select(db.chatMessages)
               ..where(
                 (tbl) =>
                     tbl.conversationId.equals(conversationId) &
-                    (beforeExclusiveMs == null
-                        ? const Constant(true)
-                        : tbl.createdAt.isSmallerThanValue(beforeExclusiveMs)),
+                    _beforeCursor(tbl, beforeCreatedAtMs, beforeId),
               )
-              ..orderBy([(tbl) => OrderingTerm.desc(tbl.createdAt)])
+              ..orderBy([
+                (tbl) => OrderingTerm.desc(tbl.createdAt),
+                (tbl) => OrderingTerm.desc(tbl.id),
+              ])
               ..limit(limit))
             .get();
     return rows.reversed.toList();
   }
 
-  /// How many messages [conversationId] has strictly before
-  /// [beforeExclusiveMs] (or in total when null) — the has-more signal for
-  /// the thread's load-more affordance.
-  Future<int> messageCount(String conversationId, {int? beforeExclusiveMs}) {
+  /// How many messages [conversationId] exist strictly before the composite
+  /// cursor (or in total when null) — the has-more signal for the thread's
+  /// load-more affordance. Same total order as [messagesPage].
+  Future<int> messageCount(
+    String conversationId, {
+    int? beforeCreatedAtMs,
+    String? beforeId,
+  }) {
     final countExp = db.chatMessages.id.count();
     final query =
         db.chatMessages.selectOnly()
           ..addColumns([countExp])
           ..where(
             db.chatMessages.conversationId.equals(conversationId) &
-                (beforeExclusiveMs == null
-                    ? const Constant(true)
-                    : db.chatMessages.createdAt.isSmallerThanValue(
-                        beforeExclusiveMs,
-                      )),
+                _beforeCursor(
+                  db.chatMessages,
+                  beforeCreatedAtMs,
+                  beforeId,
+                ),
           );
     return query.getSingle().then((r) => r.read(countExp) ?? 0);
+  }
+
+  Expression<bool> _beforeCursor(
+    ChatMessages tbl,
+    int? beforeCreatedAtMs,
+    String? beforeId,
+  ) {
+    if (beforeCreatedAtMs == null) return const Constant(true);
+    final strict = tbl.createdAt.isSmallerThanValue(beforeCreatedAtMs);
+    final id = beforeId;
+    if (id == null) return strict;
+    return strict |
+        (tbl.createdAt.equals(beforeCreatedAtMs) &
+            tbl.id.isSmallerThanValue(id));
   }
 
   Future<ChatMessage?> messageByClientMessageId(String clientMessageId) =>

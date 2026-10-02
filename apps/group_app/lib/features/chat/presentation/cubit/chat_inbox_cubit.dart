@@ -97,33 +97,56 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
   /// Opens [conversationId] and loads the NEWEST cache page of its messages
   /// (oldest-first within the page — the cache ordering contract). Earlier
   /// history walks in through [loadEarlierMessages].
+  ///
+  /// RACE GUARD (PACK-GROUP-VERIFY): both cache reads await — the user can
+  /// open another thread meanwhile. After the awaits the selection is
+  /// re-checked; a stale page never overwrites the newer selection.
   Future<void> select(String conversationId) async {
-    emit(state.copyWith(selectedId: conversationId, messagesLoading: true));
+    // earlierLoading: false — a thread switch abandons any in-flight
+    // load-earlier; the flag must never leak into the new thread's state.
+    emit(
+      state.copyWith(
+        selectedId: conversationId,
+        messagesLoading: true,
+        earlierLoading: false,
+      ),
+    );
     try {
       final msgs = await _cache.messagesPage(conversationId);
+      final head = msgs.isEmpty ? null : msgs.first;
       final hasEarlier = await _cache.messageCount(
         conversationId,
-        beforeExclusiveMs: msgs.isEmpty ? null : msgs.first.createdAt,
+        beforeCreatedAtMs: head?.createdAt,
+        beforeId: head?.id,
       );
-      if (isClosed) return;
+      if (isClosed || state.selectedId != conversationId) return;
       emit(
         state.copyWith(
           messages: msgs,
           messagesLoading: false,
           hasEarlierMessages: hasEarlier > 0,
+          earlierLoading: false,
         ),
       );
     } catch (_) {
-      if (isClosed) return;
-      emit(state.copyWith(messagesLoading: false));
+      if (isClosed || state.selectedId != conversationId) return;
+      emit(state.copyWith(messagesLoading: false, earlierLoading: false));
     }
   }
 
   /// Loads the previous page of the open thread and PREPENDS it (ascending
   /// order preserved). No-op when nothing is open, a fetch is running, or
-  /// the thread head is already loaded. The guard uses the loaded page's
-  /// first stamp as the exclusive upper bound, so a page boundary can never
-  /// duplicate or skip a row.
+  /// the thread head is already loaded. The cursor is the loaded page's
+  /// first (createdAt, id) pair — the composite total order means a page
+  /// boundary can never duplicate or skip a row (even same-millisecond
+  /// stamps).
+  ///
+  /// RACE GUARDS (PACK-GROUP-VERIFY): (1) the double-tap/mid-flight tap is
+  /// absorbed by [ChatInboxState.earlierLoading]; (2) after the awaits the
+  /// selection is re-checked — a slow page for thread A never lands in
+  /// thread B; (3) a realtime insert that landed mid-load (already patched
+  /// into [ChatInboxState.messages] by [onMessageDelivered]) is deduped by
+  /// id at merge time instead of appearing twice.
   Future<void> loadEarlierMessages() async {
     if (state.earlierLoading ||
         !state.hasEarlierMessages ||
@@ -133,26 +156,34 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     }
     emit(state.copyWith(earlierLoading: true));
     final id = state.selectedId!;
-    final before = state.messages.first.createdAt;
+    final head = state.messages.first;
     try {
       final earlier = await _cache.messagesPage(
         id,
-        beforeExclusiveMs: before,
+        beforeCreatedAtMs: head.createdAt,
+        beforeId: head.id,
       );
+      final newHead = earlier.isEmpty ? head : earlier.first;
       final hasEarlier = await _cache.messageCount(
         id,
-        beforeExclusiveMs: earlier.isEmpty ? before : earlier.first.createdAt,
+        beforeCreatedAtMs: newHead.createdAt,
+        beforeId: newHead.id,
       );
-      if (isClosed) return;
+      if (isClosed || state.selectedId != id) return;
+      final knownIds = {for (final m in state.messages) m.id};
+      final fresh = [
+        for (final e in earlier)
+          if (!knownIds.contains(e.id)) e,
+      ];
       emit(
         state.copyWith(
-          messages: [...earlier, ...state.messages],
+          messages: [...fresh, ...state.messages],
           hasEarlierMessages: hasEarlier > 0,
           earlierLoading: false,
         ),
       );
     } catch (_) {
-      if (isClosed) return;
+      if (isClosed || state.selectedId != id) return;
       emit(state.copyWith(earlierLoading: false));
     }
   }

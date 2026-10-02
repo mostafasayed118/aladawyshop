@@ -281,10 +281,17 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
   void setTab(AdminTab tab) => emit(state.copyWith(tab: tab));
 
   /// TASK PACK-FILTERS: the caller passes picked range ends; both null
-  /// clears. Mutually independent ends (from-only = "since day X").
-  void setDateFilter({DateTime? from, DateTime? to}) => emit(
-    state.copyWith(filterFrom: from, filterTo: to, clearFilter: false),
-  );
+  /// clears (the documented contract — PACK-GROUP-VERIFY: the original
+  /// no-op silently kept a stale filter). When one end is set and the
+  /// other is null, the null end KEEPS its current value (from-only =
+  /// "since day X").
+  void setDateFilter({DateTime? from, DateTime? to}) {
+    if (from == null && to == null) {
+      clearDateFilter();
+      return;
+    }
+    emit(state.copyWith(filterFrom: from, filterTo: to));
+  }
 
   void clearDateFilter() =>
       emit(state.copyWith(clearFilter: true, filterFrom: null, filterTo: null));
