@@ -4,7 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/pack_models.dart';
 
-/// Catalog filter + search state. `category == null` means "All".
+/// Catalog filter + search state — a pure value holder (shop-parity shape):
+/// [copyWith] merges fields verbatim and never touches the product list;
+/// the filtering/lowercasing live in [CatalogCubit].
+/// `category == null` means "All".
 class CatalogState extends Equatable {
   final ProductCategory? category;
   final String query;
@@ -18,32 +21,50 @@ class CatalogState extends Equatable {
 
   bool get isFiltered => category != null || query.isNotEmpty;
 
-  CatalogState copyWith({ProductCategory? category, String? query}) {
-    final cat = category ?? this.category;
-    final q = (query ?? this.query).trim().toLowerCase();
-    final filtered = products.where((p) {
-      final matchesCat = cat == null || p.category == cat;
-      if (!matchesCat) return false;
-      if (q.isEmpty) return true;
-      return p.nameAr.toLowerCase().contains(q) ||
-          p.nameEn.toLowerCase().contains(q) ||
-          p.descAr.toLowerCase().contains(q) ||
-          p.descEn.toLowerCase().contains(q);
-    }).toList();
-    return CatalogState(category: cat, query: q, results: filtered);
-  }
+  CatalogState copyWith({
+    ProductCategory? category,
+    String? query,
+    List<PackProduct>? results,
+  }) => CatalogState(
+    category: category ?? this.category,
+    query: query ?? this.query,
+    results: results ?? this.results,
+  );
 
   @override
   List<Object?> get props => [category, query, results];
 }
 
 class CatalogCubit extends Cubit<CatalogState> {
-  CatalogCubit() : super(CatalogState().copyWith());
+  CatalogCubit() : super(CatalogState());
 
-  /// `null` means "All" — so we cannot go through `copyWith` (which treats
-  /// an explicit null as "keep the old value").
-  void filterBy(ProductCategory? category) =>
-      emit(CatalogState(category: category, query: state.query).copyWith());
-  void search(String query) => emit(state.copyWith(query: query));
-  void reset() => emit(CatalogState(category: null, query: '').copyWith());
+  /// `null` means "All" — emitted directly, not through [CatalogState.copyWith]
+  /// (an explicit null there means "keep the old value").
+  void filterBy(ProductCategory? category) => emit(
+    CatalogState(
+      category: category,
+      query: state.query,
+      results: _filter(category, state.query),
+    ),
+  );
+
+  void search(String query) {
+    final q = query.trim().toLowerCase();
+    emit(state.copyWith(query: q, results: _filter(state.category, q)));
+  }
+
+  void reset() => emit(CatalogState());
+
+  /// Recomputes the visible list over the full mock catalog. [query] is
+  /// already trim()+lowercase() normalized (search normalizes before both
+  /// the state write and this call).
+  List<PackProduct> _filter(ProductCategory? category, String query) =>
+      products.where((p) {
+        if (category != null && p.category != category) return false;
+        if (query.isEmpty) return true;
+        return p.nameAr.toLowerCase().contains(query) ||
+            p.nameEn.toLowerCase().contains(query) ||
+            p.descAr.toLowerCase().contains(query) ||
+            p.descEn.toLowerCase().contains(query);
+      }).toList();
 }
