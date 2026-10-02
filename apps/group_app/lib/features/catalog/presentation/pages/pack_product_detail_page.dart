@@ -8,6 +8,7 @@ import 'package:get_it/get_it.dart';
 import '../../../../shared/content/catalog_models.dart';
 import '../../../../shared/utils/launch_external.dart';
 import '../../../../shared/utils/share_product.dart';
+import '../../../../shared/widgets/async_status_view.dart';
 import '../../../companies/presentation/cubit/companies_cubit.dart';
 import '../cubit/catalog_cubit.dart';
 
@@ -117,25 +118,28 @@ class _PackDetailViewState extends State<_PackDetailView> {
       ),
       body: BlocBuilder<CatalogCubit, CatalogState>(
         builder: (context, state) {
-          switch (state.status) {
-            case CatalogStatus.initial:
-            case CatalogStatus.loading:
-              return const Center(child: CircularProgressIndicator());
-            case CatalogStatus.failure:
-              return Center(child: Text(str.groupLoadError));
-            case CatalogStatus.ready:
-              final product = state.content!.packProducts
-                  .where((p) => p.slug == widget.slug)
-                  .toList();
-              if (product.isEmpty) {
-                return Center(child: Text(str.groupProductNotFound));
-              }
-              return _DetailBody(
-                product: product.first,
-                layers: state.content!.laminateLayers,
-                scroll: _scroll,
-              );
-          }
+          final product = state.status == CatalogStatus.ready
+              ? state.content!.packProducts
+                    .where((p) => p.slug == widget.slug)
+                    .firstOrNull
+              : null;
+          return AsyncStatusView(
+            loading:
+                state.status == CatalogStatus.initial ||
+                    state.status == CatalogStatus.loading
+                ? const Center(child: CircularProgressIndicator())
+                : null,
+            failureText: str.groupLoadError,
+            ready: state.status == CatalogStatus.ready
+                ? product != null
+                      ? _DetailBody(
+                          product: product,
+                          layers: state.content!.laminateLayers,
+                          scroll: _scroll,
+                        )
+                      : Center(child: Text(str.groupProductNotFound))
+                : null,
+          );
         },
       ),
     );

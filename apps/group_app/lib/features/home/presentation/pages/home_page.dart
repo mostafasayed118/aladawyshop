@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../../shared/content/group_content_models.dart';
+import '../../../../shared/widgets/async_status_view.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/companies_strip.dart';
 import '../widgets/contact_footer.dart';
@@ -56,39 +57,18 @@ class _HomeViewState extends State<_HomeView> {
       appBar: AdawyAppBar(title: str.groupAppName),
       body: BlocBuilder<HomeCubit, HomeState>(
         builder: (context, state) {
-          switch (state.status) {
-            case HomeStatus.loading:
-              return const Center(child: CircularProgressIndicator());
-            case HomeStatus.failure:
-              return _ErrorView(
-                onRetry: () => context.read<HomeCubit>().load(),
-              );
-            case HomeStatus.ready:
-              return _HomeBody(content: state.content!, scroll: _scroll);
-          }
+          return AsyncStatusView(
+            loading: state.status == HomeStatus.loading
+                ? const Center(child: CircularProgressIndicator())
+                : null,
+            failureText: str.groupLoadError,
+            failureStyle: Theme.of(context).textTheme.bodyLarge,
+            onRetry: () => context.read<HomeCubit>().load(),
+            ready: state.status == HomeStatus.ready
+                ? _HomeBody(content: state.content!, scroll: _scroll)
+                : null,
+          );
         },
-      ),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  final VoidCallback onRetry;
-  const _ErrorView({required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            context.str.groupLoadError,
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 12),
-          FilledButton(onPressed: onRetry, child: Text(context.str.retry)),
-        ],
       ),
     );
   }

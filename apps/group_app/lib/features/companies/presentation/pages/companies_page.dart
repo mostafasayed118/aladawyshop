@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/content/group_content_models.dart';
+import '../../../../shared/widgets/async_status_view.dart';
 import '../cubit/companies_cubit.dart';
 
 /// Companies tab — the published ecosystem directory. Structural cap =
@@ -35,70 +36,60 @@ class _CompaniesView extends StatelessWidget {
       appBar: AdawyAppBar(title: str.groupNavCompanies),
       body: BlocBuilder<CompaniesCubit, CompaniesState>(
         builder: (context, state) {
-          switch (state.status) {
-            case CompaniesStatus.loading:
-              return const Center(child: CircularProgressIndicator());
-            case CompaniesStatus.failure:
-              return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      context.str.groupLoadError,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () => context.read<CompaniesCubit>().load(),
-                      child: Text(context.str.retry),
-                    ),
-                  ],
-                ),
-              );
-            case CompaniesStatus.ready:
-              final companies = state.content!.companies;
-              return CustomScrollView(
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                    sliver: SliverToBoxAdapter(
-                      child: SectionHeader(
-                        title: str.groupCompaniesSection,
-                        count: companies.length,
-                      ),
-                    ),
-                  ),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                    sliver: SliverToBoxAdapter(
-                      child: Text(
-                        str.groupCompaniesSub,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                  ),
-                  SliverPadding(
-                    padding: const EdgeInsets.all(16),
-                    sliver: SliverLayoutBuilder(
-                      builder: (context, constraints) => SliverGrid(
-                        gridDelegate: adawyGridDelegate(
-                          constraints.crossAxisExtent,
-                          mobileColumns: 2,
-                          tabletColumns: 3,
-                          desktopColumns: 4,
-                          childAspectRatio: 0.72,
-                        ),
-                        delegate: SliverChildBuilderDelegate(
-                          (context, i) =>
-                              _CompanyGridCard(company: companies[i]),
-                          childCount: companies.length,
+          final companies = state.status == CompaniesStatus.ready
+              ? state.content!.companies
+              : null;
+          return AsyncStatusView(
+            loading: state.status == CompaniesStatus.loading
+                ? const Center(child: CircularProgressIndicator())
+                : null,
+            failureText: str.groupLoadError,
+            failureStyle: Theme.of(context).textTheme.bodyLarge,
+            onRetry: () => context.read<CompaniesCubit>().load(),
+            ready: companies == null
+                ? null
+                : CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                        sliver: SliverToBoxAdapter(
+                          child: SectionHeader(
+                            title: str.groupCompaniesSection,
+                            count: companies.length,
+                          ),
                         ),
                       ),
-                    ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                        sliver: SliverToBoxAdapter(
+                          child: Text(
+                            str.groupCompaniesSub,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.all(16),
+                        sliver: SliverLayoutBuilder(
+                          builder: (context, constraints) => SliverGrid(
+                            gridDelegate: adawyGridDelegate(
+                              constraints.crossAxisExtent,
+                              mobileColumns: 2,
+                              tabletColumns: 3,
+                              desktopColumns: 4,
+                              childAspectRatio: 0.72,
+                            ),
+                            delegate: SliverChildBuilderDelegate(
+                              (context, i) =>
+                                  _CompanyGridCard(company: companies[i]),
+                              childCount: companies.length,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              );
-          }
+          );
         },
       ),
     );

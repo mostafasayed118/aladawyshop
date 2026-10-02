@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 
 import '../cubit/search_cubit.dart';
+import '../../../../shared/widgets/async_status_view.dart';
 import '../../../catalog/presentation/widgets/product_card.dart';
 
 /// Global product search over both catalogs (G3): free-text field +
@@ -35,15 +36,17 @@ class _SearchView extends StatelessWidget {
       appBar: AdawyAppBar(title: str.groupSearchTitle),
       body: BlocBuilder<SearchCubit, SearchState>(
         builder: (context, state) {
-          switch (state.status) {
-            case SearchStatus.initial:
-            case SearchStatus.loading:
-              return const Center(child: CircularProgressIndicator());
-            case SearchStatus.failure:
-              return Center(child: Text(state.failure ?? str.groupLoadError));
-            case SearchStatus.ready:
-              return _SearchBody(state: state);
-          }
+          return AsyncStatusView(
+            loading:
+                state.status == SearchStatus.initial ||
+                    state.status == SearchStatus.loading
+                ? const Center(child: CircularProgressIndicator())
+                : null,
+            failureText: state.failure ?? str.groupLoadError,
+            ready: state.status == SearchStatus.ready
+                ? _SearchBody(state: state)
+                : null,
+          );
         },
       ),
     );

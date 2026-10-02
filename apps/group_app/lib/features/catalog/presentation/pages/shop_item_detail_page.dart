@@ -8,6 +8,7 @@ import 'package:get_it/get_it.dart';
 import '../../../../shared/content/catalog_models.dart';
 import '../../../../shared/utils/launch_external.dart';
 import '../../../../shared/utils/share_product.dart';
+import '../../../../shared/widgets/async_status_view.dart';
 import '../cubit/catalog_cubit.dart';
 
 /// Pushed detail for one shop item (/product/supplies/:code): bundled
@@ -69,21 +70,24 @@ class _ShopDetailView extends StatelessWidget {
       ),
       body: BlocBuilder<CatalogCubit, CatalogState>(
         builder: (context, state) {
-          switch (state.status) {
-            case CatalogStatus.initial:
-            case CatalogStatus.loading:
-              return const Center(child: CircularProgressIndicator());
-            case CatalogStatus.failure:
-              return Center(child: Text(str.groupLoadError));
-            case CatalogStatus.ready:
-              final match = state.content!.shopItems
-                  .where((s) => s.code == code)
-                  .toList();
-              if (match.isEmpty) {
-                return Center(child: Text(str.groupProductNotFound));
-              }
-              return _DetailBody(item: match.first);
-          }
+          final item = state.status == CatalogStatus.ready
+              ? state.content!.shopItems
+                    .where((s) => s.code == code)
+                    .firstOrNull
+              : null;
+          return AsyncStatusView(
+            loading:
+                state.status == CatalogStatus.initial ||
+                    state.status == CatalogStatus.loading
+                ? const Center(child: CircularProgressIndicator())
+                : null,
+            failureText: str.groupLoadError,
+            ready: state.status == CatalogStatus.ready
+                ? item != null
+                      ? _DetailBody(item: item)
+                      : Center(child: Text(str.groupProductNotFound))
+                : null,
+          );
         },
       ),
     );

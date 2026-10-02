@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../shared/content/catalog_models.dart';
 import '../../../../shared/content/group_content_models.dart';
 import '../../../../shared/utils/launch_external.dart';
+import '../../../../shared/widgets/async_status_view.dart';
 import '../../../catalog/presentation/cubit/catalog_cubit.dart';
 import '../../../catalog/presentation/widgets/product_card.dart';
 import '../../../home/presentation/widgets/contact_footer.dart';
@@ -53,48 +54,56 @@ class _CompanyDetailView extends StatelessWidget {
       appBar: AdawyAppBar(title: str.groupNavCompanies),
       body: BlocBuilder<CompaniesCubit, CompaniesState>(
         builder: (context, state) {
-          switch (state.status) {
-            case CompaniesStatus.loading:
-              return const Center(child: CircularProgressIndicator());
-            case CompaniesStatus.failure:
-              return Center(child: Text(str.groupLoadError));
-            case CompaniesStatus.ready:
-              final content = state.content!;
-              final match = content.companies
-                  .where((c) => c.id == companyId)
-                  .toList();
-              if (match.isEmpty) {
-                return Center(child: Text(str.groupDetailNotFound));
-              }
-              return BlocBuilder<CatalogCubit, CatalogState>(
-                builder: (context, catalog) {
-                  final names = catalog.status == CatalogStatus.ready
-                      ? {for (final c in content.companies) c.id: c.name}
-                      : const <String, BiText>{};
-                  final products = catalog.status == CatalogStatus.ready
-                      ? [
-                          for (final p in catalog.content!.packProducts.where(
-                            (p) => p.companyId == companyId,
-                          ))
-                            p.hit,
-                          for (final s in catalog.content!.shopItems.where(
-                            (s) => s.companyId == companyId,
-                          ))
-                            s.hit,
-                        ]
-                      : const <CatalogHit>[];
-                  return _DetailBody(
-                    company: match.first,
-                    contact: content.contact,
-                    locations: content.locations
-                        .where((l) => l.companyId == companyId)
-                        .toList(),
-                    products: products,
-                    companyNames: names,
-                  );
-                },
-              );
-          }
+          final match = state.status == CompaniesStatus.ready
+              ? state.content!.companies
+                    .where((c) => c.id == companyId)
+                    .firstOrNull
+              : null;
+          return AsyncStatusView(
+            loading: state.status == CompaniesStatus.loading
+                ? const Center(child: CircularProgressIndicator())
+                : null,
+            failureText: str.groupLoadError,
+            ready: state.status == CompaniesStatus.ready
+                ? match == null
+                      ? Center(child: Text(str.groupDetailNotFound))
+                      : BlocBuilder<CatalogCubit, CatalogState>(
+                          builder: (context, catalog) {
+                            final content = state.content!;
+                            final names = catalog.status == CatalogStatus.ready
+                                ? {
+                                    for (final c in content.companies)
+                                      c.id: c.name,
+                                  }
+                                : const <String, BiText>{};
+                            final products =
+                                catalog.status == CatalogStatus.ready
+                                ? [
+                                    for (final p
+                                        in catalog.content!.packProducts.where(
+                                          (p) => p.companyId == companyId,
+                                        ))
+                                      p.hit,
+                                    for (final s
+                                        in catalog.content!.shopItems.where(
+                                          (s) => s.companyId == companyId,
+                                        ))
+                                      s.hit,
+                                  ]
+                                : const <CatalogHit>[];
+                            return _DetailBody(
+                              company: match,
+                              contact: content.contact,
+                              locations: content.locations
+                                  .where((l) => l.companyId == companyId)
+                                  .toList(),
+                              products: products,
+                              companyNames: names,
+                            );
+                          },
+                        )
+                : null,
+          );
         },
       ),
     );
