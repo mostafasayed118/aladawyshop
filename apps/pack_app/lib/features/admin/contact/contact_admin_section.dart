@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../presentation/admin_quote_details.dart' show formatQuoteDate;
+import '../../../../shared/widgets/admin_detail_row.dart';
 import 'contact_admin_repository.dart';
 
 /// Contact messages console INSIDE the admin screen (TASK CONTACT-ADMIN).
@@ -252,9 +253,9 @@ List<Widget> contactDetailChildren(
       style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
     ),
     const SizedBox(height: 8),
-    _DetailRow(str, str.packContactFieldName, m.name),
-    _DetailRow(str, str.packFieldEmail, m.email),
-    _DetailRow(str, str.packFieldPhone, m.phone),
+    AdminDetailRow(label: str.packContactFieldName, value: m.name),
+    AdminDetailRow(label: str.packFieldEmail, value: m.email),
+    AdminDetailRow(label: str.packFieldPhone, value: m.phone),
     const SizedBox(height: 16),
     Text(
       str.packContactAdminMessageSection,
@@ -299,36 +300,6 @@ class ContactAdminCopyActions extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _DetailRow extends StatelessWidget {
-  final AppStrings str;
-  final String label;
-  final String? value;
-  const _DetailRow(this.str, this.label, this.value);
-
-  @override
-  Widget build(BuildContext context) {
-    if (value == null || value!.isEmpty) return const SizedBox.shrink();
-    final tt = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 110,
-            child: Text(
-              label,
-              style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-          ),
-          Expanded(child: Text(value!, style: tt.bodyMedium)),
-        ],
-      ),
     );
   }
 }

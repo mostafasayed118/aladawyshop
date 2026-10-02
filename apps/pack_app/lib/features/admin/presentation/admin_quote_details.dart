@@ -1,6 +1,7 @@
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../shared/widgets/admin_detail_row.dart';
 import '../data/pack_admin_repository.dart';
 
 String _two(int v) => v.toString().padLeft(2, '0');
@@ -38,29 +39,37 @@ List<Widget> quoteDetailChildren(
       style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
     ),
     const SizedBox(height: 8),
-    _DetailRow(str, str.packStepLayers, q.layers.isEmpty ? null : q.layers),
-    _DetailRow(str, str.packStepShape, q.shape.isEmpty ? null : q.shape),
-    _DetailRow(str, str.packStepSize, q.size.isEmpty ? null : q.size),
-    _DetailRow(
-      str,
-      str.packStepMaterial,
-      q.material.isEmpty ? null : q.material,
+    AdminDetailRow(
+      label: str.packStepLayers,
+      value: q.layers.isEmpty ? null : q.layers,
     ),
-    _DetailRow(str, str.packStepFinish, q.finish.isEmpty ? null : q.finish),
-    _DetailRow(
-      str,
-      str.packStepExtras,
-      q.extras.isEmpty ? null : q.extras.join(', '),
+    AdminDetailRow(
+      label: str.packStepShape,
+      value: q.shape.isEmpty ? null : q.shape,
     ),
-    _DetailRow(
-      str,
-      str.packStepQuantity,
-      q.quantity.isEmpty ? null : q.quantity,
+    AdminDetailRow(
+      label: str.packStepSize,
+      value: q.size.isEmpty ? null : q.size,
     ),
-    _DetailRow(
-      str,
-      str.packBuilderFrom,
-      q.product.isEmpty ? str.packAdminNoProduct : q.product,
+    AdminDetailRow(
+      label: str.packStepMaterial,
+      value: q.material.isEmpty ? null : q.material,
+    ),
+    AdminDetailRow(
+      label: str.packStepFinish,
+      value: q.finish.isEmpty ? null : q.finish,
+    ),
+    AdminDetailRow(
+      label: str.packStepExtras,
+      value: q.extras.isEmpty ? null : q.extras.join(', '),
+    ),
+    AdminDetailRow(
+      label: str.packStepQuantity,
+      value: q.quantity.isEmpty ? null : q.quantity,
+    ),
+    AdminDetailRow(
+      label: str.packBuilderFrom,
+      value: q.product.isEmpty ? str.packAdminNoProduct : q.product,
     ),
     const SizedBox(height: 16),
     Text(
@@ -68,13 +77,22 @@ List<Widget> quoteDetailChildren(
       style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
     ),
     const SizedBox(height: 8),
-    _DetailRow(str, str.packFieldFirstName, q.firstName),
-    _DetailRow(str, str.packFieldLastName, q.lastName),
-    _DetailRow(str, str.packFieldCompany, q.company.isEmpty ? null : q.company),
-    _DetailRow(str, str.packFieldCountry, q.country.isEmpty ? null : q.country),
-    _DetailRow(str, str.packFieldEmail, q.email),
-    _DetailRow(str, str.packFieldPhone, q.phone),
-    _DetailRow(str, str.packFieldNotes, q.notes.isEmpty ? null : q.notes),
+    AdminDetailRow(label: str.packFieldFirstName, value: q.firstName),
+    AdminDetailRow(label: str.packFieldLastName, value: q.lastName),
+    AdminDetailRow(
+      label: str.packFieldCompany,
+      value: q.company.isEmpty ? null : q.company,
+    ),
+    AdminDetailRow(
+      label: str.packFieldCountry,
+      value: q.country.isEmpty ? null : q.country,
+    ),
+    AdminDetailRow(label: str.packFieldEmail, value: q.email),
+    AdminDetailRow(label: str.packFieldPhone, value: q.phone),
+    AdminDetailRow(
+      label: str.packFieldNotes,
+      value: q.notes.isEmpty ? null : q.notes,
+    ),
   ];
 }
 
@@ -157,36 +175,6 @@ class AdminQuoteCopyActions extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _DetailRow extends StatelessWidget {
-  final AppStrings str;
-  final String label;
-  final String? value;
-  const _DetailRow(this.str, this.label, this.value);
-
-  @override
-  Widget build(BuildContext context) {
-    if (value == null || value!.isEmpty) return const SizedBox.shrink();
-    final tt = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 110,
-            child: Text(
-              label,
-              style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-          ),
-          Expanded(child: Text(value!, style: tt.bodyMedium)),
-        ],
-      ),
     );
   }
 }
