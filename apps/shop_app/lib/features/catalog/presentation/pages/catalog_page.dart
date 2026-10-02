@@ -23,11 +23,19 @@ import 'package:shop_app/shared/domain/pricing.dart';
 /// below — no behavior change. TASK 34-P3: search keystrokes are debounced
 /// 250ms (each keystroke used to re-filter 53 rows + rebuild the grid live).
 class ShopCatalogPage extends StatefulWidget {
-  const ShopCatalogPage({super.key});
+  const ShopCatalogPage({super.key, this.coachMarkStore});
+
+  /// T1: injectable for widget tests; null = the real SharedPreferences-
+  /// backed store (fail-closed when unavailable).
+  final CoachMarkStore? coachMarkStore;
 
   @override
   State<ShopCatalogPage> createState() => _ShopCatalogPageState();
 }
+
+/// T1: the catalog's coach-mark id — namespaced `<app>.<feature>`; becomes
+/// the prefs key `adawy_coach_mark.shop.categorySwitcher`.
+const _kCategorySwitcherMarkId = 'shop.categorySwitcher';
 
 class _ShopCatalogPageState extends State<ShopCatalogPage> {
   // TASK 33-S1: controlled field so the empty-state's clear-filters action
@@ -121,10 +129,16 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                           onClear: _clearSearch,
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        _CategoryChips(
-                          categories: s.categories,
-                          selected: s.category,
-                          onPick: cubit.pickCategory,
+                        // T1: shows-once hint pointing at the category row.
+                        AdawyCoachMark(
+                          markId: _kCategorySwitcherMarkId,
+                          message: str.shopCoachCategorySwitcher,
+                          store: widget.coachMarkStore,
+                          child: _CategoryChips(
+                            categories: s.categories,
+                            selected: s.category,
+                            onPick: cubit.pickCategory,
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
                       ],

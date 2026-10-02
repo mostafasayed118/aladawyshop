@@ -1,5 +1,6 @@
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/adawy_l10n.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -57,7 +58,12 @@ void main() {
     );
   }
 
-  Widget catalogHarness(CatalogCubit cubit, CartCubit cart, SyncCubit sync) =>
+  Widget catalogHarness(
+    CatalogCubit cubit,
+    CartCubit cart,
+    SyncCubit sync, {
+    CoachMarkStore? coachStore,
+  }) =>
       MaterialApp(
         locale: const Locale('ar'),
         supportedLocales: const [Locale('ar'), Locale('en')],
@@ -72,7 +78,7 @@ void main() {
             BlocProvider.value(value: cubit),
             BlocProvider.value(value: sync),
           ],
-          child: const ShopCatalogPage(),
+          child: ShopCatalogPage(coachMarkStore: coachStore),
         ),
       );
 
@@ -355,4 +361,67 @@ void main() {
       await t.pump(const Duration(milliseconds: 200));
     },
   );
+
+  testWidgets(
+    'TASK T1: category coach mark shows once — dismissal persists across builds',
+    (t) async {
+      final store = _FakeCoachStore();
+      Widget harnessWith(CatalogCubit cubit) =>
+          catalogHarness(cubit, CartCubit(), makeSync(), coachStore: store);
+
+      final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
+      await t.pumpWidget(harnessWith(cubit));
+      await t.pumpAndSettle();
+      // First build: the bubble points at the category chips row (AR harness).
+      expect(
+        find.text(const AppStrings('ar').shopCoachCategorySwitcher),
+        findsOneWidget,
+      );
+      expect(
+        find.text(const AppStrings('ar').coachDontShowAgain),
+        findsOneWidget,
+      );
+
+      await t.tap(find.text(const AppStrings('ar').coachDontShowAgain));
+      await t.pumpAndSettle();
+      expect(store.isDismissedSync('shop.categorySwitcher'), isTrue);
+      expect(
+        find.text(const AppStrings('ar').shopCoachCategorySwitcher),
+        findsNothing,
+      );
+
+      // Second build of the page (fresh state, same store): stays hidden.
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(milliseconds: 200));
+      final cubit2 = CatalogCubit(repo: sl<ProductRepository>())..load();
+      await t.pumpWidget(harnessWith(cubit2));
+      await t.pumpAndSettle();
+      expect(
+        find.text(const AppStrings('ar').shopCoachCategorySwitcher),
+        findsNothing,
+      );
+      expect(
+        find.text(const AppStrings('ar').coachDontShowAgain),
+        findsNothing,
+      );
+
+      // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(milliseconds: 200));
+    },
+  );
+}
+
+/// T1: minimal in-memory CoachMarkStore fake for the catalog wiring test.
+class _FakeCoachStore implements CoachMarkStore {
+  final _dismissed = <String>{};
+
+  bool isDismissedSync(String markId) => _dismissed.contains(markId);
+
+  @override
+  Future<bool> isDismissed(String markId) async =>
+      _dismissed.contains(markId);
+
+  @override
+  Future<void> dismiss(String markId) async => _dismissed.add(markId);
 }

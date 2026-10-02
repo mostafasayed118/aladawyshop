@@ -604,4 +604,13 @@ class AppStrings {
   String quoteFloor(String code, int minQty, int multiple) => isAr
       ? 'الصنف $code محتاج $minQty على الأقل وبمضاعفات $multiple'
       : 'Item $code needs at least $minQty in multiples of $multiple';
+
+  // ── Coach marks (TASK T1) ──
+  // AdawyCoachMark chrome — the widget resolves these itself via
+  // context.str. Per-mark hint copy stays caller-owned; the shop catalog's
+  // mark message lives right below.
+  String get coachDontShowAgain => isAr ? 'لا تظهر تاني' : "Don't show again";
+  String get coachDismiss => isAr ? 'إغلاق' : 'Dismiss';
+  String get shopCoachCategorySwitcher =>
+      isAr ? 'بدّل بين الأقسام من هنا' : 'Switch categories from here';
 }
