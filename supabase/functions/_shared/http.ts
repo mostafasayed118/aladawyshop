@@ -63,10 +63,10 @@ export function json(
 
 // ── Rate limiting (remediation SEC-11; TASK 17: shared Postgres) ──────
 
-function rlSupabase() {
-  // Created per call (cheap object; the RPC itself is one HTTP hop) —
-  // mirroring the functions' own createClient usage keeps the rpc() typing
-  // resolved the same way.
+/// Service-role client for trusted server-side writes/reads. Created per
+/// call (cheap object) — mirroring the functions' own createClient usage
+/// keeps the rpc()/from() typing resolved the same way.
+export function serviceRoleClient() {
   return createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -102,7 +102,7 @@ export async function rateLimit(
   const now = Date.now();
   const windowId = Math.floor(now / windowMs);
   const windowLeft = Math.ceil(((windowId + 1) * windowMs - now) / 1000);
-  const { data, error } = await rlSupabase().rpc("rl_hit", {
+  const { data, error } = await serviceRoleClient().rpc("rl_hit", {
     p_namespace: namespace,
     p_bucket: clientIp(req),
     p_window_id: windowId,
@@ -158,4 +158,57 @@ export async function readJsonWithLimit(
   } catch {
     return { ok: false };
   }
+}
+
+// ── Common request prelude (W6 hoist) ─────────────────────────────────────
+
+/// Trim + cap a client-supplied string; non-strings collapse to "".
+export const str = (v: unknown, max: number) =>
+  typeof v === "string" ? v.trim().slice(0, max) : "";
+
+/// Canonical UUID shape for client-supplied identifiers (pack/quote/chat).
+export const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/// The shared prelude of every POST-only function, verbatim:
+/// OPTIONS preflight → 405 method guard → per-IP rate limit (429 +
+/// Retry-After, fail-closed: an rpc() throw propagates to the caller's
+/// 500 path unchanged). Returns `null` when the request may proceed.
+export async function guardPost(
+  req: Request,
+  opts: {
+    namespace: string;
+    limit: number;
+    windowMs: number;
+    allowHeaders: string;
+    allowMethods: string;
+  },
+): Promise<Response | null> {
+  const cors = corsHeaders(req, opts.allowHeaders, opts.allowMethods);
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json(cors, { error: "method_not_allowed" }, 405);
+  const retryAfter = await rateLimit(req, opts.namespace, opts.limit, opts.windowMs);
+  if (retryAfter !== null) {
+    const res = json(cors, { error: "rate_limited" }, 429);
+    res.headers.set("Retry-After", String(retryAfter));
+    return res;
+  }
+  return null;
+}
+
+/// Reads the body through readJsonWithLimit and OWNS the shared 400 branch:
+/// missing/oversized/unparseable/null/non-object → 400 `invalid_json`.
+/// The object test is deliberately the SAME predicate as before the hoist —
+/// a JSON array passes it (push_outbox_batch's batch shape relies on that),
+/// so the caller re-narrows with Array.isArray as needed.
+export async function readJsonObject(
+  req: Request,
+  maxBytes: number,
+  cors: Record<string, string>,
+): Promise<Record<string, unknown> | Response> {
+  const parsed = await readJsonWithLimit(req, maxBytes);
+  if (!parsed.ok || parsed.value === null || typeof parsed.value !== "object") {
+    return json(cors, { error: "invalid_json" }, 400);
+  }
+  return parsed.value as Record<string, unknown>;
 }

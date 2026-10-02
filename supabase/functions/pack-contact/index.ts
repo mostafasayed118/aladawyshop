@@ -1,6 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "jsr:@supabase/supabase-js@2";
-import { corsHeaders, json, rateLimit, readJsonWithLimit } from "../_shared/http.ts";
+import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
 
 // pack-contact: guest contact-form submissions from the pack_app contact
 // screen (TASK PACK-BACKEND-2). Repeats the pack-quote pattern: the gateway
@@ -23,32 +22,18 @@ import { corsHeaders, json, rateLimit, readJsonWithLimit } from "../_shared/http
 const ALLOW_HEADERS = "authorization, x-client-info, apikey, content-type";
 const ALLOW_METHODS = "POST, OPTIONS";
 
-const str = (v: unknown, max: number) =>
-  typeof v === "string" ? v.trim().slice(0, max) : "";
-
 Deno.serve(async (req: Request) => {
-  const cors = corsHeaders(req, ALLOW_HEADERS, ALLOW_METHODS);
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return json(cors, { error: "method_not_allowed" }, 405);
-
   // Guest PII sink — same 5/hour per-IP budget as pack-quote (fail-closed).
-  const retryAfter = await rateLimit(req, "pack-contact", 5, 60 * 60_000);
-  if (retryAfter !== null) {
-    return new Response(JSON.stringify({ error: "rate_limited" }), {
-      status: 429,
-      headers: {
-        ...cors,
-        "Content-Type": "application/json",
-        "Retry-After": String(retryAfter),
-      },
-    });
-  }
+  const guarded = await guardPost(req, {
+    namespace: "pack-contact", limit: 5, windowMs: 60 * 60_000,
+    allowHeaders: ALLOW_HEADERS, allowMethods: ALLOW_METHODS,
+  });
+  if (guarded !== null) return guarded;
+  const cors = corsHeaders(req, ALLOW_HEADERS, ALLOW_METHODS);
 
-  const parsed = await readJsonWithLimit(req, 16 * 1024);
-  if (!parsed.ok || parsed.value === null || typeof parsed.value !== "object") {
-    return json(cors, { error: "invalid_json" }, 400);
-  }
-  const body = parsed.value as Record<string, unknown>;
+  const parsed = await readJsonObject(req, 16 * 1024, cors);
+  if (parsed instanceof Response) return parsed;
+  const body = parsed;
 
   // Honeypot: the app never sends this field.
   if (typeof body.website === "string" && body.website.trim() !== "") {
@@ -65,10 +50,7 @@ Deno.serve(async (req: Request) => {
   if (!email.includes("@")) return json(cors, { error: "invalid_email" }, 422);
   if (phone.length < 6) return json(cors, { error: "invalid_phone" }, 422);
 
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-  );
+  const supabase = serviceRoleClient();
 
   const { data, error } = await supabase
     .from("pack_contact_messages")
