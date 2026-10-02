@@ -17,8 +17,6 @@ extension GroupStrings on AppStrings {
   String get groupNavHome => isAr ? 'الرئيسية' : 'Home';
   String get groupNavCompanies => isAr ? 'الشركات' : 'Companies';
   String get groupNavChat => isAr ? 'المحادثة' : 'Chat';
-  String get groupComingSoon =>
-      isAr ? 'قيد الإنشاء — قريبًا' : 'Coming soon — under construction';
 
   // ── Group G2: home + ecosystem UI ──
   String get groupHeroEyebrow =>
@@ -95,7 +93,6 @@ extension GroupStrings on AppStrings {
   String get groupAuthNameLabel => isAr ? 'الاسم الظاهر' : 'Display name';
   String get groupAuthEmailLabel => isAr ? 'البريد الإلكتروني' : 'Email';
   String get groupAuthPasswordLabel => isAr ? 'كلمة المرور' : 'Password';
-  String get groupAuthFieldRequired => isAr ? 'مطلوب' : 'Required';
   String get groupAuthNoAccount =>
       isAr ? 'معندكش حساب؟ اعمل واحد' : 'No account? Create one';
   String get groupAuthHaveAccount =>
@@ -105,16 +102,12 @@ extension GroupStrings on AppStrings {
   String groupAuthVerifyBody(String email) => isAr
       ? 'بعتنا رسالة تأكيد على $email — افتح الرابط وارجع للمحادثة.'
       : 'We sent a confirmation link to $email — open it and come back to chat.';
-  String get groupAuthSignedInAs => isAr ? 'مسجّل باسم' : 'Signed in as';
   String get groupAuthSignOut => isAr ? 'تسجيل الخروج' : 'Sign out';
   String get groupAuthStaffChip => isAr ? 'فريق المجموعة' : 'Group staff';
   String get groupAuthGenericError =>
       isAr ? 'حصل خطأ — جرب تاني' : 'Something went wrong — try again';
   String get groupAuthNetworkError =>
       isAr ? 'تعذّر الاتصال — جرب تاني' : 'Network unreachable — try again';
-  String get groupChatOpensSoon => isAr
-      ? 'المحادثة هتفتح في التحديث الجاي'
-      : 'Chat opens in the next update';
   // ── Group G4c: chat inbox (read path) ──
   String get groupChatInboxTitle => isAr ? 'المحادثات' : 'Conversations';
   String get groupChatInboxEmpty =>
