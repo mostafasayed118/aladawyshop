@@ -232,8 +232,9 @@ class PullEngine {
       if (ts is! num) continue;
       final id = (r['server_id'] ?? '') as String;
       final candidate = (ts.toInt(), id);
-      if (best == null || _isAfter(candidate, best.$1, best.$2))
+      if (best == null || _isAfter(candidate, best.$1, best.$2)) {
         best = candidate;
+      }
     }
     return best;
   }
