@@ -34,9 +34,9 @@ bool staffQueueVisible({
 /// [userId]/[role]; tap pushes the thread. Each tile mounts the G4b staff
 /// actions (assign to me / close) — the gateway is injectable for tests;
 /// the default resolves the DI-registered real transport
-/// ([SupabaseThreadActionsGateway], wired in injection.dart) and the
-/// [MockThreadActionsGateway] fake stays available for tests via the same
-/// param. Rendered only for staff (the caller guards with
+/// (SupabaseThreadActionsGateway, wired in injection.dart) and the
+/// MockThreadActionsGateway fake (test/fakes/) stays available for tests
+/// via the same param. Rendered only for staff (the caller guards with
 /// [StaffDirectoryCubit]; a non-staff role yields the empty state, never a
 /// crash).
 class StaffQueueView extends StatelessWidget {

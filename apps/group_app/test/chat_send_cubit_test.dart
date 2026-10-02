@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:group_app/features/chat/presentation/cubit/chat_send_cubit.dart';
 
+import 'fakes/mock_chat_send_gateway.dart';
+
 /// Immediate scripted gateway for cubit tests (no 300ms wait) — records
 /// every call it receives.
 class ScriptedGateway implements ChatSendGateway {

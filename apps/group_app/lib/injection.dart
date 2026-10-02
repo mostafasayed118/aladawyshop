@@ -102,7 +102,7 @@ Future<void> initDI() async {
     ),
   );
   // G4b-WIRE: the composer's DEFAULT send path — the real edge-function
-  // transport. MockChatSendGateway stays a test-only fake.
+  // transport. MockChatSendGateway stays a test-only fake (test/fakes/).
   sl.registerLazySingleton<ChatSendGateway>(
     () => SupabaseChatSendGateway(
       dio: sl(),
@@ -113,7 +113,7 @@ Future<void> initDI() async {
   // G4b-STAFF-REAL: the staff queue's DEFAULT actions path — the real
   // RLS-guarded PostgREST transport (conversations_staff_update enforces
   // admin/manager server-side). MockThreadActionsGateway stays a test-only
-  // fake.
+  // fake (test/fakes/).
   sl.registerLazySingleton<ThreadActionsGateway>(
     () => SupabaseThreadActionsGateway(
       dio: sl(),

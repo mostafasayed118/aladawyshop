@@ -12,6 +12,8 @@ import 'package:group_app/features/chat/presentation/cubit/chat_send_cubit.dart'
 import 'package:group_app/features/chat/presentation/widgets/message_composer.dart';
 import 'package:group_app/injection.dart';
 
+import 'fakes/mock_chat_send_gateway.dart';
+
 /// Fake HTTP adapter (zero live calls): scripts one response (or a throw)
 /// and records every request — options + decoded JSON body — so the tests
 /// can assert the wire contract, not just the verdict.

@@ -10,8 +10,9 @@ import '../cubit/chat_send_cubit.dart';
 /// sending; errors surface as a SnackBar via context.str; colors come from
 /// the theme's colorScheme only. The gateway is injectable for tests — the
 /// default resolves the DI-registered real transport
-/// ([SupabaseChatSendGateway], wired in injection.dart); the
-/// [MockChatSendGateway] fake stays available for tests via the same param.
+/// (SupabaseChatSendGateway, wired in injection.dart); the
+/// MockChatSendGateway fake (test/fakes/) stays available for tests via the
+/// same param.
 class MessageComposer extends StatefulWidget {
   final String conversationId;
   final ChatSendGateway? gateway;

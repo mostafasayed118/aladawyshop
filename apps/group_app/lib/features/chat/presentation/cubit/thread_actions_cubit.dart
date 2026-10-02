@@ -1,11 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// One staff action's outcome. The real transport ([SupabaseThreadActionsGateway]
+/// One staff action's outcome. The real transport (SupabaseThreadActionsGateway
 /// in thread_actions_transport.dart) returns it from the RLS-guarded
 /// PostgREST update on conversations (server-side `conversations_staff_update`);
-/// [MockThreadActionsGateway] scripts it for tests. Mirror of the
-/// ChatSendGateway boundary (G4b-CLIENT).
+/// the MockThreadActionsGateway fake (test/fakes/) scripts it for tests.
+/// Mirror of the ChatSendGateway boundary (G4b-CLIENT).
 sealed class ThreadActionsVerdict {
   const ThreadActionsVerdict();
 }
@@ -20,35 +20,11 @@ class ThreadActionsFailed extends ThreadActionsVerdict {
 
 /// Transport boundary for staff actions on one conversation. The real
 /// implementation (RLS-guarded PostgREST update) lives in
-/// thread_actions_transport.dart ([SupabaseThreadActionsGateway], DI as the
+/// thread_actions_transport.dart (SupabaseThreadActionsGateway, DI as the
 /// queue view's default) — no network lives here.
 abstract class ThreadActionsGateway {
   Future<ThreadActionsVerdict> assignToMe(String conversationId);
   Future<ThreadActionsVerdict> closeThread(String conversationId);
-}
-
-/// Test-only fake: simulates the network round-trip (300ms) and returns
-/// the VERDICTS QUEUED at construction, in order (default: always sent).
-/// The real gateway ([SupabaseThreadActionsGateway]) implements
-/// [ThreadActionsGateway] directly and is the queue view's default — the
-/// Mock drops in via the same gateway param in tests.
-class MockThreadActionsGateway implements ThreadActionsGateway {
-  final List<ThreadActionsVerdict> verdicts;
-  int _cursor = 0;
-
-  MockThreadActionsGateway({this.verdicts = const []});
-
-  @override
-  Future<ThreadActionsVerdict> assignToMe(String conversationId) => _next();
-
-  @override
-  Future<ThreadActionsVerdict> closeThread(String conversationId) => _next();
-
-  Future<ThreadActionsVerdict> _next() async {
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    if (_cursor < verdicts.length) return verdicts[_cursor++];
-    return const ThreadActionsSent();
-  }
 }
 
 /// Which action a state belongs to — one cubit serves both buttons (the

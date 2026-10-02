@@ -7,6 +7,8 @@ import 'package:group_app/features/chat/presentation/cubit/chat_send_cubit.dart'
 import 'package:group_app/features/chat/presentation/widgets/message_composer.dart';
 import 'package:group_app/injection.dart';
 
+import 'fakes/mock_chat_send_gateway.dart';
+
 /// Recording gateway with an optional artificial round-trip delay — lets
 /// tests assert WHAT the composer sent and observe the sending state.
 class RecordingGateway implements ChatSendGateway {

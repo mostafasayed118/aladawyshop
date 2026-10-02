@@ -5,9 +5,9 @@ import '../../data/chat_cache.dart' as store;
 import '../../data/chat_tables.dart' as store;
 
 /// One send attempt's outcome. The real transport (backend wiring task)
-/// returns this verdict; [MockChatSendGateway] scripts it for the demo and
-/// tests. Mirror of the gateway boundary the auth path uses
-/// (ChatAuthGateway).
+/// returns this verdict; the MockChatSendGateway fake (test/fakes/) scripts
+/// it for the demo and tests. Mirror of the gateway boundary the auth path
+/// uses (ChatAuthGateway).
 ///
 /// [clientMessageId] is the idempotency key the transport generated for
 /// THIS attempt (null = the transport did not surface it) — the hook the
@@ -27,28 +27,11 @@ class ChatSendFailed extends ChatSendVerdict {
 }
 
 /// Transport boundary for the customer send path. The real implementation
-/// (Supabase edge function) ships in a SEPARATE parallel task — this stays
-/// an interface + fake only; no network lives here.
+/// (SupabaseChatSendGateway in chat_send_transport.dart, DI as the
+/// composer's default) ships with the wire task — this stays an interface
+/// only; no network lives here.
 abstract class ChatSendGateway {
   Future<ChatSendVerdict> send(String conversationId, String text);
-}
-
-/// Mock-first fake: simulates the network round-trip (300ms) and returns
-/// the VERDICTS QUEUED at construction, in order (default: always sent).
-/// The backend session's real gateway will implement [ChatSendGateway]
-/// directly and drop in here without touching the cubit or composer.
-class MockChatSendGateway implements ChatSendGateway {
-  final List<ChatSendVerdict> verdicts;
-  int _cursor = 0;
-
-  MockChatSendGateway({this.verdicts = const []});
-
-  @override
-  Future<ChatSendVerdict> send(String conversationId, String text) async {
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    if (_cursor < verdicts.length) return verdicts[_cursor++];
-    return const ChatSendSent();
-  }
 }
 
 enum ChatSendStatus { idle, sending, sent, failure }

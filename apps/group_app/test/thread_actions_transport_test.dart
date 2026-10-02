@@ -19,6 +19,8 @@ import 'package:group_app/features/chat/presentation/cubit/thread_actions_cubit.
 import 'package:group_app/features/chat/presentation/widgets/staff_queue_view.dart';
 import 'package:group_app/injection.dart';
 
+import 'fakes/mock_thread_actions_gateway.dart';
+
 /// Fake HTTP adapter (zero live calls): scripts one response (or a throw)
 /// and records every request — options + decoded JSON body — so the tests
 /// can assert the wire contract, not just the verdict.

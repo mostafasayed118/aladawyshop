@@ -16,6 +16,8 @@ import 'package:group_app/features/chat/presentation/cubit/thread_actions_cubit.
 import 'package:group_app/features/chat/presentation/widgets/staff_queue_view.dart';
 import 'package:group_app/injection.dart';
 
+import 'fakes/mock_thread_actions_gateway.dart';
+
 /// Immediate scripted gateway for cubit tests (no 300ms wait) — records
 /// every call it receives, shared script across both verbs.
 class ScriptedGateway implements ThreadActionsGateway {
