@@ -278,7 +278,7 @@ void batchSection() {
   test(
     'per-row classification mirrors the v11 final/retryable classes',
     () async {
-      final rows = await seedRows(7);
+      final rows = await seedRows(10);
       final body = jsonEncode([
         {
           'key': rows[0].idempotencyKey,
@@ -310,14 +310,34 @@ void batchSection() {
           'error': 'missing_key',
           'retryable': false,
         },
+        // SHOP-CLOSE-LOOP (v14): coupon + delivery verdicts — the echoed
+        // code form and the bare/malformed form are BOTH final.
         {
           'key': rows[5].idempotencyKey,
+          'ok': false,
+          'error': 'invalid_coupon:NOPE',
+          'retryable': false,
+        },
+        {
+          'key': rows[6].idempotencyKey,
+          'ok': false,
+          'error': 'invalid_coupon',
+          'retryable': false,
+        },
+        {
+          'key': rows[7].idempotencyKey,
+          'ok': false,
+          'error': 'invalid_delivery',
+          'retryable': false,
+        },
+        {
+          'key': rows[8].idempotencyKey,
           'ok': false,
           'error': 'missing_row_verdict',
           'retryable': true,
         },
         {
-          'key': rows[6].idempotencyKey,
+          'key': rows[9].idempotencyKey,
           'ok': false,
           'error': 'something_unexpected',
           'retryable': true,
@@ -334,9 +354,18 @@ void batchSection() {
       for (final i in [1, 2, 3, 4]) {
         expect(v[i].retryable, isFalse, reason: v[i].error!);
       }
-      expect(v[5].retryable, isTrue, reason: 'contract gap = retry');
+      // SHOP-CLOSE-LOOP additions: coupon (echoed + bare) + delivery.
+      expect(v[5].error, 'invalid_coupon:NOPE');
       expect(
-        v[6].retryable,
+        v[5].retryable,
+        isFalse,
+        reason: 'unknown/expired coupon = final, code echoed back',
+      );
+      expect(v[6].retryable, isFalse, reason: 'malformed coupon = final');
+      expect(v[7].retryable, isFalse, reason: 'oversized delivery = final');
+      expect(v[8].retryable, isTrue, reason: 'contract gap = retry');
+      expect(
+        v[9].retryable,
         isTrue,
         reason: 'unknown error = retry, never park',
       );

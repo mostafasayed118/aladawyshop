@@ -208,8 +208,13 @@ class DioSyncTransport extends SyncTransport {
   /// mirror of the v11 `FINAL_ROW_ERROR` regex in `push_outbox_batch`.
   /// Anything else (or an unreadable error) is treated as RETRYABLE: only
   /// KNOWN-final strings park a row terminally, never a silent guess.
+  /// SHOP-CLOSE-LOOP (v14): `invalid_coupon:<code>` (unknown/expired code,
+  /// code echoed back) and bare `invalid_coupon` (malformed — fails the
+  /// regex the server validates) join as FINAL; `invalid_delivery` (either
+  /// text over the 280 cap) likewise. Exact mirror of the server regex —
+  /// update both together.
   static final RegExp finalRowError = RegExp(
-    r'^(invalid_lines|unknown_product:|company_mismatch|not_a_member|missing_key|invalid_row|invalid_batch)',
+    r'^(invalid_lines|unknown_product:|company_mismatch|not_a_member|missing_key|invalid_row|invalid_batch|invalid_coupon:|invalid_coupon|invalid_delivery)',
   );
 
   /// Pushes one CHUNK as a single POST of a JSON ARRAY:
