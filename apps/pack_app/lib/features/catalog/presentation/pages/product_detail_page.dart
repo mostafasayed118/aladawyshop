@@ -174,17 +174,7 @@ class _DetailBodyState extends State<_DetailBody> {
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: scheme.secondary.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(99),
-          ),
-          child: Text(
-            catLabel,
-            style: tt.labelMedium?.copyWith(color: scheme.secondary),
-          ),
-        ),
+        AdawyPill(label: catLabel, color: scheme.secondary),
         if (product.colors != null)
           Text(
             '${str.packSpecColors}: ${product.colors}',

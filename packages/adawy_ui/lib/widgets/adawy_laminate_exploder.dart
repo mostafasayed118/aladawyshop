@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'adawy_pill.dart';
 import 'glass_card.dart';
 
 /// One laminate layer as the exploder renders it — already-resolved strings
@@ -93,20 +94,11 @@ class _AdawyLaminateExploderState extends State<AdawyLaminateExploder> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: scheme.secondary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Text(
-                      layer.code,
-                      style: tt.labelMedium?.copyWith(color: scheme.secondary),
-                      textDirection: TextDirection.ltr,
-                    ),
+                  // Layer code pill (shared AdawyPill recipe); codes like
+                  // "PET/12" must read LTR even under an AR locale.
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: AdawyPill(label: layer.code, color: scheme.secondary),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

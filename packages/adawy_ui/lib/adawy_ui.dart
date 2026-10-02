@@ -22,6 +22,7 @@ export 'widgets/adawy_app_shell.dart';
 export 'widgets/adawy_laminate_exploder.dart';
 export 'widgets/adawy_logo.dart';
 export 'widgets/adawy_not_found.dart';
+export 'widgets/adawy_pill.dart';
 export 'widgets/adawy_scaffold.dart';
 export 'widgets/glass_card.dart';
 export 'widgets/section_header.dart';

@@ -93,10 +93,19 @@ class ProductCard extends StatelessWidget {
                       child: Row(
                         children: [
                           if (p.bestSeller)
-                            _badge(context, str.bestSeller, accent),
+                            AdawyPill(
+                              label: str.bestSeller,
+                              color: accent,
+                              bordered: true,
+                            ),
                           if (p.bestSeller && p.isNew)
                             const SizedBox(width: AppSpacing.xs),
-                          if (p.isNew) _badge(context, str.newItem, accent),
+                          if (p.isNew)
+                            AdawyPill(
+                              label: str.newItem,
+                              color: accent,
+                              bordered: true,
+                            ),
                         ],
                       ),
                     ),
@@ -106,7 +115,11 @@ class ProductCard extends StatelessWidget {
                     Positioned(
                       bottom: AppSpacing.xs,
                       right: AppSpacing.xs,
-                      child: _badge(context, str.wholesaleItem, accent),
+                      child: AdawyPill(
+                        label: str.wholesaleItem,
+                        color: accent,
+                        bordered: true,
+                      ),
                     ),
                 ],
               ),
@@ -146,29 +159,6 @@ class ProductCard extends StatelessWidget {
               ],
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  /// Site-style pill badge overlaid on the image — solid scheme surface so it
-  /// stays readable over any photo (hard rule: no hardcoded colors).
-  Widget _badge(BuildContext context, String label, Color accent) {
-    final scheme = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: scheme.surface.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: accent.withValues(alpha: 0.40)),
-      ),
-      child: Text(
-        label,
-        style: tt.labelSmall?.copyWith(
-          color: accent,
-          fontSize: 10,
-          fontWeight: FontWeight.w800,
         ),
       ),
     );
