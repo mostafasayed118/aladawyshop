@@ -48,6 +48,56 @@ class _QuotePageState extends State<QuotePage> {
   /// a new id is minted only after a successful submit.
   String? _pendingQuoteId;
 
+  /// T2b: per-line note editing state, keyed by store code. Controllers and
+  /// focus nodes live on the PAGE state (not the item widget) so ListView
+  /// recycling and cubit rebuilds reuse them — typed text is never lost.
+  /// Pruned with the line so a re-added code starts empty after submit-clear.
+  final Map<String, TextEditingController> _noteControllers = {};
+  final Map<String, FocusNode> _noteFocus = {};
+  final Set<String> _noteOpen = {};
+
+  /// Collapses/expands one line's note editor; opening grabs focus post-frame
+  /// (the field mounts in the build this setState triggers).
+  void _toggleNote(String code) {
+    if (!_noteOpen.remove(code)) {
+      _noteOpen.add(code);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _noteFocus[code]?.requestFocus();
+      });
+    }
+    setState(() {});
+  }
+
+  /// Drops note state for codes no longer in the cart (submit-clear, remove,
+  /// vanish-strip). Dispose is post-frame so the dying TextField's unmount
+  /// still sees a live controller.
+  void _pruneNoteState(List<CartLine> lines) {
+    final codes = {for (final l in lines) l.product.code};
+    _noteOpen.removeWhere((c) => !codes.contains(c));
+    final dead = _noteControllers.keys
+        .where((c) => !codes.contains(c))
+        .toList(growable: false);
+    for (final c in dead) {
+      final ctrl = _noteControllers.remove(c)!;
+      final focus = _noteFocus.remove(c);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ctrl.dispose();
+        focus?.dispose();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in _noteControllers.values) {
+      c.dispose();
+    }
+    for (final f in _noteFocus.values) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
   /// Builds the printable PDF from the current cart snapshot (tier-resolved).
   /// Returns null and surfaces [_error] on failure.
   Future<Uint8List?> _buildPdf(CartCubit cart, bool wholesale) async {
@@ -69,6 +119,7 @@ class _QuotePageState extends State<QuotePage> {
               name: str.productName(l.product.nameAr, l.product.nameEn),
               qty: l.qty,
               unitPrice: strategy.price(l.product),
+              note: l.note,
             ),
         ],
         wholesale: wholesale,
@@ -226,6 +277,7 @@ class _QuotePageState extends State<QuotePage> {
       body: BlocBuilder<CartCubit, CartState>(
         builder: (context, cart) {
           final cubit = context.read<CartCubit>();
+          _pruneNoteState(cart.lines);
           if (cart.lines.isEmpty) {
             // S-15 G5: a vanish-strip may empty the cart — the stripped-codes
             // message must stay visible above the empty state.
@@ -345,37 +397,94 @@ class _QuotePageState extends State<QuotePage> {
     final tt = Theme.of(context).textTheme;
     final p = l.product;
     final price = strategy.price(p);
+    final code = p.code;
+    // T2b: controller/focus are page-owned, seeded ONCE per code — rebuilds
+    // and list recycling reuse them, so the field keeps its text.
+    final noteCtrl = _noteControllers.putIfAbsent(
+      code,
+      () => TextEditingController(text: l.note ?? ''),
+    );
+    final noteFocus = _noteFocus.putIfAbsent(code, FocusNode.new);
+    final note = l.note;
     return GlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(str.productName(p.nameAr, p.nameEn), style: tt.titleSmall),
-                Text(
-                  '#${p.code} • ${formatEgp(price)} ${str.egp}',
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      str.productName(p.nameAr, p.nameEn),
+                      style: tt.titleSmall,
+                    ),
+                    Text(
+                      '#${p.code} • ${formatEgp(price)} ${str.egp}',
+                      style: tt.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: str.remove,
+                icon: const Icon(Icons.remove_circle_outline_rounded),
+                onPressed: () => cubit.setQty(p.code, l.qty - 1),
+              ),
+              Text('${l.qty}', style: tt.titleMedium),
+              IconButton(
+                icon: const Icon(Icons.add_circle_outline_rounded),
+                onPressed: () => cubit.setQty(p.code, l.qty + 1),
+              ),
+              IconButton(
+                tooltip: str.remove,
+                icon: const Icon(Icons.delete_outline_rounded),
+                onPressed: () => cubit.remove(p.code),
+              ),
+            ],
+          ),
+          // T2b: per-line note — open editor, collapsed preview, or affordance.
+          if (_noteOpen.contains(code))
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: TextField(
+                controller: noteCtrl,
+                focusNode: noteFocus,
+                maxLength: CartLine.maxNoteLength,
+                maxLines: 2,
+                textInputAction: TextInputAction.done,
+                onChanged: (v) => cubit.setNote(code, v.isEmpty ? null : v),
+                decoration: InputDecoration(
+                  hintText: str.cartNoteHint,
+                  isDense: true,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            )
+          else if (note != null && note.isNotEmpty)
+            InkWell(
+              onTap: () => _toggleNote(code),
+              child: Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Text(
+                  note,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: tt.bodySmall,
                 ),
-              ],
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: TextButton.icon(
+                onPressed: () => _toggleNote(code),
+                icon: const Icon(Icons.sticky_note_2_outlined),
+                label: Text(str.cartAddNote),
+              ),
             ),
-          ),
-          IconButton(
-            tooltip: str.remove,
-            icon: const Icon(Icons.remove_circle_outline_rounded),
-            onPressed: () => cubit.setQty(p.code, l.qty - 1),
-          ),
-          Text('${l.qty}', style: tt.titleMedium),
-          IconButton(
-            icon: const Icon(Icons.add_circle_outline_rounded),
-            onPressed: () => cubit.setQty(p.code, l.qty + 1),
-          ),
-          IconButton(
-            tooltip: str.remove,
-            icon: const Icon(Icons.delete_outline_rounded),
-            onPressed: () => cubit.remove(p.code),
-          ),
         ],
       ),
     );

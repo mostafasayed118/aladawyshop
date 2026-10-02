@@ -58,6 +58,36 @@ void main() {
     expect(cart.state.lines.map((l) => l.product.code), ['136']);
   });
 
+  test('T2a: setNote sets, qty edits keep, cap rejected at construction', () {
+    cart.add(byCode('229'));
+    cart.setNote('229', 'تسليم الأحد');
+    expect(cart.state.lines.single.note, 'تسليم الأحد');
+    cart.setQty('229', 5); // qty edit keeps the note
+    expect(cart.state.lines.single.qty, 5);
+    expect(cart.state.lines.single.note, 'تسليم الأحد');
+    cart.add(byCode('229')); // qty bump keeps the note
+    expect(cart.state.lines.single.qty, 6);
+    expect(cart.state.lines.single.note, 'تسليم الأحد');
+    // Equatable: note participates in line identity.
+    expect(
+      cart.state.lines.single,
+      isNot(CartLine(product: byCode('229'), qty: 6)),
+    );
+    cart.setNote('229', null); // clear
+    expect(cart.state.lines.single.note, isNull);
+  });
+
+  test('T2a: note over the 280 cap is rejected at construction', () {
+    expect(
+      () => CartLine(
+        product: byCode('229'),
+        qty: 1,
+        note: 'a' * (CartLine.maxNoteLength + 1),
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('clear empties', () {
     cart.add(byCode('229'));
     cart.clear();

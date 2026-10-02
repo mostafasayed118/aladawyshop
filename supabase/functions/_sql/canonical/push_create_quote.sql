@@ -4,9 +4,12 @@
 -- ba14c36e39ee1493badd0e51cbc9ac69), then evolved by TASK QUOTES-PUSH
 -- (2026-10-04): + quotes.user_id owner attribution (NULL-tolerant —
 -- payloads without user_id keep working) and BOTH computed totals written
--- (§4.6 — the tier case-zeroing is deleted; never zero a tier again).
+-- (§4.6 — the tier case-zeroing is deleted; never zero a tier again),
+-- then evolved by T2a (2026-10-06): + per-line note — quote_items.note
+-- (20261006000005) with the SAME note contract as the TS validator
+-- (push_outbox_batch v13 validNote: string ≤280 else invalid_lines).
 -- Re-capture verbatim from live in the PM window after the migration
--- (20261004000001) applies.
+-- (20261006000005) applies.
 -- This file is REFERENCE ONLY — never applied by `db push` (it lives outside
 -- supabase/migrations/). `melos run check:sql` (scripts/check_function_drift.ps1)
 -- fails any migration whose NEWEST definition of this function drops an
@@ -36,6 +39,17 @@ begin
 
   for v_line in select * from jsonb_array_elements(p_payload->'lines') loop
     if (v_line->>'qty')::int is null or (v_line->>'qty')::int <= 0 then
+      raise exception 'invalid_lines' using errcode = 'P0001';
+    end if;
+    -- T2a note contract (mirrors push_outbox_batch v13 validNote): the key
+    -- is always emitted by the Dart builder — JSON null/absent pass; a
+    -- non-string JSON value or a string over 280 chars is invalid_lines.
+    if v_line->'note' is not null
+       and jsonb_typeof(v_line->'note') <> 'string' then
+      raise exception 'invalid_lines' using errcode = 'P0001';
+    end if;
+    if jsonb_typeof(v_line->'note') = 'string'
+       and char_length(v_line->>'note') > 280 then
       raise exception 'invalid_lines' using errcode = 'P0001';
     end if;
     select * into v_prod from products
@@ -83,9 +97,11 @@ begin
     else
       v_snapshot := v_prod.retail_price;
     end if;
-    insert into quote_items (company_id, quote_id, product_id, qty, price_snapshot)
+    -- T2a: the note rides per line — `->>` maps JSON null AND absent to SQL
+    -- NULL, so legacy payloads persist NULL unchanged.
+    insert into quote_items (company_id, quote_id, product_id, qty, price_snapshot, note)
     values (p_company_id, v_quote.id, v_prod.id::text,
-            (v_line->>'qty')::int, v_snapshot);
+            (v_line->>'qty')::int, v_snapshot, v_line->>'note');
   end loop;
 
   return query select v_quote.id, v_quote.updated_at;
@@ -103,3 +119,5 @@ $function$
 -- plain computed totals (a reintroduced `case ... else v_retail end` zeroing
 -- would no longer contain this exact substring):
 -- INVARIANT: v_retail,
+-- T2a (2026-10-06) — the note must stay persisted per line:
+-- INVARIANT: v_line->>'note');

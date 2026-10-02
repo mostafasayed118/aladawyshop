@@ -16,14 +16,33 @@ import 'package:shop_app/shared/domain/pricing.dart';
 /// and submit re-resolves fresh money (CART-SUBMIT), so a line held open
 /// across a pull may briefly show a stale price (accepted, display-only).
 class CartLine extends Equatable {
+  /// Per-line free-text note cap (T2a). The server answers 422 FINAL for a
+  /// longer note (push_outbox_batch `invalid_lines`), so the client enforces
+  /// the cap BEFORE submit — the UI field (T2b) reads this for `maxLength`.
+  static const maxNoteLength = 280;
+
   final Product product;
   final int qty;
-  const CartLine({required this.product, required this.qty});
+
+  /// Optional per-line note — null = none (the payload key is ALWAYS emitted,
+  /// null when empty: MNT-09 key-set stays stable). The cap is enforced HERE
+  /// (not an assert — release-safe too): the server answers 422 FINAL for a
+  /// longer note, so an oversized one must never leave the client.
+  final String? note;
+  CartLine({required this.product, required this.qty, this.note}) {
+    final n = note;
+    if (n != null && n.length > maxNoteLength) {
+      throw ArgumentError(
+        'note exceeds CartLine.maxNoteLength ($maxNoteLength): '
+        '${n.length} chars',
+      );
+    }
+  }
 
   double total(PriceStrategy s) => s.price(product) * qty;
 
   @override
-  List<Object?> get props => [product, qty];
+  List<Object?> get props => [product, qty, note];
 }
 
 class CartState extends Equatable {
@@ -90,7 +109,12 @@ class CartCubit extends Cubit<CartState> {
     if (i < 0) {
       lines.add(CartLine(product: p, qty: 1));
     } else {
-      lines[i] = CartLine(product: p, qty: lines[i].qty + 1);
+      // T2a: a qty bump keeps the line's note (same line, more units).
+      lines[i] = CartLine(
+        product: p,
+        qty: lines[i].qty + 1,
+        note: lines[i].note,
+      );
     }
     emit(CartState(lines: lines));
     _scheduleDraftSave();
@@ -116,7 +140,25 @@ class CartCubit extends Cubit<CartState> {
         lines: state.lines
             .map(
               (l) => l.product.code == code
-                  ? CartLine(product: l.product, qty: qty)
+                  // T2a: qty edits keep the line's note.
+                  ? CartLine(product: l.product, qty: qty, note: l.note)
+                  : l,
+            )
+            .toList(),
+      ),
+    );
+    _scheduleDraftSave();
+  }
+
+  /// T2a: sets/clears one line's note (the field UI itself is T2b). The cap
+  /// is enforced by the [CartLine] constructor; an unknown code is a no-op.
+  void setNote(String code, String? note) {
+    emit(
+      CartState(
+        lines: state.lines
+            .map(
+              (l) => l.product.code == code
+                  ? CartLine(product: l.product, qty: l.qty, note: note)
                   : l,
             )
             .toList(),
@@ -152,13 +194,14 @@ class CartCubit extends Cubit<CartState> {
       final rows = await drafts.load();
       if (isClosed) return;
       final lines = <CartLine>[];
-      final kept = <({String code, int qty})>[];
+      final kept = <({String code, int qty, String? note})>[];
       for (final r in rows) {
         if (r.qty <= 0) continue; // never written by us; defensive
         final p = await products.byCode(r.code);
         if (p == null) continue; // unknown code — pruned silently (PM P2)
         kept.add(r);
-        lines.add(CartLine(product: p, qty: r.qty));
+        // T2b: the draft row carries the note back into the line.
+        lines.add(CartLine(product: p, qty: r.qty, note: r.note));
       }
       emit(CartState(lines: lines));
       if (kept.length != rows.length) {
@@ -177,7 +220,9 @@ class CartCubit extends Cubit<CartState> {
       if (isClosed) return;
       unawaited(
         drafts.replaceAll([
-          for (final l in state.lines) (code: l.product.code, qty: l.qty),
+          // T2b: the note rides with (code, qty) — full-cart save, same shape.
+          for (final l in state.lines)
+            (code: l.product.code, qty: l.qty, note: l.note),
         ]),
       );
     });

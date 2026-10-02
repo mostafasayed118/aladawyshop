@@ -51,11 +51,15 @@ class QuoteFloorException implements Exception {
       'QuoteFloorException: ${violations.map((v) => v.code).join(', ')}';
 }
 
-/// Resolved submit line — the FRESH products row + the cart qty.
+/// Resolved submit line — the FRESH products row + the cart qty (+ note).
 class _FreshLine {
   final Product product;
   final int qty;
-  const _FreshLine({required this.product, required this.qty});
+
+  /// T2a per-line note — carried through the local item row AND the payload
+  /// (always-emit key, null when empty — MNT-09 contract).
+  final String? note;
+  const _FreshLine({required this.product, required this.qty, this.note});
 }
 
 /// Quote submission — **عرض سعر بدون دفع** (like aladawyshop.com).
@@ -111,6 +115,8 @@ class QuoteService {
       if (l.qty <= 0) {
         throw ArgumentError('qty must be positive: ${l.product.code}');
       }
+      // The 280 note cap is enforced at CONSTRUCTION (CartLine's body,
+      // release-safe) — an oversized note can never reach this service.
     }
 
     // Resolve every line against the FRESH products row (money path).
@@ -140,7 +146,7 @@ class QuoteService {
         );
         continue;
       }
-      fresh.add(_FreshLine(product: row, qty: l.qty));
+      fresh.add(_FreshLine(product: row, qty: l.qty, note: l.note));
     }
 
     // Guard order: vanished strips first (page removes them, keeps the rest);
@@ -170,11 +176,15 @@ class QuoteService {
       'tier': wholesale ? 'wholesale' : 'retail',
       'total': total,
       'lines': [
+        // T2a: the note key is ALWAYS emitted per line (null when empty) —
+        // the MNT-09 key-set stays stable across note/no-note carts, so the
+        // TS validator + SQL writer only ever see one line shape.
         for (final f in fresh)
           {
             'code': f.product.code,
             'qty': f.qty,
             'price': strategy.price(f.product),
+            'note': f.note,
           },
       ],
     });
@@ -203,6 +213,8 @@ class QuoteService {
                 productId: f.product.id,
                 qty: Value(f.qty),
                 priceSnapshot: strategy.price(f.product),
+                // T2a: the receipt PDF re-renders from THIS row.
+                note: Value(f.note),
               ),
             );
       }

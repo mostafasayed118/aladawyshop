@@ -364,10 +364,14 @@ void main() {
   // ── MNT-09: the quote push payload contract, pinned EXACTLY ──
   // Cross-language lock: Dart cannot import TS/SQL, so these hardcoded
   // key-sets mirror the payload consumed by BOTH server mirrors —
-  //   TS validator: supabase/functions/push_outbox_batch/index.ts:294-323
-  //     (legacy object path; it re-stamps `user_id` from the verified JWT)
-  //   SQL writer:   supabase/functions/_sql/canonical/push_create_quote.sql:31-60
-  //     (push_create_quote_batch.sql:48 forwards the same payload verbatim)
+  //   TS validator: supabase/functions/push_outbox_batch/index.ts
+  //     (legacy object path, `body.lines.every(validLine)` → invalid_lines
+  //     422; it re-stamps `user_id` from the verified JWT)
+  //   SQL writer:   supabase/functions/_sql/canonical/push_create_quote.sql
+  //     (note contract + persist; push_create_quote_batch.sql forwards the
+  //     same payload verbatim)
+  // T2a: lines grew `note` — ALWAYS emitted, null when empty, so the line
+  // key-set is stable and the server mirrors see one line shape.
   // Any added/renamed key on EITHER side must break this test loudly:
   // update all three together, never one.
   group('payload contract (MNT-09)', () {
@@ -394,17 +398,112 @@ void main() {
       expect(payload.keys.toSet(), contract);
 
       // Every line carries EXACTLY the contract keys (no more, no less).
+      // T2a: `note` is part of the lock — ALWAYS present (null when empty).
       for (final line in payload['lines'] as List) {
         expect(
           (line as Map).keys.toSet(),
-          const {'code', 'qty', 'price'},
+          const {'code', 'qty', 'price', 'note'},
         );
       }
 
       // Routing discriminator VALUE (beyond the key-set): push_outbox_batch
-      // (:298) answers `unsupported_type` for anything but 'create_quote' —
+      // answers `unsupported_type` for anything but 'create_quote' —
       // a silent value drift would 422 in production with tests green.
       expect(payload['type'], 'create_quote');
+    });
+
+    test('note-less lines emit note: null (key present, value null)', () async {
+      final id = await service.submitQuote(
+        lines: await lines(),
+        wholesale: false,
+      );
+      final rows = await (db.select(
+        db.syncOutbox,
+      )..where((t) => t.entityId.equals(id))).get();
+      final payload =
+          jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
+      for (final line in payload['lines'] as List) {
+        expect((line as Map).containsKey('note'), isTrue);
+        expect(line['note'], isNull);
+      }
+    });
+  });
+
+  // ── T2a: per-line note round-trip (payload + local item row) ──
+  group('per-line note (T2a)', () {
+    test('note round-trips into the payload lines verbatim', () async {
+      final all = await products.all();
+      final noted = [
+        CartLine(
+          product: all.firstWhere((p) => p.code == '229'),
+          qty: 24,
+          note: 'تسليم الأحد - Gate 12',
+        ),
+        CartLine(product: all.firstWhere((p) => p.code == '136'), qty: 3),
+      ];
+      final id = await service.submitQuote(lines: noted, wholesale: false);
+
+      final rows = await (db.select(
+        db.syncOutbox,
+      )..where((t) => t.entityId.equals(id))).get();
+      final payload =
+          jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
+      final ls = (payload['lines'] as List).map((e) => e as Map).toList();
+      expect(ls.firstWhere((l) => l['code'] == '229')['note'],
+          'تسليم الأحد - Gate 12');
+      // The note-less sibling keeps null — never an empty string.
+      expect(ls.firstWhere((l) => l['code'] == '136')['note'], isNull);
+    });
+
+    test('note persists on the local quote_items row (receipt source)', () async {
+      final all = await products.all();
+      final id = await service.submitQuote(
+        lines: [
+          CartLine(
+            product: all.firstWhere((p) => p.code == '136'),
+            qty: 3,
+            note: 'اتصل قبل التسليم',
+          ),
+        ],
+        wholesale: false,
+      );
+      final stored = await items.byQuote(id);
+      expect(stored.single.note, 'اتصل قبل التسليم');
+    });
+
+    test('280-char note passes (boundary)', () async {
+      final all = await products.all();
+      final id = await service.submitQuote(
+        lines: [
+          CartLine(
+            product: all.firstWhere((p) => p.code == '229'),
+            qty: 24,
+            note: 'a' * CartLine.maxNoteLength,
+          ),
+        ],
+        wholesale: false,
+      );
+      final stored = await items.byQuote(id);
+      expect(stored.single.note, 'a' * CartLine.maxNoteLength);
+    });
+
+    test('281-char note cannot be constructed — cap enforced at the model',
+        () async {
+      // The cap lives in CartLine's constructor (release-safe ArgumentError,
+      // not an assert) — an oversized note can never reach the service, so
+      // zero writes is guaranteed upstream of submitQuote.
+      final all = await products.all();
+      expect(
+        () => CartLine(
+          product: all.firstWhere((p) => p.code == '229'),
+          qty: 24,
+          note: 'a' * (CartLine.maxNoteLength + 1),
+        ),
+        throwsArgumentError,
+      );
+      expect(await quotes.all(), isEmpty);
+      expect(await items.all(), isEmpty);
+      expect(await outboxCount(), 0);
     });
   });
 }

@@ -1776,6 +1776,15 @@ class $QuoteItemsTable extends QuoteItems
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1784,6 +1793,7 @@ class $QuoteItemsTable extends QuoteItems
     productId,
     qty,
     priceSnapshot,
+    note,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1843,6 +1853,12 @@ class $QuoteItemsTable extends QuoteItems
     } else if (isInserting) {
       context.missing(_priceSnapshotMeta);
     }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     return context;
   }
 
@@ -1876,6 +1892,10 @@ class $QuoteItemsTable extends QuoteItems
         DriftSqlType.double,
         data['${effectivePrefix}price_snapshot'],
       )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
     );
   }
 
@@ -1894,6 +1914,11 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
 
   /// Unit price snapshot at add time (prices move; quotes don't).
   final double priceSnapshot;
+
+  /// Optional per-line free-text note (T2a) — NULL when none. Additive mirror
+  /// of server `quote_items.note` (20261006000005); the receipt PDF renders
+  /// it under the line item.
+  final String? note;
   const QuoteItem({
     required this.id,
     required this.companyId,
@@ -1901,6 +1926,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
     required this.productId,
     required this.qty,
     required this.priceSnapshot,
+    this.note,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1911,6 +1937,9 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
     map['product_id'] = Variable<String>(productId);
     map['qty'] = Variable<int>(qty);
     map['price_snapshot'] = Variable<double>(priceSnapshot);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
     return map;
   }
 
@@ -1922,6 +1951,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
       productId: Value(productId),
       qty: Value(qty),
       priceSnapshot: Value(priceSnapshot),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
     );
   }
 
@@ -1937,6 +1967,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
       productId: serializer.fromJson<String>(json['productId']),
       qty: serializer.fromJson<int>(json['qty']),
       priceSnapshot: serializer.fromJson<double>(json['priceSnapshot']),
+      note: serializer.fromJson<String?>(json['note']),
     );
   }
   @override
@@ -1949,6 +1980,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
       'productId': serializer.toJson<String>(productId),
       'qty': serializer.toJson<int>(qty),
       'priceSnapshot': serializer.toJson<double>(priceSnapshot),
+      'note': serializer.toJson<String?>(note),
     };
   }
 
@@ -1959,6 +1991,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
     String? productId,
     int? qty,
     double? priceSnapshot,
+    Value<String?> note = const Value.absent(),
   }) => QuoteItem(
     id: id ?? this.id,
     companyId: companyId ?? this.companyId,
@@ -1966,6 +1999,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
     productId: productId ?? this.productId,
     qty: qty ?? this.qty,
     priceSnapshot: priceSnapshot ?? this.priceSnapshot,
+    note: note.present ? note.value : this.note,
   );
   QuoteItem copyWithCompanion(QuoteItemsCompanion data) {
     return QuoteItem(
@@ -1977,6 +2011,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
       priceSnapshot: data.priceSnapshot.present
           ? data.priceSnapshot.value
           : this.priceSnapshot,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
@@ -1988,14 +2023,15 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
           ..write('quoteId: $quoteId, ')
           ..write('productId: $productId, ')
           ..write('qty: $qty, ')
-          ..write('priceSnapshot: $priceSnapshot')
+          ..write('priceSnapshot: $priceSnapshot, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, companyId, quoteId, productId, qty, priceSnapshot);
+      Object.hash(id, companyId, quoteId, productId, qty, priceSnapshot, note);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2005,7 +2041,8 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
           other.quoteId == this.quoteId &&
           other.productId == this.productId &&
           other.qty == this.qty &&
-          other.priceSnapshot == this.priceSnapshot);
+          other.priceSnapshot == this.priceSnapshot &&
+          other.note == this.note);
 }
 
 class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
@@ -2015,6 +2052,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
   final Value<String> productId;
   final Value<int> qty;
   final Value<double> priceSnapshot;
+  final Value<String?> note;
   final Value<int> rowid;
   const QuoteItemsCompanion({
     this.id = const Value.absent(),
@@ -2023,6 +2061,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
     this.productId = const Value.absent(),
     this.qty = const Value.absent(),
     this.priceSnapshot = const Value.absent(),
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   QuoteItemsCompanion.insert({
@@ -2032,6 +2071,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
     required String productId,
     this.qty = const Value.absent(),
     required double priceSnapshot,
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        companyId = Value(companyId),
@@ -2045,6 +2085,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
     Expression<String>? productId,
     Expression<int>? qty,
     Expression<double>? priceSnapshot,
+    Expression<String>? note,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2054,6 +2095,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
       if (productId != null) 'product_id': productId,
       if (qty != null) 'qty': qty,
       if (priceSnapshot != null) 'price_snapshot': priceSnapshot,
+      if (note != null) 'note': note,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2065,6 +2107,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
     Value<String>? productId,
     Value<int>? qty,
     Value<double>? priceSnapshot,
+    Value<String?>? note,
     Value<int>? rowid,
   }) {
     return QuoteItemsCompanion(
@@ -2074,6 +2117,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
       productId: productId ?? this.productId,
       qty: qty ?? this.qty,
       priceSnapshot: priceSnapshot ?? this.priceSnapshot,
+      note: note ?? this.note,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2099,6 +2143,9 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
     if (priceSnapshot.present) {
       map['price_snapshot'] = Variable<double>(priceSnapshot.value);
     }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2114,6 +2161,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
           ..write('productId: $productId, ')
           ..write('qty: $qty, ')
           ..write('priceSnapshot: $priceSnapshot, ')
+          ..write('note: $note, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2144,8 +2192,17 @@ class $CartDraftTable extends CartDraft
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
-  List<GeneratedColumn> get $columns => [code, qty];
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [code, qty, note];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2174,6 +2231,12 @@ class $CartDraftTable extends CartDraft
     } else if (isInserting) {
       context.missing(_qtyMeta);
     }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     return context;
   }
 
@@ -2191,6 +2254,10 @@ class $CartDraftTable extends CartDraft
         DriftSqlType.int,
         data['${effectivePrefix}qty'],
       )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
     );
   }
 
@@ -2204,17 +2271,28 @@ class CartDraftData extends DataClass implements Insertable<CartDraftData> {
   /// Store code from aladawyshop.com (unique per tenant).
   final String code;
   final int qty;
-  const CartDraftData({required this.code, required this.qty});
+
+  /// Optional per-line note (T2b) — additive mirror of [QuoteItems.note].
+  /// NULL when none, so pre-T2b draft rows load unchanged.
+  final String? note;
+  const CartDraftData({required this.code, required this.qty, this.note});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['code'] = Variable<String>(code);
     map['qty'] = Variable<int>(qty);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
     return map;
   }
 
   CartDraftCompanion toCompanion(bool nullToAbsent) {
-    return CartDraftCompanion(code: Value(code), qty: Value(qty));
+    return CartDraftCompanion(
+      code: Value(code),
+      qty: Value(qty),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+    );
   }
 
   factory CartDraftData.fromJson(
@@ -2225,6 +2303,7 @@ class CartDraftData extends DataClass implements Insertable<CartDraftData> {
     return CartDraftData(
       code: serializer.fromJson<String>(json['code']),
       qty: serializer.fromJson<int>(json['qty']),
+      note: serializer.fromJson<String?>(json['note']),
     );
   }
   @override
@@ -2233,15 +2312,24 @@ class CartDraftData extends DataClass implements Insertable<CartDraftData> {
     return <String, dynamic>{
       'code': serializer.toJson<String>(code),
       'qty': serializer.toJson<int>(qty),
+      'note': serializer.toJson<String?>(note),
     };
   }
 
-  CartDraftData copyWith({String? code, int? qty}) =>
-      CartDraftData(code: code ?? this.code, qty: qty ?? this.qty);
+  CartDraftData copyWith({
+    String? code,
+    int? qty,
+    Value<String?> note = const Value.absent(),
+  }) => CartDraftData(
+    code: code ?? this.code,
+    qty: qty ?? this.qty,
+    note: note.present ? note.value : this.note,
+  );
   CartDraftData copyWithCompanion(CartDraftCompanion data) {
     return CartDraftData(
       code: data.code.present ? data.code.value : this.code,
       qty: data.qty.present ? data.qty.value : this.qty,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
@@ -2249,44 +2337,51 @@ class CartDraftData extends DataClass implements Insertable<CartDraftData> {
   String toString() {
     return (StringBuffer('CartDraftData(')
           ..write('code: $code, ')
-          ..write('qty: $qty')
+          ..write('qty: $qty, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(code, qty);
+  int get hashCode => Object.hash(code, qty, note);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is CartDraftData &&
           other.code == this.code &&
-          other.qty == this.qty);
+          other.qty == this.qty &&
+          other.note == this.note);
 }
 
 class CartDraftCompanion extends UpdateCompanion<CartDraftData> {
   final Value<String> code;
   final Value<int> qty;
+  final Value<String?> note;
   final Value<int> rowid;
   const CartDraftCompanion({
     this.code = const Value.absent(),
     this.qty = const Value.absent(),
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CartDraftCompanion.insert({
     required String code,
     required int qty,
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : code = Value(code),
        qty = Value(qty);
   static Insertable<CartDraftData> custom({
     Expression<String>? code,
     Expression<int>? qty,
+    Expression<String>? note,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (code != null) 'code': code,
       if (qty != null) 'qty': qty,
+      if (note != null) 'note': note,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2294,11 +2389,13 @@ class CartDraftCompanion extends UpdateCompanion<CartDraftData> {
   CartDraftCompanion copyWith({
     Value<String>? code,
     Value<int>? qty,
+    Value<String?>? note,
     Value<int>? rowid,
   }) {
     return CartDraftCompanion(
       code: code ?? this.code,
       qty: qty ?? this.qty,
+      note: note ?? this.note,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2312,6 +2409,9 @@ class CartDraftCompanion extends UpdateCompanion<CartDraftData> {
     if (qty.present) {
       map['qty'] = Variable<int>(qty.value);
     }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2323,6 +2423,7 @@ class CartDraftCompanion extends UpdateCompanion<CartDraftData> {
     return (StringBuffer('CartDraftCompanion(')
           ..write('code: $code, ')
           ..write('qty: $qty, ')
+          ..write('note: $note, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3246,6 +3347,7 @@ typedef $$QuoteItemsTableCreateCompanionBuilder =
       required String productId,
       Value<int> qty,
       required double priceSnapshot,
+      Value<String?> note,
       Value<int> rowid,
     });
 typedef $$QuoteItemsTableUpdateCompanionBuilder =
@@ -3256,6 +3358,7 @@ typedef $$QuoteItemsTableUpdateCompanionBuilder =
       Value<String> productId,
       Value<int> qty,
       Value<double> priceSnapshot,
+      Value<String?> note,
       Value<int> rowid,
     });
 
@@ -3312,6 +3415,11 @@ class $$QuoteItemsTableFilterComposer
 
   ColumnFilters<double> get priceSnapshot => $composableBuilder(
     column: $table.priceSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3373,6 +3481,11 @@ class $$QuoteItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$QuotesTableOrderingComposer get quoteId {
     final $$QuotesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3422,6 +3535,9 @@ class $$QuoteItemsTableAnnotationComposer
     column: $table.priceSnapshot,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 
   $$QuotesTableAnnotationComposer get quoteId {
     final $$QuotesTableAnnotationComposer composer = $composerBuilder(
@@ -3481,6 +3597,7 @@ class $$QuoteItemsTableTableManager
                 Value<String> productId = const Value.absent(),
                 Value<int> qty = const Value.absent(),
                 Value<double> priceSnapshot = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuoteItemsCompanion(
                 id: id,
@@ -3489,6 +3606,7 @@ class $$QuoteItemsTableTableManager
                 productId: productId,
                 qty: qty,
                 priceSnapshot: priceSnapshot,
+                note: note,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3499,6 +3617,7 @@ class $$QuoteItemsTableTableManager
                 required String productId,
                 Value<int> qty = const Value.absent(),
                 required double priceSnapshot,
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuoteItemsCompanion.insert(
                 id: id,
@@ -3507,6 +3626,7 @@ class $$QuoteItemsTableTableManager
                 productId: productId,
                 qty: qty,
                 priceSnapshot: priceSnapshot,
+                note: note,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3580,12 +3700,14 @@ typedef $$CartDraftTableCreateCompanionBuilder =
     CartDraftCompanion Function({
       required String code,
       required int qty,
+      Value<String?> note,
       Value<int> rowid,
     });
 typedef $$CartDraftTableUpdateCompanionBuilder =
     CartDraftCompanion Function({
       Value<String> code,
       Value<int> qty,
+      Value<String?> note,
       Value<int> rowid,
     });
 
@@ -3605,6 +3727,11 @@ class $$CartDraftTableFilterComposer
 
   ColumnFilters<int> get qty => $composableBuilder(
     column: $table.qty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3627,6 +3754,11 @@ class $$CartDraftTableOrderingComposer
     column: $table.qty,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CartDraftTableAnnotationComposer
@@ -3643,6 +3775,9 @@ class $$CartDraftTableAnnotationComposer
 
   GeneratedColumn<int> get qty =>
       $composableBuilder(column: $table.qty, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 }
 
 class $$CartDraftTableTableManager
@@ -3678,15 +3813,26 @@ class $$CartDraftTableTableManager
               ({
                 Value<String> code = const Value.absent(),
                 Value<int> qty = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => CartDraftCompanion(code: code, qty: qty, rowid: rowid),
+              }) => CartDraftCompanion(
+                code: code,
+                qty: qty,
+                note: note,
+                rowid: rowid,
+              ),
           createCompanionCallback:
               ({
                 required String code,
                 required int qty,
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) =>
-                  CartDraftCompanion.insert(code: code, qty: qty, rowid: rowid),
+              }) => CartDraftCompanion.insert(
+                code: code,
+                qty: qty,
+                note: note,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (

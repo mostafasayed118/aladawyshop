@@ -76,6 +76,7 @@ void main() {
         expect(persisted, hasLength(1));
         expect(persisted.single.code, '229');
         expect(persisted.single.qty, 2);
+        expect(persisted.single.note, isNull);
         await cart1.close();
         await db1.close(); // process death
 
@@ -102,16 +103,19 @@ void main() {
       },
     );
 
-    test('v4 → v5 upgrade creates the draft table additively', () async {
-      // Simulate a REAL v4 device: current schema minus the two v5/v4-tail
-      // pieces, with drift's version marker (user_version pragma) rewound —
-      // so the reopen performs a true v4 → v5 onUpgrade, not onCreate.
+    test('v4 → v7 upgrade creates the draft table (+note) and quote note', () async {
+      // Simulate a REAL v4 device: current schema minus every later addition
+      // (v4-tail cursor, v5 draft table, T2a note column), with drift's
+      // version marker (user_version pragma) rewound — so the reopen performs
+      // a true v4 → v7 onUpgrade, not onCreate. The v4 path CREATES cart_draft
+      // fresh (note included) — the T2b column add is for v5/v6 devices only.
       final db1 = AppDatabase(NativeDatabase(File(dbPath)));
       await seedSupplies(db1, company);
       await db1.customStatement('DROP TABLE cart_draft');
       await db1.customStatement(
         'ALTER TABLE sync_meta DROP COLUMN last_pull_id',
       );
+      await db1.customStatement('ALTER TABLE quote_items DROP COLUMN note');
       await db1.customStatement('PRAGMA user_version = 4');
       await db1.close();
 
@@ -136,7 +140,10 @@ void main() {
       final db1 = AppDatabase(NativeDatabase(File(dbPath)));
       await seedSupplies(db1, company);
       final store = DriftCartDraftStore(db1);
-      await store.replaceAll([(code: '229', qty: 2), (code: 'GONE', qty: 5)]);
+      await store.replaceAll([
+        (code: '229', qty: 2, note: null),
+        (code: 'GONE', qty: 5, note: null),
+      ]);
       final cart = CartCubit(
         drafts: store,
         products: ProductRepository(db: db1, company: company),
@@ -151,6 +158,69 @@ void main() {
       await cart.close();
       await db1.close();
     });
+
+    test('T2b: note persists with the line and survives close/reopen', () async {
+      final db1 = AppDatabase(NativeDatabase(File(dbPath)));
+      await seedSupplies(db1, company);
+      final store1 = DriftCartDraftStore(db1);
+      final cart1 = CartCubit(
+        drafts: store1,
+        products: ProductRepository(db: db1, company: company),
+        saveDebounce: const Duration(milliseconds: 10),
+      );
+      cart1.add(byCode('229'));
+      cart1.setNote('229', 'تسليم الأحد');
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      final persisted = await store1.load();
+      expect(persisted.single.code, '229');
+      expect(persisted.single.qty, 1);
+      expect(persisted.single.note, 'تسليم الأحد');
+      await cart1.close();
+      await db1.close(); // process death
+
+      final db2 = AppDatabase(NativeDatabase(File(dbPath)));
+      final cart2 = CartCubit(
+        drafts: DriftCartDraftStore(db2),
+        products: ProductRepository(db: db2, company: company),
+      );
+      await cart2.restore();
+      expect(cart2.state.lines.single.qty, 1);
+      expect(cart2.state.lines.single.note, 'تسليم الأحد');
+      await cart2.close();
+      await db2.close();
+    });
+
+    test(
+      'T2b: v6 → v7 upgrade adds cart_draft.note additively; old rows load',
+      () async {
+        // Simulate a REAL v6 device (T2a shipped it): note column absent from
+        // cart_draft, version marker rewound — the reopen performs a true
+        // v6 → v7 onUpgrade, and the pre-note row must load with note null.
+        final db1 = AppDatabase(NativeDatabase(File(dbPath)));
+        await seedSupplies(db1, company);
+        await DriftCartDraftStore(
+          db1,
+        ).replaceAll([(code: '229', qty: 2, note: null)]);
+        await db1.customStatement('ALTER TABLE cart_draft DROP COLUMN note');
+        await db1.customStatement('PRAGMA user_version = 6');
+        await db1.close();
+
+        final db2 = AppDatabase(NativeDatabase(File(dbPath)));
+        final rows = await db2.select(db2.cartDraft).get();
+        expect(rows, hasLength(1));
+        expect(rows.single.code, '229');
+        expect(rows.single.qty, 2);
+        expect(rows.single.note, isNull);
+        final cart = CartCubit(
+          drafts: DriftCartDraftStore(db2),
+          products: ProductRepository(db: db2, company: company),
+        );
+        await cart.restore();
+        expect(cart.state.lines.single.note, isNull);
+        await cart.close();
+        await db2.close();
+      },
+    );
   });
 
   group('clear-on-submit (draft dies ONLY after submit success)', () {
@@ -216,6 +286,7 @@ void main() {
       expect(store.last, hasLength(1));
       expect(store.last.single.code, '136');
       expect(store.last.single.qty, 1);
+      expect(store.last.single.note, isNull);
       await cart.close();
     });
 
@@ -241,13 +312,13 @@ void main() {
 class CountingDraftStore implements CartDraftStore {
   int saves = 0;
   int clears = 0;
-  List<({String code, int qty})> last = const [];
+  List<({String code, int qty, String? note})> last = const [];
 
   @override
-  Future<List<({String code, int qty})>> load() async => last;
+  Future<List<({String code, int qty, String? note})>> load() async => last;
 
   @override
-  Future<void> replaceAll(List<({String code, int qty})> rows) async {
+  Future<void> replaceAll(List<({String code, int qty, String? note})> rows) async {
     saves++;
     last = rows;
   }

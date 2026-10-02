@@ -193,6 +193,9 @@ Future<void> _replaceItems(
             productId: byServerProductId[serverProductId] ?? serverProductId,
             qty: Value(((raw['qty'] as num?) ?? 1).toInt()),
             priceSnapshot: (((raw['price_snapshot'] as num?) ?? 0)).toDouble(),
+            // T2a: optional per-line note rides the pull page verbatim
+            // (absent key -> null — legacy pages keep working).
+            note: Value(raw['note'] as String?),
           ),
         );
   }

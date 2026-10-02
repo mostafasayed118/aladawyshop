@@ -191,6 +191,7 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
               ),
               qty: i.qty,
               unitPrice: i.priceSnapshot,
+              note: i.note,
             ),
         ],
         wholesale: data.wholesale,

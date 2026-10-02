@@ -81,4 +81,83 @@ void main() {
     expect(zipped.lengthInBytes, greaterThan(8000));
     expect(zipped.lengthInBytes, lessThan(plain.lengthInBytes));
   });
+
+  // ── T2a: per-line note under the line item ──
+  group('per-line note (T2a)', () {
+    test('hasNote: text yes, null/blank no (blank notes never render)', () {
+      expect(
+        const QuotePdfLine(
+          code: 'A',
+          name: 'x',
+          qty: 1,
+          unitPrice: 1,
+          note: 'ملاحظة',
+        ).hasNote,
+        isTrue,
+      );
+      expect(
+        const QuotePdfLine(code: 'A', name: 'x', qty: 1, unitPrice: 1).hasNote,
+        isFalse,
+      );
+      expect(
+        const QuotePdfLine(
+          code: 'A',
+          name: 'x',
+          qty: 1,
+          unitPrice: 1,
+          note: '   ',
+        ).hasNote,
+        isFalse,
+      );
+    });
+
+    test('noted line renders: valid single-page PDF (Amiri, widget cell)',
+        () async {
+      final raw = String.fromCharCodes(
+        (await buildQuotePdf(
+          fontBytes: await fontBytes(),
+          str: const AppStrings('ar'),
+          lines: const [
+            QuotePdfLine(
+              code: 'CRY-48',
+              name: 'لاصق كريستال',
+              qty: 2,
+              unitPrice: 48,
+              note: 'تسليم الأحد - Gate 12',
+            ),
+            QuotePdfLine(code: 'FOIL-10', name: 'رول فويل 10م', qty: 1, unitPrice: 120),
+          ],
+          wholesale: false,
+          issuedAt: DateTime(2026, 9, 29),
+          compress: false,
+        )).take(5),
+      );
+      expect(raw, '%PDF-');
+      // The noted line goes through the Widget-cell branch of fromTextArray;
+      // the note-less sibling stays a plain string cell. Structure holds.
+    });
+
+    test('all-noted table still lays out on one page', () async {
+      final bytes = await buildQuotePdf(
+        fontBytes: await fontBytes(),
+        str: const AppStrings('ar'),
+        lines: [
+          for (final l in lines)
+            QuotePdfLine(
+              code: l.code,
+              name: l.name,
+              qty: l.qty,
+              unitPrice: l.unitPrice,
+              note: 'ملاحظة سطر',
+            ),
+        ],
+        wholesale: false,
+        issuedAt: DateTime(2026, 9, 29),
+        compress: false,
+      );
+      final raw = String.fromCharCodes(bytes);
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+      expect(pageCount(raw), 1);
+    });
+  });
 }

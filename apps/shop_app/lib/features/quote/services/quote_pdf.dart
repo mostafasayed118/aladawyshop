@@ -12,14 +12,24 @@ class QuotePdfLine {
   final String name;
   final int qty;
   final double unitPrice;
+
+  /// Optional per-line free-text note (T2a) — rendered UNDER the line item
+  /// when non-blank; null/blank keeps the plain string cell (existing
+  /// output is byte-shape-identical for note-less lines).
+  final String? note;
   const QuotePdfLine({
     required this.code,
     required this.name,
     required this.qty,
     required this.unitPrice,
+    this.note,
   });
 
   double get lineTotal => unitPrice * qty;
+
+  /// True when a note exists AND carries content beyond whitespace —
+  /// blank notes never render.
+  bool get hasNote => note != null && note!.trim().isNotEmpty;
 }
 
 /// Builds the printable quote PDF (T11 final merge, phase 1).
@@ -59,6 +69,10 @@ Future<Uint8List> buildQuotePdf({
     color: PdfColors.white,
   );
   final cellStyle = pw.TextStyle(font: font, fontSize: 10, color: ink);
+
+  /// Note sub-line (T2a): smaller + muted so it reads as an annotation
+  /// under the item, never as a second line item. Same Amiri font.
+  final noteStyle = pw.TextStyle(font: font, fontSize: 9, color: muted);
   final total = lines.fold(0.0, (n, l) => n + l.lineTotal);
 
   doc.addPage(
@@ -115,7 +129,30 @@ Future<Uint8List> buildQuotePdf({
                 for (final l in lines)
                   [
                     l.code,
-                    l.name,
+                    // T2a: a non-blank note renders UNDER the item name as a
+                    // smaller muted line. fromTextArray accepts Widget cells
+                    // verbatim (table_helper.dart `cell is Widget`); the
+                    // rtl direction flags match the price cells explicitly —
+                    // widget cells do NOT inherit tableDirection.
+                    if (l.hasNote)
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        mainAxisSize: pw.MainAxisSize.min,
+                        children: [
+                          pw.Text(
+                            l.name,
+                            style: cellStyle,
+                            textDirection: pw.TextDirection.rtl,
+                          ),
+                          pw.Text(
+                            l.note!,
+                            style: noteStyle,
+                            textDirection: pw.TextDirection.rtl,
+                          ),
+                        ],
+                      )
+                    else
+                      l.name,
                     '${l.qty}',
                     '${l.unitPrice.toStringAsFixed(0)} ${str.egp}',
                     '${l.lineTotal.toStringAsFixed(0)} ${str.egp}',

@@ -102,6 +102,10 @@ class CartDraft extends Table {
 
   IntColumn get qty => integer()();
 
+  /// Optional per-line note (T2b) — additive mirror of [QuoteItems.note].
+  /// NULL when none, so pre-T2b draft rows load unchanged.
+  TextColumn get note => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {code};
 }
@@ -121,6 +125,11 @@ class QuoteItems extends Table {
 
   /// Unit price snapshot at add time (prices move; quotes don't).
   RealColumn get priceSnapshot => real()();
+
+  /// Optional per-line free-text note (T2a) — NULL when none. Additive mirror
+  /// of server `quote_items.note` (20261006000005); the receipt PDF renders
+  /// it under the line item.
+  TextColumn get note => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

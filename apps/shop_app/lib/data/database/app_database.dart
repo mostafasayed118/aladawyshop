@@ -27,9 +27,11 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
   /// v3 = D1 real-catalog columns (image → image_path rename + description,
   /// min_qty, qty_multiple, is_new, source_url),
   /// v4 = composite pull cursor (`sync_meta.last_pull_id`, core SyncDb v2),
-  /// v5 = draft-cart durability (S-15 G1): additive `cart_draft(code, qty)`.
+  /// v5 = draft-cart durability (S-15 G1): additive `cart_draft(code, qty)`,
+  /// v6 = per-line note (T2a): additive nullable `quote_items.note`,
+  /// v7 = draft note (T2b): additive nullable `cart_draft.note`.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -66,8 +68,20 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
       }
       // S-15 G1: the draft table is a pure addition — every other table's
       // rows survive byte-identical; nothing pre-existing is rewritten.
+      // T2b: a device that ALREADY has the table (v5/v6) gets the note
+      // column added; a v4 device gets the table created fresh (note
+      // included) — else-if, never both.
       if (from < 5) {
         await m.createTable(cartDraft);
+      } else if (from < 7) {
+        await m.addColumn(cartDraft, cartDraft.note);
+      }
+      // T2a: nullable note per quote line — pure addition, no rewrites.
+      // Guarded `from >= 2`: a v1 device freshly CREATES quote_items above
+      // (current def already includes `note`) — unguarded addColumn would
+      // double-add and crash the upgrade (PM fix 2026-10-02).
+      if (from >= 2 && from < 6) {
+        await m.addColumn(quoteItems, quoteItems.note);
       }
     },
   );

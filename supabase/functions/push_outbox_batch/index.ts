@@ -44,6 +44,16 @@ import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_R
 //     `batch_failed` (retryable — the safe direction). Postgres error text
 //     never reaches the client.
 //
+// v13 (T2a, 2026-10-06): per-line note (optional free text, ≤280 chars).
+//   - LEGACY path: `note` is optional per line; present-and-longer → the
+//     same `invalid_lines` 422 FINAL class as the other line rules. A JSON
+//     null (the Dart builder ALWAYS emits the key, null when empty — MNT-09)
+//     and an absent key both pass. Same sanitization posture as the rest of
+//     this file: length cap only, NO charset/trim transformation — the note
+//     reaches the SQL writer verbatim.
+//   - BATCH path: rows pass through verbatim; the SQL writer enforces the
+//     same cap/type rules and answers the per-row `invalid_lines` verdict.
+//
 // Idempotency: one Idempotency-Key = ONE operation (legacy); in batch mode
 // one in-body key = one row, deduped server-side on `quotes.id` (the frozen
 // RPC) — resends echo the ORIGINAL row, never 409. `quotes.id` (the client
@@ -73,13 +83,26 @@ interface Line {
   code: string;
   qty: number;
   price: number;
+
+  // T2a (v13): optional per-line free text. The Dart builder ALWAYS emits
+  // the key (null when empty — MNT-09), so both `undefined` and `null` pass;
+  // a present string must be ≤280 chars (else `invalid_lines` 422 FINAL).
+  // No trimming/charset rules — same posture as the rest of this file.
+  note?: string | null;
 }
+
+const MAX_NOTE_LENGTH = 280;
+
+const validNote = (n: unknown): boolean =>
+  n === undefined || n === null ||
+  (typeof n === "string" && n.length <= MAX_NOTE_LENGTH);
 
 const validLine = (l: unknown): l is Line =>
   !!l && typeof l === "object" &&
   typeof (l as Line).code === "string" && (l as Line).code.trim() !== "" &&
   Number.isInteger((l as Line).qty) && (l as Line).qty > 0 &&
-  typeof (l as Line).price === "number" && (l as Line).price > 0;
+  typeof (l as Line).price === "number" && (l as Line).price > 0 &&
+  validNote((l as Line).note);
 
 // ── Batch path (v11, TASK 30) ─────────────────────────────────────────────
 
