@@ -142,9 +142,10 @@ adawy_monorepo/
                         have shown nothing — deliverable = split-per-abi
                         arm64 18.6MB, verified by timestamp); PK-2026-SEED1
                         deleted so the admin list starts clean for the demo.
-                        NEXT: contact form (repeats the quote pattern),
-                        plant photos on home hero (no
-                        assets scraped for factories yet).
+                        NEXT: plant photos on home hero (no assets scraped
+                        for factories yet). Contact form DONE
+                        (PACK-BACKEND-2: pack-contact fn ACTIVE +
+                        20261003120000/03130000 applied live).
                         DONE phase 7 (2026-09-30, Task 5.7 — real auth for
                         admin, PIN era OVER): `pack-admin-quotes` Edge
                         Function RETIRED (deleted, ADMIN_PIN secret unset,

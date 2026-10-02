@@ -52,8 +52,9 @@ class QuotePdfLine {
 /// (receipt re-render, old tests) keep byte-identical output. The totals
 /// row shows the payable (subtotal − discount + fee) and a muted footer
 /// block carries the delivery lines. All labels are data-only (coupon code,
-/// user-typed address/slot note) or existing `str.*` getters — L10N-NEEDED
-/// entries for dedicated labels are filed in the task report.
+/// user-typed address/slot note) or dedicated `str.*` getters — the footer
+/// labels landed in L10N-GAPS (str.couponCode / deliveryAddress /
+/// deliverySlot / deliveryFee).
 Future<Uint8List> buildQuotePdf({
   required ByteData fontBytes,
   required AppStrings str,

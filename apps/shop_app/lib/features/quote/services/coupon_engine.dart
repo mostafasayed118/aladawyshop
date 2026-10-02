@@ -2,9 +2,9 @@
 /// with a subtotal cap and an optional per-coupon cap, typed failures.
 ///
 /// NO Flutter / Drift / l10n imports: the engine carries no display strings —
-/// callers map [CouponFailureKind] onto existing `str.*` copy (L10N-NEEDED
-/// entries are filed in the task report). `now` is always caller-supplied so
-/// expiry is deterministic and testable.
+/// callers map [CouponFailureKind] onto the dedicated `str.*` copy
+/// (str.couponInvalid — one shared line for all rejections).
+/// `now` is always caller-supplied so expiry is deterministic and testable.
 ///
 /// SERVER-NEEDED (REPORT): [CouponEngine.demoCatalog] is client-only and
 /// in-memory — real coupons need a server table + validation RPC, and the

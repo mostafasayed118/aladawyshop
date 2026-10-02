@@ -371,7 +371,8 @@ class _QuotePageState extends State<QuotePage> {
                       // is the label (data, not a string literal); tapping the
                       // X reverts the display total to the plain subtotal.
                       // Application goes through CartCubit.applyCoupon (no
-                      // entry field yet — L10N-NEEDED for its hint/label).
+                      // entry field yet — the dedicated str.couponCode label
+                      // already exists for it).
                       if (cart.coupon != null && cart.discount(strategy) > 0)
                         Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.xs),

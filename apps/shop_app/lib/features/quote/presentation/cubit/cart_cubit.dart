@@ -239,9 +239,10 @@ class CartCubit extends Cubit<CartState> {
 
   /// SHOP-CLIENT: validates + applies a coupon (display-only — see
   /// [CartState.coupon]). Throws [CouponFailure.invalid] for an unknown
-  /// code and [CouponFailure.expired] past the validity window; the quote
-  /// page maps both onto existing `str.*` copy (L10N-NEEDED in the report).
-  /// No draft save: the coupon does not persist (no schema change).
+  /// code and [CouponFailure.expired] past the validity window; both map
+  /// onto the single dedicated `str.couponInvalid` line (all coupon
+  /// rejections share one user-facing copy). No draft save: the coupon
+  /// does not persist (no schema change).
   void applyCoupon(String code, {DateTime? now}) {
     final def = CouponEngine.find(code);
     if (def == null) throw CouponFailure.invalid(code.trim());
