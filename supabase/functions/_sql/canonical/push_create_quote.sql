@@ -26,6 +26,19 @@
 -- raise only when `jsonb_typeof(v) IS NOT NULL AND jsonb_typeof(v) NOT IN
 -- ('string','null')`; the >280 cap is checked ONLY when the value is a
 -- string. JSON null and absent BOTH pass, matching the TS layer.
+-- COUPON-LIMITS (2026-10-03): + usage limits — coupons.max_uses (NULL =
+-- unlimited) / used_count (20261006000006) enforced on the FRESH-INSERT
+-- path ONLY, atomically, by one conditional update — the usage-limit line:
+--   update coupons set used_count = used_count + 1
+--    where ... and (max_uses is null or used_count < max_uses)
+--    returning code into v_ok
+-- (the WHERE re-check runs under the row lock — race-safe); no row =
+-- exhausted -> `invalid_coupon:<code>` (same FINAL family, zero TS
+-- changes — already a FINAL row verdict in the TS FINAL_ROW_ERROR
+-- regex). The dedup/resend branch returns the ORIGINAL row BEFORE the
+-- increment — resends never consume a use; failed attempts never
+-- increment (the raise rolls the call back). PM residual (test phase):
+-- cancellation does NOT restore usage. Mirrors (20261006000008).
 -- (20261006000008). Re-capture verbatim from live in the PM window after
 -- the migration applies.
 -- This file is REFERENCE ONLY — never applied by `db push` (it lives outside
@@ -51,6 +64,7 @@ declare
   v_code text;
   v_offer coupons;
   v_discount double precision := 0;
+  v_ok text;
 begin
   if coalesce(p_payload->>'company_id', '') <> p_company_id then
     raise exception 'company_mismatch' using errcode = 'P0001';
@@ -149,6 +163,16 @@ begin
     return;
   end if;
 
+  if v_code is not null then
+    update coupons set used_count = used_count + 1
+     where company_id = p_company_id and code = v_code
+       and (max_uses is null or used_count < max_uses)
+    returning code into v_ok;
+    if v_ok is null then
+      raise exception 'invalid_coupon:%', v_code using errcode = 'P0001';
+    end if;
+  end if;
+
   for v_line in select * from jsonb_array_elements(p_payload->'lines') loop
     select * into v_prod from products
      where company_id = p_company_id and code = v_line->>'code';
@@ -193,3 +217,9 @@ $function$
 -- and it is PERSISTED as its own column (totals stay gross):
 -- INVARIANT: discount_amount
 -- INVARIANT: delivery_slot
+-- COUPON-LIMITS (2026-10-03) — usage enforcement is fresh-path-only and
+-- atomic (the dedup/resend branch returns BEFORE the increment):
+-- INVARIANT: if v_code is not null then
+-- INVARIANT: set used_count = used_count + 1
+-- INVARIANT: and (max_uses is null or used_count < max_uses)
+-- INVARIANT: returning code into v_ok

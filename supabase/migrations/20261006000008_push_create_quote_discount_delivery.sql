@@ -29,9 +29,30 @@
 -- i.e. a coupon can zero the chosen tier, never invert it, and never
 -- touches the other tier's gross. Validation precedence (deterministic):
 -- company_mismatch -> invalid_coupon (format) -> invalid_coupon:<code>
--- (unknown/expired) -> invalid_delivery -> invalid_lines/unknown_product.
+-- (unknown/expired; EXHAUSTED also surfaces as invalid_coupon:<code> but
+-- only on the fresh-insert path, AFTER the quote INSERT) ->
+-- invalid_delivery -> invalid_lines/unknown_product.
 -- Idempotent resend (conflict path) returns the ORIGINAL row — the coupon
 -- is never re-applied.
+--
+-- COUPON-LIMITS (2026-10-03): usage limits on the registry (max_uses —
+-- NULL = unlimited — and used_count, 20261006000006) are enforced HERE,
+-- ATOMICALLY, on the FRESH-INSERT path ONLY: after the quote INSERT
+-- succeeds, one conditional UPDATE
+--   update coupons set used_count = used_count + 1
+--    where ... and (max_uses is null or used_count < max_uses)
+-- either matches (increments — the WHERE re-check runs under the row
+-- lock, so concurrent applies serialize race-safely) or matches no row
+-- (exhausted) -> raise `invalid_coupon:<code>` (same FINAL family —
+-- zero TS changes: `invalid_coupon:<code>` is already a FINAL row
+-- verdict in the TS FINAL_ROW_ERROR regex). The dedup/resend branch
+-- returns the ORIGINAL row BEFORE this point — a resend NEVER consumes a
+-- use. A failed (exhausted) attempt does NOT increment: the raise rolls
+-- the whole call back, quote included. Function-internal transaction
+-- semantics: any later failure (items loop) rolls the increment back
+-- automatically — no compensation code. PM decision recorded (do NOT
+-- implement): cancellation does NOT restore usage — accepted residual
+-- for the test phase.
 --
 -- SERVER-FIX (2026-10-06): the jsonb-null cure. jsonb null != SQL NULL —
 -- `('{"a":null}'::jsonb -> 'a') IS NOT NULL` is TRUE and jsonb_typeof of it
@@ -62,6 +83,7 @@ declare
   v_code text;
   v_offer coupons;
   v_discount double precision := 0;
+  v_ok text;
 begin
   if coalesce(p_payload->>'company_id', '') <> p_company_id then
     raise exception 'company_mismatch' using errcode = 'P0001';
@@ -183,6 +205,26 @@ begin
     end if;
     return query select v_quote.id, v_quote.updated_at;
     return;
+  end if;
+
+  -- COUPON-LIMITS (2026-10-03): usage enforcement — FRESH-INSERT path
+  -- ONLY (the dedup/resend branch above returned before this point, so a
+  -- resend never increments). One ATOMIC conditional update: the WHERE
+  -- re-checks the cap under the row lock (race-safe) — a matched row
+  -- increments; no row = exhausted -> invalid_coupon:<code> (same FINAL
+  -- family; zero TS changes). A failed (exhausted) attempt does NOT
+  -- increment — the raise rolls the whole call back, quote included; any
+  -- later failure (items loop) rolls the increment back automatically —
+  -- no compensation. PM residual (test phase): cancellation does NOT
+  -- restore usage.
+  if v_code is not null then
+    update coupons set used_count = used_count + 1
+     where company_id = p_company_id and code = v_code
+       and (max_uses is null or used_count < max_uses)
+    returning code into v_ok;
+    if v_ok is null then
+      raise exception 'invalid_coupon:%', v_code using errcode = 'P0001';
+    end if;
   end if;
 
   for v_line in select * from jsonb_array_elements(p_payload->'lines') loop
