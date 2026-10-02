@@ -1,4 +1,7 @@
-import 'package:adawy_auth/adawy_auth.dart' show AuthFailure;
+import 'package:adawy_auth/adawy_auth.dart'
+    show AuthErrorL10n, AuthErrorCode, AuthFailure;
+import 'package:adawy_l10n/app_strings_group.dart';
+import 'package:adawy_l10n/l10n_x.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -14,31 +17,43 @@ class ChatAuthState extends Equatable {
   /// The email a verification link was sent to (verifyEmail state).
   final String? pendingEmail;
 
-  /// Bilingual error text (error state) — never carries tokens.
-  final String? message;
+  /// Stable failure code (G-4 — parity with adawy_auth's AuthState.code).
+  /// Pages render it localized via [chatAuthErrorText]; the raw failure
+  /// text never crosses into the UI.
+  final AuthErrorCode? code;
 
   const ChatAuthState({
     this.status = ChatAuthStatus.unknown,
     this.identity,
     this.pendingEmail,
-    this.message,
+    this.code,
   });
 
   ChatAuthState copyWith({
     ChatAuthStatus? status,
     ChatIdentity? identity,
     String? pendingEmail,
-    String? message,
+    AuthErrorCode? code,
   }) => ChatAuthState(
     status: status ?? this.status,
     identity: identity ?? this.identity,
     pendingEmail: pendingEmail ?? this.pendingEmail,
-    message: message,
+    code: code,
   );
 
   @override
-  List<Object?> get props => [status, identity, pendingEmail, message];
+  List<Object?> get props => [status, identity, pendingEmail, code];
 }
+
+/// The ONE chat-auth failure → text mapping (G-4): a known S-7 code renders
+/// via the shared authError table, the chat network case keeps the group's
+/// own wording, and a codeless failure falls back to the generic line.
+/// Pages call this — never AuthFailure.message.
+String chatAuthErrorText(AppStrings str, AuthErrorCode? code) => switch (code) {
+  AuthErrorCode.networkFallback => str.groupAuthNetworkError,
+  null => str.groupAuthGenericError,
+  _ => str.authError(code),
+};
 
 /// Customer chat session (G4a): signup (email + password + display name),
 /// login, restore via the refresh grant, sign-out, and the verify-email
@@ -63,24 +78,19 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
   }
 
   Future<void> signIn(String email, String password) async {
-    emit(state.copyWith(status: ChatAuthStatus.busy, message: null));
+    emit(state.copyWith(status: ChatAuthStatus.busy));
     final r = await gateway.login(email: email, password: password);
     if (isClosed) return;
     r.fold(
-      (f) => emit(
-        ChatAuthState(
-          status: ChatAuthStatus.failure,
-          message: f.message,
-          identity: null,
-        ),
-      ),
+      (f) => emit(ChatAuthState(status: ChatAuthStatus.failure, code: f.code)),
       (identity) {
         if (identity == null) {
+          // Right(null) = the shared repo fell back to its offline demo gate
+          // — customers get the network code, never demo credentials.
           emit(
             const ChatAuthState(
               status: ChatAuthStatus.failure,
-              message:
-                  'تعذّر الاتصال بالسيرفر — جرب تاني / Network unreachable — try again',
+              code: AuthErrorCode.networkFallback,
             ),
           );
           return;
@@ -97,7 +107,7 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
     String password,
     String displayName,
   ) async {
-    emit(state.copyWith(status: ChatAuthStatus.busy, message: null));
+    emit(state.copyWith(status: ChatAuthStatus.busy));
     final r = await gateway.signUp(
       email: email,
       password: password,
@@ -106,13 +116,7 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
     if (isClosed) return;
     final failure = r.fold<AuthFailure?>((f) => f, (_) => null);
     if (failure != null) {
-      emit(
-        ChatAuthState(
-          status: ChatAuthStatus.failure,
-          message: failure.message,
-          identity: null,
-        ),
-      );
+      emit(ChatAuthState(status: ChatAuthStatus.failure, code: failure.code));
       return;
     }
     final outcome = r.getOrElse(
@@ -131,19 +135,15 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
     final identity = await gateway.restore();
     if (isClosed) return;
     if (identity == null) {
-      emit(
-        const ChatAuthState(
-          status: ChatAuthStatus.failure,
-          message: 'حصل خطأ — جرب تاني / Something went wrong — try again',
-        ),
-      );
+      // Codeless failure — pages fall back to the generic error line.
+      emit(const ChatAuthState(status: ChatAuthStatus.failure));
     } else {
       emit(ChatAuthState(status: ChatAuthStatus.signedIn, identity: identity));
     }
   }
 
   Future<void> signOut() async {
-    emit(state.copyWith(status: ChatAuthStatus.busy, message: null));
+    emit(state.copyWith(status: ChatAuthStatus.busy));
     await gateway.signOut();
     if (isClosed) return;
     emit(const ChatAuthState(status: ChatAuthStatus.signedOut));

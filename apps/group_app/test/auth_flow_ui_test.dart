@@ -140,6 +140,52 @@ void main() {
     expect(find.text('customer@test.dev'), findsOneWidget);
   });
 
+  testWidgets('login failure renders the localized authError text (G-4: no '
+      'raw failure text in the UI)', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    installFakes(
+      restoreResult: null,
+      loginResult: const Left(
+        AuthFailure(
+          'auth.invalid_credentials',
+          code: AuthErrorCode.invalidCredentials,
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(const GroupApp());
+    await tester.pump(const Duration(milliseconds: 1800));
+    await tester.tap(find.text('EN'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.tap(chatTab());
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 200));
+    final sheetCta = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.text('Sign in'),
+    );
+    expect(sheetCta, findsOneWidget);
+    await tester.tap(sheetCta);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.enterText(find.byType(TextField).first, 'customer@test.dev');
+    await tester.enterText(find.byType(TextField).last, 'wrong');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // The S-7 code renders localized — the gateway's diagnostic token and
+    // any raw failure text never reach the screen.
+    expect(find.text('Wrong email or password — try again'), findsOneWidget);
+    expect(find.text('auth.invalid_credentials'), findsNothing);
+  });
+
   testWidgets('sign-out from the chat page re-opens the auth sheet', (
     tester,
   ) async {

@@ -103,7 +103,7 @@ class _GroupChatPageState extends State<GroupChatPage> {
                 onLogin: () => context.push('/auth/login'),
                 onSignup: () => context.push('/auth/signup'),
                 errorText: state.status == ChatAuthStatus.failure
-                    ? state.message
+                    ? chatAuthErrorText(context.str, state.code)
                     : null,
               ),
             },

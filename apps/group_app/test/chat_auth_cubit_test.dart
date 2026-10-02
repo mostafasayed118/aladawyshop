@@ -80,28 +80,32 @@ void main() {
       expect(cubit.state.identity, _identity);
     });
 
-    test('signIn failure → error with the failure message', () async {
+    test('signIn failure → failure carries the failure CODE (no text)', () async {
       final cubit = ChatAuthCubit(
         _FakeGateway(
-          loginHandler: () =>
-              const Left(AuthFailure('Invalid login credentials')),
+          loginHandler: () => const Left(
+            AuthFailure(
+              'auth.invalid_credentials',
+              code: AuthErrorCode.invalidCredentials,
+            ),
+          ),
         ),
       );
       await cubit.signIn('c@test.dev', 'bad');
       expect(cubit.state.status, ChatAuthStatus.failure);
-      expect(cubit.state.message, 'Invalid login credentials');
+      expect(cubit.state.code, AuthErrorCode.invalidCredentials);
       expect(cubit.state.identity, isNull);
     });
 
     test(
-      'signIn demo-fallback null identity → network error (no demo session)',
+      'signIn demo-fallback null identity → networkFallback code',
       () async {
         final cubit = ChatAuthCubit(
           _FakeGateway(loginHandler: () => const Right(null)),
         );
         await cubit.signIn('x@y.z', 'pw');
         expect(cubit.state.status, ChatAuthStatus.failure);
-        expect(cubit.state.message, contains('Network unreachable'));
+        expect(cubit.state.code, AuthErrorCode.networkFallback);
       },
     );
 
@@ -137,16 +141,20 @@ void main() {
       },
     );
 
-    test('signUp failure → error state', () async {
+    test('signUp failure → failure carries the failure CODE', () async {
       final cubit = ChatAuthCubit(
         _FakeGateway(
-          signUpHandler: () =>
-              const Left(AuthFailure('User already registered')),
+          signUpHandler: () => const Left(
+            AuthFailure(
+              'User already registered',
+              code: AuthErrorCode.signupUnavailable,
+            ),
+          ),
         ),
       );
       await cubit.createAccount('c@test.dev', 'pw', 'Mustafa');
       expect(cubit.state.status, ChatAuthStatus.failure);
-      expect(cubit.state.message, 'User already registered');
+      expect(cubit.state.code, AuthErrorCode.signupUnavailable);
     });
 
     test('signOut → signedOut and the gateway was called', () async {
@@ -161,24 +169,30 @@ void main() {
   });
 
   group('AuthRepositoryChatAuthGateway (demo-fallback mapping)', () {
-    test('networkFallback CODE → network error (typed demo-gate)', () async {
-      final gateway = AuthRepositoryChatAuthGateway(
-        sharedRepository: _FakeAuthRepository(
-          loginResult: const Left(
-            AuthFailure(
-              'auth.network_fallback',
-              code: AuthErrorCode.networkFallback,
+    test(
+      'networkFallback CODE → the networkFallback code (typed demo-gate)',
+      () async {
+        final gateway = AuthRepositoryChatAuthGateway(
+          sharedRepository: _FakeAuthRepository(
+            loginResult: const Left(
+              AuthFailure(
+                'auth.network_fallback',
+                code: AuthErrorCode.networkFallback,
+              ),
             ),
           ),
-        ),
-        sessionBoundary: _FakeBoundary(null),
-      );
-      final result = await gateway.login(email: 'c@test.dev', password: 'pw');
-      expect(
-        result.fold((f) => f.message, (_) => ''),
-        contains('Network unreachable'),
-      );
-    });
+          sessionBoundary: _FakeBoundary(null),
+        );
+        final result = await gateway.login(
+          email: 'c@test.dev',
+          password: 'pw',
+        );
+        expect(
+          result.fold((f) => f.code, (_) => null),
+          AuthErrorCode.networkFallback,
+        );
+      },
+    );
 
     test(
       'invalidCredentials code passes through (NOT a network error)',
@@ -229,8 +243,8 @@ void main() {
       );
       final result = await gateway.login(email: 'c@test.dev', password: 'pw');
       expect(
-        result.fold((f) => f.message, (_) => ''),
-        contains('Network unreachable'),
+        result.fold((f) => f.code, (_) => null),
+        AuthErrorCode.networkFallback,
       );
     });
 

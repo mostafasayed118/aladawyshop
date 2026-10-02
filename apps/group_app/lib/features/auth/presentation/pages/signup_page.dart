@@ -98,7 +98,7 @@ class _GroupSignupPageState extends State<GroupSignupPage> {
               if (state.status == ChatAuthStatus.failure) ...[
                 const SizedBox(height: 12),
                 Text(
-                  state.message ?? str.groupAuthGenericError,
+                  chatAuthErrorText(str, state.code),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
