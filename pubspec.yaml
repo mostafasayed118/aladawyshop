@@ -12,7 +12,9 @@ workspace:
   - apps/*
 
 dev_dependencies:
-  melos: 7.8.2
+  # Pinned EXACT + global activation kept at the same version (§4.2 tooling rule).
+  # 8.9.0 bump 2026-10-02: scripts re-verified (analyze/test/codegen) on 8.9.0.
+  melos: 8.9.0
 
 # Melos 7.x `run` reads scripts from the `melos` section of the workspace pubspec:
 melos:
