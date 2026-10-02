@@ -7,9 +7,18 @@
 -- (§4.6 — the tier case-zeroing is deleted; never zero a tier again),
 -- then evolved by T2a (2026-10-06): + per-line note — quote_items.note
 -- (20261006000005) with the SAME note contract as the TS validator
--- (push_outbox_batch v13 validNote: string ≤280 else invalid_lines).
--- Re-capture verbatim from live in the PM window after the migration
--- (20261006000005) applies.
+-- (push_outbox_batch v13 validNote: string ≤280 else invalid_lines),
+-- then evolved by CORE-SERVER (2026-10-06): + coupon + delivery —
+-- quotes.discount_code/discount_amount (server-derived from the
+-- company-scoped `coupons` registry, capped at the chosen tier's gross;
+-- totals stay GROSS), quotes.delivery_address/delivery_slot (note
+-- contract: string ≤280 else invalid_delivery), delivery_fee NOT
+-- payload-writable (no fee schedule yet; stays DEFAULT 0). Coupon
+-- verdicts: malformed -> bare `invalid_coupon`; unknown/expired ->
+-- `invalid_coupon:<code>` — both FINAL TS-side with the token sanitized
+-- to [A-Za-z0-9_-]{1,64} (push_outbox_batch v14).
+-- (20261006000008). Re-capture verbatim from live in the PM window after
+-- the migration applies.
 -- This file is REFERENCE ONLY — never applied by `db push` (it lives outside
 -- supabase/migrations/). `melos run check:sql` (scripts/check_function_drift.ps1)
 -- fails any migration whose NEWEST definition of this function drops an
@@ -30,6 +39,9 @@ declare
   v_unit double precision;
   v_snapshot double precision;
   v_is_wholesale boolean;
+  v_code text;
+  v_offer coupons;
+  v_discount double precision := 0;
 begin
   if coalesce(p_payload->>'company_id', '') <> p_company_id then
     raise exception 'company_mismatch' using errcode = 'P0001';
@@ -37,13 +49,46 @@ begin
 
   v_is_wholesale := (p_payload->>'tier' = 'wholesale');
 
+  if p_payload->'coupon' is not null then
+    if jsonb_typeof(p_payload->'coupon') <> 'string' then
+      raise exception 'invalid_coupon' using errcode = 'P0001';
+    end if;
+    v_code := p_payload->>'coupon';
+    if v_code !~ '^[A-Za-z0-9_-]{1,64}$' then
+      raise exception 'invalid_coupon' using errcode = 'P0001';
+    end if;
+    select * into v_offer from coupons
+     where company_id = p_company_id and code = v_code and deleted_at is null;
+    if v_offer.company_id is null then
+      raise exception 'invalid_coupon:%', v_code using errcode = 'P0001';
+    end if;
+    if v_offer.expires_at is not null
+       and v_offer.expires_at < (extract(epoch from now()) * 1000)::bigint then
+      raise exception 'invalid_coupon:%', v_code using errcode = 'P0001';
+    end if;
+  end if;
+
+  if p_payload->'delivery_address' is not null
+     and jsonb_typeof(p_payload->'delivery_address') <> 'string' then
+    raise exception 'invalid_delivery' using errcode = 'P0001';
+  end if;
+  if jsonb_typeof(p_payload->'delivery_address') = 'string'
+     and char_length(p_payload->>'delivery_address') > 280 then
+    raise exception 'invalid_delivery' using errcode = 'P0001';
+  end if;
+  if p_payload->'delivery_slot' is not null
+     and jsonb_typeof(p_payload->'delivery_slot') <> 'string' then
+    raise exception 'invalid_delivery' using errcode = 'P0001';
+  end if;
+  if jsonb_typeof(p_payload->'delivery_slot') = 'string'
+     and char_length(p_payload->>'delivery_slot') > 280 then
+    raise exception 'invalid_delivery' using errcode = 'P0001';
+  end if;
+
   for v_line in select * from jsonb_array_elements(p_payload->'lines') loop
     if (v_line->>'qty')::int is null or (v_line->>'qty')::int <= 0 then
       raise exception 'invalid_lines' using errcode = 'P0001';
     end if;
-    -- T2a note contract (mirrors push_outbox_batch v13 validNote): the key
-    -- is always emitted by the Dart builder — JSON null/absent pass; a
-    -- non-string JSON value or a string over 280 chars is invalid_lines.
     if v_line->'note' is not null
        and jsonb_typeof(v_line->'note') <> 'string' then
       raise exception 'invalid_lines' using errcode = 'P0001';
@@ -62,19 +107,24 @@ begin
     v_wholesale := v_wholesale + v_unit * coalesce(v_prod.wholesale_price, v_prod.retail_price);
   end loop;
 
-  -- QUOTES-PUSH (2026-10-04): owner attribution + BOTH computed totals.
-  -- user_id is NULL-tolerant: a payload without it writes NULL (legacy/
-  -- company payloads keep working); both computed totals are stored — the
-  -- old `case when v_is_wholesale then 0 ...` zeroing of the non-chosen
-  -- tier is gone. Never zero a tier again.
-  insert into quotes (id, company_id, user_id, status, total_retail, total_wholesale)
+  if v_offer.company_id is not null then
+    v_discount := least(v_offer.amount::double precision,
+                        case when v_is_wholesale then v_wholesale else v_retail end);
+  end if;
+
+  insert into quotes (id, company_id, user_id, status, total_retail, total_wholesale,
+                      discount_code, discount_amount, delivery_address, delivery_slot)
   values (
     (p_payload->>'quote_id')::uuid,
     p_company_id,
     (p_payload->>'user_id')::uuid,
     'sent',
     v_retail,
-    v_wholesale
+    v_wholesale,
+    v_code,
+    v_discount,
+    p_payload->>'delivery_address',
+    p_payload->>'delivery_slot'
   )
   on conflict (id) do nothing
   returning * into v_quote;
@@ -97,8 +147,6 @@ begin
     else
       v_snapshot := v_prod.retail_price;
     end if;
-    -- T2a: the note rides per line — `->>` maps JSON null AND absent to SQL
-    -- NULL, so legacy payloads persist NULL unchanged.
     insert into quote_items (company_id, quote_id, product_id, qty, price_snapshot, note)
     values (p_company_id, v_quote.id, v_prod.id::text,
             (v_line->>'qty')::int, v_snapshot, v_line->>'note');
@@ -121,3 +169,17 @@ $function$
 -- INVARIANT: v_retail,
 -- T2a (2026-10-06) — the note must stay persisted per line:
 -- INVARIANT: v_line->>'note');
+-- CORE-SERVER (2026-10-06) — coupon + delivery contract:
+-- registry lookup must stay company-scoped + soft-delete-aware:
+-- INVARIANT: from coupons
+-- INVARIANT: and deleted_at is null
+-- the registry verdict echoes the pre-sanitized token:
+-- INVARIANT: invalid_coupon:%
+-- malformed (bare token, nothing echoed) and delivery text cap:
+-- INVARIANT: invalid_coupon
+-- INVARIANT: invalid_delivery
+-- discount is SERVER-derived, capped at the chosen tier's gross:
+-- INVARIANT: least(v_offer.amount
+-- and it is PERSISTED as its own column (totals stay gross):
+-- INVARIANT: discount_amount
+-- INVARIANT: delivery_slot

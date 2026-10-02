@@ -24,9 +24,10 @@ import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_R
 //     body) — NEVER by index. The Idempotency-Key HEADER is NOT required in
 //     batch mode; keys ride in the body.
 //   - Row error classification (TS-side — SQL stays verdict-neutral):
-//     invalid_lines / unknown_product:* / company_mismatch / not_a_member /
-//     missing_key / invalid_row = FINAL (the payload can never succeed on
-//     retry); anything else = RETRYABLE (transient).
+//     invalid_lines / unknown_product:* / invalid_coupon[:*] /
+//     invalid_delivery / company_mismatch / not_a_member / missing_key /
+//     invalid_row = FINAL (the payload can never succeed on retry);
+//     anything else = RETRYABLE (transient).
 //   - ORDER CHANGE vs v10 (documented): the legacy `missing_idempotency_key`
 //     400 now runs AFTER auth/membership (it moved into the legacy branch).
 //     A request with neither header nor session now answers 401 — same
@@ -53,6 +54,30 @@ import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_R
 //     reaches the SQL writer verbatim.
 //   - BATCH path: rows pass through verbatim; the SQL writer enforces the
 //     same cap/type rules and answers the per-row `invalid_lines` verdict.
+//
+// v14 (CORE-SERVER, 2026-10-06): coupon + delivery — OPTIONAL keys only
+// (MNT-09: legacy payloads behave exactly as v13; nothing existing is
+// re-read or re-ruled).
+//   - `coupon` (string, optional): the QUOTE-level coupon code. Format is
+//     validated TS-side in the LEGACY path (sanitized token charset
+//     [A-Za-z0-9_-]{1,64}) → `invalid_coupon` 422 FINAL; REGISTRY validity
+//     (unknown/expired/soft-deleted) is the SQL writer's verdict — it
+//     raises `invalid_coupon:<code>` per row, which sanitizeRowError
+//     passes through FINAL with the code token sanitized to the same
+//     charset (mirrors unknown_product). Bare `invalid_coupon` (malformed,
+//     nothing echoed) is FINAL too. In batch mode TS does NOT pre-validate
+//     the key — the SQL verdict per row is the single source.
+//   - `delivery_address` / `delivery_slot` (string, optional, QUOTE-level):
+//     the exact v13 note contract — null/absent pass, non-string or >280
+//     chars → `invalid_delivery` 422 FINAL (legacy) / per-row verdict
+//     (batch). Stored verbatim beyond the cap.
+//   - `delivery_fee` / any client-stamped discount are NOT contract keys:
+//     the SQL writer ignores them (totals + discount are server-derived).
+//   - Totals recompute with discount: the SQL writer keeps total_retail/
+//     total_wholesale GROSS and writes discount_amount separately
+//     (least(coupon.amount, chosen-tier gross)) — the net = gross −
+//     discount is derived at read time; the wire success shape is
+//     UNCHANGED (server_id + server_updated_at only).
 //
 // Idempotency: one Idempotency-Key = ONE operation (legacy); in batch mode
 // one in-body key = one row, deduped server-side on `quotes.id` (the frozen
@@ -97,6 +122,19 @@ const validNote = (n: unknown): boolean =>
   n === undefined || n === null ||
   (typeof n === "string" && n.length <= MAX_NOTE_LENGTH);
 
+// v14: QUOTE-level delivery texts ride the SAME contract as the note —
+// null/absent pass, present string ≤280 chars (no charset/trim rules).
+const MAX_DELIVERY_LENGTH = 280;
+
+const validDeliveryText = (v: unknown): boolean =>
+  v === undefined || v === null ||
+  (typeof v === "string" && v.length <= MAX_DELIVERY_LENGTH);
+
+// v14: the coupon code token — the ONLY shape a coupon may take on the
+// wire (same sanitized charset the SQL registry enforces at rest). Format
+// failures FINAL without echoing the value.
+const COUPON_TOKEN_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
 const validLine = (l: unknown): l is Line =>
   !!l && typeof l === "object" &&
   typeof (l as Line).code === "string" && (l as Line).code.trim() !== "" &&
@@ -125,7 +163,7 @@ interface BatchRowVerdict {
 // FINAL row errors = validation verdicts (SQL P0001 messages verbatim +
 // this function's own row-envelope errors). Anything else is transient.
 const FINAL_ROW_ERROR =
-  /^(invalid_lines|unknown_product:|company_mismatch|not_a_member|missing_key|invalid_row|invalid_batch)/;
+  /^(invalid_lines|unknown_product:|invalid_coupon:|invalid_coupon|invalid_delivery|company_mismatch|not_a_member|missing_key|invalid_row|invalid_batch)/;
 
 const badRow = (key: string, error: string): BatchRowVerdict => ({
   key,
@@ -139,23 +177,26 @@ const badRow = (key: string, error: string): BatchRowVerdict => ({
 // v12: the batch wrapper returns `sqlerrm` VERBATIM per row
 // (20261003000005:64) — arbitrary Postgres error text must never reach the
 // client. Whitelist style mirrors the legacy path below: exact contract
-// tokens pass; `unknown_product:<code>` keeps the FINAL contract with the
-// code token sanitized to [A-Za-z0-9_-]{1,64}; everything else →
-// `batch_failed` (RETRYABLE by FINAL_ROW_ERROR — only KNOWN-final strings
-// may park a row terminally, so the generic token must stay retryable).
+// tokens pass; `unknown_product:<code>` and `invalid_coupon:<code>` (v14)
+// keep their FINAL contracts with the code token sanitized to
+// [A-Za-z0-9_-]{1,64}; everything else → `batch_failed` (RETRYABLE by
+// FINAL_ROW_ERROR — only KNOWN-final strings may park a row terminally, so
+// the generic token must stay retryable).
 const CONTRACT_ROW_ERROR =
-  /^(invalid_lines|company_mismatch|not_a_member|missing_key|invalid_row|invalid_batch)$/;
+  /^(invalid_lines|company_mismatch|not_a_member|missing_key|invalid_row|invalid_batch|invalid_coupon|invalid_delivery)$/;
 
 const sanitizeRowError = (raw: string): string => {
   if (CONTRACT_ROW_ERROR.test(raw)) return raw;
-  if (raw.startsWith("unknown_product:")) {
-    const code = raw.slice("unknown_product:".length)
-      .replace(/[^A-Za-z0-9_-]/g, "")
-      .slice(0, 64);
-    // Keep the `unknown_product:` prefix even for a code that sanitizes to
-    // nothing — the prefix is the client's FINAL class; dropping it would
-    // turn a permanently-invalid row into a retry loop.
-    return `unknown_product:${code || "_"}`;
+  for (const prefix of ["unknown_product:", "invalid_coupon:"]) {
+    if (raw.startsWith(prefix)) {
+      const code = raw.slice(prefix.length)
+        .replace(/[^A-Za-z0-9_-]/g, "")
+        .slice(0, 64);
+      // Keep the prefix even for a code that sanitizes to nothing — the
+      // prefix is the client's FINAL class; dropping it would turn a
+      // permanently-invalid row into a retry loop.
+      return `${prefix}${code || "_"}`;
+    }
   }
   return "batch_failed";
 };
@@ -336,6 +377,21 @@ Deno.serve(async (req: Request) => {
   if (typeof body.total !== "number" || !(body.total > 0)) {
     return json(cors, { error: "invalid_total" }, 422);
   }
+
+  // v14 (CORE-SERVER): optional QUOTE-level coupon + delivery keys. The
+  // coupon is format-checked ONLY here — registry validity (unknown/
+  // expired) is the SQL writer's verdict, arriving back through
+  // sanitizeRowError as `invalid_coupon:<code>` 422 FINAL. Delivery texts
+  // mirror the v13 note contract exactly.
+  if (body.coupon !== undefined && body.coupon !== null &&
+      (typeof body.coupon !== "string" || !COUPON_TOKEN_RE.test(body.coupon))) {
+    return json(cors, { error: "invalid_coupon" }, 422);
+  }
+  if (!validDeliveryText(body.delivery_address) ||
+      !validDeliveryText(body.delivery_slot)) {
+    return json(cors, { error: "invalid_delivery" }, 422);
+  }
+
   if (!Array.isArray(body.lines) || body.lines.length === 0 ||
       !body.lines.every(validLine)) {
     return json(cors, { error: "invalid_lines" }, 422);
@@ -351,7 +407,8 @@ Deno.serve(async (req: Request) => {
   });
   if (error) {
     // Every raise inside push_create_quote is a validation verdict
-    // (company_mismatch / invalid_lines / unknown_product:* / not_a_member):
+    // (company_mismatch / invalid_lines / unknown_product:* /
+    // invalid_coupon[:*] / invalid_delivery / not_a_member):
     // 422 FINAL, never 500 — a 500 would retry a doomed payload 10x.
     // v12: the echoed message goes through the same sanitizer as the batch
     // path — the unknown_product code token is whitelisted-charset-safe and

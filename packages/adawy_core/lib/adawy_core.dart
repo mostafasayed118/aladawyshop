@@ -16,6 +16,7 @@ export 'src/net/supabase_config.dart';
 export 'src/device/device_info_service.dart';
 export 'src/error/app_error_message.dart';
 export 'src/format/format_egp.dart';
+export 'src/pricing/quote_totals.dart';
 export 'src/security/secure_storage_service.dart';
 export 'src/sync/outbox_service.dart';
 export 'src/sync/sync_db.dart';

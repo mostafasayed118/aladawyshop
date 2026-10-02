@@ -637,4 +637,17 @@ class AppStrings {
   String get voiceSearchError => isAr
       ? 'التعرف على الصوت فشل — اكتب بدلها'
       : 'Voice recognition failed — type instead';
+
+  // ── Coupons / delivery / order status (CORE-SERVER batch, append-only) ──
+  // OPTIONAL-key features the app sessions adopt later — nothing above is
+  // renamed or re-worded. All coupon rejections (malformed/unknown/expired)
+  // share one user-facing line; the applied state gets its own.
+  String get couponCode => isAr ? 'كود الخصم' : 'Coupon code';
+  String get couponInvalid =>
+      isAr ? 'كود الخصم غير صالح' : 'Invalid coupon code';
+  String get couponApplied => isAr ? 'تم تطبيق الخصم ✔' : 'Coupon applied ✔';
+  String get deliveryAddress => isAr ? 'عنوان التوصيل' : 'Delivery address';
+  String get deliverySlot => isAr ? 'ميعاد التوصيل' : 'Delivery slot';
+  String get orderConfirmed => isAr ? 'تم تأكيد الأوردر' : 'Order confirmed';
+  String get orderCancelled => isAr ? 'تم إلغاء الأوردر' : 'Order cancelled';
 }
