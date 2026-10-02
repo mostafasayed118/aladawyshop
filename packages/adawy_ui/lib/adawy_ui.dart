@@ -25,4 +25,5 @@ export 'widgets/adawy_not_found.dart';
 export 'widgets/adawy_pill.dart';
 export 'widgets/adawy_scaffold.dart';
 export 'widgets/glass_card.dart';
+export 'widgets/price_tiers_card.dart';
 export 'widgets/section_header.dart';

@@ -1,3 +1,4 @@
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -140,7 +141,7 @@ class ProductCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${strategy.price(p).toStringAsFixed(0)} ${str.egp} / ${str.unitLabel(p.unit)}',
+                    '${formatEgp(strategy.price(p))} ${str.egp} / ${str.unitLabel(p.unit)}',
                     style: tt.titleSmall?.copyWith(
                       color: accent,
                       fontWeight: FontWeight.w900,

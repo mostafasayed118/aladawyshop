@@ -115,7 +115,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
               QuoteSyncBadge(state: r.syncState),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                '${r.total.toStringAsFixed(0)} ${str.egp}',
+                '${formatEgp(r.total)} ${str.egp}',
                 style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w900),
               ),
             ],

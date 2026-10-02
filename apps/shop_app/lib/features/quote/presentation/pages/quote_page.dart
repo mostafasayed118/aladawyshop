@@ -298,7 +298,7 @@ class _QuotePageState extends State<QuotePage> {
                           ),
                           const Spacer(),
                           Text(
-                            '${cart.total(strategy).toStringAsFixed(0)} ${str.egp}',
+                            '${formatEgp(cart.total(strategy))} ${str.egp}',
                             style: tt.titleLarge?.copyWith(
                               fontWeight: FontWeight.w900,
                             ),
@@ -355,7 +355,7 @@ class _QuotePageState extends State<QuotePage> {
               children: [
                 Text(str.productName(p.nameAr, p.nameEn), style: tt.titleSmall),
                 Text(
-                  '#${p.code} • ${price.toStringAsFixed(0)} ${str.egp}',
+                  '#${p.code} • ${formatEgp(price)} ${str.egp}',
                   style: tt.bodySmall,
                 ),
               ],

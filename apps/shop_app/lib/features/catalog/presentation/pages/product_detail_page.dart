@@ -1,3 +1,4 @@
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -240,7 +241,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         Text(label, style: tt.titleSmall),
         const Spacer(),
         Text(
-          '$value $currency',
+          '${formatEgp(value)} $currency',
           style: tt.titleMedium?.copyWith(
             color: active ? accent : scheme.onSurface,
             fontWeight: FontWeight.w900,

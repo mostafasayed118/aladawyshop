@@ -362,11 +362,11 @@ class _ReceiptBody extends StatelessWidget {
                     style: tt.titleSmall,
                   ),
                   subtitle: Text(
-                    '${i.qty} × ${i.priceSnapshot.toStringAsFixed(0)} ${str.egp}',
+                    '${i.qty} × ${formatEgp(i.priceSnapshot)} ${str.egp}',
                     style: tt.bodySmall,
                   ),
                   trailing: Text(
-                    '${(i.priceSnapshot * i.qty).toStringAsFixed(0)} ${str.egp}',
+                    '${formatEgp(i.priceSnapshot * i.qty)} ${str.egp}',
                     style: tt.titleSmall,
                   ),
                 ),
@@ -382,13 +382,13 @@ class _ReceiptBody extends StatelessWidget {
               children: [
                 Text(
                   '${str.total} (${str.retail}): '
-                  '${quote.totalRetail.toStringAsFixed(0)} ${str.egp}',
+                  '${formatEgp(quote.totalRetail)} ${str.egp}',
                   style: tt.titleSmall,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   '${str.total} (${str.wholesale}): '
-                  '${quote.totalWholesale.toStringAsFixed(0)} ${str.egp}',
+                  '${formatEgp(quote.totalWholesale)} ${str.egp}',
                   style: tt.titleSmall,
                 ),
               ],

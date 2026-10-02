@@ -1,3 +1,4 @@
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_l10n/app_strings_group.dart';
 import 'package:adawy_ui/adawy_ui.dart';
@@ -28,11 +29,6 @@ class ShopItemDetailPage extends StatelessWidget {
     );
   }
 }
-
-/// Integral prices render without decimals (30 EGP, not 30.0 EGP) —
-/// seed prices are integers; the model keeps double for safety.
-String _egp(num v) =>
-    v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
 class _ShopDetailView extends StatelessWidget {
   final String code;
@@ -146,53 +142,12 @@ class _DetailBody extends StatelessWidget {
         Text(item.name.byLocale(locale), style: tt.headlineSmall),
         const SizedBox(height: 16),
         // Price cards — the shop_app spirit: both tiers side by side,
-        // currency label via l10n, numbers LTR.
-        Row(
-          children: [
-            Expanded(
-              child: GlassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      str.retail,
-                      style: tt.labelMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${_egp(item.retail)} ${str.egp}',
-                      style: tt.titleLarge,
-                      textDirection: TextDirection.ltr,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: GlassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      str.wholesale,
-                      style: tt.labelMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${_egp(item.wholesale)} ${str.egp}',
-                      style: tt.titleLarge,
-                      textDirection: TextDirection.ltr,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+        // currency label via l10n, numbers LTR. (W3 U-2: shared widget,
+        // formatEgp = the former local _egp semantics.)
+        PriceTiersCard(
+          retail: item.retail,
+          wholesale: item.wholesale,
+          format: formatEgp,
         ),
         const SizedBox(height: 12),
         GlassCard(
