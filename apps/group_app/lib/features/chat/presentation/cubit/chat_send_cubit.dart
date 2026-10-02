@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/chat_cache.dart' as store;
-import '../../data/chat_tables.dart' as store;
+import '../../data/chat_cache.dart';
+import '../../data/chat_tables.dart';
 
 /// One send attempt's outcome. The real transport (backend wiring task)
 /// returns this verdict; the MockChatSendGateway fake (test/fakes/) scripts
@@ -34,14 +34,18 @@ abstract class ChatSendGateway {
   Future<ChatSendVerdict> send(String conversationId, String text);
 }
 
-enum ChatSendStatus { idle, sending, sent, failure }
+/// The COMPOSER's send status (N-1 rename — was ChatSendStatus, which
+/// collided with the drift column enum of the same name in chat_tables.dart
+/// and forced an import alias). UI state only; the cached row's status
+/// remains the drift ChatSendStatus.
+enum ComposerSendStatus { idle, sending, sent, failure }
 
 class ChatSendState extends Equatable {
-  final ChatSendStatus status;
+  final ComposerSendStatus status;
 
-  const ChatSendState({this.status = ChatSendStatus.idle});
+  const ChatSendState({this.status = ComposerSendStatus.idle});
 
-  ChatSendState copyWith({ChatSendStatus? status}) =>
+  ChatSendState copyWith({ComposerSendStatus? status}) =>
       ChatSendState(status: status ?? this.status);
 
   @override
@@ -69,7 +73,7 @@ class ChatSendCubit extends Cubit<ChatSendState> {
 
   /// Optional reconcile target — null (today's composer wiring) keeps the
   /// flow exactly as before the reconcile design.
-  final store.ChatCache? cache;
+  final ChatCache? cache;
 
   ChatSendCubit(this._gateway, {this.cache}) : super(const ChatSendState());
 
@@ -78,16 +82,16 @@ class ChatSendCubit extends Cubit<ChatSendState> {
     required String text,
   }) async {
     final trimmed = text.trim();
-    if (trimmed.isEmpty || state.status == ChatSendStatus.sending) return;
-    emit(state.copyWith(status: ChatSendStatus.sending));
+    if (trimmed.isEmpty || state.status == ComposerSendStatus.sending) return;
+    emit(state.copyWith(status: ComposerSendStatus.sending));
     try {
       final verdict = await _gateway.send(conversationId, trimmed);
       if (isClosed) return;
       emit(
         state.copyWith(
           status: verdict is ChatSendSent
-              ? ChatSendStatus.sent
-              : ChatSendStatus.failure,
+              ? ComposerSendStatus.sent
+              : ComposerSendStatus.failure,
         ),
       );
       await _reconcile(verdict);
@@ -95,7 +99,7 @@ class ChatSendCubit extends Cubit<ChatSendState> {
       // Any transport throw collapses into the single failure state — the UI
       // surfaces one generic message (groupChatSendError), never internals.
       if (isClosed) return;
-      emit(state.copyWith(status: ChatSendStatus.failure));
+      emit(state.copyWith(status: ComposerSendStatus.failure));
     }
   }
 
@@ -109,8 +113,8 @@ class ChatSendCubit extends Cubit<ChatSendState> {
       await mark.markSendStatus(
         clientMessageId: id,
         status: verdict is ChatSendSent
-            ? store.ChatSendStatus.sent
-            : store.ChatSendStatus.failed,
+            ? ChatSendStatus.sent
+            : ChatSendStatus.failed,
       );
     } catch (_) {
       // Bookkeeping only — a cache hiccup never rewrites a shown verdict.
@@ -119,5 +123,5 @@ class ChatSendCubit extends Cubit<ChatSendState> {
 
   /// Consumed by the UI after surfacing sent/error, so the next send
   /// starts from a clean idle state.
-  void reset() => emit(state.copyWith(status: ChatSendStatus.idle));
+  void reset() => emit(state.copyWith(status: ComposerSendStatus.idle));
 }

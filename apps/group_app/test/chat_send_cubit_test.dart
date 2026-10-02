@@ -48,19 +48,19 @@ void main() {
   group('ChatSendCubit', () {
     test('initial state is idle', () {
       final cubit = ChatSendCubit(ScriptedGateway());
-      expect(cubit.state.status, ChatSendStatus.idle);
+      expect(cubit.state.status, ComposerSendStatus.idle);
     });
 
     test('success: idle -> sending -> sent, text is trimmed', () async {
       final gateway = ScriptedGateway();
       final cubit = ChatSendCubit(gateway);
-      final statuses = <ChatSendStatus>[];
+      final statuses = <ComposerSendStatus>[];
       final sub = cubit.stream.listen((s) => statuses.add(s.status));
 
       await cubit.send(conversationId: 'c1', text: '  مرحبا  ');
       await _drain();
 
-      expect(statuses, [ChatSendStatus.sending, ChatSendStatus.sent]);
+      expect(statuses, [ComposerSendStatus.sending, ComposerSendStatus.sent]);
       expect(gateway.conversations, ['c1']);
       expect(gateway.texts, ['مرحبا']);
       await sub.cancel();
@@ -69,26 +69,26 @@ void main() {
 
     test('failed verdict: idle -> sending -> error', () async {
       final cubit = ChatSendCubit(ScriptedGateway([const ChatSendFailed()]));
-      final statuses = <ChatSendStatus>[];
+      final statuses = <ComposerSendStatus>[];
       final sub = cubit.stream.listen((s) => statuses.add(s.status));
 
       await cubit.send(conversationId: 'c1', text: 'hello');
       await _drain();
 
-      expect(statuses, [ChatSendStatus.sending, ChatSendStatus.failure]);
+      expect(statuses, [ComposerSendStatus.sending, ComposerSendStatus.failure]);
       await sub.cancel();
       await cubit.close();
     });
 
     test('gateway throw collapses to error (no crash)', () async {
       final cubit = ChatSendCubit(ScriptedGateway(const [], 0));
-      final statuses = <ChatSendStatus>[];
+      final statuses = <ComposerSendStatus>[];
       final sub = cubit.stream.listen((s) => statuses.add(s.status));
 
       await cubit.send(conversationId: 'c1', text: 'hello');
       await _drain();
 
-      expect(statuses, [ChatSendStatus.sending, ChatSendStatus.failure]);
+      expect(statuses, [ComposerSendStatus.sending, ComposerSendStatus.failure]);
       await sub.cancel();
       await cubit.close();
     });
@@ -101,7 +101,7 @@ void main() {
       await cubit.send(conversationId: 'c1', text: '   ');
 
       expect(gateway.texts, isEmpty);
-      expect(cubit.state.status, ChatSendStatus.idle);
+      expect(cubit.state.status, ComposerSendStatus.idle);
       await cubit.close();
     });
 
@@ -111,23 +111,23 @@ void main() {
 
       final first = cubit.send(conversationId: 'c1', text: 'one');
       final second = cubit.send(conversationId: 'c1', text: 'two');
-      expect(cubit.state.status, ChatSendStatus.sending);
+      expect(cubit.state.status, ComposerSendStatus.sending);
 
       gateway.completer.complete(const ChatSendSent());
       await Future.wait([first, second]);
 
       expect(gateway.calls, hasLength(1));
-      expect(cubit.state.status, ChatSendStatus.sent);
+      expect(cubit.state.status, ComposerSendStatus.sent);
       await cubit.close();
     });
 
     test('reset returns sent/error to idle', () async {
       final cubit = ChatSendCubit(ScriptedGateway([const ChatSendFailed()]));
       await cubit.send(conversationId: 'c1', text: 'hello');
-      expect(cubit.state.status, ChatSendStatus.failure);
+      expect(cubit.state.status, ComposerSendStatus.failure);
 
       cubit.reset();
-      expect(cubit.state.status, ChatSendStatus.idle);
+      expect(cubit.state.status, ComposerSendStatus.idle);
       await cubit.close();
     });
   });

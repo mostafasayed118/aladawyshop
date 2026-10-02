@@ -45,10 +45,10 @@ class _MessageComposerState extends State<MessageComposer> {
       child: BlocConsumer<ChatSendCubit, ChatSendState>(
         listenWhen: (prev, curr) => prev.status != curr.status,
         listener: (context, state) {
-          if (state.status == ChatSendStatus.sent) {
+          if (state.status == ComposerSendStatus.sent) {
             _controller.clear();
             context.read<ChatSendCubit>().reset();
-          } else if (state.status == ChatSendStatus.failure) {
+          } else if (state.status == ComposerSendStatus.failure) {
             ScaffoldMessenger.of(
               context,
             ).showSnackBar(SnackBar(content: Text(str.groupChatSendError)));
@@ -56,7 +56,7 @@ class _MessageComposerState extends State<MessageComposer> {
           }
         },
         builder: (context, state) {
-          final sending = state.status == ChatSendStatus.sending;
+          final sending = state.status == ComposerSendStatus.sending;
           return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),

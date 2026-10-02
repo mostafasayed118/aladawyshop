@@ -54,7 +54,7 @@ void main() {
 
       final row = await cache.messageByClientMessageId('cm-1');
       expect(row!.sendStatus, tables.ChatSendStatus.failed);
-      expect(cubit.state.status, ChatSendStatus.failure);
+      expect(cubit.state.status, ComposerSendStatus.failure);
       await cubit.close();
     });
 
@@ -69,7 +69,7 @@ void main() {
         await cubit.send(conversationId: 'c1', text: 'hello');
 
         expect(await cache.messages('c1'), isEmpty);
-        expect(cubit.state.status, ChatSendStatus.sent);
+        expect(cubit.state.status, ComposerSendStatus.sent);
         await cubit.close();
       },
     );
