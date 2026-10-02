@@ -1,4 +1,4 @@
-﻿-- Adawy monorepo — initial schema (multitenancy.md §3/§4 + sync-design.md)
+-- Adawy monorepo — initial schema (multitenancy.md §3/§4 + sync-design.md)
 -- Golden rule (multitenancy.md §2): every business table carries
 -- company_id TEXT NOT NULL — no exceptions. System tables (companies,
 -- user_companies) are the only ones without it.
