@@ -7,8 +7,11 @@ class _FakeReader implements DeviceInfoReader {
 }
 
 void main() {
-  test('getDeviceLabel delegates to the injected reader (no channels)', () async {
-    final service = DeviceInfoService(reader: _FakeReader());
-    expect(await service.getDeviceLabel(), 'Android 15 (Pixel 8)');
-  });
+  test(
+    'getDeviceLabel delegates to the injected reader (no channels)',
+    () async {
+      final service = DeviceInfoService(reader: _FakeReader());
+      expect(await service.getDeviceLabel(), 'Android 15 (Pixel 8)');
+    },
+  );
 }

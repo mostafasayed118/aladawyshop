@@ -65,11 +65,13 @@ class SupabaseThreadActionsGateway implements ThreadActionsGateway {
         _endpoint,
         queryParameters: {'id': 'eq.$conversationId'},
         data: body,
-        options: Options(headers: {
-          'apikey': anonKey,
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        }),
+        options: Options(
+          headers: {
+            'apikey': anonKey,
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
       );
       return const ThreadActionsSent();
     } catch (_) {

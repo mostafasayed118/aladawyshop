@@ -27,12 +27,17 @@ class ContactFooter extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(str.groupContactSection,
-                style: tt.headlineSmall?.copyWith(color: scheme.onPrimary)),
+            Text(
+              str.groupContactSection,
+              style: tt.headlineSmall?.copyWith(color: scheme.onPrimary),
+            ),
             const SizedBox(height: 8),
-            Text(str.groupContactSub,
-                style: tt.bodyMedium
-                    ?.copyWith(color: scheme.onPrimary.withValues(alpha: 0.85))),
+            Text(
+              str.groupContactSub,
+              style: tt.bodyMedium?.copyWith(
+                color: scheme.onPrimary.withValues(alpha: 0.85),
+              ),
+            ),
             const SizedBox(height: 16),
             Wrap(
               alignment: WrapAlignment.center,
@@ -49,8 +54,7 @@ class ContactFooter extends StatelessWidget {
                   label: Text(str.groupContactCall),
                 ),
                 FilledButton.tonalIcon(
-                  onPressed: () => launchExternal(
-                      'https://wa.me/$waNumber'),
+                  onPressed: () => launchExternal('https://wa.me/$waNumber'),
                   style: FilledButton.styleFrom(
                     backgroundColor: scheme.onPrimary.withValues(alpha: 0.9),
                     foregroundColor: scheme.primary,
@@ -59,10 +63,10 @@ class ContactFooter extends StatelessWidget {
                   label: Text(str.groupContactWhatsapp),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () =>
-                      launchExternal('mailto:${contact.email}'),
+                  onPressed: () => launchExternal('mailto:${contact.email}'),
                   style: OutlinedButton.styleFrom(
-                      foregroundColor: scheme.onPrimary),
+                    foregroundColor: scheme.onPrimary,
+                  ),
                   icon: const Icon(Icons.alternate_email_rounded),
                   label: Text(str.groupContactEmail),
                 ),
@@ -71,9 +75,11 @@ class ContactFooter extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               contact.address.byLocale(
-                  Localizations.localeOf(context).languageCode),
-              style: tt.bodySmall
-                  ?.copyWith(color: scheme.onPrimary.withValues(alpha: 0.7)),
+                Localizations.localeOf(context).languageCode,
+              ),
+              style: tt.bodySmall?.copyWith(
+                color: scheme.onPrimary.withValues(alpha: 0.7),
+              ),
               textAlign: TextAlign.center,
             ),
           ],

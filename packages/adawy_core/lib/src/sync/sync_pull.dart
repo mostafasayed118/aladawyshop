@@ -108,14 +108,18 @@ class DioRpcPullTransport implements PullTransport {
           offsetParam: offset,
         },
       );
-      final data = res.data is String ? _tryDecode(res.data as String) : res.data;
+      final data = res.data is String
+          ? _tryDecode(res.data as String)
+          : res.data;
       if (data is List) {
         return PullPage(data.whereType<Map<String, dynamic>>().toList());
       }
       throw const PullException('expected a JSON list page');
     } on DioException catch (e) {
       final status = e.response?.statusCode;
-      throw PullException(status == null ? 'network: ${e.type.name}' : 'HTTP $status');
+      throw PullException(
+        status == null ? 'network: ${e.type.name}' : 'HTTP $status',
+      );
     }
   }
 }
@@ -207,7 +211,12 @@ class PullEngine {
       });
       applied += page.records.length;
     }
-    return PullReport(scope: scope, pagesFetched: pages, recordsApplied: applied, cursor: cursor);
+    return PullReport(
+      scope: scope,
+      pagesFetched: pages,
+      recordsApplied: applied,
+      cursor: cursor,
+    );
   }
 
   /// The composite cursor of the page: `(max updated_at, its row id)`.
@@ -223,12 +232,18 @@ class PullEngine {
       if (ts is! num) continue;
       final id = (r['server_id'] ?? '') as String;
       final candidate = (ts.toInt(), id);
-      if (best == null || _isAfter(candidate, best.$1, best.$2)) best = candidate;
+      if (best == null || _isAfter(candidate, best.$1, best.$2))
+        best = candidate;
     }
     return best;
   }
 
   /// True when `(ts, id)` sorts strictly after the cursor.
-  static bool _isAfter((int, String) candidate, int cursorTs, String cursorId) =>
-      candidate.$1 > cursorTs || (candidate.$1 == cursorTs && candidate.$2.compareTo(cursorId) > 0);
+  static bool _isAfter(
+    (int, String) candidate,
+    int cursorTs,
+    String cursorId,
+  ) =>
+      candidate.$1 > cursorTs ||
+      (candidate.$1 == cursorTs && candidate.$2.compareTo(cursorId) > 0);
 }

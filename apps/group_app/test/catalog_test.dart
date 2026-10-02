@@ -21,10 +21,16 @@ void main() {
   });
 
   test('real counts: pack 15, shop 53, laminate 7', () {
-    expect(catalog.packProducts.length, 15,
-        reason: 'pack catalogue drift vs apps/pack_app mock_data.dart');
-    expect(catalog.shopItems.length, 53,
-        reason: 'shop shelf drift vs apps/shop_app seed.dart');
+    expect(
+      catalog.packProducts.length,
+      15,
+      reason: 'pack catalogue drift vs apps/pack_app mock_data.dart',
+    );
+    expect(
+      catalog.shopItems.length,
+      53,
+      reason: 'shop shelf drift vs apps/shop_app seed.dart',
+    );
     expect(catalog.laminateLayers.length, 7);
   });
 
@@ -35,11 +41,13 @@ void main() {
     expect(catalog.shopItems.map((s) => s.companyId).toSet(), ['supplies']);
   });
 
-  test('pack categories are the pinned enum, names complete both locales',
-      () {
+  test('pack categories are the pinned enum, names complete both locales', () {
     for (final p in catalog.packProducts) {
-      expect(['rolls', 'bags', 'specialty'], contains(p.category),
-          reason: '${p.slug} category');
+      expect(
+        ['rolls', 'bags', 'specialty'],
+        contains(p.category),
+        reason: '${p.slug} category',
+      );
       expect(p.name.ar.isNotEmpty, true, reason: '${p.slug} name.ar');
       expect(p.name.en.isNotEmpty, true, reason: '${p.slug} name.en');
       expect(p.desc.ar.isNotEmpty, true, reason: '${p.slug} desc.ar');
@@ -51,13 +59,22 @@ void main() {
     for (final s in catalog.shopItems) {
       expect(s.retail, greaterThan(0), reason: '${s.code} retail');
       expect(s.wholesale, greaterThan(0), reason: '${s.code} wholesale');
-      expect(s.wholesale, lessThanOrEqualTo(s.retail),
-          reason: '${s.code} wholesale above retail');
+      expect(
+        s.wholesale,
+        lessThanOrEqualTo(s.retail),
+        reason: '${s.code} wholesale above retail',
+      );
       expect(s.minQty, greaterThanOrEqualTo(1), reason: '${s.code} minQty');
-      expect(s.qtyMultiple, greaterThanOrEqualTo(1),
-          reason: '${s.code} qtyMultiple');
-      expect(s.sourceUrl.startsWith('https://aladawyshop.com/'), true,
-          reason: '${s.code} sourceUrl');
+      expect(
+        s.qtyMultiple,
+        greaterThanOrEqualTo(1),
+        reason: '${s.code} qtyMultiple',
+      );
+      expect(
+        s.sourceUrl.startsWith('https://aladawyshop.com/'),
+        true,
+        reason: '${s.code} sourceUrl',
+      );
       expect(s.name.ar.isNotEmpty, true, reason: '${s.code} name.ar');
       expect(s.name.en.isNotEmpty, true, reason: '${s.code} name.en');
     }
@@ -65,9 +82,10 @@ void main() {
     // formats + 4 shop best sellers, see OurWorkSection).
     expect(catalog.packProducts.length, greaterThanOrEqualTo(4));
     expect(
-        catalog.shopItems.where((s) => s.bestSeller).length,
-        greaterThanOrEqualTo(4),
-        reason: 'strip needs 4 shop best sellers');
+      catalog.shopItems.where((s) => s.bestSeller).length,
+      greaterThanOrEqualTo(4),
+      reason: 'strip needs 4 shop best sellers',
+    );
   });
 
   test('every referenced image exists on disk (offline-first)', () {
@@ -81,10 +99,16 @@ void main() {
 
   test('laminate layers: pinned codes, indexed 1..7', () {
     final codes = catalog.laminateLayers.map((l) => l.code).toList();
-    expect(codes,
-        ['BOPP', 'PET', 'ALU', 'BOPA', 'LDPE', 'LLDPE', 'HDPE']);
-    expect(
-        catalog.laminateLayers.map((l) => l.index).toList(), [1, 2, 3, 4, 5, 6, 7]);
+    expect(codes, ['BOPP', 'PET', 'ALU', 'BOPA', 'LDPE', 'LLDPE', 'HDPE']);
+    expect(catalog.laminateLayers.map((l) => l.index).toList(), [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+    ]);
     for (final l in catalog.laminateLayers) {
       expect(l.role.ar.isNotEmpty, true, reason: '${l.code} role.ar');
       expect(l.role.en.isNotEmpty, true, reason: '${l.code} role.en');

@@ -42,19 +42,23 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     final rows = <_HistoryRow>[];
     for (final q in quotes) {
       final items = itemsByQuote[q.id] ?? const <QuoteItem>[];
-      final snapshotSum =
-          items.fold<double>(0, (n, i) => n + i.priceSnapshot * i.qty);
+      final snapshotSum = items.fold<double>(
+        0,
+        (n, i) => n + i.priceSnapshot * i.qty,
+      );
       final wholesale = isWholesaleTier(
         snapshotSum: snapshotSum,
         totalRetail: q.totalRetail,
         totalWholesale: q.totalWholesale,
       );
-      rows.add(_HistoryRow(
-        quote: q,
-        syncState: syncStates[q.id] ?? QuoteSyncState.queued,
-        total: wholesale ? q.totalWholesale : q.totalRetail,
-        wholesale: wholesale,
-      ));
+      rows.add(
+        _HistoryRow(
+          quote: q,
+          syncState: syncStates[q.id] ?? QuoteSyncState.queued,
+          total: wholesale ? q.totalWholesale : q.totalRetail,
+          wholesale: wholesale,
+        ),
+      );
     }
     rows.sort((a, b) => b.quote.createdAt.compareTo(a.quote.createdAt));
     return rows;
@@ -74,10 +78,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
           final rows = snap.data ?? const [];
           if (rows.isEmpty) {
             return Center(
-              child: Text(
-                str.shopQuotesEmpty,
-                textAlign: TextAlign.center,
-              ),
+              child: Text(str.shopQuotesEmpty, textAlign: TextAlign.center),
             );
           }
           return ListView.separated(
@@ -99,7 +100,10 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
         borderRadius: BorderRadius.circular(16),
         onTap: () => context.push('/home/quotes/${r.quote.id}'),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
           child: Row(
             children: [
               Expanded(

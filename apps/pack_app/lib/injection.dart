@@ -49,27 +49,35 @@ Future<void> initDI() async {
   // --dart-define=PACK_USE_CONTACT_MOCK=true. Mirrors the quote repo
   // wiring above (inverted polarity).
   const useContactMock = bool.fromEnvironment('PACK_USE_CONTACT_MOCK');
-  sl.registerLazySingleton<ContactRepository>(() => useContactMock
-      ? MockContactRepository()
-      : RemoteContactRepository(PackContactApiClient(dio: sl<Dio>())));
-  sl.registerLazySingleton<SupabaseAuthClient>(() => SupabaseAuthClient(
-        dio: sl<Dio>(),
-        supabaseUrl: sl<SupabaseConfig>().url,
-        anonKey: sl<SupabaseConfig>().anonKey,
-      ));
-  sl.registerLazySingleton<PackAdminAuth>(() => SupabasePackAdminAuth(
-        authClient: sl<SupabaseAuthClient>(),
-        storage: sl<SecureStorageService>(),
-      ));
-  sl.registerLazySingleton<PackAdminRepository>(() => PackAdminRepository(
-        dio: DioFactory.create(
-          company: sl<CompanyConfig>(),
-          secureStorage: sl<SecureStorageService>(),
-          baseUrl: '${sl<SupabaseConfig>().url}/rest/v1',
-          apiKey: sl<SupabaseConfig>().anonKey,
-        ),
-        tokenProvider: () => sl<PackAdminAuth>().accessToken(),
-      ));
+  sl.registerLazySingleton<ContactRepository>(
+    () => useContactMock
+        ? MockContactRepository()
+        : RemoteContactRepository(PackContactApiClient(dio: sl<Dio>())),
+  );
+  sl.registerLazySingleton<SupabaseAuthClient>(
+    () => SupabaseAuthClient(
+      dio: sl<Dio>(),
+      supabaseUrl: sl<SupabaseConfig>().url,
+      anonKey: sl<SupabaseConfig>().anonKey,
+    ),
+  );
+  sl.registerLazySingleton<PackAdminAuth>(
+    () => SupabasePackAdminAuth(
+      authClient: sl<SupabaseAuthClient>(),
+      storage: sl<SecureStorageService>(),
+    ),
+  );
+  sl.registerLazySingleton<PackAdminRepository>(
+    () => PackAdminRepository(
+      dio: DioFactory.create(
+        company: sl<CompanyConfig>(),
+        secureStorage: sl<SecureStorageService>(),
+        baseUrl: '${sl<SupabaseConfig>().url}/rest/v1',
+        apiKey: sl<SupabaseConfig>().anonKey,
+      ),
+      tokenProvider: () => sl<PackAdminAuth>().accessToken(),
+    ),
+  );
   sl.registerLazySingleton<XlsxWriter>(() => const ArchiveXlsxWriter());
   sl.registerLazySingleton<ExportQuotesUseCase>(
     () => ExportQuotesUseCase(

@@ -114,19 +114,21 @@ class PackAdminRepository {
     Dio? dio,
     required Future<String?> Function() tokenProvider,
     SupabaseConfig config = SupabaseConfig.fromEnvironment,
-  })  : _dio = dio ??
-            DioFactory.create(
-              company: CompanyConfig('pack'),
-              secureStorage: SecureStorageService(),
-              baseUrl: '${config.url}/rest/v1',
-              apiKey: config.anonKey,
-            ),
-        _tokenProvider = tokenProvider;
+  }) : _dio =
+           dio ??
+           DioFactory.create(
+             company: CompanyConfig('pack'),
+             secureStorage: SecureStorageService(),
+             baseUrl: '${config.url}/rest/v1',
+             apiKey: config.anonKey,
+           ),
+       _tokenProvider = tokenProvider;
 
   /// Columns rendered by the admin console — exactly what [PackAdminQuote]
   /// parses, nothing more (PII is already the point of this screen; no
   /// wider select).
-  static const _columns = 'reference,product,layers,shape,size,material,'
+  static const _columns =
+      'reference,product,layers,shape,size,material,'
       'finish,extras,quantity,first_name,last_name,company,country,'
       'email,phone,notes,created_at';
 
@@ -158,7 +160,9 @@ class PackAdminRepository {
         options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
       final raw = res.data;
-      if (raw is! List) throw const FormatException('pack-admin: expected array');
+      if (raw is! List) {
+        throw const FormatException('pack-admin: expected array');
+      }
       list = raw;
     } on DioException catch (e) {
       final code = e.response?.statusCode;

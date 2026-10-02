@@ -17,8 +17,7 @@ class CompaniesStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final subsidiaries =
-        companies.where((c) => c.id != 'group').toList();
+    final subsidiaries = companies.where((c) => c.id != 'group').toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -30,8 +29,10 @@ class CompaniesStrip extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text(context.str.groupCompaniesSub,
-              style: Theme.of(context).textTheme.bodySmall),
+          child: Text(
+            context.str.groupCompaniesSub,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ),
         SizedBox(
           height: 200,
@@ -71,16 +72,19 @@ class _CompanyStripCard extends StatelessWidget {
           children: [
             _CompanyBadge(company: company, size: 44),
             const Spacer(),
-            Text(company.name.byLocale(locale),
-                style: tt.titleSmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis),
+            Text(
+              company.name.byLocale(locale),
+              style: tt.titleSmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             const SizedBox(height: 2),
-            Text(company.sector.byLocale(locale),
-                style: tt.labelSmall
-                    ?.copyWith(color: scheme.onSurfaceVariant),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis),
+            Text(
+              company.sector.byLocale(locale),
+              style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ],
         ),
       ),
@@ -120,16 +124,20 @@ class _CompanyBadge extends StatelessWidget {
   }
 
   Widget _fallback(ColorScheme scheme) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [scheme.secondary, scheme.tertiary],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(size / 2),
-        ),
-        child: Icon(Icons.domain_rounded, size: size * 0.5, color: scheme.onPrimary),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        colors: [scheme.secondary, scheme.tertiary],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      borderRadius: BorderRadius.circular(size / 2),
+    ),
+    child: Icon(
+      Icons.domain_rounded,
+      size: size * 0.5,
+      color: scheme.onPrimary,
+    ),
+  );
 }

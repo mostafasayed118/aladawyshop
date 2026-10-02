@@ -69,17 +69,17 @@ class _CompanyDetailView extends StatelessWidget {
               return BlocBuilder<CatalogCubit, CatalogState>(
                 builder: (context, catalog) {
                   final names = catalog.status == CatalogStatus.ready
-                      ? {
-                          for (final c in content.companies) c.id: c.name,
-                        }
+                      ? {for (final c in content.companies) c.id: c.name}
                       : const <String, BiText>{};
                   final products = catalog.status == CatalogStatus.ready
                       ? [
-                          for (final p in catalog.content!.packProducts
-                              .where((p) => p.companyId == companyId))
+                          for (final p in catalog.content!.packProducts.where(
+                            (p) => p.companyId == companyId,
+                          ))
                             p.hit,
-                          for (final s in catalog.content!.shopItems
-                              .where((s) => s.companyId == companyId))
+                          for (final s in catalog.content!.shopItems.where(
+                            (s) => s.companyId == companyId,
+                          ))
                             s.hit,
                         ]
                       : const <CatalogHit>[];
@@ -123,7 +123,9 @@ class _CompanyProductsSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: SectionHeader(
-              title: str.groupProductsSection, count: products.length),
+            title: str.groupProductsSection,
+            count: products.length,
+          ),
         ),
         SizedBox(
           height: 240,
@@ -184,26 +186,33 @@ class _DetailBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: scheme.onPrimary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(99),
                   ),
-                  child: Text(company.sector.byLocale(locale),
-                      style: tt.labelMedium?.copyWith(
-                          color: scheme.onPrimary),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    company.sector.byLocale(locale),
+                    style: tt.labelMedium?.copyWith(color: scheme.onPrimary),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 const SizedBox(height: 10),
-                Text(company.name.byLocale(locale),
-                    style: tt.headlineMedium
-                        ?.copyWith(color: scheme.onPrimary)),
+                Text(
+                  company.name.byLocale(locale),
+                  style: tt.headlineMedium?.copyWith(color: scheme.onPrimary),
+                ),
                 const SizedBox(height: 8),
-                Text(company.tagline.byLocale(locale),
-                    style: tt.bodyLarge?.copyWith(
-                        color: scheme.onPrimary.withValues(alpha: 0.85))),
+                Text(
+                  company.tagline.byLocale(locale),
+                  style: tt.bodyLarge?.copyWith(
+                    color: scheme.onPrimary.withValues(alpha: 0.85),
+                  ),
+                ),
               ],
             ),
           ),
@@ -215,9 +224,11 @@ class _DetailBody extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.all(16),
-          child: Text(company.about.byLocale(locale),
-              style: tt.bodyMedium,
-              textAlign: TextAlign.start),
+          child: Text(
+            company.about.byLocale(locale),
+            style: tt.bodyMedium,
+            textAlign: TextAlign.start,
+          ),
         ),
         // Offerings — the section title itself comes from the content
         // (site voice), items are GlassCards.
@@ -237,17 +248,24 @@ class _DetailBody extends StatelessWidget {
                 if (i > 0) const SizedBox(height: 10),
                 GlassCard(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 10),
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   child: Row(
                     children: [
-                      Icon(Icons.check_circle_outline_rounded,
-                          size: 18, color: scheme.secondary),
+                      Icon(
+                        Icons.check_circle_outline_rounded,
+                        size: 18,
+                        color: scheme.secondary,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(o.byLocale(locale),
-                            style: tt.bodyMedium,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis),
+                        child: Text(
+                          o.byLocale(locale),
+                          style: tt.bodyMedium,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
@@ -300,7 +318,8 @@ class _DetailBody extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: OutlinedButton.icon(
             onPressed: () => launchExternal(
-                'https://wa.me/?text=${Uri.encodeComponent('${company.name.byLocale(locale)} — ${company.url}') }'),
+              'https://wa.me/?text=${Uri.encodeComponent('${company.name.byLocale(locale)} — ${company.url}')}',
+            ),
             icon: const Icon(Icons.share_rounded),
             label: Text(str.groupShare),
           ),

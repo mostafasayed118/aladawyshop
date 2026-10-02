@@ -16,7 +16,10 @@ void main() {
   setUpAll(() async {
     final db = AppDatabase(NativeDatabase.memory());
     await seedSupplies(db, CompanyConfig('supplies'));
-    all = await ProductRepository(db: db, company: CompanyConfig('supplies')).all();
+    all = await ProductRepository(
+      db: db,
+      company: CompanyConfig('supplies'),
+    ).all();
     await db.close();
   });
 

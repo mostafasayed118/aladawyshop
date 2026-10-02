@@ -88,8 +88,9 @@ void main() {
     expect(button.onPressed, isNotNull);
   });
 
-  testWidgets('empty text: tap send is a no-op (gateway never called)',
-      (tester) async {
+  testWidgets('empty text: tap send is a no-op (gateway never called)', (
+    tester,
+  ) async {
     final gateway = RecordingGateway();
     await _pumpWithGateway(tester, gateway);
     await tester.tap(find.byType(IconButton));
@@ -129,12 +130,12 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('failed verdict surfaces the localized error SnackBar',
-      (tester) async {
-    final gateway = RecordingGateway(
-      [const ChatSendFailed()],
-      const Duration(milliseconds: 300),
-    );
+  testWidgets('failed verdict surfaces the localized error SnackBar', (
+    tester,
+  ) async {
+    final gateway = RecordingGateway([
+      const ChatSendFailed(),
+    ], const Duration(milliseconds: 300));
     await _pumpWithGateway(tester, gateway);
 
     await tester.enterText(find.byType(TextField), 'hello');
@@ -145,8 +146,11 @@ void main() {
 
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.text('Message failed to send — try again'), findsOneWidget);
-    expect(find.text('hello'), findsOneWidget,
-        reason: 'a failed message stays in the field for retry');
+    expect(
+      find.text('hello'),
+      findsOneWidget,
+      reason: 'a failed message stays in the field for retry',
+    );
     final button = tester.widget<IconButton>(find.byType(IconButton));
     expect(button.onPressed, isNotNull, reason: 'error returns to idle');
 
@@ -177,7 +181,10 @@ void main() {
     expect(AppStrings('en').groupChatSendHint, 'Write a message…');
     expect(AppStrings('ar').groupChatSendTooltip, 'إرسال');
     expect(AppStrings('en').groupChatSendTooltip, 'Send');
-    expect(AppStrings('ar').groupChatSendError, 'تعذّر إرسال الرسالة — جرب تاني');
+    expect(
+      AppStrings('ar').groupChatSendError,
+      'تعذّر إرسال الرسالة — جرب تاني',
+    );
     expect(
       AppStrings('en').groupChatSendError,
       'Message failed to send — try again',

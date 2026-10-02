@@ -1,4 +1,4 @@
-﻿import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -26,11 +26,17 @@ class PackHomePage extends StatelessWidget {
             const HeroSection(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SectionHeader(title: str.packProcessSection, count: processSteps.length),
+              child: SectionHeader(
+                title: str.packProcessSection,
+                count: processSteps.length,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Text(str.packProcessSub, style: Theme.of(context).textTheme.bodyMedium),
+              child: Text(
+                str.packProcessSub,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             ),
             ProcessGrid(steps: processSteps, locale: locale),
             Padding(
@@ -43,9 +49,11 @@ class PackHomePage extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(str.packPartnersSub,
-                  style: Theme.of(context).textTheme.bodySmall,
-                  textAlign: TextAlign.center),
+              child: Text(
+                str.packPartnersSub,
+                style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
             ),
             const SizedBox(height: 16),
             Padding(
@@ -74,9 +82,11 @@ class PackHomePage extends StatelessWidget {
             ClosingCta(background: scheme.primary, onPrimary: scheme.onPrimary),
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Text(str.packFooterTagline,
-                  style: Theme.of(context).textTheme.bodySmall,
-                  textAlign: TextAlign.center),
+              child: Text(
+                str.packFooterTagline,
+                style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
         ),

@@ -10,8 +10,9 @@ import 'package:pack_app/shared/data/mock_data.dart';
 void main() {
   Widget buildApp() => PackApp();
 
-  testWidgets('home renders hero, numbers, process, partners, products',
-      (tester) async {
+  testWidgets('home renders hero, numbers, process, partners, products', (
+    tester,
+  ) async {
     await tester.pumpWidget(buildApp());
     // Count-up stats share one 1600ms clock — the first pump STARTS the
     // ticker (value stays 0), the second one advances it past all intervals.

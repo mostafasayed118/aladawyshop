@@ -77,22 +77,24 @@ class ContactAdminRepository {
     Dio? dio,
     required Future<String?> Function() tokenProvider,
     SupabaseConfig config = SupabaseConfig.fromEnvironment,
-  })  : _dio = dio ??
-            DioFactory.create(
-              company: CompanyConfig('pack'),
-              secureStorage: SecureStorageService(),
-              baseUrl: '${config.url}/rest/v1',
-              apiKey: config.anonKey,
-            ),
-        _tokenProvider = tokenProvider;
+  }) : _dio =
+           dio ??
+           DioFactory.create(
+             company: CompanyConfig('pack'),
+             secureStorage: SecureStorageService(),
+             baseUrl: '${config.url}/rest/v1',
+             apiKey: config.anonKey,
+           ),
+       _tokenProvider = tokenProvider;
 
   /// Columns rendered by the contact section — exactly what
   /// [ContactAdminMessage] parses, nothing more.
   static const _columns = 'ref,name,email,phone,message,created_at';
 
   /// Newest first, mirroring the quotes console ordering.
-  Future<List<ContactAdminMessage>> fetchMessages(
-      {int limit = defaultPageSize}) async {
+  Future<List<ContactAdminMessage>> fetchMessages({
+    int limit = defaultPageSize,
+  }) async {
     final token = await _tokenProvider();
     if (token == null || token.isEmpty) throw const ContactAdminUnauthorized();
     final List<dynamic> list;

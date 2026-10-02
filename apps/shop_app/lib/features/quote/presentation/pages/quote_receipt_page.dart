@@ -38,10 +38,10 @@ import 'package:shop_app/injection.dart';
 enum QuoteSyncState { queued, synced, failed }
 
 QuoteSyncState quoteSyncStateFor(OutboxStatus? status) => switch (status) {
-      OutboxStatus.acked => QuoteSyncState.synced,
-      OutboxStatus.failed => QuoteSyncState.failed,
-      _ => QuoteSyncState.queued,
-    };
+  OutboxStatus.acked => QuoteSyncState.synced,
+  OutboxStatus.failed => QuoteSyncState.failed,
+  _ => QuoteSyncState.queued,
+};
 
 /// Resolves the outbox state of one local quote. A missing row still maps to
 /// queued (drafts never enqueued; the submit flow always does).
@@ -50,12 +50,14 @@ Future<QuoteSyncState> resolveQuoteSyncState(
   CompanyConfig company,
   String quoteId,
 ) async {
-  final row = await (db.select(db.syncOutbox)
-        ..where((t) =>
-            t.companyId.equals(company.companyId) &
-            t.entityType.equals('quote') &
-            t.entityId.equals(quoteId)))
-      .getSingleOrNull();
+  final row =
+      await (db.select(db.syncOutbox)..where(
+            (t) =>
+                t.companyId.equals(company.companyId) &
+                t.entityType.equals('quote') &
+                t.entityId.equals(quoteId),
+          ))
+          .getSingleOrNull();
   return quoteSyncStateFor(row?.status);
 }
 
@@ -69,12 +71,14 @@ Future<Map<String, QuoteSyncState>> resolveQuoteSyncStates(
 ) async {
   final ids = quoteIds.toList();
   if (ids.isEmpty) return const {};
-  final rows = await (db.select(db.syncOutbox)
-        ..where((t) =>
-            t.companyId.equals(company.companyId) &
-            t.entityType.equals('quote') &
-            t.entityId.isIn(ids)))
-      .get();
+  final rows =
+      await (db.select(db.syncOutbox)..where(
+            (t) =>
+                t.companyId.equals(company.companyId) &
+                t.entityType.equals('quote') &
+                t.entityId.isIn(ids),
+          ))
+          .get();
   return {for (final r in rows) r.entityId: quoteSyncStateFor(r.status)};
 }
 
@@ -86,8 +90,7 @@ bool isWholesaleTier({
   required double snapshotSum,
   required double totalRetail,
   required double totalWholesale,
-}) =>
-    (snapshotSum - totalWholesale).abs() <= (snapshotSum - totalRetail).abs();
+}) => (snapshotSum - totalWholesale).abs() <= (snapshotSum - totalRetail).abs();
 
 String formatQuoteDate(String dateLabel, int epochMs) {
   String two(int v) => v.toString().padLeft(2, '0');
@@ -115,10 +118,10 @@ class QuoteReceiptData {
       items.fold(0, (n, i) => n + i.priceSnapshot * i.qty);
 
   bool get wholesale => isWholesaleTier(
-        snapshotSum: snapshotSum,
-        totalRetail: quote.totalRetail,
-        totalWholesale: quote.totalWholesale,
-      );
+    snapshotSum: snapshotSum,
+    totalRetail: quote.totalRetail,
+    totalWholesale: quote.totalWholesale,
+  );
 }
 
 /// Amiri ships as a bundled asset — load ONCE per process (audit #3, same
@@ -215,10 +218,12 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
       final file = File('${dir.path}/quote-$stamp.pdf');
       await file.writeAsBytes(bytes);
       if (!mounted) return;
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile(file.path, mimeType: 'application/pdf')],
-        text: context.str.quoteShareCover,
-      ));
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'application/pdf')],
+          text: context.str.quoteShareCover,
+        ),
+      );
     } catch (_) {
       // Share sheet unavailable — no-op rather than a dead-end error.
     }
@@ -234,7 +239,10 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
     await context.read<SyncCubit>().retryFailed();
     if (!mounted) return;
     final fresh = await resolveQuoteSyncState(
-        sl<AppDatabase>(), sl<CompanyConfig>(), widget.quoteId);
+      sl<AppDatabase>(),
+      sl<CompanyConfig>(),
+      widget.quoteId,
+    );
     if (!mounted) return;
     setState(() {
       _retrying = false;
@@ -264,9 +272,8 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
                   Text(str.shopNotFound, textAlign: TextAlign.center),
                   const SizedBox(height: AppSpacing.md),
                   FilledButton.tonal(
-                    onPressed: () => context.canPop()
-                        ? context.pop()
-                        : context.go('/home'),
+                    onPressed: () =>
+                        context.canPop() ? context.pop() : context.go('/home'),
                     child: Text(str.shopGoHome),
                   ),
                 ],
@@ -434,20 +441,20 @@ class QuoteSyncBadge extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final (String label, Color bg, Color fg) = switch (state) {
       QuoteSyncState.synced => (
-          str.shopQuoteReceiptSynced,
-          scheme.primaryContainer,
-          scheme.onPrimaryContainer,
-        ),
+        str.shopQuoteReceiptSynced,
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
+      ),
       QuoteSyncState.failed => (
-          str.shopQuoteReceiptFailed,
-          scheme.errorContainer,
-          scheme.onErrorContainer,
-        ),
+        str.shopQuoteReceiptFailed,
+        scheme.errorContainer,
+        scheme.onErrorContainer,
+      ),
       QuoteSyncState.queued => (
-          str.shopQuoteReceiptQueued,
-          scheme.surfaceContainerHighest,
-          scheme.onSurface,
-        ),
+        str.shopQuoteReceiptQueued,
+        scheme.surfaceContainerHighest,
+        scheme.onSurface,
+      ),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -457,10 +464,10 @@ class QuoteSyncBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context)
-            .textTheme
-            .labelSmall
-            ?.copyWith(color: fg, fontWeight: FontWeight.w700),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: fg,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

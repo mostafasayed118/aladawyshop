@@ -32,7 +32,8 @@ class DioQuotesPullTransport implements PullTransport {
   final String companyId;
 
   /// Embedded detail rows ride one request (FK embedding — no N+1).
-  static const _select = 'id,status,total_retail,total_wholesale,deleted_at,'
+  static const _select =
+      'id,status,total_retail,total_wholesale,deleted_at,'
       'created_at,updated_at,quote_items(id,product_id,qty,price_snapshot)';
 
   DioQuotesPullTransport({
@@ -68,11 +69,10 @@ class DioQuotesPullTransport implements PullTransport {
         'or': '(updated_at.gt.$since,and(updated_at.eq.$since,id.gt.$sinceId))',
     };
     try {
-      final res = await dio.get<Object>(
-        endpoint,
-        queryParameters: filters,
-      );
-      final data = res.data is String ? _tryDecode(res.data as String) : res.data;
+      final res = await dio.get<Object>(endpoint, queryParameters: filters);
+      final data = res.data is String
+          ? _tryDecode(res.data as String)
+          : res.data;
       if (data is! List) {
         throw const PullException('expected a JSON list page');
       }
@@ -93,7 +93,9 @@ class DioQuotesPullTransport implements PullTransport {
       return PullPage(records);
     } on DioException catch (e) {
       final status = e.response?.statusCode;
-      throw PullException(status == null ? 'network: ${e.type.name}' : 'HTTP $status');
+      throw PullException(
+        status == null ? 'network: ${e.type.name}' : 'HTTP $status',
+      );
     }
   }
 }

@@ -33,10 +33,10 @@ class OutboxService {
     required CompanyConfig company,
     DateTime Function()? clock,
     String Function()? newId,
-  })  : _db = db,
-        _company = company,
-        _clock = clock ?? DateTime.now,
-        _newId = newId ?? const Uuid().v4;
+  }) : _db = db,
+       _company = company,
+       _clock = clock ?? DateTime.now,
+       _newId = newId ?? const Uuid().v4;
 
   /// Company this service instance is bound to.
   String get companyId => _company.companyId;
@@ -48,11 +48,14 @@ class OutboxService {
   /// row payload on each call and pushed full lists into [watchPendingCount].
   Future<int> pendingCount() async {
     final count = _db.syncOutbox.id.count();
-    final row = await (_db.selectOnly(_db.syncOutbox)
-          ..addColumns([count])
-          ..where(_db.syncOutbox.companyId.equals(companyId) &
-              _db.syncOutbox.status.equals(OutboxStatus.pending.name)))
-        .getSingleOrNull();
+    final row =
+        await (_db.selectOnly(_db.syncOutbox)
+              ..addColumns([count])
+              ..where(
+                _db.syncOutbox.companyId.equals(companyId) &
+                    _db.syncOutbox.status.equals(OutboxStatus.pending.name),
+              ))
+            .getSingleOrNull();
     return row?.read(count) ?? 0;
   }
 
@@ -62,8 +65,10 @@ class OutboxService {
     final count = _db.syncOutbox.id.count();
     final query = _db.selectOnly(_db.syncOutbox)
       ..addColumns([count])
-      ..where(_db.syncOutbox.companyId.equals(companyId) &
-          _db.syncOutbox.status.equals(OutboxStatus.pending.name));
+      ..where(
+        _db.syncOutbox.companyId.equals(companyId) &
+            _db.syncOutbox.status.equals(OutboxStatus.pending.name),
+      );
     return query.watch().map((rows) => rows.firstOrNull?.read(count) ?? 0);
   }
 
@@ -73,11 +78,14 @@ class OutboxService {
   /// the pending counter would make a stranded quote read as all-clear.
   Future<int> failedCount() async {
     final count = _db.syncOutbox.id.count();
-    final row = await (_db.selectOnly(_db.syncOutbox)
-          ..addColumns([count])
-          ..where(_db.syncOutbox.companyId.equals(companyId) &
-              _db.syncOutbox.status.equals(OutboxStatus.failed.name)))
-        .getSingleOrNull();
+    final row =
+        await (_db.selectOnly(_db.syncOutbox)
+              ..addColumns([count])
+              ..where(
+                _db.syncOutbox.companyId.equals(companyId) &
+                    _db.syncOutbox.status.equals(OutboxStatus.failed.name),
+              ))
+            .getSingleOrNull();
     return row?.read(count) ?? 0;
   }
 
@@ -86,8 +94,10 @@ class OutboxService {
     final count = _db.syncOutbox.id.count();
     final query = _db.selectOnly(_db.syncOutbox)
       ..addColumns([count])
-      ..where(_db.syncOutbox.companyId.equals(companyId) &
-          _db.syncOutbox.status.equals(OutboxStatus.failed.name));
+      ..where(
+        _db.syncOutbox.companyId.equals(companyId) &
+            _db.syncOutbox.status.equals(OutboxStatus.failed.name),
+      );
     return query.watch().map((rows) => rows.firstOrNull?.read(count) ?? 0);
   }
 
@@ -95,9 +105,11 @@ class OutboxService {
   /// [manualRetry] sweep (SyncCubit.retryFailed).
   Future<List<String>> failedIds() {
     final query = _db.select(_db.syncOutbox)
-      ..where((t) =>
-          t.companyId.equals(companyId) &
-          t.status.equals(OutboxStatus.failed.name))
+      ..where(
+        (t) =>
+            t.companyId.equals(companyId) &
+            t.status.equals(OutboxStatus.failed.name),
+      )
       ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]);
     return query.map((r) => r.id).get();
   }
@@ -129,26 +141,38 @@ class OutboxService {
       updatedAt: now,
     );
     await _db.into(_db.syncOutbox).insert(row);
-    return (_db.select(_db.syncOutbox)..where((t) => t.id.equals(row.id.value))).getSingle();
+    return (_db.select(
+      _db.syncOutbox,
+    )..where((t) => t.id.equals(row.id.value))).getSingle();
   }
 
   /// Startup recovery (§3): crash-orphaned `syncing` rows go back to
   /// `pending`. `acked` rows are never touched. Scoped to our company.
   Future<int> recoverSyncing() {
-    return (_db.update(_db.syncOutbox)
-          ..where((t) => t.companyId.equals(companyId) & t.status.equals(OutboxStatus.syncing.name)))
-        .write(SyncOutboxCompanion(
-      status: const Value(OutboxStatus.pending),
-      updatedAt: Value(_nowMs()),
-    ));
+    return (_db.update(_db.syncOutbox)..where(
+          (t) =>
+              t.companyId.equals(companyId) &
+              t.status.equals(OutboxStatus.syncing.name),
+        ))
+        .write(
+          SyncOutboxCompanion(
+            status: const Value(OutboxStatus.pending),
+            updatedAt: Value(_nowMs()),
+          ),
+        );
   }
 
   /// Oldest N `pending`/`failed` rows by `created_at`, our company only (§4).
   Future<List<SyncOutboxData>> nextBatch(int n) {
     final query = _db.select(_db.syncOutbox)
-      ..where((t) =>
-          t.companyId.equals(companyId) &
-          t.status.isIn([OutboxStatus.pending.name, OutboxStatus.failed.name]))
+      ..where(
+        (t) =>
+            t.companyId.equals(companyId) &
+            t.status.isIn([
+              OutboxStatus.pending.name,
+              OutboxStatus.failed.name,
+            ]),
+      )
       ..orderBy([(t) => OrderingTerm(expression: t.createdAt)])
       ..limit(n);
     return query.get();
@@ -156,15 +180,14 @@ class OutboxService {
 
   /// Marks rows as in-flight. Callers pass ids from [nextBatch].
   Future<void> markSyncing(Iterable<String> ids) => _updateStatus(
-        ids.toList(),
-        const SyncOutboxCompanion(status: Value(OutboxStatus.syncing)),
-      );
+    ids.toList(),
+    const SyncOutboxCompanion(status: Value(OutboxStatus.syncing)),
+  );
 
   /// Server confirmed the row (`server_id` mapping lives in the app table).
-  Future<void> markAcked(String id) => _updateStatus(
-        [id],
-        const SyncOutboxCompanion(status: Value(OutboxStatus.acked)),
-      );
+  Future<void> markAcked(String id) => _updateStatus([
+    id,
+  ], const SyncOutboxCompanion(status: Value(OutboxStatus.acked)));
 
   /// TASK 34-P4: batched [markAcked] — ONE update for a whole chunk of
   /// server-confirmed rows (same patch, same `updated_at` refresh). Additive;
@@ -184,7 +207,9 @@ class OutboxService {
   Future<SyncOutboxData> markFailed(String id, String error) async {
     final current = await _ownRow(id);
     final retries = current.retryCount + 1;
-    final status = retries >= maxAttempts ? OutboxStatus.failed : OutboxStatus.pending;
+    final status = retries >= maxAttempts
+        ? OutboxStatus.failed
+        : OutboxStatus.pending;
     await _updateStatus(
       [id],
       SyncOutboxCompanion(
@@ -200,28 +225,31 @@ class OutboxService {
   /// for rejections that retrying can never fix (e.g. HTTP 400). The row
   /// waits for the user's retry button; auto-push never selects it.
   Future<void> markFailedFinal(String id, String error) => _updateStatus(
-        [id],
-        SyncOutboxCompanion(
-          status: const Value(OutboxStatus.failed),
-          lastError: Value(error),
-        ),
-      );
+    [id],
+    SyncOutboxCompanion(
+      status: const Value(OutboxStatus.failed),
+      lastError: Value(error),
+    ),
+  );
 
   /// The user's "retry" button: `failed` → `pending` + `retry_count` reset.
   /// The `idempotency_key` never changes (it never does, anywhere).
   /// No-op unless the row is currently `failed` — double-tap safe.
   Future<void> manualRetry(String id) {
-    return (_db.update(_db.syncOutbox)
-          ..where((t) =>
+    return (_db.update(_db.syncOutbox)..where(
+          (t) =>
               t.companyId.equals(companyId) &
               t.id.equals(id) &
-              t.status.equals(OutboxStatus.failed.name)))
-        .write(SyncOutboxCompanion(
-      status: const Value(OutboxStatus.pending),
-      retryCount: const Value(0),
-      lastError: const Value(null),
-      updatedAt: Value(_nowMs()),
-    ));
+              t.status.equals(OutboxStatus.failed.name),
+        ))
+        .write(
+          SyncOutboxCompanion(
+            status: const Value(OutboxStatus.pending),
+            retryCount: const Value(0),
+            lastError: const Value(null),
+            updatedAt: Value(_nowMs()),
+          ),
+        );
   }
 
   Future<void> _updateStatus(List<String> ids, SyncOutboxCompanion patch) {
@@ -239,14 +267,20 @@ class OutboxService {
   /// True when a non-`acked` outbox row exists for this local entity.
   /// Transactional pull uses it to skip server records the device still
   /// owns (§5: "local is newer until acked"). Scoped to our company.
-  Future<bool> hasPendingOutbox({required String entityType, required String entityId}) async {
-    final row = await (_db.selectOnly(_db.syncOutbox)
-          ..addColumns([_db.syncOutbox.id])
-          ..where(_db.syncOutbox.companyId.equals(companyId) &
-              _db.syncOutbox.entityType.equals(entityType) &
-              _db.syncOutbox.entityId.equals(entityId) &
-              _db.syncOutbox.status.equals(OutboxStatus.acked.name).not()))
-        .getSingleOrNull();
+  Future<bool> hasPendingOutbox({
+    required String entityType,
+    required String entityId,
+  }) async {
+    final row =
+        await (_db.selectOnly(_db.syncOutbox)
+              ..addColumns([_db.syncOutbox.id])
+              ..where(
+                _db.syncOutbox.companyId.equals(companyId) &
+                    _db.syncOutbox.entityType.equals(entityType) &
+                    _db.syncOutbox.entityId.equals(entityId) &
+                    _db.syncOutbox.status.equals(OutboxStatus.acked.name).not(),
+              ))
+            .getSingleOrNull();
     return row != null;
   }
 
@@ -256,13 +290,17 @@ class OutboxService {
   /// that page on a unique key; new scopes should use [setPullCursor] so the
   /// id tie-breaker travels with it.
   Future<void> setLastPull(String scope, int timestampMs) {
-    return _db.into(_db.syncMeta).insertOnConflictUpdate(
+    return _db
+        .into(_db.syncMeta)
+        .insertOnConflictUpdate(
           SyncMetaCompanion.insert(scope: scope, lastPullAt: timestampMs),
         );
   }
 
   Future<int?> getLastPull(String scope) async {
-    final row = await (_db.select(_db.syncMeta)..where((t) => t.scope.equals(scope))).getSingleOrNull();
+    final row = await (_db.select(
+      _db.syncMeta,
+    )..where((t) => t.scope.equals(scope))).getSingleOrNull();
     return row?.lastPullAt;
   }
 
@@ -270,7 +308,9 @@ class OutboxService {
   /// transaction as the page apply (§5), so a crash mid-pull resumes from the
   /// last committed page instead of losing the tied rows.
   Future<void> setPullCursor(String scope, int timestampMs, String rowId) {
-    return _db.into(_db.syncMeta).insertOnConflictUpdate(
+    return _db
+        .into(_db.syncMeta)
+        .insertOnConflictUpdate(
           SyncMetaCompanion.insert(
             scope: scope,
             lastPullAt: timestampMs,
@@ -282,7 +322,9 @@ class OutboxService {
   /// Reads both halves. Returns `0` / `''` for a scope that has never pulled,
   /// which is exactly the "match everything" position for the server.
   Future<(int, String)> getPullCursor(String scope) async {
-    final row = await (_db.select(_db.syncMeta)..where((t) => t.scope.equals(scope))).getSingleOrNull();
+    final row = await (_db.select(
+      _db.syncMeta,
+    )..where((t) => t.scope.equals(scope))).getSingleOrNull();
     return (row?.lastPullAt ?? 0, row?.lastPullId ?? '');
   }
 }

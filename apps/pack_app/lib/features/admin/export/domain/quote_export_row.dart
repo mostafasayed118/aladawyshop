@@ -29,11 +29,21 @@ class QuoteExportRow {
 
   /// Deterministic UTC ISO-8601 stamp — deliberate: no locale formatting
   /// inside the export layer (sheet stays locale-neutral and testable).
-  String get dateIso =>
-      DateTime.fromMillisecondsSinceEpoch(createdAtMs, isUtc: true)
-          .toIso8601String();
+  String get dateIso => DateTime.fromMillisecondsSinceEpoch(
+    createdAtMs,
+    isUtc: true,
+  ).toIso8601String();
 
   /// Cell values in the exact column order of [QuoteExportHeaders.columns].
-  List<String> get cells =>
-      [reference, customer, company, product, quantity, email, phone, notes, dateIso];
+  List<String> get cells => [
+    reference,
+    customer,
+    company,
+    product,
+    quantity,
+    email,
+    phone,
+    notes,
+    dateIso,
+  ];
 }

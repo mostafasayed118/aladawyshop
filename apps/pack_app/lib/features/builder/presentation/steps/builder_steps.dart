@@ -8,11 +8,11 @@ import '../../../../shared/domain/pack_models.dart';
 /// Option-card grid width for the LOCAL pane: 2 columns on mobile, 3 from
 /// tablet up (the wizard side panel already took its share of the window).
 int _optionColumns(double width) => adawyGridColumns(
-      width,
-      mobileColumns: 2,
-      tabletColumns: 3,
-      desktopColumns: 3,
-    );
+  width,
+  mobileColumns: 2,
+  tabletColumns: 3,
+  desktopColumns: 3,
+);
 
 /// Step 1/3/4/5/7 (layers, size, material, finish, quantity) —
 /// single-select grid of option cards.
@@ -114,7 +114,9 @@ class _ChoiceCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final hint = showHint ? option.hint(locale) : null;
-    final labelColor = selected ? scheme.onSecondaryContainer : scheme.onSurface;
+    final labelColor = selected
+        ? scheme.onSecondaryContainer
+        : scheme.onSurface;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
@@ -122,7 +124,9 @@ class _ChoiceCard extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: selected ? scheme.secondaryContainer : scheme.surfaceContainerLow,
+          color: selected
+              ? scheme.secondaryContainer
+              : scheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected ? scheme.secondary : scheme.outlineVariant,
@@ -135,12 +139,17 @@ class _ChoiceCard extends StatelessWidget {
                   if (selected)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(end: 6),
-                      child: Icon(Icons.check_circle_rounded,
-                          size: 18, color: scheme.secondary),
+                      child: Icon(
+                        Icons.check_circle_rounded,
+                        size: 18,
+                        color: scheme.secondary,
+                      ),
                     ),
                   Expanded(
-                    child: Text(option.label(locale),
-                        style: tt.titleSmall?.copyWith(color: labelColor)),
+                    child: Text(
+                      option.label(locale),
+                      style: tt.titleSmall?.copyWith(color: labelColor),
+                    ),
                   ),
                 ],
               )
@@ -148,15 +157,20 @@ class _ChoiceCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(option.label(locale),
-                      style: tt.titleSmall?.copyWith(color: labelColor)),
+                  Text(
+                    option.label(locale),
+                    style: tt.titleSmall?.copyWith(color: labelColor),
+                  ),
                   if (hint != null) ...[
                     const SizedBox(height: 4),
-                    Text(hint,
-                        style: tt.labelSmall?.copyWith(
-                            color: selected
-                                ? scheme.onSecondaryContainer
-                                : scheme.onSurfaceVariant)),
+                    Text(
+                      hint,
+                      style: tt.labelSmall?.copyWith(
+                        color: selected
+                            ? scheme.onSecondaryContainer
+                            : scheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ],
               ),

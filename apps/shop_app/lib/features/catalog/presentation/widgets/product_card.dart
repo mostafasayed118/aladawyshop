@@ -12,8 +12,13 @@ class ProductCard extends StatelessWidget {
   final PriceStrategy strategy;
   final VoidCallback onTap;
   final VoidCallback? onAdd;
-  const ProductCard(
-      {super.key, required this.product, required this.strategy, required this.onTap, this.onAdd});
+  const ProductCard({
+    super.key,
+    required this.product,
+    required this.strategy,
+    required this.onTap,
+    this.onAdd,
+  });
 
   static List<Color> tintFor(String category, ColorScheme scheme) {
     return switch (category) {
@@ -31,7 +36,9 @@ class ProductCard extends StatelessWidget {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final accent = Theme.of(context).brightness == Brightness.dark ? scheme.primary : scheme.secondary;
+    final accent = Theme.of(context).brightness == Brightness.dark
+        ? scheme.primary
+        : scheme.secondary;
     final tint = tintFor(product.category, scheme);
     final p = product;
     return GlassCard(
@@ -54,64 +61,78 @@ class ProductCard extends StatelessWidget {
               child: Stack(
                 children: [
                   AspectRatio(
-                  aspectRatio: 1,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    child: AdawyProductImage(
-                      imageUrl: p.imagePath,
-                      fit: BoxFit.cover,
-                      cacheWidth: 300,
-                      errorWidget: (_, _, _) => Container(
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
+                    aspectRatio: 1,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      child: AdawyProductImage(
+                        imageUrl: p.imagePath,
+                        fit: BoxFit.cover,
+                        cacheWidth: 300,
+                        errorWidget: (_, _, _) => Container(
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
                               colors: tint,
                               begin: Alignment.topLeft,
-                              end: Alignment.bottomRight),
-                        ),
-                        child: const Icon(
+                              end: Alignment.bottomRight,
+                            ),
+                          ),
+                          child: const Icon(
                             Icons.inventory_2_rounded,
                             color: Colors.white,
-                            size: 40),
+                            size: 40,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                if (p.bestSeller || p.isNew || p.isWholesaleItem)
-                  Positioned(
-                    top: AppSpacing.xs,
-                    left: AppSpacing.xs,
-                    child: Row(
-                      children: [
-                        if (p.bestSeller) _badge(context, str.bestSeller, accent),
-                        if (p.bestSeller && p.isNew) const SizedBox(width: AppSpacing.xs),
-                        if (p.isNew) _badge(context, str.newItem, accent),
-                      ],
+                  if (p.bestSeller || p.isNew || p.isWholesaleItem)
+                    Positioned(
+                      top: AppSpacing.xs,
+                      left: AppSpacing.xs,
+                      child: Row(
+                        children: [
+                          if (p.bestSeller)
+                            _badge(context, str.bestSeller, accent),
+                          if (p.bestSeller && p.isNew)
+                            const SizedBox(width: AppSpacing.xs),
+                          if (p.isNew) _badge(context, str.newItem, accent),
+                        ],
+                      ),
                     ),
-                  ),
-                // Wholesale badge rides bottom-right so the best-seller/new
-                // pills never collide with it on a small grid cell.
-                if (p.isWholesaleItem)
-                  Positioned(
-                    bottom: AppSpacing.xs,
-                    right: AppSpacing.xs,
-                    child: _badge(context, str.wholesaleItem, accent),
-                  ),
-              ],
-            ),
+                  // Wholesale badge rides bottom-right so the best-seller/new
+                  // pills never collide with it on a small grid cell.
+                  if (p.isWholesaleItem)
+                    Positioned(
+                      bottom: AppSpacing.xs,
+                      right: AppSpacing.xs,
+                      child: _badge(context, str.wholesaleItem, accent),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(str.productName(p.nameAr, p.nameEn),
-                style: tt.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
-            Text('#${p.code} • ${str.unitLabel(p.unit)}',
-                style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+            Text(
+              str.productName(p.nameAr, p.nameEn),
+              style: tt.titleSmall,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            Text(
+              '#${p.code} • ${str.unitLabel(p.unit)}',
+              style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
             const Spacer(),
             Row(
               children: [
                 Expanded(
                   child: Text(
-                      '${strategy.price(p).toStringAsFixed(0)} ${str.egp} / ${str.unitLabel(p.unit)}',
-                      style: tt.titleSmall?.copyWith(color: accent, fontWeight: FontWeight.w900)),
+                    '${strategy.price(p).toStringAsFixed(0)} ${str.egp} / ${str.unitLabel(p.unit)}',
+                    style: tt.titleSmall?.copyWith(
+                      color: accent,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                 ),
                 if (p.isWholesaleItem)
                   Icon(Icons.trending_down_rounded, size: 13, color: accent),
@@ -142,9 +163,14 @@ class ProductCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(99),
         border: Border.all(color: accent.withValues(alpha: 0.40)),
       ),
-      child: Text(label,
-          style: tt.labelSmall
-              ?.copyWith(color: accent, fontSize: 10, fontWeight: FontWeight.w800)),
+      child: Text(
+        label,
+        style: tt.labelSmall?.copyWith(
+          color: accent,
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
     );
   }
 }

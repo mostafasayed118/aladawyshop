@@ -36,7 +36,12 @@ class AdawyAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget>? actions;
   final bool showBack;
-  const AdawyAppBar({super.key, required this.title, this.actions, this.showBack = true});
+  const AdawyAppBar({
+    super.key,
+    required this.title,
+    this.actions,
+    this.showBack = true,
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(66);
@@ -62,9 +67,11 @@ class AdawyAppBar extends StatelessWidget implements PreferredSizeWidget {
           const AdawyLogo(size: 30),
           const SizedBox(width: 10),
           Flexible(
-            child: Text(title,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).appBarTheme.titleTextStyle),
+            child: Text(
+              title,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).appBarTheme.titleTextStyle,
+            ),
           ),
         ],
       ),
@@ -74,18 +81,22 @@ class AdawyAppBar extends StatelessWidget implements PreferredSizeWidget {
           IconButton(
             tooltip:
                 '${str.themeLabel}: ${demo.system ? str.themeSystem : (dark ? str.themeDark : str.themeLight)}',
-            icon: Icon(demo.system
-                ? Icons.brightness_auto_rounded
-                : dark
-                    ? Icons.dark_mode_rounded
-                    : Icons.light_mode_rounded),
+            icon: Icon(
+              demo.system
+                  ? Icons.brightness_auto_rounded
+                  : dark
+                  ? Icons.dark_mode_rounded
+                  : Icons.light_mode_rounded,
+            ),
             onPressed: demo.onCycleTheme,
           ),
         if (demo != null)
           IconButton(
             tooltip: str.languageLabel,
-            icon: Text(demo.ar ? 'EN' : 'عر',
-                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+            icon: Text(
+              demo.ar ? 'EN' : 'عر',
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+            ),
             onPressed: demo.onToggleLang,
           ),
       ],
@@ -95,7 +106,11 @@ class AdawyAppBar extends StatelessWidget implements PreferredSizeWidget {
           height: 2,
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Colors.transparent, AppColors.bronzeLight, Colors.transparent],
+              colors: [
+                Colors.transparent,
+                AppColors.bronzeLight,
+                Colors.transparent,
+              ],
             ),
           ),
         ),

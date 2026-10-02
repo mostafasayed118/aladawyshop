@@ -71,12 +71,7 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     try {
       final convs = await _cache.conversations();
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          status: ChatInboxStatus.ready,
-          conversations: convs,
-        ),
-      );
+      emit(state.copyWith(status: ChatInboxStatus.ready, conversations: convs));
     } catch (_) {
       if (isClosed) return;
       emit(state.copyWith(status: ChatInboxStatus.failure));
@@ -86,9 +81,7 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
   /// Opens [conversationId] and loads its cached messages (oldest first —
   /// the cache orders by createdAt ascending).
   Future<void> select(String conversationId) async {
-    emit(
-      state.copyWith(selectedId: conversationId, messagesLoading: true),
-    );
+    emit(state.copyWith(selectedId: conversationId, messagesLoading: true));
     try {
       final msgs = await _cache.messages(conversationId);
       if (isClosed) return;

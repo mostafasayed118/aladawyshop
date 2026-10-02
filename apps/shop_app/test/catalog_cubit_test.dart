@@ -16,7 +16,9 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     final supplies = CompanyConfig('supplies');
     await seedSupplies(db, supplies);
-    cubit = CatalogCubit(repo: ProductRepository(db: db, company: supplies));
+    cubit = CatalogCubit(
+      repo: ProductRepository(db: db, company: supplies),
+    );
     await cubit.load();
   });
 

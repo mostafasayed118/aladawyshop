@@ -37,12 +37,13 @@ void main() {
   }
 
   Finder navLabel(String label) => find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text(label),
-      );
+    of: find.byType(NavigationBar),
+    matching: find.text(label),
+  );
 
-  testWidgets('home renders every section from the bundled content (EN)',
-      (tester) async {
+  testWidgets('home renders every section from the bundled content (EN)', (
+    tester,
+  ) async {
     await pumpToEN(tester);
     final str = AppStrings('en');
 
@@ -55,7 +56,10 @@ void main() {
     expect(find.text(str.groupCompaniesSection), findsOneWidget);
     expect(find.text(str.groupTimelineSection), findsOneWidget);
     expect(find.text(str.groupFactoriesSection), findsOneWidget);
-    expect(find.text(str.groupContactSection), findsWidgets); // footer heading + hero CTA share the copy
+    expect(
+      find.text(str.groupContactSection),
+      findsWidgets,
+    ); // footer heading + hero CTA share the copy
     // Real CTAs from the bundled contact block.
     expect(find.text(str.groupContactCall), findsOneWidget);
     expect(find.text(str.groupContactWhatsapp), findsOneWidget);
@@ -75,8 +79,11 @@ void main() {
     // The 7 published companies (group + 6 subsidiaries) on the grid.
     // NB: the site spells the pack company "Adawy Pack" (no leading Al).
     for (final name in ['Adawy Group', 'Adawy Studio', 'Adawy Pack']) {
-      expect(find.text(name), findsWidgets,
-          reason: 'grid card + (for pack) home strip');
+      expect(
+        find.text(name),
+        findsWidgets,
+        reason: 'grid card + (for pack) home strip',
+      );
     }
 
     // Open the studio detail (strip card + grid card duplicate the name —

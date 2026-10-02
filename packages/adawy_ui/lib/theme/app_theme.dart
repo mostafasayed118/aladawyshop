@@ -11,18 +11,78 @@ class AppTheme {
 
   static TextTheme _cairo(TextTheme base, Color body) {
     return base.copyWith(
-      displayLarge: GoogleFonts.cairo(fontSize: 28, fontWeight: FontWeight.w900, height: 1.2, color: body),
-      displayMedium: GoogleFonts.cairo(fontSize: 24, fontWeight: FontWeight.w800, height: 1.25, color: body),
-      headlineSmall: GoogleFonts.cairo(fontSize: 20, fontWeight: FontWeight.w800, height: 1.3, color: body),
-      titleLarge: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.w700, height: 1.35, color: body),
-      titleMedium: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.w700, height: 1.4, color: body),
-      titleSmall: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w700, height: 1.4, color: body),
-      bodyLarge: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.w400, height: 1.6, color: body),
-      bodyMedium: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w400, height: 1.6, color: body),
-      bodySmall: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w400, height: 1.5, color: body),
-      labelLarge: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w700, height: 1.4, color: body),
-      labelMedium: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w600, height: 1.4, color: body),
-      labelSmall: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, height: 1.4, color: body),
+      displayLarge: GoogleFonts.cairo(
+        fontSize: 28,
+        fontWeight: FontWeight.w900,
+        height: 1.2,
+        color: body,
+      ),
+      displayMedium: GoogleFonts.cairo(
+        fontSize: 24,
+        fontWeight: FontWeight.w800,
+        height: 1.25,
+        color: body,
+      ),
+      headlineSmall: GoogleFonts.cairo(
+        fontSize: 20,
+        fontWeight: FontWeight.w800,
+        height: 1.3,
+        color: body,
+      ),
+      titleLarge: GoogleFonts.cairo(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        height: 1.35,
+        color: body,
+      ),
+      titleMedium: GoogleFonts.cairo(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        height: 1.4,
+        color: body,
+      ),
+      titleSmall: GoogleFonts.cairo(
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        height: 1.4,
+        color: body,
+      ),
+      bodyLarge: GoogleFonts.cairo(
+        fontSize: 15,
+        fontWeight: FontWeight.w400,
+        height: 1.6,
+        color: body,
+      ),
+      bodyMedium: GoogleFonts.cairo(
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        height: 1.6,
+        color: body,
+      ),
+      bodySmall: GoogleFonts.cairo(
+        fontSize: 12,
+        fontWeight: FontWeight.w400,
+        height: 1.5,
+        color: body,
+      ),
+      labelLarge: GoogleFonts.cairo(
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        height: 1.4,
+        color: body,
+      ),
+      labelMedium: GoogleFonts.cairo(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        height: 1.4,
+        color: body,
+      ),
+      labelSmall: GoogleFonts.cairo(
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        height: 1.4,
+        color: body,
+      ),
       displaySmall: GoogleFonts.cairo(textStyle: base.displaySmall),
       headlineLarge: GoogleFonts.cairo(textStyle: base.headlineLarge),
       headlineMedium: GoogleFonts.cairo(textStyle: base.headlineMedium),
@@ -58,7 +118,12 @@ class AppTheme {
         scrolledUnderElevation: 1,
         centerTitle: true,
         foregroundColor: AppColors.ink,
-        titleTextStyle: TextStyle(fontFamily: 'Cairo', fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ink),
+        titleTextStyle: TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 17,
+          fontWeight: FontWeight.w800,
+          color: AppColors.ink,
+        ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
@@ -72,20 +137,37 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(48, 52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_inputRadius)),
-          textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_inputRadius),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_inputRadius)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_inputRadius),
+          ),
           side: const BorderSide(color: _borderLight),
-          textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(textStyle: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700)),
+        style: TextButton.styleFrom(
+          textStyle: const TextStyle(
+            fontFamily: 'Cairo',
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(foregroundColor: AppColors.ink),
@@ -93,22 +175,45 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         hintStyle: const TextStyle(color: AppColors.muted, fontSize: 14),
         labelStyle: const TextStyle(color: AppColors.muted, fontSize: 14),
         prefixIconColor: AppColors.muted,
         suffixIconColor: AppColors.muted,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(_inputRadius), borderSide: const BorderSide(color: _borderLight)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(_inputRadius), borderSide: const BorderSide(color: _borderLight)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(_inputRadius), borderSide: const BorderSide(color: AppColors.bronzeDeep, width: 1.6)),
-        errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(_inputRadius), borderSide: const BorderSide(color: AppColors.danger)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_inputRadius),
+          borderSide: const BorderSide(color: _borderLight),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_inputRadius),
+          borderSide: const BorderSide(color: _borderLight),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_inputRadius),
+          borderSide: const BorderSide(color: AppColors.bronzeDeep, width: 1.6),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_inputRadius),
+          borderSide: const BorderSide(color: AppColors.danger),
+        ),
       ),
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: Colors.white,
         selectedColor: AppColors.ink,
         checkmarkColor: Colors.white,
-        labelStyle: const TextStyle(color: AppColors.ink, fontSize: 13, fontWeight: FontWeight.w600),
-        secondaryLabelStyle: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+        labelStyle: const TextStyle(
+          color: AppColors.ink,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+        secondaryLabelStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
         side: const BorderSide(color: _borderLight),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -117,37 +222,71 @@ class AppTheme {
         backgroundColor: Colors.white,
         elevation: 2,
         indicatorColor: AppColors.ink.withValues(alpha: 0.10),
-        labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
-        iconTheme: WidgetStateProperty.resolveWith((s) =>
-            IconThemeData(color: s.contains(WidgetState.selected) ? AppColors.ink : const Color(0xFF6B655C))),
+        labelTextStyle: WidgetStateProperty.all(
+          const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            fontFamily: 'Cairo',
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (s) => IconThemeData(
+            color: s.contains(WidgetState.selected)
+                ? AppColors.ink
+                : const Color(0xFF6B655C),
+          ),
+        ),
       ),
       listTileTheme: const ListTileThemeData(
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
       ),
-      dividerTheme: const DividerThemeData(color: _borderLight, thickness: 1, space: 16),
+      dividerTheme: const DividerThemeData(
+        color: _borderLight,
+        thickness: 1,
+        space: 16,
+      ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.sage : null),
-        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.sage.withValues(alpha: 0.35) : null),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? AppColors.sage : null,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? AppColors.sage.withValues(alpha: 0.35)
+              : null,
+        ),
       ),
       checkboxTheme: CheckboxThemeData(
-        fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.sage : null),
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? AppColors.sage : null,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.sage),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.sage,
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.ink,
-        contentTextStyle: const TextStyle(color: Colors.white, fontFamily: 'Cairo'),
+        contentTextStyle: const TextStyle(
+          color: Colors.white,
+          fontFamily: 'Cairo',
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         behavior: SnackBarBehavior.floating,
       ),
       dialogTheme: DialogThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_radius)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(_radius),
+        ),
         backgroundColor: Colors.white,
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
         showDragHandle: true,
       ),
       dividerColor: _borderLight,
@@ -181,7 +320,12 @@ class AppTheme {
         scrolledUnderElevation: 1,
         centerTitle: true,
         foregroundColor: Colors.white,
-        titleTextStyle: TextStyle(fontFamily: 'Cairo', fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
+        titleTextStyle: TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 17,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
+        ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
@@ -197,38 +341,76 @@ class AppTheme {
           minimumSize: const Size(48, 52),
           backgroundColor: AppColors.bronzeLight,
           foregroundColor: AppColors.ink,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_inputRadius)),
-          textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_inputRadius),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_inputRadius)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_inputRadius),
+          ),
           side: const BorderSide(color: AppColors.darkBorder),
-          textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.bronzeLight,
-          textStyle: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(
+            fontFamily: 'Cairo',
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.darkCard,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(_inputRadius), borderSide: const BorderSide(color: AppColors.darkBorder)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(_inputRadius), borderSide: const BorderSide(color: AppColors.darkBorder)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(_inputRadius), borderSide: const BorderSide(color: AppColors.bronzeLight, width: 1.6)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_inputRadius),
+          borderSide: const BorderSide(color: AppColors.darkBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_inputRadius),
+          borderSide: const BorderSide(color: AppColors.darkBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_inputRadius),
+          borderSide: const BorderSide(
+            color: AppColors.bronzeLight,
+            width: 1.6,
+          ),
+        ),
       ),
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: AppColors.darkCard,
         selectedColor: AppColors.bronzeLight,
         checkmarkColor: AppColors.ink,
-        labelStyle: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
-        secondaryLabelStyle: const TextStyle(color: AppColors.ink, fontSize: 13, fontWeight: FontWeight.w700),
+        labelStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+        secondaryLabelStyle: const TextStyle(
+          color: AppColors.ink,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
         side: const BorderSide(color: AppColors.darkBorder),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -237,34 +419,62 @@ class AppTheme {
         backgroundColor: AppColors.darkCard,
         elevation: 2,
         indicatorColor: AppColors.bronzeLight.withValues(alpha: 0.20),
-        labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, fontFamily: 'Cairo', color: Colors.white)),
+        labelTextStyle: WidgetStateProperty.all(
+          const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            fontFamily: 'Cairo',
+            color: Colors.white,
+          ),
+        ),
       ),
       listTileTheme: const ListTileThemeData(
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.bronzeLight : null),
-        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.bronzeLight.withValues(alpha: 0.35) : null),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) =>
+              s.contains(WidgetState.selected) ? AppColors.bronzeLight : null,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? AppColors.bronzeLight.withValues(alpha: 0.35)
+              : null,
+        ),
       ),
       checkboxTheme: CheckboxThemeData(
-        fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.bronzeLight : null),
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) =>
+              s.contains(WidgetState.selected) ? AppColors.bronzeLight : null,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.bronzeLight),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.bronzeLight,
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: Colors.white,
-        contentTextStyle: const TextStyle(color: AppColors.ink, fontFamily: 'Cairo'),
+        contentTextStyle: const TextStyle(
+          color: AppColors.ink,
+          fontFamily: 'Cairo',
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         behavior: SnackBarBehavior.floating,
       ),
       dialogTheme: DialogThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_radius)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(_radius),
+        ),
         backgroundColor: AppColors.darkCard,
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.darkCard,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
         showDragHandle: true,
       ),
     );

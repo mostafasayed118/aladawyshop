@@ -29,24 +29,28 @@ void main() {
   });
 
   Future<void> pumpLogin(WidgetTester t, {required VoidCallback onOtp}) =>
-      t.pumpWidget(MaterialApp(
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: BlocProvider.value(
-          value: cubit,
-          child: LoginPage(onOtpRequired: onOtp),
+      t.pumpWidget(
+        MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: BlocProvider.value(
+            value: cubit,
+            child: LoginPage(onOtpRequired: onOtp),
+          ),
         ),
-      ));
+      );
 
   TextField passwordField(WidgetTester t) =>
       t.widget<TextField>(find.byType(TextField).at(1));
 
-  testWidgets('TASK 34-S19: obscure toggle flips the password visibility', (t) async {
+  testWidgets('TASK 34-S19: obscure toggle flips the password visibility', (
+    t,
+  ) async {
     await pumpLogin(t, onOtp: () {});
     await t.pumpAndSettle();
 
@@ -65,25 +69,30 @@ void main() {
     expect(find.byIcon(Icons.visibility_rounded), findsOneWidget);
   });
 
-  testWidgets('TASK 34-S19: email --next--> moves focus to the password field', (t) async {
-    await pumpLogin(t, onOtp: () {});
-    await t.pumpAndSettle();
+  testWidgets(
+    'TASK 34-S19: email --next--> moves focus to the password field',
+    (t) async {
+      await pumpLogin(t, onOtp: () {});
+      await t.pumpAndSettle();
 
-    // The nodes live on the EditableTexts the TextFields build internally —
-    // Focus.of() from the field's own element sees no Focus ancestor.
-    final emailNode =
-        t.widget<EditableText>(find.byType(EditableText).at(0)).focusNode;
-    final passNode =
-        t.widget<EditableText>(find.byType(EditableText).at(1)).focusNode;
+      // The nodes live on the EditableTexts the TextFields build internally —
+      // Focus.of() from the field's own element sees no Focus ancestor.
+      final emailNode = t
+          .widget<EditableText>(find.byType(EditableText).at(0))
+          .focusNode;
+      final passNode = t
+          .widget<EditableText>(find.byType(EditableText).at(1))
+          .focusNode;
 
-    await t.tap(find.byType(TextField).at(0));
-    await t.pump();
-    expect(FocusManager.instance.primaryFocus, emailNode);
+      await t.tap(find.byType(TextField).at(0));
+      await t.pump();
+      expect(FocusManager.instance.primaryFocus, emailNode);
 
-    // The email field declares TextInputAction.next and the framework moves
-    // focus itself (editable_text.dart: nextFocus) — no page code needed.
-    await t.testTextInput.receiveAction(TextInputAction.next);
-    await t.pump();
-    expect(FocusManager.instance.primaryFocus, passNode);
-  });
+      // The email field declares TextInputAction.next and the framework moves
+      // focus itself (editable_text.dart: nextFocus) — no page code needed.
+      await t.testTextInput.receiveAction(TextInputAction.next);
+      await t.pump();
+      expect(FocusManager.instance.primaryFocus, passNode);
+    },
+  );
 }

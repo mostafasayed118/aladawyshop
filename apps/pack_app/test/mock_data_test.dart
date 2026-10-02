@@ -19,9 +19,18 @@ void main() {
     });
 
     test('category distribution: 1 roll, 7 bags, 7 specialty', () {
-      expect(products.where((p) => p.category == ProductCategory.rolls).length, 1);
-      expect(products.where((p) => p.category == ProductCategory.bags).length, 7);
-      expect(products.where((p) => p.category == ProductCategory.specialty).length, 7);
+      expect(
+        products.where((p) => p.category == ProductCategory.rolls).length,
+        1,
+      );
+      expect(
+        products.where((p) => p.category == ProductCategory.bags).length,
+        7,
+      );
+      expect(
+        products.where((p) => p.category == ProductCategory.specialty).length,
+        7,
+      );
     });
 
     test('every product carries AR/EN copy and a site image URL', () {
@@ -30,19 +39,32 @@ void main() {
         expect(p.nameEn.isNotEmpty, true, reason: p.slug);
         expect(p.descAr.isNotEmpty, true, reason: p.slug);
         expect(p.descEn.isNotEmpty, true, reason: p.slug);
-        expect(p.imageUrl, startsWith('https://aladawypack.com/wp-content/uploads/'),
-            reason: p.slug);
+        expect(
+          p.imageUrl,
+          startsWith('https://aladawypack.com/wp-content/uploads/'),
+          reason: p.slug,
+        );
         expect(p.imageUrl, endsWith('.webp'), reason: p.slug);
       }
     });
 
     test('site slugs preserved for provenance', () {
       const expected = {
-        'flexible-rolls', 'plastic-and-paper-bags', 'plastic-t-shirt-bag',
-        'soft-handle-bag', 'loop-handle-bag', 'stand-up-pouch',
-        'stand-up-pouch-with-zipper', 'box-bag-with-pocket-zipper',
-        'three-side-bag-with-zipper', 'die-cut-bag', 'center-seal-bag',
-        'slider-zipper-lock-bag', 'courier-bag', 'spout-pouch', 'ice-cream-cone',
+        'flexible-rolls',
+        'plastic-and-paper-bags',
+        'plastic-t-shirt-bag',
+        'soft-handle-bag',
+        'loop-handle-bag',
+        'stand-up-pouch',
+        'stand-up-pouch-with-zipper',
+        'box-bag-with-pocket-zipper',
+        'three-side-bag-with-zipper',
+        'die-cut-bag',
+        'center-seal-bag',
+        'slider-zipper-lock-bag',
+        'courier-bag',
+        'spout-pouch',
+        'ice-cream-cone',
       };
       expect(products.map((p) => p.slug).toSet(), expected);
     });
@@ -51,14 +73,24 @@ void main() {
   group('content parity', () {
     test('laminate explainer has the 7 layers', () {
       expect(laminateLayers.length, 7);
-      expect(laminateLayers.map((l) => l.code).toList(),
-          ['BOPP', 'PET', 'ALU', 'BOPA', 'LDPE', 'LLDPE', 'HDPE']);
+      expect(laminateLayers.map((l) => l.code).toList(), [
+        'BOPP',
+        'PET',
+        'ALU',
+        'BOPA',
+        'LDPE',
+        'LLDPE',
+        'HDPE',
+      ]);
     });
 
     test('partner marquee: 48 brands, most with logos', () {
       expect(partners.length, 48);
       expect(partners.map((p) => p.name).toSet().length, partners.length);
-      expect(partners.where((p) => p.logoUrl != null).length, greaterThanOrEqualTo(20));
+      expect(
+        partners.where((p) => p.logoUrl != null).length,
+        greaterThanOrEqualTo(20),
+      );
       expect(partners.where((p) => p.name == 'Dettol').length, 1);
     });
 
@@ -106,8 +138,15 @@ void main() {
 
     test('BuildSpec builds up via copyWith (wizard draft)', () {
       const spec = BuildSpec(product: 'قهوة');
-      final s2 = spec.copyWith(layers: '3', shape: 'stand-up', quantity: '25000');
-      final s3 = s2.copyWith(extras: ['zipper', 'degassing-valve'], finish: 'matte');
+      final s2 = spec.copyWith(
+        layers: '3',
+        shape: 'stand-up',
+        quantity: '25000',
+      );
+      final s3 = s2.copyWith(
+        extras: ['zipper', 'degassing-valve'],
+        finish: 'matte',
+      );
       expect(s3.product, 'قهوة');
       expect(s3.layers, '3');
       expect(s3.shape, 'stand-up');

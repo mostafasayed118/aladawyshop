@@ -39,15 +39,14 @@ class CatalogState extends Equatable {
     String? category,
     bool? wholesale,
     String? query,
-  }) =>
-      CatalogState(
-        status: status ?? this.status,
-        visible: visible ?? this.visible,
-        categories: categories ?? this.categories,
-        category: category ?? this.category,
-        wholesale: wholesale ?? this.wholesale,
-        query: query ?? this.query,
-      );
+  }) => CatalogState(
+    status: status ?? this.status,
+    visible: visible ?? this.visible,
+    categories: categories ?? this.categories,
+    category: category ?? this.category,
+    wholesale: wholesale ?? this.wholesale,
+    query: query ?? this.query,
+  );
 
   @override
   List<Object?> get props => [

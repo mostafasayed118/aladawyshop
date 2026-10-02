@@ -34,8 +34,7 @@ class PackProduct {
     this.closure,
   });
 
-  String name(String locale) =>
-      locale.startsWith('ar') ? nameAr : nameEn;
+  String name(String locale) => locale.startsWith('ar') ? nameAr : nameEn;
   String desc(String locale) => locale.startsWith('ar') ? descAr : descEn;
 }
 
@@ -61,7 +60,13 @@ class Person {
   final String roleAr;
   final String roleEn;
   final String? imageUrl;
-  const Person(this.nameAr, this.nameEn, this.roleAr, this.roleEn, [this.imageUrl]);
+  const Person(
+    this.nameAr,
+    this.nameEn,
+    this.roleAr,
+    this.roleEn, [
+    this.imageUrl,
+  ]);
   String name(String locale) => locale.startsWith('ar') ? nameAr : nameEn;
   String role(String locale) => locale.startsWith('ar') ? roleAr : roleEn;
 }
@@ -75,8 +80,15 @@ class ProcessStep {
   final String descEn;
   final String specAr;
   final String specEn;
-  const ProcessStep(this.step, this.titleAr, this.titleEn, this.descAr, this.descEn,
-      this.specAr, this.specEn);
+  const ProcessStep(
+    this.step,
+    this.titleAr,
+    this.titleEn,
+    this.descAr,
+    this.descEn,
+    this.specAr,
+    this.specEn,
+  );
   String title(String locale) => locale.startsWith('ar') ? titleAr : titleEn;
   String desc(String locale) => locale.startsWith('ar') ? descAr : descEn;
   String spec(String locale) => locale.startsWith('ar') ? specAr : specEn;
@@ -90,8 +102,14 @@ class PressSpec {
   final String descAr;
   final String descEn;
   final Map<String, String> stats; // labelAr -> value (labels via AppStrings)
-  const PressSpec(this.key, this.nameAr, this.nameEn, this.descAr, this.descEn,
-      this.stats);
+  const PressSpec(
+    this.key,
+    this.nameAr,
+    this.nameEn,
+    this.descAr,
+    this.descEn,
+    this.stats,
+  );
   String name(String locale) => locale.startsWith('ar') ? nameAr : nameEn;
   String desc(String locale) => locale.startsWith('ar') ? descAr : descEn;
 }
@@ -133,7 +151,13 @@ class BuildOption {
   final String labelEn;
   final String? hintAr;
   final String? hintEn;
-  const BuildOption(this.id, this.labelAr, this.labelEn, [this.hintAr, this.hintEn]);
+  const BuildOption(
+    this.id,
+    this.labelAr,
+    this.labelEn, [
+    this.hintAr,
+    this.hintEn,
+  ]);
   String label(String locale) => locale.startsWith('ar') ? labelAr : labelEn;
   String? hint(String locale) => locale.startsWith('ar') ? hintAr : hintEn;
 }
@@ -189,22 +213,21 @@ class BuildSpec {
     String? email,
     String? phone,
     String? notes,
-  }) =>
-      BuildSpec(
-        product: product ?? this.product,
-        layers: layers ?? this.layers,
-        shape: shape ?? this.shape,
-        quantity: quantity ?? this.quantity,
-        materialFamily: materialFamily ?? this.materialFamily,
-        finish: finish ?? this.finish,
-        size: size ?? this.size,
-        extras: extras ?? this.extras,
-        firstName: firstName ?? this.firstName,
-        lastName: lastName ?? this.lastName,
-        company: company ?? this.company,
-        country: country ?? this.country,
-        email: email ?? this.email,
-        phone: phone ?? this.phone,
-        notes: notes ?? this.notes,
-      );
+  }) => BuildSpec(
+    product: product ?? this.product,
+    layers: layers ?? this.layers,
+    shape: shape ?? this.shape,
+    quantity: quantity ?? this.quantity,
+    materialFamily: materialFamily ?? this.materialFamily,
+    finish: finish ?? this.finish,
+    size: size ?? this.size,
+    extras: extras ?? this.extras,
+    firstName: firstName ?? this.firstName,
+    lastName: lastName ?? this.lastName,
+    company: company ?? this.company,
+    country: country ?? this.country,
+    email: email ?? this.email,
+    phone: phone ?? this.phone,
+    notes: notes ?? this.notes,
+  );
 }

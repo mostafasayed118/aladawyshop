@@ -37,27 +37,38 @@ void main() {
     const config = SupabaseConfig.fromEnvironment;
     expect(config.isConfigured, isTrue);
 
-    final dio = Dio(BaseOptions(
-      baseUrl: config.url,
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 30),
-    ))..options.headers['apikey'] = config.anonKey;
+    final dio = Dio(
+      BaseOptions(
+        baseUrl: config.url,
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 30),
+      ),
+    )..options.headers['apikey'] = config.anonKey;
     String? bearer;
-    dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) {
-        if (bearer != null) {
-          options.headers['Authorization'] = 'Bearer $bearer';
-        }
-        options.headers['X-Company-ID'] = 'supplies';
-        handler.next(options);
-      },
-    ));
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          if (bearer != null) {
+            options.headers['Authorization'] = 'Bearer $bearer';
+          }
+          options.headers['X-Company-ID'] = 'supplies';
+          handler.next(options);
+        },
+      ),
+    );
 
     // 1. REAL sign-in (the same client the app's AuthRepository delegates to).
     // SEC-07: no committed credential — operator passes both via dart-define.
-    const testEmail = String.fromEnvironment('TEST_USER_EMAIL', defaultValue: 'test@adawy.local');
+    const testEmail = String.fromEnvironment(
+      'TEST_USER_EMAIL',
+      defaultValue: 'test@adawy.local',
+    );
     const testPassword = String.fromEnvironment('TEST_USER_PASSWORD');
-    expect(testPassword.isNotEmpty, isTrue, reason: 'pass --dart-define=TEST_USER_PASSWORD=... (never commit it)');
+    expect(
+      testPassword.isNotEmpty,
+      isTrue,
+      reason: 'pass --dart-define=TEST_USER_PASSWORD=... (never commit it)',
+    );
     final session = await SupabaseAuthClient(
       dio: dio,
       supabaseUrl: config.url,
@@ -67,8 +78,9 @@ void main() {
 
     // 2. Real file DB (same shape as the app's), seeded with the 53 products.
     final tmp = await Directory.systemTemp.createTemp('adawy_live_push');
-    final db =
-        AppDatabase(NativeDatabase(File('${tmp.path}/shop_live_push.db')));
+    final db = AppDatabase(
+      NativeDatabase(File('${tmp.path}/shop_live_push.db')),
+    );
     addTearDown(() async {
       await db.close();
       await tmp.delete(recursive: true);
@@ -104,28 +116,38 @@ void main() {
     expect(row.idempotencyKey, isNotEmpty);
 
     // 4. Push through the REAL engine + transport + cloud function.
-    final transport =
-        DioSyncTransport(dio: dio, endpoint: '/functions/v1/push_outbox_batch');
+    final transport = DioSyncTransport(
+      dio: dio,
+      endpoint: '/functions/v1/push_outbox_batch',
+    );
     final engine = SyncEngine(outbox: outbox, transport: transport);
     expect(await engine.recover(), 0);
     final report = await engine.runPush();
     expect(report.attempted, 1, reason: 'one pending row was queued');
     expect(report.failed, 0, reason: 'the cloud accepted the quote');
-    expect(report.acked.single.serverId, quoteId,
-        reason: 'quotes.id IS the client quote_id');
+    expect(
+      report.acked.single.serverId,
+      quoteId,
+      reason: 'quotes.id IS the client quote_id',
+    );
     expect(report.acked.single.serverUpdatedAt, greaterThan(0));
     expect(
-        await outbox.hasPendingOutbox(entityType: 'quote', entityId: quoteId),
-        isFalse);
+      await outbox.hasPendingOutbox(entityType: 'quote', entityId: quoteId),
+      isFalse,
+    );
 
     // 5. Idempotency proof: resend the SAME row -> 200 + ORIGINAL result.
     final outcome = await transport.push(row);
     expect(outcome, isA<PushSuccess>());
     final resend = outcome as PushSuccess;
     expect(resend.serverId, report.acked.single.serverId);
-    expect(resend.serverUpdatedAt, report.acked.single.serverUpdatedAt,
-        reason: 'the dedup answer must carry the original updated_at — '
-            'a different one would mean the updated_at trigger fired '
-            'outside the idempotent path');
+    expect(
+      resend.serverUpdatedAt,
+      report.acked.single.serverUpdatedAt,
+      reason:
+          'the dedup answer must carry the original updated_at — '
+          'a different one would mean the updated_at trigger fired '
+          'outside the idempotent path',
+    );
   });
 }

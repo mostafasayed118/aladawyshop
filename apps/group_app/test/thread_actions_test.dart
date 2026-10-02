@@ -208,10 +208,7 @@ void main() {
       await cubit.assignToMe('c1');
       await _drain();
 
-      expect(statuses, [
-        ThreadActionsStatus.working,
-        ThreadActionsStatus.done,
-      ]);
+      expect(statuses, [ThreadActionsStatus.working, ThreadActionsStatus.done]);
       expect(kinds, [ThreadActionKind.assign, ThreadActionKind.assign]);
       expect(gateway.assigned, ['c1']);
       expect(cubit.state.status, ThreadActionsStatus.done);
@@ -219,32 +216,33 @@ void main() {
       await cubit.close();
     });
 
-    test('close success: done carries the close kind, gateway recorded',
-        () async {
-      final gateway = ScriptedGateway();
-      final cubit = ThreadActionsCubit(gateway);
-      final statuses = <ThreadActionsStatus>[];
-      final kinds = <ThreadActionKind?>[];
-      final sub = cubit.stream.listen((s) {
-        statuses.add(s.status);
-        kinds.add(s.kind);
-      });
+    test(
+      'close success: done carries the close kind, gateway recorded',
+      () async {
+        final gateway = ScriptedGateway();
+        final cubit = ThreadActionsCubit(gateway);
+        final statuses = <ThreadActionsStatus>[];
+        final kinds = <ThreadActionKind?>[];
+        final sub = cubit.stream.listen((s) {
+          statuses.add(s.status);
+          kinds.add(s.kind);
+        });
 
-      await cubit.closeThread('c2');
-      await _drain();
+        await cubit.closeThread('c2');
+        await _drain();
 
-      expect(statuses, [
-        ThreadActionsStatus.working,
-        ThreadActionsStatus.done,
-      ]);
-      expect(kinds, [ThreadActionKind.close, ThreadActionKind.close]);
-      expect(gateway.closed, ['c2']);
-      await sub.cancel();
-      await cubit.close();
-    });
+        expect(statuses, [
+          ThreadActionsStatus.working,
+          ThreadActionsStatus.done,
+        ]);
+        expect(kinds, [ThreadActionKind.close, ThreadActionKind.close]);
+        expect(gateway.closed, ['c2']);
+        await sub.cancel();
+        await cubit.close();
+      },
+    );
 
-    test('failed verdict: idle -> working -> error (kind preserved)',
-        () async {
+    test('failed verdict: idle -> working -> error (kind preserved)', () async {
       final cubit = ThreadActionsCubit(
         ScriptedGateway([const ThreadActionsFailed()]),
       );
@@ -279,23 +277,25 @@ void main() {
       await cubit.close();
     });
 
-    test('single in-flight guard across both verbs (one gateway call)',
-        () async {
-      final gateway = HeldGateway();
-      final cubit = ThreadActionsCubit(gateway);
+    test(
+      'single in-flight guard across both verbs (one gateway call)',
+      () async {
+        final gateway = HeldGateway();
+        final cubit = ThreadActionsCubit(gateway);
 
-      final first = cubit.assignToMe('c1');
-      final second = cubit.closeThread('c1');
-      expect(cubit.state.status, ThreadActionsStatus.working);
-      expect(cubit.state.kind, ThreadActionKind.assign);
+        final first = cubit.assignToMe('c1');
+        final second = cubit.closeThread('c1');
+        expect(cubit.state.status, ThreadActionsStatus.working);
+        expect(cubit.state.kind, ThreadActionKind.assign);
 
-      gateway.completer.complete(const ThreadActionsSent());
-      await Future.wait([first, second]);
+        gateway.completer.complete(const ThreadActionsSent());
+        await Future.wait([first, second]);
 
-      expect(gateway.calls, hasLength(1));
-      expect(cubit.state.status, ThreadActionsStatus.done);
-      await cubit.close();
-    });
+        expect(gateway.calls, hasLength(1));
+        expect(cubit.state.status, ThreadActionsStatus.done);
+        await cubit.close();
+      },
+    );
 
     test('reset returns done/error to idle', () async {
       final cubit = ThreadActionsCubit(
@@ -318,16 +318,17 @@ void main() {
       expect(await gateway.closeThread('c1'), isA<ThreadActionsSent>());
     });
 
-    test('queued verdicts are returned in order, then sent by default',
-        () async {
-      final gateway = MockThreadActionsGateway(verdicts: [
-        const ThreadActionsFailed(),
-        const ThreadActionsSent(),
-      ]);
-      expect(await gateway.assignToMe('a'), isA<ThreadActionsFailed>());
-      expect(await gateway.closeThread('b'), isA<ThreadActionsSent>());
-      expect(await gateway.assignToMe('c'), isA<ThreadActionsSent>());
-    });
+    test(
+      'queued verdicts are returned in order, then sent by default',
+      () async {
+        final gateway = MockThreadActionsGateway(
+          verdicts: [const ThreadActionsFailed(), const ThreadActionsSent()],
+        );
+        expect(await gateway.assignToMe('a'), isA<ThreadActionsFailed>());
+        expect(await gateway.closeThread('b'), isA<ThreadActionsSent>());
+        expect(await gateway.assignToMe('c'), isA<ThreadActionsSent>());
+      },
+    );
 
     test('simulates the 300ms round-trip', () async {
       final gateway = MockThreadActionsGateway();
@@ -341,8 +342,9 @@ void main() {
   });
 
   group('StaffQueueView action buttons', () {
-    testWidgets('renders assign + close affordances on a queued tile (EN)',
-        (tester) async {
+    testWidgets('renders assign + close affordances on a queued tile (EN)', (
+      tester,
+    ) async {
       await cache.upsertConversation(_conversation(id: 'c1'));
       await _pumpQueueView(tester, cache: cache, gateway: RecordingGateway());
 
@@ -351,9 +353,9 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
 
       // Untapped gateway: reset back to idle leaves both enabled.
-      final buttons = tester.widgetList<TextButton>(
-        find.byType(TextButton),
-      ).toList();
+      final buttons = tester
+          .widgetList<TextButton>(find.byType(TextButton))
+          .toList();
       expect(buttons, hasLength(2));
       expect(buttons.every((b) => b.onPressed != null), isTrue);
     });
@@ -400,10 +402,9 @@ void main() {
     testWidgets('failed verdict: localized error SnackBar, no refresh, '
         'buttons re-enabled after reset', (tester) async {
       await cache.upsertConversation(_conversation(id: 'c1'));
-      final gateway = RecordingGateway(
-        [const ThreadActionsFailed()],
-        const Duration(milliseconds: 300),
-      );
+      final gateway = RecordingGateway([
+        const ThreadActionsFailed(),
+      ], const Duration(milliseconds: 300));
       await _pumpQueueView(tester, cache: cache, gateway: gateway);
       // Present in the cache only — a refresh would surface it; the failed
       // action must not trigger one.
@@ -417,20 +418,20 @@ void main() {
       expect(gateway.closed, ['c1']);
       // The failed action never refreshes: the hidden row stays hidden.
       expect(find.text('c2'), findsNothing);
-      final buttons = tester.widgetList<TextButton>(
-        find.byType(TextButton),
-      ).toList();
+      final buttons = tester
+          .widgetList<TextButton>(find.byType(TextButton))
+          .toList();
       expect(buttons.every((b) => b.onPressed != null), isTrue);
       await _dismissSnackBar(tester);
     });
 
-    testWidgets('AR locale: Arabic labels + Arabic error SnackBar',
-        (tester) async {
+    testWidgets('AR locale: Arabic labels + Arabic error SnackBar', (
+      tester,
+    ) async {
       await cache.upsertConversation(_conversation(id: 'c1'));
-      final gateway = RecordingGateway(
-        [const ThreadActionsFailed()],
-        const Duration(milliseconds: 300),
-      );
+      final gateway = RecordingGateway([
+        const ThreadActionsFailed(),
+      ], const Duration(milliseconds: 300));
       await _pumpQueueView(
         tester,
         cache: cache,
@@ -471,11 +472,17 @@ void main() {
     expect(AppStrings('en').groupChatCloseThread, 'Close thread');
     expect(AppStrings('ar').groupChatCloseThread, 'إغلاق المحادثة');
     expect(AppStrings('en').groupChatStaffActionDone, 'Done — queue refreshed');
-    expect(AppStrings('ar').groupChatStaffActionDone,
-        'تم التنفيذ — حدّثنا القائمة');
-    expect(AppStrings('en').groupChatStaffActionError,
-        'Action failed — try again');
-    expect(AppStrings('ar').groupChatStaffActionError,
-        'تعذّر تنفيذ الإجراء — جرب تاني');
+    expect(
+      AppStrings('ar').groupChatStaffActionDone,
+      'تم التنفيذ — حدّثنا القائمة',
+    );
+    expect(
+      AppStrings('en').groupChatStaffActionError,
+      'Action failed — try again',
+    );
+    expect(
+      AppStrings('ar').groupChatStaffActionError,
+      'تعذّر تنفيذ الإجراء — جرب تاني',
+    );
   });
 }

@@ -67,8 +67,7 @@ class FakePackAdminAuth implements PackAdminAuth {
   Future<bool> restore() async => signedIn;
 
   @override
-  Future<void> signIn(
-      {required String email, required String password}) async {
+  Future<void> signIn({required String email, required String password}) async {
     signedIn = true;
   }
 
@@ -87,31 +86,45 @@ void main() {
     test('missing token becomes ContactAdminUnauthorized', () {
       final (dio, _) = _mockedHttp();
       final repo = ContactAdminRepository(
-          dio: dio, tokenProvider: () async => null);
-      expect(() => repo.fetchMessages(),
-          throwsA(isA<ContactAdminUnauthorized>()));
+        dio: dio,
+        tokenProvider: () async => null,
+      );
+      expect(
+        () => repo.fetchMessages(),
+        throwsA(isA<ContactAdminUnauthorized>()),
+      );
     });
 
     test('401 becomes ContactAdminUnauthorized', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_contact_messages',
-          (server) => server.reply(401, {'message': 'unauthorized'}));
-      expect(() => _contactRepo(dio).fetchMessages(),
-          throwsA(isA<ContactAdminUnauthorized>()));
+      adapter.onGet(
+        '/pack_contact_messages',
+        (server) => server.reply(401, {'message': 'unauthorized'}),
+      );
+      expect(
+        () => _contactRepo(dio).fetchMessages(),
+        throwsA(isA<ContactAdminUnauthorized>()),
+      );
     });
 
     test('403 becomes ContactAdminUnauthorized', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_contact_messages',
-          (server) => server.reply(403, {'message': 'forbidden'}));
-      expect(() => _contactRepo(dio).fetchMessages(),
-          throwsA(isA<ContactAdminUnauthorized>()));
+      adapter.onGet(
+        '/pack_contact_messages',
+        (server) => server.reply(403, {'message': 'forbidden'}),
+      );
+      expect(
+        () => _contactRepo(dio).fetchMessages(),
+        throwsA(isA<ContactAdminUnauthorized>()),
+      );
     });
 
     test('parses the messages array', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_contact_messages',
-          (server) => server.reply(200, [_contactSeeds.first]));
+      adapter.onGet(
+        '/pack_contact_messages',
+        (server) => server.reply(200, [_contactSeeds.first]),
+      );
       final messages = await _contactRepo(dio).fetchMessages();
       expect(messages, hasLength(1));
       final m = messages.single;
@@ -125,36 +138,44 @@ void main() {
 
     test('defensive row parsing: ISO date and null cells', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_contact_messages', (server) => server.reply(200, [
-            {
-              'ref': 'CT-2026-10002',
-              'name': 'كريم فؤاد',
-              'email': 'karim@fouad.com',
-              'phone': '01234567890',
-              'message': null,
-              'created_at': '2026-10-01T12:00:00Z',
-            },
-          ]));
+      adapter.onGet(
+        '/pack_contact_messages',
+        (server) => server.reply(200, [
+          {
+            'ref': 'CT-2026-10002',
+            'name': 'كريم فؤاد',
+            'email': 'karim@fouad.com',
+            'phone': '01234567890',
+            'message': null,
+            'created_at': '2026-10-01T12:00:00Z',
+          },
+        ]),
+      );
       final messages = await _contactRepo(dio).fetchMessages();
       final m = messages.single;
       expect(m.message, '');
-      expect(m.createdAt,
-          DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch);
+      expect(m.createdAt, DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch);
     });
 
     test('empty array passes through', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_contact_messages',
-          (server) => server.reply(200, []));
+      adapter.onGet(
+        '/pack_contact_messages',
+        (server) => server.reply(200, []),
+      );
       expect(await _contactRepo(dio).fetchMessages(), isEmpty);
     });
 
     test('non-array body throws', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_contact_messages',
-          (server) => server.reply(200, {'foo': 1}));
-      expect(() => _contactRepo(dio).fetchMessages(),
-          throwsA(isA<FormatException>()));
+      adapter.onGet(
+        '/pack_contact_messages',
+        (server) => server.reply(200, {'foo': 1}),
+      );
+      expect(
+        () => _contactRepo(dio).fetchMessages(),
+        throwsA(isA<FormatException>()),
+      );
     });
   });
 
@@ -170,11 +191,11 @@ void main() {
       tester.view.devicePixelRatio = devicePixelRatio;
       addTearDown(tester.view.reset);
       final quotesDio = Dio(
-          BaseOptions(baseUrl: 'https://test.supabase.co/rest/v1'))
-        ..httpClientAdapter = adapter;
+        BaseOptions(baseUrl: 'https://test.supabase.co/rest/v1'),
+      )..httpClientAdapter = adapter;
       final contactDio = Dio(
-          BaseOptions(baseUrl: 'https://test.supabase.co/rest/v1'))
-        ..httpClientAdapter = adapter;
+        BaseOptions(baseUrl: 'https://test.supabase.co/rest/v1'),
+      )..httpClientAdapter = adapter;
       final router = GoRouter(
         initialLocation: '/admin',
         routes: [
@@ -188,16 +209,18 @@ void main() {
           ),
         ],
       );
-      await tester.pumpWidget(MaterialApp.router(
-        routerConfig: router,
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-      ));
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -209,40 +232,50 @@ void main() {
     }
 
     testWidgets(
-        'messages tab lists every row (count assert on a tall viewport)',
-        (tester) async {
+      'messages tab lists every row (count assert on a tall viewport)',
+      (tester) async {
+        final (dio, adapter) = _mockedHttp();
+        adapter.onGet(
+          '/pack_quotes',
+          (server) => server.reply(200, [_quoteSeed]),
+        );
+        adapter.onGet(
+          '/pack_contact_messages',
+          (server) => server.reply(200, _contactSeeds),
+        );
+        // Tall viewport (physical 1170x6300 @ dpr 3 = 390x2100 logical —
+        // mobile width, tall height) so the lazy ListView builds every card
+        // before the count asserts.
+        await pumpAdmin(
+          tester,
+          adapter: adapter,
+          physicalSize: const Size(1170, 6300),
+          devicePixelRatio: 3.0,
+        );
+        // Default tab stays the quotes console.
+        expect(find.text('PK-2026-10001'), findsOneWidget);
+        expect(find.text('CT-2026-10001'), findsNothing);
+
+        await openMessages(tester);
+        expect(find.text('PK-2026-10001'), findsNothing);
+        expect(find.text('CT-2026-10001'), findsOneWidget);
+        expect(find.text('CT-2026-10002'), findsOneWidget);
+        expect(find.text('CT-2026-10003'), findsOneWidget);
+      },
+    );
+
+    testWidgets('tap opens the message details sheet with copy actions', (
+      tester,
+    ) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, [_quoteSeed]));
-      adapter.onGet('/pack_contact_messages',
-          (server) => server.reply(200, _contactSeeds));
-      // Tall viewport (physical 1170x6300 @ dpr 3 = 390x2100 logical —
-      // mobile width, tall height) so the lazy ListView builds every card
-      // before the count asserts.
-      await pumpAdmin(
-        tester,
-        adapter: adapter,
-        physicalSize: const Size(1170, 6300),
-        devicePixelRatio: 3.0,
+      adapter.onGet(
+        '/pack_quotes',
+        (server) => server.reply(200, [_quoteSeed]),
       );
-      // Default tab stays the quotes console.
-      expect(find.text('PK-2026-10001'), findsOneWidget);
-      expect(find.text('CT-2026-10001'), findsNothing);
-
-      await openMessages(tester);
-      expect(find.text('PK-2026-10001'), findsNothing);
-      expect(find.text('CT-2026-10001'), findsOneWidget);
-      expect(find.text('CT-2026-10002'), findsOneWidget);
-      expect(find.text('CT-2026-10003'), findsOneWidget);
-    });
-
-    testWidgets('tap opens the message details sheet with copy actions',
-        (tester) async {
-      final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, [_quoteSeed]));
-      adapter.onGet('/pack_contact_messages',
-          (server) => server.reply(200, _contactSeeds));
+      adapter.onGet(
+        '/pack_contact_messages',
+        (server) => server.reply(200, _contactSeeds),
+      );
       await pumpAdmin(tester, adapter: adapter);
       await openMessages(tester);
 
@@ -261,8 +294,10 @@ void main() {
       Future<void> dragUntilFound(Finder finder) async {
         for (var i = 0; i < 6; i++) {
           if (finder.hitTestable().evaluate().isNotEmpty) return;
-          await tester.drag(find.byType(Scrollable).last,
-              const Offset(0, -200));
+          await tester.drag(
+            find.byType(Scrollable).last,
+            const Offset(0, -200),
+          );
           await tester.pump(const Duration(milliseconds: 100));
         }
         fail('finder never became tappable: $finder');
@@ -284,8 +319,12 @@ void main() {
           return null;
         },
       );
-      addTearDown(() => tester.binding.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, null));
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
       await tester.tap(find.text('نسخ الرقم'));
       await tester.pump(const Duration(milliseconds: 100));
       expect(copied, '01112223334');
@@ -294,10 +333,14 @@ void main() {
 
     testWidgets('401 on messages returns to the login form', (tester) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, [_quoteSeed]));
-      adapter.onGet('/pack_contact_messages',
-          (server) => server.reply(401, {'message': 'jwt expired'}));
+      adapter.onGet(
+        '/pack_quotes',
+        (server) => server.reply(200, [_quoteSeed]),
+      );
+      adapter.onGet(
+        '/pack_contact_messages',
+        (server) => server.reply(401, {'message': 'jwt expired'}),
+      );
       final auth = FakePackAdminAuth(signedIn: true);
       await pumpAdmin(tester, adapter: adapter, auth: auth);
       expect(find.text('PK-2026-10001'), findsOneWidget);
@@ -310,10 +353,14 @@ void main() {
 
     testWidgets('empty messages shows the empty state', (tester) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, [_quoteSeed]));
-      adapter.onGet('/pack_contact_messages',
-          (server) => server.reply(200, []));
+      adapter.onGet(
+        '/pack_quotes',
+        (server) => server.reply(200, [_quoteSeed]),
+      );
+      adapter.onGet(
+        '/pack_contact_messages',
+        (server) => server.reply(200, []),
+      );
       await pumpAdmin(tester, adapter: adapter);
       await openMessages(tester);
       expect(find.text('مفيش رسايل لسه'), findsOneWidget);
@@ -321,10 +368,14 @@ void main() {
 
     testWidgets('desktop: list + live details side panel', (tester) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, [_quoteSeed]));
-      adapter.onGet('/pack_contact_messages',
-          (server) => server.reply(200, _contactSeeds));
+      adapter.onGet(
+        '/pack_quotes',
+        (server) => server.reply(200, [_quoteSeed]),
+      );
+      adapter.onGet(
+        '/pack_contact_messages',
+        (server) => server.reply(200, _contactSeeds),
+      );
       await pumpAdmin(
         tester,
         adapter: adapter,

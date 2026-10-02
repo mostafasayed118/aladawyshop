@@ -56,20 +56,13 @@ class _CatalogView extends StatelessWidget {
         ],
       ),
       endDrawer: drawer
-          ? Drawer(
-              child: SafeArea(
-                child: _FiltersPanel(inPanel: true),
-              ),
-            )
+          ? Drawer(child: SafeArea(child: _FiltersPanel(inPanel: true)))
           : null,
       body: sidebar
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  width: 280,
-                  child: _FiltersPanel(inPanel: true),
-                ),
+                SizedBox(width: 280, child: _FiltersPanel(inPanel: true)),
                 VerticalDivider(width: 1, color: scheme.outlineVariant),
                 const Expanded(child: _ResultsGrid()),
               ],
@@ -116,7 +109,9 @@ class _FiltersPanelState extends State<_FiltersPanel> {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final padding = widget.inPanel ? const EdgeInsets.all(16) : const EdgeInsets.fromLTRB(16, 12, 16, 4);
+    final padding = widget.inPanel
+        ? const EdgeInsets.all(16)
+        : const EdgeInsets.fromLTRB(16, 12, 16, 4);
     return Padding(
       padding: padding,
       child: Column(
@@ -131,7 +126,10 @@ class _FiltersPanelState extends State<_FiltersPanel> {
             ),
           ),
           Padding(
-            padding: EdgeInsets.only(top: widget.inPanel ? 12 : 10, bottom: widget.inPanel ? 0 : 4),
+            padding: EdgeInsets.only(
+              top: widget.inPanel ? 12 : 10,
+              bottom: widget.inPanel ? 0 : 4,
+            ),
             child: BlocBuilder<CatalogCubit, CatalogState>(
               buildWhen: (a, b) => a.category != b.category,
               builder: (_, state) => Wrap(
@@ -176,11 +174,16 @@ class _ResultsGrid extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.search_off_rounded,
-                    size: 44, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                Icon(
+                  Icons.search_off_rounded,
+                  size: 44,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 const SizedBox(height: 10),
-                Text(context.str.packNoResults,
-                    style: Theme.of(context).textTheme.bodyLarge),
+                Text(
+                  context.str.packNoResults,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
               ],
             ),
           );

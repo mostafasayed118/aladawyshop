@@ -49,7 +49,11 @@ class _PatternLockState extends State<PatternLock> {
               },
               child: CustomPaint(
                 size: Size(size, size),
-                painter: _PatternPainter(_path, scheme.secondary, scheme.outline),
+                painter: _PatternPainter(
+                  _path,
+                  scheme.secondary,
+                  scheme.outline,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -59,8 +63,10 @@ class _PatternLockState extends State<PatternLock> {
                 color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(99),
               ),
-              child: Text('${context.str.patternDots}: ${_path.isEmpty ? '···' : _path.join(' → ')}',
-                  style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+              child: Text(
+                '${context.str.patternDots}: ${_path.isEmpty ? '···' : _path.join(' → ')}',
+                style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+              ),
             ),
           ],
         );
@@ -85,15 +91,29 @@ class _PatternPainter extends CustomPainter {
     final dot = Paint()..color = idleColor;
     final active = Paint()..color = activeColor;
     for (var i = 0; i < 9; i++) {
-      canvas.drawCircle(_pos(i, size.width), path.contains(i) ? 16 : 10, path.contains(i) ? active : dot);
+      canvas.drawCircle(
+        _pos(i, size.width),
+        path.contains(i) ? 16 : 10,
+        path.contains(i) ? active : dot,
+      );
     }
     if (path.length > 1) {
       final p = Path();
-      p.moveTo(_pos(path.first, size.width).dx, _pos(path.first, size.width).dy);
+      p.moveTo(
+        _pos(path.first, size.width).dx,
+        _pos(path.first, size.width).dy,
+      );
       for (var i = 1; i < path.length; i++) {
         p.lineTo(_pos(path[i], size.width).dx, _pos(path[i], size.width).dy);
       }
-      canvas.drawPath(p, Paint()..color = activeColor..strokeWidth = 4..style = PaintingStyle.stroke..strokeCap = StrokeCap.round);
+      canvas.drawPath(
+        p,
+        Paint()
+          ..color = activeColor
+          ..strokeWidth = 4
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round,
+      );
     }
   }
 

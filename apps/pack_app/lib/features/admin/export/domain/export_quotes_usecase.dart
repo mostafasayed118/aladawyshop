@@ -16,10 +16,7 @@ class ExportQuotesUseCase {
   final PackAdminRepository _repository;
   final XlsxWriter _writer;
 
-  const ExportQuotesUseCase({
-    required this._repository,
-    required this._writer,
-  });
+  const ExportQuotesUseCase({required this._repository, required this._writer});
   Future<Either<QuoteExportFailure, Uint8List>> call({
     required QuoteExportHeaders headers,
   }) async {
@@ -42,14 +39,14 @@ class ExportQuotesUseCase {
   }
 
   QuoteExportRow _toRow(PackAdminQuote q) => QuoteExportRow(
-        reference: q.reference,
-        customer: q.fullName,
-        company: q.company,
-        product: q.product,
-        quantity: q.quantity,
-        email: q.email,
-        phone: q.phone,
-        notes: q.notes,
-        createdAtMs: q.createdAt,
-      );
+    reference: q.reference,
+    customer: q.fullName,
+    company: q.company,
+    product: q.product,
+    quantity: q.quantity,
+    email: q.email,
+    phone: q.phone,
+    notes: q.notes,
+    createdAtMs: q.createdAt,
+  );
 }

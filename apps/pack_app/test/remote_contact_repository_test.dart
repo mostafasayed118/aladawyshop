@@ -22,18 +22,22 @@ void main() {
   group('PackContactApiClient', () {
     test('returns the ref on 200', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-contact',
-          (server) => server.reply(200, {'ref': 'CT-2026-42'}),
-          data: Matchers.any);
+      adapter.onPost(
+        '/pack-contact',
+        (server) => server.reply(200, {'ref': 'CT-2026-42'}),
+        data: Matchers.any,
+      );
       final client = PackContactApiClient(dio: dio);
       expect(await client.submitContact({'name': 'أحمد'}), 'CT-2026-42');
     });
 
     test('422 validation error throws', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-contact',
-          (server) => server.reply(422, {'error': 'missing_name'}),
-          data: Matchers.any);
+      adapter.onPost(
+        '/pack-contact',
+        (server) => server.reply(422, {'error': 'missing_name'}),
+        data: Matchers.any,
+      );
       final client = PackContactApiClient(dio: dio);
       expect(
         () => client.submitContact(const {}),
@@ -43,9 +47,11 @@ void main() {
 
     test('gateway 401 (missing/invalid JWT) throws', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-contact',
-          (server) => server.reply(401, {'msg': 'Invalid API key'}),
-          data: Matchers.any);
+      adapter.onPost(
+        '/pack-contact',
+        (server) => server.reply(401, {'msg': 'Invalid API key'}),
+        data: Matchers.any,
+      );
       final client = PackContactApiClient(dio: dio);
       expect(
         () => client.submitContact(const {}),
@@ -55,8 +61,11 @@ void main() {
 
     test('200 without a ref throws FormatException', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-contact', (server) => server.reply(200, {'foo': 1}),
-          data: Matchers.any);
+      adapter.onPost(
+        '/pack-contact',
+        (server) => server.reply(200, {'foo': 1}),
+        data: Matchers.any,
+      );
       final client = PackContactApiClient(dio: dio);
       expect(
         () => client.submitContact(const {}),
@@ -68,9 +77,11 @@ void main() {
   group('RemoteContactRepository', () {
     test('success maps to ContactSuccess with the ref passthrough', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-contact',
-          (server) => server.reply(200, {'ref': 'CT-2026-7'}),
-          data: Matchers.any);
+      adapter.onPost(
+        '/pack-contact',
+        (server) => server.reply(200, {'ref': 'CT-2026-7'}),
+        data: Matchers.any,
+      );
       final repo = RemoteContactRepository(PackContactApiClient(dio: dio));
       final result = await repo.submitContact(_message);
       expect(result, isA<ContactSuccess>());
@@ -79,9 +90,11 @@ void main() {
 
     test('422 missing_name collapses to ContactFailure', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-contact',
-          (server) => server.reply(422, {'error': 'missing_name'}),
-          data: Matchers.any);
+      adapter.onPost(
+        '/pack-contact',
+        (server) => server.reply(422, {'error': 'missing_name'}),
+        data: Matchers.any,
+      );
       final repo = RemoteContactRepository(PackContactApiClient(dio: dio));
       final result = await repo.submitContact(_message);
       expect(result, isA<ContactFailure>());
@@ -89,9 +102,11 @@ void main() {
 
     test('422 invalid_email collapses to ContactFailure', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-contact',
-          (server) => server.reply(422, {'error': 'invalid_email'}),
-          data: Matchers.any);
+      adapter.onPost(
+        '/pack-contact',
+        (server) => server.reply(422, {'error': 'invalid_email'}),
+        data: Matchers.any,
+      );
       final repo = RemoteContactRepository(PackContactApiClient(dio: dio));
       final result = await repo.submitContact(_message);
       expect(result, isA<ContactFailure>());
@@ -99,9 +114,11 @@ void main() {
 
     test('422 invalid_phone collapses to ContactFailure', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-contact',
-          (server) => server.reply(422, {'error': 'invalid_phone'}),
-          data: Matchers.any);
+      adapter.onPost(
+        '/pack-contact',
+        (server) => server.reply(422, {'error': 'invalid_phone'}),
+        data: Matchers.any,
+      );
       final repo = RemoteContactRepository(PackContactApiClient(dio: dio));
       final result = await repo.submitContact(_message);
       expect(result, isA<ContactFailure>());
@@ -109,9 +126,11 @@ void main() {
 
     test('gateway 401 collapses to ContactFailure', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-contact',
-          (server) => server.reply(401, {'msg': 'Invalid API key'}),
-          data: Matchers.any);
+      adapter.onPost(
+        '/pack-contact',
+        (server) => server.reply(401, {'msg': 'Invalid API key'}),
+        data: Matchers.any,
+      );
       final repo = RemoteContactRepository(PackContactApiClient(dio: dio));
       final result = await repo.submitContact(_message);
       expect(result, isA<ContactFailure>());
@@ -128,14 +147,15 @@ void main() {
       // drifts from the Edge Function contract, the adapter 404s and this
       // fails.
       adapter.onPost(
-          '/pack-contact',
-          (server) => server.reply(200, {'ref': 'CT-2026-1'}),
-          data: {
-            'name': 'أحمد سيد',
-            'email': 'a@b.com',
-            'phone': '01012345678',
-            'message': 'عايز أستفسر عن الأكياس',
-          });
+        '/pack-contact',
+        (server) => server.reply(200, {'ref': 'CT-2026-1'}),
+        data: {
+          'name': 'أحمد سيد',
+          'email': 'a@b.com',
+          'phone': '01012345678',
+          'message': 'عايز أستفسر عن الأكياس',
+        },
+      );
       final repo = RemoteContactRepository(PackContactApiClient(dio: dio));
       expect(await repo.submitContact(_message), isA<ContactSuccess>());
     });

@@ -50,8 +50,9 @@ class HeroSection extends StatelessWidget {
                 Expanded(flex: 3, child: const HeroContent()),
                 const SizedBox(width: 24),
                 Expanded(
-                    flex: 2,
-                    child: NumbersGrid(numbers: siteNumbers, aspectRatio: 1.4)),
+                  flex: 2,
+                  child: NumbersGrid(numbers: siteNumbers, aspectRatio: 1.4),
+                ),
               ],
             ),
           ),
@@ -93,19 +94,32 @@ class HeroContent extends StatelessWidget {
       curve: Curves.easeOutCubic,
       builder: (_, v, child) => Opacity(
         opacity: v,
-        child: Transform.translate(offset: Offset(0, 12 * (1 - v)), child: child),
+        child: Transform.translate(
+          offset: Offset(0, 12 * (1 - v)),
+          child: child,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(str.packHeroEyebrow.toUpperCase(),
-              style: tt.labelMedium?.copyWith(color: scheme.onPrimary.withValues(alpha: 0.7))),
+          Text(
+            str.packHeroEyebrow.toUpperCase(),
+            style: tt.labelMedium?.copyWith(
+              color: scheme.onPrimary.withValues(alpha: 0.7),
+            ),
+          ),
           const SizedBox(height: 8),
-          Text(str.packHeroTitle,
-              style: tt.displayLarge?.copyWith(color: scheme.onPrimary)),
+          Text(
+            str.packHeroTitle,
+            style: tt.displayLarge?.copyWith(color: scheme.onPrimary),
+          ),
           const SizedBox(height: 12),
-          Text(str.packHeroSub,
-              style: tt.bodyLarge?.copyWith(color: scheme.onPrimary.withValues(alpha: 0.85))),
+          Text(
+            str.packHeroSub,
+            style: tt.bodyLarge?.copyWith(
+              color: scheme.onPrimary.withValues(alpha: 0.85),
+            ),
+          ),
           const SizedBox(height: 20),
           Row(
             children: [
@@ -123,7 +137,9 @@ class HeroContent extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => context.go('/about'),
-                  style: OutlinedButton.styleFrom(foregroundColor: scheme.onPrimary),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: scheme.onPrimary,
+                  ),
                   child: Text(str.packCtaCapabilities),
                 ),
               ),
@@ -147,7 +163,11 @@ class NumbersGrid extends StatefulWidget {
   /// label keep headroom (test-font AHEM glyphs exaggerate, but the layout
   /// must survive them — AGENTS lesson).
   final double aspectRatio;
-  const NumbersGrid({super.key, required this.numbers, this.aspectRatio = 1.85});
+  const NumbersGrid({
+    super.key,
+    required this.numbers,
+    this.aspectRatio = 1.85,
+  });
 
   @override
   State<NumbersGrid> createState() => _NumbersGridState();
@@ -156,7 +176,9 @@ class NumbersGrid extends StatefulWidget {
 class _NumbersGridState extends State<NumbersGrid>
     with SingleTickerProviderStateMixin {
   late final AnimationController _clock = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1600));
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
 
   @override
   void initState() {
@@ -191,14 +213,19 @@ class _NumbersGridState extends State<NumbersGrid>
         target: n.capacityTonsPerYear,
         suffix: ' t/yr',
         group: true,
-        label: str.packCapacity
+        label: str.packCapacity,
       ),
-      (target: n.printColors, suffix: '+', group: false, label: str.packPrintColors),
+      (
+        target: n.printColors,
+        suffix: '+',
+        group: false,
+        label: str.packPrintColors,
+      ),
       (
         target: n.maxWebWidthMm,
         suffix: ' mm',
         group: true,
-        label: str.packWebWidth
+        label: str.packWebWidth,
       ),
     ];
     return GridView.count(
@@ -219,22 +246,29 @@ class _NumbersGridState extends State<NumbersGrid>
                 AnimatedBuilder(
                   animation: _clock,
                   builder: (context, _) {
-                    final curve = Interval(0.12 * i, 1,
-                        curve: Curves.easeOutCubic);
-                    final value =
-                        (stat.target * curve.transform(_clock.value)).round();
+                    final curve = Interval(
+                      0.12 * i,
+                      1,
+                      curve: Curves.easeOutCubic,
+                    );
+                    final value = (stat.target * curve.transform(_clock.value))
+                        .round();
                     final text = stat.group
                         ? '${thousands(value)}${stat.suffix}'
                         : '$value${stat.suffix}';
-                    return Text(text,
-                        style: tt.titleLarge?.copyWith(color: scheme.secondary),
-                        textDirection: TextDirection.ltr);
+                    return Text(
+                      text,
+                      style: tt.titleLarge?.copyWith(color: scheme.secondary),
+                      textDirection: TextDirection.ltr,
+                    );
                   },
                 ),
-                Text(stat.label,
-                    style: tt.labelSmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
+                Text(
+                  stat.label,
+                  style: tt.labelSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
             ),
           ),

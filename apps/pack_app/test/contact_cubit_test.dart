@@ -16,7 +16,7 @@ class FakeContactRepo implements ContactRepository {
 /// transport failure would — no Dio, no socket, zero live calls.
 class ThrowingContactClient extends PackContactApiClient {
   ThrowingContactClient()
-      : super(dio: Dio(BaseOptions(baseUrl: 'https://test.functions/v1')));
+    : super(dio: Dio(BaseOptions(baseUrl: 'https://test.functions/v1')));
   @override
   Future<String> submitContact(Map<String, dynamic> payload) async =>
       throw Exception('transport down');
@@ -32,7 +32,8 @@ void main() {
     });
 
     test('name alone does not open the gate', () {
-      final cubit = ContactCubit(repo: MockContactRepository())..updateName('أحمد');
+      final cubit = ContactCubit(repo: MockContactRepository())
+        ..updateName('أحمد');
       expect(cubit.state.canSubmit, isFalse);
     });
 
@@ -73,8 +74,9 @@ void main() {
     });
 
     test('submit success stores the reference', () async {
-      final cubit =
-          ContactCubit(repo: FakeContactRepo(ContactSuccess('CT-T-1')));
+      final cubit = ContactCubit(
+        repo: FakeContactRepo(ContactSuccess('CT-T-1')),
+      );
       cubit
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
@@ -86,8 +88,9 @@ void main() {
     });
 
     test('submit is a no-op while the form is invalid', () async {
-      final cubit =
-          ContactCubit(repo: FakeContactRepo(ContactSuccess('CT-T-1')));
+      final cubit = ContactCubit(
+        repo: FakeContactRepo(ContactSuccess('CT-T-1')),
+      );
       await cubit.submit();
       expect(cubit.state.isDone, isFalse);
     });
@@ -104,8 +107,9 @@ void main() {
     });
 
     test('startNewMessage resets everything', () async {
-      final cubit =
-          ContactCubit(repo: FakeContactRepo(ContactSuccess('CT-T-1')));
+      final cubit = ContactCubit(
+        repo: FakeContactRepo(ContactSuccess('CT-T-1')),
+      );
       cubit
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
@@ -121,15 +125,22 @@ void main() {
   group('MockContactRepository', () {
     test('returns CT-<year>-<seq> after the 600ms round-trip', () async {
       final repo = MockContactRepository();
-      final r1 = await repo.submitContact(const ContactMessage(
-          name: 'أحمد', email: 'ahmed@test.com', phone: '123456'));
+      final r1 = await repo.submitContact(
+        const ContactMessage(
+          name: 'أحمد',
+          email: 'ahmed@test.com',
+          phone: '123456',
+        ),
+      );
       expect(r1, isA<ContactSuccess>());
       final ref1 = (r1 as ContactSuccess).reference;
       expect(ref1, startsWith('CT-${DateTime.now().year}-'));
       final r2 = await repo.submitContact(const ContactMessage());
       final ref2 = (r2 as ContactSuccess).reference;
-      expect(int.parse(ref2.split('-').last),
-          int.parse(ref1.split('-').last) + 1);
+      expect(
+        int.parse(ref2.split('-').last),
+        int.parse(ref1.split('-').last) + 1,
+      );
     });
   });
 
@@ -142,7 +153,8 @@ void main() {
 
     test('transport throw collapses to the cubit failure state', () async {
       final cubit = ContactCubit(
-          repo: RemoteContactRepository(ThrowingContactClient()));
+        repo: RemoteContactRepository(ThrowingContactClient()),
+      );
       cubit
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')

@@ -95,8 +95,7 @@ GoRouter buildGroupRouter() => GoRouter(
     ),
     GoRoute(
       path: '/auth/signup',
-      pageBuilder: (_, state) =>
-          pushTransition(state, const GroupSignupPage()),
+      pageBuilder: (_, state) => pushTransition(state, const GroupSignupPage()),
     ),
   ],
   // TASK 34-S8 shape (shop/pack): unknown routes used to land on a bare

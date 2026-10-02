@@ -30,9 +30,9 @@ class ResponsiveLayoutBuilder extends StatelessWidget {
     this.desktop,
     this.builder,
   }) : assert(
-          mobile != null || tablet != null || desktop != null || builder != null,
-          'ResponsiveLayoutBuilder needs at least one builder',
-        );
+         mobile != null || tablet != null || desktop != null || builder != null,
+         'ResponsiveLayoutBuilder needs at least one builder',
+       );
 
   @override
   Widget build(BuildContext context) {

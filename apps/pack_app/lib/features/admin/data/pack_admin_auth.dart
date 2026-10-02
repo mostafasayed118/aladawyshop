@@ -47,8 +47,8 @@ class SupabasePackAdminAuth implements PackAdminAuth {
   SupabasePackAdminAuth({
     required SupabaseAuthClient authClient,
     required SecureStorageService storage,
-  })  : _auth = authClient,
-        _storage = storage;
+  }) : _auth = authClient,
+       _storage = storage;
 
   @override
   Future<bool> restore() async {
@@ -69,8 +69,10 @@ class SupabasePackAdminAuth implements PackAdminAuth {
   Future<void> signIn({required String email, required String password}) async {
     final SupabaseSession session;
     try {
-      session =
-          await _auth.signInWithPassword(email: email, password: password);
+      session = await _auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
     } on SupabaseAuthException catch (e) {
       // Same classification as adawy_auth's login (TASK 34-S7): 400/401/422
       // are credential rejections; anything else (incl. no response) is

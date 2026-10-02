@@ -87,35 +87,36 @@ GoRouter buildShopRouter() => GoRouter(
     ),
     GoRoute(
       path: '/pattern-setup',
-      builder: (ctx, _) => PatternSetupPage(
-        onBiometricRequired: () => ctx.push('/biometric'),
-      ),
+      builder: (ctx, _) =>
+          PatternSetupPage(onBiometricRequired: () => ctx.push('/biometric')),
     ),
     GoRoute(
       path: '/pattern-lock',
-      builder: (ctx, _) => PatternLockPage(
-        onBiometricRequired: () => ctx.push('/biometric'),
-      ),
+      builder: (ctx, _) =>
+          PatternLockPage(onBiometricRequired: () => ctx.push('/biometric')),
     ),
     GoRoute(
       path: '/biometric',
-      builder: (ctx, _) => BiometricPage(
-        onAuthenticated: () => ctx.go('/home'),
-      ),
+      builder: (ctx, _) =>
+          BiometricPage(onAuthenticated: () => ctx.go('/home')),
     ),
     ShellRoute(
       builder: (_, _, child) => MultiBlocProvider(
         providers: [
-          BlocProvider(create: (_) {
-            final cart = sl<CartCubit>();
-            // S-15 G1: boot restore — draft lines return from the device-local
-            // table resolved against the CURRENT shelf (fresh prices, unknown
-            // codes pruned silently). Fire-and-forget: the shell paints with
-            // an empty cart and the restored lines land on the next frame.
-            unawaited(cart.restore());
-            return cart;
-          }),
-          BlocProvider(create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load()),
+          BlocProvider(
+            create: (_) {
+              final cart = sl<CartCubit>();
+              // S-15 G1: boot restore — draft lines return from the device-local
+              // table resolved against the CURRENT shelf (fresh prices, unknown
+              // codes pruned silently). Fire-and-forget: the shell paints with
+              // an empty cart and the restored lines land on the next frame.
+              unawaited(cart.restore());
+              return cart;
+            },
+          ),
+          BlocProvider(
+            create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load(),
+          ),
           BlocProvider(create: (_) => sl<SyncCubit>()),
         ],
         child: SyncBootstrap(child: child),
@@ -136,8 +137,7 @@ GoRouter buildShopRouter() => GoRouter(
         ),
         GoRoute(
           path: '/home/quotes/:id',
-          builder: (_, s) =>
-              QuoteReceiptPage(quoteId: s.pathParameters['id']!),
+          builder: (_, s) => QuoteReceiptPage(quoteId: s.pathParameters['id']!),
         ),
       ],
     ),

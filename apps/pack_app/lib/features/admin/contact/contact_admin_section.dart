@@ -243,10 +243,7 @@ List<Widget> contactDetailChildren(
       style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant),
     ),
     const SizedBox(height: 4),
-    Text(
-      m.ref,
-      style: tt.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-    ),
+    Text(m.ref, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
     const SizedBox(height: 4),
     Text(formatQuoteDate(m.createdAt), style: tt.bodySmall),
     const SizedBox(height: 16),

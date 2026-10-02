@@ -20,16 +20,16 @@ class _ImmediateGateway implements ChatSendGateway {
 /// The row as the realtime insert would land it — the cache only ever
 /// mirrors server rows (no local echo, no placeholder).
 MessageEntity _landed({String clientMessageId = 'cm-1'}) => MessageEntity(
-      id: 'm1',
-      conversationId: 'c1',
-      companyId: 'group',
-      senderId: 'cust-1',
-      senderRole: 'customer',
-      senderName: 'Mustafa',
-      body: 'hello',
-      clientMessageId: clientMessageId,
-      createdAt: 1000,
-    );
+  id: 'm1',
+  conversationId: 'c1',
+  companyId: 'group',
+  senderId: 'cust-1',
+  senderRole: 'customer',
+  senderName: 'Mustafa',
+  body: 'hello',
+  clientMessageId: clientMessageId,
+  createdAt: 1000,
+);
 
 void main() {
   late ChatDatabase db;

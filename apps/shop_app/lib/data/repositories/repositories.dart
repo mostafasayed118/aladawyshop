@@ -21,28 +21,28 @@ class ProductRepository {
 
   /// Shelf order mirrors aladawyshop.com's default (الأكثر مبيعًا first):
   /// bestSellers lead, then everything else by store code as text.
-  Future<List<Product>> all() => (_scoped()
-        ..orderBy([
-              (t) => OrderingTerm(expression: t.bestSeller, mode: OrderingMode.desc),
-              (t) => OrderingTerm(expression: t.code),
-            ]))
-      .get();
+  Future<List<Product>> all() =>
+      (_scoped()..orderBy([
+            (t) =>
+                OrderingTerm(expression: t.bestSeller, mode: OrderingMode.desc),
+            (t) => OrderingTerm(expression: t.code),
+          ]))
+          .get();
 
-  Future<List<Product>> byCategory(String category) => (_scoped()
-        ..where((t) => t.category.equals(category)))
-      .get();
+  Future<List<Product>> byCategory(String category) =>
+      (_scoped()..where((t) => t.category.equals(category))).get();
 
-  Future<Product?> byCode(String code) => (_scoped()
-        ..where((t) => t.code.equals(code)))
-      .getSingleOrNull();
+  Future<Product?> byCode(String code) =>
+      (_scoped()..where((t) => t.code.equals(code))).getSingleOrNull();
 
   Future<int> count() async {
     final expr = db.products.id.count();
-    final row = await (db.selectOnly(db.products)
-          ..where(db.products.companyId.equals(company.companyId))
-          ..addColumns([expr]))
-        .map((r) => r.read(expr))
-        .getSingleOrNull();
+    final row =
+        await (db.selectOnly(db.products)
+              ..where(db.products.companyId.equals(company.companyId))
+              ..addColumns([expr]))
+            .map((r) => r.read(expr))
+            .getSingleOrNull();
     return row ?? 0;
   }
 }
@@ -52,21 +52,26 @@ class QuoteRepository {
   final CompanyConfig company;
   QuoteRepository({required this.db, required this.company});
 
-  Future<List<Quote>> all() => (db.select(db.quotes)
-        ..where((t) => t.companyId.equals(company.companyId)))
-      .get();
+  Future<List<Quote>> all() => (db.select(
+    db.quotes,
+  )..where((t) => t.companyId.equals(company.companyId))).get();
 
-  Future<Quote?> byId(String id) => (db.select(db.quotes)
-        ..where((t) => t.companyId.equals(company.companyId) & t.id.equals(id)))
-      .getSingleOrNull();
+  Future<Quote?> byId(String id) =>
+      (db.select(db.quotes)..where(
+            (t) => t.companyId.equals(company.companyId) & t.id.equals(id),
+          ))
+          .getSingleOrNull();
 }
 
 class QuoteItemRepository {
   final AppDatabase db;
   final CompanyConfig company;
   final String Function() _newId;
-  QuoteItemRepository({required this.db, required this.company, String Function()? newId})
-      : _newId = newId ?? const Uuid().v4;
+  QuoteItemRepository({
+    required this.db,
+    required this.company,
+    String Function()? newId,
+  }) : _newId = newId ?? const Uuid().v4;
 
   Future<String> add({
     required String quoteId,
@@ -75,24 +80,32 @@ class QuoteItemRepository {
     required double priceSnapshot,
   }) async {
     final id = _newId();
-    await db.into(db.quoteItems).insert(QuoteItemsCompanion.insert(
-          id: id,
-          companyId: company.companyId,
-          quoteId: quoteId,
-          productId: productId,
-          qty: Value(qty),
-          priceSnapshot: priceSnapshot,
-        ));
+    await db
+        .into(db.quoteItems)
+        .insert(
+          QuoteItemsCompanion.insert(
+            id: id,
+            companyId: company.companyId,
+            quoteId: quoteId,
+            productId: productId,
+            qty: Value(qty),
+            priceSnapshot: priceSnapshot,
+          ),
+        );
     return id;
   }
 
-  Future<List<QuoteItem>> byQuote(String quoteId) => (db.select(db.quoteItems)
-        ..where((t) => t.companyId.equals(company.companyId) & t.quoteId.equals(quoteId)))
-      .get();
+  Future<List<QuoteItem>> byQuote(String quoteId) =>
+      (db.select(db.quoteItems)..where(
+            (t) =>
+                t.companyId.equals(company.companyId) &
+                t.quoteId.equals(quoteId),
+          ))
+          .get();
 
   /// Every quote item for the company — the batched input for list pages
   /// (TASK 34-P2: history groups this in memory instead of 1 query/quote).
-  Future<List<QuoteItem>> all() => (db.select(db.quoteItems)
-        ..where((t) => t.companyId.equals(company.companyId)))
-      .get();
+  Future<List<QuoteItem>> all() => (db.select(
+    db.quoteItems,
+  )..where((t) => t.companyId.equals(company.companyId))).get();
 }

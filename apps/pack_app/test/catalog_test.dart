@@ -52,7 +52,12 @@ void main() {
       cubit.filterBy(ProductCategory.specialty);
       cubit.search('zipper');
       expect(cubit.state.results.length, 4);
-      expect(cubit.state.results.every((p) => p.category == ProductCategory.specialty), isTrue);
+      expect(
+        cubit.state.results.every(
+          (p) => p.category == ProductCategory.specialty,
+        ),
+        isTrue,
+      );
     });
 
     test('reset clears everything', () {
@@ -85,19 +90,26 @@ void main() {
     testWidgets('chips filter the grid', (tester) async {
       await pumpCatalog(tester);
 
-      expect(find.byType(ProductCard, skipOffstage: false).evaluate().length,
-          lessThanOrEqualTo(15)); // lazy grid: 15 built at most
+      expect(
+        find.byType(ProductCard, skipOffstage: false).evaluate().length,
+        lessThanOrEqualTo(15),
+      ); // lazy grid: 15 built at most
 
       // NB: the rolls category label equals the first product's name —
       // match the chip widget itself, not the bare text.
-      await tester.tap(find.widgetWithText(FilterChip, AppStrings('ar').packCatRolls));
+      await tester.tap(
+        find.widgetWithText(FilterChip, AppStrings('ar').packCatRolls),
+      );
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(ProductCard, skipOffstage: false), findsOneWidget);
       expect(find.text(products.first.nameAr), findsWidgets);
 
       await tester.tap(find.widgetWithText(FilterChip, AppStrings('ar').all));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byType(ProductCard, skipOffstage: false).evaluate().length, 15);
+      expect(
+        find.byType(ProductCard, skipOffstage: false).evaluate().length,
+        15,
+      );
     });
 
     testWidgets('search narrows results + empty state', (tester) async {
@@ -115,20 +127,28 @@ void main() {
       expect(find.text(AppStrings('ar').packNoResults), findsOneWidget);
     });
 
-    testWidgets('card tap pushes the detail page with spec rows', (tester) async {
+    testWidgets('card tap pushes the detail page with spec rows', (
+      tester,
+    ) async {
       await pumpCatalog(tester);
 
-      await tester.tap(find
-          .descendant(
+      await tester.tap(
+        find
+            .descendant(
               of: find.byType(ProductCard),
-              matching: find.text(products.first.nameAr))
-          .first);
+              matching: find.text(products.first.nameAr),
+            )
+            .first,
+      );
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
 
       final str = AppStrings('ar');
       expect(find.text(str.packDetailSpecs), findsOneWidget);
-      expect(find.text(str.packSpecLayers), findsOneWidget); // rolls carry layers
+      expect(
+        find.text(str.packSpecLayers),
+        findsOneWidget,
+      ); // rolls carry layers
       expect(find.text('1–5'), findsOneWidget);
       expect(find.text(str.packLaminateTitle), findsOneWidget);
       expect(find.text('BOPP'), findsOneWidget);
@@ -138,11 +158,14 @@ void main() {
     testWidgets('detail CTA lands on the builder tab', (tester) async {
       await pumpCatalog(tester);
 
-      await tester.tap(find
-          .descendant(
+      await tester.tap(
+        find
+            .descendant(
               of: find.byType(ProductCard),
-              matching: find.text(products.first.nameAr))
-          .first);
+              matching: find.text(products.first.nameAr),
+            )
+            .first,
+      );
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
 
@@ -153,23 +176,27 @@ void main() {
       // /builder is the real 9-step wizard since phase 3 (no coming-soon
       // placeholder) — assert the wizard footer + the product hand-off chip.
       final str = AppStrings('ar');
-      expect(find.text('${str.packBuilderFrom} ${products.first.slug}'),
-          findsOneWidget);
+      expect(
+        find.text('${str.packBuilderFrom} ${products.first.slug}'),
+        findsOneWidget,
+      );
       expect(find.widgetWithText(FilledButton, str.packNext), findsOneWidget);
     });
 
     testWidgets('unknown slug renders 404', (tester) async {
       final router = buildPackRouter();
-      await tester.pumpWidget(MaterialApp.router(
-        routerConfig: router,
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        locale: const Locale('ar'),
-      ));
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          locale: const Locale('ar'),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 100));
 
       router.go('/catalog/no-such-format');

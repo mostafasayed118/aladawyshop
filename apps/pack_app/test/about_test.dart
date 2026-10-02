@@ -39,9 +39,13 @@ void main() {
     expect(find.text(str.packUspSection), findsOneWidget);
     for (var i = 1; i <= 9; i++) {
       expect(
-          find.descendant(of: find.byType(CircleAvatar), matching: find.text('$i')),
-          findsOneWidget,
-          reason: 'USP badge $i');
+        find.descendant(
+          of: find.byType(CircleAvatar),
+          matching: find.text('$i'),
+        ),
+        findsOneWidget,
+        reason: 'USP badge $i',
+      );
     }
     // Spot-check first and last USP titles.
     expect(find.text(str.packUsps.first.$1), findsOneWidget);

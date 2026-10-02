@@ -20,7 +20,11 @@ final buildOptions = (
     BuildOption('side-gusset', 'بوش جانبي الطيّات', 'Side gusset pouch'),
     BuildOption('flat-box-bottom', 'قاع مسطح / بوكس', 'Flat / box bottom'),
     BuildOption('stand-up', 'كيس واقف', 'Stand-up pouch'),
-    BuildOption('flat-drip-coffee', 'كيس قهوة flat / drip', 'Flat or drip coffee bag'),
+    BuildOption(
+      'flat-drip-coffee',
+      'كيس قهوة flat / drip',
+      'Flat or drip coffee bag',
+    ),
     BuildOption('spout', 'كيس بصنبور', 'Spout pouch'),
   ],
   quantities: <BuildOption>[
@@ -39,14 +43,27 @@ final buildOptions = (
     BuildOption('200000+', '200,000+', '200,000+'),
   ],
   materialFamilies: <BuildOption>[
-    BuildOption('foil-barrier', 'حاجز فويل', 'Foil barrier',
-        'أطول shelf life — ستاندرد القهوة وحساس الأكسجين',
-        'The longest shelf life — standard for coffee and oxygen-sensitive products'),
-    BuildOption('recyclable-mono', 'مادة واحدة قابلة للتدوير', 'Recyclable mono-material',
-        'عائلة بوليمر واحدة — يذهب للتدوير لا للردم', 'A single polymer family — recycling stream, not landfill'),
-    BuildOption('biodegradable', 'قابل للتحلل', 'Biodegradable',
-        'تركيبات compostable للعلامات اللي النهاية جزء من رسالتها',
-        'Compostable structures where end-of-life is part of the proposition'),
+    BuildOption(
+      'foil-barrier',
+      'حاجز فويل',
+      'Foil barrier',
+      'أطول shelf life — ستاندرد القهوة وحساس الأكسجين',
+      'The longest shelf life — standard for coffee and oxygen-sensitive products',
+    ),
+    BuildOption(
+      'recyclable-mono',
+      'مادة واحدة قابلة للتدوير',
+      'Recyclable mono-material',
+      'عائلة بوليمر واحدة — يذهب للتدوير لا للردم',
+      'A single polymer family — recycling stream, not landfill',
+    ),
+    BuildOption(
+      'biodegradable',
+      'قابل للتحلل',
+      'Biodegradable',
+      'تركيبات compostable للعلامات اللي النهاية جزء من رسالتها',
+      'Compostable structures where end-of-life is part of the proposition',
+    ),
   ],
   finishes: <BuildOption>[
     BuildOption('gloss', 'لامع', 'Gloss laminate'),
@@ -55,7 +72,11 @@ final buildOptions = (
     BuildOption('natural-kraft', 'كرافت طبيعي', 'Natural kraft'),
     BuildOption('white-kraft', 'كرافت أبيض', 'White kraft'),
     BuildOption('rice-paper', 'ورق أرز', 'Rice paper'),
-    BuildOption('matte-spot-gloss', 'مطفي مع لمعان موضعي', 'Matte with spot gloss'),
+    BuildOption(
+      'matte-spot-gloss',
+      'مطفي مع لمعان موضعي',
+      'Matte with spot gloss',
+    ),
     BuildOption('metallised', 'ميتاليزد', 'Metallised'),
   ],
   sizes: <BuildOption>[

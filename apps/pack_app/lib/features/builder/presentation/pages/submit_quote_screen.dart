@@ -29,34 +29,52 @@ class SubmitQuoteScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(Icons.check_circle_rounded, size: 64, color: scheme.secondary),
+              Icon(
+                Icons.check_circle_rounded,
+                size: 64,
+                color: scheme.secondary,
+              ),
               const SizedBox(height: 16),
-              Text(str.packSuccessTitle,
-                  style: tt.headlineSmall, textAlign: TextAlign.center),
+              Text(
+                str.packSuccessTitle,
+                style: tt.headlineSmall,
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 8),
-              Text(str.packSuccessBody,
-                  style: tt.bodyMedium
-                      ?.copyWith(color: scheme.onSurfaceVariant),
-                  textAlign: TextAlign.center),
+              Text(
+                str.packSuccessBody,
+                style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 24),
               GlassCard(
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(str.packSuccessRef,
-                        style: tt.labelMedium
-                            ?.copyWith(color: scheme.onSurfaceVariant)),
+                    Text(
+                      str.packSuccessRef,
+                      style: tt.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
                     const SizedBox(height: 6),
-                    Text(reference,
-                        style: tt.titleLarge
-                            ?.copyWith(color: scheme.secondary, letterSpacing: 1.5),
-                        textDirection: TextDirection.ltr),
+                    Text(
+                      reference,
+                      style: tt.titleLarge?.copyWith(
+                        color: scheme.secondary,
+                        letterSpacing: 1.5,
+                      ),
+                      textDirection: TextDirection.ltr,
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 24),
-              FilledButton(onPressed: onNewQuote, child: Text(str.packSuccessNewQuote)),
+              FilledButton(
+                onPressed: onNewQuote,
+                child: Text(str.packSuccessNewQuote),
+              ),
               const SizedBox(height: 8),
               TextButton(onPressed: onHome, child: Text(str.packSuccessHome)),
             ],

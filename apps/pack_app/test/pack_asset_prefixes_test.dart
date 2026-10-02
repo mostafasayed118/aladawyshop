@@ -38,7 +38,9 @@ void main() {
   test('unknown host returns null (network fallback)', () {
     expect(
       AdawyProductImage.assetPathFor(
-          'https://example.com/x.webp', PackAssetPrefixes.table),
+        'https://example.com/x.webp',
+        PackAssetPrefixes.table,
+      ),
       isNull,
     );
   });

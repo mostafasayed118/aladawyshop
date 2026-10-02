@@ -36,9 +36,12 @@ class DriftCartDraftStore implements CartDraftStore {
     return db.transaction(() async {
       await db.delete(db.cartDraft).go();
       if (rows.isEmpty) return;
-      await db.batch((b) => b.insertAll(db.cartDraft, [
-            for (final r in rows) CartDraftCompanion.insert(code: r.code, qty: r.qty),
-          ]));
+      await db.batch(
+        (b) => b.insertAll(db.cartDraft, [
+          for (final r in rows)
+            CartDraftCompanion.insert(code: r.code, qty: r.qty),
+        ]),
+      );
     });
   }
 

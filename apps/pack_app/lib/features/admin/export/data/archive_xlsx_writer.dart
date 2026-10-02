@@ -39,8 +39,12 @@ class ArchiveXlsxWriter implements XlsxWriter {
     final archive = Archive()
       ..add(ArchiveFile.string('[Content_Types].xml', _contentTypes))
       ..add(ArchiveFile.string('_rels/.rels', _rootRels))
-      ..add(ArchiveFile.string(
-          'xl/workbook.xml', _workbook(_escape(headers.sheetName))))
+      ..add(
+        ArchiveFile.string(
+          'xl/workbook.xml',
+          _workbook(_escape(headers.sheetName)),
+        ),
+      )
       ..add(ArchiveFile.string('xl/_rels/workbook.xml.rels', _workbookRels))
       ..add(ArchiveFile.string('xl/worksheets/sheet1.xml', sheet.toString()));
     return ZipEncoder().encodeBytes(archive);
@@ -50,8 +54,10 @@ class ArchiveXlsxWriter implements XlsxWriter {
     sheet.write('<row r="$index">');
     for (var c = 0; c < cells.length; c++) {
       sheet
-        ..write('<c r="${_columnLetter(c)}$index" t="inlineStr">'
-            '<is><t xml:space="preserve">')
+        ..write(
+          '<c r="${_columnLetter(c)}$index" t="inlineStr">'
+          '<is><t xml:space="preserve">',
+        )
         ..write(_escape(cells[c]))
         ..write('</t></is></c>');
     }
@@ -76,7 +82,8 @@ class ArchiveXlsxWriter implements XlsxWriter {
       .replaceAll('"', '&quot;')
       .replaceAll("'", '&apos;');
 
-  String get _contentTypes => '$_xmlDecl'
+  String get _contentTypes =>
+      '$_xmlDecl'
       '<Types xmlns="$_pkgRelsNs">'
       '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
       '<Default Extension="xml" ContentType="application/xml"/>'
@@ -84,17 +91,20 @@ class ArchiveXlsxWriter implements XlsxWriter {
       '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
       '</Types>';
 
-  String get _rootRels => '$_xmlDecl'
+  String get _rootRels =>
+      '$_xmlDecl'
       '<Relationships xmlns="$_pkgRelsNs">'
       '<Relationship Id="rId1" Type="$_officeDocRel/officeDocument" Target="xl/workbook.xml"/>'
       '</Relationships>';
 
-  String _workbook(String escapedSheetName) => '$_xmlDecl'
+  String _workbook(String escapedSheetName) =>
+      '$_xmlDecl'
       '<workbook xmlns="$_mainNs" xmlns:r="$_officeDocRel">'
       '<sheets><sheet name="$escapedSheetName" sheetId="1" r:id="rId1"/></sheets>'
       '</workbook>';
 
-  String get _workbookRels => '$_xmlDecl'
+  String get _workbookRels =>
+      '$_xmlDecl'
       '<Relationships xmlns="$_pkgRelsNs">'
       '<Relationship Id="rId1" Type="$_officeDocRel/worksheet" Target="worksheets/sheet1.xml"/>'
       '</Relationships>';

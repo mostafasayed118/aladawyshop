@@ -12,10 +12,7 @@ class CompaniesState extends Equatable {
 
   const CompaniesState({this.status = CompaniesStatus.loading, this.content});
 
-  CompaniesState copyWith({
-    CompaniesStatus? status,
-    GroupContent? content,
-  }) =>
+  CompaniesState copyWith({CompaniesStatus? status, GroupContent? content}) =>
       CompaniesState(
         status: status ?? this.status,
         content: content ?? this.content,

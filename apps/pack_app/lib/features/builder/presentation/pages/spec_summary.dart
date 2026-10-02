@@ -47,8 +47,10 @@ class BuilderSpecPanel extends StatelessWidget {
                       fit: BoxFit.cover,
                       errorWidget: (_, _, _) => Container(
                         color: scheme.surfaceContainerHighest,
-                        child: Icon(Icons.inventory_2_outlined,
-                            color: scheme.onSurfaceVariant),
+                        child: Icon(
+                          Icons.inventory_2_outlined,
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ),
@@ -95,33 +97,44 @@ class _SummaryRows extends StatelessWidget {
       (str.packStepLayers, labelOf(spec.layers, buildOptions.layers) ?? ''),
       (str.packStepShape, labelOf(spec.shape, buildOptions.shapes) ?? ''),
       (str.packStepSize, labelOf(spec.size, buildOptions.sizes) ?? ''),
-      (str.packStepMaterial,
-          labelOf(spec.materialFamily, buildOptions.materialFamilies) ?? ''),
+      (
+        str.packStepMaterial,
+        labelOf(spec.materialFamily, buildOptions.materialFamilies) ?? '',
+      ),
       (str.packStepFinish, labelOf(spec.finish, buildOptions.finishes) ?? ''),
       (
         str.packStepExtras,
         spec.extras
             .map((id) => labelOf(id, buildOptions.extras))
             .whereType<String>()
-            .join(separator)
+            .join(separator),
       ),
-      (str.packStepQuantity, labelOf(spec.quantity, buildOptions.quantities) ?? ''),
+      (
+        str.packStepQuantity,
+        labelOf(spec.quantity, buildOptions.quantities) ?? '',
+      ),
       (str.packStepAbout, '${spec.firstName} ${spec.lastName}'.trim()),
-      (str.packStepContact,
-          [spec.email, spec.phone].where((s) => s.isNotEmpty).join(' · ')),
+      (
+        str.packStepContact,
+        [spec.email, spec.phone].where((s) => s.isNotEmpty).join(' · '),
+      ),
       (str.packBuilderFrom, spec.product),
     ].where((r) => r.$2.isNotEmpty).toList();
 
     if (rows.isEmpty) {
-      return Text(str.packSummaryEmpty,
-          style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant));
+      return Text(
+        str.packSummaryEmpty,
+        style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (label, value) in rows) ...[
-          Text(label,
-              style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+          Text(
+            label,
+            style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
           Text(value, style: tt.bodyLarge),
           const SizedBox(height: 12),
         ],
@@ -143,7 +156,8 @@ class BuilderSummarySheet extends StatelessWidget {
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.75),
+          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+        ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
           child: Column(

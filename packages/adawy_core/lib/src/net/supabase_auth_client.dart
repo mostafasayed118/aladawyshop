@@ -77,10 +77,10 @@ class SupabaseAuthClient {
     required this.dio,
     required String supabaseUrl,
     required String anonKey,
-  })  : supabaseUrl = supabaseUrl.endsWith('/')
-            ? supabaseUrl.substring(0, supabaseUrl.length - 1)
-            : supabaseUrl,
-        anonKey = anonKey {
+  }) : supabaseUrl = supabaseUrl.endsWith('/')
+           ? supabaseUrl.substring(0, supabaseUrl.length - 1)
+           : supabaseUrl,
+       anonKey = anonKey {
     if (anonKey.isEmpty) {
       throw ArgumentError.value(anonKey, 'anonKey', 'must not be empty');
     }
@@ -94,9 +94,9 @@ class SupabaseAuthClient {
   }
 
   Map<String, String> get _headers => {
-        'apikey': anonKey,
-        'Content-Type': 'application/json',
-      };
+    'apikey': anonKey,
+    'Content-Type': 'application/json',
+  };
 
   /// `POST /auth/v1/token?grant_type=password`
   Future<SupabaseSession> signInWithPassword({
@@ -164,10 +164,9 @@ class SupabaseAuthClient {
     try {
       await dio.post<Object>(
         '$supabaseUrl/auth/v1/logout',
-        options: Options(headers: {
-          ..._headers,
-          'Authorization': 'Bearer $accessToken',
-        }),
+        options: Options(
+          headers: {..._headers, 'Authorization': 'Bearer $accessToken'},
+        ),
       );
     } on DioException {
       // Ignored on purpose (offline sign-out still clears local state).
@@ -185,10 +184,7 @@ class SupabaseAuthClient {
         options: Options(headers: _headers),
       );
     } on DioException catch (e) {
-      throw SupabaseAuthException(
-        _messageFor(e),
-        e.response?.statusCode,
-      );
+      throw SupabaseAuthException(_messageFor(e), e.response?.statusCode);
     }
   }
 
@@ -199,7 +195,9 @@ class SupabaseAuthClient {
     }
     final token = data['access_token'] as String?;
     if (token == null || token.isEmpty) {
-      throw const SupabaseAuthException('auth response carried no access_token');
+      throw const SupabaseAuthException(
+        'auth response carried no access_token',
+      );
     }
     final user = data['user'];
     return SupabaseSession(

@@ -43,41 +43,66 @@ Future<void> applyQuoteRecords(
     final incomingTs = (r['server_updated_at'] as num?)?.toInt();
 
     // Local twin: hard server link first, then the push-path id match.
-    var existing = await (db.select(db.quotes)
-          ..where((t) =>
-              t.companyId.equals(company.companyId) & t.serverId.equals(serverId)))
-        .getSingleOrNull();
-    existing ??= await (db.select(db.quotes)
-          ..where((t) =>
-              t.companyId.equals(company.companyId) & t.id.equals(serverId)))
-        .getSingleOrNull();
+    var existing =
+        await (db.select(db.quotes)..where(
+              (t) =>
+                  t.companyId.equals(company.companyId) &
+                  t.serverId.equals(serverId),
+            ))
+            .getSingleOrNull();
+    existing ??=
+        await (db.select(db.quotes)..where(
+              (t) =>
+                  t.companyId.equals(company.companyId) & t.id.equals(serverId),
+            ))
+            .getSingleOrNull();
 
     // §5: local is newer until acked — never overwrite a row this device
     // still owns (its pending/failed/syncing push would be clobbered).
     if (existing != null &&
-        await outbox.hasPendingOutbox(entityType: 'quote', entityId: existing.id)) {
+        await outbox.hasPendingOutbox(
+          entityType: 'quote',
+          entityId: existing.id,
+        )) {
       continue;
     }
 
     if (existing == null) {
       if (r['deleted_at'] != null) continue; // tombstone for an unknown row
-      await _insertServerQuote(db, company, serverId, incomingTs, r, byServerProductId);
+      await _insertServerQuote(
+        db,
+        company,
+        serverId,
+        incomingTs,
+        r,
+        byServerProductId,
+      );
     } else {
       final current = existing.serverUpdatedAt;
-      if (incomingTs == null || (current != null && incomingTs <= current)) continue;
-      await (db.update(db.quotes)..where((t) => t.id.equals(existing!.id))).write(
-            QuotesCompanion(
-              status: Value((r['status'] as String?) ?? existing.status),
-              totalRetail:
-                  Value((((r['total_retail'] as num?) ?? 0)).toDouble()),
-              totalWholesale:
-                  Value((((r['total_wholesale'] as num?) ?? 0)).toDouble()),
-              deletedAt: Value((r['deleted_at'] as num?)?.toInt()),
-              serverId: Value(serverId),
-              serverUpdatedAt: Value(incomingTs),
-            ),
-          );
-      await _replaceItems(db, company, serverId, r['quote_items'], byServerProductId);
+      if (incomingTs == null || (current != null && incomingTs <= current)) {
+        continue;
+      }
+      await (db.update(
+        db.quotes,
+      )..where((t) => t.id.equals(existing!.id))).write(
+        QuotesCompanion(
+          status: Value((r['status'] as String?) ?? existing.status),
+          totalRetail: Value((((r['total_retail'] as num?) ?? 0)).toDouble()),
+          totalWholesale: Value(
+            (((r['total_wholesale'] as num?) ?? 0)).toDouble(),
+          ),
+          deletedAt: Value((r['deleted_at'] as num?)?.toInt()),
+          serverId: Value(serverId),
+          serverUpdatedAt: Value(incomingTs),
+        ),
+      );
+      await _replaceItems(
+        db,
+        company,
+        serverId,
+        r['quote_items'],
+        byServerProductId,
+      );
     }
   }
 }
@@ -89,9 +114,9 @@ Future<Map<String, String>> _loadServerProductIdMap(
   CompanyConfig company,
 ) async {
   final byServerProductId = <String, String>{};
-  for (final p in await (db.select(db.products)
-        ..where((t) => t.companyId.equals(company.companyId)))
-      .get()) {
+  for (final p in await (db.select(
+    db.products,
+  )..where((t) => t.companyId.equals(company.companyId))).get()) {
     final sid = p.serverId;
     if (sid != null && sid.isNotEmpty) byServerProductId[sid] = p.id;
   }
@@ -106,21 +131,31 @@ Future<void> _insertServerQuote(
   Map<String, dynamic> r,
   Map<String, String> byServerProductId,
 ) async {
-  await db.into(db.quotes).insert(
+  await db
+      .into(db.quotes)
+      .insert(
         QuotesCompanion.insert(
           id: serverId,
           companyId: company.companyId,
           status: Value((r['status'] as String?) ?? 'sent'),
           totalRetail: Value((((r['total_retail'] as num?) ?? 0)).toDouble()),
-          totalWholesale:
-              Value((((r['total_wholesale'] as num?) ?? 0)).toDouble()),
-          createdAt: (r['created_at'] as num?)?.toInt() ??
+          totalWholesale: Value(
+            (((r['total_wholesale'] as num?) ?? 0)).toDouble(),
+          ),
+          createdAt:
+              (r['created_at'] as num?)?.toInt() ??
               DateTime.now().millisecondsSinceEpoch,
           serverId: Value(serverId),
           serverUpdatedAt: Value(incomingTs),
         ),
       );
-  await _replaceItems(db, company, serverId, r['quote_items'], byServerProductId);
+  await _replaceItems(
+    db,
+    company,
+    serverId,
+    r['quote_items'],
+    byServerProductId,
+  );
 }
 
 /// Detail rows re-sync wholesale from the server page: delete-then-insert is
@@ -134,9 +169,10 @@ Future<void> _replaceItems(
   Object? rawItems,
   Map<String, String> byServerProductId,
 ) async {
-  await (db.delete(db.quoteItems)
-        ..where((t) =>
-            t.companyId.equals(company.companyId) & t.quoteId.equals(quoteId)))
+  await (db.delete(db.quoteItems)..where(
+        (t) =>
+            t.companyId.equals(company.companyId) & t.quoteId.equals(quoteId),
+      ))
       .go();
   if (rawItems is! List) return;
 
@@ -145,7 +181,9 @@ Future<void> _replaceItems(
     final serverProductId = raw['product_id'];
     if (serverProductId is! String || serverProductId.isEmpty) continue;
     final rawItemId = raw['id'];
-    await db.into(db.quoteItems).insert(
+    await db
+        .into(db.quoteItems)
+        .insert(
           QuoteItemsCompanion.insert(
             id: rawItemId is String && rawItemId.isNotEmpty
                 ? rawItemId

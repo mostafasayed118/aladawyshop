@@ -60,12 +60,11 @@ class _HomeViewState extends State<_HomeView> {
             case HomeStatus.loading:
               return const Center(child: CircularProgressIndicator());
             case HomeStatus.failure:
-              return _ErrorView(onRetry: () => context.read<HomeCubit>().load());
-            case HomeStatus.ready:
-              return _HomeBody(
-                content: state.content!,
-                scroll: _scroll,
+              return _ErrorView(
+                onRetry: () => context.read<HomeCubit>().load(),
               );
+            case HomeStatus.ready:
+              return _HomeBody(content: state.content!, scroll: _scroll);
           }
         },
       ),
@@ -83,8 +82,10 @@ class _ErrorView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(context.str.groupLoadError,
-              style: Theme.of(context).textTheme.bodyLarge),
+          Text(
+            context.str.groupLoadError,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
           const SizedBox(height: 12),
           FilledButton(onPressed: onRetry, child: Text(context.str.retry)),
         ],
@@ -119,7 +120,10 @@ class _HomeBody extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-          child: SectionHeader(title: str.groupStatsSection, count: content.stats.length),
+          child: SectionHeader(
+            title: str.groupStatsSection,
+            count: content.stats.length,
+          ),
         ),
         Padding(
           padding: const EdgeInsets.all(16),
@@ -142,8 +146,10 @@ class _HomeBody extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text(str.groupTimelineSub,
-              style: Theme.of(context).textTheme.bodySmall),
+          child: Text(
+            str.groupTimelineSub,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -165,9 +171,11 @@ class _HomeBody extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.only(top: 24),
-          child: Text(content.about.mission.byLocale(locale),
-              style: Theme.of(context).textTheme.bodyMedium,
-              textAlign: TextAlign.center),
+          child: Text(
+            content.about.mission.byLocale(locale),
+            style: Theme.of(context).textTheme.bodyMedium,
+            textAlign: TextAlign.center,
+          ),
         ),
         const SizedBox(height: 16),
         ContactFooter(contact: content.contact),

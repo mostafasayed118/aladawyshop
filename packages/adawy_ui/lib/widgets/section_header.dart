@@ -8,7 +8,13 @@ class SectionHeader extends StatelessWidget {
   final String? action;
   final VoidCallback? onAction;
   final int count;
-  const SectionHeader({super.key, required this.title, this.action, this.onAction, this.count = 0});
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.action,
+    this.onAction,
+    this.count = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +38,11 @@ class SectionHeader extends StatelessWidget {
         // Expanded (not Flexible+Spacer): the title ellipsizes and the action
         // always fits — long EN titles on narrow phones must never overflow.
         Expanded(
-          child: Text(title, style: tt.titleMedium, overflow: TextOverflow.ellipsis),
+          child: Text(
+            title,
+            style: tt.titleMedium,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         if (count > 0) ...[
           const SizedBox(width: 8),
@@ -43,8 +53,10 @@ class SectionHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(99),
               border: Border.all(color: scheme.outlineVariant),
             ),
-            child: Text('$count',
-                style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+            child: Text(
+              '$count',
+              style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
           ),
         ],
         if (action != null) ...[
@@ -58,14 +70,19 @@ class SectionHeader extends StatelessWidget {
               style: TextButton.styleFrom(
                 foregroundColor: scheme.secondary,
                 textStyle: tt.labelMedium,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Flexible(child: Text(action!, overflow: TextOverflow.ellipsis)),
+                  Flexible(
+                    child: Text(action!, overflow: TextOverflow.ellipsis),
+                  ),
                   const SizedBox(width: 2),
                   const Icon(Icons.arrow_forward_rounded, size: 14),
                 ],

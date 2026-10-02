@@ -53,7 +53,11 @@ Future<Uint8List> buildQuotePdf({
   final ink = PdfColor.fromInt(0xFF1C1F24);
   final muted = PdfColor.fromInt(0xFF8A8578);
 
-  final headerStyle = pw.TextStyle(font: font, fontSize: 11, color: PdfColors.white);
+  final headerStyle = pw.TextStyle(
+    font: font,
+    fontSize: 11,
+    color: PdfColors.white,
+  );
   final cellStyle = pw.TextStyle(font: font, fontSize: 10, color: ink);
   final total = lines.fold(0.0, (n, l) => n + l.lineTotal);
 
@@ -66,27 +70,47 @@ Future<Uint8List> buildQuotePdf({
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
-            pw.Text(str.brandName,
-                style: pw.TextStyle(font: font, fontSize: 12, color: muted)),
-            pw.Text(str.quotePdfTitle,
-                style: pw.TextStyle(font: font, fontSize: 26, color: bronzeDeep)),
-            pw.Text(str.brandTagline,
-                style: pw.TextStyle(font: font, fontSize: 10, color: muted)),
+            pw.Text(
+              str.brandName,
+              style: pw.TextStyle(font: font, fontSize: 12, color: muted),
+            ),
+            pw.Text(
+              str.quotePdfTitle,
+              style: pw.TextStyle(font: font, fontSize: 26, color: bronzeDeep),
+            ),
+            pw.Text(
+              str.brandTagline,
+              style: pw.TextStyle(font: font, fontSize: 10, color: muted),
+            ),
             pw.SizedBox(height: 8),
             pw.Divider(color: bronzeDeep, thickness: 1.5),
             pw.SizedBox(height: 8),
             pw.Row(
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
-                pw.Text('${str.pdfDate}: ${issuedAt.day}/${issuedAt.month}/${issuedAt.year}',
-                    style: cellStyle),
-                pw.Text(wholesale ? str.wholesale : str.retail,
-                    style: pw.TextStyle(font: font, fontSize: 10, color: bronzeDeep)),
+                pw.Text(
+                  '${str.pdfDate}: ${issuedAt.day}/${issuedAt.month}/${issuedAt.year}',
+                  style: cellStyle,
+                ),
+                pw.Text(
+                  wholesale ? str.wholesale : str.retail,
+                  style: pw.TextStyle(
+                    font: font,
+                    fontSize: 10,
+                    color: bronzeDeep,
+                  ),
+                ),
               ],
             ),
             pw.SizedBox(height: 12),
             pw.TableHelper.fromTextArray(
-              headers: [str.pdfCode, str.pdfItem, str.pdfQty, str.pdfPrice, str.total],
+              headers: [
+                str.pdfCode,
+                str.pdfItem,
+                str.pdfQty,
+                str.pdfPrice,
+                str.total,
+              ],
               data: [
                 for (final l in lines)
                   [
@@ -112,8 +136,14 @@ Future<Uint8List> buildQuotePdf({
             pw.Row(
               mainAxisAlignment: pw.MainAxisAlignment.end,
               children: [
-                pw.Text('${str.total}: ${total.toStringAsFixed(0)} ${str.egp}',
-                    style: pw.TextStyle(font: font, fontSize: 14, color: bronzeDeep)),
+                pw.Text(
+                  '${str.total}: ${total.toStringAsFixed(0)} ${str.egp}',
+                  style: pw.TextStyle(
+                    font: font,
+                    fontSize: 14,
+                    color: bronzeDeep,
+                  ),
+                ),
               ],
             ),
           ],

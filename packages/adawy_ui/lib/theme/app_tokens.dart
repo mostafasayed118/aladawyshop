@@ -33,19 +33,19 @@ class AppRadius {
 /// Elevation/shadow tokens — soft ambient shadows, one depth language.
 class AppShadows {
   static List<BoxShadow> cardLight(BuildContext context) => [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.05),
-          blurRadius: 16,
-          offset: const Offset(0, 6),
-        ),
-      ];
+    BoxShadow(
+      color: Colors.black.withValues(alpha: 0.05),
+      blurRadius: 16,
+      offset: const Offset(0, 6),
+    ),
+  ];
   static List<BoxShadow> popLight() => [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.10),
-          blurRadius: 28,
-          offset: const Offset(0, 12),
-        ),
-      ];
+    BoxShadow(
+      color: Colors.black.withValues(alpha: 0.10),
+      blurRadius: 28,
+      offset: const Offset(0, 12),
+    ),
+  ];
 }
 
 /// Motion tokens — shared durations/curves so transitions feel uniform.

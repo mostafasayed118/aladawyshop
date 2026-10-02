@@ -109,13 +109,16 @@ void main() {
           .decodeBytes(_encode([row]))
           .map((f) => f.name)
           .toSet();
-      expect(names, containsAll(const [
-        '[Content_Types].xml',
-        '_rels/.rels',
-        'xl/workbook.xml',
-        'xl/worksheets/sheet1.xml',
-        'xl/_rels/workbook.xml.rels',
-      ]));
+      expect(
+        names,
+        containsAll(const [
+          '[Content_Types].xml',
+          '_rels/.rels',
+          'xl/workbook.xml',
+          'xl/worksheets/sheet1.xml',
+          'xl/_rels/workbook.xml.rels',
+        ]),
+      );
     });
 
     test('workbook carries the localized sheet name', () {
@@ -142,7 +145,10 @@ void main() {
 
     test('escapes round-trip through a real unzip', () {
       final sheet = _part(_encode([row]), 'xl/worksheets/sheet1.xml');
-      expect(sheet, contains('عايز عرض &quot;مع&quot; الطباعة &amp; توصيل &lt;سريع&gt;'));
+      expect(
+        sheet,
+        contains('عايز عرض &quot;مع&quot; الطباعة &amp; توصيل &lt;سريع&gt;'),
+      );
     });
 
     test('empty list yields a headers-only valid file', () {
@@ -174,8 +180,7 @@ void main() {
   group('ExportQuotesUseCase', () {
     test('success returns the writer bytes and mapped rows', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, [_seedRow]));
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, [_seedRow]));
       final writer = _RecordingWriter();
       final useCase = ExportQuotesUseCase(
         repository: PackAdminRepository(
@@ -188,8 +193,10 @@ void main() {
       final result = await useCase(headers: _headers);
 
       expect(result.isRight(), isTrue);
-      expect((result as Right<QuoteExportFailure, Uint8List>).value,
-          Uint8List.fromList([1, 2, 3]));
+      expect(
+        (result as Right<QuoteExportFailure, Uint8List>).value,
+        Uint8List.fromList([1, 2, 3]),
+      );
       expect(writer.lastRows, hasLength(1));
       final r = writer.lastRows!.single;
       expect(r.reference, 'PK-2026-10001');
@@ -201,8 +208,7 @@ void main() {
 
     test('empty quote list is a success, writer receives no rows', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, []));
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, []));
       final writer = _RecordingWriter();
       final useCase = ExportQuotesUseCase(
         repository: PackAdminRepository(
@@ -220,8 +226,10 @@ void main() {
 
     test('401 maps to QuoteExportUnauthorized', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(401, {'error': 'unauthorized'}));
+      adapter.onGet(
+        '/pack_quotes',
+        (server) => server.reply(401, {'error': 'unauthorized'}),
+      );
       final useCase = ExportQuotesUseCase(
         repository: PackAdminRepository(
           dio: dio,
@@ -241,8 +249,10 @@ void main() {
 
     test('transport failure maps to QuoteExportNetwork', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(500, {'error': 'boom'}));
+      adapter.onGet(
+        '/pack_quotes',
+        (server) => server.reply(500, {'error': 'boom'}),
+      );
       final useCase = ExportQuotesUseCase(
         repository: PackAdminRepository(
           dio: dio,
@@ -280,8 +290,7 @@ void main() {
 
     test('writer failure maps to QuoteExportGeneration', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, [_seedRow]));
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, [_seedRow]));
       final useCase = ExportQuotesUseCase(
         repository: PackAdminRepository(
           dio: dio,

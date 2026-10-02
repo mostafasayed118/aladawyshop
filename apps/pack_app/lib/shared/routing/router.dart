@@ -35,64 +35,76 @@ GoRouter buildPackRouter() => GoRouter(
     StatefulShellRoute.indexedStack(
       builder: (_, _, shell) => _PackShell(shell: shell),
       branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/home', builder: (_, _) => const PackHomePage()),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/catalog',
-            builder: (_, _) => const CatalogPage(),
-            routes: [
-              GoRoute(
-                path: ':slug',
-                pageBuilder: (_, s) => pushTransition(
-                  s,
-                  ProductDetailPage(slug: s.pathParameters['slug']!),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/home', builder: (_, _) => const PackHomePage()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/catalog',
+              builder: (_, _) => const CatalogPage(),
+              routes: [
+                GoRoute(
+                  path: ':slug',
+                  pageBuilder: (_, s) => pushTransition(
+                    s,
+                    ProductDetailPage(slug: s.pathParameters['slug']!),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/builder',
-            builder: (_, s) => BlocProvider(
-              create: (_) => BagBuilderCubit(
-                repo: sl.isRegistered<PackRepository>() ? sl<PackRepository>() : null,
-              )..applyProduct(s.uri.queryParameters['from']),
-              child: const BagBuilderScreen(),
+              ],
             ),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/about', builder: (_, _) => const AboutPage()),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/contact',
-            builder: (_, _) => BlocProvider(
-              create: (_) => ContactCubit(
-                repo: sl.isRegistered<ContactRepository>()
-                    ? sl<ContactRepository>()
-                    : null,
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/builder',
+              builder: (_, s) => BlocProvider(
+                create: (_) => BagBuilderCubit(
+                  repo: sl.isRegistered<PackRepository>()
+                      ? sl<PackRepository>()
+                      : null,
+                )..applyProduct(s.uri.queryParameters['from']),
+                child: const BagBuilderScreen(),
               ),
-              child: const ContactScreen(),
             ),
-          ),
-        ]),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/about', builder: (_, _) => const AboutPage()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/contact',
+              builder: (_, _) => BlocProvider(
+                create: (_) => ContactCubit(
+                  repo: sl.isRegistered<ContactRepository>()
+                      ? sl<ContactRepository>()
+                      : null,
+                ),
+                child: const ContactScreen(),
+              ),
+            ),
+          ],
+        ),
       ],
     ),
     // Pushed FULL-SCREEN over the shell (outside the branches): the admin
     // console is a secondary screen, not a public nav destination.
     GoRoute(
       path: '/admin',
-      pageBuilder: (_, s) =>
-          pushTransition(
-              s,
-              AdminQuotesScreen(
-                repo: sl<PackAdminRepository>(),
-                auth: sl<PackAdminAuth>(),
-              )),
+      pageBuilder: (_, s) => pushTransition(
+        s,
+        AdminQuotesScreen(
+          repo: sl<PackAdminRepository>(),
+          auth: sl<PackAdminAuth>(),
+        ),
+      ),
     ),
   ],
   // TASK 34-S8 shape (shop): unknown routes used to land on a bare '404' —
@@ -109,6 +121,7 @@ GoRouter buildPackRouter() => GoRouter(
     );
   },
 );
+
 class _PackShell extends StatelessWidget {
   final StatefulNavigationShell shell;
   const _PackShell({required this.shell});
@@ -120,16 +133,34 @@ class _PackShell extends StatelessWidget {
       body: shell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
-        onDestinationSelected: (i) => shell.goBranch(
-          i,
-          initialLocation: i == shell.currentIndex,
-        ),
+        onDestinationSelected: (i) =>
+            shell.goBranch(i, initialLocation: i == shell.currentIndex),
         destinations: [
-          NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home_rounded), label: str.packNavHome),
-          NavigationDestination(icon: const Icon(Icons.inventory_2_outlined), selectedIcon: const Icon(Icons.inventory_2_rounded), label: str.packNavCatalog),
-          NavigationDestination(icon: const Icon(Icons.tune_outlined), selectedIcon: const Icon(Icons.tune_rounded), label: str.packNavBuilder),
-          NavigationDestination(icon: const Icon(Icons.info_outline_rounded), selectedIcon: const Icon(Icons.info_rounded), label: str.packNavAbout),
-          NavigationDestination(icon: const Icon(Icons.mail_outline_rounded), selectedIcon: const Icon(Icons.mail_rounded), label: str.packNavContact),
+          NavigationDestination(
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home_rounded),
+            label: str.packNavHome,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.inventory_2_outlined),
+            selectedIcon: const Icon(Icons.inventory_2_rounded),
+            label: str.packNavCatalog,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.tune_outlined),
+            selectedIcon: const Icon(Icons.tune_rounded),
+            label: str.packNavBuilder,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.info_outline_rounded),
+            selectedIcon: const Icon(Icons.info_rounded),
+            label: str.packNavAbout,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.mail_outline_rounded),
+            selectedIcon: const Icon(Icons.mail_rounded),
+            label: str.packNavContact,
+          ),
         ],
       ),
     );

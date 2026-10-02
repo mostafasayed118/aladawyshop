@@ -33,40 +33,42 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createTable(syncOutbox);
-          await m.createTable(syncMeta);
-          await m.createTable(products);
-          await m.createTable(quotes);
-          await m.createTable(quoteItems);
-          await m.createTable(cartDraft);
-        },
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.createTable(products);
-            await m.createTable(quotes);
-            await m.createTable(quoteItems);
-          }
-          // v2 devices hold the old `image` column; fresh v1→v4 creates the
-          // new schema directly. Rename is safe only coming from v2.
-          if (from == 2) {
-            await customStatement('ALTER TABLE products RENAME COLUMN image TO image_path');
-            await m.addColumn(products, products.description);
-            await m.addColumn(products, products.minQty);
-            await m.addColumn(products, products.qtyMultiple);
-            await m.addColumn(products, products.isNew);
-            await m.addColumn(products, products.sourceUrl);
-          }
-          // v3 predates the id tie-breaker on the pull cursor. Without it the
-          // engine cannot page past a tied `updated_at` group.
-          if (from < 4) {
-            await m.addColumn(syncMeta, syncMeta.lastPullId);
-          }
-          // S-15 G1: the draft table is a pure addition — every other table's
-          // rows survive byte-identical; nothing pre-existing is rewritten.
-          if (from < 5) {
-            await m.createTable(cartDraft);
-          }
-        },
-      );
+    onCreate: (m) async {
+      await m.createTable(syncOutbox);
+      await m.createTable(syncMeta);
+      await m.createTable(products);
+      await m.createTable(quotes);
+      await m.createTable(quoteItems);
+      await m.createTable(cartDraft);
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(products);
+        await m.createTable(quotes);
+        await m.createTable(quoteItems);
+      }
+      // v2 devices hold the old `image` column; fresh v1→v4 creates the
+      // new schema directly. Rename is safe only coming from v2.
+      if (from == 2) {
+        await customStatement(
+          'ALTER TABLE products RENAME COLUMN image TO image_path',
+        );
+        await m.addColumn(products, products.description);
+        await m.addColumn(products, products.minQty);
+        await m.addColumn(products, products.qtyMultiple);
+        await m.addColumn(products, products.isNew);
+        await m.addColumn(products, products.sourceUrl);
+      }
+      // v3 predates the id tie-breaker on the pull cursor. Without it the
+      // engine cannot page past a tied `updated_at` group.
+      if (from < 4) {
+        await m.addColumn(syncMeta, syncMeta.lastPullId);
+      }
+      // S-15 G1: the draft table is a pure addition — every other table's
+      // rows survive byte-identical; nothing pre-existing is rewritten.
+      if (from < 5) {
+        await m.createTable(cartDraft);
+      }
+    },
+  );
 }

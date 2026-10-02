@@ -108,7 +108,9 @@ class QuoteService {
   }) async {
     if (lines.isEmpty) throw ArgumentError('quote is empty');
     for (final l in lines) {
-      if (l.qty <= 0) throw ArgumentError('qty must be positive: ${l.product.code}');
+      if (l.qty <= 0) {
+        throw ArgumentError('qty must be positive: ${l.product.code}');
+      }
     }
 
     // Resolve every line against the FRESH products row (money path).
@@ -128,12 +130,14 @@ class QuoteService {
       }
       if (l.qty < row.minQty ||
           (row.qtyMultiple > 0 && l.qty % row.qtyMultiple != 0)) {
-        floors.add(QuoteFloorViolation(
-          code: row.code,
-          qty: l.qty,
-          minQty: row.minQty,
-          qtyMultiple: row.qtyMultiple,
-        ));
+        floors.add(
+          QuoteFloorViolation(
+            code: row.code,
+            qty: l.qty,
+            minQty: row.minQty,
+            qtyMultiple: row.qtyMultiple,
+          ),
+        );
         continue;
       }
       fresh.add(_FreshLine(product: row, qty: l.qty));
@@ -167,28 +171,40 @@ class QuoteService {
       'total': total,
       'lines': [
         for (final f in fresh)
-          {'code': f.product.code, 'qty': f.qty, 'price': strategy.price(f.product)}
+          {
+            'code': f.product.code,
+            'qty': f.qty,
+            'price': strategy.price(f.product),
+          },
       ],
     });
 
     await quotes.db.transaction(() async {
-      await quotes.db.into(quotes.db.quotes).insert(QuotesCompanion.insert(
-            id: id,
-            companyId: company.companyId,
-            status: const Value('sent'),
-            totalRetail: Value(retail),
-            totalWholesale: Value(whole),
-            createdAt: now,
-          ));
-      for (final f in fresh) {
-        await items.db.into(items.db.quoteItems).insert(QuoteItemsCompanion.insert(
-              id: _newId(),
+      await quotes.db
+          .into(quotes.db.quotes)
+          .insert(
+            QuotesCompanion.insert(
+              id: id,
               companyId: company.companyId,
-              quoteId: id,
-              productId: f.product.id,
-              qty: Value(f.qty),
-              priceSnapshot: strategy.price(f.product),
-            ));
+              status: const Value('sent'),
+              totalRetail: Value(retail),
+              totalWholesale: Value(whole),
+              createdAt: now,
+            ),
+          );
+      for (final f in fresh) {
+        await items.db
+            .into(items.db.quoteItems)
+            .insert(
+              QuoteItemsCompanion.insert(
+                id: _newId(),
+                companyId: company.companyId,
+                quoteId: id,
+                productId: f.product.id,
+                qty: Value(f.qty),
+                priceSnapshot: strategy.price(f.product),
+              ),
+            );
       }
       await outbox.enqueue(
         entityType: 'quote',

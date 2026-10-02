@@ -33,10 +33,13 @@ void main() {
     test('foreign URIs rejected', () {
       // Host carries the first segment on custom schemes — NOT ours.
       expect(
-          deepLinkPath(Uri.parse('adawy://product/pack/stand-up-pouch')),
-          isNull);
-      expect(deepLinkPath(Uri.parse('https://adawy.com/product/pack/x')),
-          isNull);
+        deepLinkPath(Uri.parse('adawy://product/pack/stand-up-pouch')),
+        isNull,
+      );
+      expect(
+        deepLinkPath(Uri.parse('https://adawy.com/product/pack/x')),
+        isNull,
+      );
       expect(deepLinkPath(Uri.parse('adawy://other/product/x')), isNull);
     });
   });
@@ -88,13 +91,13 @@ void main() {
 
     testWidgets('unknown slug -> in-page 404, not a crash', (tester) async {
       await pump(tester, '/product/pack/not-a-real-slug');
-      expect(find.text(AppStrings('en').groupProductNotFound),
-          findsOneWidget);
+      expect(find.text(AppStrings('en').groupProductNotFound), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('unknown tenant -> localized not-found, not a crash',
-        (tester) async {
+    testWidgets('unknown tenant -> localized not-found, not a crash', (
+      tester,
+    ) async {
       await pump(tester, '/product/studio/anything');
       // TASK 34-S8 shape (shop/pack): the plain '404' became the localized
       // not-found view with a way home (the Home token appears twice —

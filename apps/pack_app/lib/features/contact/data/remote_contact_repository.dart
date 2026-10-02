@@ -19,14 +19,15 @@ class PackContactApiClient {
   PackContactApiClient({
     Dio? dio,
     SupabaseConfig config = SupabaseConfig.fromEnvironment,
-  })  : _dio = dio ??
-            DioFactory.create(
-              company: CompanyConfig('pack'),
-              secureStorage: SecureStorageService(),
-              baseUrl: '${config.url}/functions/v1',
-              apiKey: config.anonKey,
-            ),
-        _config = config;
+  }) : _dio =
+           dio ??
+           DioFactory.create(
+             company: CompanyConfig('pack'),
+             secureStorage: SecureStorageService(),
+             baseUrl: '${config.url}/functions/v1',
+             apiKey: config.anonKey,
+           ),
+       _config = config;
 
   final Dio _dio;
   final SupabaseConfig _config;
@@ -60,11 +61,11 @@ class RemoteContactRepository implements ContactRepository {
   /// four fields the function validates — the `website` honeypot must NEVER
   /// be sent (any submission carrying it is rejected 422).
   static Map<String, dynamic> payload(ContactMessage m) => {
-        'name': m.name,
-        'email': m.email,
-        'phone': m.phone,
-        'message': m.message,
-      };
+    'name': m.name,
+    'email': m.email,
+    'phone': m.phone,
+    'message': m.message,
+  };
 
   @override
   Future<ContactResult> submitContact(ContactMessage message) async {

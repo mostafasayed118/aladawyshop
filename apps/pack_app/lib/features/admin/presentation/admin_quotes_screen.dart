@@ -45,11 +45,9 @@ class AdminQuotesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => AdminQuotesCubit(
-        auth: auth,
-        repo: repo,
-        contactRepo: contactRepo,
-      )..boot(),
+      create: (_) =>
+          AdminQuotesCubit(auth: auth, repo: repo, contactRepo: contactRepo)
+            ..boot(),
       child: const _AdminQuotesView(),
     );
   }
@@ -96,7 +94,11 @@ class _AdminQuotesView extends StatelessWidget {
   /// Structural decision (sheet vs panel vs table) is a WINDOW decision;
   /// selection (panel update) is cubit state — the mobile sheet never
   /// touches it (same behavior as the old _onSelect/_openDetails).
-  void _onSelect(BuildContext context, AdminQuotesState state, PackAdminQuote q) {
+  void _onSelect(
+    BuildContext context,
+    AdminQuotesState state,
+    PackAdminQuote q,
+  ) {
     final window = AppBreakpoints.windowOf(MediaQuery.sizeOf(context).width);
     if (window == WindowSize.mobile) {
       _openDetails(context, q);
@@ -127,25 +129,25 @@ class _AdminQuotesView extends StatelessWidget {
       body: state.checkingSession
           ? const Center(child: CircularProgressIndicator())
           : !state.signedIn
-              ? _AdminLoginFormSection(state: state)
-              : Column(
-                  children: [
-                    _AdminTabBar(state: state),
-                    Expanded(
-                      child: state.tab == AdminTab.quotes
-                          ? _QuotesBody(
-                              state: state,
-                              window: window,
-                              onSelect: (q) => _onSelect(context, state, q),
-                              onCopy: (v) => _copy(context, v),
-                            )
-                          : ContactAdminSection(
-                              repo: cubit.contactRepo(),
-                              onUnauthorized: cubit.contactUnauthorized,
-                            ),
-                    ),
-                  ],
+          ? _AdminLoginFormSection(state: state)
+          : Column(
+              children: [
+                _AdminTabBar(state: state),
+                Expanded(
+                  child: state.tab == AdminTab.quotes
+                      ? _QuotesBody(
+                          state: state,
+                          window: window,
+                          onSelect: (q) => _onSelect(context, state, q),
+                          onCopy: (v) => _copy(context, v),
+                        )
+                      : ContactAdminSection(
+                          repo: cubit.contactRepo(),
+                          onUnauthorized: cubit.contactUnauthorized,
+                        ),
                 ),
+              ],
+            ),
     );
   }
 }

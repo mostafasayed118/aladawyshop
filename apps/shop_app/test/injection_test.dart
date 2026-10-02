@@ -33,8 +33,10 @@ void main() {
     expect(sl<PullEngine>(), isNotNull);
     // Second pull pair (QUOTES-PULL): quotes straight from PostgREST,
     // registered BESIDE the products pair (named instances).
-    expect(sl<PullTransport>(instanceName: 'quotesPull'),
-        isA<DioQuotesPullTransport>());
+    expect(
+      sl<PullTransport>(instanceName: 'quotesPull'),
+      isA<DioQuotesPullTransport>(),
+    );
     expect(sl<PullEngine>(instanceName: 'quotesPull'), isNotNull);
     expect(sl<ShopEndpoints>().quotesPath, '/rest/v1/quotes');
     expect(sl<ShopAuthUid>(), isNotNull);

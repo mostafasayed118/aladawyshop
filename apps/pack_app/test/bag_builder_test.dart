@@ -77,7 +77,9 @@ void main() {
       final cubit = BagBuilderCubit();
       cubit.goTo(7);
       expect(cubit.state.canProceed, isFalse);
-      cubit.updateSpec(cubit.state.spec.copyWith(firstName: 'أحمد', lastName: 'سيد'));
+      cubit.updateSpec(
+        cubit.state.spec.copyWith(firstName: 'أحمد', lastName: 'سيد'),
+      );
       expect(cubit.state.canProceed, isTrue);
     });
 
@@ -94,7 +96,9 @@ void main() {
     test('submit success stores the reference', () async {
       final cubit = BagBuilderCubit(repo: FakeRepo(QuoteSuccess('PK-T-1')));
       cubit.goTo(8);
-      cubit.updateSpec(cubit.state.spec.copyWith(email: 'a@b.com', phone: '123456'));
+      cubit.updateSpec(
+        cubit.state.spec.copyWith(email: 'a@b.com', phone: '123456'),
+      );
       await cubit.submit();
       expect(cubit.state.submittedRef, 'PK-T-1');
       expect(cubit.state.isDone, isTrue);
@@ -110,7 +114,9 @@ void main() {
     test('submit failure surfaces the typed failure', () async {
       final cubit = BagBuilderCubit(repo: FakeRepo(QuoteFailure()));
       cubit.goTo(8);
-      cubit.updateSpec(cubit.state.spec.copyWith(email: 'a@b.com', phone: '123456'));
+      cubit.updateSpec(
+        cubit.state.spec.copyWith(email: 'a@b.com', phone: '123456'),
+      );
       await cubit.submit();
       expect(cubit.state.failure, isNotNull);
       expect(cubit.state.isDone, isFalse);
@@ -180,7 +186,9 @@ void main() {
       // Scope to the step widget: PageView cache keeps other pages' fields
       // in the tree, so a bare byType would hit the wrong page.
       final aboutFields = find.descendant(
-          of: find.byType(AboutStep), matching: find.byType(TextFormField));
+        of: find.byType(AboutStep),
+        matching: find.byType(TextFormField),
+      );
       // Pump after every enterText: the nav button's onPressed closure is
       // built from the stale state until a frame flushes the rebuild.
       await tester.enterText(aboutFields.at(0), 'أحمد');
@@ -189,7 +197,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       await nextOnly(tester);
       final contactFields = find.descendant(
-          of: find.byType(ContactStep), matching: find.byType(TextFormField));
+        of: find.byType(ContactStep),
+        matching: find.byType(TextFormField),
+      );
       await tester.enterText(contactFields.at(0), 'ahmed@test.com');
       await tester.pump(const Duration(milliseconds: 100));
       await tester.enterText(contactFields.at(1), '123456');
@@ -207,7 +217,8 @@ void main() {
       expect(find.text('01'), findsOneWidget);
       expect(find.text(str.packStepLayers), findsOneWidget);
       final next = tester.widget<FilledButton>(
-          find.widgetWithText(FilledButton, str.packNext));
+        find.widgetWithText(FilledButton, str.packNext),
+      );
       expect(next.onPressed, isNull);
     });
 
@@ -216,7 +227,8 @@ void main() {
       await tester.tap(find.text('طبقتان'));
       await tester.pump(const Duration(milliseconds: 100));
       final next = tester.widget<FilledButton>(
-          find.widgetWithText(FilledButton, str.packNext));
+        find.widgetWithText(FilledButton, str.packNext),
+      );
       expect(next.onPressed, isNotNull);
       await nextOnly(tester);
       expect(find.text('02'), findsOneWidget);
@@ -236,7 +248,9 @@ void main() {
       expect(find.text(str.packStepLayers), findsOneWidget);
     });
 
-    testWidgets('summary sheet: empty then reflects selections', (tester) async {
+    testWidgets('summary sheet: empty then reflects selections', (
+      tester,
+    ) async {
       await pumpBuilder(tester);
 
       await tester.tap(find.byIcon(Icons.list_alt_rounded));
@@ -256,8 +270,9 @@ void main() {
       expect(find.text('طبقتان'), findsWidgets); // card + sheet row
     });
 
-    testWidgets('full walk: fill, submit, success screen with reference',
-        (tester) async {
+    testWidgets('full walk: fill, submit, success screen with reference', (
+      tester,
+    ) async {
       await pumpBuilder(tester);
       await walkOptionSteps(tester);
 
@@ -266,8 +281,10 @@ void main() {
       await fillAboutAndContact(tester);
 
       // Step 8: contact + submit.
-      expect(find.widgetWithText(FilledButton, str.packSubmitCta),
-          findsOneWidget);
+      expect(
+        find.widgetWithText(FilledButton, str.packSubmitCta),
+        findsOneWidget,
+      );
       await submitAndAwait(tester);
 
       expect(find.text(str.packSuccessTitle), findsOneWidget);
@@ -280,8 +297,9 @@ void main() {
       await fillAboutAndContact(tester);
       await submitAndAwait(tester);
 
-      await tester
-          .tap(find.widgetWithText(FilledButton, str.packSuccessNewQuote));
+      await tester.tap(
+        find.widgetWithText(FilledButton, str.packSuccessNewQuote),
+      );
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('01'), findsOneWidget);
@@ -300,8 +318,9 @@ void main() {
       expect(find.text(str.packHeroTitle), findsOneWidget);
     });
 
-    testWidgets('product detail CTA hands the slug to the builder',
-        (tester) async {
+    testWidgets('product detail CTA hands the slug to the builder', (
+      tester,
+    ) async {
       // First-time open: home -> catalog -> detail -> CTA. The BlocProvider
       // only runs create once per branch, so a pre-visited builder tab would
       // never re-apply the ?from param (draft preservation is intentional).
@@ -312,20 +331,24 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
       // The product name also matches a category chip label; tap the card.
-      await tester.tap(find
-          .descendant(
-            of: find.byType(ProductCard),
-            matching: find.text(products.first.nameAr),
-          )
-          .first);
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(ProductCard),
+              matching: find.text(products.first.nameAr),
+            )
+            .first,
+      );
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.tap(find.text(str.packCtaQuote));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.text('${str.packBuilderFrom} ${products.first.slug}'),
-          findsOneWidget);
+      expect(
+        find.text('${str.packBuilderFrom} ${products.first.slug}'),
+        findsOneWidget,
+      );
     });
   });
 }

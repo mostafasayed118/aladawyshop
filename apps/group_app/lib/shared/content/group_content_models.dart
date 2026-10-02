@@ -92,7 +92,11 @@ class TimelineMilestone {
   final String year;
   final BiText title;
   final BiText body;
-  const TimelineMilestone({required this.year, required this.title, required this.body});
+  const TimelineMilestone({
+    required this.year,
+    required this.title,
+    required this.body,
+  });
 }
 
 /// One ecosystem company. The site claims ten public companies but only

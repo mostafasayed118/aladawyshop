@@ -23,9 +23,14 @@ class SyncReport {
   final List<AckedPush> acked;
   final int attempted;
   final int failed;
-  const SyncReport({required this.acked, required this.attempted, required this.failed});
+  const SyncReport({
+    required this.acked,
+    required this.attempted,
+    required this.failed,
+  });
 
-  factory SyncReport.empty() => const SyncReport(acked: [], attempted: 0, failed: 0);
+  factory SyncReport.empty() =>
+      const SyncReport(acked: [], attempted: 0, failed: 0);
 }
 
 /// Trigger-driven push engine: drains `pending` outbox rows to the server.
@@ -98,7 +103,9 @@ class SyncEngine {
     final now = _clock();
     final candidates = await outbox.nextBatch(batchSize);
     final eligible = candidates
-        .where((r) => r.status == OutboxStatus.pending && _backoffElapsed(r, now))
+        .where(
+          (r) => r.status == OutboxStatus.pending && _backoffElapsed(r, now),
+        )
         .toList();
     if (eligible.isEmpty) return SyncReport.empty();
 
@@ -124,29 +131,40 @@ class SyncEngine {
               await outbox.markFailed(row.id, 'missing_row_verdict');
             } else if (verdict.ok) {
               ackedIds.add(row.id);
-              acked.add(AckedPush(
-                outboxId: row.id,
-                serverId: verdict.serverId!,
-                serverUpdatedAt: verdict.serverUpdatedAt!,
-              ));
+              acked.add(
+                AckedPush(
+                  outboxId: row.id,
+                  serverId: verdict.serverId!,
+                  serverUpdatedAt: verdict.serverUpdatedAt!,
+                ),
+              );
             } else if (verdict.retryable) {
               failed++;
               await outbox.markFailed(row.id, verdict.error ?? 'row_retryable');
             } else {
               failed++;
-              await outbox.markFailedFinal(row.id, verdict.error ?? 'row_final');
+              await outbox.markFailedFinal(
+                row.id,
+                verdict.error ?? 'row_final',
+              );
             }
           }
           await outbox.markAckedAll(ackedIds);
         case BatchPushStatus.retryable:
           failed += chunk.length;
           for (final row in chunk) {
-            await outbox.markFailed(row.id, outcome.message ?? 'batch_retryable');
+            await outbox.markFailed(
+              row.id,
+              outcome.message ?? 'batch_retryable',
+            );
           }
         case BatchPushStatus.rejected:
           failed += chunk.length;
           for (final row in chunk) {
-            await outbox.markFailedFinal(row.id, outcome.message ?? 'batch_rejected');
+            await outbox.markFailedFinal(
+              row.id,
+              outcome.message ?? 'batch_rejected',
+            );
           }
       }
     }
@@ -183,10 +201,14 @@ class SyncEngine {
   /// Pure eligibility check — unit-testable without I/O.
   static bool backoffElapsed(SyncOutboxData row, DateTime now) {
     if (row.retryCount <= 0) return true;
-    final backoff = backoffs[(row.retryCount - 1).clamp(0, backoffs.length - 1)];
-    final nextAt = DateTime.fromMillisecondsSinceEpoch(row.updatedAt).add(backoff);
+    final backoff =
+        backoffs[(row.retryCount - 1).clamp(0, backoffs.length - 1)];
+    final nextAt = DateTime.fromMillisecondsSinceEpoch(
+      row.updatedAt,
+    ).add(backoff);
     return !now.isBefore(nextAt);
   }
 
-  bool _backoffElapsed(SyncOutboxData row, DateTime now) => backoffElapsed(row, now);
+  bool _backoffElapsed(SyncOutboxData row, DateTime now) =>
+      backoffElapsed(row, now);
 }

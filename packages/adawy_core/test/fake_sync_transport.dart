@@ -9,7 +9,10 @@ class FakeSyncTransport extends SyncTransport {
 
   FakeSyncTransport({
     Map<String, PushOutcome>? script,
-    this.defaultOutcome = const PushSuccess(serverId: 'srv', serverUpdatedAt: 1),
+    this.defaultOutcome = const PushSuccess(
+      serverId: 'srv',
+      serverUpdatedAt: 1,
+    ),
   }) : script = script ?? {};
 
   @override

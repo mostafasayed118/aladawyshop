@@ -64,12 +64,12 @@ class _FakeBoundary implements ChatAuthBoundary {
 }
 
 ResponseBody _json(Object body, int status) => ResponseBody.fromString(
-      jsonEncode(body),
-      status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
+  jsonEncode(body),
+  status,
+  headers: {
+    Headers.contentTypeHeader: [Headers.jsonContentType],
+  },
+);
 
 Dio _dioWith(_ScriptedAdapter adapter) =>
     Dio(BaseOptions(baseUrl: 'https://proj.supabase.co'))
@@ -78,12 +78,11 @@ Dio _dioWith(_ScriptedAdapter adapter) =>
 SupabaseChatSendGateway _gateway(
   _ScriptedAdapter adapter, {
   String? token = 'test-jwt',
-}) =>
-    SupabaseChatSendGateway(
-      dio: _dioWith(adapter),
-      anonKey: 'anon-test-key',
-      authBoundary: _FakeBoundary(token),
-    );
+}) => SupabaseChatSendGateway(
+  dio: _dioWith(adapter),
+  anonKey: 'anon-test-key',
+  authBoundary: _FakeBoundary(token),
+);
 
 Future<void> _pumpComposer(
   WidgetTester tester, {
@@ -149,13 +148,15 @@ void main() {
     expect(await _gateway(adapter).send('c1', 'hi'), isA<ChatSendFailed>());
   });
 
-  test('403 conversation_closed → failed (generic message, no new l10n)',
-      () async {
-    final adapter = _ScriptedAdapter(
-      (_) async => _json({'error': 'conversation_closed'}, 403),
-    );
-    expect(await _gateway(adapter).send('c1', 'hi'), isA<ChatSendFailed>());
-  });
+  test(
+    '403 conversation_closed → failed (generic message, no new l10n)',
+    () async {
+      final adapter = _ScriptedAdapter(
+        (_) async => _json({'error': 'conversation_closed'}, 403),
+      );
+      expect(await _gateway(adapter).send('c1', 'hi'), isA<ChatSendFailed>());
+    },
+  );
 
   test('422 invalid_text → failed', () async {
     final adapter = _ScriptedAdapter(
@@ -199,16 +200,18 @@ void main() {
     expect(adapter.requests, isEmpty);
   });
 
-  test('Mock path untouched: MockChatSendGateway still scripts verdicts',
-      () async {
-    final mock = MockChatSendGateway(
-      verdicts: const [ChatSendFailed(), ChatSendSent()],
-    );
-    expect(await mock.send('c1', 'a'), isA<ChatSendFailed>());
-    expect(await mock.send('c1', 'b'), isA<ChatSendSent>());
-    // Beyond the script: default always-sent verdict intact.
-    expect(await mock.send('c1', 'c'), isA<ChatSendSent>());
-  });
+  test(
+    'Mock path untouched: MockChatSendGateway still scripts verdicts',
+    () async {
+      final mock = MockChatSendGateway(
+        verdicts: const [ChatSendFailed(), ChatSendSent()],
+      );
+      expect(await mock.send('c1', 'a'), isA<ChatSendFailed>());
+      expect(await mock.send('c1', 'b'), isA<ChatSendSent>());
+      // Beyond the script: default always-sent verdict intact.
+      expect(await mock.send('c1', 'c'), isA<ChatSendSent>());
+    },
+  );
 
   testWidgets('composer DEFAULT resolves DI → the REAL gateway sends (fake '
       'HTTP, no injection)', (tester) async {
@@ -242,8 +245,9 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('explicit Mock gateway still drops in (Mock stays for tests)',
-      (tester) async {
+  testWidgets('explicit Mock gateway still drops in (Mock stays for tests)', (
+    tester,
+  ) async {
     await _pumpComposer(tester, gateway: MockChatSendGateway());
     await tester.enterText(find.byType(TextField), 'mock hi');
     await tester.pump();

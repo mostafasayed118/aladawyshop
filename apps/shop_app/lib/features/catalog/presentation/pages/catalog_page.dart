@@ -135,10 +135,12 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                 // guided, not a blank void under live chips.
                 if (s.visible.isEmpty)
                   SliverToBoxAdapter(
-                    child: _EmptyResults(onClearFilters: () {
-                      _clearSearch();
-                      cubit.pickCategory('');
-                    }),
+                    child: _EmptyResults(
+                      onClearFilters: () {
+                        _clearSearch();
+                        cubit.pickCategory('');
+                      },
+                    ),
                   ),
                 _ProductGrid(products: s.visible, strategy: s.strategy),
               ],
@@ -188,10 +190,7 @@ class _TierSwitchCard extends StatelessWidget {
         ? scheme.primary
         : scheme.secondary;
     return GlassCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 10,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(
         children: [
           Container(
@@ -209,16 +208,8 @@ class _TierSwitchCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              str.wholesale,
-              style: tt.titleSmall,
-            ),
-          ),
-          Switch(
-            value: wholesale,
-            onChanged: onToggle,
-          ),
+          Expanded(child: Text(str.wholesale, style: tt.titleSmall)),
+          Switch(value: wholesale, onChanged: onToggle),
         ],
       ),
     );
@@ -332,11 +323,7 @@ class _EmptyResults extends StatelessWidget {
             color: scheme.onSurfaceVariant,
           ),
           const SizedBox(height: AppSpacing.md),
-          Text(
-            str.noResults,
-            textAlign: TextAlign.center,
-            style: tt.bodyLarge,
-          ),
+          Text(str.noResults, textAlign: TextAlign.center, style: tt.bodyLarge),
           const SizedBox(height: AppSpacing.md),
           FilledButton.tonal(
             onPressed: onClearFilters,

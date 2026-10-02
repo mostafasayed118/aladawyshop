@@ -100,10 +100,12 @@ class _QuotePageState extends State<QuotePage> {
       final file = File('${dir.path}/quote-$stamp.pdf');
       await file.writeAsBytes(bytes);
       if (!mounted) return;
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile(file.path, mimeType: 'application/pdf')],
-        text: context.str.quoteShareCover,
-      ));
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'application/pdf')],
+          text: context.str.quoteShareCover,
+        ),
+      );
     } catch (e, s) {
       if (mounted) setState(() => _error = appErrorMessage(e, stack: s));
     }
@@ -158,11 +160,15 @@ class _QuotePageState extends State<QuotePage> {
         cart.remove(code);
       }
       if (!mounted) return;
-      setState(() => _error = context.str.quoteStrippedVanished(e.codes.join(', ')));
+      setState(
+        () => _error = context.str.quoteStrippedVanished(e.codes.join(', ')),
+      );
     } on QuoteSoftDeletedException catch (e) {
       // S-15 G4: soft-deleted lines block the whole submit — cart retained.
       if (!mounted) return;
-      setState(() => _error = context.str.quoteBlockedDeleted(e.codes.join(', ')));
+      setState(
+        () => _error = context.str.quoteBlockedDeleted(e.codes.join(', ')),
+      );
     } on QuoteFloorException catch (e) {
       // S-15: minQty/qtyMultiple floors block — each line names code + floor.
       if (!mounted) return;
@@ -183,7 +189,9 @@ class _QuotePageState extends State<QuotePage> {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final wholesale = context.select<CatalogCubit, bool>((c) => c.state.wholesale);
+    final wholesale = context.select<CatalogCubit, bool>(
+      (c) => c.state.wholesale,
+    );
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.quoteTitle,
@@ -198,12 +206,16 @@ class _QuotePageState extends State<QuotePage> {
                   IconButton(
                     tooltip: str.pdfPreview,
                     icon: const Icon(Icons.picture_as_pdf_outlined),
-                    onPressed: disabled ? null : () => _previewPdf(cubit, wholesale),
+                    onPressed: disabled
+                        ? null
+                        : () => _previewPdf(cubit, wholesale),
                   ),
                   IconButton(
                     tooltip: str.pdfShare,
                     icon: const Icon(Icons.share_outlined),
-                    onPressed: disabled ? null : () => _sharePdf(cubit, wholesale),
+                    onPressed: disabled
+                        ? null
+                        : () => _sharePdf(cubit, wholesale),
                   ),
                 ],
               );
@@ -224,11 +236,17 @@ class _QuotePageState extends State<QuotePage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (_error != null)
-                      Text(_error!,
-                          textAlign: TextAlign.center,
-                          style: tt.bodySmall?.copyWith(color: scheme.error)),
+                      Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: tt.bodySmall?.copyWith(color: scheme.error),
+                      ),
                     if (_error != null) const SizedBox(height: AppSpacing.sm),
-                    Text(str.quoteEmpty, textAlign: TextAlign.center, style: tt.bodyLarge),
+                    Text(
+                      str.quoteEmpty,
+                      textAlign: TextAlign.center,
+                      style: tt.bodyLarge,
+                    ),
                   ],
                 ),
               ),
@@ -240,63 +258,76 @@ class _QuotePageState extends State<QuotePage> {
               if (_error != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: Text(_error!,
-                      style: tt.bodySmall?.copyWith(color: scheme.error)),
+                  child: Text(
+                    _error!,
+                    style: tt.bodySmall?.copyWith(color: scheme.error),
+                  ),
                 ),
               Expanded(
                 child: ListView.separated(
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   itemCount: cart.lines.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-                  itemBuilder: (_, i) => _line(context, cubit, cart.lines[i], strategy),
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpacing.sm),
+                  itemBuilder: (_, i) =>
+                      _line(context, cubit, cart.lines[i], strategy),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.xl),
                 child: GlassCard(
                   child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Text(str.total, style: tt.titleMedium),
-                        const SizedBox(width: AppSpacing.sm),
-                        // TASK 34-S4: the active tier rides beside the total —
-                        // a price without its tier is ambiguous. It follows
-                        // the catalog switch (the context.select above is the
-                        // single source); flipping it there reprices and
-                        // relabels this chip together.
-                        Chip(
-                          label: Text(wholesale ? str.wholesale : str.retail),
-                          visualDensity: VisualDensity.compact,
-                          labelStyle:
-                              tt.labelMedium?.copyWith(fontWeight: FontWeight.w700),
-                          backgroundColor: scheme.surfaceContainerHighest
-                              .withValues(alpha: 0.6),
-                        ),
-                        const Spacer(),
-                        Text(
+                    children: [
+                      Row(
+                        children: [
+                          Text(str.total, style: tt.titleMedium),
+                          const SizedBox(width: AppSpacing.sm),
+                          // TASK 34-S4: the active tier rides beside the total —
+                          // a price without its tier is ambiguous. It follows
+                          // the catalog switch (the context.select above is the
+                          // single source); flipping it there reprices and
+                          // relabels this chip together.
+                          Chip(
+                            label: Text(wholesale ? str.wholesale : str.retail),
+                            visualDensity: VisualDensity.compact,
+                            labelStyle: tt.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                            backgroundColor: scheme.surfaceContainerHighest
+                                .withValues(alpha: 0.6),
+                          ),
+                          const Spacer(),
+                          Text(
                             '${cart.total(strategy).toStringAsFixed(0)} ${str.egp}',
-                            style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: _sending ? null : () => _send(cubit, wholesale),
-                        icon: _sending
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(Icons.send_rounded),
-                        label: Text(str.quoteSend),
+                            style: tt.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: _sending
+                              ? null
+                              : () => _send(cubit, wholesale),
+                          icon: _sending
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.send_rounded),
+                          label: Text(str.quoteSend),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
             ],
           );
         },
@@ -304,7 +335,12 @@ class _QuotePageState extends State<QuotePage> {
     );
   }
 
-  Widget _line(BuildContext context, CartCubit cubit, CartLine l, PriceStrategy strategy) {
+  Widget _line(
+    BuildContext context,
+    CartCubit cubit,
+    CartLine l,
+    PriceStrategy strategy,
+  ) {
     final str = context.str;
     final tt = Theme.of(context).textTheme;
     final p = l.product;
@@ -318,8 +354,10 @@ class _QuotePageState extends State<QuotePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(str.productName(p.nameAr, p.nameEn), style: tt.titleSmall),
-                Text('#${p.code} • ${price.toStringAsFixed(0)} ${str.egp}',
-                    style: tt.bodySmall),
+                Text(
+                  '#${p.code} • ${price.toStringAsFixed(0)} ${str.egp}',
+                  style: tt.bodySmall,
+                ),
               ],
             ),
           ),

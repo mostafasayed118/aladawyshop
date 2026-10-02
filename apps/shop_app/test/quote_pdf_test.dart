@@ -66,15 +66,14 @@ void main() {
   });
 
   test('compressed production output is a valid smaller PDF', () async {
-    Future<Uint8List> build({required bool compress}) async =>
-        buildQuotePdf(
-          fontBytes: await fontBytes(),
-          str: const AppStrings('ar'),
-          lines: lines,
-          wholesale: false,
-          issuedAt: DateTime(2026, 9, 29),
-          compress: compress,
-        );
+    Future<Uint8List> build({required bool compress}) async => buildQuotePdf(
+      fontBytes: await fontBytes(),
+      str: const AppStrings('ar'),
+      lines: lines,
+      wholesale: false,
+      issuedAt: DateTime(2026, 9, 29),
+      compress: compress,
+    );
     final zipped = await build(compress: true);
     final plain = await build(compress: false);
     expect(String.fromCharCodes(zipped.take(5)), '%PDF-');

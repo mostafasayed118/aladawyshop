@@ -29,16 +29,14 @@ void main() {
       expect(values.last, 0.0);
     });
 
-    test('every sampled position stays within 0..1 (no NaN, no >1, no <0)',
-        () {
+    test('every sampled position stays within 0..1 (no NaN, no >1, no <0)', () {
       for (var dy = -100000.0; dy <= 100000; dy += 137.0) {
         final e = timelineExplodeFactor(dy, 812);
         expect(e, inInclusiveRange(0.0, 1.0));
       }
     });
 
-    test('degenerate viewports never explode (guard against 0-division)',
-        () {
+    test('degenerate viewports never explode (guard against 0-division)', () {
       expect(timelineExplodeFactor(0, 0), 0.0);
       expect(timelineExplodeFactor(100, 0), 0.0);
       expect(timelineExplodeFactor(100, -50), 0.0);

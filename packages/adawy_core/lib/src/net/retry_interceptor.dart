@@ -25,8 +25,10 @@ class RetryInterceptor extends Interceptor {
   final Future<void> Function(Duration) _sleeper;
 
   /// [sleeper] is injectable so tests never wait out the real backoff.
-  RetryInterceptor(this._dio, {Future<void> Function(Duration) sleeper = Future.delayed})
-      : _sleeper = sleeper;
+  RetryInterceptor(
+    this._dio, {
+    Future<void> Function(Duration) sleeper = Future.delayed,
+  }) : _sleeper = sleeper;
 
   /// Pure decision function — unit-testable without a Dio instance.
   static bool shouldRetry(DioException err) {
@@ -37,8 +39,7 @@ class RetryInterceptor extends Interceptor {
       DioExceptionType.connectionTimeout ||
       DioExceptionType.sendTimeout ||
       DioExceptionType.receiveTimeout ||
-      DioExceptionType.connectionError =>
-        true,
+      DioExceptionType.connectionError => true,
       _ => false,
     };
   }

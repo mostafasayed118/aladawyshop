@@ -31,5 +31,6 @@ class WholesaleStrategy implements PriceStrategy {
 /// (product_card / product_detail_page, T2); this extension is where it now
 /// lives so the next screen cannot drift from it.
 extension ProductWholesale on Product {
-  bool get isWholesaleItem => wholesalePrice != null && wholesalePrice! < retailPrice;
+  bool get isWholesaleItem =>
+      wholesalePrice != null && wholesalePrice! < retailPrice;
 }

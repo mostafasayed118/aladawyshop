@@ -46,11 +46,8 @@ class FakeSocket implements ChatRealtimeSocket {
   ChatRealtimeSubscription subscribeCustomerConversations({
     required String customerId,
     required void Function(Map<String, dynamic> newRow) onChange,
-  }) => _bind(
-    'conversations:$customerId',
-    'conversations:$customerId',
-    onChange,
-  );
+  }) =>
+      _bind('conversations:$customerId', 'conversations:$customerId', onChange);
 
   @override
   Future<void> close() async {}
@@ -101,10 +98,7 @@ void main() {
     await cache.upsertConversation(_conversation(id: id));
     final cubit = ChatInboxCubit(cache);
     await cubit.select(id);
-    await service.startForCustomer(
-      customerId: 'cust-1',
-      accessToken: 'jwt-a',
-    );
+    await service.startForCustomer(customerId: 'cust-1', accessToken: 'jwt-a');
     return cubit;
   }
 
@@ -122,21 +116,20 @@ void main() {
     await cubit.close();
   });
 
-  test('live message event lands in the open thread (no manual refresh)',
-      () async {
-    final cubit = await openThread('c1');
-    await cubit.watchThread(service);
-    expect(cubit.state.messages, isEmpty);
+  test(
+    'live message event lands in the open thread (no manual refresh)',
+    () async {
+      final cubit = await openThread('c1');
+      await cubit.watchThread(service);
+      expect(cubit.state.messages, isEmpty);
 
-    socket.emit('messages:c1', _messageRow(id: 'm1'));
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+      socket.emit('messages:c1', _messageRow(id: 'm1'));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
 
-    expect(
-      cubit.state.messages.map((m) => m.id).toList(),
-      ['m1'],
-    );
-    await cubit.close();
-  });
+      expect(cubit.state.messages.map((m) => m.id).toList(), ['m1']);
+      await cubit.close();
+    },
+  );
 
   test('events for OTHER threads do not touch the open thread', () async {
     final cubit = await openThread('c1');
@@ -163,22 +156,24 @@ void main() {
     await cubit.close();
   });
 
-  test('unwatchThread cancels the subscription; later events ignored',
-      () async {
-    final cubit = await openThread('c1');
-    await cubit.watchThread(service);
-    // subscriptions[0] is the customer conversation feed; last is this
-    // thread's message feed.
-    final sub = socket.subscriptions.last;
+  test(
+    'unwatchThread cancels the subscription; later events ignored',
+    () async {
+      final cubit = await openThread('c1');
+      await cubit.watchThread(service);
+      // subscriptions[0] is the customer conversation feed; last is this
+      // thread's message feed.
+      final sub = socket.subscriptions.last;
 
-    await cubit.unwatchThread();
-    expect(sub.cancelled, isTrue);
+      await cubit.unwatchThread();
+      expect(sub.cancelled, isTrue);
 
-    socket.emit('messages:c1', _messageRow(id: 'm1'));
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    expect(cubit.state.messages, isEmpty);
-    await cubit.close();
-  });
+      socket.emit('messages:c1', _messageRow(id: 'm1'));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(cubit.state.messages, isEmpty);
+      await cubit.close();
+    },
+  );
 
   test('close detaches the live feed', () async {
     final cubit = await openThread('c1');

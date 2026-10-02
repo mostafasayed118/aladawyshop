@@ -4,6 +4,7 @@
 library;
 
 import 'group_content_models.dart';
+
 class LaminateLayerInfo {
   final int index;
   final String code;
@@ -45,13 +46,13 @@ class PackProductInfo {
 
   /// Unified search-strip entry (ProductCard/search consumers).
   CatalogHit get hit => CatalogHit(
-        companyId: companyId,
-        slug: slug,
-        isShop: false,
-        name: name,
-        categoryKey: category,
-        image: image,
-      );
+    companyId: companyId,
+    slug: slug,
+    isShop: false,
+    name: name,
+    categoryKey: category,
+    image: image,
+  );
 }
 
 /// One shop item (aladawyshop.com B2B shelf). category/unit are the site's
@@ -91,13 +92,13 @@ class ShopItemInfo {
 
   /// Unified search-strip entry (ProductCard/search consumers).
   CatalogHit get hit => CatalogHit(
-        companyId: companyId,
-        slug: code,
-        isShop: true,
-        name: name,
-        categoryKey: category,
-        image: image,
-      );
+    companyId: companyId,
+    slug: code,
+    isShop: true,
+    name: name,
+    categoryKey: category,
+    image: image,
+  );
 }
 
 /// Everything the catalogs feature: pack products + shop items + the
@@ -138,9 +139,7 @@ class CatalogHit {
 
   @override
   bool operator ==(Object other) =>
-      other is CatalogHit &&
-      other.companyId == companyId &&
-      other.slug == slug;
+      other is CatalogHit && other.companyId == companyId && other.slug == slug;
 
   @override
   int get hashCode => Object.hash(companyId, slug);

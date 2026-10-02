@@ -47,13 +47,16 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
   );
   sl.registerSingleton<AuthConfig>(authConfig);
   sl.registerLazySingleton(
-      () => AuthRepository(
-            sl<SecureStorageService>(),
-            sl<AuthConfig>(),
-            null, // LocalAuthentication default
-            sl<SupabaseAuthClient>(), // real sign-in; demo gate is the fallback
-          ));
-  sl.registerFactory(() => AuthCubit(sl<AuthRepository>(), sl<SecureStorageService>()));
+    () => AuthRepository(
+      sl<SecureStorageService>(),
+      sl<AuthConfig>(),
+      null, // LocalAuthentication default
+      sl<SupabaseAuthClient>(), // real sign-in; demo gate is the fallback
+    ),
+  );
+  sl.registerFactory(
+    () => AuthCubit(sl<AuthRepository>(), sl<SecureStorageService>()),
+  );
 
   // Sync stack — every endpoint from config, never hardcoded.
   // Live Supabase backend (project `aladawyshop`). The anon key rides the
@@ -72,23 +75,29 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
 
   // Real Supabase sign-in. `AuthRepository` (demo gate) stays registered for
   // the local screens; this client is the one that yields a usable JWT.
-  sl.registerLazySingleton<SupabaseAuthClient>(() => SupabaseAuthClient(
-        dio: sl<Dio>(),
-        supabaseUrl: sl<SupabaseConfig>().url,
-        anonKey: sl<SupabaseConfig>().anonKey,
-      ));
+  sl.registerLazySingleton<SupabaseAuthClient>(
+    () => SupabaseAuthClient(
+      dio: sl<Dio>(),
+      supabaseUrl: sl<SupabaseConfig>().url,
+      anonKey: sl<SupabaseConfig>().anonKey,
+    ),
+  );
 
-  sl.registerLazySingleton<SyncTransport>(() => DioSyncTransport(
-        dio: sl<Dio>(),
-        endpoint: sl<ShopEndpoints>().pushPath,
-      ));
+  sl.registerLazySingleton<SyncTransport>(
+    () => DioSyncTransport(
+      dio: sl<Dio>(),
+      endpoint: sl<ShopEndpoints>().pushPath,
+    ),
+  );
   // Pull goes through the Postgres RPC (POST /rest/v1/rpc/<fn>): the function
   // pages on the composite `(updated_at, id)` cursor server-side.
-  sl.registerLazySingleton<PullTransport>(() => DioRpcPullTransport.withConfig(
-        dio: sl<Dio>(),
-        endpoint: sl<ShopEndpoints>().pullPath,
-        company: sl<CompanyConfig>(),
-      ));
+  sl.registerLazySingleton<PullTransport>(
+    () => DioRpcPullTransport.withConfig(
+      dio: sl<Dio>(),
+      endpoint: sl<ShopEndpoints>().pullPath,
+      company: sl<CompanyConfig>(),
+    ),
+  );
   // SECOND pull pair (TASK QUOTES-PULL): the quotes table straight from
   // PostgREST (no read RPC exists). Named registrations so both engine
   // pairs coexist; the unnamed pair above stays the products default.
@@ -109,9 +118,13 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
   );
 
   // Auth-uid seam for quote owner attribution (offline JWT decode).
-  sl.registerLazySingleton(() => ShopAuthUid.fromStorage(sl<SecureStorageService>()));
+  sl.registerLazySingleton(
+    () => ShopAuthUid.fromStorage(sl<SecureStorageService>()),
+  );
 
-  final db = dbOverride ?? AppDatabase(NativeDatabase.createInBackground(await _dbFile()));
+  final db =
+      dbOverride ??
+      AppDatabase(NativeDatabase.createInBackground(await _dbFile()));
   // Registered BOTH ways: SyncSchemaDb for the sync stack (OutboxService /
   // engines take the narrow contract) and AppDatabase for domain repos.
   sl.registerSingleton<SyncSchemaDb>(db);
@@ -121,48 +134,73 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
   if (dbOverride == null) {
     await seedSupplies(db, company);
   }
-  sl.registerLazySingleton(() => OutboxService(db: sl<SyncSchemaDb>(), company: sl<CompanyConfig>()));
   sl.registerLazySingleton(
-      () => SyncEngine(outbox: sl<OutboxService>(), transport: sl<SyncTransport>()));
+    () => OutboxService(db: sl<SyncSchemaDb>(), company: sl<CompanyConfig>()),
+  );
   sl.registerLazySingleton(
-      () => PullEngine(outbox: sl<OutboxService>(), transport: sl<PullTransport>()));
+    () =>
+        SyncEngine(outbox: sl<OutboxService>(), transport: sl<SyncTransport>()),
+  );
   sl.registerLazySingleton(
-      () => ProductRepository(db: sl<AppDatabase>(), company: sl<CompanyConfig>()));
+    () =>
+        PullEngine(outbox: sl<OutboxService>(), transport: sl<PullTransport>()),
+  );
   sl.registerLazySingleton(
-      () => QuoteRepository(db: sl<AppDatabase>(), company: sl<CompanyConfig>()));
+    () =>
+        ProductRepository(db: sl<AppDatabase>(), company: sl<CompanyConfig>()),
+  );
   sl.registerLazySingleton(
-      () => QuoteItemRepository(db: sl<AppDatabase>(), company: sl<CompanyConfig>()));
-  sl.registerLazySingleton(() => QuoteService(
-        quotes: sl(),
-        items: sl(),
-        products: sl(),
-        outbox: sl(),
-        company: sl(),
-        resolveUid: sl<ShopAuthUid>().uid,
-      ));
+    () => QuoteRepository(db: sl<AppDatabase>(), company: sl<CompanyConfig>()),
+  );
+  sl.registerLazySingleton(
+    () => QuoteItemRepository(
+      db: sl<AppDatabase>(),
+      company: sl<CompanyConfig>(),
+    ),
+  );
+  sl.registerLazySingleton(
+    () => QuoteService(
+      quotes: sl(),
+      items: sl(),
+      products: sl(),
+      outbox: sl(),
+      company: sl(),
+      resolveUid: sl<ShopAuthUid>().uid,
+    ),
+  );
   // S-15 G1: draft-cart durability — device-local table + fresh-shelf
   // resolver handed to every CartCubit (restore at shell boot, debounced
   // saves, post-submit clear).
-  sl.registerLazySingleton<CartDraftStore>(() => DriftCartDraftStore(sl<AppDatabase>()));
-  sl.registerFactory(() => CartCubit(
-        drafts: sl<CartDraftStore>(),
-        products: sl<ProductRepository>(),
-        quotes: sl<QuoteService>(),
-      ));
+  sl.registerLazySingleton<CartDraftStore>(
+    () => DriftCartDraftStore(sl<AppDatabase>()),
+  );
+  sl.registerFactory(
+    () => CartCubit(
+      drafts: sl<CartDraftStore>(),
+      products: sl<ProductRepository>(),
+      quotes: sl<QuoteService>(),
+    ),
+  );
   // Sync UI stack (§8 + §3 triggers). Connectivity is a DEMO-ONLY manual
   // switch until `connectivity_plus` lands (same policy as AuthConfig).
   sl.registerSingleton(ManualConnectivity());
-  sl.registerFactory(() => SyncCubit(
-        push: sl(),
-        pull: sl(),
-        quotesPull: sl<PullEngine>(instanceName: 'quotesPull'),
-        quotesApply: (records) => applyQuoteRecords(
-            sl<AppDatabase>(), sl<CompanyConfig>(), sl<OutboxService>(), records),
-        outbox: sl(),
-        connectivity: sl(),
-        productsApply: (records) =>
-            applyProductRecords(sl<AppDatabase>(), sl<CompanyConfig>(), records),
-      ));
+  sl.registerFactory(
+    () => SyncCubit(
+      push: sl(),
+      pull: sl(),
+      quotesPull: sl<PullEngine>(instanceName: 'quotesPull'),
+      quotesApply: (records) => applyQuoteRecords(
+        sl<AppDatabase>(),
+        sl<CompanyConfig>(),
+        sl<OutboxService>(),
+        records,
+      ),
+      outbox: sl(),
+      connectivity: sl(),
+      productsApply: (records) =>
+          applyProductRecords(sl<AppDatabase>(), sl<CompanyConfig>(), records),
+    ),
+  );
 }
 
 Future<File> _dbFile() async {

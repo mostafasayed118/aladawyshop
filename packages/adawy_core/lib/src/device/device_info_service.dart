@@ -15,7 +15,7 @@ abstract class DeviceInfoReader {
 class PlatformDeviceInfoReader implements DeviceInfoReader {
   final DeviceInfoPlugin _plugin;
   PlatformDeviceInfoReader([DeviceInfoPlugin? plugin])
-      : _plugin = plugin ?? DeviceInfoPlugin();
+    : _plugin = plugin ?? DeviceInfoPlugin();
 
   @override
   Future<String> readLabel() async {
@@ -39,7 +39,7 @@ class PlatformDeviceInfoReader implements DeviceInfoReader {
 class DeviceInfoService {
   final DeviceInfoReader _reader;
   DeviceInfoService({DeviceInfoReader? reader})
-      : _reader = reader ?? PlatformDeviceInfoReader();
+    : _reader = reader ?? PlatformDeviceInfoReader();
 
   Future<String> getDeviceLabel() => _reader.readLabel();
 }

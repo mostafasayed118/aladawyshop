@@ -17,15 +17,9 @@ class CatalogCubit extends Cubit<CatalogState> {
     emit(state.copyWith(status: CatalogStatus.loading));
     try {
       final content = await _repo.load();
-      emit(state.copyWith(
-        status: CatalogStatus.ready,
-        content: content,
-      ));
+      emit(state.copyWith(status: CatalogStatus.ready, content: content));
     } on FormatException catch (e) {
-      emit(state.copyWith(
-        status: CatalogStatus.failure,
-        failure: e.message,
-      ));
+      emit(state.copyWith(status: CatalogStatus.failure, failure: e.message));
     }
   }
 }
@@ -40,11 +34,7 @@ class CatalogState extends Equatable {
   /// localized groupLoadError line, never this).
   final String? failure;
 
-  const CatalogState({
-    required this.status,
-    this.content,
-    this.failure,
-  });
+  const CatalogState({required this.status, this.content, this.failure});
 
   const CatalogState.initial() : this(status: CatalogStatus.initial);
 
@@ -52,12 +42,11 @@ class CatalogState extends Equatable {
     CatalogStatus? status,
     CatalogContent? content,
     String? failure,
-  }) =>
-      CatalogState(
-        status: status ?? this.status,
-        content: content ?? this.content,
-        failure: failure,
-      );
+  }) => CatalogState(
+    status: status ?? this.status,
+    content: content ?? this.content,
+    failure: failure,
+  );
 
   @override
   List<Object?> get props => [status, content, failure];

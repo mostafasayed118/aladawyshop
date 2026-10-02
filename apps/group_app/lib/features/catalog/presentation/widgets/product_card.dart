@@ -48,7 +48,8 @@ class ProductCard extends StatelessWidget {
             Flexible(
               child: ClipRRect(
                 borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(AppRadius.lg)),
+                  top: Radius.circular(AppRadius.lg),
+                ),
                 child: Image.asset(
                   product.image,
                   width: double.infinity,
@@ -59,8 +60,11 @@ class ProductCard extends StatelessWidget {
                   errorBuilder: (_, _, _) => Container(
                     color: scheme.surfaceContainerHighest,
                     alignment: Alignment.center,
-                    child: Icon(Icons.inventory_2_outlined,
-                        size: 32, color: scheme.onSurfaceVariant),
+                    child: Icon(
+                      Icons.inventory_2_outlined,
+                      size: 32,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ),
@@ -79,8 +83,9 @@ class ProductCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     companyLabel,
-                    style: tt.labelSmall
-                        ?.copyWith(color: scheme.onSurfaceVariant),
+                    style: tt.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

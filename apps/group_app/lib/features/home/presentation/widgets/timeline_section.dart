@@ -94,14 +94,15 @@ class _TimelineSectionState extends State<TimelineSection> {
           Transform.translate(
             offset: Offset((i - (n - 1) / 2) * 10 * (1 - _explode), 0),
             child: GlassCard(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: scheme.secondary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(99),
@@ -110,8 +111,7 @@ class _TimelineSectionState extends State<TimelineSection> {
                       m.year == 'present'
                           ? (locale.startsWith('ar') ? 'اليوم' : 'Present')
                           : m.year,
-                      style: tt.labelMedium
-                          ?.copyWith(color: scheme.secondary),
+                      style: tt.labelMedium?.copyWith(color: scheme.secondary),
                       textDirection: TextDirection.ltr,
                     ),
                   ),
@@ -120,16 +120,21 @@ class _TimelineSectionState extends State<TimelineSection> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(m.title.byLocale(locale),
-                            style: tt.titleSmall,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
+                        Text(
+                          m.title.byLocale(locale),
+                          style: tt.titleSmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         const SizedBox(height: 2),
-                        Text(m.body.byLocale(locale),
-                            style: tt.bodySmall
-                                ?.copyWith(color: scheme.onSurfaceVariant),
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis),
+                        Text(
+                          m.body.byLocale(locale),
+                          style: tt.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ],
                     ),
                   ),

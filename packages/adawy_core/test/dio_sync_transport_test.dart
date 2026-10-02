@@ -57,7 +57,10 @@ void main() {
       operation: SyncOperation.create,
       payloadJson: '{"id":"q1"}',
     );
-    final adapter = CapturingAdapter(200, '{"server_id":"s9","server_updated_at":4242}');
+    final adapter = CapturingAdapter(
+      200,
+      '{"server_id":"s9","server_updated_at":4242}',
+    );
 
     final outcome = await transportFor(adapter).push(row);
 
@@ -80,7 +83,11 @@ void main() {
     for (final status in [500, 503, 408, 429]) {
       final outcome = await transportFor(CapturingAdapter(status)).push(row);
       expect(outcome, isA<PushFailure>(), reason: 'HTTP $status');
-      expect((outcome as PushFailure).retryable, isTrue, reason: 'HTTP $status');
+      expect(
+        (outcome as PushFailure).retryable,
+        isTrue,
+        reason: 'HTTP $status',
+      );
     }
   });
 
@@ -108,7 +115,9 @@ void main() {
       payloadJson: '{}',
     );
     // 2xx without server_id mapping = contract bug, not transient.
-    final bad200 = await transportFor(CapturingAdapter(200, '{"x":1}')).push(row);
+    final bad200 = await transportFor(
+      CapturingAdapter(200, '{"x":1}'),
+    ).push(row);
     expect((bad200 as PushFailure).retryable, isFalse);
 
     // Unparseable local payload never even hits the adapter.
@@ -118,7 +127,10 @@ void main() {
       operation: SyncOperation.create,
       payloadJson: 'not-json',
     );
-    final adapter = CapturingAdapter(200, '{"server_id":"s","server_updated_at":1}');
+    final adapter = CapturingAdapter(
+      200,
+      '{"server_id":"s","server_updated_at":1}',
+    );
     final outcome = await transportFor(adapter).push(badLocal);
     expect((outcome as PushFailure).retryable, isFalse);
     expect(adapter.seen, isNull);
@@ -142,8 +154,8 @@ class ScriptedAdapter implements HttpClientAdapter {
   int calls = 0;
 
   ScriptedAdapter(Object step, [String body = '{}'])
-      : steps = [step],
-        bodies = [body];
+    : steps = [step],
+      bodies = [body];
   ScriptedAdapter.scripted(this.steps, this.bodies);
 
   @override
@@ -193,27 +205,38 @@ void batchSection() {
   Future<List<SyncOutboxData>> seedRows(int n) async {
     final rows = <SyncOutboxData>[];
     for (var i = 1; i <= n; i++) {
-      rows.add(await svc.enqueue(
-        entityType: 'quote',
-        entityId: 'q$i',
-        operation: SyncOperation.create,
-        payloadJson: '{"type":"create_quote","quote_id":"q$i","total":$i}',
-      ));
+      rows.add(
+        await svc.enqueue(
+          entityType: 'quote',
+          entityId: 'q$i',
+          operation: SyncOperation.create,
+          payloadJson: '{"type":"create_quote","quote_id":"q$i","total":$i}',
+        ),
+      );
     }
     return rows;
   }
 
-  Map<String, Object?> okVerdict(String key, String sid, int ts) =>
-      {'key': key, 'ok': true, 'server_id': sid, 'server_updated_at': ts, 'error': null, 'retryable': false};
+  Map<String, Object?> okVerdict(String key, String sid, int ts) => {
+    'key': key,
+    'ok': true,
+    'server_id': sid,
+    'server_updated_at': ts,
+    'error': null,
+    'retryable': false,
+  };
 
   test('wire shape: ONE POST, [{key,payload}...] in request order; '
       'shuffled server order still acks by key', () async {
     final rows = await seedRows(3);
-    final adapter = ScriptedAdapter(200, jsonEncode([
-      okVerdict(rows[2].idempotencyKey, 's3', 3), // server answered shuffled
-      okVerdict(rows[0].idempotencyKey, 's1', 1),
-      okVerdict(rows[1].idempotencyKey, 's2', 2),
-    ]));
+    final adapter = ScriptedAdapter(
+      200,
+      jsonEncode([
+        okVerdict(rows[2].idempotencyKey, 's3', 3), // server answered shuffled
+        okVerdict(rows[0].idempotencyKey, 's1', 1),
+        okVerdict(rows[1].idempotencyKey, 's2', 2),
+      ]),
+    );
 
     final outcome = await transportFor(adapter).pushBatch(rows);
 
@@ -228,11 +251,16 @@ void batchSection() {
     final list = body as List<Object?>;
     expect(list, hasLength(3));
     for (var i = 0; i < 3; i++) {
-      expect((list[i] as Map)['key'], rows[i].idempotencyKey,
-          reason: 'request order, key per row');
-      expect((list[i] as Map)['payload'],
-          jsonDecode(rows[i].payloadJson) as Object,
-          reason: 'payload_json decoded before sending');
+      expect(
+        (list[i] as Map)['key'],
+        rows[i].idempotencyKey,
+        reason: 'request order, key per row',
+      );
+      expect(
+        (list[i] as Map)['payload'],
+        jsonDecode(rows[i].payloadJson) as Object,
+        reason: 'payload_json decoded before sending',
+      );
     }
 
     // Correlation BY KEY (response was shuffled) — verdicts assembled in
@@ -247,76 +275,149 @@ void batchSection() {
     expect(v[2].serverId, 's3');
   });
 
-  test('per-row classification mirrors the v11 final/retryable classes', () async {
-    final rows = await seedRows(7);
-    final body = jsonEncode([
-      {'key': rows[0].idempotencyKey, 'ok': false, 'error': 'invalid_lines', 'retryable': false},
-      {'key': rows[1].idempotencyKey, 'ok': false, 'error': 'unknown_product:9', 'retryable': false},
-      {'key': rows[2].idempotencyKey, 'ok': false, 'error': 'company_mismatch', 'retryable': false},
-      {'key': rows[3].idempotencyKey, 'ok': false, 'error': 'not_a_member', 'retryable': false},
-      {'key': rows[4].idempotencyKey, 'ok': false, 'error': 'missing_key', 'retryable': false},
-      {'key': rows[5].idempotencyKey, 'ok': false, 'error': 'missing_row_verdict', 'retryable': true},
-      {'key': rows[6].idempotencyKey, 'ok': false, 'error': 'something_unexpected', 'retryable': true},
-    ]);
-    final outcome = await transportFor(ScriptedAdapter(200, body)).pushBatch(rows);
+  test(
+    'per-row classification mirrors the v11 final/retryable classes',
+    () async {
+      final rows = await seedRows(7);
+      final body = jsonEncode([
+        {
+          'key': rows[0].idempotencyKey,
+          'ok': false,
+          'error': 'invalid_lines',
+          'retryable': false,
+        },
+        {
+          'key': rows[1].idempotencyKey,
+          'ok': false,
+          'error': 'unknown_product:9',
+          'retryable': false,
+        },
+        {
+          'key': rows[2].idempotencyKey,
+          'ok': false,
+          'error': 'company_mismatch',
+          'retryable': false,
+        },
+        {
+          'key': rows[3].idempotencyKey,
+          'ok': false,
+          'error': 'not_a_member',
+          'retryable': false,
+        },
+        {
+          'key': rows[4].idempotencyKey,
+          'ok': false,
+          'error': 'missing_key',
+          'retryable': false,
+        },
+        {
+          'key': rows[5].idempotencyKey,
+          'ok': false,
+          'error': 'missing_row_verdict',
+          'retryable': true,
+        },
+        {
+          'key': rows[6].idempotencyKey,
+          'ok': false,
+          'error': 'something_unexpected',
+          'retryable': true,
+        },
+      ]);
+      final outcome = await transportFor(
+        ScriptedAdapter(200, body),
+      ).pushBatch(rows);
 
-    expect(outcome.status, BatchPushStatus.ok);
-    final v = outcome.rows;
-    expect(v[0].error, 'invalid_lines');
-    expect(v[0].retryable, isFalse, reason: 'validation verdict = final');
-    for (final i in [1, 2, 3, 4]) {
-      expect(v[i].retryable, isFalse, reason: v[i].error!);
-    }
-    expect(v[5].retryable, isTrue, reason: 'contract gap = retry');
-    expect(v[6].retryable, isTrue, reason: 'unknown error = retry, never park');
-  });
+      expect(outcome.status, BatchPushStatus.ok);
+      final v = outcome.rows;
+      expect(v[0].error, 'invalid_lines');
+      expect(v[0].retryable, isFalse, reason: 'validation verdict = final');
+      for (final i in [1, 2, 3, 4]) {
+        expect(v[i].retryable, isFalse, reason: v[i].error!);
+      }
+      expect(v[5].retryable, isTrue, reason: 'contract gap = retry');
+      expect(
+        v[6].retryable,
+        isTrue,
+        reason: 'unknown error = retry, never park',
+      );
+    },
+  );
 
   test('row absent from the response → retryable missing_row_verdict; '
       'ok-claim with unreadable mapping → final', () async {
     final rows = await seedRows(2);
     final body = jsonEncode([
-      {'key': rows[0].idempotencyKey, 'ok': true}, // ok claimed, mapping missing
+      {
+        'key': rows[0].idempotencyKey,
+        'ok': true,
+      }, // ok claimed, mapping missing
       okVerdict(rows[1].idempotencyKey, 's2', 9),
     ]);
-    final outcome = await transportFor(ScriptedAdapter(200, body)).pushBatch(rows);
+    final outcome = await transportFor(
+      ScriptedAdapter(200, body),
+    ).pushBatch(rows);
 
     final v = outcome.rows;
     expect(v[0].ok, isFalse);
     expect(v[0].error, 'bad ok verdict shape');
-    expect(v[0].retryable, isFalse, reason: 'contract bug, mirrors legacy bad success payload');
+    expect(
+      v[0].retryable,
+      isFalse,
+      reason: 'contract bug, mirrors legacy bad success payload',
+    );
     expect(v[1].serverId, 's2');
 
-    final absent = await transportFor(ScriptedAdapter(200, jsonEncode([])))
-        .pushBatch(rows);
+    final absent = await transportFor(
+      ScriptedAdapter(200, jsonEncode([])),
+    ).pushBatch(rows);
     expect(absent.status, BatchPushStatus.ok);
     for (final r in absent.rows) {
       expect(r.ok, isFalse);
       expect(r.error, 'missing_row_verdict');
-      expect(r.retryable, isTrue, reason: 'resending dedups — never silently ack');
+      expect(
+        r.retryable,
+        isTrue,
+        reason: 'resending dedups — never silently ack',
+      );
     }
   });
 
-  test('batch-level statuses: 408/429/5xx → retryable; 400/422 → rejected', () async {
-    final rows = await seedRows(2);
-    for (final status in [408, 429, 500, 503]) {
-      final outcome = await transportFor(ScriptedAdapter(status)).pushBatch(rows);
-      expect(outcome.status, BatchPushStatus.retryable, reason: 'HTTP $status');
-      expect(outcome.message, contains('HTTP $status'));
-    }
-    for (final status in [400, 422]) {
-      final outcome = await transportFor(ScriptedAdapter(status)).pushBatch(rows);
-      expect(outcome.status, BatchPushStatus.rejected, reason: 'HTTP $status');
-    }
-  });
+  test(
+    'batch-level statuses: 408/429/5xx → retryable; 400/422 → rejected',
+    () async {
+      final rows = await seedRows(2);
+      for (final status in [408, 429, 500, 503]) {
+        final outcome = await transportFor(
+          ScriptedAdapter(status),
+        ).pushBatch(rows);
+        expect(
+          outcome.status,
+          BatchPushStatus.retryable,
+          reason: 'HTTP $status',
+        );
+        expect(outcome.message, contains('HTTP $status'));
+      }
+      for (final status in [400, 422]) {
+        final outcome = await transportFor(
+          ScriptedAdapter(status),
+        ).pushBatch(rows);
+        expect(
+          outcome.status,
+          BatchPushStatus.rejected,
+          reason: 'HTTP $status',
+        );
+      }
+    },
+  );
 
   test('batch-level network error → retryable', () async {
     final rows = await seedRows(2);
     // A plain exception from the socket layer: dio wraps it into a
     // DioException (type=unknown, no HTTP status) — the transport must
     // classify it retryable and never throw.
-    final network = await transportFor(ScriptedAdapter(
-      StateError('connection reset mid-request'),
-    )).pushBatch(rows);
+    final network = await transportFor(
+      ScriptedAdapter(StateError('connection reset mid-request')),
+    ).pushBatch(rows);
     expect(network.status, BatchPushStatus.retryable);
   });
 
@@ -330,9 +431,13 @@ void batchSection() {
       payloadJson: 'not-json',
     );
     final adapter = ScriptedAdapter(
-        200, jsonEncode([okVerdict(rows[0].idempotencyKey, 's1', 1)]));
+      200,
+      jsonEncode([okVerdict(rows[0].idempotencyKey, 's1', 1)]),
+    );
 
-    final outcome = await transportFor(adapter).pushBatch([rows[0], bad, rows[1]]);
+    final outcome = await transportFor(
+      adapter,
+    ).pushBatch([rows[0], bad, rows[1]]);
 
     expect(outcome.status, BatchPushStatus.ok);
     final v = {for (final r in outcome.rows) r.idempotencyKey: r};
@@ -340,7 +445,11 @@ void batchSection() {
     expect(v[bad.idempotencyKey]!.error, contains('bad payload_json'));
     expect(v[bad.idempotencyKey]!.retryable, isFalse);
     expect(v[rows[0].idempotencyKey]!.ok, isTrue);
-    expect(v[rows[1].idempotencyKey]!.ok, isFalse, reason: 'not submitted, not answered');
+    expect(
+      v[rows[1].idempotencyKey]!.ok,
+      isFalse,
+      reason: 'not submitted, not answered',
+    );
     expect(v[rows[1].idempotencyKey]!.retryable, isTrue);
     // Wire body carried only the decodable rows (2 of 3).
     expect(decodedBody(adapter.seen.single) as List<Object?>, hasLength(2));
@@ -356,14 +465,16 @@ void batchSection() {
     final rows = await seedRows(1);
     // Definitive wrong shape (valid JSON, not an array) = contract bug →
     // rejected (TASK 28 enum doc: retrying can never fix the shape).
-    final wrongShape =
-        await transportFor(ScriptedAdapter(200, '{"error":"x"}')).pushBatch(rows);
+    final wrongShape = await transportFor(
+      ScriptedAdapter(200, '{"error":"x"}'),
+    ).pushBatch(rows);
     expect(wrongShape.status, BatchPushStatus.rejected);
 
     // Unparseable body is AMBIGUOUS (truncated response vs contract bug) —
     // the safe verdict is retryable: resends dedup per row.
-    final unparseable =
-        await transportFor(ScriptedAdapter(200, '<html>oops')).pushBatch(rows);
+    final unparseable = await transportFor(
+      ScriptedAdapter(200, '<html>oops'),
+    ).pushBatch(rows);
     expect(unparseable.status, BatchPushStatus.retryable);
     expect(unparseable.message, contains('bad batch envelope'));
   });
@@ -388,8 +499,7 @@ class _MemoryStorage extends FlutterSecureStorage {
     WebOptions? webOptions,
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async =>
-      null;
+  }) async => null;
 
   @override
   Future<void> write({

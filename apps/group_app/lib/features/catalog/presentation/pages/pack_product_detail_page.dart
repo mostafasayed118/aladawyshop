@@ -69,11 +69,10 @@ class _PackDetailViewState extends State<_PackDetailView> {
           builder: (context, state) {
             final name = state.status == CatalogStatus.ready
                 ? state.content!.packProducts
-                    .where((p) => p.slug == widget.slug)
-                    .firstOrNull
-                    ?.name
-                    .byLocale(
-                        Localizations.localeOf(context).languageCode)
+                      .where((p) => p.slug == widget.slug)
+                      .firstOrNull
+                      ?.name
+                      .byLocale(Localizations.localeOf(context).languageCode)
                 : null;
             return AdawyAppBar(title: name ?? str.groupNavCompanies);
           },
@@ -87,21 +86,20 @@ class _PackDetailViewState extends State<_PackDetailView> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: BlocBuilder<CompaniesCubit, CompaniesState>(
-            builder: (context, companies) =>
-                BlocBuilder<CatalogCubit, CatalogState>(
+            builder: (context, companies) => BlocBuilder<CatalogCubit, CatalogState>(
               builder: (context, catalog) {
                 final phone = companies.status == CompaniesStatus.ready
                     ? companies.content!.contact.phone
                     : '';
-                final productName =
-                    catalog.status == CatalogStatus.ready
-                        ? catalog.content!.packProducts
-                            .where((p) => p.slug == widget.slug)
-                            .firstOrNull
-                            ?.name
-                            .byLocale(Localizations.localeOf(context)
-                                .languageCode)
-                        : null;
+                final productName = catalog.status == CatalogStatus.ready
+                    ? catalog.content!.packProducts
+                          .where((p) => p.slug == widget.slug)
+                          .firstOrNull
+                          ?.name
+                          .byLocale(
+                            Localizations.localeOf(context).languageCode,
+                          )
+                    : null;
                 return FilledButton.icon(
                   onPressed: (phone.isEmpty || productName == null)
                       ? null
@@ -181,62 +179,74 @@ class _DetailBody extends StatelessWidget {
       controller: scroll,
       padding: const EdgeInsets.all(16),
       child: ResponsiveTwoPane(
-          firstFlex: 5,
-          secondFlex: 7,
-          gap: 24,
-          first: SizedBox(width: double.infinity, child: _image(scheme)),
-          second: SizedBox(
-            width: double.infinity,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: scheme.secondary.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(catLabel,
-                          style: tt.labelMedium
-                              ?.copyWith(color: scheme.secondary)),
+        firstFlex: 5,
+        secondFlex: 7,
+        gap: 24,
+        first: SizedBox(width: double.infinity, child: _image(scheme)),
+        second: SizedBox(
+          width: double.infinity,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
                     ),
-                    if (product.colors != null)
-                      Text('${str.packSpecColors}: ${product.colors}',
-                          style: tt.labelMedium
-                              ?.copyWith(color: scheme.onSurfaceVariant)),
-                  ],
+                    decoration: BoxDecoration(
+                      color: scheme.secondary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      catLabel,
+                      style: tt.labelMedium?.copyWith(color: scheme.secondary),
+                    ),
+                  ),
+                  if (product.colors != null)
+                    Text(
+                      '${str.packSpecColors}: ${product.colors}',
+                      style: tt.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(product.desc.byLocale(locale), style: tt.bodyLarge),
+              const SizedBox(height: 20),
+              SectionHeader(title: str.packDetailSpecs),
+              const SizedBox(height: 8),
+              _specsCard(specs, tt, scheme),
+              const SizedBox(height: 20),
+              SectionHeader(title: str.packLaminateTitle),
+              const SizedBox(height: 4),
+              Text(str.packLaminateSub, style: tt.bodySmall),
+              const SizedBox(height: 10),
+              _LaminateExploder(
+                controller: scroll,
+                layers: layers,
+                locale: locale,
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () => shareProduct(
+                  product.companyId,
+                  product.slug,
+                  product.name.byLocale(locale),
                 ),
-                const SizedBox(height: 12),
-                Text(product.desc.byLocale(locale), style: tt.bodyLarge),
-                const SizedBox(height: 20),
-                SectionHeader(title: str.packDetailSpecs),
-                const SizedBox(height: 8),
-                _specsCard(specs, tt, scheme),
-                const SizedBox(height: 20),
-                SectionHeader(title: str.packLaminateTitle),
-                const SizedBox(height: 4),
-                Text(str.packLaminateSub, style: tt.bodySmall),
-                const SizedBox(height: 10),
-                _LaminateExploder(
-                    controller: scroll, layers: layers, locale: locale),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: () => shareProduct(product.companyId,
-                      product.slug, product.name.byLocale(locale)),
-                  icon: const Icon(Icons.share_rounded),
-                  label: Text(str.groupShareProduct),
-                ),
+                icon: const Icon(Icons.share_rounded),
+                label: Text(str.groupShareProduct),
+              ),
               const SizedBox(height: 24),
-              ],
-            ),
+            ],
           ),
         ),
+      ),
     );
   }
 
@@ -250,15 +260,22 @@ class _DetailBody extends StatelessWidget {
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) => Container(
             color: scheme.surfaceContainerHighest,
-            child: Icon(Icons.inventory_2_outlined,
-                size: 56, color: scheme.onSurfaceVariant),
+            child: Icon(
+              Icons.inventory_2_outlined,
+              size: 56,
+              color: scheme.onSurfaceVariant,
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _specsCard(Map<String, String> specs, TextTheme tt, ColorScheme scheme) {
+  Widget _specsCard(
+    Map<String, String> specs,
+    TextTheme tt,
+    ColorScheme scheme,
+  ) {
     return GlassCard(
       padding: EdgeInsets.zero,
       child: Column(
@@ -267,18 +284,25 @@ class _DetailBody extends StatelessWidget {
             Column(
               children: [
                 Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(entry.key,
-                            style: tt.bodyMedium
-                                ?.copyWith(color: scheme.onSurfaceVariant)),
+                        child: Text(
+                          entry.key,
+                          style: tt.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
                       ),
-                      Text(entry.value,
-                          style: tt.titleSmall,
-                          textDirection: TextDirection.ltr),
+                      Text(
+                        entry.value,
+                        style: tt.titleSmall,
+                        textDirection: TextDirection.ltr,
+                      ),
                     ],
                   ),
                 ),
@@ -366,33 +390,40 @@ class _LaminateExploderState extends State<_LaminateExploder> {
           Transform.translate(
             offset: Offset((i - (n - 1) / 2) * 10 * (1 - _explode), 0),
             child: GlassCard(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: scheme.secondary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(99),
                     ),
-                    child: Text(layer.code,
-                        style: tt.labelMedium
-                            ?.copyWith(color: scheme.secondary),
-                        textDirection: TextDirection.ltr),
+                    child: Text(
+                      layer.code,
+                      style: tt.labelMedium?.copyWith(color: scheme.secondary),
+                      textDirection: TextDirection.ltr,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(layer.role.byLocale(widget.locale),
-                        style: tt.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      layer.role.byLocale(widget.locale),
+                      style: tt.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  Text('#${i + 1}',
-                      style: tt.labelSmall
-                          ?.copyWith(color: scheme.onSurfaceVariant),
-                      textDirection: TextDirection.ltr),
+                  Text(
+                    '#${i + 1}',
+                    style: tt.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    textDirection: TextDirection.ltr,
+                  ),
                 ],
               ),
             ),

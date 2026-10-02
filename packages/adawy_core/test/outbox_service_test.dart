@@ -2,11 +2,18 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-OutboxService testService(SyncDb db, {String company = 'supplies', DateTime Function()? clock}) {
+OutboxService testService(
+  SyncDb db, {
+  String company = 'supplies',
+  DateTime Function()? clock,
+}) {
   return OutboxService(db: db, company: CompanyConfig(company), clock: clock);
 }
 
-Future<SyncOutboxData> enqueueQuote(OutboxService svc, [String entityId = 'q1']) {
+Future<SyncOutboxData> enqueueQuote(
+  OutboxService svc, [
+  String entityId = 'q1',
+]) {
   return svc.enqueue(
     entityType: 'quote',
     entityId: entityId,
@@ -30,24 +37,27 @@ void main() {
 
   void tick() => stubNow = stubNow.add(const Duration(seconds: 1));
 
-  test('1. enqueue creates a pending row with a unique key, stable across failure', () async {
-    final row = await enqueueQuote(svc);
+  test(
+    '1. enqueue creates a pending row with a unique key, stable across failure',
+    () async {
+      final row = await enqueueQuote(svc);
 
-    expect(row.status, OutboxStatus.pending);
-    expect(row.companyId, 'supplies');
-    expect(row.retryCount, 0);
-    expect(row.id, isNotEmpty);
-    expect(row.idempotencyKey, isNotEmpty);
-    expect(row.id, isNot(row.idempotencyKey));
+      expect(row.status, OutboxStatus.pending);
+      expect(row.companyId, 'supplies');
+      expect(row.retryCount, 0);
+      expect(row.id, isNotEmpty);
+      expect(row.idempotencyKey, isNotEmpty);
+      expect(row.id, isNot(row.idempotencyKey));
 
-    final other = await enqueueQuote(svc, 'q2');
-    expect(other.idempotencyKey, isNot(row.idempotencyKey));
+      final other = await enqueueQuote(svc, 'q2');
+      expect(other.idempotencyKey, isNot(row.idempotencyKey));
 
-    final failed = await svc.markFailed(row.id, 'boom');
-    expect(failed.idempotencyKey, row.idempotencyKey);
-    expect(failed.retryCount, 1);
-    expect(failed.lastError, 'boom');
-  });
+      final failed = await svc.markFailed(row.id, 'boom');
+      expect(failed.idempotencyKey, row.idempotencyKey);
+      expect(failed.retryCount, 1);
+      expect(failed.lastError, 'boom');
+    },
+  );
 
   test('2. duplicate idempotency_key violates UNIQUE', () async {
     final row = await enqueueQuote(svc);
@@ -69,34 +79,37 @@ void main() {
     );
   });
 
-  test('3. nextBatch: oldest-first, limited to N, sees failed, hides other companies', () async {
-    final first = await enqueueQuote(svc, 'q1');
-    tick();
-    await enqueueQuote(svc, 'q2');
-    tick();
-    await enqueueQuote(svc, 'q3');
-    tick();
-    // Failed row sorts by its own (older) created_at.
-    final failedRow = await enqueueQuote(svc, 'q4');
-    for (var i = 0; i < OutboxService.maxAttempts; i++) {
-      await svc.markFailed(failedRow.id, 'e$i');
-    }
-    // A row owned by another tenant in the same physical DB.
-    final packSvc = testService(db, company: 'pack');
-    await enqueueQuote(packSvc, 'pq1');
-    // In-flight and done rows are not selectable.
-    await svc.markSyncing([first.id]);
-    final acked = await enqueueQuote(svc, 'q5');
-    await svc.markAcked(acked.id);
+  test(
+    '3. nextBatch: oldest-first, limited to N, sees failed, hides other companies',
+    () async {
+      final first = await enqueueQuote(svc, 'q1');
+      tick();
+      await enqueueQuote(svc, 'q2');
+      tick();
+      await enqueueQuote(svc, 'q3');
+      tick();
+      // Failed row sorts by its own (older) created_at.
+      final failedRow = await enqueueQuote(svc, 'q4');
+      for (var i = 0; i < OutboxService.maxAttempts; i++) {
+        await svc.markFailed(failedRow.id, 'e$i');
+      }
+      // A row owned by another tenant in the same physical DB.
+      final packSvc = testService(db, company: 'pack');
+      await enqueueQuote(packSvc, 'pq1');
+      // In-flight and done rows are not selectable.
+      await svc.markSyncing([first.id]);
+      final acked = await enqueueQuote(svc, 'q5');
+      await svc.markAcked(acked.id);
 
-    final batch = await svc.nextBatch(2);
-    expect(batch.map((r) => r.entityId), ['q2', 'q3']);
+      final batch = await svc.nextBatch(2);
+      expect(batch.map((r) => r.entityId), ['q2', 'q3']);
 
-    final all = await svc.nextBatch(10);
-    expect(all.map((r) => r.entityId), ['q2', 'q3', 'q4']);
-    expect(all.last.status, OutboxStatus.failed);
-    expect(all.any((r) => r.companyId == 'pack'), isFalse);
-  });
+      final all = await svc.nextBatch(10);
+      expect(all.map((r) => r.entityId), ['q2', 'q3', 'q4']);
+      expect(all.last.status, OutboxStatus.failed);
+      expect(all.any((r) => r.companyId == 'pack'), isFalse);
+    },
+  );
 
   test('4. recoverSyncing: syncing -> pending, acked untouched', () async {
     final a = await enqueueQuote(svc, 'qa');
@@ -126,16 +139,19 @@ void main() {
     expect(parked.lastError, 'e10');
   });
 
-  test('6. composite transaction: write + enqueue fail together, no orphan', () async {
-    await expectLater(
-      db.transaction(() async {
-        await enqueueQuote(svc);
-        throw StateError('local write failed halfway');
-      }),
-      throwsStateError,
-    );
-    expect(await svc.nextBatch(10), isEmpty);
-  });
+  test(
+    '6. composite transaction: write + enqueue fail together, no orphan',
+    () async {
+      await expectLater(
+        db.transaction(() async {
+          await enqueueQuote(svc);
+          throw StateError('local write failed halfway');
+        }),
+        throwsStateError,
+      );
+      expect(await svc.nextBatch(10), isEmpty);
+    },
+  );
 
   test('7. sync_meta: set/get per scope', () async {
     expect(await svc.getLastPull('quotes:supplies'), isNull);

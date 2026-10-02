@@ -25,9 +25,13 @@ class BiometricPage extends StatelessWidget {
           if (s.status == AuthStatus.authenticated) onAuthenticated();
           if (s.status == AuthStatus.error) {
             // TASK T4: code-less error emits fall back to the generic code.
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content:
-                    Text(str.authError(s.code ?? AuthErrorCode.networkFallback))));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  str.authError(s.code ?? AuthErrorCode.networkFallback),
+                ),
+              ),
+            );
           }
         },
         child: ListView(
@@ -50,24 +54,41 @@ class BiometricPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(30),
                       boxShadow: [
                         BoxShadow(
-                            color: scheme.secondary.withValues(alpha: 0.35),
-                            blurRadius: 24,
-                            offset: const Offset(0, 10)),
+                          color: scheme.secondary.withValues(alpha: 0.35),
+                          blurRadius: 24,
+                          offset: const Offset(0, 10),
+                        ),
                       ],
                     ),
-                    child: const Icon(Icons.fingerprint_rounded, size: 48, color: Colors.white),
-                  ).animate().scale(duration: 550.ms, curve: Curves.easeOutBack),
+                    child: const Icon(
+                      Icons.fingerprint_rounded,
+                      size: 48,
+                      color: Colors.white,
+                    ),
+                  ).animate().scale(
+                    duration: 550.ms,
+                    curve: Curves.easeOutBack,
+                  ),
                   const SizedBox(height: AppSpacing.lg),
-                  Text(str.bioTitle, style: tt.titleMedium, textAlign: TextAlign.center),
+                  Text(
+                    str.bioTitle,
+                    style: tt.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(str.bioSubtitle,
-                      style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                      textAlign: TextAlign.center),
+                  Text(
+                    str.bioSubtitle,
+                    style: tt.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: () => context.read<AuthCubit>().useBiometrics(),
+                      onPressed: () =>
+                          context.read<AuthCubit>().useBiometrics(),
                       icon: const Icon(Icons.verified_user_rounded),
                       label: Text(str.bioCta),
                     ),

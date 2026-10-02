@@ -23,8 +23,9 @@ void main() {
     }
   }
 
-  testWidgets('EN smoke: all tabs render, no overflow, no AR leaks on labels',
-      (tester) async {
+  testWidgets('EN smoke: all tabs render, no overflow, no AR leaks on labels', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -48,8 +49,9 @@ void main() {
     expect(find.text(str.packContactSection), findsOneWidget);
   });
 
-  testWidgets('dark smoke: theme cycle reaches dark and all tabs render',
-      (tester) async {
+  testWidgets('dark smoke: theme cycle reaches dark and all tabs render', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -72,8 +74,9 @@ void main() {
     expect(find.text(str.packAboutStoryTitle), findsOneWidget);
   });
 
-  testWidgets('EN detail page: laminate exploder renders the 7 layers',
-      (tester) async {
+  testWidgets('EN detail page: laminate exploder renders the 7 layers', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

@@ -122,8 +122,7 @@ extension GroupStrings on AppStrings {
   String get groupChatInboxLoading =>
       isAr ? 'جارٍ تحميل المحادثات…' : 'Loading conversations…';
   // ── Group G4c: staff queue (RLS-mirrored) ──
-  String get groupChatStaffQueueTitle =>
-      isAr ? 'قائمة الفريق' : 'Staff queue';
+  String get groupChatStaffQueueTitle => isAr ? 'قائمة الفريق' : 'Staff queue';
   String get groupChatStaffQueueEmpty =>
       isAr ? 'لا توجد محادثات في قائمتك' : 'Nothing in your queue';
   // ── Group G4b: send path (composer) ──
@@ -134,11 +133,9 @@ extension GroupStrings on AppStrings {
       : 'Message failed to send — try again';
   // ── Group G4b: staff thread actions (assign/close — Mock-first) ──
   String get groupChatAssignToMe => isAr ? 'أسندها إليّ' : 'Assign to me';
-  String get groupChatCloseThread =>
-      isAr ? 'إغلاق المحادثة' : 'Close thread';
+  String get groupChatCloseThread => isAr ? 'إغلاق المحادثة' : 'Close thread';
   String get groupChatStaffActionDone =>
       isAr ? 'تم التنفيذ — حدّثنا القائمة' : 'Done — queue refreshed';
-  String get groupChatStaffActionError => isAr
-      ? 'تعذّر تنفيذ الإجراء — جرب تاني'
-      : 'Action failed — try again';
+  String get groupChatStaffActionError =>
+      isAr ? 'تعذّر تنفيذ الإجراء — جرب تاني' : 'Action failed — try again';
 }

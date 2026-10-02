@@ -19,8 +19,7 @@ class MemorySecureStorage extends FlutterSecureStorage {
     WebOptions? webOptions,
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async =>
-      map[key];
+  }) async => map[key];
 
   @override
   Future<void> write({
@@ -56,7 +55,8 @@ class FakeAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     seen.add(options);
-    final status = statuses[calls < statuses.length ? calls : statuses.length - 1];
+    final status =
+        statuses[calls < statuses.length ? calls : statuses.length - 1];
     calls++;
     return ResponseBody.fromString('{"ok":true}', status);
   }
@@ -149,10 +149,11 @@ void main() {
 
       await expectLater(dio.get('/catalog'), throwsA(isA<DioException>()));
       expect(adapter.calls, 4); // 1 initial + 3 retries
-      expect(
-        delays,
-        const [Duration(seconds: 2), Duration(seconds: 8), Duration(seconds: 30)],
-      );
+      expect(delays, const [
+        Duration(seconds: 2),
+        Duration(seconds: 8),
+        Duration(seconds: 30),
+      ]);
     });
 
     test('retries 429', () async {
@@ -194,7 +195,10 @@ void main() {
         delays: delays,
       );
 
-      await expectLater(dio.post('/sync', data: {}), throwsA(isA<DioException>()));
+      await expectLater(
+        dio.post('/sync', data: {}),
+        throwsA(isA<DioException>()),
+      );
       expect(adapter.calls, 1);
       expect(delays, isEmpty);
     });

@@ -21,34 +21,38 @@ void main() {
   setUpAll(() async {
     db = AppDatabase(NativeDatabase.memory());
     await seedSupplies(db, CompanyConfig('supplies'));
-    all = await ProductRepository(db: db, company: CompanyConfig('supplies')).all();
+    all = await ProductRepository(
+      db: db,
+      company: CompanyConfig('supplies'),
+    ).all();
   });
 
   tearDownAll(() async => db.close());
 
   Widget harness(Product p) => MaterialApp(
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: Scaffold(
-          body: SizedBox(
-            width: 200,
-            height: 320,
-            child: ProductCard(
-              product: p,
-              strategy: RetailStrategy(),
-              onTap: () {},
-            ),
-          ),
+    locale: const Locale('ar'),
+    supportedLocales: const [Locale('ar'), Locale('en')],
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: Scaffold(
+      body: SizedBox(
+        width: 200,
+        height: 320,
+        child: ProductCard(
+          product: p,
+          strategy: RetailStrategy(),
+          onTap: () {},
         ),
-      );
+      ),
+    ),
+  );
 
-  testWidgets('renders Image with the seeded asset path (bestSeller overlay)',
-      (t) async {
+  testWidgets('renders Image with the seeded asset path (bestSeller overlay)', (
+    t,
+  ) async {
     final tea = all.firstWhere((p) => p.code == '59'); // bestSeller, باكو
     await t.pumpWidget(harness(tea));
     await t.pumpAndSettle();
@@ -101,7 +105,9 @@ void main() {
 
     test('is false when there is no wholesale tier at all', () {
       final noTier = all.firstWhere(
-          (p) => p.wholesalePrice == null, orElse: () => all.first);
+        (p) => p.wholesalePrice == null,
+        orElse: () => all.first,
+      );
       if (noTier.wholesalePrice == null) {
         expect(noTier.isWholesaleItem, isFalse);
       }
@@ -125,8 +131,9 @@ void main() {
     expect(find.byIcon(Icons.trending_down_rounded), findsOneWidget);
   });
 
-  testWidgets('hides the wholesale badge when tiers are equal (fóil 60/60)',
-      (t) async {
+  testWidgets('hides the wholesale badge when tiers are equal (fóil 60/60)', (
+    t,
+  ) async {
     final foil = all.firstWhere((p) => p.code == '363');
     await t.pumpWidget(harness(foil));
     await t.pumpAndSettle();

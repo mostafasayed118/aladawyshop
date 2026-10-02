@@ -63,8 +63,9 @@ class AdminQuotesState extends Equatable {
     return AdminQuotesState(
       checkingSession: checkingSession ?? this.checkingSession,
       loading: loading ?? this.loading,
-      authErrorCode:
-          clearAuthError ? null : (authErrorCode ?? this.authErrorCode),
+      authErrorCode: clearAuthError
+          ? null
+          : (authErrorCode ?? this.authErrorCode),
       networkError: networkError ?? this.networkError,
       quotes: clearQuotes ? null : (quotes ?? this.quotes),
       selected: clearSelected ? null : (selected ?? this.selected),
@@ -74,14 +75,14 @@ class AdminQuotesState extends Equatable {
 
   @override
   List<Object?> get props => [
-        checkingSession,
-        loading,
-        authErrorCode,
-        networkError,
-        quotes,
-        selected,
-        tab,
-      ];
+    checkingSession,
+    loading,
+    authErrorCode,
+    networkError,
+    quotes,
+    selected,
+    tab,
+  ];
 }
 
 /// Drives the admin console: session restore, sign-in, quotes fetch and the
@@ -101,14 +102,14 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
     required this.auth,
     required this.repo,
     ContactAdminRepository? contactRepo,
-  })  : injectedContactRepo = contactRepo,
-        super(const AdminQuotesState());
+  }) : injectedContactRepo = contactRepo,
+       super(const AdminQuotesState());
 
   /// The contact console rides the SAME session: its repo defaults to the
   /// screen's own auth boundary.
-  ContactAdminRepository contactRepo() =>
-      _contactRepo ??= injectedContactRepo ??
-          ContactAdminRepository(tokenProvider: () => auth.accessToken());
+  ContactAdminRepository contactRepo() => _contactRepo ??=
+      injectedContactRepo ??
+      ContactAdminRepository(tokenProvider: () => auth.accessToken());
 
   /// A stored refresh token signs the admin straight in; otherwise the
   /// login form is shown.
@@ -122,15 +123,10 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
     emit(state.copyWith(checkingSession: false));
   }
 
-  Future<void> signIn({
-    required String email,
-    required String password,
-  }) async {
-    emit(state.copyWith(
-      loading: true,
-      clearAuthError: true,
-      networkError: false,
-    ));
+  Future<void> signIn({required String email, required String password}) async {
+    emit(
+      state.copyWith(loading: true, clearAuthError: true, networkError: false),
+    );
     try {
       await auth.signIn(email: email, password: password);
     } on PackAdminAuthException catch (e) {
@@ -150,39 +146,45 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
     try {
       final quotes = await repo.fetchQuotes();
       if (isClosed) return;
-      emit(state.copyWith(
-        quotes: quotes,
-        loading: false,
-        checkingSession: false,
-        selected: quotes.isEmpty ? null : quotes.first,
-        clearSelected: quotes.isEmpty,
-      ));
+      emit(
+        state.copyWith(
+          quotes: quotes,
+          loading: false,
+          checkingSession: false,
+          selected: quotes.isEmpty ? null : quotes.first,
+          clearSelected: quotes.isEmpty,
+        ),
+      );
     } on PackAdminUnauthorized {
       // Session died (or the user is not an admin) — back to the login
       // form, never a stuck spinner.
       await _signedOut();
     } catch (_) {
       if (isClosed) return;
-      emit(state.copyWith(
-        networkError: true,
-        loading: false,
-        checkingSession: false,
-        clearQuotes: true,
-        clearSelected: true,
-      ));
+      emit(
+        state.copyWith(
+          networkError: true,
+          loading: false,
+          checkingSession: false,
+          clearQuotes: true,
+          clearSelected: true,
+        ),
+      );
     }
   }
 
   Future<void> signOut() async {
     await auth.signOut();
     if (isClosed) return;
-    emit(state.copyWith(
-      clearQuotes: true,
-      clearSelected: true,
-      tab: AdminTab.quotes,
-      loading: false,
-      checkingSession: false,
-    ));
+    emit(
+      state.copyWith(
+        clearQuotes: true,
+        clearSelected: true,
+        tab: AdminTab.quotes,
+        loading: false,
+        checkingSession: false,
+      ),
+    );
   }
 
   /// Same contract as a quotes 401/403: dead or non-admin session → sign
@@ -196,11 +198,13 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
   Future<void> _signedOut() async {
     await auth.signOut();
     if (isClosed) return;
-    emit(state.copyWith(
-      clearQuotes: true,
-      clearSelected: true,
-      loading: false,
-      checkingSession: false,
-    ));
+    emit(
+      state.copyWith(
+        clearQuotes: true,
+        clearSelected: true,
+        loading: false,
+        checkingSession: false,
+      ),
+    );
   }
 }

@@ -9,14 +9,14 @@ export 'auth_repository.dart' show AuthErrorCode;
 /// a diagnostic-only token free of backend text and credentials.
 extension AuthErrorL10n on AppStrings {
   String authError(AuthErrorCode code) => switch (code) {
-        AuthErrorCode.invalidCredentials => authInvalidCredentials,
-        AuthErrorCode.signupUnavailable => authSignupUnavailable,
-        AuthErrorCode.signupFailed => authSignupFailed,
-        AuthErrorCode.networkFallback => authNetworkFallback,
-        AuthErrorCode.otpWrong => authOtpWrong,
-        AuthErrorCode.patternTooShort => authPatternTooShort,
-        AuthErrorCode.patternWrong => authPatternWrong,
-        AuthErrorCode.biometricFailed => authBiometricFailed,
-        AuthErrorCode.biometricUnsupported => authBiometricUnsupported,
-      };
+    AuthErrorCode.invalidCredentials => authInvalidCredentials,
+    AuthErrorCode.signupUnavailable => authSignupUnavailable,
+    AuthErrorCode.signupFailed => authSignupFailed,
+    AuthErrorCode.networkFallback => authNetworkFallback,
+    AuthErrorCode.otpWrong => authOtpWrong,
+    AuthErrorCode.patternTooShort => authPatternTooShort,
+    AuthErrorCode.patternWrong => authPatternWrong,
+    AuthErrorCode.biometricFailed => authBiometricFailed,
+    AuthErrorCode.biometricUnsupported => authBiometricUnsupported,
+  };
 }

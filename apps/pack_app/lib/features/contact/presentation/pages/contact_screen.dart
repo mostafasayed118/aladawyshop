@@ -54,9 +54,10 @@ class _ContactForm extends StatelessWidget {
             children: [
               Text(str.packContactHeading, style: tt.headlineSmall),
               const SizedBox(height: 4),
-              Text(str.packContactHeadingSub,
-                  style:
-                      tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+              Text(
+                str.packContactHeadingSub,
+                style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              ),
               const SizedBox(height: 16),
               _ContactField(
                 label: str.packContactFieldName,
@@ -87,13 +88,16 @@ class _ContactForm extends StatelessWidget {
               ),
               if (state.failure != null) ...[
                 const SizedBox(height: 8),
-                Text(str.packContactError,
-                    style: tt.bodySmall?.copyWith(color: scheme.error)),
+                Text(
+                  str.packContactError,
+                  style: tt.bodySmall?.copyWith(color: scheme.error),
+                ),
               ],
               const SizedBox(height: 16),
               FilledButton(
-                onPressed:
-                    state.canSubmit && !state.isSubmitting ? cubit.submit : null,
+                onPressed: state.canSubmit && !state.isSubmitting
+                    ? cubit.submit
+                    : null,
                 child: state.isSubmitting
                     ? Row(
                         mainAxisSize: MainAxisSize.min,
@@ -102,8 +106,9 @@ class _ContactForm extends StatelessWidget {
                             width: 14,
                             height: 14,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: scheme.onPrimaryContainer),
+                              strokeWidth: 2,
+                              color: scheme.onPrimaryContainer,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           Text(str.packContactSending),

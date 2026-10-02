@@ -67,8 +67,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     '#${widget.code}',
-                    style:
-                        tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                    style: tt.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   FilledButton.tonal(
@@ -81,8 +82,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             ),
           );
         }
-        final accent =
-            Theme.of(context).brightness == Brightness.dark ? scheme.primary : scheme.secondary;
+        final accent = Theme.of(context).brightness == Brightness.dark
+            ? scheme.primary
+            : scheme.secondary;
         final tint = ProductCard.tintFor(p.category, scheme);
         final cheaper = p.isWholesaleItem;
         return Scaffold(
@@ -99,7 +101,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       height: 160,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                            colors: tint, begin: Alignment.topLeft, end: Alignment.bottomRight),
+                          colors: tint,
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
                         borderRadius: BorderRadius.circular(24),
                       ),
                       clipBehavior: Clip.antiAlias,
@@ -109,17 +114,28 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         // Bundled real shelf imagery (D1); gradient icon stays
                         // as the offline fallback if a path is ever missing.
                         errorWidget: (_, _, _) => const Icon(
-                            Icons.inventory_2_rounded,
-                            color: Colors.white,
-                            size: 40),
+                          Icons.inventory_2_rounded,
+                          color: Colors.white,
+                          size: 40,
+                        ),
                       ),
-                    ).animate().scale(duration: 450.ms, curve: Curves.easeOutBack),
+                    ).animate().scale(
+                      duration: 450.ms,
+                      curve: Curves.easeOutBack,
+                    ),
                     const SizedBox(height: AppSpacing.md),
-                    Text(str.productName(p.nameAr, p.nameEn),
-                        style: tt.titleLarge, textAlign: TextAlign.center),
-                    Text('#${p.code} • ${str.categoryLabel(p.category)} • ${str.unitLabel(p.unit)}',
-                        style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                        textAlign: TextAlign.center),
+                    Text(
+                      str.productName(p.nameAr, p.nameEn),
+                      style: tt.titleLarge,
+                      textAlign: TextAlign.center,
+                    ),
+                    Text(
+                      '#${p.code} • ${str.categoryLabel(p.category)} • ${str.unitLabel(p.unit)}',
+                      style: tt.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                     if (p.bestSeller || p.isNew || p.isWholesaleItem) ...[
                       const SizedBox(height: AppSpacing.xs),
                       Wrap(
@@ -127,17 +143,29 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         alignment: WrapAlignment.center,
                         children: [
                           if (p.bestSeller)
-                            Text(str.bestSeller,
-                                style: tt.labelMedium?.copyWith(
-                                    color: accent, fontWeight: FontWeight.w800)),
+                            Text(
+                              str.bestSeller,
+                              style: tt.labelMedium?.copyWith(
+                                color: accent,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           if (p.isNew)
-                            Text(str.newItem,
-                                style: tt.labelMedium?.copyWith(
-                                    color: accent, fontWeight: FontWeight.w800)),
+                            Text(
+                              str.newItem,
+                              style: tt.labelMedium?.copyWith(
+                                color: accent,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           if (p.isWholesaleItem)
-                            Text(str.wholesaleItem,
-                                style: tt.labelMedium?.copyWith(
-                                    color: accent, fontWeight: FontWeight.w800)),
+                            Text(
+                              str.wholesaleItem,
+                              style: tt.labelMedium?.copyWith(
+                                color: accent,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                         ],
                       ),
                     ],
@@ -148,15 +176,32 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               GlassCard(
                 child: Column(
                   children: [
-                    _priceRow(context, str.retail, p.retailPrice, str.egp, false, accent),
+                    _priceRow(
+                      context,
+                      str.retail,
+                      p.retailPrice,
+                      str.egp,
+                      false,
+                      accent,
+                    ),
                     const Divider(),
-                    _priceRow(context, str.wholesale, p.wholesalePrice ?? p.retailPrice,
-                        str.egp, cheaper, accent),
+                    _priceRow(
+                      context,
+                      str.wholesale,
+                      p.wholesalePrice ?? p.retailPrice,
+                      str.egp,
+                      cheaper,
+                      accent,
+                    ),
                     if (cheaper) ...[
                       const SizedBox(height: AppSpacing.xs),
-                      Text(str.wholesaleCheaper,
-                          style: tt.labelMedium?.copyWith(
-                              color: accent, fontWeight: FontWeight.w800)),
+                      Text(
+                        str.wholesaleCheaper,
+                        style: tt.labelMedium?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -181,16 +226,26 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   }
 
   Widget _priceRow(
-      BuildContext context, String label, double value, String currency, bool active, Color accent) {
+    BuildContext context,
+    String label,
+    double value,
+    String currency,
+    bool active,
+    Color accent,
+  ) {
     final tt = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Row(
       children: [
         Text(label, style: tt.titleSmall),
         const Spacer(),
-        Text('$value $currency',
-            style: tt.titleMedium?.copyWith(
-                color: active ? accent : scheme.onSurface, fontWeight: FontWeight.w900)),
+        Text(
+          '$value $currency',
+          style: tt.titleMedium?.copyWith(
+            color: active ? accent : scheme.onSurface,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
       ],
     );
   }

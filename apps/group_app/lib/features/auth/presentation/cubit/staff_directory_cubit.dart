@@ -71,7 +71,10 @@ class StaffDirectoryCubit extends Cubit<StaffDirectoryState> {
     } on DioException {
       if (isClosed) return;
       emit(
-        state.copyWith(status: StaffDirectoryStatus.failure, networkError: true),
+        state.copyWith(
+          status: StaffDirectoryStatus.failure,
+          networkError: true,
+        ),
       );
     }
   }

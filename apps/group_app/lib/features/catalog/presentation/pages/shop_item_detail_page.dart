@@ -53,8 +53,8 @@ class _ShopDetailView extends StatelessWidget {
             builder: (context, state) {
               final item = state.status == CatalogStatus.ready
                   ? state.content!.shopItems
-                      .where((s) => s.code == code)
-                      .firstOrNull
+                        .where((s) => s.code == code)
+                        .firstOrNull
                   : null;
               return FilledButton.icon(
                 onPressed: item == null
@@ -107,129 +107,148 @@ class _DetailBody extends StatelessWidget {
     // but AdawyContentWidth's Center hands the viewport LOOSE height and a
     // non-shrinkWrap ListView sizes to constraints.smallest == 0.
     return ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: AspectRatio(
-              aspectRatio: 1.6,
-              child: Image.asset(
-                item.image,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  color: scheme.surfaceContainerHighest,
-                  child: Icon(Icons.inventory_2_outlined,
-                      size: 56, color: scheme.onSurfaceVariant),
+      padding: const EdgeInsets.all(16),
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: AspectRatio(
+            aspectRatio: 1.6,
+            child: Image.asset(
+              item.image,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => Container(
+                color: scheme.surfaceContainerHighest,
+                child: Icon(
+                  Icons.inventory_2_outlined,
+                  size: 56,
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: scheme.secondary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(99),
+              ),
+              child: Text(
+                str.categoryLabel(item.category),
+                style: tt.labelMedium?.copyWith(color: scheme.secondary),
+              ),
+            ),
+            if (item.bestSeller)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: scheme.secondary.withValues(alpha: 0.12),
+                  color: scheme.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(99),
                 ),
-                child: Text(str.categoryLabel(item.category),
-                    style:
-                        tt.labelMedium?.copyWith(color: scheme.secondary)),
-              ),
-              if (item.bestSeller)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(str.bestSeller,
-                      style:
-                          tt.labelMedium?.copyWith(color: scheme.primary)),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(item.name.byLocale(locale), style: tt.headlineSmall),
-          const SizedBox(height: 16),
-          // Price cards — the shop_app spirit: both tiers side by side,
-          // currency label via l10n, numbers LTR.
-          Row(
-            children: [
-              Expanded(
-                child: GlassCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(str.retail,
-                          style: tt.labelMedium
-                              ?.copyWith(color: scheme.onSurfaceVariant)),
-                      const SizedBox(height: 4),
-                      Text('${_egp(item.retail)} ${str.egp}',
-                          style: tt.titleLarge,
-                          textDirection: TextDirection.ltr),
-                    ],
-                  ),
+                child: Text(
+                  str.bestSeller,
+                  style: tt.labelMedium?.copyWith(color: scheme.primary),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: GlassCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(str.wholesale,
-                          style: tt.labelMedium
-                              ?.copyWith(color: scheme.onSurfaceVariant)),
-                      const SizedBox(height: 4),
-                      Text('${_egp(item.wholesale)} ${str.egp}',
-                          style: tt.titleLarge,
-                          textDirection: TextDirection.ltr),
-                    ],
-                  ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(item.name.byLocale(locale), style: tt.headlineSmall),
+        const SizedBox(height: 16),
+        // Price cards — the shop_app spirit: both tiers side by side,
+        // currency label via l10n, numbers LTR.
+        Row(
+          children: [
+            Expanded(
+              child: GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      str.retail,
+                      style: tt.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${_egp(item.retail)} ${str.egp}',
+                      style: tt.titleLarge,
+                      textDirection: TextDirection.ltr,
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          GlassCard(
-            // Flexible + ellipsis: google_fonts is NOT bundled in tests, so
-            // AHEM glyphs make this row ~90px too wide at 390 — real fonts
-            // fit, but the layout must survive the exaggerated metrics.
-            child: Row(
-              children: [
-                Text(str.unitLabel(item.unit), style: tt.bodyMedium),
-                const Spacer(),
-                Flexible(
-                  child: Text('${str.groupShopMinQty}: $qtyRule',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tt.bodyMedium
-                          ?.copyWith(color: scheme.onSurfaceVariant),
-                      textDirection: TextDirection.ltr),
-                ),
-              ],
             ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      str.wholesale,
+                      style: tt.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${_egp(item.wholesale)} ${str.egp}',
+                      style: tt.titleLarge,
+                      textDirection: TextDirection.ltr,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        GlassCard(
+          // Flexible + ellipsis: google_fonts is NOT bundled in tests, so
+          // AHEM glyphs make this row ~90px too wide at 390 — real fonts
+          // fit, but the layout must survive the exaggerated metrics.
+          child: Row(
+            children: [
+              Text(str.unitLabel(item.unit), style: tt.bodyMedium),
+              const Spacer(),
+              Flexible(
+                child: Text(
+                  '${str.groupShopMinQty}: $qtyRule',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  textDirection: TextDirection.ltr,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          // Site ships AR-only descriptions — BiDi resolves inside the
-          // ambient directionality; never force a hard direction here.
-          Text(item.description, style: tt.bodyMedium),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: () =>
-                shareProduct(item.companyId, item.code, item.name.en),
-            icon: const Icon(Icons.share_rounded),
-            label: Text(str.groupShareProduct),
-          ),
-          const SizedBox(height: 24),
-        ],
+        ),
+        const SizedBox(height: 16),
+        // Site ships AR-only descriptions — BiDi resolves inside the
+        // ambient directionality; never force a hard direction here.
+        Text(item.description, style: tt.bodyMedium),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          onPressed: () =>
+              shareProduct(item.companyId, item.code, item.name.en),
+          icon: const Icon(Icons.share_rounded),
+          label: Text(str.groupShareProduct),
+        ),
+        const SizedBox(height: 24),
+      ],
     );
   }
 }

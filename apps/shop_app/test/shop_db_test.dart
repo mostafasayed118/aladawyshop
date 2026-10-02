@@ -33,7 +33,9 @@ void main() {
 
   tearDown(() async => db.close());
 
-  Future<void> insertPackProduct() => db.into(db.products).insert(
+  Future<void> insertPackProduct() => db
+      .into(db.products)
+      .insert(
         ProductsCompanion.insert(
           id: 'pack-row',
           companyId: 'pack',
@@ -63,37 +65,78 @@ void main() {
         'العناية بالمنزل': 13,
       };
       for (final entry in distribution.entries) {
-        expect(all.where((p) => p.category == entry.key).length, entry.value,
-            reason: entry.key);
+        expect(
+          all.where((p) => p.category == entry.key).length,
+          entry.value,
+          reason: entry.key,
+        );
       }
       // REAL shelf flags: 6 bestSellers, 7 جديد, 19 with a TRUE wholesale
       // tier (gap 1.2–25%, no fixed range) — bestSeller does NOT imply one.
       expect(all.where((p) => p.bestSeller).length, 6);
       expect(all.where((p) => p.isNew).length, 7);
-      expect(all.where((p) => p.wholesalePrice != null && p.wholesalePrice! < p.retailPrice).length, 19);
+      expect(
+        all
+            .where(
+              (p) =>
+                  p.wholesalePrice != null && p.wholesalePrice! < p.retailPrice,
+            )
+            .length,
+        19,
+      );
       // UNIQUE(company_id, code) holds across the whole shelf.
       expect(all.map((p) => p.code).toSet().length, 53);
       // Sync-link columns stay null until the first sync.
-      expect(all.every((p) => p.serverId == null && p.serverUpdatedAt == null && p.deletedAt == null),
-          isTrue);
+      expect(
+        all.every(
+          (p) =>
+              p.serverId == null &&
+              p.serverUpdatedAt == null &&
+              p.deletedAt == null,
+        ),
+        isTrue,
+      );
     });
 
     test('unit distribution (قطعة/باكو/كيلو/رول/متر/طقم)', () async {
       final all = await products.all();
-      const units = {'قطعة': 18, 'باكو': 19, 'كيلو': 6, 'رول': 5, 'متر': 0, 'طقم': 5};
+      const units = {
+        'قطعة': 18,
+        'باكو': 19,
+        'كيلو': 6,
+        'رول': 5,
+        'متر': 0,
+        'طقم': 5,
+      };
       for (final entry in units.entries) {
-        expect(all.where((p) => p.unit == entry.key).length, entry.value,
-            reason: entry.key);
+        expect(
+          all.where((p) => p.unit == entry.key).length,
+          entry.value,
+          reason: entry.key,
+        );
       }
-      expect(all.map((p) => p.unit).toSet().length, 5); // متر unused on the shelf
+      expect(
+        all.map((p) => p.unit).toSet().length,
+        5,
+      ); // متر unused on the shelf
     });
 
     test('D1 columns populated from the real catalog', () async {
       final all = await products.all();
       // Every row carries description + bundled image + provenance link.
       expect(all.every((p) => p.description?.isNotEmpty ?? false), isTrue);
-      expect(all.every((p) => p.imagePath.startsWith('assets/products/')), isTrue);
-      expect(all.every((p) => p.sourceUrl?.startsWith('https://aladawyshop.com/product/') ?? false), isTrue);
+      expect(
+        all.every((p) => p.imagePath.startsWith('assets/products/')),
+        isTrue,
+      );
+      expect(
+        all.every(
+          (p) =>
+              p.sourceUrl?.startsWith('https://aladawyshop.com/product/') ??
+              false,
+        ),
+        isTrue,
+      );
       // The bundled webp exists on disk for every store code.
       for (final p in all) {
         expect(File(p.imagePath).existsSync(), isTrue, reason: p.imagePath);
@@ -104,14 +147,17 @@ void main() {
       expect(tea.qtyMultiple, 10);
     });
 
-    test('code 445 appears once, in العناية بالمنزل (real site category)', () async {
-      final rows = await (db.select(db.products)
-            ..where((t) => t.code.equals('445')))
-          .get();
-      expect(rows.length, 1);
-      expect(rows.single.category, 'العناية بالمنزل');
-      expect(rows.single.bestSeller, isTrue);
-    });
+    test(
+      'code 445 appears once, in العناية بالمنزل (real site category)',
+      () async {
+        final rows = await (db.select(
+          db.products,
+        )..where((t) => t.code.equals('445'))).get();
+        expect(rows.length, 1);
+        expect(rows.single.category, 'العناية بالمنزل');
+        expect(rows.single.bestSeller, isTrue);
+      },
+    );
 
     test('seed is idempotent', () async {
       expect(await seedSupplies(db, supplies), 0);
@@ -125,7 +171,11 @@ void main() {
         expect(p.retailPrice, greaterThan(0), reason: p.code);
         if (p.wholesalePrice != null) {
           expect(p.wholesalePrice, greaterThan(0), reason: p.code);
-          expect(p.wholesalePrice, lessThanOrEqualTo(p.retailPrice), reason: p.code);
+          expect(
+            p.wholesalePrice,
+            lessThanOrEqualTo(p.retailPrice),
+            reason: p.code,
+          );
         }
       }
     });
@@ -140,110 +190,141 @@ void main() {
       expect((await products.byCode('59'))?.companyId, 'supplies');
     });
 
-    test('(company, code) unique per tenant, reusable across tenants', () async {
-      await expectLater(
-        db.into(db.products).insert(ProductsCompanion.insert(
-          id: 'dup',
-          companyId: 'supplies',
-          code: '59',
-          nameAr: 'x',
-          nameEn: 'x',
-          category: 'لواصق',
-          retailPrice: 1,
-          unit: 'قطعة',
-        )),
-        throwsA(anything),
-      );
-      await insertPackProduct(); // same code, other tenant: fine
-      expect(await products.byCode('59'), isNotNull);
-    });
+    test(
+      '(company, code) unique per tenant, reusable across tenants',
+      () async {
+        await expectLater(
+          db
+              .into(db.products)
+              .insert(
+                ProductsCompanion.insert(
+                  id: 'dup',
+                  companyId: 'supplies',
+                  code: '59',
+                  nameAr: 'x',
+                  nameEn: 'x',
+                  category: 'لواصق',
+                  retailPrice: 1,
+                  unit: 'قطعة',
+                ),
+              ),
+          throwsA(anything),
+        );
+        await insertPackProduct(); // same code, other tenant: fine
+        expect(await products.byCode('59'), isNotNull);
+      },
+    );
 
-    test('quotes + items: pack quote invisible, items scoped by quote', () async {
-      // S-15 G8: cart submit is the only quote writer (createDraft retired).
-      final svc = QuoteService(
-        quotes: quotes,
-        items: items,
-        products: products,
-        outbox: OutboxService(db: db, company: supplies),
-        company: supplies,
-      );
-      final shelf = await products.all();
-      final qid = await svc.submitQuote(
-        lines: [CartLine(product: shelf.firstWhere((p) => p.code == '59'), qty: 20)],
-        wholesale: false,
-      );
-      await db.into(db.quotes).insert(QuotesCompanion.insert(
-        id: 'pack-q',
-        companyId: 'pack',
-        createdAt: 0,
-      ));
-      await db.into(db.quoteItems).insert(QuoteItemsCompanion.insert(
-        id: 'pack-i',
-        companyId: 'pack',
-        quoteId: 'pack-q',
-        productId: 'p1',
-        priceSnapshot: 1,
-      ));
+    test(
+      'quotes + items: pack quote invisible, items scoped by quote',
+      () async {
+        // S-15 G8: cart submit is the only quote writer (createDraft retired).
+        final svc = QuoteService(
+          quotes: quotes,
+          items: items,
+          products: products,
+          outbox: OutboxService(db: db, company: supplies),
+          company: supplies,
+        );
+        final shelf = await products.all();
+        final qid = await svc.submitQuote(
+          lines: [
+            CartLine(product: shelf.firstWhere((p) => p.code == '59'), qty: 20),
+          ],
+          wholesale: false,
+        );
+        await db
+            .into(db.quotes)
+            .insert(
+              QuotesCompanion.insert(
+                id: 'pack-q',
+                companyId: 'pack',
+                createdAt: 0,
+              ),
+            );
+        await db
+            .into(db.quoteItems)
+            .insert(
+              QuoteItemsCompanion.insert(
+                id: 'pack-i',
+                companyId: 'pack',
+                quoteId: 'pack-q',
+                productId: 'p1',
+                priceSnapshot: 1,
+              ),
+            );
 
-      expect((await quotes.all()).map((q) => q.id), [qid]);
-      expect(await quotes.byId('pack-q'), isNull);
-      expect((await items.byQuote(qid)).length, 1);
-      expect(await items.byQuote('pack-q'), isEmpty);
-    });
+        expect((await quotes.all()).map((q) => q.id), [qid]);
+        expect(await quotes.byId('pack-q'), isNull);
+        expect((await items.byQuote(qid)).length, 1);
+        expect(await items.byQuote('pack-q'), isEmpty);
+      },
+    );
   });
 
   group('sync-link columns (sync-design.md §4/§6)', () {
-    test('products/quotes carry nullable server_id/server_updated_at/deleted_at', () async {
-      final p = (await products.byCode('59'))!;
-      expect(p.serverId, isNull);
-      expect(p.serverUpdatedAt, isNull);
-      expect(p.deletedAt, isNull);
+    test(
+      'products/quotes carry nullable server_id/server_updated_at/deleted_at',
+      () async {
+        final p = (await products.byCode('59'))!;
+        expect(p.serverId, isNull);
+        expect(p.serverUpdatedAt, isNull);
+        expect(p.deletedAt, isNull);
 
-      await (db.update(db.products)..where((t) => t.id.equals(p.id))).write(
-        ProductsCompanion(
-          serverId: const Value('srv-1'),
-          serverUpdatedAt: const Value(1700000000000),
-          deletedAt: const Value(1700000000001),
-        ),
-      );
-      final re = (await products.byCode('59'))!;
-      expect(re.serverId, 'srv-1');
-      expect(re.serverUpdatedAt, 1700000000000);
-      expect(re.deletedAt, 1700000000001);
+        await (db.update(db.products)..where((t) => t.id.equals(p.id))).write(
+          ProductsCompanion(
+            serverId: const Value('srv-1'),
+            serverUpdatedAt: const Value(1700000000000),
+            deletedAt: const Value(1700000000001),
+          ),
+        );
+        final re = (await products.byCode('59'))!;
+        expect(re.serverId, 'srv-1');
+        expect(re.serverUpdatedAt, 1700000000000);
+        expect(re.deletedAt, 1700000000001);
 
-      // S-15 G8: quotes are born via cart submit (status 'sent', both totals).
-      // NOTE: '59' was just soft-deleted above to prove the products
-      // sync-link — the submit uses survivor '136' (S-15 G4 blocks deleted).
-      final svc = QuoteService(
-        quotes: quotes,
-        items: items,
-        products: products,
-        outbox: OutboxService(db: db, company: supplies),
-        company: supplies,
-      );
-      final shelf = await products.all();
-      final qid = await svc.submitQuote(
-        lines: [CartLine(product: shelf.firstWhere((p) => p.code == '136'), qty: 3)],
-        wholesale: false,
-      );
-      final q = (await quotes.byId(qid))!;
-      expect(q.serverId, isNull);
-      expect(q.serverUpdatedAt, isNull);
-      expect(q.deletedAt, isNull);
-      expect(q.status, 'sent');
-    });
+        // S-15 G8: quotes are born via cart submit (status 'sent', both totals).
+        // NOTE: '59' was just soft-deleted above to prove the products
+        // sync-link — the submit uses survivor '136' (S-15 G4 blocks deleted).
+        final svc = QuoteService(
+          quotes: quotes,
+          items: items,
+          products: products,
+          outbox: OutboxService(db: db, company: supplies),
+          company: supplies,
+        );
+        final shelf = await products.all();
+        final qid = await svc.submitQuote(
+          lines: [
+            CartLine(product: shelf.firstWhere((p) => p.code == '136'), qty: 3),
+          ],
+          wholesale: false,
+        );
+        final q = (await quotes.byId(qid))!;
+        expect(q.serverId, isNull);
+        expect(q.serverUpdatedAt, isNull);
+        expect(q.deletedAt, isNull);
+        expect(q.status, 'sent');
+      },
+    );
   });
 
   group('union proof — outbox works on the same connection', () {
-    test('OutboxService enqueues against AppDatabase via SyncSchemaDb', () async {
-      final outbox = OutboxService(db: db, company: supplies);
-      await outbox.enqueue(
-        entityType: 'quote',
-        entityId: 'q1',
-        operation: SyncOperation.create,
-        payloadJson: '{}',
-      );
-      expect(await outbox.hasPendingOutbox(entityType: 'quote', entityId: 'q1'), isTrue);
-    });
+    test(
+      'OutboxService enqueues against AppDatabase via SyncSchemaDb',
+      () async {
+        final outbox = OutboxService(db: db, company: supplies);
+        await outbox.enqueue(
+          entityType: 'quote',
+          entityId: 'q1',
+          operation: SyncOperation.create,
+          payloadJson: '{}',
+        );
+        expect(
+          await outbox.hasPendingOutbox(entityType: 'quote', entityId: 'q1'),
+          isTrue,
+        );
+      },
+    );
   });
 }

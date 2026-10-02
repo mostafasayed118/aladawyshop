@@ -13,15 +13,18 @@ import 'package:dio/dio.dart';
 /// built a bare `Dio(BaseOptions(...))` with its own 10s/15s timeouts,
 /// silently skipping every interceptor.
 class PackApiClient {
-  PackApiClient({Dio? dio, SupabaseConfig config = SupabaseConfig.fromEnvironment})
-      : _dio = dio ??
-            DioFactory.create(
-              company: CompanyConfig('pack'),
-              secureStorage: SecureStorageService(),
-              baseUrl: '${config.url}/functions/v1',
-              apiKey: config.anonKey,
-            ),
-        _config = config;
+  PackApiClient({
+    Dio? dio,
+    SupabaseConfig config = SupabaseConfig.fromEnvironment,
+  }) : _dio =
+           dio ??
+           DioFactory.create(
+             company: CompanyConfig('pack'),
+             secureStorage: SecureStorageService(),
+             baseUrl: '${config.url}/functions/v1',
+             apiKey: config.anonKey,
+           ),
+       _config = config;
 
   final Dio _dio;
   final SupabaseConfig _config;

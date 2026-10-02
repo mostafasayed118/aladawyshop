@@ -1,4 +1,4 @@
-﻿import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:pack_app/shared/data/pack_asset_prefixes.dart';
 import 'package:flutter/material.dart';
@@ -27,7 +27,8 @@ class ProductDetailPage extends StatelessWidget {
           message: str.packNoResults,
           code: '#$slug',
           actionLabel: str.back,
-          onAction: () => context.canPop() ? context.pop() : context.go('/home'),
+          onAction: () =>
+              context.canPop() ? context.pop() : context.go('/home'),
         ),
       );
     }
@@ -101,7 +102,10 @@ class _DetailBodyState extends State<_DetailBody> {
             firstFlex: 5,
             secondFlex: 7,
             gap: 24,
-            first: SizedBox(width: double.infinity, child: _buildImage(product, scheme)),
+            first: SizedBox(
+              width: double.infinity,
+              child: _buildImage(product, scheme),
+            ),
             second: SizedBox(
               width: double.infinity,
               child: Column(
@@ -120,7 +124,10 @@ class _DetailBodyState extends State<_DetailBody> {
                   Text(str.packLaminateSub, style: tt.bodySmall),
                   const SizedBox(height: 10),
                   _LaminateExploder(
-                      controller: _scroll, layers: laminateLayers, locale: locale),
+                    controller: _scroll,
+                    layers: laminateLayers,
+                    locale: locale,
+                  ),
                   const SizedBox(height: 24),
                 ],
               ),
@@ -142,8 +149,11 @@ class _DetailBodyState extends State<_DetailBody> {
           fit: BoxFit.cover,
           errorWidget: (_, _, _) => Container(
             color: scheme.surfaceContainerHighest,
-            child: Icon(Icons.inventory_2_outlined,
-                size: 56, color: scheme.onSurfaceVariant),
+            child: Icon(
+              Icons.inventory_2_outlined,
+              size: 56,
+              color: scheme.onSurfaceVariant,
+            ),
           ),
         ),
       ),
@@ -151,7 +161,12 @@ class _DetailBodyState extends State<_DetailBody> {
   }
 
   Widget _buildBadges(
-      PackProduct product, AppStrings str, TextTheme tt, ColorScheme scheme, String catLabel) {
+    PackProduct product,
+    AppStrings str,
+    TextTheme tt,
+    ColorScheme scheme,
+    String catLabel,
+  ) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -163,17 +178,25 @@ class _DetailBodyState extends State<_DetailBody> {
             color: scheme.secondary.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(99),
           ),
-          child: Text(catLabel,
-              style: tt.labelMedium?.copyWith(color: scheme.secondary)),
+          child: Text(
+            catLabel,
+            style: tt.labelMedium?.copyWith(color: scheme.secondary),
+          ),
         ),
         if (product.colors != null)
-          Text('${str.packSpecColors}: ${product.colors}',
-              style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+          Text(
+            '${str.packSpecColors}: ${product.colors}',
+            style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
       ],
     );
   }
 
-  Widget _buildSpecsCard(Map<String, String> specs, TextTheme tt, ColorScheme scheme) {
+  Widget _buildSpecsCard(
+    Map<String, String> specs,
+    TextTheme tt,
+    ColorScheme scheme,
+  ) {
     return GlassCard(
       padding: EdgeInsets.zero,
       child: Column(
@@ -182,17 +205,25 @@ class _DetailBodyState extends State<_DetailBody> {
             Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(entry.key,
-                            style: tt.bodyMedium
-                                ?.copyWith(color: scheme.onSurfaceVariant)),
+                        child: Text(
+                          entry.key,
+                          style: tt.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
                       ),
-                      Text(entry.value,
-                          style: tt.titleSmall,
-                          textDirection: TextDirection.ltr),
+                      Text(
+                        entry.value,
+                        style: tt.titleSmall,
+                        textDirection: TextDirection.ltr,
+                      ),
                     ],
                   ),
                 ),
@@ -279,33 +310,40 @@ class _LaminateExploderState extends State<_LaminateExploder> {
           Transform.translate(
             offset: Offset((i - (n - 1) / 2) * 10 * (1 - _explode), 0),
             child: GlassCard(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: scheme.secondary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(99),
                     ),
-                    child: Text(layer.code,
-                        style: tt.labelMedium
-                            ?.copyWith(color: scheme.secondary),
-                        textDirection: TextDirection.ltr),
+                    child: Text(
+                      layer.code,
+                      style: tt.labelMedium?.copyWith(color: scheme.secondary),
+                      textDirection: TextDirection.ltr,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(layer.role(widget.locale),
-                        style: tt.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      layer.role(widget.locale),
+                      style: tt.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  Text('#${i + 1}',
-                      style: tt.labelSmall
-                          ?.copyWith(color: scheme.onSurfaceVariant),
-                      textDirection: TextDirection.ltr),
+                  Text(
+                    '#${i + 1}',
+                    style: tt.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    textDirection: TextDirection.ltr,
+                  ),
                 ],
               ),
             ),

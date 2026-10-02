@@ -90,26 +90,63 @@ final partners = <Partner>[
 ];
 
 const leadership = <Person>[
-  Person('الأستاذ ثروت العدوي', 'Mr. Tharwat Aladawy', 'المؤسس ورئيس مجلس الإدارة',
-      'Founder & Chairman', 'https://aladawypack.com/wp-content/themes/aladawy-pack/assets/leadership/founder.webp'),
-  Person('المهندس محمد ثروت العدوي', 'Eng. Mohamed Tharwat Aladawy',
-      'الرئيس التنفيذي للمجموعة', 'Group CEO', 'https://aladawypack.com/wp-content/themes/aladawy-pack/assets/leadership/ceo.webp'),
-  Person('الأستاذ أحمد ثروت العدوي', 'Mr. Ahmed Tharwat Aladawy',
-      'نائب رئيس مجلس الإدارة — التسويق والمبيعات والتصدير',
-      'Vice Chairman — Marketing, Sales & Export',
-      'https://aladawypack.com/wp-content/themes/aladawy-pack/assets/leadership/vice-chairman.webp'),
+  Person(
+    'الأستاذ ثروت العدوي',
+    'Mr. Tharwat Aladawy',
+    'المؤسس ورئيس مجلس الإدارة',
+    'Founder & Chairman',
+    'https://aladawypack.com/wp-content/themes/aladawy-pack/assets/leadership/founder.webp',
+  ),
+  Person(
+    'المهندس محمد ثروت العدوي',
+    'Eng. Mohamed Tharwat Aladawy',
+    'الرئيس التنفيذي للمجموعة',
+    'Group CEO',
+    'https://aladawypack.com/wp-content/themes/aladawy-pack/assets/leadership/ceo.webp',
+  ),
+  Person(
+    'الأستاذ أحمد ثروت العدوي',
+    'Mr. Ahmed Tharwat Aladawy',
+    'نائب رئيس مجلس الإدارة — التسويق والمبيعات والتصدير',
+    'Vice Chairman — Marketing, Sales & Export',
+    'https://aladawypack.com/wp-content/themes/aladawy-pack/assets/leadership/vice-chairman.webp',
+  ),
 ];
 
 const management = <Person>[
-  Person('د. طارق النشار', 'Dr. Tarek Elnashar',
-      'المدير العام — استشاري تشغيلي وفني', 'General Manager — operational & technical consultant'),
-  Person('إبراهيم أبو الخير', 'Mr. Ibrahim Abu Al-Khair', 'المدير المالي', 'Chief Financial Officer'),
+  Person(
+    'د. طارق النشار',
+    'Dr. Tarek Elnashar',
+    'المدير العام — استشاري تشغيلي وفني',
+    'General Manager — operational & technical consultant',
+  ),
+  Person(
+    'إبراهيم أبو الخير',
+    'Mr. Ibrahim Abu Al-Khair',
+    'المدير المالي',
+    'Chief Financial Officer',
+  ),
   Person('علي سمير', 'Mr. Ali Samir', 'مدير المبيعات', 'Sales Manager'),
-  Person('ياسر إبراهيم', 'Mr. Yasser Ibrahim', 'مدير التسويق', 'Marketing Manager'),
-  Person('م. محمد أياد', 'Eng. Mohamed Ayad', 'مراقبة الجودة', 'Quality Control'),
+  Person(
+    'ياسر إبراهيم',
+    'Mr. Yasser Ibrahim',
+    'مدير التسويق',
+    'Marketing Manager',
+  ),
+  Person(
+    'م. محمد أياد',
+    'Eng. Mohamed Ayad',
+    'مراقبة الجودة',
+    'Quality Control',
+  ),
   Person('عماد السيد', 'Mr. Imad Al-Sayed', 'مدير التصدير', 'Export Manager'),
   Person('محمد يونس', 'Mr. Mohamed Younes', 'سلسلة الإمداد', 'Supply Chain'),
-  Person('خالد حجازي', 'Mr. Khaled Hegazy', 'مدير الإنتاج', 'Production Manager'),
+  Person(
+    'خالد حجازي',
+    'Mr. Khaled Hegazy',
+    'مدير الإنتاج',
+    'Production Manager',
+  ),
 ];
 
 /// The "How it is made" line — four steps under one roof.
@@ -172,21 +209,59 @@ const presses = <PressSpec>[
 ];
 
 const substrateGroups = <SubstrateGroup>[
-  SubstrateGroup('بولي أوليفينات', 'Polyolefins', ['BOPP', 'CPP', 'WCPP', 'LDPE', 'LLDPE', 'HDPE']),
-  SubstrateGroup('بوليستر وبولي أميد', 'Polyester & polyamide', ['PET', 'BOPA', 'PVC shrink film']),
-  SubstrateGroup('رقائق الألومنيوم', 'Aluminium foil', ['ALU soft', 'ALU hard']),
+  SubstrateGroup('بولي أوليفينات', 'Polyolefins', [
+    'BOPP',
+    'CPP',
+    'WCPP',
+    'LDPE',
+    'LLDPE',
+    'HDPE',
+  ]),
+  SubstrateGroup('بوليستر وبولي أميد', 'Polyester & polyamide', [
+    'PET',
+    'BOPA',
+    'PVC shrink film',
+  ]),
+  SubstrateGroup('رقائق الألومنيوم', 'Aluminium foil', [
+    'ALU soft',
+    'ALU hard',
+  ]),
   SubstrateGroup('أفلام ميتاليزد', 'Metallised film', ['METPET', 'METBOPP']),
-  SubstrateGroup('ورق ولامينيتات ورقية', 'Paper & paper laminates',
-      ['Paper', 'Paper/ALU', 'Paper/PE/ALU', 'Paper/PE/ALU/PE']),
+  SubstrateGroup('ورق ولامينيتات ورقية', 'Paper & paper laminates', [
+    'Paper',
+    'Paper/ALU',
+    'Paper/PE/ALU',
+    'Paper/PE/ALU/PE',
+  ]),
 ];
 
 const supplierGroups = <SupplierGroup>[
   SupplierGroup('عالميون', 'International', [
-    'Gindal', 'Uflex Films', 'GBA', 'Coime', 'Morcheme', 'Henkel',
-    'Sun Chemicals', 'Sigwerk', 'Shenhuo', 'Xiamen', 'Wanji', 'Yantai Donghai',
+    'Gindal',
+    'Uflex Films',
+    'GBA',
+    'Coime',
+    'Morcheme',
+    'Henkel',
+    'Sun Chemicals',
+    'Sigwerk',
+    'Shenhuo',
+    'Xiamen',
+    'Wanji',
+    'Yantai Donghai',
   ]),
   SupplierGroup('مصريون', 'Egyptian', [
-    'Uflex Egypt', 'Ico Pack', 'Egywrap', 'Taghleeph (TI)', 'Convipack',
-    'Egy-Plast', 'Sofi Pack', 'Alkodes', 'BCI', 'Egel', 'Inkana', 'Misr Italia',
+    'Uflex Egypt',
+    'Ico Pack',
+    'Egywrap',
+    'Taghleeph (TI)',
+    'Convipack',
+    'Egy-Plast',
+    'Sofi Pack',
+    'Alkodes',
+    'BCI',
+    'Egel',
+    'Inkana',
+    'Misr Italia',
   ]),
 ];

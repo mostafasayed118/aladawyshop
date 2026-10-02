@@ -30,21 +30,28 @@ Future<void> applyProductRecords(
     // tenant-unique store code (covers rows seeded before their first pull).
     Product? existing;
     if (serverId != null) {
-      existing = await (db.select(db.products)
-            ..where((t) =>
-                t.companyId.equals(company.companyId) & t.serverId.equals(serverId)))
-          .getSingleOrNull();
+      existing =
+          await (db.select(db.products)..where(
+                (t) =>
+                    t.companyId.equals(company.companyId) &
+                    t.serverId.equals(serverId),
+              ))
+              .getSingleOrNull();
     }
     if (existing == null && code != null) {
-      existing = await (db.select(db.products)
-            ..where((t) =>
-                t.companyId.equals(company.companyId) & t.code.equals(code)))
-          .getSingleOrNull();
+      existing =
+          await (db.select(db.products)..where(
+                (t) =>
+                    t.companyId.equals(company.companyId) & t.code.equals(code),
+              ))
+              .getSingleOrNull();
     }
     if (existing == null) continue; // no local twin -> nothing to merge into
 
     if (r['deleted_at'] != null) {
-      await (db.update(db.products)..where((t) => t.id.equals(existing!.id))).write(
+      await (db.update(
+        db.products,
+      )..where((t) => t.id.equals(existing!.id))).write(
         ProductsCompanion(
           deletedAt: Value((r['deleted_at'] as num).toInt()),
           serverUpdatedAt: Value(incomingTs),
@@ -54,16 +61,25 @@ Future<void> applyProductRecords(
     }
 
     final currentTs = existing.serverUpdatedAt;
-    if (incomingTs == null || (currentTs != null && incomingTs <= currentTs)) continue;
+    if (incomingTs == null || (currentTs != null && incomingTs <= currentTs)) {
+      continue;
+    }
 
-    await (db.update(db.products)..where((t) => t.id.equals(existing!.id))).write(
+    await (db.update(
+      db.products,
+    )..where((t) => t.id.equals(existing!.id))).write(
       ProductsCompanion(
         nameAr: Value((r['name_ar'] ?? existing.nameAr) as String),
         nameEn: Value((r['name_en'] ?? existing.nameEn) as String),
         category: Value((r['category'] ?? existing.category) as String),
-        retailPrice: Value(((r['retail_price'] ?? existing.retailPrice) as num).toDouble()),
+        retailPrice: Value(
+          ((r['retail_price'] ?? existing.retailPrice) as num).toDouble(),
+        ),
         wholesalePrice: Value(
-            r['wholesale_price'] == null ? null : (r['wholesale_price'] as num).toDouble()),
+          r['wholesale_price'] == null
+              ? null
+              : (r['wholesale_price'] as num).toDouble(),
+        ),
         unit: Value((r['unit'] ?? existing.unit) as String),
         // Backfill/refresh the hard link (code fallback match upgrades to id).
         serverId: Value(serverId ?? existing.serverId),
@@ -71,9 +87,13 @@ Future<void> applyProductRecords(
         bestSeller: Value((r['best_seller'] ?? existing.bestSeller) as bool),
         isNew: Value((r['is_new'] ?? existing.isNew) as bool),
         imagePath: Value((r['image_path'] ?? existing.imagePath) as String),
-        description: Value((r['description'] ?? existing.description) as String?),
+        description: Value(
+          (r['description'] ?? existing.description) as String?,
+        ),
         minQty: Value(((r['min_qty'] ?? existing.minQty) as num).toInt()),
-        qtyMultiple: Value(((r['qty_multiple'] ?? existing.qtyMultiple) as num).toInt()),
+        qtyMultiple: Value(
+          ((r['qty_multiple'] ?? existing.qtyMultiple) as num).toInt(),
+        ),
       ),
     );
   }

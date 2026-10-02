@@ -38,7 +38,8 @@ void main() {
     }
 
     testWidgets('picks the builder for each window', (tester) async {
-      Widget probe(String tag) => SizedBox(width: 10, height: 10, child: Text(tag));
+      Widget probe(String tag) =>
+          SizedBox(width: 10, height: 10, child: Text(tag));
       await pumpAt(
         tester,
         375,
@@ -73,30 +74,30 @@ void main() {
       expect(find.text('D'), findsOneWidget);
     });
 
-    testWidgets('mobile-first fallback chain: tablet -> mobile, desktop -> tablet -> mobile',
-        (tester) async {
-      await pumpAt(
-        tester,
-        810,
-        ResponsiveLayoutBuilder(mobile: (_) => const Text('from-mobile')),
-      );
-      expect(find.text('from-mobile'), findsOneWidget);
+    testWidgets(
+      'mobile-first fallback chain: tablet -> mobile, desktop -> tablet -> mobile',
+      (tester) async {
+        await pumpAt(
+          tester,
+          810,
+          ResponsiveLayoutBuilder(mobile: (_) => const Text('from-mobile')),
+        );
+        expect(find.text('from-mobile'), findsOneWidget);
 
-      await pumpAt(
-        tester,
-        1440,
-        ResponsiveLayoutBuilder(tablet: (_) => const Text('from-tablet')),
-      );
-      expect(find.text('from-tablet'), findsOneWidget);
-    });
+        await pumpAt(
+          tester,
+          1440,
+          ResponsiveLayoutBuilder(tablet: (_) => const Text('from-tablet')),
+        );
+        expect(find.text('from-tablet'), findsOneWidget);
+      },
+    );
 
     testWidgets('builder variant receives the resolved window', (tester) async {
       await pumpAt(
         tester,
         810,
-        ResponsiveLayoutBuilder(
-          builder: (_, size) => Text(size.name),
-        ),
+        ResponsiveLayoutBuilder(builder: (_, size) => Text(size.name)),
       );
       expect(find.text('tablet'), findsOneWidget);
     });
@@ -104,19 +105,20 @@ void main() {
 
   group('AdawyGrid / AdawySliverGrid', () {
     Widget grid({int? tablet, int? desktop}) => MaterialApp(
-          home: Scaffold(
-            body: AdawyGrid(
-              tabletColumns: tablet,
-              desktopColumns: desktop,
-              childAspectRatio: 1.0,
-              children: List.generate(8, (_) => const SizedBox()),
-            ),
-          ),
-        );
+      home: Scaffold(
+        body: AdawyGrid(
+          tabletColumns: tablet,
+          desktopColumns: desktop,
+          childAspectRatio: 1.0,
+          children: List.generate(8, (_) => const SizedBox()),
+        ),
+      ),
+    );
 
     int columnsOf(WidgetTester tester) {
       final grid = tester.widget<GridView>(find.byType(GridView));
-      final delegate = grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+      final delegate =
+          grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
       return delegate.crossAxisCount;
     }
 
@@ -139,41 +141,48 @@ void main() {
       expect(columnsOf(tester), 4);
     });
 
-    testWidgets('columns collapse to the narrowest override when only mobile is given',
-        (tester) async {
-      tester.view.physicalSize = const Size(1440, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-      await tester.pumpWidget(grid());
-      expect(columnsOf(tester), 2);
-    });
+    testWidgets(
+      'columns collapse to the narrowest override when only mobile is given',
+      (tester) async {
+        tester.view.physicalSize = const Size(1440, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+        await tester.pumpWidget(grid());
+        expect(columnsOf(tester), 2);
+      },
+    );
 
-    testWidgets('AdawySliverGrid resolves columns inside a CustomScrollView', (tester) async {
+    testWidgets('AdawySliverGrid resolves columns inside a CustomScrollView', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1080, 1000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();
       });
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: CustomScrollView(
-            slivers: [
-              AdawySliverGrid(
-                tabletColumns: 3,
-                desktopColumns: 5,
-                childAspectRatio: 1.0,
-                children: List.generate(6, (_) => const SizedBox()),
-              ),
-            ],
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CustomScrollView(
+              slivers: [
+                AdawySliverGrid(
+                  tabletColumns: 3,
+                  desktopColumns: 5,
+                  childAspectRatio: 1.0,
+                  children: List.generate(6, (_) => const SizedBox()),
+                ),
+              ],
+            ),
           ),
         ),
-      ));
+      );
       final sliverGrid = tester.widget<SliverGrid>(find.byType(SliverGrid));
-      final delegate = sliverGrid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+      final delegate =
+          sliverGrid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
       // 1080 = desktop band -> desktopColumns.
       expect(delegate.crossAxisCount, 5);
     });
@@ -187,7 +196,8 @@ void main() {
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();
       });
-      Widget pane() => ResponsiveTwoPane(first: const Text('A'), second: const Text('B'));
+      Widget pane() =>
+          ResponsiveTwoPane(first: const Text('A'), second: const Text('B'));
 
       await tester.pumpWidget(MaterialApp(home: Scaffold(body: pane())));
       expect(find.byType(Column), findsOneWidget);
@@ -208,14 +218,18 @@ void main() {
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();
       });
-      await tester.pumpWidget(const MaterialApp(
-        home: Scaffold(
-          body: AdawyContentWidth(
-            child: SizedBox(key: Key('probe'), width: double.infinity),
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: AdawyContentWidth(
+              child: SizedBox(key: Key('probe'), width: double.infinity),
+            ),
           ),
         ),
-      ));
-      final box = tester.renderObject<RenderBox>(find.byKey(const Key('probe')));
+      );
+      final box = tester.renderObject<RenderBox>(
+        find.byKey(const Key('probe')),
+      );
       expect(box.size.width, AppBreakpoints.wide);
     });
   });

@@ -20,17 +20,16 @@ void main() {
     String? token,
     bool sessionThrows = false,
     bool tokenThrows = false,
-  }) =>
-      ShopAuthUid(
-        hasSupabaseSession: () async {
-          if (sessionThrows) throw StateError('storage boom');
-          return supabase;
-        },
-        token: () async {
-          if (tokenThrows) throw StateError('storage boom');
-          return token;
-        },
-      );
+  }) => ShopAuthUid(
+    hasSupabaseSession: () async {
+      if (sessionThrows) throw StateError('storage boom');
+      return supabase;
+    },
+    token: () async {
+      if (tokenThrows) throw StateError('storage boom');
+      return token;
+    },
+  );
 
   test('supabase session + valid JWT → uid from the sub claim', () async {
     final s = seam(token: jwt({'sub': 'uid-abc-123', 'email': 'x@y.z'}));
@@ -38,10 +37,7 @@ void main() {
   });
 
   test('demo-gate session → null even with a token', () async {
-    final s = seam(
-      supabase: false,
-      token: jwt({'sub': 'uid-abc-123'}),
-    );
+    final s = seam(supabase: false, token: jwt({'sub': 'uid-abc-123'}));
     expect(await s.uid(), isNull);
   });
 

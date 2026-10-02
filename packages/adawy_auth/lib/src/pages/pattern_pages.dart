@@ -24,9 +24,13 @@ class PatternSetupPage extends StatelessWidget {
           if (s.status == AuthStatus.biometricRequired) onBiometricRequired();
           if (s.status == AuthStatus.error) {
             // TASK T4: code-less error emits fall back to the generic code.
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content:
-                    Text(str.authError(s.code ?? AuthErrorCode.networkFallback))));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  str.authError(s.code ?? AuthErrorCode.networkFallback),
+                ),
+              ),
+            );
           }
         },
         child: ListView(
@@ -35,16 +39,26 @@ class PatternSetupPage extends StatelessWidget {
             GlassCard(
               child: Column(
                 children: [
-                  Icon(Icons.grid_3x3_rounded, color: scheme.secondary, size: 28),
+                  Icon(
+                    Icons.grid_3x3_rounded,
+                    color: scheme.secondary,
+                    size: 28,
+                  ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text(str.patternSetupHint,
-                      style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                      textAlign: TextAlign.center),
+                  Text(
+                    str.patternSetupHint,
+                    style: tt.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                 ],
               ),
             ).animate().fadeIn(),
             const SizedBox(height: AppSpacing.lg),
-            PatternLock(onCompleted: (p) => context.read<AuthCubit>().savePattern(p)),
+            PatternLock(
+              onCompleted: (p) => context.read<AuthCubit>().savePattern(p),
+            ),
           ],
         ),
       ),
@@ -68,18 +82,27 @@ class PatternLockPage extends StatelessWidget {
           if (s.status == AuthStatus.biometricRequired) onBiometricRequired();
           if (s.status == AuthStatus.error) {
             // TASK T4: code-less error emits fall back to the generic code.
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content:
-                    Text(str.authError(s.code ?? AuthErrorCode.networkFallback))));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  str.authError(s.code ?? AuthErrorCode.networkFallback),
+                ),
+              ),
+            );
           }
         },
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.xl),
           children: [
-            Text(str.patternLockHint,
-                style: tt.bodyMedium, textAlign: TextAlign.center),
+            Text(
+              str.patternLockHint,
+              style: tt.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: AppSpacing.lg),
-            PatternLock(onCompleted: (p) => context.read<AuthCubit>().verifyPattern(p)),
+            PatternLock(
+              onCompleted: (p) => context.read<AuthCubit>().verifyPattern(p),
+            ),
           ],
         ),
       ),

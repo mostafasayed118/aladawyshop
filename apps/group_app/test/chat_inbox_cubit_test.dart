@@ -58,30 +58,23 @@ void main() {
     final cubit = ChatInboxCubit(cache);
     await cubit.load();
     expect(cubit.state.status, ChatInboxStatus.ready);
-    expect(
-      cubit.state.conversations.map((c) => c.id).toList()..sort(),
-      ['c1', 'c2'],
-    );
+    expect(cubit.state.conversations.map((c) => c.id).toList()..sort(), [
+      'c1',
+      'c2',
+    ]);
     await cubit.close();
   });
 
   test('select: thread messages load oldest-first', () async {
     await cache.upsertConversation(_conversation());
-    await cache.upsertMessage(
-      _message(id: 'm2', createdAt: 2000),
-    );
-    await cache.upsertMessage(
-      _message(id: 'm1', createdAt: 1000),
-    );
+    await cache.upsertMessage(_message(id: 'm2', createdAt: 2000));
+    await cache.upsertMessage(_message(id: 'm1', createdAt: 1000));
 
     final cubit = ChatInboxCubit(cache);
     await cubit.select('c1');
     expect(cubit.state.selectedId, 'c1');
     expect(cubit.state.messagesLoading, isFalse);
-    expect(
-      cubit.state.messages.map((m) => m.id).toList(),
-      ['m1', 'm2'],
-    );
+    expect(cubit.state.messages.map((m) => m.id).toList(), ['m1', 'm2']);
     await cubit.close();
   });
 
@@ -96,16 +89,11 @@ void main() {
 
   test('select: only the open thread’s messages surface', () async {
     await cache.upsertMessage(_message(id: 'm1', conversationId: 'c1'));
-    await cache.upsertMessage(
-      _message(id: 'm9', conversationId: 'c2'),
-    );
+    await cache.upsertMessage(_message(id: 'm9', conversationId: 'c2'));
 
     final cubit = ChatInboxCubit(cache);
     await cubit.select('c1');
-    expect(
-      cubit.state.messages.map((m) => m.id).toList(),
-      ['m1'],
-    );
+    expect(cubit.state.messages.map((m) => m.id).toList(), ['m1']);
     await cubit.close();
   });
 
@@ -130,43 +118,51 @@ void main() {
     await cubit.close();
   });
 
-  test('watchThread + fake feed: 1 delivered message → NO cache re-read',
-      () async {
-    await cache.upsertConversation(_conversation());
-    final spy = _CountingCache(db, cache);
-    final service = ChatRealtimeService(socket: _InboxFakeSocket(), cache: cache);
-    await service.startForCustomer(customerId: 'cust-1', accessToken: 'jwt-a');
+  test(
+    'watchThread + fake feed: 1 delivered message → NO cache re-read',
+    () async {
+      await cache.upsertConversation(_conversation());
+      final spy = _CountingCache(db, cache);
+      final service = ChatRealtimeService(
+        socket: _InboxFakeSocket(),
+        cache: cache,
+      );
+      await service.startForCustomer(
+        customerId: 'cust-1',
+        accessToken: 'jwt-a',
+      );
 
-    final cubit = ChatInboxCubit(spy);
-    await cubit.load();
-    await cubit.select('c1');
-    await cubit.watchThread(service);
-    final convReadsBefore = spy.reads.conversationReads;
-    expect(convReadsBefore, 1);
-    final msgReadsBefore = spy.reads.messageReads;
-    expect(msgReadsBefore, 1);
+      final cubit = ChatInboxCubit(spy);
+      await cubit.load();
+      await cubit.select('c1');
+      await cubit.watchThread(service);
+      final convReadsBefore = spy.reads.conversationReads;
+      expect(convReadsBefore, 1);
+      final msgReadsBefore = spy.reads.messageReads;
+      expect(msgReadsBefore, 1);
 
-    // The realtime service fires ONE delivered message (the real feed is
-    // the listen() source; here the fake socket proves the full wiring).
-    (service.socket as _InboxFakeSocket).emit('messages:c1', {
-      'id': 'm1',
-      'conversation_id': 'c1',
-      'company_id': 'group',
-      'sender_role': 'staff',
-      'sender_name': 'Support',
-      'body': 'hello from staff',
-      'created_at': 1500,
-    });
-    await Future<void>.delayed(Duration.zero);
+      // The realtime service fires ONE delivered message (the real feed is
+      // the listen() source; here the fake socket proves the full wiring).
+      (service.socket as _InboxFakeSocket).emit('messages:c1', {
+        'id': 'm1',
+        'conversation_id': 'c1',
+        'company_id': 'group',
+        'sender_role': 'staff',
+        'sender_name': 'Support',
+        'body': 'hello from staff',
+        'created_at': 1500,
+      });
+      await Future<void>.delayed(Duration.zero);
 
-    expect(cubit.state.messages.single.id, 'm1');
-    expect(cubit.state.conversations.single.lastMessageAt, 1500);
-    // THE PROOF: the handler did zero cache reads — no load() full re-read.
-    expect(spy.reads.conversationReads, convReadsBefore);
-    expect(spy.reads.messageReads, msgReadsBefore);
-    await cubit.close();
-    await service.dispose();
-  });
+      expect(cubit.state.messages.single.id, 'm1');
+      expect(cubit.state.conversations.single.lastMessageAt, 1500);
+      // THE PROOF: the handler did zero cache reads — no load() full re-read.
+      expect(spy.reads.conversationReads, convReadsBefore);
+      expect(spy.reads.messageReads, msgReadsBefore);
+      await cubit.close();
+      await service.dispose();
+    },
+  );
 
   test('onMessageDelivered: upsert keeps createdAt-ascending order', () async {
     await cache.upsertConversation(_conversation());
@@ -177,25 +173,24 @@ void main() {
 
     cubit.onMessageDelivered(_message(id: 'm1', createdAt: 1000));
     cubit.onMessageDelivered(_message(id: 'm3', createdAt: 3000));
-    expect(
-      cubit.state.messages.map((m) => m.id).toList(),
-      ['m1', 'm2', 'm3'],
-    );
+    expect(cubit.state.messages.map((m) => m.id).toList(), ['m1', 'm2', 'm3']);
     await cubit.close();
   });
 
-  test('onMessageDelivered: same-id redelivery is an UPSERT, not a dupe',
-      () async {
-    await cache.upsertConversation(_conversation());
-    await cache.upsertMessage(_message(id: 'm1', createdAt: 1000));
-    final cubit = ChatInboxCubit(cache);
-    await cubit.select('c1');
+  test(
+    'onMessageDelivered: same-id redelivery is an UPSERT, not a dupe',
+    () async {
+      await cache.upsertConversation(_conversation());
+      await cache.upsertMessage(_message(id: 'm1', createdAt: 1000));
+      final cubit = ChatInboxCubit(cache);
+      await cubit.select('c1');
 
-    cubit.onMessageDelivered(_message(id: 'm1', createdAt: 1000));
-    expect(cubit.state.messages, hasLength(1));
-    expect(cubit.state.messages.single.body, 'hello m1');
-    await cubit.close();
-  });
+      cubit.onMessageDelivered(_message(id: 'm1', createdAt: 1000));
+      expect(cubit.state.messages, hasLength(1));
+      expect(cubit.state.messages.single.body, 'hello m1');
+      await cubit.close();
+    },
+  );
 
   test('onMessageDelivered: lastMessageAt is advance-only', () async {
     await cache.upsertConversation(_conversation());
@@ -279,6 +274,5 @@ class _FailingCache extends ChatCache {
   _FailingCache(super.db);
 
   @override
-  Future<List<ChatConversation>> conversations() =>
-      throw Exception('boom');
+  Future<List<ChatConversation>> conversations() => throw Exception('boom');
 }

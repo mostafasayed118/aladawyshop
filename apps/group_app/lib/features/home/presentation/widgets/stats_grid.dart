@@ -35,7 +35,9 @@ class GroupStatsGrid extends StatefulWidget {
 class _GroupStatsGridState extends State<GroupStatsGrid>
     with SingleTickerProviderStateMixin {
   late final AnimationController _clock = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1600));
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
 
   @override
   void initState() {
@@ -85,8 +87,7 @@ class _GroupStatsGridState extends State<GroupStatsGrid>
         children: [
           for (final (i, stat) in widget.stats.indexed)
             GlassCard(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,16 +95,19 @@ class _GroupStatsGridState extends State<GroupStatsGrid>
                   AnimatedBuilder(
                     animation: _clock,
                     builder: (context, _) {
-                      final curve =
-                          Interval(0.12 * i, 1, curve: Curves.easeOutCubic);
-                      final value =
-                          (stat.value * curve.transform(_clock.value)).round();
-                      final text =
-                          '${thousands(value)}${stat.plus ? '+' : ''}';
-                      return Text(text,
-                          style: tt.titleLarge
-                              ?.copyWith(color: scheme.secondary),
-                          textDirection: TextDirection.ltr);
+                      final curve = Interval(
+                        0.12 * i,
+                        1,
+                        curve: Curves.easeOutCubic,
+                      );
+                      final value = (stat.value * curve.transform(_clock.value))
+                          .round();
+                      final text = '${thousands(value)}${stat.plus ? '+' : ''}';
+                      return Text(
+                        text,
+                        style: tt.titleLarge?.copyWith(color: scheme.secondary),
+                        textDirection: TextDirection.ltr,
+                      );
                     },
                   ),
                   Text(

@@ -93,9 +93,8 @@ class AdawyProductImage extends StatelessWidget {
       cacheHeight: cH,
       loadingBuilder: placeholder == null
           ? null
-          : (ctx, child, progress) => progress == null
-              ? child
-              : placeholder!(ctx, imageUrl),
+          : (ctx, child, progress) =>
+                progress == null ? child : placeholder!(ctx, imageUrl),
       errorBuilder: (ctx, err, _) => _fail(ctx, err),
     );
   }

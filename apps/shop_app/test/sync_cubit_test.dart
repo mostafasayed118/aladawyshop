@@ -27,7 +27,8 @@ void main() {
       push: SyncEngine(outbox: outbox, transport: pushT),
       pull: PullEngine(outbox: outbox, transport: pullT),
       quotesPull: PullEngine(outbox: outbox, transport: pullT),
-      quotesApply: (records) => applyQuoteRecords(db, supplies, outbox, records),
+      quotesApply: (records) =>
+          applyQuoteRecords(db, supplies, outbox, records),
       outbox: outbox,
       connectivity: connectivity,
       productsApply: (records) => applyProductRecords(db, supplies, records),
@@ -56,14 +57,19 @@ void main() {
     await db.close();
   });
 
-  Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 100));
+  Future<void> settle() =>
+      Future<void>.delayed(const Duration(milliseconds: 100));
 
   test('counter follows the outbox stream', () async {
     final cubit = await makeCubit();
     await settle();
     expect(cubit.state.pending, 0);
     await outbox.enqueue(
-        entityType: 'quote', entityId: 'q1', operation: SyncOperation.create, payloadJson: '{}');
+      entityType: 'quote',
+      entityId: 'q1',
+      operation: SyncOperation.create,
+      payloadJson: '{}',
+    );
     await settle();
     expect(cubit.state.pending, 1);
   });
@@ -71,7 +77,11 @@ void main() {
   test('syncNow pushes, acks, stamps lastSuccess', () async {
     final cubit = await makeCubit();
     await outbox.enqueue(
-        entityType: 'quote', entityId: 'q1', operation: SyncOperation.create, payloadJson: '{}');
+      entityType: 'quote',
+      entityId: 'q1',
+      operation: SyncOperation.create,
+      payloadJson: '{}',
+    );
     await settle();
     await cubit.syncNow();
     expect(pushT.calls, 1);
@@ -92,9 +102,17 @@ void main() {
   test('TASK 33-S3: retryFailed resets failed rows and pushes them', () async {
     final cubit = await makeCubit();
     final r1 = await outbox.enqueue(
-        entityType: 'quote', entityId: 'q1', operation: SyncOperation.create, payloadJson: '{}');
+      entityType: 'quote',
+      entityId: 'q1',
+      operation: SyncOperation.create,
+      payloadJson: '{}',
+    );
     final r2 = await outbox.enqueue(
-        entityType: 'quote', entityId: 'q2', operation: SyncOperation.create, payloadJson: '{}');
+      entityType: 'quote',
+      entityId: 'q2',
+      operation: SyncOperation.create,
+      payloadJson: '{}',
+    );
     await outbox.markFailedFinal(r1.id, 'row_final');
     await outbox.markFailedFinal(r2.id, 'row_final');
     await settle();
@@ -111,25 +129,35 @@ void main() {
     expect(cubit.state.failed, 0);
   });
 
-  test('TASK 33-S3: failed counter survives unrelated copies and success clears only lastError',
-      () async {
-    final cubit = await makeCubit();
-    final r1 = await outbox.enqueue(
-        entityType: 'quote', entityId: 'q1', operation: SyncOperation.create, payloadJson: '{}');
-    await outbox.markFailedFinal(r1.id, 'row_final');
-    await settle();
-    expect(cubit.state.failed, 1);
-    // An empty successful sync stamps lastSuccess + clears lastError, but a
-    // parked row must still be visible afterwards.
-    await cubit.syncNow();
-    expect(cubit.state.lastSuccess, isNotNull);
-    expect(cubit.state.failed, 1);
-  });
+  test(
+    'TASK 33-S3: failed counter survives unrelated copies and success clears only lastError',
+    () async {
+      final cubit = await makeCubit();
+      final r1 = await outbox.enqueue(
+        entityType: 'quote',
+        entityId: 'q1',
+        operation: SyncOperation.create,
+        payloadJson: '{}',
+      );
+      await outbox.markFailedFinal(r1.id, 'row_final');
+      await settle();
+      expect(cubit.state.failed, 1);
+      // An empty successful sync stamps lastSuccess + clears lastError, but a
+      // parked row must still be visible afterwards.
+      await cubit.syncNow();
+      expect(cubit.state.lastSuccess, isNotNull);
+      expect(cubit.state.failed, 1);
+    },
+  );
 
   test('syncAfterWrite debounces rapid writes into one push', () async {
     final cubit = await makeCubit();
     await outbox.enqueue(
-        entityType: 'quote', entityId: 'q1', operation: SyncOperation.create, payloadJson: '{}');
+      entityType: 'quote',
+      entityId: 'q1',
+      operation: SyncOperation.create,
+      payloadJson: '{}',
+    );
     cubit.syncAfterWrite();
     cubit.syncAfterWrite();
     cubit.syncAfterWrite();
@@ -141,7 +169,11 @@ void main() {
   test('initialSync recovers stuck syncing rows then pushes', () async {
     final cubit = await makeCubit();
     final row = await outbox.enqueue(
-        entityType: 'quote', entityId: 'q1', operation: SyncOperation.create, payloadJson: '{}');
+      entityType: 'quote',
+      entityId: 'q1',
+      operation: SyncOperation.create,
+      payloadJson: '{}',
+    );
     await outbox.markSyncing([row.id]); // simulated crash mid-batch
     await cubit.initialSync();
     expect(pushT.calls, 1); // recovered to pending, then pushed
@@ -152,8 +184,8 @@ void main() {
     final cubit = await makeCubit();
     var reloaded = false;
     pullT.onFetch = () => [
-          {'code': '229', 'retail_price': 99, 'server_updated_at': 999999}
-        ];
+      {'code': '229', 'retail_price': 99, 'server_updated_at': 999999},
+    ];
     await cubit.pullCatalog(onPulled: () async => reloaded = true);
     expect(pullT.calls, greaterThan(0));
     expect(reloaded, isTrue);
@@ -161,33 +193,47 @@ void main() {
     expect((await repo.byCode('229'))!.retailPrice, 99.0);
   });
 
-  test('QUOTES-PULL: the quotes scope runs beside products on both pull triggers',
-      () async {
-    final cubit = await makeCubit();
-    pullT.onFetch = () => [
-          {'code': '229', 'retail_price': 99, 'server_updated_at': 999999}
-        ];
-    await cubit.pullCatalog(onPulled: () async {});
-    // The quotes scope committed its OWN per-scope cursor (sync_meta) —
-    // proof the second engine pair ran beside the products one.
-    expect((await outbox.getPullCursor('quotes')).$1, 999999);
-    expect((await outbox.getPullCursor('products')).$1, 999999);
-    // A second trigger re-runs both scopes; the committed cursors keep the
-    // windows empty (no double-apply, no cursor drift).
-    await cubit.initialSync();
-    expect((await outbox.getPullCursor('quotes')).$1, 999999);
-  });
+  test(
+    'QUOTES-PULL: the quotes scope runs beside products on both pull triggers',
+    () async {
+      final cubit = await makeCubit();
+      pullT.onFetch = () => [
+        {'code': '229', 'retail_price': 99, 'server_updated_at': 999999},
+      ];
+      await cubit.pullCatalog(onPulled: () async {});
+      // The quotes scope committed its OWN per-scope cursor (sync_meta) —
+      // proof the second engine pair ran beside the products one.
+      expect((await outbox.getPullCursor('quotes')).$1, 999999);
+      expect((await outbox.getPullCursor('products')).$1, 999999);
+      // A second trigger re-runs both scopes; the committed cursors keep the
+      // windows empty (no double-apply, no cursor drift).
+      await cubit.initialSync();
+      expect((await outbox.getPullCursor('quotes')).$1, 999999);
+    },
+  );
 
   test('applier skips older records and unknown codes', () async {
     await applyProductRecords(db, supplies, [
-      {'code': '229', 'retail_price': 1, 'server_updated_at': 1}, // older than seeded? seed has none
+      {
+        'code': '229',
+        'retail_price': 1,
+        'server_updated_at': 1,
+      }, // older than seeded? seed has none
     ]);
     // Seed rows carry no server_updated_at → null counts as unwritten: applies.
     final repo = ProductRepository(db: db, company: supplies);
     expect((await repo.byCode('229'))!.retailPrice, 1.0);
     await applyProductRecords(db, supplies, [
-      {'code': '229', 'retail_price': 2, 'server_updated_at': 1}, // same ts → skip
-      {'code': 'NOPE', 'retail_price': 5, 'server_updated_at': 9}, // unknown → ignore
+      {
+        'code': '229',
+        'retail_price': 2,
+        'server_updated_at': 1,
+      }, // same ts → skip
+      {
+        'code': 'NOPE',
+        'retail_price': 5,
+        'server_updated_at': 9,
+      }, // unknown → ignore
     ]);
     expect((await repo.byCode('229'))!.retailPrice, 1.0);
     expect(await repo.byCode('NOPE'), isNull);
@@ -232,11 +278,21 @@ void main() {
 
   test('applier merges by server_id once the link exists', () async {
     await applyProductRecords(db, supplies, [
-      {'server_id': 'srv-1', 'code': '229', 'retail_price': 44, 'server_updated_at': 100},
+      {
+        'server_id': 'srv-1',
+        'code': '229',
+        'retail_price': 44,
+        'server_updated_at': 100,
+      },
     ]);
     // Same server id, but a *different* code: still the same row.
     await applyProductRecords(db, supplies, [
-      {'server_id': 'srv-1', 'code': 'RENAMED', 'retail_price': 55, 'server_updated_at': 200},
+      {
+        'server_id': 'srv-1',
+        'code': 'RENAMED',
+        'retail_price': 55,
+        'server_updated_at': 200,
+      },
     ]);
     final repo = ProductRepository(db: db, company: supplies);
     expect((await repo.byCode('229'))!.retailPrice, 55.0);
@@ -245,32 +301,54 @@ void main() {
 
   test('applier ignores genuinely unknown server rows', () async {
     await applyProductRecords(db, supplies, [
-      {'server_id': 'srv-new', 'code': 'NOT-IN-SEED', 'retail_price': 5, 'server_updated_at': 9},
+      {
+        'server_id': 'srv-new',
+        'code': 'NOT-IN-SEED',
+        'retail_price': 5,
+        'server_updated_at': 9,
+      },
     ]);
     final repo = ProductRepository(db: db, company: supplies);
     expect(await repo.byCode('NOT-IN-SEED'), isNull);
   });
 
-  test('applier does not let a stale server row overwrite a newer local one', () async {
-    await applyProductRecords(db, supplies, [
-      {'server_id': 'srv-2', 'code': '229', 'retail_price': 50, 'server_updated_at': 500},
-    ]);
-    await applyProductRecords(db, supplies, [
-      {'server_id': 'srv-2', 'code': '229', 'retail_price': 50, 'server_updated_at': 500},
-    ]);
-    final repo = ProductRepository(db: db, company: supplies);
-    expect((await repo.byCode('229'))!.retailPrice, 50.0);
-  });
+  test(
+    'applier does not let a stale server row overwrite a newer local one',
+    () async {
+      await applyProductRecords(db, supplies, [
+        {
+          'server_id': 'srv-2',
+          'code': '229',
+          'retail_price': 50,
+          'server_updated_at': 500,
+        },
+      ]);
+      await applyProductRecords(db, supplies, [
+        {
+          'server_id': 'srv-2',
+          'code': '229',
+          'retail_price': 50,
+          'server_updated_at': 500,
+        },
+      ]);
+      final repo = ProductRepository(db: db, company: supplies);
+      expect((await repo.byCode('229'))!.retailPrice, 50.0);
+    },
+  );
 
   test('offline->online re-runs push + pull (trigger 2)', () async {
     await makeCubit();
     connectivity.setOnline(false);
     await settle();
     await outbox.enqueue(
-        entityType: 'quote', entityId: 'q1', operation: SyncOperation.create, payloadJson: '{}');
+      entityType: 'quote',
+      entityId: 'q1',
+      operation: SyncOperation.create,
+      payloadJson: '{}',
+    );
     pullT.onFetch = () => [
-          {'code': '229', 'retail_price': 77, 'server_updated_at': 888},
-        ];
+      {'code': '229', 'retail_price': 77, 'server_updated_at': 888},
+    ];
     connectivity.setOnline(true);
     await settle();
     await settle();
@@ -281,52 +359,57 @@ void main() {
     expect((await repo.byCode('229'))!.retailPrice, 77.0);
   });
 
-  test('tied server_updated_at rows all arrive across pages (53-row case)', () async {
-    // Every row shares ONE timestamp — a since-only cursor would stop
-    // after the first page. The composite (ts, id) cursor must deliver all.
-    // (The shared fake returns the whole window head, so this models the
-    // server's keyset+limit paging with a stateful page script.)
-    const ts = 424242;
-    final rows = List.generate(
-      5,
-      (i) => {
-        'server_id': 'srv-tie-$i',
-        'code': '229',
-        'retail_price': 100 + i,
-        'server_updated_at': ts,
-      },
-    );
-    var calls = 0;
-    pullT.onFetch = () {
-      calls++;
-      if (calls == 1) return rows.sublist(0, 2); // cursor ('',0) -> tie-0,1
-      if (calls == 2) return rows.sublist(2, 4); // cursor (ts,tie-1) -> tie-2,3
-      if (calls == 3) return rows.sublist(4); // cursor (ts,tie-3) -> tie-4
-      return [];
-    };
-    final engine = PullEngine(outbox: outbox, transport: pullT);
-    final applied = <int>[];
-    final report = await engine.pullScope(
-      scope: 'products',
-      apply: (records) async {
-        for (final r in records) {
-          applied.add((r['retail_price'] as num).toInt());
+  test(
+    'tied server_updated_at rows all arrive across pages (53-row case)',
+    () async {
+      // Every row shares ONE timestamp — a since-only cursor would stop
+      // after the first page. The composite (ts, id) cursor must deliver all.
+      // (The shared fake returns the whole window head, so this models the
+      // server's keyset+limit paging with a stateful page script.)
+      const ts = 424242;
+      final rows = List.generate(
+        5,
+        (i) => {
+          'server_id': 'srv-tie-$i',
+          'code': '229',
+          'retail_price': 100 + i,
+          'server_updated_at': ts,
+        },
+      );
+      var calls = 0;
+      pullT.onFetch = () {
+        calls++;
+        if (calls == 1) return rows.sublist(0, 2); // cursor ('',0) -> tie-0,1
+        if (calls == 2) {
+          return rows.sublist(2, 4); // cursor (ts,tie-1) -> tie-2,3
         }
-      },
-      pageSize: 2,
-    );
-    expect(applied, [100, 101, 102, 103, 104]);
-    expect(report.cursor, ts);
-    expect(report.pagesFetched, 4); // 2+2+1+empty
-  });
+        if (calls == 3) return rows.sublist(4); // cursor (ts,tie-3) -> tie-4
+        return [];
+      };
+      final engine = PullEngine(outbox: outbox, transport: pullT);
+      final applied = <int>[];
+      final report = await engine.pullScope(
+        scope: 'products',
+        apply: (records) async {
+          for (final r in records) {
+            applied.add((r['retail_price'] as num).toInt());
+          }
+        },
+        pageSize: 2,
+      );
+      expect(applied, [100, 101, 102, 103, 104]);
+      expect(report.cursor, ts);
+      expect(report.pagesFetched, 4); // 2+2+1+empty
+    },
+  );
 
   test('non-advancing page repeats then maxPages throws loudly', () async {
     // Records WITHOUT server_updated_at never move the cursor — the
     // engine must repeat the window and trip the guard, never go silent.
     // (server_id present so the window head actually contains the row.)
     pullT.onFetch = () => [
-          {'server_id': 'srv-stuck', 'code': '229', 'retail_price': 1},
-        ];
+      {'server_id': 'srv-stuck', 'code': '229', 'retail_price': 1},
+    ];
     final engine = PullEngine(outbox: outbox, transport: pullT);
     await expectLater(
       engine.pullScope(scope: 'products', apply: (_) async {}, maxPages: 3),
@@ -342,20 +425,22 @@ void main() {
     expect(s.copyWith(pending: 3, clearError: true).lastError, isNull);
   });
 
-  test('pull failure stores a generic lastError, kept then cleared (CQ-06/07)',
-      () async {
-    final cubit = await makeCubit();
-    pullT.onFetch = () => throw StateError('secret-boom');
-    await cubit.pullCatalog(onPulled: () async {});
-    expect(cubit.state.lastError, isNotNull);
-    expect(cubit.state.lastError, isNot(contains('secret-boom')));
-    // An unrelated tick (pending count) must not wipe it...
-    await cubit.refreshCount();
-    expect(cubit.state.lastError, isNotNull);
-    // ...but the next success does.
-    pullT.onFetch = null;
-    await cubit.pullCatalog(onPulled: () async {});
-    expect(cubit.state.lastError, isNull);
-    expect(cubit.state.lastSuccess, isNotNull);
-  });
+  test(
+    'pull failure stores a generic lastError, kept then cleared (CQ-06/07)',
+    () async {
+      final cubit = await makeCubit();
+      pullT.onFetch = () => throw StateError('secret-boom');
+      await cubit.pullCatalog(onPulled: () async {});
+      expect(cubit.state.lastError, isNotNull);
+      expect(cubit.state.lastError, isNot(contains('secret-boom')));
+      // An unrelated tick (pending count) must not wipe it...
+      await cubit.refreshCount();
+      expect(cubit.state.lastError, isNotNull);
+      // ...but the next success does.
+      pullT.onFetch = null;
+      await cubit.pullCatalog(onPulled: () async {});
+      expect(cubit.state.lastError, isNull);
+      expect(cubit.state.lastSuccess, isNotNull);
+    },
+  );
 }

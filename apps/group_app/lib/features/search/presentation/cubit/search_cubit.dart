@@ -15,7 +15,7 @@ class SearchCubit extends Cubit<SearchState> {
   final GroupContentRepository _groupRepo;
 
   SearchCubit(this._catalogRepo, this._groupRepo)
-      : super(const SearchState.initial());
+    : super(const SearchState.initial());
 
   Future<void> load() async {
     if (state.status == SearchStatus.ready) return;
@@ -47,19 +47,23 @@ class SearchCubit extends Cubit<SearchState> {
   void setQuery(String query) {
     final content = state.content;
     if (content == null) return;
-    emit(state.copyWith(
-      query: query,
-      results: _hits(content, query, state.company),
-    ));
+    emit(
+      state.copyWith(
+        query: query,
+        results: _hits(content, query, state.company),
+      ),
+    );
   }
 
   void setCompany(CatalogCompanyFilter company) {
     final content = state.content;
     if (content == null) return;
-    emit(state.copyWith(
-      company: company,
-      results: _hits(content, state.query, company),
-    ));
+    emit(
+      state.copyWith(
+        company: company,
+        results: _hits(content, state.query, company),
+      ),
+    );
   }
 
   static List<CatalogHit> _hits(
@@ -143,18 +147,24 @@ class SearchState extends Equatable {
     CatalogCompanyFilter? company,
     List<CatalogHit>? results,
     String? failure,
-  }) =>
-      SearchState(
-        status: status ?? this.status,
-        content: content ?? this.content,
-        companyNames: companyNames ?? this.companyNames,
-        query: query ?? this.query,
-        company: company ?? this.company,
-        results: results ?? this.results,
-        failure: failure,
-      );
+  }) => SearchState(
+    status: status ?? this.status,
+    content: content ?? this.content,
+    companyNames: companyNames ?? this.companyNames,
+    query: query ?? this.query,
+    company: company ?? this.company,
+    results: results ?? this.results,
+    failure: failure,
+  );
 
   @override
-  List<Object?> get props =>
-      [status, content, companyNames, query, company, results, failure];
+  List<Object?> get props => [
+    status,
+    content,
+    companyNames,
+    query,
+    company,
+    results,
+    failure,
+  ];
 }

@@ -24,8 +24,7 @@ class FactoriesStrip extends StatelessWidget {
         for (final (i, loc) in locations.indexed) ...[
           if (i > 0) const SizedBox(height: 10),
           GlassCard(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
                 Container(
@@ -47,15 +46,18 @@ class FactoriesStrip extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(loc.name.byLocale(locale),
-                          style: tt.titleSmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis),
+                      Text(
+                        loc.name.byLocale(locale),
+                        style: tt.titleSmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       const SizedBox(height: 2),
                       Text(
                         '${loc.kind == 'hq' ? context.str.groupLocationHq : context.str.groupLocationPlant} · ${loc.address.byLocale(locale)}',
-                        style: tt.bodySmall
-                            ?.copyWith(color: scheme.onSurfaceVariant),
+                        style: tt.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -65,7 +67,8 @@ class FactoriesStrip extends StatelessWidget {
                 const SizedBox(width: 8),
                 TextButton(
                   onPressed: () => launchExternal(
-                      'https://maps.google.com/?q=${loc.lat},${loc.lng}'),
+                    'https://maps.google.com/?q=${loc.lat},${loc.lng}',
+                  ),
                   style: TextButton.styleFrom(
                     foregroundColor: scheme.secondary,
                     textStyle: tt.labelMedium,

@@ -40,9 +40,7 @@ class _MessageComposerState extends State<MessageComposer> {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     return BlocProvider(
-      create: (_) => ChatSendCubit(
-        widget.gateway ?? sl<ChatSendGateway>(),
-      ),
+      create: (_) => ChatSendCubit(widget.gateway ?? sl<ChatSendGateway>()),
       child: BlocConsumer<ChatSendCubit, ChatSendState>(
         listenWhen: (prev, curr) => prev.status != curr.status,
         listener: (context, state) {
@@ -50,9 +48,9 @@ class _MessageComposerState extends State<MessageComposer> {
             _controller.clear();
             context.read<ChatSendCubit>().reset();
           } else if (state.status == ChatSendStatus.failure) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(str.groupChatSendError)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(str.groupChatSendError)));
             context.read<ChatSendCubit>().reset();
           }
         },
@@ -89,9 +87,9 @@ class _MessageComposerState extends State<MessageComposer> {
                     onPressed: sending
                         ? null
                         : () => context.read<ChatSendCubit>().send(
-                              conversationId: widget.conversationId,
-                              text: _controller.text,
-                            ),
+                            conversationId: widget.conversationId,
+                            text: _controller.text,
+                          ),
                     icon: sending
                         ? const SizedBox(
                             width: 18,

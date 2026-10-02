@@ -12,11 +12,10 @@ class HomeState extends Equatable {
 
   const HomeState({this.status = HomeStatus.loading, this.content});
 
-  HomeState copyWith({HomeStatus? status, GroupContent? content}) =>
-      HomeState(
-        status: status ?? this.status,
-        content: content ?? this.content,
-      );
+  HomeState copyWith({HomeStatus? status, GroupContent? content}) => HomeState(
+    status: status ?? this.status,
+    content: content ?? this.content,
+  );
 
   @override
   List<Object?> get props => [status, content];

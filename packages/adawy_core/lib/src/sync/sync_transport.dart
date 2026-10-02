@@ -62,19 +62,19 @@ class BatchRowOutcome {
     required String key,
     required this.serverId,
     required this.serverUpdatedAt,
-  })  : idempotencyKey = key,
-        ok = true,
-        error = null,
-        retryable = false;
+  }) : idempotencyKey = key,
+       ok = true,
+       error = null,
+       retryable = false;
 
   const BatchRowOutcome.failure({
     required String key,
     required this.error,
     this.retryable = false,
-  })  : idempotencyKey = key,
-        ok = false,
-        serverId = null,
-        serverUpdatedAt = null;
+  }) : idempotencyKey = key,
+       ok = false,
+       serverId = null,
+       serverUpdatedAt = null;
 }
 
 /// Verdict for one `pushBatch` call.
@@ -98,16 +98,16 @@ class BatchPushOutcome {
   final String? message;
 
   const BatchPushOutcome.ok(this.rows)
-      : status = BatchPushStatus.ok,
-        message = null;
+    : status = BatchPushStatus.ok,
+      message = null;
 
   const BatchPushOutcome.retryable(this.message)
-      : status = BatchPushStatus.retryable,
-        rows = const [];
+    : status = BatchPushStatus.retryable,
+      rows = const [];
 
   const BatchPushOutcome.rejected(this.message)
-      : status = BatchPushStatus.rejected,
-        rows = const [];
+    : status = BatchPushStatus.rejected,
+      rows = const [];
 }
 
 /// Sends one outbox row to the server. Implementations own NOTHING else —
@@ -133,7 +133,8 @@ abstract class SyncTransport {
             serverId: serverId,
             serverUpdatedAt: serverUpdatedAt,
           ),
-        PushFailure(:final message, :final retryable) => BatchRowOutcome.failure(
+        PushFailure(:final message, :final retryable) =>
+          BatchRowOutcome.failure(
             key: row.idempotencyKey,
             error: message,
             retryable: retryable,
@@ -165,7 +166,9 @@ class DioSyncTransport extends SyncTransport {
   Future<PushOutcome> push(SyncOutboxData row) async {
     final Object body;
     try {
-      body = jsonDecode(row.payloadJson) as Object; // strict-casts: dynamic needs the cast.
+      body =
+          jsonDecode(row.payloadJson)
+              as Object; // strict-casts: dynamic needs the cast.
     } catch (e) {
       return PushFailure(message: 'bad payload_json: $e', retryable: false);
     }
@@ -175,7 +178,9 @@ class DioSyncTransport extends SyncTransport {
         data: body,
         options: Options(headers: {'Idempotency-Key': row.idempotencyKey}),
       );
-      final data = res.data is String ? jsonDecode(res.data as String) : res.data;
+      final data = res.data is String
+          ? jsonDecode(res.data as String)
+          : res.data;
       if (data is Map<String, dynamic> &&
           data['server_id'] is String &&
           data['server_updated_at'] is num) {
@@ -184,10 +189,14 @@ class DioSyncTransport extends SyncTransport {
           serverUpdatedAt: (data['server_updated_at'] as num).toInt(),
         );
       }
-      return const PushFailure(message: 'bad success payload', retryable: false);
+      return const PushFailure(
+        message: 'bad success payload',
+        retryable: false,
+      );
     } on DioException catch (e) {
       final status = e.response?.statusCode;
-      final retryable = status == null || status == 408 || status == 429 || status >= 500;
+      final retryable =
+          status == null || status == 408 || status == 429 || status >= 500;
       final label = status == null ? e.type.name : 'HTTP $status';
       return PushFailure(message: '$label: ${e.message}', retryable: retryable);
     }
@@ -245,7 +254,9 @@ class DioSyncTransport extends SyncTransport {
       }
     }
     if (encoded.isEmpty) {
-      return BatchPushOutcome.ok([for (final r in rows) preFinal[r.idempotencyKey]!]);
+      return BatchPushOutcome.ok([
+        for (final r in rows) preFinal[r.idempotencyKey]!,
+      ]);
     }
 
     final Object data;
@@ -256,7 +267,8 @@ class DioSyncTransport extends SyncTransport {
           : res.data as Object;
     } on DioException catch (e) {
       final status = e.response?.statusCode;
-      final retryable = status == null || status == 408 || status == 429 || status >= 500;
+      final retryable =
+          status == null || status == 408 || status == 429 || status >= 500;
       final label = status == null ? e.type.name : 'HTTP $status';
       final message = '$label: ${e.message}';
       return retryable
@@ -271,7 +283,9 @@ class DioSyncTransport extends SyncTransport {
     }
 
     if (data is! List) {
-      return const BatchPushOutcome.rejected('bad batch envelope: expected array');
+      return const BatchPushOutcome.rejected(
+        'bad batch envelope: expected array',
+      );
     }
     final byKey = <String, BatchRowOutcome>{};
     for (final entry in data) {
@@ -290,7 +304,9 @@ class DioSyncTransport extends SyncTransport {
             : BatchRowOutcome.failure(key: key, error: 'bad ok verdict shape');
       } else {
         final err = entry['error'];
-        final msg = err is String && err.isNotEmpty ? err : 'row error unreadable';
+        final msg = err is String && err.isNotEmpty
+            ? err
+            : 'row error unreadable';
         byKey[key] = BatchRowOutcome.failure(
           key: key,
           error: msg,

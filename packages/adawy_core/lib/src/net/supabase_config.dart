@@ -27,7 +27,8 @@ class SupabaseConfig {
     ),
     anonKey: String.fromEnvironment(
       'SUPABASE_ANON_KEY',
-      defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'
+      defaultValue:
+          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'
           '.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1eXB6aXV2aHN0YnFkcmZkcWtsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2NjExMTksImV4cCI6MjEwNjIzNzExOX0'
           '.ibCWswhTIhrL9UJnP-yqnlE_hh6EXNjkQWYb4Ebum3E',
     ),

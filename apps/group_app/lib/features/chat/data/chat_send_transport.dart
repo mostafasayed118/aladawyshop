@@ -51,11 +51,13 @@ class SupabaseChatSendGateway implements ChatSendGateway {
           // server-side (unique partial index on client_message_id).
           'client_message_id': _uuid.v4(),
         },
-        options: Options(headers: {
-          'apikey': anonKey,
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        }),
+        options: Options(
+          headers: {
+            'apikey': anonKey,
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
       );
       return const ChatSendSent();
     } catch (_) {

@@ -43,12 +43,13 @@ class _CompaniesView extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(context.str.groupLoadError,
-                        style: Theme.of(context).textTheme.bodyLarge),
+                    Text(
+                      context.str.groupLoadError,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
                     const SizedBox(height: 12),
                     FilledButton(
-                      onPressed: () =>
-                          context.read<CompaniesCubit>().load(),
+                      onPressed: () => context.read<CompaniesCubit>().load(),
                       child: Text(context.str.retry),
                     ),
                   ],
@@ -70,8 +71,10 @@ class _CompaniesView extends StatelessWidget {
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                     sliver: SliverToBoxAdapter(
-                      child: Text(str.groupCompaniesSub,
-                          style: Theme.of(context).textTheme.bodySmall),
+                      child: Text(
+                        str.groupCompaniesSub,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ),
                   ),
                   SliverPadding(
@@ -86,9 +89,8 @@ class _CompaniesView extends StatelessWidget {
                           childAspectRatio: 0.72,
                         ),
                         delegate: SliverChildBuilderDelegate(
-                          (context, i) => _CompanyGridCard(
-                            company: companies[i],
-                          ),
+                          (context, i) =>
+                              _CompanyGridCard(company: companies[i]),
                           childCount: companies.length,
                         ),
                       ),
@@ -122,15 +124,15 @@ class _CompanyGridCard extends StatelessWidget {
           // Squeeze-proof per RESPONSIVE_STANDARD rule 3: the imagery is
           // Flexible — shorter cells squeeze the photo, never overflow.
           Flexible(
-            child: Center(
-              child: _CompanyArt(company: company),
-            ),
+            child: Center(child: _CompanyArt(company: company)),
           ),
           const SizedBox(height: 8),
-          Text(company.name.byLocale(locale),
-              style: tt.titleSmall,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis),
+          Text(
+            company.name.byLocale(locale),
+            style: tt.titleSmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           const SizedBox(height: 2),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -139,18 +141,20 @@ class _CompanyGridCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(99),
               border: Border.all(color: scheme.outlineVariant),
             ),
-            child: Text(company.sector.byLocale(locale),
-                style: tt.labelSmall
-                    ?.copyWith(color: scheme.onSurfaceVariant),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis),
+            child: Text(
+              company.sector.byLocale(locale),
+              style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           const SizedBox(height: 6),
-          Text(company.tagline.byLocale(locale),
-              style: tt.bodySmall
-                  ?.copyWith(color: scheme.onSurfaceVariant),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis),
+          Text(
+            company.tagline.byLocale(locale),
+            style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );

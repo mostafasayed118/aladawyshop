@@ -65,19 +65,15 @@ class ThreadActionsState extends Equatable {
   /// onwards; the kind a done/error belongs to).
   final ThreadActionKind? kind;
 
-  const ThreadActionsState({
-    this.status = ThreadActionsStatus.idle,
-    this.kind,
-  });
+  const ThreadActionsState({this.status = ThreadActionsStatus.idle, this.kind});
 
   ThreadActionsState copyWith({
     ThreadActionsStatus? status,
     ThreadActionKind? kind,
-  }) =>
-      ThreadActionsState(
-        status: status ?? this.status,
-        kind: kind ?? this.kind,
-      );
+  }) => ThreadActionsState(
+    status: status ?? this.status,
+    kind: kind ?? this.kind,
+  );
 
   @override
   List<Object?> get props => [status, kind];

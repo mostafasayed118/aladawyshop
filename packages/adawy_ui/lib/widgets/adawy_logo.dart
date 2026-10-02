@@ -57,13 +57,18 @@ class AdawyLogo extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('ADAWY GROUP',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(letterSpacing: 1.6)),
-              Text('Move As One',
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelSmall
-                      ?.copyWith(color: scheme.onSurfaceVariant)),
+              Text(
+                'ADAWY GROUP',
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(letterSpacing: 1.6),
+              ),
+              Text(
+                'Move As One',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
         ],

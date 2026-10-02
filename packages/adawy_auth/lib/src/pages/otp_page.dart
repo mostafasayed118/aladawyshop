@@ -16,7 +16,12 @@ class OtpPage extends StatelessWidget {
   /// Injected demo code (from AuthConfig). Empty in production: the pill
   /// hides and resend shows the secure note instead of a code.
   final String demoCode;
-  const OtpPage({super.key, required this.onPatternSetup, required this.onPatternRequired, this.demoCode = ''});
+  const OtpPage({
+    super.key,
+    required this.onPatternSetup,
+    required this.onPatternRequired,
+    this.demoCode = '',
+  });
   @override
   Widget build(BuildContext context) {
     final str = context.str;
@@ -41,9 +46,13 @@ class OtpPage extends StatelessWidget {
           if (s.status == AuthStatus.patternRequired) onPatternRequired();
           if (s.status == AuthStatus.error) {
             // TASK T4: code-less error emits fall back to the generic code.
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content:
-                    Text(str.authError(s.code ?? AuthErrorCode.networkFallback))));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  str.authError(s.code ?? AuthErrorCode.networkFallback),
+                ),
+              ),
+            );
           }
         },
         child: ListView(
@@ -60,22 +69,41 @@ class OtpPage extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: scheme.secondary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: scheme.secondary.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: scheme.secondary.withValues(alpha: 0.3),
+                      ),
                     ),
-                    child: Icon(Icons.sms_rounded, size: 30, color: scheme.secondary),
+                    child: Icon(
+                      Icons.sms_rounded,
+                      size: 30,
+                      color: scheme.secondary,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Text(str.otpSubtitle, style: tt.titleSmall, textAlign: TextAlign.center),
+                  Text(
+                    str.otpSubtitle,
+                    style: tt.titleSmall,
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: AppSpacing.xs),
                   if (demoCode.isNotEmpty)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
-                        color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
+                        color: scheme.surfaceContainerHighest.withValues(
+                          alpha: 0.6,
+                        ),
                         borderRadius: BorderRadius.circular(99),
                       ),
-                      child: Text(str.otpHint(demoCode),
-                          style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                      child: Text(
+                        str.otpHint(demoCode),
+                        style: tt.labelMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                   const SizedBox(height: AppSpacing.lg),
                   Directionality(
@@ -85,17 +113,24 @@ class OtpPage extends StatelessWidget {
                       defaultPinTheme: pinTheme,
                       focusedPinTheme: pinTheme.copyWith(
                         decoration: pinTheme.decoration!.copyWith(
-                          border: Border.all(color: scheme.secondary, width: 1.8),
+                          border: Border.all(
+                            color: scheme.secondary,
+                            width: 1.8,
+                          ),
                           boxShadow: [
                             BoxShadow(
-                                color: scheme.secondary.withValues(alpha: 0.18),
-                                blurRadius: 12)
+                              color: scheme.secondary.withValues(alpha: 0.18),
+                              blurRadius: 12,
+                            ),
                           ],
                         ),
                       ),
                       submittedPinTheme: pinTheme.copyWith(
                         decoration: pinTheme.decoration!.copyWith(
-                          border: Border.all(color: scheme.tertiary, width: 1.4),
+                          border: Border.all(
+                            color: scheme.tertiary,
+                            width: 1.4,
+                          ),
                         ),
                       ),
                       errorPinTheme: pinTheme.copyWith(
@@ -103,16 +138,28 @@ class OtpPage extends StatelessWidget {
                           border: Border.all(color: scheme.error),
                         ),
                       ),
-                      onCompleted: (v) => context.read<AuthCubit>().verifyOtp(v),
+                      onCompleted: (v) =>
+                          context.read<AuthCubit>().verifyOtp(v),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  Text(str.otpSecureNote,
-                      style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
-                      textAlign: TextAlign.center),
+                  Text(
+                    str.otpSecureNote,
+                    style: tt.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                   TextButton(
                     onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(demoCode.isEmpty ? str.otpSecureNote : str.otpHint(demoCode)))),
+                      SnackBar(
+                        content: Text(
+                          demoCode.isEmpty
+                              ? str.otpSecureNote
+                              : str.otpHint(demoCode),
+                        ),
+                      ),
+                    ),
                     child: Text(str.otpResend),
                   ),
                 ],

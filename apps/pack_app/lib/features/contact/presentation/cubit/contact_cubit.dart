@@ -52,8 +52,7 @@ class ContactState extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      [message, isSubmitting, submittedRef, failure];
+  List<Object?> get props => [message, isSubmitting, submittedRef, failure];
 }
 
 class ContactCubit extends Cubit<ContactState> {
@@ -64,8 +63,8 @@ class ContactCubit extends Cubit<ContactState> {
   final ContactRepository repo;
 
   ContactCubit({ContactRepository? repo})
-      : repo = repo ?? RemoteContactRepository(PackContactApiClient()),
-        super(const ContactState());
+    : repo = repo ?? RemoteContactRepository(PackContactApiClient()),
+      super(const ContactState());
 
   void updateName(String value) =>
       emit(state.copyWith(message: state.message.copyWith(name: value)));
@@ -85,8 +84,13 @@ class ContactCubit extends Cubit<ContactState> {
     final result = await repo.submitContact(state.message);
     switch (result) {
       case ContactSuccess(:final reference):
-        emit(state.copyWith(
-            isSubmitting: false, submittedRef: reference, clearFailure: true));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            submittedRef: reference,
+            clearFailure: true,
+          ),
+        );
       case final ContactFailure f:
         emit(state.copyWith(isSubmitting: false, failure: f));
     }

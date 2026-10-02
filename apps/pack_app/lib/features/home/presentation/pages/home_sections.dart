@@ -26,10 +26,21 @@ class ProcessGrid extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Column(children: [for (var i = 0; i < cards.length; i += 2) cards[i]])),
+              Expanded(
+                child: Column(
+                  children: [
+                    for (var i = 0; i < cards.length; i += 2) cards[i],
+                  ],
+                ),
+              ),
               const SizedBox(width: 12),
               Expanded(
-                  child: Column(children: [for (var i = 1; i < cards.length; i += 2) cards[i]])),
+                child: Column(
+                  children: [
+                    for (var i = 1; i < cards.length; i += 2) cards[i],
+                  ],
+                ),
+              ),
             ],
           ),
         );
@@ -57,18 +68,24 @@ class ProcessCard extends StatelessWidget {
                 CircleAvatar(
                   radius: 14,
                   backgroundColor: scheme.secondary,
-                  child: Text('${step.step}',
-                      style: tt.labelMedium?.copyWith(color: scheme.onSecondary)),
+                  child: Text(
+                    '${step.step}',
+                    style: tt.labelMedium?.copyWith(color: scheme.onSecondary),
+                  ),
                 ),
                 const SizedBox(width: 10),
-                Expanded(child: Text(step.title(locale), style: tt.titleMedium)),
+                Expanded(
+                  child: Text(step.title(locale), style: tt.titleMedium),
+                ),
               ],
             ),
             const SizedBox(height: 10),
             Text(step.desc(locale), style: tt.bodyMedium),
             const SizedBox(height: 6),
-            Text(step.spec(locale),
-                style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            Text(
+              step.spec(locale),
+              style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
           ],
         ),
       ),
@@ -89,8 +106,10 @@ class PartnersMarquee extends StatefulWidget {
 class _PartnersMarqueeState extends State<PartnersMarquee>
     with SingleTickerProviderStateMixin {
   late final ScrollController _scroll = ScrollController();
-  late final AnimationController _driver =
-      AnimationController(vsync: this, duration: const Duration(days: 365))..repeat();
+  late final AnimationController _driver = AnimationController(
+    vsync: this,
+    duration: const Duration(days: 365),
+  )..repeat();
   Duration _last = Duration.zero;
 
   static const _pxPerSecond = 28.0;
@@ -163,8 +182,11 @@ class PartnerChip extends StatelessWidget {
                 imageUrl: partner.logoUrl!,
                 assetPrefixes: PackAssetPrefixes.table,
                 fit: BoxFit.contain,
-                errorWidget: (_, _, _) => Icon(Icons.storefront_rounded,
-                    size: 20, color: scheme.onSurfaceVariant),
+                errorWidget: (_, _, _) => Icon(
+                  Icons.storefront_rounded,
+                  size: 20,
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -180,7 +202,12 @@ class ProductPreviewCard extends StatelessWidget {
   final PackProduct product;
   final String locale;
   final VoidCallback onTap;
-  const ProductPreviewCard({super.key, required this.product, required this.locale, required this.onTap});
+  const ProductPreviewCard({
+    super.key,
+    required this.product,
+    required this.locale,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -204,8 +231,11 @@ class ProductPreviewCard extends StatelessWidget {
                     fit: BoxFit.cover,
                     errorWidget: (_, _, _) => Container(
                       color: scheme.surfaceContainerHighest,
-                      child: Icon(Icons.inventory_2_outlined,
-                          size: 40, color: scheme.onSurfaceVariant),
+                      child: Icon(
+                        Icons.inventory_2_outlined,
+                        size: 40,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
@@ -215,12 +245,18 @@ class ProductPreviewCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(product.name(locale), style: tt.titleSmall, maxLines: 1),
+                    Text(
+                      product.name(locale),
+                      style: tt.titleSmall,
+                      maxLines: 1,
+                    ),
                     const SizedBox(height: 4),
-                    Text(product.desc(locale),
-                        style: tt.bodySmall,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis),
+                    Text(
+                      product.desc(locale),
+                      style: tt.bodySmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
@@ -235,7 +271,11 @@ class ProductPreviewCard extends StatelessWidget {
 class ClosingCta extends StatelessWidget {
   final Color background;
   final Color onPrimary;
-  const ClosingCta({super.key, required this.background, required this.onPrimary});
+  const ClosingCta({
+    super.key,
+    required this.background,
+    required this.onPrimary,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -247,17 +287,26 @@ class ClosingCta extends StatelessWidget {
       child: AdawyContentWidth(
         child: Column(
           children: [
-            Text(str.packCtaSection,
-                style: tt.headlineSmall?.copyWith(color: onPrimary),
-                textAlign: TextAlign.center),
+            Text(
+              str.packCtaSection,
+              style: tt.headlineSmall?.copyWith(color: onPrimary),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
-            Text(str.packCtaSectionSub,
-                style: tt.bodyMedium?.copyWith(color: onPrimary.withValues(alpha: 0.85)),
-                textAlign: TextAlign.center),
+            Text(
+              str.packCtaSectionSub,
+              style: tt.bodyMedium?.copyWith(
+                color: onPrimary.withValues(alpha: 0.85),
+              ),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () => context.go('/builder'),
-              style: FilledButton.styleFrom(backgroundColor: onPrimary, foregroundColor: background),
+              style: FilledButton.styleFrom(
+                backgroundColor: onPrimary,
+                foregroundColor: background,
+              ),
               child: Text(str.packBuildYourBag),
             ),
           ],

@@ -100,10 +100,13 @@ class ChatSendCubit extends Cubit<ChatSendState> {
     try {
       final verdict = await _gateway.send(conversationId, trimmed);
       if (isClosed) return;
-      emit(state.copyWith(
-        status:
-            verdict is ChatSendSent ? ChatSendStatus.sent : ChatSendStatus.failure,
-      ));
+      emit(
+        state.copyWith(
+          status: verdict is ChatSendSent
+              ? ChatSendStatus.sent
+              : ChatSendStatus.failure,
+        ),
+      );
       await _reconcile(verdict);
     } catch (_) {
       // Any transport throw collapses into the single failure state — the UI

@@ -14,8 +14,7 @@ void main() {
 
   SearchCubit build() => SearchCubit(sl(), sl());
 
-  test('load: 68 hits (15 pack + 53 shop), company names resolved',
-      () async {
+  test('load: 68 hits (15 pack + 53 shop), company names resolved', () async {
     final cubit = build();
     await cubit.load();
     final state = cubit.state;
@@ -57,8 +56,7 @@ void main() {
     expect(cubit.state.results, isEmpty);
   });
 
-  test('company filter: pack 15, supplies 53, combined with query',
-      () async {
+  test('company filter: pack 15, supplies 53, combined with query', () async {
     final cubit = build();
     await cubit.load();
     cubit.setCompany(CatalogCompanyFilter.pack);

@@ -11,7 +11,7 @@ enum AuthStatus {
   patternRequired,
   biometricRequired,
   authenticated,
-  error
+  error,
 }
 
 class AuthState extends Equatable {
@@ -23,9 +23,11 @@ class AuthState extends Equatable {
   /// Stable error code (TASK 34-S7); pages map it to AppStrings.
   final AuthErrorCode? code;
   const AuthState({this.status = AuthStatus.initial, this.message, this.code});
-  AuthState copyWith(
-          {AuthStatus? status, String? message, AuthErrorCode? code}) =>
-      AuthState(status: status ?? this.status, message: message, code: code);
+  AuthState copyWith({
+    AuthStatus? status,
+    String? message,
+    AuthErrorCode? code,
+  }) => AuthState(status: status ?? this.status, message: message, code: code);
   @override
   List<Object?> get props => [status, message, code];
 }
@@ -42,8 +44,13 @@ class AuthCubit extends Cubit<AuthState> {
     emit(state.copyWith(status: AuthStatus.loading));
     final r = await repo.login(email, pass);
     r.fold(
-      (f) => emit(state.copyWith(
-          status: AuthStatus.error, message: f.message, code: f.code)),
+      (f) => emit(
+        state.copyWith(
+          status: AuthStatus.error,
+          message: f.message,
+          code: f.code,
+        ),
+      ),
       (_) => emit(state.copyWith(status: AuthStatus.otpRequired)),
     );
   }
@@ -52,8 +59,13 @@ class AuthCubit extends Cubit<AuthState> {
     emit(state.copyWith(status: AuthStatus.loading));
     final r = await repo.verifyOtp(code);
     await r.fold(
-      (f) async => emit(state.copyWith(
-          status: AuthStatus.error, message: f.message, code: f.code)),
+      (f) async => emit(
+        state.copyWith(
+          status: AuthStatus.error,
+          message: f.message,
+          code: f.code,
+        ),
+      ),
       (_) async {
         if (await store.hasPattern()) {
           emit(state.copyWith(status: AuthStatus.patternRequired));
@@ -67,10 +79,13 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> savePattern(List<int> p) async {
     if (p.length < 4) {
       // D3: was hardcoded Arabic — now a stable code the page localizes.
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: AuthStatus.error,
           message: 'auth.pattern_too_short',
-          code: AuthErrorCode.patternTooShort));
+          code: AuthErrorCode.patternTooShort,
+        ),
+      );
       return;
     }
     await store.savePattern(p);
@@ -83,10 +98,13 @@ class AuthCubit extends Cubit<AuthState> {
       emit(state.copyWith(status: AuthStatus.biometricRequired));
     } else {
       // D4: was a hardcoded bilingual literal — now a stable code.
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: AuthStatus.error,
           message: 'auth.pattern_wrong',
-          code: AuthErrorCode.patternWrong));
+          code: AuthErrorCode.patternWrong,
+        ),
+      );
       emit(state.copyWith(status: AuthStatus.patternRequired));
     }
   }
@@ -102,8 +120,13 @@ class AuthCubit extends Cubit<AuthState> {
     // CQ-05: await the fold — the right branch is async, and without await
     // the authenticated emit raced the caller (flaky biometric tests).
     await r.fold(
-      (f) async => emit(state.copyWith(
-          status: AuthStatus.error, message: f.message, code: f.code)),
+      (f) async => emit(
+        state.copyWith(
+          status: AuthStatus.error,
+          message: f.message,
+          code: f.code,
+        ),
+      ),
       (_) async {
         await store.setBio(true);
         emit(state.copyWith(status: AuthStatus.authenticated));
@@ -111,7 +134,8 @@ class AuthCubit extends Cubit<AuthState> {
     );
   }
 
-  void skipBiometrics() => emit(state.copyWith(status: AuthStatus.authenticated));
+  void skipBiometrics() =>
+      emit(state.copyWith(status: AuthStatus.authenticated));
 
   Future<void> logout() async {
     await store.clear();

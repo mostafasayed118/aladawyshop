@@ -34,41 +34,44 @@ void main() {
   group('PackApiClient', () {
     test('returns the reference on 201', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-quote',
-          (server) => server.reply(201, {'reference': 'PK-2026-1'}),
-          data: Matchers.any);
+      adapter.onPost(
+        '/pack-quote',
+        (server) => server.reply(201, {'reference': 'PK-2026-1'}),
+        data: Matchers.any,
+      );
       final client = PackApiClient(dio: dio);
       expect(await client.submitQuote({'first_name': 'أحمد'}), 'PK-2026-1');
     });
 
     test('422 validation error throws', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-quote',
-          (server) => server.reply(422, {'error': 'missing_name'}),
-          data: Matchers.any);
-      final client = PackApiClient(dio: dio);
-      expect(
-        () => client.submitQuote(const {}),
-        throwsA(isA<DioException>()),
+      adapter.onPost(
+        '/pack-quote',
+        (server) => server.reply(422, {'error': 'missing_name'}),
+        data: Matchers.any,
       );
+      final client = PackApiClient(dio: dio);
+      expect(() => client.submitQuote(const {}), throwsA(isA<DioException>()));
     });
 
     test('server 500 throws', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-quote',
-          (server) => server.reply(500, {'error': 'insert_failed'}),
-          data: Matchers.any);
-      final client = PackApiClient(dio: dio);
-      expect(
-        () => client.submitQuote(const {}),
-        throwsA(isA<DioException>()),
+      adapter.onPost(
+        '/pack-quote',
+        (server) => server.reply(500, {'error': 'insert_failed'}),
+        data: Matchers.any,
       );
+      final client = PackApiClient(dio: dio);
+      expect(() => client.submitQuote(const {}), throwsA(isA<DioException>()));
     });
 
     test('201 without a reference throws FormatException', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-quote', (server) => server.reply(201, {'foo': 1}),
-          data: Matchers.any);
+      adapter.onPost(
+        '/pack-quote',
+        (server) => server.reply(201, {'foo': 1}),
+        data: Matchers.any,
+      );
       final client = PackApiClient(dio: dio);
       expect(
         () => client.submitQuote(const {}),
@@ -80,9 +83,11 @@ void main() {
   group('RemotePackRepository', () {
     test('success maps to QuoteSuccess with the reference', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-quote',
-          (server) => server.reply(201, {'reference': 'PK-2026-7'}),
-          data: Matchers.any);
+      adapter.onPost(
+        '/pack-quote',
+        (server) => server.reply(201, {'reference': 'PK-2026-7'}),
+        data: Matchers.any,
+      );
       final repo = RemotePackRepository(PackApiClient(dio: dio));
       final result = await repo.submitQuote(_spec);
       expect(result, isA<QuoteSuccess>());
@@ -91,9 +96,11 @@ void main() {
 
     test('any client throw collapses to QuoteFailure', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onPost('/pack-quote',
-          (server) => server.reply(500, {'error': 'insert_failed'}),
-          data: Matchers.any);
+      adapter.onPost(
+        '/pack-quote',
+        (server) => server.reply(500, {'error': 'insert_failed'}),
+        data: Matchers.any,
+      );
       final repo = RemotePackRepository(PackApiClient(dio: dio));
       final result = await repo.submitQuote(_spec);
       expect(result, isA<QuoteFailure>());
@@ -107,25 +114,27 @@ void main() {
       final (dio, adapter) = _mockedHttp();
       // Exact-match the request body: if RemotePackRepository.payload drifts
       // from the Edge Function contract, the adapter 404s and this fails.
-      adapter.onPost('/pack-quote',
-          (server) => server.reply(201, {'reference': 'PK-2026-1'}),
-          data: {
-            'product': 'flexible-rolls',
-            'layers': '2',
-            'shape': 'stand-up',
-            'size': '250g',
-            'material': 'foil-barrier',
-            'finish': 'matte',
-            'extras': ['zipper'],
-            'quantity': '10000',
-            'first_name': 'أحمد',
-            'last_name': 'سيد',
-            'company': '',
-            'country': 'مصر',
-            'email': 'a@b.com',
-            'phone': '123456',
-            'notes': 'ملاحظات',
-          });
+      adapter.onPost(
+        '/pack-quote',
+        (server) => server.reply(201, {'reference': 'PK-2026-1'}),
+        data: {
+          'product': 'flexible-rolls',
+          'layers': '2',
+          'shape': 'stand-up',
+          'size': '250g',
+          'material': 'foil-barrier',
+          'finish': 'matte',
+          'extras': ['zipper'],
+          'quantity': '10000',
+          'first_name': 'أحمد',
+          'last_name': 'سيد',
+          'company': '',
+          'country': 'مصر',
+          'email': 'a@b.com',
+          'phone': '123456',
+          'notes': 'ملاحظات',
+        },
+      );
       final repo = RemotePackRepository(PackApiClient(dio: dio));
       expect(await repo.submitQuote(_spec), isA<QuoteSuccess>());
     });

@@ -40,9 +40,7 @@ class _SearchView extends StatelessWidget {
             case SearchStatus.loading:
               return const Center(child: CircularProgressIndicator());
             case SearchStatus.failure:
-              return Center(
-                child: Text(state.failure ?? str.groupLoadError),
-              );
+              return Center(child: Text(state.failure ?? str.groupLoadError));
             case SearchStatus.ready:
               return _SearchBody(state: state);
           }
@@ -112,8 +110,7 @@ class _SearchBodyState extends State<_SearchBody> {
                       state.companyNames['supplies']?.byLocale(locale) ?? '',
                   }),
                   selected: state.company == f,
-                  onSelected: (_) =>
-                      context.read<SearchCubit>().setCompany(f),
+                  onSelected: (_) => context.read<SearchCubit>().setCompany(f),
                 ),
             ],
           ),
@@ -127,8 +124,8 @@ class _SearchBodyState extends State<_SearchBody> {
                     final columns = width >= 1024
                         ? 4
                         : width >= 600
-                            ? 3
-                            : 2;
+                        ? 3
+                        : 2;
                     return GridView.builder(
                       padding: const EdgeInsets.all(16),
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -143,7 +140,10 @@ class _SearchBodyState extends State<_SearchBody> {
                         return ProductCard(
                           product: hit,
                           companyLabel:
-                              state.companyNames[hit.companyId]?.byLocale(locale) ?? '',
+                              state.companyNames[hit.companyId]?.byLocale(
+                                locale,
+                              ) ??
+                              '',
                           width: double.infinity,
                         );
                       },

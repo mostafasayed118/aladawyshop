@@ -89,21 +89,18 @@ class _BagBuilderScreenState extends State<BagBuilderScreen> {
                 onHome: () => context.go('/home'),
               )
             : sidePanel
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        flex: 7,
-                        child: _Wizard(state: state, controller: _controller),
-                      ),
-                      const VerticalDivider(width: 1),
-                      SizedBox(
-                        width: 320,
-                        child: BuilderSpecPanel(state: state),
-                      ),
-                    ],
-                  )
-                : _Wizard(state: state, controller: _controller),
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 7,
+                    child: _Wizard(state: state, controller: _controller),
+                  ),
+                  const VerticalDivider(width: 1),
+                  SizedBox(width: 320, child: BuilderSpecPanel(state: state)),
+                ],
+              )
+            : _Wizard(state: state, controller: _controller),
       ),
     );
   }
@@ -161,14 +158,19 @@ class _Wizard extends StatelessWidget {
                 children: [
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 250),
-                    child: Text('0${state.step + 1}',
-                        key: ValueKey(state.step),
-                        style: tt.titleLarge?.copyWith(color: scheme.secondary),
-                        textDirection: TextDirection.ltr),
+                    child: Text(
+                      '0${state.step + 1}',
+                      key: ValueKey(state.step),
+                      style: tt.titleLarge?.copyWith(color: scheme.secondary),
+                      textDirection: TextDirection.ltr,
+                    ),
                   ),
-                  Text(' ${str.packStepOf} 0$_stepCount',
-                      style: tt.labelLarge
-                          ?.copyWith(color: scheme.onSurfaceVariant)),
+                  Text(
+                    ' ${str.packStepOf} 0$_stepCount',
+                    style: tt.labelLarge?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -189,8 +191,10 @@ class _Wizard extends StatelessWidget {
               const SizedBox(height: 16),
               Text(titles[state.step], style: tt.headlineSmall),
               const SizedBox(height: 4),
-              Text(subtitles[state.step],
-                  style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+              Text(
+                subtitles[state.step],
+                style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              ),
               if (state.spec.product.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Align(
@@ -218,9 +222,11 @@ class _Wizard extends StatelessWidget {
               ),
               if (state.failure != null) ...[
                 const SizedBox(height: 8),
-                Text(str.packSubmitError,
-                    style: tt.bodySmall?.copyWith(color: scheme.error),
-                    textAlign: TextAlign.center),
+                Text(
+                  str.packSubmitError,
+                  style: tt.bodySmall?.copyWith(color: scheme.error),
+                  textAlign: TextAlign.center,
+                ),
               ],
               const SizedBox(height: 8),
               Row(
@@ -234,10 +240,9 @@ class _Wizard extends StatelessWidget {
                   ],
                   Expanded(
                     child: FilledButton(
-                      onPressed:
-                          state.canProceed && !state.isSubmitting
-                              ? (isLast ? cubit.submit : cubit.next)
-                              : null,
+                      onPressed: state.canProceed && !state.isSubmitting
+                          ? (isLast ? cubit.submit : cubit.next)
+                          : null,
                       child: state.isSubmitting
                           ? Row(
                               mainAxisSize: MainAxisSize.min,
@@ -246,8 +251,9 @@ class _Wizard extends StatelessWidget {
                                   width: 14,
                                   height: 14,
                                   child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: scheme.onPrimaryContainer),
+                                    strokeWidth: 2,
+                                    color: scheme.onPrimaryContainer,
+                                  ),
                                 ),
                                 const SizedBox(width: 8),
                                 Text(str.packSubmitting),
@@ -270,31 +276,37 @@ class _Wizard extends StatelessWidget {
     final spec = state.spec;
     return switch (step) {
       0 => ChoiceStep(
-          options: buildOptions.layers,
-          selectedId: spec.layers,
-          onSelect: cubit.select),
+        options: buildOptions.layers,
+        selectedId: spec.layers,
+        onSelect: cubit.select,
+      ),
       1 => ChoiceStep(
-          options: buildOptions.shapes,
-          selectedId: spec.shape,
-          onSelect: cubit.select),
+        options: buildOptions.shapes,
+        selectedId: spec.shape,
+        onSelect: cubit.select,
+      ),
       2 => ChoiceStep(
-          options: buildOptions.sizes,
-          selectedId: spec.size,
-          onSelect: cubit.select),
+        options: buildOptions.sizes,
+        selectedId: spec.size,
+        onSelect: cubit.select,
+      ),
       3 => ChoiceStep(
-          options: buildOptions.materialFamilies,
-          selectedId: spec.materialFamily,
-          onSelect: cubit.select,
-          showHints: true),
+        options: buildOptions.materialFamilies,
+        selectedId: spec.materialFamily,
+        onSelect: cubit.select,
+        showHints: true,
+      ),
       4 => ChoiceStep(
-          options: buildOptions.finishes,
-          selectedId: spec.finish,
-          onSelect: cubit.select),
+        options: buildOptions.finishes,
+        selectedId: spec.finish,
+        onSelect: cubit.select,
+      ),
       5 => ExtrasStep(selected: spec.extras, onToggle: cubit.toggleExtra),
       6 => ChoiceStep(
-          options: buildOptions.quantities,
-          selectedId: spec.quantity,
-          onSelect: cubit.select),
+        options: buildOptions.quantities,
+        selectedId: spec.quantity,
+        onSelect: cubit.select,
+      ),
       7 => AboutStep(spec: spec, onChanged: cubit.updateSpec),
       _ => ContactStep(spec: spec, onChanged: cubit.updateSpec),
     };

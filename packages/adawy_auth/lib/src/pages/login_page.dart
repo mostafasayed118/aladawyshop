@@ -49,9 +49,13 @@ class _LoginPageState extends State<LoginPage> {
           if (s.status == AuthStatus.error) {
             // TASK T4: code-less error emits (defensive) fall back to the
             // generic code — the SnackBar never dereferences a null code.
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content:
-                    Text(str.authError(s.code ?? AuthErrorCode.networkFallback))));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  str.authError(s.code ?? AuthErrorCode.networkFallback),
+                ),
+              ),
+            );
           }
         },
         child: ListView(
@@ -61,10 +65,14 @@ class _LoginPageState extends State<LoginPage> {
               children: [
                 const AdawyLogo(size: 54),
                 const SizedBox(height: AppSpacing.md),
-                Text(str.brandName,
-                    style: tt.titleMedium?.copyWith(letterSpacing: 2.2)),
-                Text(str.brandTagline,
-                    style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                Text(
+                  str.brandName,
+                  style: tt.titleMedium?.copyWith(letterSpacing: 2.2),
+                ),
+                Text(
+                  str.brandTagline,
+                  style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                ),
               ],
             ).animate().fadeIn(duration: 450.ms).slideY(begin: -0.08, end: 0),
             const SizedBox(height: AppSpacing.xl),
@@ -75,25 +83,40 @@ class _LoginPageState extends State<LoginPage> {
                 children: [
                   Text(str.loginTitle, style: tt.titleMedium),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(str.otpSubtitle,
-                      style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                  Text(
+                    str.otpSubtitle,
+                    style: tt.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   TextField(
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(labelText: str.email, prefixIcon: const Icon(Icons.mail_rounded))),
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(
+                      labelText: str.email,
+                      prefixIcon: const Icon(Icons.mail_rounded),
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   TextField(
                     controller: _pass,
                     obscureText: _obscure,
                     textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => context.read<AuthCubit>().login(_email.text, _pass.text),
+                    onSubmitted: (_) => context.read<AuthCubit>().login(
+                      _email.text,
+                      _pass.text,
+                    ),
                     decoration: InputDecoration(
                       labelText: str.password,
                       prefixIcon: const Icon(Icons.lock_rounded),
                       suffixIcon: IconButton(
-                        icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
+                        icon: Icon(
+                          _obscure
+                              ? Icons.visibility_rounded
+                              : Icons.visibility_off_rounded,
+                        ),
                         onPressed: () => setState(() => _obscure = !_obscure),
                       ),
                     ),
@@ -103,9 +126,16 @@ class _LoginPageState extends State<LoginPage> {
                     builder: (_, s) => FilledButton(
                       onPressed: s.status == AuthStatus.loading
                           ? null
-                          : () => context.read<AuthCubit>().login(_email.text, _pass.text),
+                          : () => context.read<AuthCubit>().login(
+                              _email.text,
+                              _pass.text,
+                            ),
                       child: s.status == AuthStatus.loading
-                          ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : Text(str.loginCta),
                     ),
                   ),
@@ -117,7 +147,10 @@ class _LoginPageState extends State<LoginPage> {
             // source of truth). Hidden when the app injects none (production).
             if (widget.initialEmail.isNotEmpty)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(AppRadius.md),
@@ -125,12 +158,23 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline_rounded, size: 16, color: scheme.onSurfaceVariant),
+                    Icon(
+                      Icons.info_outline_rounded,
+                      size: 16,
+                      color: scheme.onSurfaceVariant,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(str.demoHint(widget.initialEmail, widget.initialPassword),
-                          textAlign: TextAlign.center,
-                          style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                      child: Text(
+                        str.demoHint(
+                          widget.initialEmail,
+                          widget.initialPassword,
+                        ),
+                        textAlign: TextAlign.center,
+                        style: tt.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                   ],
                 ),

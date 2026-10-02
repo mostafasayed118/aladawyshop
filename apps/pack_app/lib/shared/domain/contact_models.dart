@@ -20,11 +20,10 @@ class ContactMessage {
     String? email,
     String? phone,
     String? message,
-  }) =>
-      ContactMessage(
-        name: name ?? this.name,
-        email: email ?? this.email,
-        phone: phone ?? this.phone,
-        message: message ?? this.message,
-      );
+  }) => ContactMessage(
+    name: name ?? this.name,
+    email: email ?? this.email,
+    phone: phone ?? this.phone,
+    message: message ?? this.message,
+  );
 }

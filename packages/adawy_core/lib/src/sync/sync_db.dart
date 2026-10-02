@@ -14,7 +14,10 @@ enum OutboxStatus { pending, syncing, failed, acked }
 /// Offline-first outbox (sync-design.md §2): one row per local write,
 /// created in the SAME transaction as the write itself. The push engine
 /// (a later task) drains it; this file owns storage only — no networking.
-@TableIndex(name: 'sync_outbox_push_idx', columns: {#companyId, #status, #createdAt})
+@TableIndex(
+  name: 'sync_outbox_push_idx',
+  columns: {#companyId, #status, #createdAt},
+)
 class SyncOutbox extends Table {
   /// Local uuid v4.
   TextColumn get id => text()();
@@ -82,14 +85,14 @@ class SyncDb extends _$SyncDb implements SyncSchemaDb {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createTable(syncOutbox);
-          await m.createTable(syncMeta);
-        },
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.addColumn(syncMeta, syncMeta.lastPullId);
-          }
-        },
-      );
+    onCreate: (m) async {
+      await m.createTable(syncOutbox);
+      await m.createTable(syncMeta);
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(syncMeta, syncMeta.lastPullId);
+      }
+    },
+  );
 }

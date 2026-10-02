@@ -37,23 +37,32 @@ class GroupHeroSection extends StatelessWidget {
         builder: (_, v, child) => Opacity(
           opacity: v,
           child: Transform.translate(
-              offset: Offset(0, 12 * (1 - v)), child: child),
+            offset: Offset(0, 12 * (1 - v)),
+            child: child,
+          ),
         ),
         child: AdawyContentWidth(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(str.groupHeroEyebrow.toUpperCase(),
-                  style: tt.labelMedium
-                      ?.copyWith(color: scheme.onPrimary.withValues(alpha: 0.7))),
+              Text(
+                str.groupHeroEyebrow.toUpperCase(),
+                style: tt.labelMedium?.copyWith(
+                  color: scheme.onPrimary.withValues(alpha: 0.7),
+                ),
+              ),
               const SizedBox(height: 8),
-              Text(group.name.byLocale(locale),
-                  style:
-                      tt.displayLarge?.copyWith(color: scheme.onPrimary)),
+              Text(
+                group.name.byLocale(locale),
+                style: tt.displayLarge?.copyWith(color: scheme.onPrimary),
+              ),
               const SizedBox(height: 12),
-              Text(group.tagline.byLocale(locale),
-                  style: tt.bodyLarge
-                      ?.copyWith(color: scheme.onPrimary.withValues(alpha: 0.85))),
+              Text(
+                group.tagline.byLocale(locale),
+                style: tt.bodyLarge?.copyWith(
+                  color: scheme.onPrimary.withValues(alpha: 0.85),
+                ),
+              ),
               const SizedBox(height: 20),
               Row(
                 children: [
@@ -72,7 +81,8 @@ class GroupHeroSection extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: onContact,
                       style: OutlinedButton.styleFrom(
-                          foregroundColor: scheme.onPrimary),
+                        foregroundColor: scheme.onPrimary,
+                      ),
                       child: Text(str.groupCtaContact),
                     ),
                   ),

@@ -64,7 +64,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   }
 
-  testWidgets('mobile 375x812: wizard sheet pattern, no overflow', (tester) async {
+  testWidgets('mobile 375x812: wizard sheet pattern, no overflow', (
+    tester,
+  ) async {
     final str = AppStrings('ar');
     await sweepAt(tester, const Size(375, 812), str: str);
     // Mobile: NO live side panel — summary is the app-bar button.
@@ -72,14 +74,17 @@ void main() {
     expect(find.byIcon(Icons.list_alt_rounded), findsOneWidget);
   });
 
-  testWidgets('mobile 430x932: wizard sheet pattern, no overflow', (tester) async {
+  testWidgets('mobile 430x932: wizard sheet pattern, no overflow', (
+    tester,
+  ) async {
     final str = AppStrings('ar');
     await sweepAt(tester, const Size(430, 932), str: str);
     expect(find.text(str.packSummaryTitle), findsNothing);
   });
 
-  testWidgets('tablet portrait 810x1080: live summary panel, no overflow',
-      (tester) async {
+  testWidgets('tablet portrait 810x1080: live summary panel, no overflow', (
+    tester,
+  ) async {
     final str = AppStrings('ar');
     await sweepAt(tester, const Size(810, 1080), str: str);
     // Tablet: side panel replaces the sheet — the summary title is always
@@ -88,22 +93,25 @@ void main() {
     expect(find.byIcon(Icons.list_alt_rounded), findsNothing);
   });
 
-  testWidgets('tablet landscape 1080x810: live summary panel, no overflow',
-      (tester) async {
+  testWidgets('tablet landscape 1080x810: live summary panel, no overflow', (
+    tester,
+  ) async {
     final str = AppStrings('ar');
     await sweepAt(tester, const Size(1080, 810), str: str);
     expect(find.text(str.packSummaryTitle), findsOneWidget);
   });
 
-  testWidgets('desktop 1440x900: side panel + capped content, no overflow',
-      (tester) async {
+  testWidgets('desktop 1440x900: side panel + capped content, no overflow', (
+    tester,
+  ) async {
     final str = AppStrings('ar');
     await sweepAt(tester, const Size(1440, 900), str: str);
     expect(find.text(str.packSummaryTitle), findsOneWidget);
   });
 
-  testWidgets('desktop 1440x900 EN sweep: no overflow, no AR leaks',
-      (tester) async {
+  testWidgets('desktop 1440x900 EN sweep: no overflow, no AR leaks', (
+    tester,
+  ) async {
     const str = AppStrings('en');
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;

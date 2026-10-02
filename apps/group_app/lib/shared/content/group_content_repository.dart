@@ -52,10 +52,7 @@ class GroupContentRepository {
 
   BiText _bi(Object? value, String path) {
     final m = _map(value, path);
-    return BiText(
-      ar: _str(m['ar'], '$path.ar'),
-      en: _str(m['en'], '$path.en'),
-    );
+    return BiText(ar: _str(m['ar'], '$path.ar'), en: _str(m['en'], '$path.en'));
   }
 
   // ── parsers ───────────────────────────────────────────────────────────
@@ -85,15 +82,19 @@ class GroupContentRepository {
     final rawFlow = _list(about['executionFlow'], 'about.executionFlow');
     final executionFlow = [
       for (var i = 0; i < rawFlow.length; i++)
-        _flowStep(_map(rawFlow[i], 'about.executionFlow[$i]'),
-            'about.executionFlow[$i]'),
+        _flowStep(
+          _map(rawFlow[i], 'about.executionFlow[$i]'),
+          'about.executionFlow[$i]',
+        ),
     ];
 
     final rawJourney = _list(about['journey'], 'about.journey');
     final journey = [
       for (var i = 0; i < rawJourney.length; i++)
         _journeyStage(
-            _map(rawJourney[i], 'about.journey[$i]'), 'about.journey[$i]'),
+          _map(rawJourney[i], 'about.journey[$i]'),
+          'about.journey[$i]',
+        ),
     ];
 
     final rawIndustries = _list(about['industries'], 'about.industries');
@@ -153,22 +154,22 @@ class GroupContentRepository {
   }
 
   GroupStat _stat(Map<String, Object?> m, String p) => GroupStat(
-        id: _str(m['id'], '$p.id'),
-        value: _int(m['value'], '$p.value'),
-        plus: m['plus'] == true,
-        label: _bi(m['label'], '$p.label'),
-      );
+    id: _str(m['id'], '$p.id'),
+    value: _int(m['value'], '$p.value'),
+    plus: m['plus'] == true,
+    label: _bi(m['label'], '$p.label'),
+  );
 
   GroupValue _value(Map<String, Object?> m, String p) => GroupValue(
-        title: _bi(m['title'], '$p.title'),
-        body: _bi(m['body'], '$p.body'),
-      );
+    title: _bi(m['title'], '$p.title'),
+    body: _bi(m['body'], '$p.body'),
+  );
 
   GroupPillar _pillar(Map<String, Object?> m, String p) => GroupPillar(
-        title: _bi(m['title'], '$p.title'),
-        badge: _bi(m['badge'], '$p.badge'),
-        body: _bi(m['body'], '$p.body'),
-      );
+    title: _bi(m['title'], '$p.title'),
+    badge: _bi(m['badge'], '$p.badge'),
+    body: _bi(m['body'], '$p.body'),
+  );
 
   ExecutionFlowStep _flowStep(Map<String, Object?> m, String p) =>
       ExecutionFlowStep(
@@ -176,11 +177,10 @@ class GroupContentRepository {
         body: _bi(m['body'], '$p.body'),
       );
 
-  JourneyStage _journeyStage(Map<String, Object?> m, String p) =>
-      JourneyStage(
-        stage: _bi(m['stage'], '$p.stage'),
-        detail: _bi(m['detail'], '$p.detail'),
-      );
+  JourneyStage _journeyStage(Map<String, Object?> m, String p) => JourneyStage(
+    stage: _bi(m['stage'], '$p.stage'),
+    detail: _bi(m['detail'], '$p.detail'),
+  );
 
   TimelineMilestone _milestone(Map<String, Object?> m, String p) =>
       TimelineMilestone(
@@ -210,13 +210,13 @@ class GroupContentRepository {
   }
 
   GroupLocation _location(Map<String, Object?> m, String p) => GroupLocation(
-        id: _str(m['id'], '$p.id'),
-        kind: _str(m['kind'], '$p.kind'),
-        companyId: _str(m['companyId'], '$p.companyId'),
-        name: _bi(m['name'], '$p.name'),
-        address: _bi(m['address'], '$p.address'),
-        lat: _double(m['lat'], '$p.lat'),
-        lng: _double(m['lng'], '$p.lng'),
-        source: _str(m['source'], '$p.source'),
-      );
+    id: _str(m['id'], '$p.id'),
+    kind: _str(m['kind'], '$p.kind'),
+    companyId: _str(m['companyId'], '$p.companyId'),
+    name: _bi(m['name'], '$p.name'),
+    address: _bi(m['address'], '$p.address'),
+    lat: _double(m['lat'], '$p.lat'),
+    lng: _double(m['lng'], '$p.lng'),
+    source: _str(m['source'], '$p.source'),
+  );
 }

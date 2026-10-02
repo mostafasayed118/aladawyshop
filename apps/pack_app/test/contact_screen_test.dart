@@ -29,9 +29,9 @@ void main() {
   // (email/phone) and stay built inside the shell IndexedStack — every
   // finder is scoped to ContactScreen.
   Finder field(String label) => find.descendant(
-        of: find.byType(ContactScreen),
-        matching: find.widgetWithText(TextFormField, label),
-      );
+    of: find.byType(ContactScreen),
+    matching: find.widgetWithText(TextFormField, label),
+  );
 
   Finder screenButton(String text, {Type widget = FilledButton}) =>
       find.descendant(
@@ -67,8 +67,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   }
 
-  testWidgets('contact tab: 5 destinations, heading, 4 fields, gated submit',
-      (tester) async {
+  testWidgets('contact tab: 5 destinations, heading, 4 fields, gated submit', (
+    tester,
+  ) async {
     await pumpContact(tester);
     expect(find.byType(NavigationDestination), findsNWidgets(5));
     expect(find.text(str.packContactHeading), findsOneWidget);
@@ -77,7 +78,8 @@ void main() {
     expect(field(str.packContactFieldPhone), findsOneWidget);
     expect(field(str.packContactFieldMessage), findsOneWidget);
     final submit = tester.widget<FilledButton>(
-        screenButton(str.packContactSendCta));
+      screenButton(str.packContactSendCta),
+    );
     expect(submit.onPressed, isNull);
   });
 
@@ -85,37 +87,40 @@ void main() {
     await pumpContact(tester);
     await fillValid(tester);
     final submit = tester.widget<FilledButton>(
-        screenButton(str.packContactSendCta));
+      screenButton(str.packContactSendCta),
+    );
     expect(submit.onPressed, isNotNull);
   });
 
   testWidgets(
-      'full flow: submit swaps to the success view with a CT reference',
-      (tester) async {
+    'full flow: submit swaps to the success view with a CT reference',
+    (tester) async {
+      await pumpContact(tester);
+      await fillValid(tester);
+      await submitAndAwait(tester);
+
+      expect(find.text(str.packContactSuccessTitle), findsOneWidget);
+      expect(find.textContaining('CT-'), findsOneWidget);
+      // View swap, not a pushed route: same ContactScreen, form gone.
+      expect(find.byType(ContactScreen), findsOneWidget);
+      expect(field(str.packContactFieldName), findsNothing);
+    },
+  );
+
+  testWidgets('success: send another returns a blank gated form', (
+    tester,
+  ) async {
     await pumpContact(tester);
     await fillValid(tester);
     await submitAndAwait(tester);
 
-    expect(find.text(str.packContactSuccessTitle), findsOneWidget);
-    expect(find.textContaining('CT-'), findsOneWidget);
-    // View swap, not a pushed route: same ContactScreen, form gone.
-    expect(find.byType(ContactScreen), findsOneWidget);
-    expect(field(str.packContactFieldName), findsNothing);
-  });
-
-  testWidgets('success: send another returns a blank gated form',
-      (tester) async {
-    await pumpContact(tester);
-    await fillValid(tester);
-    await submitAndAwait(tester);
-
-    await tester
-        .tap(screenButton(str.packContactSuccessNew));
+    await tester.tap(screenButton(str.packContactSuccessNew));
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(str.packContactHeading), findsOneWidget);
     final submit = tester.widget<FilledButton>(
-        screenButton(str.packContactSendCta));
+      screenButton(str.packContactSendCta),
+    );
     expect(submit.onPressed, isNull);
   });
 
@@ -124,7 +129,9 @@ void main() {
     await fillValid(tester);
     await submitAndAwait(tester);
 
-    await tester.tap(screenButton(str.packContactSuccessHome, widget: TextButton));
+    await tester.tap(
+      screenButton(str.packContactSuccessHome, widget: TextButton),
+    );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
     final nav = tester.widget<NavigationBar>(find.byType(NavigationBar));

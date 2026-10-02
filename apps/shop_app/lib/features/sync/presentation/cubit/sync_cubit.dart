@@ -43,7 +43,14 @@ class SyncState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [online, pending, failed, syncing, lastSuccess, lastError];
+  List<Object?> get props => [
+    online,
+    pending,
+    failed,
+    syncing,
+    lastSuccess,
+    lastError,
+  ];
 }
 
 /// Owns the four foreground triggers (sync-design.md §3) + the §8 UI state.

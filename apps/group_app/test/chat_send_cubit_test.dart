@@ -66,9 +66,7 @@ void main() {
     });
 
     test('failed verdict: idle -> sending -> error', () async {
-      final cubit = ChatSendCubit(
-        ScriptedGateway([const ChatSendFailed()]),
-      );
+      final cubit = ChatSendCubit(ScriptedGateway([const ChatSendFailed()]));
       final statuses = <ChatSendStatus>[];
       final sub = cubit.stream.listen((s) => statuses.add(s.status));
 
@@ -122,9 +120,7 @@ void main() {
     });
 
     test('reset returns sent/error to idle', () async {
-      final cubit = ChatSendCubit(
-        ScriptedGateway([const ChatSendFailed()]),
-      );
+      final cubit = ChatSendCubit(ScriptedGateway([const ChatSendFailed()]));
       await cubit.send(conversationId: 'c1', text: 'hello');
       expect(cubit.state.status, ChatSendStatus.failure);
 
@@ -140,16 +136,17 @@ void main() {
       expect(await gateway.send('c1', 'hello'), isA<ChatSendSent>());
     });
 
-    test('queued verdicts are returned in order, then sent by default',
-        () async {
-      final gateway = MockChatSendGateway(verdicts: [
-        const ChatSendFailed(),
-        const ChatSendSent(),
-      ]);
-      expect(await gateway.send('c1', 'a'), isA<ChatSendFailed>());
-      expect(await gateway.send('c1', 'b'), isA<ChatSendSent>());
-      expect(await gateway.send('c1', 'c'), isA<ChatSendSent>());
-    });
+    test(
+      'queued verdicts are returned in order, then sent by default',
+      () async {
+        final gateway = MockChatSendGateway(
+          verdicts: [const ChatSendFailed(), const ChatSendSent()],
+        );
+        expect(await gateway.send('c1', 'a'), isA<ChatSendFailed>());
+        expect(await gateway.send('c1', 'b'), isA<ChatSendSent>());
+        expect(await gateway.send('c1', 'c'), isA<ChatSendSent>());
+      },
+    );
 
     test('simulates the 300ms round-trip', () async {
       final gateway = MockChatSendGateway();

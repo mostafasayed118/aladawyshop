@@ -61,8 +61,8 @@ class Products extends Table {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {companyId, code},
-      ];
+    {companyId, code},
+  ];
 }
 
 @TableIndex(name: 'quotes_company_idx', columns: {#companyId})
@@ -106,7 +106,10 @@ class CartDraft extends Table {
   Set<Column> get primaryKey => {code};
 }
 
-@TableIndex(name: 'quote_items_company_quote_idx', columns: {#companyId, #quoteId})
+@TableIndex(
+  name: 'quote_items_company_quote_idx',
+  columns: {#companyId, #quoteId},
+)
 class QuoteItems extends Table {
   TextColumn get id => text()();
   TextColumn get companyId => text()();

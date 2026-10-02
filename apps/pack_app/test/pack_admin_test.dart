@@ -1,4 +1,4 @@
-﻿import 'package:adawy_core/adawy_core.dart';
+import 'package:adawy_core/adawy_core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -51,12 +51,12 @@ class FakePackAdminAuth implements PackAdminAuth {
   Future<bool> restore() async => signedIn;
 
   @override
-  Future<void> signIn(
-      {required String email, required String password}) async {
+  Future<void> signIn({required String email, required String password}) async {
     if (loginThrows) {
       // Same typed code the production boundary throws for a 400/401/422.
       throw const PackAdminAuthException(
-          PackAdminAuthErrorCode.invalidCredentials);
+        PackAdminAuthErrorCode.invalidCredentials,
+      );
     }
     signedIn = true;
   }
@@ -111,31 +111,39 @@ void main() {
     test('missing token becomes PackAdminUnauthorized', () {
       final (dio, _) = _mockedHttp();
       final repo = PackAdminRepository(
-          dio: dio, tokenProvider: () async => null);
-      expect(() => repo.fetchQuotes(),
-          throwsA(isA<PackAdminUnauthorized>()));
+        dio: dio,
+        tokenProvider: () async => null,
+      );
+      expect(() => repo.fetchQuotes(), throwsA(isA<PackAdminUnauthorized>()));
     });
 
     test('401 becomes PackAdminUnauthorized', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(401, {'message': 'unauthorized'}));
-      expect(() => _repo(dio).fetchQuotes(),
-          throwsA(isA<PackAdminUnauthorized>()));
+      adapter.onGet(
+        '/pack_quotes',
+        (server) => server.reply(401, {'message': 'unauthorized'}),
+      );
+      expect(
+        () => _repo(dio).fetchQuotes(),
+        throwsA(isA<PackAdminUnauthorized>()),
+      );
     });
 
     test('403 becomes PackAdminUnauthorized', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(403, {'message': 'forbidden'}));
-      expect(() => _repo(dio).fetchQuotes(),
-          throwsA(isA<PackAdminUnauthorized>()));
+      adapter.onGet(
+        '/pack_quotes',
+        (server) => server.reply(403, {'message': 'forbidden'}),
+      );
+      expect(
+        () => _repo(dio).fetchQuotes(),
+        throwsA(isA<PackAdminUnauthorized>()),
+      );
     });
 
     test('parses the quotes array', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, [_seedRow]));
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, [_seedRow]));
       final quotes = await _repo(dio).fetchQuotes();
       expect(quotes, hasLength(1));
       final q = quotes.single;
@@ -153,10 +161,8 @@ void main() {
 
     test('non-array body throws', () async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, {'foo': 1}));
-      expect(() => _repo(dio).fetchQuotes(),
-          throwsA(isA<FormatException>()));
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, {'foo': 1}));
+      expect(() => _repo(dio).fetchQuotes(), throwsA(isA<FormatException>()));
     });
   });
 
@@ -170,7 +176,11 @@ void main() {
     /// path's query string, which Dio does NOT split into queryParameters —
     /// so pin the grant via the POST body (partial map match), not the query.
     void mockTokenGrant(
-        DioAdapter adapter, Map<String, Object> body, int code, Object reply) {
+      DioAdapter adapter,
+      Map<String, Object> body,
+      int code,
+      Object reply,
+    ) {
       adapter.onPost(
         // Absolute url => RequestOptions.path holds the full URL.
         RegExp('/auth/v1/token'),
@@ -180,19 +190,24 @@ void main() {
     }
 
     SupabaseAuthClient client(Dio dio) => SupabaseAuthClient(
-          dio: dio,
-          supabaseUrl: 'https://test.supabase.co',
-          anonKey: 'test-anon-key',
-        );
+      dio: dio,
+      supabaseUrl: 'https://test.supabase.co',
+      anonKey: 'test-anon-key',
+    );
 
     test('signIn adopts the session', () async {
       final (dio, adapter) = mockAuth();
-      mockTokenGrant(adapter,
-          {'grant_type': 'password', 'email': 'a@b.c', 'password': 'pw'},
-          200, _sessionBody);
+      mockTokenGrant(
+        adapter,
+        {'grant_type': 'password', 'email': 'a@b.c', 'password': 'pw'},
+        200,
+        _sessionBody,
+      );
       final storage = MemoryStorage();
       final auth = SupabasePackAdminAuth(
-          authClient: client(dio), storage: storage);
+        authClient: client(dio),
+        storage: storage,
+      );
       await auth.signIn(email: 'a@b.c', password: 'pw');
       expect(await auth.accessToken(), 'new-access');
       expect(storage.refresh, 'new-refresh');
@@ -201,21 +216,28 @@ void main() {
     test('bad credentials map to the typed invalidCredentials code', () async {
       final (dio, adapter) = mockAuth();
       mockTokenGrant(
-          adapter,
-          {'grant_type': 'password', 'email': 'a@b.c', 'password': 'wrong'},
-          400, {
-        'error': 'invalid_grant',
-        'error_description': 'Invalid login credentials',
-      });
+        adapter,
+        {'grant_type': 'password', 'email': 'a@b.c', 'password': 'wrong'},
+        400,
+        {
+          'error': 'invalid_grant',
+          'error_description': 'Invalid login credentials',
+        },
+      );
       final auth = SupabasePackAdminAuth(
-          authClient: client(dio), storage: MemoryStorage());
+        authClient: client(dio),
+        storage: MemoryStorage(),
+      );
       // TASK T3: the GoTrue detail text never escapes the boundary — the
       // caller gets a typed code to localize.
       await expectLater(
         () => auth.signIn(email: 'a@b.c', password: 'wrong'),
         throwsA(
           isA<PackAdminAuthException>().having(
-              (e) => e.code, 'code', PackAdminAuthErrorCode.invalidCredentials),
+            (e) => e.code,
+            'code',
+            PackAdminAuthErrorCode.invalidCredentials,
+          ),
         ),
       );
       expect(await auth.accessToken(), isNull);
@@ -224,28 +246,40 @@ void main() {
     test('server trouble maps to the typed networkFallback code', () async {
       final (dio, adapter) = mockAuth();
       mockTokenGrant(
-          adapter,
-          {'grant_type': 'password', 'email': 'a@b.c', 'password': 'pw'},
-          503, {'error': 'service_unavailable'});
+        adapter,
+        {'grant_type': 'password', 'email': 'a@b.c', 'password': 'pw'},
+        503,
+        {'error': 'service_unavailable'},
+      );
       final auth = SupabasePackAdminAuth(
-          authClient: client(dio), storage: MemoryStorage());
+        authClient: client(dio),
+        storage: MemoryStorage(),
+      );
       await expectLater(
         () => auth.signIn(email: 'a@b.c', password: 'pw'),
         throwsA(
           isA<PackAdminAuthException>().having(
-              (e) => e.code, 'code', PackAdminAuthErrorCode.networkFallback),
+            (e) => e.code,
+            'code',
+            PackAdminAuthErrorCode.networkFallback,
+          ),
         ),
       );
     });
 
     test('restore refreshes from the stored token', () async {
       final (dio, adapter) = mockAuth();
-      mockTokenGrant(adapter,
-          {'grant_type': 'refresh_token', 'refresh_token': 'stored-refresh'},
-          200, _sessionBody);
+      mockTokenGrant(
+        adapter,
+        {'grant_type': 'refresh_token', 'refresh_token': 'stored-refresh'},
+        200,
+        _sessionBody,
+      );
       final storage = MemoryStorage()..refresh = 'stored-refresh';
       final auth = SupabasePackAdminAuth(
-          authClient: client(dio), storage: storage);
+        authClient: client(dio),
+        storage: storage,
+      );
       expect(await auth.restore(), isTrue);
       expect(await auth.accessToken(), 'new-access');
     });
@@ -253,15 +287,19 @@ void main() {
     test('restore fails closed and wipes on revoked refresh', () async {
       final (dio, adapter) = mockAuth();
       mockTokenGrant(
-          adapter,
-          {'grant_type': 'refresh_token', 'refresh_token': 'dead-refresh'},
-          400, {
-        'error': 'invalid_grant',
-        'error_description': 'Invalid Refresh Token',
-      });
+        adapter,
+        {'grant_type': 'refresh_token', 'refresh_token': 'dead-refresh'},
+        400,
+        {
+          'error': 'invalid_grant',
+          'error_description': 'Invalid Refresh Token',
+        },
+      );
       final storage = MemoryStorage()..refresh = 'dead-refresh';
       final auth = SupabasePackAdminAuth(
-          authClient: client(dio), storage: storage);
+        authClient: client(dio),
+        storage: storage,
+      );
       expect(await auth.restore(), isFalse);
       expect(await auth.accessToken(), isNull);
       expect(storage.cleared, isTrue);
@@ -269,15 +307,22 @@ void main() {
 
     test('signOut clears the session', () async {
       final (dio, adapter) = mockAuth();
-      mockTokenGrant(adapter,
-          {'grant_type': 'password', 'email': 'a@b.c', 'password': 'pw'},
-          200, _sessionBody);
-      adapter.onPost(RegExp('/auth/v1/logout'),
-          (server) => server.reply(204, null),
-          data: Matchers.any);
+      mockTokenGrant(
+        adapter,
+        {'grant_type': 'password', 'email': 'a@b.c', 'password': 'pw'},
+        200,
+        _sessionBody,
+      );
+      adapter.onPost(
+        RegExp('/auth/v1/logout'),
+        (server) => server.reply(204, null),
+        data: Matchers.any,
+      );
       final storage = MemoryStorage();
       final auth = SupabasePackAdminAuth(
-          authClient: client(dio), storage: storage);
+        authClient: client(dio),
+        storage: storage,
+      );
       await auth.signIn(email: 'a@b.c', password: 'pw');
       await auth.signOut();
       expect(await auth.accessToken(), isNull);
@@ -303,16 +348,18 @@ void main() {
           ),
         ],
       );
-      await tester.pumpWidget(MaterialApp.router(
-        routerConfig: router,
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-      ));
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -329,8 +376,7 @@ void main() {
 
     testWidgets('login form signs in and shows the list', (tester) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, [_seedRow]));
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, [_seedRow]));
       await pumpAdmin(tester, _repo(dio), FakePackAdminAuth());
       expect(find.text('تسجيل الدخول'), findsOneWidget);
       await signInForm(tester);
@@ -345,14 +391,14 @@ void main() {
       await signInForm(tester);
       // TASK T3: the raw GoTrue text is gone — the typed code localizes.
       expect(
-          find.text('البريد الإلكتروني أو كلمة السر غلط — حاول تاني'),
-          findsOneWidget);
+        find.text('البريد الإلكتروني أو كلمة السر غلط — حاول تاني'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('restored session skips the login form', (tester) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, [_seedRow]));
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, [_seedRow]));
       await pumpAdmin(tester, _repo(dio), FakePackAdminAuth(signedIn: true));
       expect(find.text('تسجيل الدخول'), findsNothing);
       expect(find.text('PK-2026-10001'), findsOneWidget);
@@ -360,8 +406,7 @@ void main() {
 
     testWidgets('sign-out returns to the login form', (tester) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, [_seedRow]));
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, [_seedRow]));
       final auth = FakePackAdminAuth(signedIn: true);
       await pumpAdmin(tester, _repo(dio), auth);
       expect(find.text('PK-2026-10001'), findsOneWidget);
@@ -386,8 +431,7 @@ void main() {
 
     testWidgets('tap opens full details', (tester) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet('/pack_quotes',
-          (server) => server.reply(200, [_seedRow]));
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, [_seedRow]));
       await pumpAdmin(tester, _repo(dio), FakePackAdminAuth());
       await signInForm(tester);
 
@@ -418,8 +462,12 @@ void main() {
           return null;
         },
       );
-      addTearDown(() => tester.binding.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, null));
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
       await tester.tap(find.text('نسخ الرقم'));
       await tester.pump(const Duration(milliseconds: 100));
       expect(copied, '0100996057');

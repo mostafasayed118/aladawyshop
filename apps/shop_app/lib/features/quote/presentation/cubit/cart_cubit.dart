@@ -97,7 +97,11 @@ class CartCubit extends Cubit<CartState> {
   }
 
   void remove(String code) {
-    emit(CartState(lines: state.lines.where((l) => l.product.code != code).toList()));
+    emit(
+      CartState(
+        lines: state.lines.where((l) => l.product.code != code).toList(),
+      ),
+    );
     _scheduleDraftSave();
   }
 
@@ -107,10 +111,17 @@ class CartCubit extends Cubit<CartState> {
       remove(code);
       return;
     }
-    emit(CartState(
+    emit(
+      CartState(
         lines: state.lines
-            .map((l) => l.product.code == code ? CartLine(product: l.product, qty: qty) : l)
-            .toList()));
+            .map(
+              (l) => l.product.code == code
+                  ? CartLine(product: l.product, qty: qty)
+                  : l,
+            )
+            .toList(),
+      ),
+    );
     _scheduleDraftSave();
   }
 
@@ -164,9 +175,11 @@ class CartCubit extends Cubit<CartState> {
     _saveTimer?.cancel();
     _saveTimer = Timer(saveDebounce, () {
       if (isClosed) return;
-      unawaited(drafts.replaceAll([
-        for (final l in state.lines) (code: l.product.code, qty: l.qty),
-      ]));
+      unawaited(
+        drafts.replaceAll([
+          for (final l in state.lines) (code: l.product.code, qty: l.qty),
+        ]),
+      );
     });
   }
 

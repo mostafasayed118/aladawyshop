@@ -31,17 +31,16 @@ class BagBuilderState extends Equatable {
   /// Gate for the Next button — every step states its own requirement
   /// (extras are optional; contact needs a name and a reachable address).
   bool get canProceed => switch (step) {
-        0 => spec.layers != null,
-        1 => spec.shape != null,
-        2 => spec.size != null,
-        3 => spec.materialFamily != null,
-        4 => spec.finish != null,
-        5 => true,
-        6 => spec.quantity != null,
-        7 =>
-          spec.firstName.trim().isNotEmpty && spec.lastName.trim().isNotEmpty,
-        _ => spec.email.contains('@') && spec.phone.trim().length >= 6,
-      };
+    0 => spec.layers != null,
+    1 => spec.shape != null,
+    2 => spec.size != null,
+    3 => spec.materialFamily != null,
+    4 => spec.finish != null,
+    5 => true,
+    6 => spec.quantity != null,
+    7 => spec.firstName.trim().isNotEmpty && spec.lastName.trim().isNotEmpty,
+    _ => spec.email.contains('@') && spec.phone.trim().length >= 6,
+  };
 
   BagBuilderState copyWith({
     int? step,
@@ -61,14 +60,15 @@ class BagBuilderState extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      [step, spec, isSubmitting, submittedRef, failure];
+  List<Object?> get props => [step, spec, isSubmitting, submittedRef, failure];
 }
 
 class BagBuilderCubit extends Cubit<BagBuilderState> {
   final PackRepository _repo;
 
-  BagBuilderCubit({PackRepository? repo}) : _repo = repo ?? MockPackRepository(), super(const BagBuilderState());
+  BagBuilderCubit({PackRepository? repo})
+    : _repo = repo ?? MockPackRepository(),
+      super(const BagBuilderState());
 
   /// Selects the single option of the current step (steps 0-4 and 6).
   void select(String optionId) {
@@ -105,8 +105,9 @@ class BagBuilderCubit extends Cubit<BagBuilderState> {
 
   void next() {
     if (!state.canProceed) return;
-    emit(state.copyWith(
-        step: (state.step + 1).clamp(0, 8), clearFailure: true));
+    emit(
+      state.copyWith(step: (state.step + 1).clamp(0, 8), clearFailure: true),
+    );
   }
 
   void back() => emit(state.copyWith(step: (state.step - 1).clamp(0, 8)));
@@ -120,8 +121,13 @@ class BagBuilderCubit extends Cubit<BagBuilderState> {
     final result = await _repo.submitQuote(state.spec);
     switch (result) {
       case QuoteSuccess(:final reference):
-        emit(state.copyWith(
-            isSubmitting: false, submittedRef: reference, clearFailure: true));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            submittedRef: reference,
+            clearFailure: true,
+          ),
+        );
       case final QuoteFailure f:
         emit(state.copyWith(isSubmitting: false, failure: f));
     }

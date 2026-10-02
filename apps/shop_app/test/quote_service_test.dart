@@ -35,7 +35,12 @@ void main() {
     items = QuoteItemRepository(db: db, company: supplies);
     outbox = OutboxService(db: db, company: supplies);
     service = QuoteService(
-        quotes: quotes, items: items, products: products, outbox: outbox, company: supplies);
+      quotes: quotes,
+      items: items,
+      products: products,
+      outbox: outbox,
+      company: supplies,
+    );
   });
 
   tearDown(() async => db.close());
@@ -51,99 +56,126 @@ void main() {
     ];
   }
 
-  Future<int> outboxCount() async =>
-      (db.select(db.syncOutbox)..where((t) => t.companyId.equals('supplies'))).get().then(
-            (r) => r.length,
-          );
+  Future<int> outboxCount() async => (db.select(
+    db.syncOutbox,
+  )..where((t) => t.companyId.equals('supplies'))).get().then((r) => r.length);
 
   group('success — single transaction', () {
-    test('wholesale: 1 quote (sent, both totals) + 2 items + 1 outbox row', () async {
-      final id = await service.submitQuote(lines: await lines(), wholesale: true);
+    test(
+      'wholesale: 1 quote (sent, both totals) + 2 items + 1 outbox row',
+      () async {
+        final id = await service.submitQuote(
+          lines: await lines(),
+          wholesale: true,
+        );
 
-      final q = await quotes.byId(id);
-      expect(q, isNotNull);
-      expect(q!.status, 'sent');
-      expect(q.companyId, 'supplies');
-      expect(q.totalRetail, 24 * 40.0 + 3 * 245.0);
-      expect(q.totalWholesale, 24 * 38.0 + 3 * 242.0);
+        final q = await quotes.byId(id);
+        expect(q, isNotNull);
+        expect(q!.status, 'sent');
+        expect(q.companyId, 'supplies');
+        expect(q.totalRetail, 24 * 40.0 + 3 * 245.0);
+        expect(q.totalWholesale, 24 * 38.0 + 3 * 242.0);
 
-      final stored = await items.byQuote(id);
-      expect(stored.length, 2);
-      expect(stored.map((e) => e.priceSnapshot).toSet(), {38.0, 242.0});
-      expect(stored.every((e) => e.companyId == 'supplies'), isTrue);
+        final stored = await items.byQuote(id);
+        expect(stored.length, 2);
+        expect(stored.map((e) => e.priceSnapshot).toSet(), {38.0, 242.0});
+        expect(stored.every((e) => e.companyId == 'supplies'), isTrue);
 
-      final rows = await (db.select(db.syncOutbox)
-            ..where((t) => t.companyId.equals('supplies')))
-          .get();
-      expect(rows.length, 1);
-      expect(rows.single.entityType, 'quote');
-      expect(rows.single.entityId, id);
-      expect(rows.single.status, OutboxStatus.pending);
-      final payload = jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
-      expect(payload['tier'], 'wholesale');
-      expect(payload['total'], 24 * 38.0 + 3 * 242.0);
-      expect((payload['lines'] as List).length, 2);
-    });
+        final rows = await (db.select(
+          db.syncOutbox,
+        )..where((t) => t.companyId.equals('supplies'))).get();
+        expect(rows.length, 1);
+        expect(rows.single.entityType, 'quote');
+        expect(rows.single.entityId, id);
+        expect(rows.single.status, OutboxStatus.pending);
+        final payload =
+            jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
+        expect(payload['tier'], 'wholesale');
+        expect(payload['total'], 24 * 38.0 + 3 * 242.0);
+        expect((payload['lines'] as List).length, 2);
+      },
+    );
 
     test('retail snapshots retail prices', () async {
-      final id = await service.submitQuote(lines: await lines(), wholesale: false);
+      final id = await service.submitQuote(
+        lines: await lines(),
+        wholesale: false,
+      );
       final stored = await items.byQuote(id);
       expect(stored.map((e) => e.priceSnapshot).toSet(), {40.0, 245.0});
     });
   });
 
   group('CART-SUBMIT fresh-price money path (S-15 G3)', () {
-    test('stale CartLine snapshots are ignored — totals/items/payload use fresh rows', () async {
-      final all = await products.all();
-      final fresh229 = all.firstWhere((p) => p.code == '229');
-      final fresh136 = all.firstWhere((p) => p.code == '136');
-      // Simulate a cart held open across a pull: snapshots carry dead prices.
-      final stale = [
-        CartLine(
+    test(
+      'stale CartLine snapshots are ignored — totals/items/payload use fresh rows',
+      () async {
+        final all = await products.all();
+        final fresh229 = all.firstWhere((p) => p.code == '229');
+        final fresh136 = all.firstWhere((p) => p.code == '136');
+        // Simulate a cart held open across a pull: snapshots carry dead prices.
+        final stale = [
+          CartLine(
             product: fresh229.copyWith(
-                retailPrice: 1.0, wholesalePrice: const Value(1.0)),
-            qty: 24),
-        CartLine(
+              retailPrice: 1.0,
+              wholesalePrice: const Value(1.0),
+            ),
+            qty: 24,
+          ),
+          CartLine(
             product: fresh136.copyWith(
-                retailPrice: 2.0, wholesalePrice: const Value(2.0)),
-            qty: 3),
-      ];
+              retailPrice: 2.0,
+              wholesalePrice: const Value(2.0),
+            ),
+            qty: 3,
+          ),
+        ];
 
-      final id = await service.submitQuote(lines: stale, wholesale: true);
+        final id = await service.submitQuote(lines: stale, wholesale: true);
 
-      final q = (await quotes.byId(id))!;
-      expect(q.totalWholesale, 24 * 38.0 + 3 * 242.0);
-      expect(q.totalRetail, 24 * 40.0 + 3 * 245.0);
+        final q = (await quotes.byId(id))!;
+        expect(q.totalWholesale, 24 * 38.0 + 3 * 242.0);
+        expect(q.totalRetail, 24 * 40.0 + 3 * 245.0);
 
-      final stored = await items.byQuote(id);
-      expect(stored.map((e) => e.priceSnapshot).toSet(), {38.0, 242.0});
+        final stored = await items.byQuote(id);
+        expect(stored.map((e) => e.priceSnapshot).toSet(), {38.0, 242.0});
 
-      final rows = await (db.select(db.syncOutbox)
-            ..where((t) => t.entityId.equals(id)))
-          .get();
-      final payload = jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
-      expect(payload['total'], 24 * 38.0 + 3 * 242.0);
-      final linePrices =
-          (payload['lines'] as List).map((e) => (e as Map)['price']).toSet();
-      expect(linePrices, {38.0, 242.0});
-    });
+        final rows = await (db.select(
+          db.syncOutbox,
+        )..where((t) => t.entityId.equals(id))).get();
+        final payload =
+            jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
+        expect(payload['total'], 24 * 38.0 + 3 * 242.0);
+        final linePrices = (payload['lines'] as List)
+            .map((e) => (e as Map)['price'])
+            .toSet();
+        expect(linePrices, {38.0, 242.0});
+      },
+    );
   });
 
   group('CART-SUBMIT soft-delete block (S-15 G4)', () {
-    test('deletedAt row blocks the whole submit, zero writes, codes named', () async {
-      final p229 = (await products.byCode('229'))!;
-      await (db.update(db.products)..where((t) => t.id.equals(p229.id))).write(
-        const ProductsCompanion(deletedAt: Value(1700000000000)),
-      );
+    test(
+      'deletedAt row blocks the whole submit, zero writes, codes named',
+      () async {
+        final p229 = (await products.byCode('229'))!;
+        await (db.update(db.products)..where((t) => t.id.equals(p229.id)))
+            .write(const ProductsCompanion(deletedAt: Value(1700000000000)));
 
-      await expectLater(
-        service.submitQuote(lines: await lines(), wholesale: false),
-        throwsA(isA<QuoteSoftDeletedException>()
-            .having((e) => e.codes, 'codes', contains('229'))),
-      );
-      expect(await quotes.all(), isEmpty);
-      expect(await outboxCount(), 0);
-    });
+        await expectLater(
+          service.submitQuote(lines: await lines(), wholesale: false),
+          throwsA(
+            isA<QuoteSoftDeletedException>().having(
+              (e) => e.codes,
+              'codes',
+              contains('229'),
+            ),
+          ),
+        );
+        expect(await quotes.all(), isEmpty);
+        expect(await outboxCount(), 0);
+      },
+    );
   });
 
   group('CART-SUBMIT vanish strip-no-submit (S-15 G5)', () {
@@ -151,9 +183,15 @@ void main() {
       final real = (await products.all()).first;
       final ghost = [CartLine(product: real.copyWith(code: 'GHOST'), qty: 24)];
       await expectLater(
-          service.submitQuote(lines: ghost, wholesale: false),
-          throwsA(isA<QuoteVanishedException>()
-              .having((e) => e.codes, 'codes', contains('GHOST'))));
+        service.submitQuote(lines: ghost, wholesale: false),
+        throwsA(
+          isA<QuoteVanishedException>().having(
+            (e) => e.codes,
+            'codes',
+            contains('GHOST'),
+          ),
+        ),
+      );
       expect(await quotes.all(), isEmpty);
       expect(await outboxCount(), 0);
     });
@@ -163,10 +201,13 @@ void main() {
       final real136 = all.firstWhere((p) => p.code == '136');
       final ghost = real136.copyWith(code: 'GHOST');
       await expectLater(
-        service.submitQuote(lines: [
-          CartLine(product: ghost, qty: 3),
-          CartLine(product: real136, qty: 3),
-        ], wholesale: false),
+        service.submitQuote(
+          lines: [
+            CartLine(product: ghost, qty: 3),
+            CartLine(product: real136, qty: 3),
+          ],
+          wholesale: false,
+        ),
         throwsA(isA<QuoteVanishedException>()),
       );
       expect(await quotes.all(), isEmpty);
@@ -175,21 +216,26 @@ void main() {
   });
 
   group('CART-SUBMIT floor block (S-15)', () {
-    test('below-min qty blocks with code + required floor, zero writes', () async {
-      final all = await products.all();
-      final bad = [
-        CartLine(product: all.firstWhere((p) => p.code == '229'), qty: 2),
-      ];
-      await expectLater(
-        service.submitQuote(lines: bad, wholesale: false),
-        throwsA(isA<QuoteFloorException>().having(
-            (e) => e.violations.single.code, 'code', '229').having(
-            (e) => e.violations.single.minQty, 'minQty', 24).having(
-            (e) => e.violations.single.qtyMultiple, 'multiple', 12)),
-      );
-      expect(await quotes.all(), isEmpty);
-      expect(await outboxCount(), 0);
-    });
+    test(
+      'below-min qty blocks with code + required floor, zero writes',
+      () async {
+        final all = await products.all();
+        final bad = [
+          CartLine(product: all.firstWhere((p) => p.code == '229'), qty: 2),
+        ];
+        await expectLater(
+          service.submitQuote(lines: bad, wholesale: false),
+          throwsA(
+            isA<QuoteFloorException>()
+                .having((e) => e.violations.single.code, 'code', '229')
+                .having((e) => e.violations.single.minQty, 'minQty', 24)
+                .having((e) => e.violations.single.qtyMultiple, 'multiple', 12),
+          ),
+        );
+        expect(await quotes.all(), isEmpty);
+        expect(await outboxCount(), 0);
+      },
+    );
 
     test('off-multiple qty blocks even above min', () async {
       final all = await products.all();
@@ -207,11 +253,18 @@ void main() {
 
   group('CART-SUBMIT stable-id retry dedupe (S-15 G7)', () {
     test('same quoteId twice → single quotes row, single outbox row', () async {
-      final first =
-          await service.submitQuote(lines: await lines(), wholesale: false, quoteId: 'Q-RETRY');
+      final first = await service.submitQuote(
+        lines: await lines(),
+        wholesale: false,
+        quoteId: 'Q-RETRY',
+      );
       expect(first, 'Q-RETRY');
       await expectLater(
-        service.submitQuote(lines: await lines(), wholesale: false, quoteId: 'Q-RETRY'),
+        service.submitQuote(
+          lines: await lines(),
+          wholesale: false,
+          quoteId: 'Q-RETRY',
+        ),
         throwsA(anything),
       );
       expect((await quotes.all()).length, 1);
@@ -222,9 +275,9 @@ void main() {
 
   group('payload owner attribution (QUOTES-PULL)', () {
     Future<Map<String, dynamic>> payloadOf(String id) async {
-      final rows = await (db.select(db.syncOutbox)
-            ..where((t) => t.entityId.equals(id)))
-          .get();
+      final rows = await (db.select(
+        db.syncOutbox,
+      )..where((t) => t.entityId.equals(id))).get();
       return jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
     }
 
@@ -237,24 +290,44 @@ void main() {
         company: supplies,
         resolveUid: () async => 'uid-1234',
       );
-      final id = await withUid.submitQuote(lines: await lines(), wholesale: false);
+      final id = await withUid.submitQuote(
+        lines: await lines(),
+        wholesale: false,
+      );
       expect((await payloadOf(id))['user_id'], 'uid-1234');
     });
 
-    test('demo/offline session (no resolver) submits ownerless — null uid', () async {
-      final id = await service.submitQuote(lines: await lines(), wholesale: false);
-      final payload = await payloadOf(id);
-      expect(payload.containsKey('user_id'), isTrue);
-      expect(payload['user_id'], isNull);
-    });
+    test(
+      'demo/offline session (no resolver) submits ownerless — null uid',
+      () async {
+        final id = await service.submitQuote(
+          lines: await lines(),
+          wholesale: false,
+        );
+        final payload = await payloadOf(id);
+        expect(payload.containsKey('user_id'), isTrue);
+        expect(payload['user_id'], isNull);
+      },
+    );
   });
 
   group('atomicity — failure leaves no orphans', () {
     test('PK clash mid-setup: 0 new quotes, 0 items, 0 outbox rows', () async {
-      await db.into(db.quotes).insert(
-          QuotesCompanion.insert(id: 'Q1', companyId: 'supplies', createdAt: 0));
+      await db
+          .into(db.quotes)
+          .insert(
+            QuotesCompanion.insert(
+              id: 'Q1',
+              companyId: 'supplies',
+              createdAt: 0,
+            ),
+          );
       await expectLater(
-        service.submitQuote(lines: await lines(), wholesale: true, quoteId: 'Q1'),
+        service.submitQuote(
+          lines: await lines(),
+          wholesale: true,
+          quoteId: 'Q1',
+        ),
         throwsA(anything),
       );
       expect((await quotes.all()).length, 1); // only the pre-inserted draft
@@ -265,15 +338,22 @@ void main() {
 
   group('validation — zero writes', () {
     test('empty cart throws', () async {
-      await expectLater(service.submitQuote(lines: [], wholesale: false), throwsArgumentError);
+      await expectLater(
+        service.submitQuote(lines: [], wholesale: false),
+        throwsArgumentError,
+      );
       expect(await quotes.all(), isEmpty);
       expect(await outboxCount(), 0);
     });
 
     test('non-positive qty throws', () async {
-      final bad = await lines().then((l) => [CartLine(product: l.first.product, qty: 0)]);
+      final bad = await lines().then(
+        (l) => [CartLine(product: l.first.product, qty: 0)],
+      );
       await expectLater(
-          service.submitQuote(lines: bad, wholesale: false), throwsArgumentError);
+        service.submitQuote(lines: bad, wholesale: false),
+        throwsArgumentError,
+      );
       expect(await quotes.all(), isEmpty);
       expect(await outboxCount(), 0);
     });

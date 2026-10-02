@@ -21,9 +21,9 @@ class ShopAuthUid {
 
   /// Production wiring over [SecureStorageService] (tear-offs — no eager IO).
   factory ShopAuthUid.fromStorage(SecureStorageService storage) => ShopAuthUid(
-        hasSupabaseSession: storage.isSupabaseSession,
-        token: storage.token,
-      );
+    hasSupabaseSession: storage.isSupabaseSession,
+    token: storage.token,
+  );
 
   /// The auth uid, or null when signed out / demo-gated / malformed token.
   /// Never throws — attribution is best-effort, submission must not block.
@@ -34,9 +34,11 @@ class ShopAuthUid {
       if (token == null) return null;
       final parts = token.split('.');
       if (parts.length < 2) return null;
-      final payload = jsonDecode(
-        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
-      ) as Map;
+      final payload =
+          jsonDecode(
+                utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+              )
+              as Map;
       final sub = payload['sub'];
       return sub is String && sub.isNotEmpty ? sub : null;
     } catch (_) {

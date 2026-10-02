@@ -211,7 +211,10 @@ void main() {
     service.messageUpdates.listen((_) {}, onDone: messagesDone.complete);
     await messagesDone.future;
     final conversationsDone = Completer<void>();
-    service.conversationUpdates.listen((_) {}, onDone: conversationsDone.complete);
+    service.conversationUpdates.listen(
+      (_) {},
+      onDone: conversationsDone.complete,
+    );
     await conversationsDone.future;
     // A late event after dispose is a no-op (isClosed guards), never throws.
     socket.emit('messages:c1', {

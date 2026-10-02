@@ -84,12 +84,12 @@ class _FakeBoundary implements ChatAuthBoundary {
 }
 
 ResponseBody _json(Object body, int status) => ResponseBody.fromString(
-      jsonEncode(body),
-      status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
+  jsonEncode(body),
+  status,
+  headers: {
+    Headers.contentTypeHeader: [Headers.jsonContentType],
+  },
+);
 
 Dio _dioWith(_ScriptedAdapter adapter) =>
     Dio(BaseOptions(baseUrl: 'https://proj.supabase.co'))
@@ -99,22 +99,21 @@ SupabaseThreadActionsGateway _gateway(
   _ScriptedAdapter adapter, {
   String? token = 'test-jwt',
   String? uid = 'staff-1',
-}) =>
-    SupabaseThreadActionsGateway(
-      dio: _dioWith(adapter),
-      anonKey: 'anon-test-key',
-      authBoundary: _FakeBoundary(token: token, uid: uid),
-    );
+}) => SupabaseThreadActionsGateway(
+  dio: _dioWith(adapter),
+  anonKey: 'anon-test-key',
+  authBoundary: _FakeBoundary(token: token, uid: uid),
+);
 
 ConversationEntity _conversation({String id = 'c1'}) => ConversationEntity(
-      id: id,
-      companyId: 'group',
-      customerId: 'cust-1',
-      status: 'queued',
-      mode: 'ai',
-      createdAt: 1000,
-      updatedAt: 1000,
-    );
+  id: id,
+  companyId: 'group',
+  customerId: 'cust-1',
+  status: 'queued',
+  mode: 'ai',
+  createdAt: 1000,
+  updatedAt: 1000,
+);
 
 const _assignLabel = 'Assign to me';
 const _doneMessage = 'Done — queue refreshed';
@@ -170,25 +169,27 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('assign: 200 → sent; wire contract held (own uid from the boundary)',
-      () async {
-    final adapter = _ScriptedAdapter((_) async => _json({}, 200));
+  test(
+    'assign: 200 → sent; wire contract held (own uid from the boundary)',
+    () async {
+      final adapter = _ScriptedAdapter((_) async => _json({}, 200));
 
-    final verdict = await _gateway(adapter).assignToMe('c1');
+      final verdict = await _gateway(adapter).assignToMe('c1');
 
-    expect(verdict, isA<ThreadActionsSent>());
-    final req = adapter.requests.single;
-    expect(req.method, 'PATCH');
-    expect(
-      req.uri.toString(),
-      'https://proj.supabase.co/rest/v1/conversations?id=eq.c1',
-    );
-    expect(req.headers['apikey'], 'anon-test-key');
-    expect(req.headers['Authorization'], 'Bearer test-jwt');
-    final body = adapter.bodies.single!;
-    expect(body['assigned_to'], 'staff-1');
-    expect(body, hasLength(1)); // assigned_to ONLY — no stray fields
-  });
+      expect(verdict, isA<ThreadActionsSent>());
+      final req = adapter.requests.single;
+      expect(req.method, 'PATCH');
+      expect(
+        req.uri.toString(),
+        'https://proj.supabase.co/rest/v1/conversations?id=eq.c1',
+      );
+      expect(req.headers['apikey'], 'anon-test-key');
+      expect(req.headers['Authorization'], 'Bearer test-jwt');
+      final body = adapter.bodies.single!;
+      expect(body['assigned_to'], 'staff-1');
+      expect(body, hasLength(1)); // assigned_to ONLY — no stray fields
+    },
+  );
 
   test('close: 200 → sent; wire contract held (status only)', () async {
     final adapter = _ScriptedAdapter((_) async => _json({}, 200));
@@ -236,7 +237,9 @@ void main() {
   });
 
   test('5xx server error → failed', () async {
-    final adapter = _ScriptedAdapter((_) async => _json({'message': 'boom'}, 500));
+    final adapter = _ScriptedAdapter(
+      (_) async => _json({'message': 'boom'}, 500),
+    );
     expect(
       await _gateway(adapter).assignToMe('c1'),
       isA<ThreadActionsFailed>(),
@@ -258,14 +261,16 @@ void main() {
     expect(adapter.requests, hasLength(1)); // attempted, then collapsed
   });
 
-  test('signed out (no token) → failed with ZERO HTTP traffic (both verbs)',
-      () async {
-    final adapter = _ScriptedAdapter((_) async => _json({}, 200));
-    final gateway = _gateway(adapter, token: null);
-    expect(await gateway.assignToMe('c1'), isA<ThreadActionsFailed>());
-    expect(await gateway.closeThread('c2'), isA<ThreadActionsFailed>());
-    expect(adapter.requests, isEmpty);
-  });
+  test(
+    'signed out (no token) → failed with ZERO HTTP traffic (both verbs)',
+    () async {
+      final adapter = _ScriptedAdapter((_) async => _json({}, 200));
+      final gateway = _gateway(adapter, token: null);
+      expect(await gateway.assignToMe('c1'), isA<ThreadActionsFailed>());
+      expect(await gateway.closeThread('c2'), isA<ThreadActionsFailed>());
+      expect(adapter.requests, isEmpty);
+    },
+  );
 
   test('assign with token but NO identity → failed with ZERO HTTP', () async {
     final adapter = _ScriptedAdapter((_) async => _json({}, 200));
@@ -284,16 +289,18 @@ void main() {
     expect(adapter.requests, isEmpty);
   });
 
-  test('Mock path untouched: MockThreadActionsGateway still scripts verdicts',
-      () async {
-    final mock = MockThreadActionsGateway(
-      verdicts: const [ThreadActionsFailed(), ThreadActionsSent()],
-    );
-    expect(await mock.assignToMe('a'), isA<ThreadActionsFailed>());
-    expect(await mock.closeThread('b'), isA<ThreadActionsSent>());
-    // Beyond the script: default always-sent verdict intact.
-    expect(await mock.assignToMe('c'), isA<ThreadActionsSent>());
-  });
+  test(
+    'Mock path untouched: MockThreadActionsGateway still scripts verdicts',
+    () async {
+      final mock = MockThreadActionsGateway(
+        verdicts: const [ThreadActionsFailed(), ThreadActionsSent()],
+      );
+      expect(await mock.assignToMe('a'), isA<ThreadActionsFailed>());
+      expect(await mock.closeThread('b'), isA<ThreadActionsSent>());
+      // Beyond the script: default always-sent verdict intact.
+      expect(await mock.assignToMe('c'), isA<ThreadActionsSent>());
+    },
+  );
 
   testWidgets('queue DEFAULT resolves DI → the REAL gateway PATCHes '
       '(fake HTTP, no injection param)', (tester) async {
@@ -329,8 +336,9 @@ void main() {
     expect(find.text(_errorMessage), findsNothing);
   });
 
-  testWidgets('explicit Mock gateway still drops in (Mock stays for tests)',
-      (tester) async {
+  testWidgets('explicit Mock gateway still drops in (Mock stays for tests)', (
+    tester,
+  ) async {
     await cache.upsertConversation(_conversation(id: 'c1'));
     await _pumpQueueView(tester, cache, gateway: MockThreadActionsGateway());
 

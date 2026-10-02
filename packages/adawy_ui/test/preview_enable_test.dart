@@ -12,13 +12,15 @@ import 'package:flutter_test/flutter_test.dart';
 /// first, and the SDK double-init assert would fire when adawyPreview tries
 /// to install the preview binding (documented in adawy_preview.dart).
 void main() {
-  test('enabled: true installs the DevicePreview binding, returns app as-is',
-      () {
-    const app = ColoredBox(color: Color(0xFF123456));
-    final result = adawyPreview(app: app, enabled: true);
-    expect(result, same(app));
-    final binding = WidgetsBinding.instance;
-    expect(binding, isA<DevicePreview>());
-    expect((binding as DevicePreview).simulationEnabled, isTrue);
-  });
+  test(
+    'enabled: true installs the DevicePreview binding, returns app as-is',
+    () {
+      const app = ColoredBox(color: Color(0xFF123456));
+      final result = adawyPreview(app: app, enabled: true);
+      expect(result, same(app));
+      final binding = WidgetsBinding.instance;
+      expect(binding, isA<DevicePreview>());
+      expect((binding as DevicePreview).simulationEnabled, isTrue);
+    },
+  );
 }

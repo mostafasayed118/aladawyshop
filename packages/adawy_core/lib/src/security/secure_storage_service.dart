@@ -4,7 +4,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// High-security: all secrets stay in platform keystore/keychain.
 class SecureStorageService {
   final FlutterSecureStorage _s;
-  SecureStorageService([FlutterSecureStorage? s]) : _s = s ?? const FlutterSecureStorage();
+  SecureStorageService([FlutterSecureStorage? s])
+    : _s = s ?? const FlutterSecureStorage();
 
   static const _token = 'adawy_token';
   static const _refresh = 'adawy_refresh';
@@ -21,7 +22,10 @@ class SecureStorageService {
 
   Future<void> saveSession(String token) async {
     await _s.write(key: _token, value: token);
-    await _s.write(key: _refresh, value: 'refresh_${DateTime.now().millisecondsSinceEpoch}');
+    await _s.write(
+      key: _refresh,
+      value: 'refresh_${DateTime.now().millisecondsSinceEpoch}',
+    );
     await _s.write(key: _sessionKind, value: sessionKindDemo);
   }
 
@@ -44,8 +48,10 @@ class SecureStorageService {
   Future<String?> refreshToken() => _s.read(key: _refresh);
 
   Future<String?> token() => _s.read(key: _token);
-  Future<void> setOtpVerified(bool v) => _s.write(key: _otpVerified, value: v ? '1' : '0');
-  Future<bool> isOtpVerified() async => (await _s.read(key: _otpVerified)) == '1';
+  Future<void> setOtpVerified(bool v) =>
+      _s.write(key: _otpVerified, value: v ? '1' : '0');
+  Future<bool> isOtpVerified() async =>
+      (await _s.read(key: _otpVerified)) == '1';
 
   // Simple non-reversible hash for demo (real app: argon2/HSM).
   String hashPattern(List<int> p) {
@@ -56,11 +62,14 @@ class SecureStorageService {
     return 'p_$h';
   }
 
-  Future<void> savePattern(List<int> p) => _s.write(key: _patternHash, value: hashPattern(p));
-  Future<bool> verifyPattern(List<int> p) async => (await _s.read(key: _patternHash)) == hashPattern(p);
+  Future<void> savePattern(List<int> p) =>
+      _s.write(key: _patternHash, value: hashPattern(p));
+  Future<bool> verifyPattern(List<int> p) async =>
+      (await _s.read(key: _patternHash)) == hashPattern(p);
   Future<bool> hasPattern() async => (await _s.read(key: _patternHash)) != null;
 
-  Future<void> setBio(bool v) => _s.write(key: _bioEnabled, value: v ? '1' : '0');
+  Future<void> setBio(bool v) =>
+      _s.write(key: _bioEnabled, value: v ? '1' : '0');
   Future<bool> isBioEnabled() async => (await _s.read(key: _bioEnabled)) == '1';
 
   Future<void> clear() => _s.deleteAll();

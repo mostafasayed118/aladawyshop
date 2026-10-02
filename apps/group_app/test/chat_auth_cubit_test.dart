@@ -180,25 +180,30 @@ void main() {
       );
     });
 
-    test('invalidCredentials code passes through (NOT a network error)',
-        () async {
-      final gateway = AuthRepositoryChatAuthGateway(
-        sharedRepository: _FakeAuthRepository(
-          loginResult: const Left(
-            AuthFailure(
-              'auth.invalid_credentials',
-              code: AuthErrorCode.invalidCredentials,
+    test(
+      'invalidCredentials code passes through (NOT a network error)',
+      () async {
+        final gateway = AuthRepositoryChatAuthGateway(
+          sharedRepository: _FakeAuthRepository(
+            loginResult: const Left(
+              AuthFailure(
+                'auth.invalid_credentials',
+                code: AuthErrorCode.invalidCredentials,
+              ),
             ),
           ),
-        ),
-        sessionBoundary: _FakeBoundary(null),
-      );
-      final result = await gateway.login(email: 'c@test.dev', password: 'bad');
-      expect(
-        result.fold((f) => f.message, (_) => ''),
-        'auth.invalid_credentials',
-      );
-    });
+          sessionBoundary: _FakeBoundary(null),
+        );
+        final result = await gateway.login(
+          email: 'c@test.dev',
+          password: 'bad',
+        );
+        expect(
+          result.fold((f) => f.message, (_) => ''),
+          'auth.invalid_credentials',
+        );
+      },
+    );
 
     test('legacy demo-email MESSAGE without the code passes through', () async {
       // Guards the S-7 switch: string matching is gone — only f.code maps.
@@ -212,10 +217,7 @@ void main() {
         sessionBoundary: _FakeBoundary(null),
       );
       final result = await gateway.login(email: 'x@y.z', password: 'pw');
-      expect(
-        result.fold((f) => f.message, (_) => ''),
-        contains(demoEmail),
-      );
+      expect(result.fold((f) => f.message, (_) => ''), contains(demoEmail));
     });
 
     test('login success without a real session → network error', () async {

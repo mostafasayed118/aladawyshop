@@ -28,6 +28,15 @@ class QuoteExportHeaders {
   });
 
   /// Labels in the exact column order the sheet is written in.
-  List<String> get columns =>
-      [reference, customer, company, product, quantity, email, phone, notes, date];
+  List<String> get columns => [
+    reference,
+    customer,
+    company,
+    product,
+    quantity,
+    email,
+    phone,
+    notes,
+    date,
+  ];
 }

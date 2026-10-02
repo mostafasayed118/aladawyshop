@@ -20,15 +20,9 @@ class ConversationTile extends StatelessWidget {
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: scheme.primaryContainer,
-        child: Icon(
-          Icons.forum_outlined,
-          color: scheme.onPrimaryContainer,
-        ),
+        child: Icon(Icons.forum_outlined, color: scheme.onPrimaryContainer),
       ),
-      title: Text(
-        conversation.id,
-        overflow: TextOverflow.ellipsis,
-      ),
+      title: Text(conversation.id, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         '${conversation.status} • ${conversation.mode}',
         overflow: TextOverflow.ellipsis,

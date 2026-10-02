@@ -16,8 +16,7 @@ class MemorySecureStorage extends FlutterSecureStorage {
     WebOptions? webOptions,
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async =>
-      map[key];
+  }) async => map[key];
   @override
   Future<void> write({
     required String key,
@@ -44,8 +43,7 @@ class MemorySecureStorage extends FlutterSecureStorage {
     WebOptions? webOptions,
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async =>
-      map.clear();
+  }) async => map.clear();
 }
 
 class FakeBio extends LocalAuthentication {
@@ -63,8 +61,7 @@ class FakeBio extends LocalAuthentication {
     bool biometricOnly = false,
     bool sensitiveTransaction = true,
     bool persistAcrossBackgrounding = false,
-  }) async =>
-      authResult;
+  }) async => authResult;
 }
 
 const testConfig = AuthConfig(
@@ -79,7 +76,10 @@ AuthCubit makeCubit({FakeBio? bio, MemorySecureStorage? mem}) {
   return AuthCubit(AuthRepository(store, testConfig, bio ?? FakeBio()), store);
 }
 
-Future<List<AuthStatus>> runFlow(AuthCubit cubit, Future<void> Function() steps) async {
+Future<List<AuthStatus>> runFlow(
+  AuthCubit cubit,
+  Future<void> Function() steps,
+) async {
   final seen = <AuthStatus>[];
   final sub = cubit.stream.listen((s) => seen.add(s.status));
   await steps();
@@ -186,8 +186,10 @@ void main() {
         await cubit.verifyOtp('654321');
         await cubit.verifyPattern([8, 4, 1, 0]);
       });
-      expect(seen.sublist(seen.length - 2),
-          [AuthStatus.error, AuthStatus.patternRequired]);
+      expect(seen.sublist(seen.length - 2), [
+        AuthStatus.error,
+        AuthStatus.patternRequired,
+      ]);
       expect(seen, isNot(contains(AuthStatus.biometricRequired)));
       await cubit.close();
     });
@@ -236,20 +238,19 @@ void main() {
       await cubit.close();
     });
 
-    test('demo failure maps to a stable code and leaks NO credentials (D2)',
-        () async {
-      final store = SecureStorageService(MemorySecureStorage());
-      final repo = AuthRepository(store, testConfig, FakeBio());
-      final r = await repo.login('x', 'y');
-      expect(r.isLeft(), isTrue);
-      r.fold(
-        (f) {
+    test(
+      'demo failure maps to a stable code and leaks NO credentials (D2)',
+      () async {
+        final store = SecureStorageService(MemorySecureStorage());
+        final repo = AuthRepository(store, testConfig, FakeBio());
+        final r = await repo.login('x', 'y');
+        expect(r.isLeft(), isTrue);
+        r.fold((f) {
           expect(f.code, AuthErrorCode.invalidCredentials);
           expect(f.message, isNot(contains('test@adawy.test')));
           expect(f.message, isNot(contains('Test#1234')));
-        },
-        (_) => fail('expected Left'),
-      );
-    });
+        }, (_) => fail('expected Left'));
+      },
+    );
   });
 }

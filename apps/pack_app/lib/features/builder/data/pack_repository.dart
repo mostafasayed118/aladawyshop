@@ -49,22 +49,22 @@ class RemotePackRepository implements PackRepository {
 
   /// snake_case mirror of the Edge Function's expected payload.
   static Map<String, dynamic> payload(BuildSpec s) => {
-        'product': s.product,
-        'layers': s.layers ?? '',
-        'shape': s.shape ?? '',
-        'size': s.size ?? '',
-        'material': s.materialFamily ?? '',
-        'finish': s.finish ?? '',
-        'extras': s.extras,
-        'quantity': s.quantity ?? '',
-        'first_name': s.firstName,
-        'last_name': s.lastName,
-        'company': s.company,
-        'country': s.country,
-        'email': s.email,
-        'phone': s.phone,
-        'notes': s.notes,
-      };
+    'product': s.product,
+    'layers': s.layers ?? '',
+    'shape': s.shape ?? '',
+    'size': s.size ?? '',
+    'material': s.materialFamily ?? '',
+    'finish': s.finish ?? '',
+    'extras': s.extras,
+    'quantity': s.quantity ?? '',
+    'first_name': s.firstName,
+    'last_name': s.lastName,
+    'company': s.company,
+    'country': s.country,
+    'email': s.email,
+    'phone': s.phone,
+    'notes': s.notes,
+  };
 
   @override
   Future<QuoteResult> submitQuote(BuildSpec spec) async {

@@ -39,9 +39,9 @@ class MessageBubble extends StatelessWidget {
               ),
             Text(
               message.body,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: fg,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: fg),
             ),
           ],
         ),

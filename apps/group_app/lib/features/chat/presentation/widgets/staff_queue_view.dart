@@ -61,11 +61,7 @@ class StaffQueueView extends StatelessWidget {
     final str = context.str;
     final queue = conversations
         .where(
-          (c) => staffQueueVisible(
-            conversation: c,
-            userId: userId,
-            role: role,
-          ),
+          (c) => staffQueueVisible(conversation: c, userId: userId, role: role),
         )
         .toList();
     return Column(
@@ -85,11 +81,7 @@ class StaffQueueView extends StatelessWidget {
           )
         else
           for (final c in queue)
-            _StaffTile(
-              conversation: c,
-              userId: userId,
-              gateway: gateway,
-            ),
+            _StaffTile(conversation: c, userId: userId, gateway: gateway),
       ],
     );
   }
@@ -115,8 +107,8 @@ class _StaffTile extends StatelessWidget {
     ThreadActionKind kind,
     IconData icon,
   ) {
-    final spinning = state.status == ThreadActionsStatus.working &&
-        state.kind == kind;
+    final spinning =
+        state.status == ThreadActionsStatus.working && state.kind == kind;
     return spinning
         ? const SizedBox(
             width: 18,

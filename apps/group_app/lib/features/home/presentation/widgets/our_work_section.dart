@@ -40,13 +40,12 @@ class OurWorkSection extends StatelessWidget {
               );
             case CatalogStatus.ready:
               final catalog = state.content!;
-              final names = {
-                for (final c in group.companies) c.id: c.name,
-              };
+              final names = {for (final c in group.companies) c.id: c.name};
               final featured = [
                 for (final p in catalog.packProducts.take(4))
                   (hit: p.hit, name: names[p.companyId]),
-                for (final s in catalog.shopItems.where((s) => s.bestSeller).take(4))
+                for (final s
+                    in catalog.shopItems.where((s) => s.bestSeller).take(4))
                   (hit: s.hit, name: names[s.companyId]),
               ];
               return Column(
@@ -55,7 +54,9 @@ class OurWorkSection extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: SectionHeader(
-                        title: str.groupOurWorkSection, count: featured.length),
+                      title: str.groupOurWorkSection,
+                      count: featured.length,
+                    ),
                   ),
                   SizedBox(
                     height: 240,
@@ -65,8 +66,9 @@ class OurWorkSection extends StatelessWidget {
                       itemCount: featured.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 12),
                       itemBuilder: (_, i) {
-                        final locale =
-                            Localizations.localeOf(context).languageCode;
+                        final locale = Localizations.localeOf(
+                          context,
+                        ).languageCode;
                         final f = featured[i];
                         return ProductCard(
                           product: f.hit,
