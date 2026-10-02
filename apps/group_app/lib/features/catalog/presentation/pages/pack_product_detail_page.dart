@@ -14,10 +14,10 @@ import '../cubit/catalog_cubit.dart';
 
 /// Pushed detail for one pack format (/product/pack/:slug): hero image,
 /// spec rows, the 7-layer laminate exploder and a WhatsApp quote CTA.
-/// The exploder is an APP-LOCAL copy of pack_app's _LaminateExploder
-/// (extraction into adawy_ui is a separate approved task) with the G2
-/// closed-form easing (1 - t³ — the bezier solver's endpoint noise broke
-/// strict monotonicity in tests).
+/// The exploder is the shared adawy_ui `AdawyLaminateExploder` (W3 X-1
+/// extraction of the former app-local copy) with the G2 closed-form
+/// easing (1 - t³ — the bezier solver's endpoint noise broke strict
+/// monotonicity in tests).
 class PackProductDetailPage extends StatelessWidget {
   final String slug;
 
@@ -231,10 +231,15 @@ class _DetailBody extends StatelessWidget {
               const SizedBox(height: 4),
               Text(str.packLaminateSub, style: tt.bodySmall),
               const SizedBox(height: 10),
-              _LaminateExploder(
+              AdawyLaminateExploder(
                 controller: scroll,
-                layers: layers,
-                locale: locale,
+                layers: [
+                  for (final l in layers)
+                    AdawyLaminateLayer(
+                      code: l.code,
+                      label: l.role.byLocale(locale),
+                    ),
+                ],
               ),
               const SizedBox(height: 16),
               OutlinedButton.icon(
@@ -316,124 +321,6 @@ class _DetailBody extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// The "wow" laminate explainer — APP-LOCAL copy of pack_app's
-/// _LaminateExploder (see class doc on PackProductDetailPage for why).
-/// Collapsed below the fold, fully exploded at 45% viewport height; sized
-/// by the EXPLODED gap so no frame can overflow; symmetric center-out fan
-/// is direction-neutral (AR/EN identical).
-class _LaminateExploder extends StatefulWidget {
-  final ScrollController controller;
-  final List<LaminateLayerInfo> layers;
-  final String locale;
-
-  const _LaminateExploder({
-    required this.controller,
-    required this.layers,
-    required this.locale,
-  });
-
-  @override
-  State<_LaminateExploder> createState() => _LaminateExploderState();
-}
-
-class _LaminateExploderState extends State<_LaminateExploder> {
-  double _explode = 0; // 0 = collapsed, 1 = fully exploded
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
-    widget.controller.addListener(_update);
-  }
-
-  @override
-  void didUpdateWidget(covariant _LaminateExploder old) {
-    super.didUpdateWidget(old);
-    if (old.controller != widget.controller) {
-      old.controller.removeListener(_update);
-      widget.controller.addListener(_update);
-    }
-  }
-
-  void _update() {
-    if (!mounted) return;
-    final box = context.findRenderObject();
-    if (box is! RenderBox || !box.attached || !box.hasSize) return;
-    if (!widget.controller.hasClients) return;
-    final viewport = widget.controller.position.viewportDimension;
-    final top = box.localToGlobal(Offset.zero).dy;
-    // Closed form of easeOutCubic's mirror — pack's Curves.easeOutCubic
-    // transform(1 - t) has solver noise at the endpoint that broke strict
-    // monotonicity in the G2 timeline tests; 1 - t³ is exact.
-    final t = ((top - viewport * 0.45) / (viewport * 0.55)).clamp(0.0, 1.0);
-    final e = 1 - t * t * t;
-    if ((e - _explode).abs() > 0.002) setState(() => _explode = e);
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_update);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final gap = 4.0 + 14.0 * _explode;
-    final n = widget.layers.length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, layer) in widget.layers.indexed) ...[
-          if (i > 0) SizedBox(height: gap),
-          Transform.translate(
-            offset: Offset((i - (n - 1) / 2) * 10 * (1 - _explode), 0),
-            child: GlassCard(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: scheme.secondary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Text(
-                      layer.code,
-                      style: tt.labelMedium?.copyWith(color: scheme.secondary),
-                      textDirection: TextDirection.ltr,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      layer.role.byLocale(widget.locale),
-                      style: tt.bodySmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  Text(
-                    '#${i + 1}',
-                    style: tt.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    textDirection: TextDirection.ltr,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ],
     );
   }
 }
