@@ -160,4 +160,56 @@ void main() {
       expect(pageCount(raw), 1);
     });
   });
+
+  // ── SHOP-CLIENT: coupon totals line + delivery draft footer ──
+  group('coupon + delivery footer (SHOP-CLIENT tasks 1+3)', () {
+    test('discount + delivery footer render on a valid single page', () async {
+      final bytes = await buildQuotePdf(
+        fontBytes: await fontBytes(),
+        str: const AppStrings('ar'),
+        lines: lines,
+        wholesale: false,
+        issuedAt: DateTime(2026, 9, 29),
+        couponCode: 'WELCOME10',
+        discount: 17,
+        deliveryAddress: '١٥ شارع التحرير — المنصورة',
+        deliverySlotNote: 'الأحد صباحا',
+        deliveryFee: 15,
+        compress: false,
+      );
+      final raw = String.fromCharCodes(bytes);
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+      expect(pageCount(raw), 1);
+    });
+
+    test('coupon alone (no delivery) still lays out on one page', () async {
+      final bytes = await buildQuotePdf(
+        fontBytes: await fontBytes(),
+        str: const AppStrings('en'),
+        lines: lines,
+        wholesale: true,
+        issuedAt: DateTime(2026, 9, 29),
+        couponCode: 'SAVE25',
+        discount: 25,
+        compress: false,
+      );
+      final raw = String.fromCharCodes(bytes);
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+      expect(pageCount(raw), 1);
+    });
+
+    test('defaults (no coupon, no delivery) keep the legacy single page', () async {
+      final bytes = await buildQuotePdf(
+        fontBytes: await fontBytes(),
+        str: const AppStrings('ar'),
+        lines: lines,
+        wholesale: false,
+        issuedAt: DateTime(2026, 9, 29),
+        compress: false,
+      );
+      final raw = String.fromCharCodes(bytes);
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+      expect(pageCount(raw), 1);
+    });
+  });
 }

@@ -46,12 +46,25 @@ class QuotePdfLine {
 ///
 /// [compress] is true in production; tests pass false to assert structure
 /// (ToUnicode map, font name, page count) on the uncompressed stream.
+///
+/// SHOP-CLIENT (tasks 1+3): the coupon discount and the delivery draft ride
+/// as OPTIONAL display fields with neutral defaults — existing callers
+/// (receipt re-render, old tests) keep byte-identical output. The totals
+/// row shows the payable (subtotal − discount + fee) and a muted footer
+/// block carries the delivery lines. All labels are data-only (coupon code,
+/// user-typed address/slot note) or existing `str.*` getters — L10N-NEEDED
+/// entries for dedicated labels are filed in the task report.
 Future<Uint8List> buildQuotePdf({
   required ByteData fontBytes,
   required AppStrings str,
   required List<QuotePdfLine> lines,
   required bool wholesale,
   required DateTime issuedAt,
+  String? couponCode,
+  double discount = 0,
+  String? deliveryAddress,
+  String? deliverySlotNote,
+  double? deliveryFee,
   bool compress = true,
 }) async {
   final font = pw.Font.ttf(fontBytes);
@@ -74,6 +87,13 @@ Future<Uint8List> buildQuotePdf({
   /// under the item, never as a second line item. Same Amiri font.
   final noteStyle = pw.TextStyle(font: font, fontSize: 9, color: muted);
   final total = lines.fold(0.0, (n, l) => n + l.lineTotal);
+  // SHOP-CLIENT: only a positive fee counts; the payable never goes below 0.
+  final fee = deliveryFee != null && deliveryFee > 0 ? deliveryFee : 0.0;
+  final address = deliveryAddress?.trim(), slotNote = deliverySlotNote?.trim();
+  final hasAddress = address != null && address.isNotEmpty;
+  final hasSlotNote = slotNote != null && slotNote.isNotEmpty;
+  final hasFooter = hasAddress || hasSlotNote || fee > 0;
+  final payTotal = (total - discount + fee).clamp(0.0, double.infinity);
 
   doc.addPage(
     pw.Page(
@@ -170,11 +190,23 @@ Future<Uint8List> buildQuotePdf({
               tableDirection: pw.TextDirection.rtl,
             ),
             pw.SizedBox(height: 12),
+            // SHOP-CLIENT task 1: the applied coupon rides as a muted row —
+            // its CODE is the label (data, not a string literal); the
+            // engine already clamped the discount to the subtotal.
+            if (discount > 0)
+              pw.Padding(
+                padding: const pw.EdgeInsets.only(bottom: 4),
+                child: pw.Text(
+                  '${couponCode == null || couponCode.isEmpty ? '' : '$couponCode '}'
+                  '-${discount.toStringAsFixed(0)} ${str.egp}',
+                  style: noteStyle,
+                ),
+              ),
             pw.Row(
               mainAxisAlignment: pw.MainAxisAlignment.end,
               children: [
                 pw.Text(
-                  '${str.total}: ${total.toStringAsFixed(0)} ${str.egp}',
+                  '${str.total}: ${payTotal.toStringAsFixed(0)} ${str.egp}',
                   style: pw.TextStyle(
                     font: font,
                     fontSize: 14,
@@ -183,6 +215,37 @@ Future<Uint8List> buildQuotePdf({
                 ),
               ],
             ),
+            // SHOP-CLIENT task 3: the in-memory delivery draft renders as a
+            // muted footer UNDER the totals — address + slot note are
+            // user-typed data (rtl, like the rest of the document) and the
+            // fee rides as a signed amount. Nothing renders when unset.
+            if (hasFooter)
+              pw.Padding(
+                padding: const pw.EdgeInsets.only(top: 12),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                  children: [
+                    pw.Divider(color: muted, thickness: 0.5),
+                    if (hasAddress)
+                      pw.Text(
+                        address,
+                        style: noteStyle,
+                        textDirection: pw.TextDirection.rtl,
+                      ),
+                    if (hasSlotNote)
+                      pw.Text(
+                        slotNote,
+                        style: noteStyle,
+                        textDirection: pw.TextDirection.rtl,
+                      ),
+                    if (fee > 0)
+                      pw.Text(
+                        '+${fee.toStringAsFixed(0)} ${str.egp}',
+                        style: noteStyle,
+                      ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),

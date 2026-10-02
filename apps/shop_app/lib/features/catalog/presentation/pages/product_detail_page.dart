@@ -114,9 +114,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         fit: BoxFit.cover,
                         // Bundled real shelf imagery (D1); gradient icon stays
                         // as the offline fallback if a path is ever missing.
-                        errorWidget: (_, _, _) => const Icon(
+                        errorWidget: (_, _, _) => Icon(
+                          // SHOP-CLIENT micro-fix: token, not Colors.white
+                          // (hard rule 2) — the gradient is scheme roles.
                           Icons.inventory_2_rounded,
-                          color: Colors.white,
+                          color: scheme.onPrimary,
                           size: 40,
                         ),
                       ),

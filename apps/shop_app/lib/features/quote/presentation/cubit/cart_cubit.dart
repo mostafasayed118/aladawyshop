@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/cart_draft_repository.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/features/quote/services/coupon_engine.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
 
@@ -45,18 +46,87 @@ class CartLine extends Equatable {
   List<Object?> get props => [product, qty, note];
 }
 
+/// SHOP-CLIENT: `coupon` is the applied coupon definition (DISPLAY-ONLY —
+/// it never enters the submit money path: QuoteService totals and the
+/// outbox payload are untouched). The delivery draft fields
+/// (`deliveryAddress`/`deliverySlotNote`/`deliveryFee`) are IN-MEMORY ONLY:
+/// they survive [CartCubit.restore] (copyWith preservation) but not process
+/// death — the draft store schema carries no delivery columns
+/// (SERVER-NEEDED: delivery columns in the task report).
 class CartState extends Equatable {
   final List<CartLine> lines;
-  const CartState({this.lines = const []});
+  final CouponDefinition? coupon;
+  final String? deliveryAddress;
+  final String? deliverySlotNote;
+  final double? deliveryFee;
+
+  /// copyWith sentinel — lets explicit nulls CLEAR an optional field while
+  /// omitted ones keep the current value.
+  static const Object _unset = Object();
+  const CartState({
+    this.lines = const [],
+    this.coupon,
+    this.deliveryAddress,
+    this.deliverySlotNote,
+    this.deliveryFee,
+  });
 
   int get count => lines.fold(0, (n, l) => n + l.qty);
   double total(PriceStrategy s) => lines.fold(0, (n, l) => n + l.total(s));
 
-  CartState copyWith({List<CartLine>? lines}) =>
-      CartState(lines: lines ?? this.lines);
+  /// Coupon discount against the CURRENT lines + tier — recomputed live so
+  /// qty edits re-clamp; a stale/expired coupon degrades to 0 (the display
+  /// never breaks; apply-time validation lives on the cubit).
+  double discount(PriceStrategy s, {DateTime? now}) {
+    final c = coupon;
+    if (c == null) return 0;
+    try {
+      return CouponEngine.compute(def: c, subtotal: total(s), now: now);
+    } on CouponFailure {
+      return 0;
+    }
+  }
+
+  /// Display total: subtotal − coupon discount + delivery fee (fee counts
+  /// only when positive), clamped at zero. Equals [total] with no extras,
+  /// so existing screens render byte-identical text today.
+  double payable(PriceStrategy s, {DateTime? now}) {
+    final fee = deliveryFee;
+    final value =
+        total(s) -
+        discount(s, now: now) +
+        (fee != null && fee > 0 ? fee : 0);
+    return value < 0 ? 0 : value;
+  }
+
+  CartState copyWith({
+    List<CartLine>? lines,
+    Object? coupon = _unset,
+    Object? deliveryAddress = _unset,
+    Object? deliverySlotNote = _unset,
+    Object? deliveryFee = _unset,
+  }) => CartState(
+    lines: lines ?? this.lines,
+    coupon: coupon == _unset ? this.coupon : coupon as CouponDefinition?,
+    deliveryAddress: deliveryAddress == _unset
+        ? this.deliveryAddress
+        : deliveryAddress as String?,
+    deliverySlotNote: deliverySlotNote == _unset
+        ? this.deliverySlotNote
+        : deliverySlotNote as String?,
+    deliveryFee: deliveryFee == _unset
+        ? this.deliveryFee
+        : deliveryFee as double?,
+  );
 
   @override
-  List<Object?> get props => [lines];
+  List<Object?> get props => [
+    lines,
+    coupon,
+    deliveryAddress,
+    deliverySlotNote,
+    deliveryFee,
+  ];
 }
 
 /// In-memory cart with device-local draft persistence (S-15 G1).
@@ -167,6 +237,34 @@ class CartCubit extends Cubit<CartState> {
     _scheduleDraftSave();
   }
 
+  /// SHOP-CLIENT: validates + applies a coupon (display-only — see
+  /// [CartState.coupon]). Throws [CouponFailure.invalid] for an unknown
+  /// code and [CouponFailure.expired] past the validity window; the quote
+  /// page maps both onto existing `str.*` copy (L10N-NEEDED in the report).
+  /// No draft save: the coupon does not persist (no schema change).
+  void applyCoupon(String code, {DateTime? now}) {
+    final def = CouponEngine.find(code);
+    if (def == null) throw CouponFailure.invalid(code.trim());
+    CouponEngine.ensureValid(def, now: now);
+    emit(state.copyWith(coupon: def));
+  }
+
+  /// SHOP-CLIENT: removes the applied coupon (display reverts to [CartState.total]).
+  void clearCoupon() => emit(state.copyWith(coupon: null));
+
+  /// SHOP-CLIENT: sets/clears the in-memory delivery draft — null clears a
+  /// field. Never persisted (no DB columns) and never part of the submit
+  /// payload; the PDF preview footer is the only surface that renders it.
+  void setDelivery({String? address, String? slotNote, double? fee}) {
+    emit(
+      state.copyWith(
+        deliveryAddress: address,
+        deliverySlotNote: slotNote,
+        deliveryFee: fee,
+      ),
+    );
+  }
+
   /// Submit-success clear (quote_page `_send` calls this ONLY after
   /// `submitQuote` returns — every failure handler skips it). Deletes the
   /// persisted draft NOW, not debounced: a crash after submit must never
@@ -185,6 +283,9 @@ class CartCubit extends Cubit<CartState> {
   /// persisted price snapshot (PM P2; the server recomputes money anyway).
   /// Unknown codes are pruned silently; the pruned set is re-persisted so the
   /// table converges before the next save.
+  /// SHOP-CLIENT: restore preserves the in-memory coupon + delivery draft
+  /// (copyWith, not a fresh state) — they survive a restore; the coupon
+  /// still dies with the process (no draft column, SERVER-NEEDED).
   Future<void> restore() async {
     final drafts = this.drafts;
     final products = this.products;
@@ -203,7 +304,7 @@ class CartCubit extends Cubit<CartState> {
         // T2b: the draft row carries the note back into the line.
         lines.add(CartLine(product: p, qty: r.qty, note: r.note));
       }
-      emit(CartState(lines: lines));
+      emit(state.copyWith(lines: lines));
       if (kept.length != rows.length) {
         await drafts.replaceAll(kept);
       }

@@ -109,6 +109,8 @@ class _QuotePageState extends State<QuotePage> {
       final str = context.str;
       final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
       final fontBytes = await _amiriFont();
+      // SHOP-CLIENT: the applied coupon + in-memory delivery draft ride the
+      // preview (display-only — the submit payload stays untouched).
       return await buildQuotePdf(
         fontBytes: fontBytes,
         str: str,
@@ -124,6 +126,11 @@ class _QuotePageState extends State<QuotePage> {
         ],
         wholesale: wholesale,
         issuedAt: DateTime.now(),
+        couponCode: cart.state.coupon?.code,
+        discount: cart.state.discount(strategy),
+        deliveryAddress: cart.state.deliveryAddress,
+        deliverySlotNote: cart.state.deliverySlotNote,
+        deliveryFee: cart.state.deliveryFee,
       );
     } catch (e, s) {
       if (mounted) setState(() => _error = appErrorMessage(e, stack: s));
@@ -349,14 +356,71 @@ class _QuotePageState extends State<QuotePage> {
                                 .withValues(alpha: 0.6),
                           ),
                           const Spacer(),
+                          // SHOP-CLIENT: display-only payable = subtotal −
+                          // coupon discount + delivery fee (equals the plain
+                          // total when neither is set).
                           Text(
-                            '${formatEgp(cart.total(strategy))} ${str.egp}',
+                            '${formatEgp(cart.payable(strategy))} ${str.egp}',
                             style: tt.titleLarge?.copyWith(
                               fontWeight: FontWeight.w900,
                             ),
                           ),
                         ],
                       ),
+                      // SHOP-CLIENT task 1: the applied coupon row — the CODE
+                      // is the label (data, not a string literal); tapping the
+                      // X reverts the display total to the plain subtotal.
+                      // Application goes through CartCubit.applyCoupon (no
+                      // entry field yet — L10N-NEEDED for its hint/label).
+                      if (cart.coupon != null && cart.discount(strategy) > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xs),
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  cart.coupon!.code,
+                                  style: tt.labelMedium?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                '-${formatEgp(cart.discount(strategy))} ${str.egp}',
+                                style: tt.titleSmall?.copyWith(
+                                  color: scheme.primary,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                tooltip: str.remove,
+                                icon: const Icon(Icons.cancel_outlined),
+                                onPressed: () => cubit.clearCoupon(),
+                              ),
+                            ],
+                          ),
+                        ),
+                      // SHOP-CLIENT task 3: the delivery fee shows beside the
+                      // payable (data-only — the amount is the information).
+                      if (cart.deliveryFee != null && cart.deliveryFee! > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xs),
+                          child: Row(
+                            children: [
+                              const Spacer(),
+                              Text(
+                                '+${formatEgp(cart.deliveryFee!)} ${str.egp}',
+                                style: tt.titleSmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       const SizedBox(height: AppSpacing.sm),
                       SizedBox(
                         width: double.infinity,

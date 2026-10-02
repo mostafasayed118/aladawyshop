@@ -6,6 +6,25 @@ import 'package:flutter/material.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
 
+/// SHOP-CLIENT micro-fix: the old tint ladder was a hardcoded AR switch —
+/// the same AR category keys (DB values, mirrored by str.categoryLabel) now
+/// live in one const map of scheme-role pairs with a default fallback.
+enum _TintRole { primary, secondary, tertiary }
+
+const Map<String, (_TintRole, _TintRole)> _tintByCategory = {
+  'مستلزمات المائدة': (_TintRole.primary, _TintRole.tertiary),
+  'أكياس وتغليف': (_TintRole.secondary, _TintRole.primary),
+  'فويل وورق': (_TintRole.tertiary, _TintRole.secondary),
+  'لواصق': (_TintRole.primary, _TintRole.secondary),
+  'أدوات المطبخ': (_TintRole.secondary, _TintRole.tertiary),
+};
+
+Color _roleColor(_TintRole role, ColorScheme scheme) => switch (role) {
+  _TintRole.primary => scheme.primary,
+  _TintRole.secondary => scheme.secondary,
+  _TintRole.tertiary => scheme.tertiary,
+};
+
 /// Tappable product card (grid cell). Tap → detail via `push` (wired by the
 /// page). Cart actions are T9 — this card shows info + tier price only.
 class ProductCard extends StatelessWidget {
@@ -22,14 +41,9 @@ class ProductCard extends StatelessWidget {
   });
 
   static List<Color> tintFor(String category, ColorScheme scheme) {
-    return switch (category) {
-      'مستلزمات المائدة' => [scheme.primary, scheme.tertiary],
-      'أكياس وتغليف' => [scheme.secondary, scheme.primary],
-      'فويل وورق' => [scheme.tertiary, scheme.secondary],
-      'لواصق' => [scheme.primary, scheme.secondary],
-      'أدوات المطبخ' => [scheme.secondary, scheme.tertiary],
-      _ => [scheme.tertiary, scheme.primary],
-    };
+    final (a, b) =
+        _tintByCategory[category] ?? (_TintRole.tertiary, _TintRole.primary);
+    return [_roleColor(a, scheme), _roleColor(b, scheme)];
   }
 
   @override
@@ -78,9 +92,11 @@ class ProductCard extends StatelessWidget {
                               end: Alignment.bottomRight,
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.inventory_2_rounded,
-                            color: Colors.white,
+                            // SHOP-CLIENT micro-fix: token, not Colors.white
+                            // (hard rule 2) — the gradient is scheme roles.
+                            color: scheme.onPrimary,
                             size: 40,
                           ),
                         ),

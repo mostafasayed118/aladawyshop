@@ -35,12 +35,31 @@ import 'package:shop_app/injection.dart';
 /// trigger). While the retry runs the badge reads queued (the row IS
 /// pending), and on return it re-derives from the row.
 
-enum QuoteSyncState { queued, synced, failed }
+/// SHOP-CLIENT (task 2): `confirmed`/`ordered`/`cancelled` extend the
+/// display mapping — UI badge ONLY. The local `quotes.status` column is
+/// client-written ('sent') and no quotes pull exists yet, so real rows still
+/// resolve through the outbox; these states activate when the server exposes
+/// a status column for pull (SERVER-NEEDED in the task report — no Drift
+/// schema change was made).
+enum QuoteSyncState { queued, synced, failed, confirmed, ordered, cancelled }
 
 QuoteSyncState quoteSyncStateFor(OutboxStatus? status) => switch (status) {
   OutboxStatus.acked => QuoteSyncState.synced,
   OutboxStatus.failed => QuoteSyncState.failed,
   _ => QuoteSyncState.queued,
+};
+
+/// Server-side quote lifecycle values (exact strings proposed in the task
+/// report's SERVER-NEEDED entry). Anything else — including the
+/// client-written 'sent' — falls back to the outbox-derived [sync] state.
+QuoteSyncState quoteSyncStateForQuote({
+  required String? status,
+  required QuoteSyncState sync,
+}) => switch (status) {
+  'confirmed' => QuoteSyncState.confirmed,
+  'ordered' => QuoteSyncState.ordered,
+  'cancelled' => QuoteSyncState.cancelled,
+  _ => sync,
 };
 
 /// Resolves the outbox state of one local quote. A missing row still maps to
@@ -163,7 +182,12 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
     final items = await sl<QuoteItemRepository>().byQuote(quote.id);
     // Receipts reference the LOCAL product id; the shelf join is read-time.
     final products = {for (final p in shelf) p.id: p};
-    final syncState = await resolveQuoteSyncState(db, company, quote.id);
+    // SHOP-CLIENT (task 2): a server lifecycle status (confirmed/ordered/
+    // cancelled) overrides the outbox badge; 'sent' falls back to it.
+    final syncState = quoteSyncStateForQuote(
+      status: quote.status,
+      sync: await resolveQuoteSyncState(db, company, quote.id),
+    );
     return QuoteReceiptData(
       quote: quote,
       items: items,
@@ -440,8 +464,12 @@ class QuoteSyncBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
+    // SHOP-CLIENT (task 2): the three lifecycle states reuse the closest
+    // existing str.* copy (L10N-NEEDED entries in the task report propose
+    // dedicated badge labels) and scheme-only containers (hard rule 2).
     final (String label, Color bg, Color fg) = switch (state) {
-      QuoteSyncState.synced => (
+      QuoteSyncState.synced ||
+      QuoteSyncState.confirmed => (
         str.shopQuoteReceiptSynced,
         scheme.primaryContainer,
         scheme.onPrimaryContainer,
@@ -451,10 +479,20 @@ class QuoteSyncBadge extends StatelessWidget {
         scheme.errorContainer,
         scheme.onErrorContainer,
       ),
+      QuoteSyncState.cancelled => (
+        str.remove,
+        scheme.errorContainer,
+        scheme.onErrorContainer,
+      ),
       QuoteSyncState.queued => (
         str.shopQuoteReceiptQueued,
         scheme.surfaceContainerHighest,
         scheme.onSurface,
+      ),
+      QuoteSyncState.ordered => (
+        str.tabs[2],
+        scheme.secondaryContainer,
+        scheme.onSecondaryContainer,
       ),
     };
     return Container(

@@ -54,7 +54,12 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
       rows.add(
         _HistoryRow(
           quote: q,
-          syncState: syncStates[q.id] ?? QuoteSyncState.queued,
+          // SHOP-CLIENT (task 2): a server lifecycle status overrides the
+          // outbox badge (display-only — see quoteSyncStateForQuote).
+          syncState: quoteSyncStateForQuote(
+            status: q.status,
+            sync: syncStates[q.id] ?? QuoteSyncState.queued,
+          ),
           total: wholesale ? q.totalWholesale : q.totalRetail,
           wholesale: wholesale,
         ),
