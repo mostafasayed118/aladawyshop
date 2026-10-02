@@ -205,8 +205,11 @@ adawy_monorepo/
    version without `^`** in every workspace member that uses it. Proven list:
    `go_router 18.0.2`, `pdf 3.13.1`, `printing 5.15.1` (T11: verified latest
    stable on pub.dev at task time, then locked).
-   Same rule for tooling: `melos 7.8.2` is activated globally at the exact workspace version —
-   never let the global install drift ahead of the workspace.
+   Same rule for tooling: `melos 8.9.0` is activated globally at the exact workspace version —
+   never let the global install drift ahead of the workspace. (Bumped 7.8.2→8.9.0
+   2026-10-02, TASK DEPS-REFRESH: scripts re-verified on 8; side effect — melos 8.9.0's
+   own `platform` constraint excludes 3.2.0, so the lock holds platform 3.1.6 until
+   upstream melos loosens it.)
 3. `dartz` stays in `adawy_core` (extracted code uses it). Switching to `fpdart` is a separate
    decision — never mix both in one repo.
 4. Design sources of truth: sync = `../docs/sync-design.md`
@@ -262,7 +265,7 @@ adawy_monorepo/
 ## 5. Commands (run from `E:\adawy_work\adawy_monorepo`)
 
 ```powershell
-dart pub global activate melos 7.8.2   # one-time setup, exact version (see §4.2)
+dart pub global activate melos 8.9.0   # one-time setup, exact version (see §4.2)
 dart pub get                # workspace resolution from root
 flutter analyze --no-pub    # must be: No issues found!
 melos bootstrap             # link local packages (needs melos global activation)
