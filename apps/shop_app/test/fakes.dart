@@ -1,4 +1,5 @@
 import 'package:adawy_core/adawy_core.dart';
+import 'package:shop_app/features/quote/services/quote_lifecycle_transport.dart';
 
 /// Shared fakes for sync tests (no network, no Dio).
 class FakePushTransport extends SyncTransport {
@@ -36,5 +37,30 @@ class FakePullTransport extends PullTransport {
       return id.compareTo(sinceId) > 0;
     }).toList();
     return PullPage(fresh);
+  }
+}
+
+/// QUOTES-LIFECYCLE: fake read-back transport — records calls/ids/token and
+/// hands back a scripted map ([onFetch]) or throws [error]. [onFetch] may
+/// return a parked Future (Completer) so widget tests gate the refresh.
+class FakeQuoteLifecycleTransport implements QuoteLifecycleTransport {
+  int calls = 0;
+  List<String>? lastIds;
+  String? lastToken;
+  Future<Map<String, String>> Function(List<String> ids)? onFetch;
+  Object? error;
+
+  FakeQuoteLifecycleTransport({this.onFetch, this.error});
+
+  @override
+  Future<Map<String, String>> fetchStatuses({
+    required List<String> ids,
+    required String token,
+  }) async {
+    calls++;
+    lastIds = ids;
+    lastToken = token;
+    if (error != null) throw error!;
+    return onFetch?.call(ids) ?? Future.value(const {});
   }
 }

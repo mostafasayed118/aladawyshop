@@ -19,6 +19,8 @@ import 'data/database/seed.dart';
 import 'features/quote/presentation/cubit/cart_cubit.dart';
 import 'features/sync/services/connectivity.dart';
 import 'features/sync/services/quotes_pull_transport.dart';
+import 'features/quote/services/quote_lifecycle_service.dart';
+import 'features/quote/services/quote_lifecycle_transport.dart';
 import 'features/quote/services/quote_service.dart';
 import 'features/sync/presentation/cubit/sync_cubit.dart';
 
@@ -166,6 +168,22 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
       outbox: sl(),
       company: sl(),
       resolveUid: sl<ShopAuthUid>().uid,
+    ),
+  );
+  // QUOTES-LIFECYCLE: silent status read-back on history-page open — DIRECT
+  // PostgREST GET (`quotes_owner_read` RLS), member JWT from the auth seam.
+  sl.registerLazySingleton<QuoteLifecycleTransport>(
+    () => DioQuoteLifecycleTransport(
+      dio: sl<Dio>(),
+      endpoint: sl<ShopEndpoints>().quotesPath,
+      anonKey: sl<SupabaseConfig>().anonKey,
+    ),
+  );
+  sl.registerLazySingleton(
+    () => QuoteLifecycleService(
+      quotes: sl<QuoteRepository>(),
+      transport: sl<QuoteLifecycleTransport>(),
+      resolveToken: sl<ShopAuthUid>().memberJwt,
     ),
   );
   // S-15 G1: draft-cart durability — device-local table + fresh-shelf

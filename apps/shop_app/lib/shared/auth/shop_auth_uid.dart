@@ -25,6 +25,18 @@ class ShopAuthUid {
     token: storage.token,
   );
 
+  /// The signed-in member JWT (QUOTES-LIFECYCLE R4), or null when signed
+  /// out / demo-gated / storage failure. Never throws — same posture as
+  /// [uid]: the lifecycle read-back is best-effort.
+  Future<String?> memberJwt() async {
+    try {
+      if (!await hasSupabaseSession()) return null;
+      return await token();
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// The auth uid, or null when signed out / demo-gated / malformed token.
   /// Never throws — attribution is best-effort, submission must not block.
   Future<String?> uid() async {

@@ -61,6 +61,24 @@ class QuoteRepository {
             (t) => t.companyId.equals(company.companyId) & t.id.equals(id),
           ))
           .getSingleOrNull();
+
+  /// QUOTES-LIFECYCLE (R2): persists server lifecycle statuses onto the local
+  /// rows — ONLY ids present in [statuses]; rows the server did not return
+  /// (incl. outbox `failed` rows whose server row may not exist) stay
+  /// untouched. Status values are pre-filtered by [QuoteLifecycleService];
+  /// this method trusts them. Never touches the outbox table.
+  Future<void> writeServerStatuses(Map<String, String> statuses) async {
+    if (statuses.isEmpty) return;
+    await db.transaction(() async {
+      for (final e in statuses.entries) {
+        await (db.update(db.quotes)..where(
+              (t) =>
+                  t.companyId.equals(company.companyId) & t.id.equals(e.key),
+            ))
+            .write(QuotesCompanion(status: Value(e.value)));
+      }
+    });
+  }
 }
 
 class QuoteItemRepository {

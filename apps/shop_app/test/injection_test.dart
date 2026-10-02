@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shop_app/shared/config/shop_endpoints.dart';
 import 'package:shop_app/shared/auth/shop_auth_uid.dart';
+import 'package:shop_app/features/quote/services/quote_lifecycle_service.dart';
+import 'package:shop_app/features/quote/services/quote_lifecycle_transport.dart';
 import 'package:shop_app/features/sync/services/quotes_pull_transport.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
@@ -44,6 +46,9 @@ void main() {
     expect(sl<ProductRepository>(), isNotNull);
     expect(sl<QuoteRepository>(), isNotNull);
     expect(sl<QuoteItemRepository>(), isNotNull);
+    // QUOTES-LIFECYCLE: transport (direct PostgREST GET) + service wired.
+    expect(sl<QuoteLifecycleTransport>(), isA<DioQuoteLifecycleTransport>());
+    expect(sl<QuoteLifecycleService>(), isNotNull);
 
     // Endpoints point at the live Supabase project, and the pull path is the
     // RPC whose name matches the migration file.

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
@@ -7,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
+import 'package:shop_app/features/quote/services/quote_lifecycle_service.dart';
 import 'package:shop_app/injection.dart';
 
 /// TASK SHOP-RECEIPT (audit option B — client-only): the list of locally
@@ -22,8 +25,33 @@ class QuotesHistoryPage extends StatefulWidget {
 
 class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   // CQ-03: future hoisted out of build — theme/locale rebuilds must not
-  // re-fire the queries.
-  late final Future<List<_HistoryRow>> _rows = _load();
+  // re-fire the queries. Non-final ONLY for the QUOTES-LIFECYCLE swap below
+  // (still one explicit assignment per event, never re-fired by rebuilds).
+  late Future<List<_HistoryRow>> _rows = _load();
+
+  @override
+  void initState() {
+    super.initState();
+    // QUOTES-LIFECYCLE (R3): ONE silent refresh when the page opens,
+    // alongside the local load. It persists server lifecycle statuses into
+    // the local rows; when it lands, the rows are re-derived so the badges
+    // show the real states. Offline/401/no JWT = silent no-op inside the
+    // service — no error UI, no new strings.
+    unawaited(_refreshLifecycle());
+  }
+
+  Future<void> _refreshLifecycle() async {
+    await sl<QuoteLifecycleService>().refreshStatuses();
+    if (!mounted) return;
+    final fresh = await _load();
+    if (!mounted) return;
+    // Pre-completed future: FutureBuilder keeps showing the current list for
+    // the microtask until the swap — no spinner flash. (Block body: setState
+    // forbids a callback that returns a Future — an arrow assignment would.)
+    setState(() {
+      _rows = Future<List<_HistoryRow>>.value(fresh);
+    });
+  }
 
   // TASK 34-P2: 3 queries per visit regardless of N (was 1 + 2N — per-quote
   // item reads + per-quote outbox reads): quotes page + items page + one

@@ -16,6 +16,7 @@ import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.dart';
+import 'package:shop_app/features/quote/services/quote_lifecycle_service.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/features/sync/services/connectivity.dart';
@@ -123,6 +124,16 @@ void main() {
         products: sl(),
         outbox: sl(),
         company: sl(),
+      ),
+    );
+    // QUOTES-LIFECYCLE: the history page fires the read-back in initState —
+    // this suite's suite-badge assertions stay outbox-driven, so the token
+    // seam returns null (service skips before the transport, R4).
+    sl.registerLazySingleton<QuoteLifecycleService>(
+      () => QuoteLifecycleService(
+        quotes: sl(),
+        transport: FakeQuoteLifecycleTransport(),
+        resolveToken: () async => null,
       ),
     );
   });
