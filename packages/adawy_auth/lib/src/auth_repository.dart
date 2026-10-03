@@ -155,7 +155,15 @@ class AuthRepository {
     bool backendTrouble = false,
   }) async {
     await Future.delayed(const Duration(milliseconds: 700));
-    if (email.trim() == config.demoEmail && pass == config.demoPassword) {
+    // Fail closed on an empty (uninjected) config: a stock build carries no
+    // demo credentials, so an empty-vs-empty match must NEVER open the
+    // demo gate — fall through to the failure branches below with the
+    // backendTrouble/networkFallback semantics untouched.
+    final demoGateArmed =
+        config.demoEmail.isNotEmpty && config.demoPassword.isNotEmpty;
+    if (demoGateArmed &&
+        email.trim() == config.demoEmail &&
+        pass == config.demoPassword) {
       // DEMO token: NOT a JWT. Sync calls carrying it are anonymous.
       await store.saveSession(
         'demo_jwt_${DateTime.now().millisecondsSinceEpoch}',
@@ -178,7 +186,9 @@ class AuthRepository {
 
   Future<Either<AuthFailure, bool>> verifyOtp(String code) async {
     await Future.delayed(const Duration(milliseconds: 500));
-    if (code == config.demoOtp) {
+    // Fail closed: an empty injected demoOtp must NEVER verify — an
+    // empty-vs-empty match would pass the gate on a stock build.
+    if (config.demoOtp.isNotEmpty && code == config.demoOtp) {
       await store.setOtpVerified(true);
       return const Right(true);
     }
