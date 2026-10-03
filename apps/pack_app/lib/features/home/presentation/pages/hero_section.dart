@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/data/mock_data.dart';
+import '../../../../shared/data/pack_asset_prefixes.dart';
 import '../../../../shared/domain/pack_models.dart';
 
 /// Hero band. Mobile: full-bleed stacked hero, by-the-numbers below on the
@@ -34,14 +35,21 @@ class HeroSection extends StatelessWidget {
           color: scheme.primary,
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
           child: AdawyContentWidth(
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(flex: 3, child: const HeroContent()),
-                const SizedBox(width: 24),
-                Expanded(
-                  flex: 2,
-                  child: NumbersGrid(numbers: siteNumbers, aspectRatio: 1.4),
+                Row(
+                  children: [
+                    const Expanded(flex: 3, child: HeroContent()),
+                    const SizedBox(width: 24),
+                    Expanded(
+                      flex: 2,
+                      child: NumbersGrid(numbers: siteNumbers, aspectRatio: 1.4),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 24),
+                const PlantCollage(),
               ],
             ),
           ),
@@ -60,7 +68,52 @@ class Hero extends StatelessWidget {
     return Container(
       color: scheme.primary,
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
-      child: const AdawyContentWidth(child: HeroContent()),
+      child: const AdawyContentWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HeroContent(),
+            SizedBox(height: 20),
+            PlantCollage(height: 120),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The plant band — four factory photos mirroring the site hero collage
+/// (rotogravure rolls, film inspection, press operator, quality control).
+/// Asset-first via [AdawyProductImage] + [PackAssetPrefixes]: bundled webp
+/// offline, network fallback for unmapped URLs, icon last resort. No text →
+/// no l10n; direction-neutral (the Row flips order in RTL, photos don't care).
+class PlantCollage extends StatelessWidget {
+  final double height;
+
+  const PlantCollage({super.key, this.height = 160});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      key: const ValueKey('heroPlantCollage'),
+      height: height,
+      child: Row(
+        children: [
+          for (final url in factoryPhotos)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: AdawyProductImage(
+                    imageUrl: url,
+                    assetPrefixes: PackAssetPrefixes.table,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -50,3 +50,5 @@ flutter:
   assets:
     - assets/pack/products/
     - assets/pack/partners/
+    - assets/pack/leadership/
+    - assets/pack/factory/

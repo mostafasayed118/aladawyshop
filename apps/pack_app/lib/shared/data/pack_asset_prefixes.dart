@@ -12,5 +12,7 @@ abstract final class PackAssetPrefixes {
         'assets/pack/partners/',
     'https://aladawypack.com/wp-content/themes/aladawy-pack/assets/leadership/':
         'assets/pack/leadership/',
+    'https://aladawypack.com/wp-content/themes/aladawy-pack/assets/factory/':
+        'assets/pack/factory/',
   };
 }

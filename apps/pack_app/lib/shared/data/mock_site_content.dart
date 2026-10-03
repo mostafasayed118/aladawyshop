@@ -19,6 +19,16 @@ const siteNumbers = SiteNumbers(
   maxWebWidthMm: 1270,
 );
 
+/// Plant/factory photos — the site hero collage band (rotogravure rolls,
+/// film inspection, press operator, quality control). Bundled 1:1 under
+/// assets/pack/factory/ (offline-first; see PackAssetPrefixes).
+final factoryPhotos = <String>[
+  '$_site/wp-content/themes/aladawy-pack/assets/factory/rotogravure-rolls.webp',
+  '$_site/wp-content/themes/aladawy-pack/assets/factory/film-inspection.webp',
+  '$_site/wp-content/themes/aladawy-pack/assets/factory/press-operator.webp',
+  '$_site/wp-content/themes/aladawy-pack/assets/factory/quality-control.webp',
+];
+
 /// Direct channels from the site footer/contact page (data, not UI copy).
 const packContact = (
   phone: '+20 100 099 6057',

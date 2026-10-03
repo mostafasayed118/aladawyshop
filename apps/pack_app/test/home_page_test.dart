@@ -1,4 +1,5 @@
 import 'package:adawy_l10n/app_strings.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pack_app/app.dart';
@@ -67,5 +68,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Packaging the future'), findsOneWidget);
+  });
+
+  testWidgets('hero shows the four bundled plant photos', (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('heroPlantCollage')),
+        matching: find.byType(AdawyProductImage),
+      ),
+      findsNWidgets(factoryPhotos.length),
+    );
   });
 }

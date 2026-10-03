@@ -35,6 +35,16 @@ void main() {
     );
   });
 
+  test('factory photo URL maps to the bundled asset', () {
+    expect(
+      AdawyProductImage.assetPathFor(
+        'https://aladawypack.com/wp-content/themes/aladawy-pack/assets/factory/press-operator.webp',
+        PackAssetPrefixes.table,
+      ),
+      'assets/pack/factory/press-operator.webp',
+    );
+  });
+
   test('unknown host returns null (network fallback)', () {
     expect(
       AdawyProductImage.assetPathFor(
