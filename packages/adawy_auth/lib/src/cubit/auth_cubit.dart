@@ -23,11 +23,26 @@ class AuthState extends Equatable {
   /// Stable error code (TASK 34-S7); pages map it to AppStrings.
   final AuthErrorCode? code;
   const AuthState({this.status = AuthStatus.initial, this.message, this.code});
+
+  /// Sentinel marker for [copyWith] — house idiom (CartState/SyncState):
+  /// an OMITTED parameter preserves the current value; an explicit `null`
+  /// argument clears it. Never expose `_unset` outside this class.
+  static const Object _unset = Object();
+
+  /// Omitted [message]/[code] PRESERVE the current values (audit#5 #1: the
+  /// previous bare `message: message, code: code` assignment silently wiped
+  /// them on every non-error transition, breaking the S-7 diagnostics
+  /// contract). Success transitions that must start clean pass
+  /// `message: null, code: null` explicitly — see each call site for intent.
   AuthState copyWith({
     AuthStatus? status,
-    String? message,
-    AuthErrorCode? code,
-  }) => AuthState(status: status ?? this.status, message: message, code: code);
+    Object? message = _unset,
+    Object? code = _unset,
+  }) => AuthState(
+    status: status ?? this.status,
+    message: message == _unset ? this.message : message as String?,
+    code: code == _unset ? this.code : code as AuthErrorCode?,
+  );
   @override
   List<Object?> get props => [status, message, code];
 }
@@ -41,6 +56,8 @@ class AuthCubit extends Cubit<AuthState> {
   AuthCubit(this.repo, this.store) : super(const AuthState());
 
   Future<void> login(String email, String pass) async {
+    // Loading RETAINS stale diagnostics by design — pages render them only
+    // under AuthStatus.error, and the fold below overwrites or clears.
     emit(state.copyWith(status: AuthStatus.loading));
     final r = await repo.login(email, pass);
     r.fold(
@@ -51,7 +68,14 @@ class AuthCubit extends Cubit<AuthState> {
           code: f.code,
         ),
       ),
-      (_) => emit(state.copyWith(status: AuthStatus.otpRequired)),
+      // Success transition: explicit clear (the old wipe was intended here).
+      (_) => emit(
+        state.copyWith(
+          status: AuthStatus.otpRequired,
+          message: null,
+          code: null,
+        ),
+      ),
     );
   }
 
@@ -67,10 +91,23 @@ class AuthCubit extends Cubit<AuthState> {
         ),
       ),
       (_) async {
+        // Success transitions: explicit clear (intended wipe).
         if (await store.hasPattern()) {
-          emit(state.copyWith(status: AuthStatus.patternRequired));
+          emit(
+            state.copyWith(
+              status: AuthStatus.patternRequired,
+              message: null,
+              code: null,
+            ),
+          );
         } else {
-          emit(state.copyWith(status: AuthStatus.patternSetup));
+          emit(
+            state.copyWith(
+              status: AuthStatus.patternSetup,
+              message: null,
+              code: null,
+            ),
+          );
         }
       },
     );
@@ -89,13 +126,27 @@ class AuthCubit extends Cubit<AuthState> {
       return;
     }
     await store.savePattern(p);
-    emit(state.copyWith(status: AuthStatus.biometricRequired));
+    // Success after the too-short error above: explicit clear (intended wipe).
+    emit(
+      state.copyWith(
+        status: AuthStatus.biometricRequired,
+        message: null,
+        code: null,
+      ),
+    );
   }
 
   Future<void> verifyPattern(List<int> p) async {
     final ok = await store.verifyPattern(p);
     if (ok) {
-      emit(state.copyWith(status: AuthStatus.biometricRequired));
+      // Success transition: explicit clear (intended wipe).
+      emit(
+        state.copyWith(
+          status: AuthStatus.biometricRequired,
+          message: null,
+          code: null,
+        ),
+      );
     } else {
       // D4: was a hardcoded bilingual literal — now a stable code.
       emit(
@@ -105,6 +156,9 @@ class AuthCubit extends Cubit<AuthState> {
           code: AuthErrorCode.patternWrong,
         ),
       );
+      // Re-arm to patternRequired RETAINS the error diagnostics (preserve
+      // default). The old bare copyWith wiped them here as a SIDE EFFECT,
+      // not intent — pages render diagnostics only under AuthStatus.error.
       emit(state.copyWith(status: AuthStatus.patternRequired));
     }
   }
@@ -113,7 +167,14 @@ class AuthCubit extends Cubit<AuthState> {
     final can = await repo.canUseBiometrics();
     if (!can) {
       await store.setBio(false);
-      emit(state.copyWith(status: AuthStatus.authenticated));
+      // Success transition: explicit clear (intended wipe).
+      emit(
+        state.copyWith(
+          status: AuthStatus.authenticated,
+          message: null,
+          code: null,
+        ),
+      );
       return;
     }
     final r = await repo.authenticateWithBiometrics();
@@ -129,13 +190,22 @@ class AuthCubit extends Cubit<AuthState> {
       ),
       (_) async {
         await store.setBio(true);
-        emit(state.copyWith(status: AuthStatus.authenticated));
+        // Success transition: explicit clear (intended wipe).
+        emit(
+          state.copyWith(
+            status: AuthStatus.authenticated,
+            message: null,
+            code: null,
+          ),
+        );
       },
     );
   }
 
-  void skipBiometrics() =>
-      emit(state.copyWith(status: AuthStatus.authenticated));
+  void skipBiometrics() => emit(
+    // Success transition: explicit clear (intended wipe).
+    state.copyWith(status: AuthStatus.authenticated, message: null, code: null),
+  );
 
   Future<void> logout() async {
     await store.clear();
