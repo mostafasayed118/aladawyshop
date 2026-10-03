@@ -234,10 +234,12 @@ void main() {
   });
 
   group('AuthConfig injection — no hardcoded demo secrets', () {
+    // SEC-07 fixture — not a live credential; production demo literals live
+    // in operator .env only.
     test('repo honors injected config, rejects the old demo values', () async {
       final cubit = makeCubit();
       final seen = await runFlow(cubit, () async {
-        await cubit.login('demo@adawygroup.com', 'Adawy#2026');
+        await cubit.login('fixture-demo@adawy.test', 'fixture-password-TEST');
       });
       expect(seen.last, AuthStatus.error);
       await cubit.close();
