@@ -21,7 +21,10 @@
 -- Idempotent: IF NOT EXISTS everywhere.
 -- Down-note: drop the three indexes by name (no other object depends on them).
 --
--- NOT YET APPLIED — apply only in a PM-approved live window.
+-- APPLIED LIVE (verified in schema_migrations + pg_indexes by PM
+-- window 2026-10-04). Header previously claimed NOT YET APPLIED —
+-- tombstone-#28 lesson, 2nd occurrence: migration headers LIE;
+-- schema_migrations is ground truth.
 
 create index if not exists messages_sender_idx
   on public.messages (sender_id);
