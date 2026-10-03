@@ -50,7 +50,7 @@ class PrintOption {
   String? hint(String locale) => locale.startsWith('ar') ? hintAr : hintEn;
 }
 
-/// A named group of [PrintOption]s — one step of the future quote wizard.
+/// A named group of [PrintOption]s — one step of the quote wizard.
 class PrintOptionGroup {
   final String id;
   final String labelAr;
@@ -58,4 +58,81 @@ class PrintOptionGroup {
   final List<PrintOption> options;
   const PrintOptionGroup(this.id, this.labelAr, this.labelEn, this.options);
   String label(String locale) => locale.startsWith('ar') ? labelAr : labelEn;
+}
+
+/// Draft spec built by the 5-step print quote wizard; ids reference
+/// [printOptionGroups]. Mirrors pack's BuildSpec discipline, with the
+/// house sentinel idiom (AUTH-HARDEN A1) for the NULLABLE fields
+/// ([customSizeText], [company]): an OMITTED parameter preserves the
+/// current value, an explicit `null` clears it. Non-nullable fields use
+/// plain `??` (there is nothing to clear).
+class PrintQuoteSpec {
+  /// Catalog slug handed over via `/builder?from=<slug>` (product detail
+  /// CTA) — read-only provenance, drives the summary turnaround row.
+  final String fromProduct;
+  final String? paper;
+  final String? size;
+
+  /// Free-text follow-up revealed when [size] == 'custom'; the size step's
+  /// gate requires it non-empty in that case.
+  final String? customSizeText;
+  final String? finish;
+  final String? quantity;
+  final String firstName;
+  final String lastName;
+
+  /// Optional on the merged contact step.
+  final String? company;
+  final String email;
+  final String phone;
+  final String notes;
+
+  const PrintQuoteSpec({
+    this.fromProduct = '',
+    this.paper,
+    this.size,
+    this.customSizeText,
+    this.finish,
+    this.quantity,
+    this.firstName = '',
+    this.lastName = '',
+    this.company,
+    this.email = '',
+    this.phone = '',
+    this.notes = '',
+  });
+
+  /// Sentinel marker for [copyWith] — house idiom (CartState/AuthState):
+  /// never expose outside this class.
+  static const Object _unset = Object();
+
+  PrintQuoteSpec copyWith({
+    String? fromProduct,
+    String? paper,
+    String? size,
+    Object? customSizeText = _unset,
+    String? finish,
+    String? quantity,
+    String? firstName,
+    String? lastName,
+    Object? company = _unset,
+    String? email,
+    String? phone,
+    String? notes,
+  }) => PrintQuoteSpec(
+    fromProduct: fromProduct ?? this.fromProduct,
+    paper: paper ?? this.paper,
+    size: size ?? this.size,
+    customSizeText: customSizeText == _unset
+        ? this.customSizeText
+        : customSizeText as String?,
+    finish: finish ?? this.finish,
+    quantity: quantity ?? this.quantity,
+    firstName: firstName ?? this.firstName,
+    lastName: lastName ?? this.lastName,
+    company: company == _unset ? this.company : company as String?,
+    email: email ?? this.email,
+    phone: phone ?? this.phone,
+    notes: notes ?? this.notes,
+  );
 }

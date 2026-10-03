@@ -2,7 +2,16 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 
+import 'features/builder/data/print_quote_repository.dart';
+
 final sl = GetIt.instance;
+
+/// Opt into the real backend with `--dart-define=PRINT_USE_REMOTE_API=true`
+/// — RESERVED, default false: no Remote class exists yet (mock-only phase).
+/// When the remote repository lands, the choice lives here only (pack_app
+/// pattern: `_useRemoteApi ? Remote…() : Mock…()`); cubits and screens
+/// never change.
+const _useRemoteApi = bool.fromEnvironment('PRINT_USE_REMOTE_API');
 
 /// Governance §4.3 pattern: the tenant identity and the shared Supabase
 /// project come from adawy_core — no config copies, no raw Dio. The
@@ -22,4 +31,15 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
   sl.registerLazySingleton<SecureStorageService>(() => core.secureStorage);
   sl.registerSingleton<SupabaseConfig>(core.supabase);
   sl.registerSingleton<Dio>(core.dio);
+  // Feature registration stays print-owned. MOCK-ONLY: the DEMO mock is the
+  // only [PrintQuoteRepository] implementation — [_useRemoteApi] is read
+  // and documented above but does not switch anything yet (fail-safe: a
+  // stray flag build still gets the mock, never a crash).
+  sl.registerLazySingleton<PrintQuoteRepository>(() {
+    assert(
+      !_useRemoteApi,
+      'PRINT_USE_REMOTE_API has no remote implementation yet (mock-only phase).',
+    );
+    return MockPrintQuoteRepository();
+  });
 }
