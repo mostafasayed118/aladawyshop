@@ -373,6 +373,81 @@ void main() {
       expect(adapter.query!.containsKey('or'), isFalse);
     });
 
+    test(
+      'SHOP-PERF P2: large raw-JSON page decodes off the UI isolate — '
+      'identical records, identical apply results',
+      () async {
+        // text/plain keeps Dio from pre-decoding: the body reaches the
+        // transport as a String, so the compute() seam (_tryDecode) is the
+        // code under test. 300 quotes x 3 items — well past one UI-frame
+        // decode budget, small enough for CI.
+        final payload = <Map<String, dynamic>>[
+          for (var i = 0; i < 300; i++)
+            {
+              'id': 'srv-big-$i',
+              'updated_at': 1700000000000 + i,
+              'status': 'sent',
+              'total_retail': 10.0 + i,
+              'total_wholesale': 8.0 + i,
+              'created_at': 1700000000000 + i - 50,
+              'quote_items': [
+                for (var j = 0; j < 3; j++)
+                  {
+                    'id': 'srv-big-$i-i$j',
+                    'product_id': 'p$j',
+                    'qty': j + 1,
+                    'price_snapshot': 5.0 + j,
+                  },
+              ],
+            },
+        ];
+        final adapter = _FakeRestAdapter(payload, contentType: 'text/plain');
+        final dio = Dio(BaseOptions(baseUrl: 'https://x.test'))
+          ..httpClientAdapter = adapter;
+        final transport = DioQuotesPullTransport(
+          dio: dio,
+          endpoint: '/rest/v1/quotes',
+          companyId: 'supplies',
+        );
+
+        final page = await transport.fetchPage(
+          scope: 'quotes',
+          since: 0,
+          limit: 1000,
+          offset: 0,
+        );
+
+        // The isolate hop is invisible to the caller — the decoded records
+        // match what a main-isolate jsonDecode would have yielded, with the
+        // same canonical cursor keys (applied on the main isolate after the
+        // boundary; nothing but maps/lists/nums/strings ever crossed).
+        expect(page.records, hasLength(300));
+        expect(
+          page.records.every((r) => r['server_id'] == r['id']),
+          isTrue,
+        );
+        expect(
+          page.records.every(
+            (r) => r['server_updated_at'] == r['updated_at'],
+          ),
+          isTrue,
+        );
+
+        // Identical APPLY results: the decoded maps drive the real applier.
+        await applyQuoteRecords(db, supplies, outbox, page.records);
+        final repo = QuoteRepository(db: db, company: supplies);
+        expect(await repo.all().then((r) => r.length), 300);
+        final mid = (await repo.byId('srv-big-150'))!;
+        expect(mid.totalRetail, 160.0);
+        expect(mid.serverUpdatedAt, 1700000000150);
+        final items = await QuoteItemRepository(
+          db: db,
+          company: supplies,
+        ).byQuotes(['srv-big-150']);
+        expect(items, hasLength(3));
+      },
+    );
+
     test('HTTP error → PullException; non-list body → PullException', () async {
       final dio403 = Dio(BaseOptions(baseUrl: 'https://x.test'))
         ..httpClientAdapter = _FakeRestAdapter({
@@ -451,10 +526,15 @@ class _ServerFake extends PullTransport {
 
 /// In-memory Dio adapter — the suite makes ZERO live calls.
 class _FakeRestAdapter implements HttpClientAdapter {
-  _FakeRestAdapter(this.body, {this.status = 200});
+  _FakeRestAdapter(this.body, {this.status = 200, String? contentType})
+    : contentType = contentType ?? Headers.jsonContentType;
 
   final Object? body;
   final int status;
+
+  /// SHOP-PERF P2: a non-JSON content type leaves `res.data` a raw String —
+  /// the transport's own decode seam runs instead of Dio's transformer.
+  final String contentType;
   int calls = 0;
   Map<String, dynamic>? query;
 
@@ -473,7 +553,7 @@ class _FakeRestAdapter implements HttpClientAdapter {
       jsonEncode(body),
       status,
       headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
+        Headers.contentTypeHeader: [contentType],
       },
     );
   }

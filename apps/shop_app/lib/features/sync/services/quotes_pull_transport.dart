@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:adawy_core/adawy_core.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 /// Second pull transport (TASK QUOTES-PULL): GETs the `quotes` table straight
 /// from PostgREST — NO read RPC exists for quotes. The gate is RLS
@@ -78,8 +79,14 @@ class DioQuotesPullTransport implements PullTransport {
     };
     try {
       final res = await dio.get<Object>(endpoint, queryParameters: filters);
+      // SHOP-PERF P2: the chunk decode runs OFF the UI isolate. The
+      // isolate boundary is exactly [_tryDecode] — a top-level function
+      // taking the raw body String IN, returning pure decoded JSON OUT.
+      // Drift rows / domain objects NEVER cross: the record normalization
+      // below (Map.from + canonical cursor keys) stays on the main
+      // isolate, mapping the decoded maps to rows there.
       final data = res.data is String
-          ? _tryDecode(res.data as String)
+          ? await compute(_tryDecode, res.data as String)
           : res.data;
       if (data is! List) {
         throw const PullException('expected a JSON list page');
@@ -108,6 +115,9 @@ class DioQuotesPullTransport implements PullTransport {
   }
 }
 
+/// SHOP-PERF P2: the decode seam. MUST stay top-level (compute() requires a
+/// static/top-level callback) and PURE: String in, decoded JSON out — nothing
+/// else crosses the isolate boundary in either direction.
 Object? _tryDecode(String body) {
   try {
     return jsonDecode(body);
