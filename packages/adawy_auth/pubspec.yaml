@@ -19,9 +19,17 @@ dependencies:
   flutter_animate: 4.5.2
   flutter_bloc: ^9.1.1
   local_auth: 3.0.2
-  # 6.0.2 -> 7.0.0 (2026-10-02, TASK DEPS-REFRESH): zero-fallout major — analyze 0
-  # issues + 24/24 auth tests + full workspace gates green, no migration needed.
-  pinput: 7.0.0
+  # REVERTED 7.0.0 -> 6.0.2 (2026-10-03, live E2E): pinput 7.0.0 pulls the
+  # `material_ui` FORK of Flutter's material library and its debug
+  # `debugCheckHasMaterial` looks for the FORK's Material class — which can
+  # NEVER exist in a flutter/material app, so the OTP page (otp_page.dart:111)
+  # crashed on-device in debug (`No Material widget found`). The 2026-10-02
+  # bump was judged zero-fallout from analyze+tests alone — no widget test
+  # pumps the real OTP tree; the on-device debug run caught it. 6.0.2 depends
+  # on the flutter sdk ONLY and carries the exact same constructor surface we
+  # use (length/onCompleted/4 pin themes). Pin EXACT per §4.2 (proven
+  # incompatibility). Revisit only if pinput drops the material_ui dep.
+  pinput: 6.0.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
