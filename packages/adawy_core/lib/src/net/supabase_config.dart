@@ -4,35 +4,46 @@
 ///
 /// Values come from `--dart-define` so nothing secret is committed:
 ///
-///   flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+///   flutter run --dart-define-from-file=.env
 ///
-/// The defaults below are the project's PUBLIC values (URL + publishable anon
-/// key), which are safe to ship: RLS — not key secrecy — is the security
-/// boundary, and the anon key is designed to be embedded in clients. The
-/// service_role/secret key must NEVER appear here.
+/// There are NO committed defaults — a binary built without the defines
+/// carries an EMPTY config, and [resolve] throws at composition time
+/// (fail-closed, ALL modes): a missing define must never silently point
+/// the app at a different backend than the operator intended.
 ///
-/// `.env` (gitignored) lists the same values for humans and for the tooling
-/// that passes them in via `--dart-define-from-file`.
+/// The service_role/secret key must NEVER appear here — the anon key is
+/// passed per-build via `--dart-define`, never stored in source.
+///
+/// `.env` (gitignored) lists the values for humans and for the tooling
+/// that passes them in via `--dart-define-from-file`
+/// (template: `.env.example`).
 class SupabaseConfig {
   final String url;
   final String anonKey;
 
   const SupabaseConfig({required this.url, required this.anonKey});
 
-  /// Public project values. Override per environment with `--dart-define`.
+  /// Raw define passthrough — NO defaults. Prefer [resolve]: this const is
+  /// kept only for const-context consumers and is UNVALIDATED (empty strings
+  /// when the defines are absent).
   static const fromEnvironment = SupabaseConfig(
-    url: String.fromEnvironment(
-      'SUPABASE_URL',
-      defaultValue: 'https://luypziuvhstbqdrfdqkl.supabase.co',
-    ),
-    anonKey: String.fromEnvironment(
-      'SUPABASE_ANON_KEY',
-      defaultValue:
-          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'
-          '.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1eXB6aXV2aHN0YnFkcmZkcWtsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2NjExMTksImV4cCI6MjEwNjIzNzExOX0'
-          '.ibCWswhTIhrL9UJnP-yqnlE_hh6EXNjkQWYb4Ebum3E',
-    ),
+    url: String.fromEnvironment('SUPABASE_URL'),
+    anonKey: String.fromEnvironment('SUPABASE_ANON_KEY'),
   );
+
+  /// Fail-closed resolver: throws in ALL modes when the defines are absent.
+  static SupabaseConfig resolve() {
+    const c = fromEnvironment;
+    if (c.url.isEmpty || c.anonKey.isEmpty) {
+      throw StateError(
+        'adawy_core composed WITHOUT backend configuration: missing '
+        'SUPABASE_URL / SUPABASE_ANON_KEY dart-defines. Build/run with '
+        '--dart-define-from-file=.env (template: .env.example). '
+        'Failing closed — no committed defaults.',
+      );
+    }
+    return c;
+  }
 
   /// True when the anon key is a real JWT-ish value (guards against a build
   /// that shipped with an empty define).
