@@ -9,10 +9,10 @@ import '../../../../shared/data/edge_fn_client.dart';
 /// Pins the quote flow's contract: route `/pack-quote`, reference key
 /// `reference` (`PK-<year>-<seq>`).
 class PackApiClient {
-  PackApiClient({
-    Dio? dio,
-    SupabaseConfig config = SupabaseConfig.fromEnvironment,
-  }) : _fn = EdgeFnClient('/pack-quote', dio: dio, config: config);
+  /// [config] rides through to [EdgeFnClient] — omitted means
+  /// `SupabaseConfig.resolve()` (fail-closed, no committed defaults).
+  PackApiClient({Dio? dio, SupabaseConfig? config})
+    : _fn = EdgeFnClient('/pack-quote', dio: dio, config: config);
 
   final EdgeFnClient _fn;
 

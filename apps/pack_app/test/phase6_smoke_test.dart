@@ -3,11 +3,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pack_app/app.dart';
 import 'package:pack_app/features/catalog/presentation/widgets/product_card.dart';
+import 'package:pack_app/features/contact/data/contact_repository.dart';
+import 'package:pack_app/injection.dart';
 
 /// Phase 6 smoke gates: a full tab sweep in EN (string-leak + overflow check)
 /// and a dark-mode sweep (theme completeness). Overflow exceptions fail the
 /// test automatically; every screen is pumped at a phone-sized surface.
+///
+/// APP-CONFIG-MIGRATE M2: the cubit default is the LIVE remote composition
+/// (fail-closed since CORE-HARDEN C1 — a bare ContactCubit() throws without
+/// dart-defines). The router prefers a registered ContactRepository — seed
+/// the mock so the sweep stays offline (contact_screen_test.dart pattern).
 void main() {
+  setUp(() {
+    sl.registerLazySingleton<ContactRepository>(() => MockContactRepository());
+  });
+  tearDown(sl.reset);
+
   // Never pumpAndSettle — the partner marquee ticker repeats forever.
   Future<void> sweepTabs(WidgetTester tester, AppStrings str) async {
     for (final nav in [

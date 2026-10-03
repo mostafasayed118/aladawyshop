@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:pack_app/features/contact/data/contact_repository.dart';
 import 'package:pack_app/features/contact/data/remote_contact_repository.dart';
+import 'test_supabase_config.dart';
 import 'package:pack_app/shared/domain/contact_models.dart';
 
 const _message = ContactMessage(
@@ -27,7 +28,7 @@ void main() {
         (server) => server.reply(200, {'ref': 'CT-2026-42'}),
         data: Matchers.any,
       );
-      final client = PackContactApiClient(dio: dio);
+      final client = PackContactApiClient(dio: dio, config: testSupabase);
       expect(await client.submitContact({'name': 'أحمد'}), 'CT-2026-42');
     });
 
@@ -38,7 +39,7 @@ void main() {
         (server) => server.reply(422, {'error': 'missing_name'}),
         data: Matchers.any,
       );
-      final client = PackContactApiClient(dio: dio);
+      final client = PackContactApiClient(dio: dio, config: testSupabase);
       expect(
         () => client.submitContact(const {}),
         throwsA(isA<DioException>()),
@@ -52,7 +53,7 @@ void main() {
         (server) => server.reply(401, {'msg': 'Invalid API key'}),
         data: Matchers.any,
       );
-      final client = PackContactApiClient(dio: dio);
+      final client = PackContactApiClient(dio: dio, config: testSupabase);
       expect(
         () => client.submitContact(const {}),
         throwsA(isA<DioException>()),
@@ -66,7 +67,7 @@ void main() {
         (server) => server.reply(200, {'foo': 1}),
         data: Matchers.any,
       );
-      final client = PackContactApiClient(dio: dio);
+      final client = PackContactApiClient(dio: dio, config: testSupabase);
       expect(
         () => client.submitContact(const {}),
         throwsA(isA<FormatException>()),
@@ -82,7 +83,7 @@ void main() {
         (server) => server.reply(200, {'ref': 'CT-2026-7'}),
         data: Matchers.any,
       );
-      final repo = RemoteContactRepository(PackContactApiClient(dio: dio));
+      final repo = RemoteContactRepository(PackContactApiClient(dio: dio, config: testSupabase));
       final result = await repo.submitContact(_message);
       expect(result, isA<ContactSuccess>());
       expect((result as ContactSuccess).reference, 'CT-2026-7');
@@ -95,7 +96,7 @@ void main() {
         (server) => server.reply(422, {'error': 'missing_name'}),
         data: Matchers.any,
       );
-      final repo = RemoteContactRepository(PackContactApiClient(dio: dio));
+      final repo = RemoteContactRepository(PackContactApiClient(dio: dio, config: testSupabase));
       final result = await repo.submitContact(_message);
       expect(result, isA<ContactFailure>());
     });
@@ -107,7 +108,7 @@ void main() {
         (server) => server.reply(422, {'error': 'invalid_email'}),
         data: Matchers.any,
       );
-      final repo = RemoteContactRepository(PackContactApiClient(dio: dio));
+      final repo = RemoteContactRepository(PackContactApiClient(dio: dio, config: testSupabase));
       final result = await repo.submitContact(_message);
       expect(result, isA<ContactFailure>());
     });
@@ -119,7 +120,7 @@ void main() {
         (server) => server.reply(422, {'error': 'invalid_phone'}),
         data: Matchers.any,
       );
-      final repo = RemoteContactRepository(PackContactApiClient(dio: dio));
+      final repo = RemoteContactRepository(PackContactApiClient(dio: dio, config: testSupabase));
       final result = await repo.submitContact(_message);
       expect(result, isA<ContactFailure>());
     });
@@ -131,7 +132,7 @@ void main() {
         (server) => server.reply(401, {'msg': 'Invalid API key'}),
         data: Matchers.any,
       );
-      final repo = RemoteContactRepository(PackContactApiClient(dio: dio));
+      final repo = RemoteContactRepository(PackContactApiClient(dio: dio, config: testSupabase));
       final result = await repo.submitContact(_message);
       expect(result, isA<ContactFailure>());
       // Same failure shape as the quote flow: generic message only —
@@ -156,7 +157,7 @@ void main() {
           'message': 'عايز أستفسر عن الأكياس',
         },
       );
-      final repo = RemoteContactRepository(PackContactApiClient(dio: dio));
+      final repo = RemoteContactRepository(PackContactApiClient(dio: dio, config: testSupabase));
       expect(await repo.submitContact(_message), isA<ContactSuccess>());
     });
   });

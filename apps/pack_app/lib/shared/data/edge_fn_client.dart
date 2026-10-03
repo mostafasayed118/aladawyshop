@@ -13,19 +13,30 @@ import 'package:dio/dio.dart';
 /// (which carries apikey/company/retry interceptors). Previously the quote
 /// and contact clients built this wiring verbatim, twice.
 class EdgeFnClient {
-  EdgeFnClient(
-    this.path, {
+  /// [config] defaults to `SupabaseConfig.resolve()` — fail-closed
+  /// (CORE-HARDEN C1): composing without the SUPABASE_URL /
+  /// SUPABASE_ANON_KEY dart-defines throws a StateError instead of pointing
+  /// at an empty host. Tests inject a config explicitly.
+  factory EdgeFnClient(
+    String path, {
     Dio? dio,
-    SupabaseConfig config = SupabaseConfig.fromEnvironment,
-  }) : _dio =
-           dio ??
-           DioFactory.create(
-             company: CompanyConfig('pack'),
-             secureStorage: SecureStorageService(),
-             baseUrl: '${config.url}/functions/v1',
-             apiKey: config.anonKey,
-           ),
-       _config = config;
+    SupabaseConfig? config,
+  }) => EdgeFnClient._(
+    path,
+    dio: dio,
+    config: config ?? SupabaseConfig.resolve(),
+  );
+
+  EdgeFnClient._(this.path, {Dio? dio, required SupabaseConfig config})
+    : _dio =
+          dio ??
+          DioFactory.create(
+            company: CompanyConfig('pack'),
+            secureStorage: SecureStorageService(),
+            baseUrl: '${config.url}/functions/v1',
+            apiKey: config.anonKey,
+          ),
+      _config = config;
 
   /// Function route with the leading slash, e.g. `/pack-quote`.
   final String path;

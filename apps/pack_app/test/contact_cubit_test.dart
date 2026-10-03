@@ -5,6 +5,8 @@ import 'package:pack_app/features/contact/data/remote_contact_repository.dart';
 import 'package:pack_app/features/contact/presentation/cubit/contact_cubit.dart';
 import 'package:pack_app/shared/domain/contact_models.dart';
 
+import 'test_supabase_config.dart';
+
 class FakeContactRepo implements ContactRepository {
   final ContactResult result;
   FakeContactRepo(this.result);
@@ -13,10 +15,14 @@ class FakeContactRepo implements ContactRepository {
 }
 
 /// Fake client for the remote-default error-mapping test: throws like a
-/// transport failure would — no Dio, no socket, zero live calls.
+/// transport failure would — no Dio, no socket, zero live calls. Config is
+/// injected explicitly (fail-closed contract: stock test has no defines).
 class ThrowingContactClient extends PackContactApiClient {
   ThrowingContactClient()
-    : super(dio: Dio(BaseOptions(baseUrl: 'https://test.functions/v1')));
+    : super(
+        dio: Dio(BaseOptions(baseUrl: 'https://test.functions/v1')),
+        config: testSupabase,
+      );
   @override
   Future<String> submitContact(Map<String, dynamic> payload) async =>
       throw Exception('transport down');
@@ -145,10 +151,13 @@ void main() {
   });
 
   group('Remote-first defaults (PACK-API-DEFAULT)', () {
-    test('bare cubit wires the remote repository by default', () {
-      final cubit = ContactCubit();
-      expect(cubit.repo, isA<RemoteContactRepository>());
-      expect(cubit.repo, isNot(isA<MockContactRepository>()));
+    test('bare cubit wires the remote composition (fail-closed)', () {
+      // The default repo IS the remote composition: under stock `flutter
+      // test` (no dart-defines) constructing it now throws from
+      // SupabaseConfig.resolve() (CORE-HARDEN C1 fail-closed contract) —
+      // a Mock repo would never throw, so the throw itself proves the
+      // default is remote.
+      expect(() => ContactCubit(), throwsStateError);
     });
 
     test('transport throw collapses to the cubit failure state', () async {

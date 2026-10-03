@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pack_app/app.dart';
 import 'package:pack_app/features/catalog/presentation/pages/product_detail_page.dart';
 import 'package:pack_app/features/catalog/presentation/widgets/product_card.dart';
+import 'package:pack_app/features/contact/data/contact_repository.dart';
+import 'package:pack_app/injection.dart';
 
 /// RESPONSIVE STANDARD GATE (approved matrix): sweep the four tabs + a
 /// product detail at every approved viewport — 375/430 (mobile portrait),
@@ -15,7 +17,18 @@ import 'package:pack_app/features/catalog/presentation/widgets/product_card.dart
 /// tablet   — builder shows the LIVE side panel (summary title visible
 ///            without opening anything)
 /// desktop  — same + the layout survives; wide just caps content width.
+///
+/// APP-CONFIG-MIGRATE M2: the contact tab's cubit default is the LIVE remote
+/// composition (fail-closed since CORE-HARDEN C1 — a bare ContactCubit()
+/// throws without dart-defines). The router prefers a registered
+/// ContactRepository — seed the mock so the sweep stays offline
+/// (contact_screen_test.dart pattern).
 void main() {
+  setUp(() {
+    sl.registerLazySingleton<ContactRepository>(() => MockContactRepository());
+  });
+  tearDown(sl.reset);
+
   // Never pumpAndSettle — the partner marquee ticker repeats forever.
   Future<void> sweepAllTabs(WidgetTester tester, AppStrings str) async {
     for (final nav in [

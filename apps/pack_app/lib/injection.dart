@@ -20,14 +20,19 @@ final sl = GetIt.instance;
 ///
 /// The admin console (Task 5.7) ALWAYS needs the live backend + a Supabase
 /// Auth admin account: there is no mock admin and no PIN anymore.
+///
+/// Backend configuration arrives ONLY via `--dart-define`
+/// (`SupabaseConfig.resolve()` — no defaults, fails closed at boot);
+/// tests pass [supabaseOverride] the same way shop passes its
+/// `supabaseOverride` (shop_app SHOP-PROD 3cdb007 — mirrors `dbOverride`).
 const _useRemoteApi = bool.fromEnvironment('PACK_USE_REMOTE_API');
 
-Future<void> initDI() async {
+Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
   // Tenant identity: this binary IS the tenant (multitenancy.md §5).
   final company = CompanyConfig('pack');
   sl.registerSingleton<CompanyConfig>(company);
   sl.registerLazySingleton(SecureStorageService.new);
-  const supabase = SupabaseConfig.fromEnvironment;
+  final supabase = supabaseOverride ?? SupabaseConfig.resolve();
   sl.registerSingleton<SupabaseConfig>(supabase);
   // Single Dio with the shared interceptor chain (apikey/auth/company/retry).
   // Previously bare Dio() here + in PackApiClient/PackAdminRepository skipped
@@ -41,7 +46,7 @@ Future<void> initDI() async {
   sl.registerSingleton<Dio>(dio);
   sl.registerLazySingleton<PackRepository>(
     () => _useRemoteApi
-        ? RemotePackRepository(PackApiClient(dio: sl<Dio>()))
+        ? RemotePackRepository(PackApiClient(dio: sl<Dio>(), config: supabase))
         : MockPackRepository(),
   );
   // Contact form: live-first — the deployed `pack-contact` backend is the
@@ -52,7 +57,9 @@ Future<void> initDI() async {
   sl.registerLazySingleton<ContactRepository>(
     () => useContactMock
         ? MockContactRepository()
-        : RemoteContactRepository(PackContactApiClient(dio: sl<Dio>())),
+        : RemoteContactRepository(
+            PackContactApiClient(dio: sl<Dio>(), config: supabase),
+          ),
   );
   sl.registerLazySingleton<SupabaseAuthClient>(
     () => SupabaseAuthClient(

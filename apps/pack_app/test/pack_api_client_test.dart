@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:pack_app/features/builder/data/pack_api_client.dart';
+import 'test_supabase_config.dart';
 import 'package:pack_app/features/builder/data/pack_repository.dart';
 import 'package:pack_app/shared/config/supabase_config.dart';
 import 'package:pack_app/shared/domain/pack_models.dart';
@@ -39,7 +40,7 @@ void main() {
         (server) => server.reply(201, {'reference': 'PK-2026-1'}),
         data: Matchers.any,
       );
-      final client = PackApiClient(dio: dio);
+      final client = PackApiClient(dio: dio, config: testSupabase);
       expect(await client.submitQuote({'first_name': 'أحمد'}), 'PK-2026-1');
     });
 
@@ -50,7 +51,7 @@ void main() {
         (server) => server.reply(422, {'error': 'missing_name'}),
         data: Matchers.any,
       );
-      final client = PackApiClient(dio: dio);
+      final client = PackApiClient(dio: dio, config: testSupabase);
       expect(() => client.submitQuote(const {}), throwsA(isA<DioException>()));
     });
 
@@ -61,7 +62,7 @@ void main() {
         (server) => server.reply(500, {'error': 'insert_failed'}),
         data: Matchers.any,
       );
-      final client = PackApiClient(dio: dio);
+      final client = PackApiClient(dio: dio, config: testSupabase);
       expect(() => client.submitQuote(const {}), throwsA(isA<DioException>()));
     });
 
@@ -72,7 +73,7 @@ void main() {
         (server) => server.reply(201, {'foo': 1}),
         data: Matchers.any,
       );
-      final client = PackApiClient(dio: dio);
+      final client = PackApiClient(dio: dio, config: testSupabase);
       expect(
         () => client.submitQuote(const {}),
         throwsA(isA<FormatException>()),
@@ -88,7 +89,7 @@ void main() {
         (server) => server.reply(201, {'reference': 'PK-2026-7'}),
         data: Matchers.any,
       );
-      final repo = RemotePackRepository(PackApiClient(dio: dio));
+      final repo = RemotePackRepository(PackApiClient(dio: dio, config: testSupabase));
       final result = await repo.submitQuote(_spec);
       expect(result, isA<QuoteSuccess>());
       expect((result as QuoteSuccess).reference, 'PK-2026-7');
@@ -101,7 +102,7 @@ void main() {
         (server) => server.reply(500, {'error': 'insert_failed'}),
         data: Matchers.any,
       );
-      final repo = RemotePackRepository(PackApiClient(dio: dio));
+      final repo = RemotePackRepository(PackApiClient(dio: dio, config: testSupabase));
       final result = await repo.submitQuote(_spec);
       expect(result, isA<QuoteFailure>());
       // CQ-07: generic message only — backend internals never leak out.
@@ -135,13 +136,20 @@ void main() {
           'notes': 'ملاحظات',
         },
       );
-      final repo = RemotePackRepository(PackApiClient(dio: dio));
+      final repo = RemotePackRepository(PackApiClient(dio: dio, config: testSupabase));
       expect(await repo.submitQuote(_spec), isA<QuoteSuccess>());
     });
   });
 
   test('SupabaseConfig defaults are configured', () {
-    expect(SupabaseConfig.fromEnvironment.isConfigured, isTrue);
+    // CORE-HARDEN C1 contract: fromEnvironment is an EMPTY-define passthrough
+    // (no committed defaults) — under stock `flutter test` it is NOT
+    // configured, resolve() throws (fail-closed), and only an explicitly
+    // injected config (testSupabase, as every construction above does) is
+    // configured.
+    expect(SupabaseConfig.fromEnvironment.isConfigured, isFalse);
+    expect(testSupabase.isConfigured, isTrue);
+    expect(() => SupabaseConfig.resolve(), throwsStateError);
   });
 
   test('payload key-set matches the pack-quote Edge Function contract', () {

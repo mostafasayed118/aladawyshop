@@ -76,16 +76,24 @@ class ContactAdminRepository {
   ContactAdminRepository({
     Dio? dio,
     required Future<String?> Function() tokenProvider,
-    SupabaseConfig config = SupabaseConfig.fromEnvironment,
   }) : _dio =
            dio ??
-           DioFactory.create(
-             company: CompanyConfig('pack'),
-             secureStorage: SecureStorageService(),
-             baseUrl: '${config.url}/rest/v1',
-             apiKey: config.anonKey,
-           ),
+           _defaultDio(),
        _tokenProvider = tokenProvider;
+
+  /// Explicit-arg composition (APP-CONFIG-MIGRATE M2): callers pass [dio]
+  /// (injection/tests always do); a bare construction resolves the config
+  /// fail-closed — StateError without the SUPABASE_URL / SUPABASE_ANON_KEY
+  /// dart-defines, never an empty base URL.
+  static Dio _defaultDio() {
+    final config = SupabaseConfig.resolve();
+    return DioFactory.create(
+      company: CompanyConfig('pack'),
+      secureStorage: SecureStorageService(),
+      baseUrl: '${config.url}/rest/v1',
+      apiKey: config.anonKey,
+    );
+  }
 
   /// Columns rendered by the contact section — exactly what
   /// [ContactAdminMessage] parses, nothing more.

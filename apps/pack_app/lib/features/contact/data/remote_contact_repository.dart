@@ -11,10 +11,10 @@ import 'contact_repository.dart';
 /// Pins the contact flow's contract: route `/pack-contact`, reference key
 /// `ref` (the `ref` column default composes `CT-<year>-<seq>`).
 class PackContactApiClient {
-  PackContactApiClient({
-    Dio? dio,
-    SupabaseConfig config = SupabaseConfig.fromEnvironment,
-  }) : _fn = EdgeFnClient('/pack-contact', dio: dio, config: config);
+  /// [config] rides through to [EdgeFnClient] — omitted means
+  /// `SupabaseConfig.resolve()` (fail-closed, no committed defaults).
+  PackContactApiClient({Dio? dio, SupabaseConfig? config})
+    : _fn = EdgeFnClient('/pack-contact', dio: dio, config: config);
 
   final EdgeFnClient _fn;
 
