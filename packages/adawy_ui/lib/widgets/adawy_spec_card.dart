@@ -37,10 +37,14 @@ class AdawySpecCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Text(
-                        entry.value,
-                        style: tt.titleSmall,
-                        textDirection: TextDirection.ltr,
+                      Flexible(
+                        child: Text(
+                          entry.value,
+                          style: tt.titleSmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: TextDirection.ltr,
+                        ),
                       ),
                     ],
                   ),

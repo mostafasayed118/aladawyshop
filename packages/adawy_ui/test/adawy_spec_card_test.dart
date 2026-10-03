@@ -39,4 +39,27 @@ void main() {
     final value = tester.widget<Text>(find.text('12'));
     expect(value.textDirection, TextDirection.ltr);
   });
+
+  testWidgets('AdawySpecCard long value does not overflow a narrow surface',
+      (tester) async {
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      host(
+        // AHEM test-font metrics: every char renders fontSize-wide, so this
+        // value (43 chars) overflows an unflexed Text on a 375px surface.
+        const AdawySpecCard(
+          specs: {'Code': 'XL-4071-REINFORCED-BAG-HANDLE-EXPORT-GRADE'},
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.text('XL-4071-REINFORCED-BAG-HANDLE-EXPORT-GRADE'),
+      findsOneWidget,
+    );
+  });
 }
