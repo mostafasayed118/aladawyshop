@@ -50,12 +50,25 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
       await m.createTable(quoteItems);
       await m.createTable(cartDraft);
       await m.createTable(quoteDraft);
+      // SHOP-DBINDEX (GROUP-HARDEN G2): the migrator's createTable does NOT
+      // create @TableIndex-declared indexes (verified in drift's
+      // migration.dart) — fresh installs silently lacked ALL of them. Every
+      // declared index is created explicitly here and in the v2 upgrade arm
+      // below (the only other place these tables are created fresh).
+      await m.createIndex(productsCompanyIdx);
+      await m.createIndex(quotesCompanyIdx);
+      await m.createIndex(quoteItemsCompanyQuoteIdx);
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.createTable(products);
         await m.createTable(quotes);
         await m.createTable(quoteItems);
+        // SHOP-DBINDEX: v1 devices upgrading here create the tables fresh —
+        // the indexes must ride along (same createTable gap as onCreate).
+        await m.createIndex(productsCompanyIdx);
+        await m.createIndex(quotesCompanyIdx);
+        await m.createIndex(quoteItemsCompanyQuoteIdx);
       }
       // v2 devices hold the old `image` column; fresh v1→v4 creates the
       // new schema directly. Rename is safe only coming from v2.
