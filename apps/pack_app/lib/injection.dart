@@ -21,29 +21,25 @@ final sl = GetIt.instance;
 /// The admin console (Task 5.7) ALWAYS needs the live backend + a Supabase
 /// Auth admin account: there is no mock admin and no PIN anymore.
 ///
-/// Backend configuration arrives ONLY via `--dart-define`
-/// (`SupabaseConfig.resolve()` — no defaults, fails closed at boot);
-/// tests pass [supabaseOverride] the same way shop passes its
+/// The shared prologue lives in `initCoreDI` (CORE-BOOTSTRAP B2) — this file
+/// only registers its result into the app locator and keeps the pack-owned
+/// feature registrations. Backend configuration arrives ONLY via
+/// `--dart-define` (`SupabaseConfig.resolve()` — no defaults, fails closed
+/// at boot); tests pass [supabaseOverride] the same way shop passes its
 /// `supabaseOverride` (shop_app SHOP-PROD 3cdb007 — mirrors `dbOverride`).
 const _useRemoteApi = bool.fromEnvironment('PACK_USE_REMOTE_API');
 
 Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
-  // Tenant identity: this binary IS the tenant (multitenancy.md §5).
-  final company = CompanyConfig('pack');
-  sl.registerSingleton<CompanyConfig>(company);
-  sl.registerLazySingleton(SecureStorageService.new);
-  final supabase = supabaseOverride ?? SupabaseConfig.resolve();
-  sl.registerSingleton<SupabaseConfig>(supabase);
-  // Single Dio with the shared interceptor chain (apikey/auth/company/retry).
-  // Previously bare Dio() here + in PackApiClient/PackAdminRepository skipped
-  // every interceptor — same project, two networking behaviors.
-  final dio = DioFactory.create(
-    company: company,
-    secureStorage: sl<SecureStorageService>(),
-    baseUrl: '${supabase.url}/functions/v1',
-    apiKey: supabase.anonKey,
-  );
-  sl.registerSingleton<Dio>(dio);
+  final core = await initCoreDI('pack', supabaseOverride: supabaseOverride);
+  sl.registerSingleton<CompanyConfig>(core.company);
+  sl.registerLazySingleton<SecureStorageService>(() => core.secureStorage);
+  sl.registerSingleton<SupabaseConfig>(core.supabase);
+  sl.registerSingleton<Dio>(core.dio);
+  final supabase = core.supabase;
+  // Feature registrations stay pack-owned. The admin repo builds its own
+  // /rest/v1 Dio below (previously bare Dio() here + in
+  // PackApiClient/PackAdminRepository skipped every interceptor — same
+  // project, two networking behaviors).
   sl.registerLazySingleton<PackRepository>(
     () => _useRemoteApi
         ? RemotePackRepository(PackApiClient(dio: sl<Dio>(), config: supabase))
