@@ -4,11 +4,11 @@ import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_core/adawy_core.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'shared/config/shop_endpoints.dart';
+import 'shared/config/shop_supabase_config.dart';
 import 'shared/auth/shop_auth_uid.dart';
 import 'shared/locale/locale_cubit.dart';
 import 'data/database/app_database.dart';
@@ -29,25 +29,34 @@ import 'features/sync/presentation/cubit/sync_cubit.dart';
 final sl = GetIt.instance;
 
 /// Composition root — the ONLY place that knows concrete values:
-/// tenant slug, demo credentials (DEMO-ONLY, see below), endpoints, DB file.
+/// tenant slug, endpoints, DB file.
+///
+/// Backend configuration arrives ONLY via `--dart-define`
+/// (`ShopSupabaseConfig.resolve()` — no defaults, fails closed at boot);
+/// tests pass [supabaseOverride] the same way they pass [dbOverride].
+/// Demo-gate autofill credentials are define-injected (SHOP_DEMO_*),
+/// empty by default — the Supabase client is the real sign-in path.
 ///
 /// Tests pass [dbOverride] (in-memory) so `path_provider` is never touched
 /// under `flutter test` (no platform channels there).
-Future<void> initDI({AppDatabase? dbOverride}) async {
+Future<void> initDI({
+  AppDatabase? dbOverride,
+  SupabaseConfig? supabaseOverride,
+}) async {
   // Tenant identity: this binary IS the tenant (multitenancy.md §5).
   final company = CompanyConfig('supplies');
   sl.registerSingleton<CompanyConfig>(company);
 
   sl.registerLazySingleton(SecureStorageService.new);
 
-  // DEMO-ONLY credentials — same values as the frozen demo gate. Gated by
-  // kDebugMode: a const condition const-folds, so the literals are ABSENT
-  // from release binaries (audit #5) — release autofills nothing.
-  // Production replaces this with `envied` secrets (T13).
+  // Demo-gate autofill credentials — define-injected (SHOP_DEMO_EMAIL /
+  // SHOP_DEMO_PASSWORD / SHOP_DEMO_OTP), EMPTY by default: a stock build
+  // autofills nothing (fail-closed, prod-composition). The literals live
+  // only in the operator's gitignored `.env`; never commit them.
   const authConfig = AuthConfig(
-    demoEmail: kDebugMode ? 'demo@adawygroup.com' : '',
-    demoPassword: kDebugMode ? 'Adawy#2026' : '',
-    demoOtp: kDebugMode ? '123456' : '',
+    demoEmail: String.fromEnvironment('SHOP_DEMO_EMAIL'),
+    demoPassword: String.fromEnvironment('SHOP_DEMO_PASSWORD'),
+    demoOtp: String.fromEnvironment('SHOP_DEMO_OTP'),
   );
   sl.registerSingleton<AuthConfig>(authConfig);
   sl.registerLazySingleton(
@@ -68,13 +77,14 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
     () => LocaleCubit(store: const SharedPrefsLocaleStore()),
   );
 
-  // Sync stack — every endpoint from config, never hardcoded.
-  // Live Supabase backend (project `aladawyshop`). The anon key rides the
-  // Dio `apikey` header; Supabase rejects requests without it.
-  const endpoints = ShopEndpoints.supabase;
-  sl.registerSingleton<ShopEndpoints>(endpoints);
-  const supabase = SupabaseConfig.fromEnvironment;
+  // Sync stack — every endpoint from config, never hardcoded. The Supabase
+  // config is resolved from dart-defines (fails closed when missing) and
+  // the endpoints base URL comes FROM it; the anon key rides the Dio
+  // `apikey` header; Supabase rejects requests without it.
+  final supabase = supabaseOverride ?? ShopSupabaseConfig.resolve();
   sl.registerSingleton<SupabaseConfig>(supabase);
+  final endpoints = ShopEndpoints.supabase(supabase.url);
+  sl.registerSingleton<ShopEndpoints>(endpoints);
   final dio = DioFactory.create(
     company: company,
     secureStorage: sl<SecureStorageService>(),

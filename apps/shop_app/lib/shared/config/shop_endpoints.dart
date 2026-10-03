@@ -5,9 +5,9 @@
 /// The publishable/anon key is the only Supabase key allowed client-side —
 /// RLS is the security boundary, never the key.
 ///
-/// [demo] points at a host that does not exist: it is the frozen placeholder
-/// the app shipped with. [supabase] is the real backend (project
-/// `aladawyshop`, org xplufhuviusztfcfhfrz).
+/// The base URL is NOT stored here: it comes from `SupabaseConfig`
+/// (`ShopSupabaseConfig.resolve()`), so a build without its dart-defines
+/// fails closed instead of shipping a placeholder host.
 class ShopEndpoints {
   final String baseUrl;
   final String pushPath;
@@ -33,18 +33,11 @@ class ShopEndpoints {
     this.couponsPath = '/rest/v1/coupons',
   });
 
-  /// Frozen placeholder — no sync backend behind it. Kept so the original
-  /// demo wiring still resolves.
-  static const demo = ShopEndpoints(
-    baseUrl: 'https://sync.adawygroup.com',
-    pushPath: '/sync/outbox',
-    pullPath: '/sync/pull',
-  );
-
-  /// Live Supabase project. The anon key travels in the `apikey` header, not
-  /// in the URL, so it is injected by the Dio factory rather than stored here.
-  static const supabase = ShopEndpoints(
-    baseUrl: 'https://luypziuvhstbqdrfdqkl.supabase.co',
+  /// Live Supabase endpoints for the given project base URL. The anon key
+  /// travels in the `apikey` header, not in the URL, so it is injected by
+  /// the Dio factory rather than stored here.
+  static ShopEndpoints supabase(String baseUrl) => ShopEndpoints(
+    baseUrl: baseUrl,
     pushPath: '/functions/v1/push_outbox_batch',
     pullPath: '/rest/v1/rpc/get_products_for_company',
   );
