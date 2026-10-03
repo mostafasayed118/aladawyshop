@@ -1,5 +1,14 @@
 import 'package:dio/dio.dart';
 
+/// Typed transport failure (G1): the data layer maps raw Dio errors to this
+/// so presentation layers never import dio.
+class StaffDirectoryNetworkFailure implements Exception {
+  const StaffDirectoryNetworkFailure();
+
+  @override
+  String toString() => 'StaffDirectoryNetworkFailure';
+}
+
 /// user_companies roles (multitenancy.md §4).
 enum GroupRole { admin, manager, worker, viewer }
 
@@ -21,8 +30,8 @@ abstract class StaffDirectoryRepository {
   /// customer (no membership row).
   Future<GroupRole?> roleForGroup();
 
-  /// Throws on transport failures so the cubit can distinguish network
-  /// trouble from "not staff".
+  /// Throws [StaffDirectoryNetworkFailure] on transport failures so the
+  /// cubit can distinguish network trouble from "not staff".
   Future<bool> isStaff();
 }
 
@@ -37,10 +46,15 @@ class SupabaseStaffDirectoryRepository implements StaffDirectoryRepository {
 
   @override
   Future<GroupRole?> roleForGroup() async {
-    final res = await dio.get<List<dynamic>>(
-      '/rest/v1/user_companies',
-      queryParameters: {'select': 'role', 'company_id': 'eq.$companyId'},
-    );
+    final Response<List<dynamic>> res;
+    try {
+      res = await dio.get<List<dynamic>>(
+        '/rest/v1/user_companies',
+        queryParameters: {'select': 'role', 'company_id': 'eq.$companyId'},
+      );
+    } on DioException {
+      throw const StaffDirectoryNetworkFailure();
+    }
     final rows = res.data ?? const [];
     if (rows.isEmpty) return null;
     final first = rows.first;

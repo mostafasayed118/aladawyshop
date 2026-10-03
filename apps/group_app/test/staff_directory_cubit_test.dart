@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:group_app/features/auth/data/staff_directory_repository.dart';
@@ -12,11 +14,9 @@ class _FakeRepo implements StaffDirectoryRepository {
   @override
   Future<GroupRole?> roleForGroup() async {
     if (throws) {
-      // The cubit's contract: transport failures surface as DioException.
-      throw DioException(
-        requestOptions: RequestOptions(path: '/rest/v1/user_companies'),
-        type: DioExceptionType.connectionError,
-      );
+      // The cubit's contract: transport failures surface as the typed
+      // data-layer failure (dio never crosses into presentation).
+      throw const StaffDirectoryNetworkFailure();
     }
     return role;
   }
@@ -24,6 +24,23 @@ class _FakeRepo implements StaffDirectoryRepository {
   @override
   Future<bool> isStaff() async =>
       role == GroupRole.admin || role == GroupRole.manager;
+}
+
+class _ThrowingAdapter implements HttpClientAdapter {
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    throw DioException(
+      requestOptions: options,
+      type: DioExceptionType.connectionError,
+    );
+  }
 }
 
 void main() {
@@ -80,6 +97,19 @@ void main() {
     expect(cubit.state.status, StaffDirectoryStatus.initial);
     expect(cubit.state.isStaff, isFalse);
   });
+
+  test(
+    'data layer maps DioException to the typed failure (G1 boundary)',
+    () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.com'))
+        ..httpClientAdapter = _ThrowingAdapter();
+      final repo = SupabaseStaffDirectoryRepository(dio: dio);
+      await expectLater(
+        repo.roleForGroup(),
+        throwsA(isA<StaffDirectoryNetworkFailure>()),
+      );
+    },
+  );
 
   test('loading state is emitted before ready', () async {
     final states = <StaffDirectoryState>[];
