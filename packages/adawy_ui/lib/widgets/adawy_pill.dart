@@ -4,22 +4,48 @@ import 'package:flutter/material.dart';
 /// recipe used by category/badge chips across the apps. `bordered` renders
 /// the shop product-card overlay variant — solid scheme surface + accent
 /// border so it stays readable over any photo (no hardcoded colors).
+///
+/// CARD-UX: passing [onColor] selects the SOLID variant — bg [color], text
+/// [onColor] — for the strongest badge weight over photos (e.g. best-seller
+/// vs new). Both colors are scheme tokens handed in by the caller.
 class AdawyPill extends StatelessWidget {
   final String label;
   final Color color;
   final bool bordered;
+
+  /// Non-null → solid fill (bg [color], text [onColor]); overrides `bordered`.
+  final Color? onColor;
 
   const AdawyPill({
     super.key,
     required this.label,
     required this.color,
     this.bordered = false,
+    this.onColor,
   });
 
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final solid = onColor;
+    if (solid != null) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: Text(
+          label,
+          style: tt.labelSmall?.copyWith(
+            color: solid,
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      );
+    }
     if (bordered) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

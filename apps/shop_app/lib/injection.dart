@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'shared/config/shop_endpoints.dart';
 import 'shared/auth/shop_auth_uid.dart';
+import 'shared/locale/locale_cubit.dart';
 import 'data/database/app_database.dart';
 import 'data/repositories/repositories.dart';
 import 'data/repositories/cart_draft_repository.dart';
@@ -59,6 +60,12 @@ Future<void> initDI({AppDatabase? dbOverride}) async {
   );
   sl.registerFactory(
     () => AuthCubit(sl<AuthRepository>(), sl<SecureStorageService>()),
+  );
+
+  // CATALOG-UX round 4: the AR/EN switcher — one cubit drives MaterialApp's
+  // locale; the choice persists per device (fail-closed shared prefs).
+  sl.registerLazySingleton(
+    () => LocaleCubit(store: const SharedPrefsLocaleStore()),
   );
 
   // Sync stack — every endpoint from config, never hardcoded.

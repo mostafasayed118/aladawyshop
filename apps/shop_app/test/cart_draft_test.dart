@@ -10,6 +10,7 @@ import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/data/repositories/cart_draft_repository.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/quote/services/coupon_engine.dart';
 
 /// S-15 G1 (TASK CART-DRAFT) gates: the draft survives process death/restart,
 /// restore re-resolves FRESH shelf prices, unknown codes prune silently,
@@ -93,7 +94,10 @@ void main() {
           products: ProductRepository(db: db2, company: company),
           saveDebounce: const Duration(milliseconds: 10),
         );
-        await cart2.restore();
+        // CATALOG-UX round 3: restore returns the restored count — the boot
+        // snackbar's contract (1 line kept here).
+        final restored = await cart2.restore();
+        expect(restored, 1);
         expect(cart2.state.lines, hasLength(1));
         expect(cart2.state.lines.single.product.code, '229');
         expect(cart2.state.lines.single.qty, 2);
@@ -103,19 +107,27 @@ void main() {
       },
     );
 
-    test('v4 → v7 upgrade creates the draft table (+note) and quote note', () async {
+    test('v4 → v10 upgrade creates the draft tables and quote note', () async {
       // Simulate a REAL v4 device: current schema minus every later addition
-      // (v4-tail cursor, v5 draft table, T2a note column), with drift's
-      // version marker (user_version pragma) rewound — so the reopen performs
-      // a true v4 → v7 onUpgrade, not onCreate. The v4 path CREATES cart_draft
+      // (v4-tail cursor, v5 draft table, T2a note column, B10-1 customer
+      // columns, B11-1 quote_draft), with drift's version marker
+      // (user_version pragma) rewound — so the reopen performs a true
+      // v4 → v9 onUpgrade, not onCreate. The v4 path CREATES cart_draft
       // fresh (note included) — the T2b column add is for v5/v6 devices only.
       final db1 = AppDatabase(NativeDatabase(File(dbPath)));
       await seedSupplies(db1, company);
       await db1.customStatement('DROP TABLE cart_draft');
+      await db1.customStatement('DROP TABLE quote_draft');
       await db1.customStatement(
         'ALTER TABLE sync_meta DROP COLUMN last_pull_id',
       );
       await db1.customStatement('ALTER TABLE quote_items DROP COLUMN note');
+      await db1.customStatement('ALTER TABLE quotes DROP COLUMN customer_name');
+      await db1.customStatement('ALTER TABLE quotes DROP COLUMN customer_phone');
+      // B11-6 (v10): delivery texts join the rewind (same duplicate-column
+      // guard rule as every addColumn migration).
+      await db1.customStatement('ALTER TABLE quotes DROP COLUMN delivery_address');
+      await db1.customStatement('ALTER TABLE quotes DROP COLUMN delivery_slot');
       await db1.customStatement('PRAGMA user_version = 4');
       await db1.close();
 
@@ -191,17 +203,24 @@ void main() {
     });
 
     test(
-      'T2b: v6 → v7 upgrade adds cart_draft.note additively; old rows load',
+      'T2b: v6 → v10 upgrade adds cart_draft.note additively; old rows load',
       () async {
         // Simulate a REAL v6 device (T2a shipped it): note column absent from
-        // cart_draft, version marker rewound — the reopen performs a true
-        // v6 → v7 onUpgrade, and the pre-note row must load with note null.
+        // cart_draft, B10-1 customer columns absent from quotes, B11-1
+        // quote_draft absent, version marker rewound — the reopen performs a
+        // true v6 → v9 onUpgrade, and the pre-note row must load with note
+        // null.
         final db1 = AppDatabase(NativeDatabase(File(dbPath)));
         await seedSupplies(db1, company);
         await DriftCartDraftStore(
           db1,
         ).replaceAll([(code: '229', qty: 2, note: null)]);
         await db1.customStatement('ALTER TABLE cart_draft DROP COLUMN note');
+        await db1.customStatement('ALTER TABLE quotes DROP COLUMN customer_name');
+        await db1.customStatement('ALTER TABLE quotes DROP COLUMN customer_phone');
+        await db1.customStatement('ALTER TABLE quotes DROP COLUMN delivery_address');
+        await db1.customStatement('ALTER TABLE quotes DROP COLUMN delivery_slot');
+        await db1.customStatement('DROP TABLE quote_draft');
         await db1.customStatement('PRAGMA user_version = 6');
         await db1.close();
 
@@ -218,6 +237,97 @@ void main() {
         await cart.restore();
         expect(cart.state.lines.single.note, isNull);
         await cart.close();
+        await db2.close();
+      },
+    );
+
+    test(
+      'B11-1: quote-level draft (coupon/delivery/customer) survives close/reopen',
+      () async {
+        // ── session 1: fill the quote-level fields + one line ──
+        final db1 = AppDatabase(NativeDatabase(File(dbPath)));
+        await seedSupplies(db1, company);
+        final store1 = DriftCartDraftStore(db1);
+        final cart1 = CartCubit(
+          drafts: store1,
+          products: ProductRepository(db: db1, company: company),
+          couponCatalog: () async => const [
+            CouponDefinition(code: 'SAVE25', kind: CouponKind.fixed, value: 25),
+          ],
+          saveDebounce: const Duration(milliseconds: 10),
+        );
+        cart1.add(byCode('229'));
+        await cart1.applyCoupon('SAVE25');
+        cart1.setDelivery(address: 'مدينة نصر', slotNote: 'بعد 5');
+        cart1.setCustomer(name: 'أحمد', phone: '01000000000');
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        await cart1.close();
+        await db1.close();
+
+        // ── session 2: restore brings EVERYTHING back (coupon re-resolves) ──
+        final db2 = AppDatabase(NativeDatabase(File(dbPath)));
+        final cart2 = CartCubit(
+          drafts: DriftCartDraftStore(db2),
+          products: ProductRepository(db: db2, company: company),
+          couponCatalog: () async => const [
+            CouponDefinition(code: 'SAVE25', kind: CouponKind.fixed, value: 25),
+          ],
+          saveDebounce: const Duration(milliseconds: 10),
+        );
+        await cart2.restore();
+        expect(cart2.state.lines, hasLength(1));
+        expect(cart2.state.coupon?.code, 'SAVE25');
+        expect(cart2.state.deliveryAddress, 'مدينة نصر');
+        expect(cart2.state.deliverySlotNote, 'بعد 5');
+        expect(cart2.state.customerName, 'أحمد');
+        expect(cart2.state.customerPhone, '01000000000');
+        await cart2.close();
+
+        // ── clear() deletes the quote-level row too (post-submit path) ──
+        final db3 = AppDatabase(NativeDatabase(File(dbPath)));
+        final store3 = DriftCartDraftStore(db3);
+        final cart3 = CartCubit(
+          drafts: store3,
+          products: ProductRepository(db: db3, company: company),
+          saveDebounce: const Duration(milliseconds: 10),
+        );
+        await cart3.restore();
+        cart3.clear();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(await store3.loadQuote(), isNull);
+        await cart3.close();
+        await db3.close();
+      },
+    );
+
+    test(
+      'B11-1: coupon restore degrades silently when the catalog rejects it',
+      () async {
+        final db1 = AppDatabase(NativeDatabase(File(dbPath)));
+        await seedSupplies(db1, company);
+        final store1 = DriftCartDraftStore(db1);
+        // Persist a quote draft whose coupon code no longer exists.
+        await store1.saveQuote((
+          couponCode: 'GONE',
+          deliveryAddress: 'مدينة نصر',
+          deliverySlotNote: null,
+          customerName: 'أحمد',
+          customerPhone: null,
+        ));
+        await db1.close();
+
+        final db2 = AppDatabase(NativeDatabase(File(dbPath)));
+        final cart2 = CartCubit(
+          drafts: DriftCartDraftStore(db2),
+          products: ProductRepository(db: db2, company: company),
+          couponCatalog: () async => const [], // catalog knows nothing
+          saveDebounce: const Duration(milliseconds: 10),
+        );
+        await cart2.restore(); // must not throw
+        expect(cart2.state.coupon, isNull); // coupon dropped
+        expect(cart2.state.deliveryAddress, 'مدينة نصر'); // rest survived
+        expect(cart2.state.customerName, 'أحمد');
+        await cart2.close();
         await db2.close();
       },
     );
@@ -311,8 +421,13 @@ void main() {
 /// about HOW OFTEN the cubit writes, not what Drift does with the write.
 class CountingDraftStore implements CartDraftStore {
   int saves = 0;
+
+  /// B11-1: quote-level writes counted SEPARATELY — the collapse assertions
+  /// are about line-table writes; the quote snapshot rides the same timer.
+  int quoteSaves = 0;
   int clears = 0;
   List<({String code, int qty, String? note})> last = const [];
+  QuoteLevelDraft? lastQuote;
 
   @override
   Future<List<({String code, int qty, String? note})>> load() async => last;
@@ -324,8 +439,18 @@ class CountingDraftStore implements CartDraftStore {
   }
 
   @override
+  Future<QuoteLevelDraft?> loadQuote() async => lastQuote;
+
+  @override
+  Future<void> saveQuote(QuoteLevelDraft data) async {
+    quoteSaves++;
+    lastQuote = data;
+  }
+
+  @override
   Future<void> clear() async {
     clears++;
     last = const [];
+    lastQuote = null;
   }
 }

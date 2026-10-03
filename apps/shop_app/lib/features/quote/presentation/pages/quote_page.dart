@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:adawy_core/adawy_core.dart';
@@ -13,6 +14,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:shop_app/injection.dart';
+import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
@@ -53,6 +55,17 @@ class _QuotePageState extends State<QuotePage> {
   final TextEditingController _addressCtrl = TextEditingController();
   final TextEditingController _slotCtrl = TextEditingController();
 
+  /// B10-1: optional customer identity — page-owned like the delivery
+  /// draft, read at _send time. B11-1: every keystroke ALSO mirrors into
+  /// the cubit (the quote-draft save) via `_setCustomer`.
+  final TextEditingController _customerNameCtrl = TextEditingController();
+  final TextEditingController _customerPhoneCtrl = TextEditingController();
+
+  /// B11-7: recent-customer suggestions — distinct names off the local
+  /// quote history, newest first, loaded once per page mount.
+  final FocusNode _customerNameFocus = FocusNode();
+  List<String> _recentCustomers = const [];
+
   /// Last apply failed against the catalog — the field shows the invalid
   /// line until a successful apply (or an applied coupon) supersedes it.
   bool _couponRejected = false;
@@ -63,6 +76,23 @@ class _QuotePageState extends State<QuotePage> {
     final cart = context.read<CartCubit>().state;
     _addressCtrl.text = cart.deliveryAddress ?? '';
     _slotCtrl.text = cart.deliverySlotNote ?? '';
+    // B11-1: customer identity hydrates the same way (restore may have
+    // resurrected a persisted quote draft before the page opened).
+    _customerNameCtrl.text = cart.customerName ?? '';
+    _customerPhoneCtrl.text = cart.customerPhone ?? '';
+    unawaited(_loadRecentCustomers());
+  }
+
+  /// B11-7: distinct customer names off the local history. Silent on any
+  /// failure — suggestions are a convenience, never a blocking surface.
+  Future<void> _loadRecentCustomers() async {
+    try {
+      final names = await sl<QuoteRepository>().distinctCustomerNames();
+      if (!mounted) return;
+      setState(() => _recentCustomers = names);
+    } catch (_) {
+      // offline/early-shutdown — the field just has no suggestions.
+    }
   }
 
   /// Stable client quote id for the current _send attempt cycle (S-15 G7):
@@ -120,6 +150,9 @@ class _QuotePageState extends State<QuotePage> {
     _couponCtrl.dispose();
     _addressCtrl.dispose();
     _slotCtrl.dispose();
+    _customerNameFocus.dispose();
+    _customerNameCtrl.dispose();
+    _customerPhoneCtrl.dispose();
     super.dispose();
   }
 
@@ -154,6 +187,18 @@ class _QuotePageState extends State<QuotePage> {
       address: address.isEmpty ? null : address,
       slotNote: slot.isEmpty ? null : slot,
       fee: cubit.state.deliveryFee,
+    );
+  }
+
+  /// B11-1: mirrors BOTH customer texts into the cubit on every keystroke
+  /// (same sibling pattern as [_setDelivery]) — that's what rides the
+  /// debounced quote-draft save now.
+  void _setCustomer(CartCubit cubit) {
+    final name = _customerNameCtrl.text;
+    final phone = _customerPhoneCtrl.text;
+    cubit.setCustomer(
+      name: name.isEmpty ? null : name,
+      phone: phone.isEmpty ? null : phone,
     );
   }
 
@@ -229,8 +274,13 @@ class _QuotePageState extends State<QuotePage> {
     }
   }
 
-  Future<void> _send(CartCubit cart, bool wholesale) async {
-    setState(() {
+  /// B10-1: blank → null so the payload key stays clean.
+  String? _blankNull(String v) {
+    final t = v.trim();
+    return t.isEmpty ? null : t;
+  }
+
+  Future<void> _send(CartCubit cart, bool wholesale) async {    setState(() {
       _sending = true;
       _error = null;
     });
@@ -248,10 +298,14 @@ class _QuotePageState extends State<QuotePage> {
       final quoteId = await cart.submitQuote(
         wholesale: wholesale,
         quoteId: _pendingQuoteId,
+        // B10-1: optional customer identity — trimmed + null-when-blank.
+        customerName: _blankNull(_customerNameCtrl.text),
+        customerPhone: _blankNull(_customerPhoneCtrl.text),
       );
       // Success closes the attempt cycle — the next send mints a fresh id.
       _pendingQuoteId = null;
       cart.clear();
+      _clearEntryFields();
       if (!mounted) return;
       // Trigger 4 (§3): debounced push 2s after the local write.
       final sync = context.read<SyncCubit>();
@@ -316,6 +370,66 @@ class _QuotePageState extends State<QuotePage> {
     }
   }
 
+  /// B11-1: the entry controllers reset WITH the cubit's clear() — the draft
+  /// store row is gone, so the visible texts must not linger (they would
+  /// re-persist stale values on the next keystroke via the mirror methods).
+  void _clearEntryFields() {
+    _couponRejected = false;
+    _couponCtrl.clear();
+    _addressCtrl.clear();
+    _slotCtrl.clear();
+    _customerNameCtrl.clear();
+    _customerPhoneCtrl.clear();
+  }
+
+  /// CATALOG-UX round 5 / S-11 (revived): clear-all with a one-tap undo —
+  /// the pre-clear lines come straight back via addQty (their quantities
+  /// already satisfied the floors when they were set). The undo re-add rides
+  /// the debounced draft save, so persistence converges on its own.
+  void _clearAllWithUndo(CartCubit cart) {
+    final snapshot = [...cart.state.lines];
+    cart.clear();
+    _clearEntryFields();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(context.str.cartCleared),
+        action: SnackBarAction(
+          label: context.str.undo,
+          onPressed: () {
+            for (final l in snapshot) {
+              cart.addQty(l.product, l.qty);
+              // CATALOG-UX round 8: addQty can't carry the note — restore
+              // it explicitly or the undo silently loses it.
+              if (l.note != null) cart.setNote(l.product.code, l.note);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  /// CATALOG-UX round 8: single-line delete with the SAME one-tap undo as
+  /// the S-11 clear-all — a mis-tap on the row's trash icon is recoverable.
+  void _removeLineWithUndo(CartCubit cart, CartLine l) {
+    cart.remove(l.product.code);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          context.str.quoteLineRemoved(
+            context.str.productName(l.product.nameAr, l.product.nameEn),
+          ),
+        ),
+        action: SnackBarAction(
+          label: context.str.undo,
+          onPressed: () {
+            cart.addQty(l.product, l.qty);
+            if (l.note != null) cart.setNote(l.product.code, l.note);
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final str = context.str;
@@ -335,6 +449,16 @@ class _QuotePageState extends State<QuotePage> {
               return Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // CATALOG-UX round 5 / S-11: clear-all with a one-tap
+                  // undo — the pre-clear lines return via addQty (captured
+                  // quantities already satisfy the floors).
+                  IconButton(
+                    tooltip: str.cartClearAll,
+                    icon: const Icon(Icons.delete_sweep_outlined),
+                    onPressed: cart.lines.isEmpty
+                        ? null
+                        : () => _clearAllWithUndo(cubit),
+                  ),
                   IconButton(
                     tooltip: str.pdfPreview,
                     icon: const Icon(Icons.picture_as_pdf_outlined),
@@ -386,18 +510,26 @@ class _QuotePageState extends State<QuotePage> {
             );
           }
           final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
-          return Column(
-            children: [
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: Text(
-                    _error!,
-                    style: tt.bodySmall?.copyWith(color: scheme.error),
+          // 2026-10-06 device fix: with the on-screen keyboard up the body
+          // shrinks to ~433px on a 360dp phone, where the coupon/delivery/
+          // totals footer no longer fits under the list — the Column overflowed
+          // (yellow-stripes assertion). Page-level scroll keeps the footer
+          // reachable (standard form-page behavior); the row list itself
+          // never scrolls (shrinkWrap + NeverScrollable physics).
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: Text(
+                      _error!,
+                      style: tt.bodySmall?.copyWith(color: scheme.error),
+                    ),
                   ),
-                ),
-              Expanded(
-                child: ListView.separated(
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   itemCount: cart.lines.length,
                   separatorBuilder: (_, _) =>
@@ -405,7 +537,6 @@ class _QuotePageState extends State<QuotePage> {
                   itemBuilder: (_, i) =>
                       _line(context, cubit, cart.lines[i], strategy),
                 ),
-              ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.xl),
                 child: GlassCard(
@@ -423,6 +554,102 @@ class _QuotePageState extends State<QuotePage> {
                                   ? CouponFieldStatus.invalid
                                   : CouponFieldStatus.none),
                         onSubmitted: (code) => _applyCoupon(cubit, code),
+                      ),
+                      // B10-1: optional customer identity — rides the
+                      // payload + PDF + history + the quote draft. Above the
+                      // delivery block: WHO the order is for comes before
+                      // WHERE it goes.
+                      // B11-7: RawAutocomplete over the local history's
+                      // distinct names — a repeat customer is one tap away.
+                      // Empty history = zero options = behaves as a plain
+                      // field (the overlay never opens).
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: RawAutocomplete<String>(
+                          textEditingController: _customerNameCtrl,
+                          focusNode: _customerNameFocus,
+                          optionsBuilder: (v) {
+                            final t = v.text.trim();
+                            return [
+                              for (final n in _recentCustomers)
+                                if (t.isEmpty || n.contains(t)) n,
+                            ].take(4);
+                          },
+                          onSelected: (n) {
+                            _customerNameCtrl.text = n;
+                            _setCustomer(cubit);
+                          },
+                          fieldViewBuilder:
+                              (
+                                context,
+                                ctrl,
+                                focus,
+                                onFieldSubmitted,
+                              ) => TextField(
+                                controller: ctrl,
+                                focusNode: focus,
+                                maxLength: maxDeliveryFieldLength,
+                                textInputAction: TextInputAction.next,
+                                onChanged: (_) => _setCustomer(cubit),
+                                decoration: InputDecoration(
+                                  labelText: str.quoteCustomerName,
+                                  isDense: true,
+                                  border: const OutlineInputBorder(),
+                                ),
+                              ),
+                          optionsViewBuilder:
+                              (context, onSelected, options) => Align(
+                                alignment: AlignmentDirectional.topStart,
+                                child: Material(
+                                  elevation: 4,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.sm,
+                                  ),
+                                  // Docs pattern: bounded box, NOT
+                                  // shrinkWrap/IntrinsicWidth — a ListView
+                                  // cannot compute intrinsic dimensions.
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 420,
+                                      maxHeight: 220,
+                                    ),
+                                    child: ListView.builder(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: AppSpacing.xs,
+                                      ),
+                                      itemCount: options.length,
+                                      itemBuilder: (_, i) {
+                                        final n = options.elementAt(i);
+                                        return ListTile(
+                                          dense: true,
+                                          leading: const Icon(
+                                            Icons.person_rounded,
+                                          ),
+                                          title: Text(
+                                            n,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          onTap: () => onSelected(n),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ),
+                        ),
+                      ),
+                      TextField(
+                        controller: _customerPhoneCtrl,
+                        maxLength: maxDeliveryFieldLength,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
+                        onChanged: (_) => _setCustomer(cubit),
+                        decoration: InputDecoration(
+                          labelText: str.quoteCustomerPhone,
+                          isDense: true,
+                          border: const OutlineInputBorder(),
+                        ),
                       ),
                       // SHOP-CLOSE-LOOP: delivery draft entry — address +
                       // slot note ride the payload; both capped at the
@@ -456,25 +683,40 @@ class _QuotePageState extends State<QuotePage> {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      Row(
+                      // CATALOG-UX round 2: Wrap, not Row — at phone width
+                      // (390) the label + tier chip + money refused to fit
+                      // one line and overflowed; now the money wraps to its
+                      // own line instead of painting off-card. spaceBetween
+                      // keeps the wide layout identical (label+chip | total).
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(str.total, style: tt.titleMedium),
-                          const SizedBox(width: AppSpacing.sm),
-                          // TASK 34-S4: the active tier rides beside the total —
-                          // a price without its tier is ambiguous. It follows
-                          // the catalog switch (the context.select above is the
-                          // single source); flipping it there reprices and
-                          // relabels this chip together.
-                          Chip(
-                            label: Text(wholesale ? str.wholesale : str.retail),
-                            visualDensity: VisualDensity.compact,
-                            labelStyle: tt.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                            backgroundColor: scheme.surfaceContainerHighest
-                                .withValues(alpha: 0.6),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(str.total, style: tt.titleMedium),
+                              const SizedBox(width: AppSpacing.sm),
+                              // TASK 34-S4: the active tier rides beside the total —
+                              // a price without its tier is ambiguous. It follows
+                              // the catalog switch (the context.select above is the
+                              // single source); flipping it there reprices and
+                              // relabels this chip together.
+                              Chip(
+                                label: Text(
+                                  wholesale ? str.wholesale : str.retail,
+                                ),
+                                visualDensity: VisualDensity.compact,
+                                labelStyle: tt.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                backgroundColor: scheme.surfaceContainerHighest
+                                    .withValues(alpha: 0.6),
+                              ),
+                            ],
                           ),
-                          const Spacer(),
                           // SHOP-CLIENT: display-only payable = subtotal −
                           // coupon discount + delivery fee (equals the plain
                           // total when neither is set).
@@ -565,6 +807,7 @@ class _QuotePageState extends State<QuotePage> {
                 ),
               ),
             ],
+          ),
           );
         },
       ),
@@ -609,23 +852,41 @@ class _QuotePageState extends State<QuotePage> {
                       '#${p.code} • ${formatEgp(price)} ${str.egp}',
                       style: tt.bodySmall,
                     ),
+                    // B9-1: preemptive floor hint — the worker should not
+                    // discover the min order at submit time (S-15 block).
+                    // Same copy/style as the detail page; hidden when it
+                    // doesn't constrain (minQty/qtyMultiple == 1 is noise).
+                    if (p.minQty > 1 || p.qtyMultiple > 1)
+                      Text(
+                        '${str.minOrder('${p.minQty}', str.unitLabel(p.unit))}'
+                        '${p.qtyMultiple > 1 ? ' • ${str.qtyMultipleOf('${p.qtyMultiple}')}' : ''}',
+                        style: tt.labelMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                   ],
                 ),
               ),
               IconButton(
-                tooltip: str.remove,
+                // CATALOG-UX round 8: was str.remove — the minus button is
+                // NOT delete; the wrong a11y label read "delete" to screen
+                // readers and sighted users hovering it.
+                tooltip: str.qtyDecrease,
                 icon: const Icon(Icons.remove_circle_outline_rounded),
                 onPressed: () => cubit.setQty(p.code, l.qty - 1),
               ),
               Text('${l.qty}', style: tt.titleMedium),
+              // B9-5: the plus twin of the minus tooltip — screen readers
+              // announce the action, not an unlabeled icon.
               IconButton(
+                tooltip: str.qtyIncrease,
                 icon: const Icon(Icons.add_circle_outline_rounded),
                 onPressed: () => cubit.setQty(p.code, l.qty + 1),
               ),
               IconButton(
                 tooltip: str.remove,
                 icon: const Icon(Icons.delete_outline_rounded),
-                onPressed: () => cubit.remove(p.code),
+                onPressed: () => _removeLineWithUndo(cubit, l),
               ),
             ],
           ),

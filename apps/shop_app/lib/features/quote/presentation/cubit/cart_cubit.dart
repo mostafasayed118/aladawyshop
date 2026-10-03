@@ -63,6 +63,12 @@ class CartState extends Equatable {
   final String? deliverySlotNote;
   final double? deliveryFee;
 
+  /// B10-1: optional customer identity — same in-memory treatment as the
+  /// delivery draft (rides the submit payload; survives restore via
+  /// copyWith preservation; not persisted across process death).
+  final String? customerName;
+  final String? customerPhone;
+
   /// copyWith sentinel — lets explicit nulls CLEAR an optional field while
   /// omitted ones keep the current value.
   static const Object _unset = Object();
@@ -72,6 +78,8 @@ class CartState extends Equatable {
     this.deliveryAddress,
     this.deliverySlotNote,
     this.deliveryFee,
+    this.customerName,
+    this.customerPhone,
   });
 
   int get count => lines.fold(0, (n, l) => n + l.qty);
@@ -96,9 +104,7 @@ class CartState extends Equatable {
   double payable(PriceStrategy s, {DateTime? now}) {
     final fee = deliveryFee;
     final value =
-        total(s) -
-        discount(s, now: now) +
-        (fee != null && fee > 0 ? fee : 0);
+        total(s) - discount(s, now: now) + (fee != null && fee > 0 ? fee : 0);
     return value < 0 ? 0 : value;
   }
 
@@ -108,6 +114,8 @@ class CartState extends Equatable {
     Object? deliveryAddress = _unset,
     Object? deliverySlotNote = _unset,
     Object? deliveryFee = _unset,
+    Object? customerName = _unset,
+    Object? customerPhone = _unset,
   }) => CartState(
     lines: lines ?? this.lines,
     coupon: coupon == _unset ? this.coupon : coupon as CouponDefinition?,
@@ -120,6 +128,12 @@ class CartState extends Equatable {
     deliveryFee: deliveryFee == _unset
         ? this.deliveryFee
         : deliveryFee as double?,
+    customerName: customerName == _unset
+        ? this.customerName
+        : customerName as String?,
+    customerPhone: customerPhone == _unset
+        ? this.customerPhone
+        : customerPhone as String?,
   );
 
   @override
@@ -129,6 +143,8 @@ class CartState extends Equatable {
     deliveryAddress,
     deliverySlotNote,
     deliveryFee,
+    customerName,
+    customerPhone,
   ];
 }
 
@@ -173,7 +189,12 @@ class CartCubit extends Cubit<CartState> {
   /// [StateError] when the service was never wired (harness cubits).
   /// SHOP-CLOSE-LOOP: the applied coupon CODE + the delivery draft texts
   /// ride along (always-emit quote-level payload keys, null when absent).
-  Future<String> submitQuote({required bool wholesale, String? quoteId}) {
+  Future<String> submitQuote({
+    required bool wholesale,
+    String? quoteId,
+    String? customerName,
+    String? customerPhone,
+  }) {
     final service = quotes;
     if (service == null) {
       throw StateError('CartCubit.submitQuote: QuoteService not wired');
@@ -184,6 +205,10 @@ class CartCubit extends Cubit<CartState> {
       couponCode: state.coupon?.code,
       deliveryAddress: state.deliveryAddress,
       deliverySlot: state.deliverySlotNote,
+      // B10-1: page-owned fields win when provided (same shape as the
+      // delivery draft — the state carries what the page typed).
+      customerName: customerName ?? state.customerName,
+      customerPhone: customerPhone ?? state.customerPhone,
       quoteId: quoteId,
     );
   }
@@ -198,6 +223,26 @@ class CartCubit extends Cubit<CartState> {
       lines[i] = CartLine(
         product: p,
         qty: lines[i].qty + 1,
+        note: lines[i].note,
+      );
+    }
+    emit(CartState(lines: lines));
+    _scheduleDraftSave();
+  }
+
+  /// CATALOG-UX round 2: the detail-page stepper adds the CHOSEN quantity —
+  /// the line lands valid against the item's minQty/qtyMultiple floors
+  /// instead of failing them later in the quote page. Same note-keeping
+  /// bump as [add].
+  void addQty(Product p, int qty) {
+    final lines = [...state.lines];
+    final i = lines.indexWhere((l) => l.product.code == p.code);
+    if (i < 0) {
+      lines.add(CartLine(product: p, qty: qty));
+    } else {
+      lines[i] = CartLine(
+        product: p,
+        qty: lines[i].qty + qty,
         note: lines[i].note,
       );
     }
@@ -262,17 +307,23 @@ class CartCubit extends Cubit<CartState> {
   /// schema change).
   Future<void> applyCoupon(String code, {DateTime? now}) async {
     final fetch = couponCatalog;
-    final catalog = fetch == null
-        ? const <CouponDefinition>[]
-        : await fetch();
+    final catalog = fetch == null ? const <CouponDefinition>[] : await fetch();
     final def = CouponEngine.find(code, catalog: catalog);
     if (def == null) throw CouponFailure.invalid(code.trim());
     CouponEngine.ensureValid(def, now: now);
     emit(state.copyWith(coupon: def));
+    // B11-1: the applied coupon now persists (its CODE — the definition is
+    // re-resolved from the server catalog at restore).
+    _scheduleDraftSave();
   }
 
   /// SHOP-CLIENT: removes the applied coupon (display reverts to [CartState.total]).
-  void clearCoupon() => emit(state.copyWith(coupon: null));
+  void clearCoupon() {
+    emit(state.copyWith(coupon: null));
+    // B11-1: removal persists too — a restored draft must not resurrect a
+    // coupon the user explicitly cleared.
+    _scheduleDraftSave();
+  }
 
   /// SHOP-CLIENT: sets/clears the in-memory delivery draft — null clears a
   /// field. Never persisted (no DB columns). SHOP-CLOSE-LOOP: the address +
@@ -288,6 +339,17 @@ class CartCubit extends Cubit<CartState> {
         deliveryFee: fee,
       ),
     );
+    // B11-1: the delivery texts now persist (previously in-memory only —
+    // the doc comment above's "no DB columns" is superseded by quote_draft).
+    _scheduleDraftSave();
+  }
+
+  /// B11-1: mirrors the customer identity into the state (the page calls
+  /// this on every keystroke, same pattern as `_setDelivery`); null clears
+  /// a field. Persists via the same debounced quote-draft save.
+  void setCustomer({String? name, String? phone}) {
+    emit(state.copyWith(customerName: name, customerPhone: phone));
+    _scheduleDraftSave();
   }
 
   /// Submit-success clear (quote_page `_send` calls this ONLY after
@@ -311,14 +373,24 @@ class CartCubit extends Cubit<CartState> {
   /// SHOP-CLIENT: restore preserves the in-memory coupon + delivery draft
   /// (copyWith, not a fresh state) — they survive a restore; the coupon
   /// still dies with the process (no draft column, SERVER-NEEDED).
-  Future<void> restore() async {
+  ///
+  /// CATALOG-UX round 3: returns the restored line count (0 = nothing to
+  /// restore / all pruned) so the boot caller can show the one-line
+  /// "draft restored" snackbar without re-reading the state.
+  /// B11-1: also restores the quote-LEVEL draft (delivery texts + customer
+  /// identity + coupon) — coupon restore RE-RESOLVES the persisted code
+  /// against the server catalog via [applyCoupon]; any failure (offline,
+  /// expired, deleted) is swallowed and the coupon simply doesn't restore
+  /// (the server owns coupon truth). The draft row keeps the code so a
+  /// later successful apply path isn't needed — the user just retypes.
+  Future<int> restore() async {
     final drafts = this.drafts;
     final products = this.products;
-    if (drafts == null || products == null || isClosed) return;
+    if (drafts == null || products == null || isClosed) return 0;
     _hydrating = true;
     try {
       final rows = await drafts.load();
-      if (isClosed) return;
+      if (isClosed) return 0;
       final lines = <CartLine>[];
       final kept = <({String code, int qty, String? note})>[];
       for (final r in rows) {
@@ -329,10 +401,28 @@ class CartCubit extends Cubit<CartState> {
         // T2b: the draft row carries the note back into the line.
         lines.add(CartLine(product: p, qty: r.qty, note: r.note));
       }
-      emit(state.copyWith(lines: lines));
+      final quote = await drafts.loadQuote();
+      emit(
+        state.copyWith(
+          lines: lines,
+          deliveryAddress: quote?.deliveryAddress,
+          deliverySlotNote: quote?.deliverySlotNote,
+          customerName: quote?.customerName,
+          customerPhone: quote?.customerPhone,
+        ),
+      );
       if (kept.length != rows.length) {
         await drafts.replaceAll(kept);
       }
+      final couponCode = quote?.couponCode;
+      if (couponCode != null) {
+        try {
+          await applyCoupon(couponCode);
+        } on CouponFailure {
+          // expired/unknown at restore time — drop silently, keep the rest.
+        }
+      }
+      return lines.length;
     } finally {
       _hydrating = false;
     }
@@ -350,6 +440,17 @@ class CartCubit extends Cubit<CartState> {
           for (final l in state.lines)
             (code: l.product.code, qty: l.qty, note: l.note),
         ]),
+      );
+      // B11-1: the quote-level snapshot rides the SAME debounce window —
+      // one timer, both tables converge together (clear() deletes both).
+      unawaited(
+        drafts.saveQuote((
+          couponCode: state.coupon?.code,
+          deliveryAddress: state.deliveryAddress,
+          deliverySlotNote: state.deliverySlotNote,
+          customerName: state.customerName,
+          customerPhone: state.customerPhone,
+        )),
       );
     });
   }

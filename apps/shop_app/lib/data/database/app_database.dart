@@ -13,7 +13,7 @@ part 'app_database.g.dart';
 /// SyncSchemaDb` (core's narrow sync contract — see its doc for why plain
 /// `extends SyncDb` is impossible). The sync table implementations are
 /// core's own (`$SyncOutboxTable(this)`), so DDL stays single-sourced.
-@DriftDatabase(tables: [Products, Quotes, QuoteItems, CartDraft])
+@DriftDatabase(tables: [Products, Quotes, QuoteItems, CartDraft, QuoteDraft])
 class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
   AppDatabase(super.executor);
 
@@ -29,9 +29,16 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
   /// v4 = composite pull cursor (`sync_meta.last_pull_id`, core SyncDb v2),
   /// v5 = draft-cart durability (S-15 G1): additive `cart_draft(code, qty)`,
   /// v6 = per-line note (T2a): additive nullable `quote_items.note`,
-  /// v7 = draft note (T2b): additive nullable `cart_draft.note`.
+  /// v7 = draft note (T2b): additive nullable `cart_draft.note`,
+  /// v8 = customer identity (B10-1): additive nullable `quotes.customer_name`
+  ///      + `quotes.customer_phone` — pure addition, no rewrites.
+  /// v9 = quote-level draft (B11-1): additive single-row `quote_draft`
+  ///      (coupon code + delivery texts + customer identity) — pure addition.
+  /// v10 (B11-6): nullable `delivery_address`/`delivery_slot` on quotes —
+  ///      the server-side edit (update_quote) writes them and the pull
+  ///      mirrors them back; nullable, old rows stay null. Pure addition.
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -42,6 +49,7 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
       await m.createTable(quotes);
       await m.createTable(quoteItems);
       await m.createTable(cartDraft);
+      await m.createTable(quoteDraft);
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
@@ -82,6 +90,25 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
       // double-add and crash the upgrade (PM fix 2026-10-02).
       if (from >= 2 && from < 6) {
         await m.addColumn(quoteItems, quoteItems.note);
+      }
+      // B10-1 (v8): nullable customer identity on quotes — same guarded
+      // shape as the note column (a fresh v1 device creates the current
+      // def including both columns).
+      if (from >= 2 && from < 8) {
+        await m.addColumn(quotes, quotes.customerName);
+        await m.addColumn(quotes, quotes.customerPhone);
+      }
+      // B11-1 (v9): quote-level draft table — pure addition (like cartDraft
+      // at v5); every pre-existing row survives byte-identical.
+      if (from < 9) {
+        await m.createTable(quoteDraft);
+      }
+      // B11-6 (v10): nullable delivery texts on quotes — the update_quote
+      // pull mirrors them back (absent-safe applier). Same guarded shape as
+      // the v8 customer columns (fresh v1 creates the current def).
+      if (from >= 2 && from < 10) {
+        await m.addColumn(quotes, quotes.deliveryAddress);
+        await m.addColumn(quotes, quotes.deliverySlot);
       }
     },
   );

@@ -76,6 +76,18 @@ class Quotes extends Table {
   RealColumn get totalRetail => real().withDefault(const Constant(0))();
   RealColumn get totalWholesale => real().withDefault(const Constant(0))();
 
+  // B10-1: optional customer identity — nullable, old rows stay null; the
+  // PDF cover and the history search are the readers.
+  TextColumn get customerName => text().nullable()();
+  TextColumn get customerPhone => text().nullable()();
+
+  // B11-6: optional delivery texts — the server's update_quote writer owns
+  // them; the pull mirrors them back (absent-safe applier). Nullable, old
+  // rows stay null. NOT written by submitQuote (the cart draft carries the
+  // delivery texts until the server round-trips them).
+  TextColumn get deliveryAddress => text().nullable()();
+  TextColumn get deliverySlot => text().nullable()();
+
   IntColumn get createdAt => integer()();
 
   // ── sync link (sync-design.md §6 transactional entity) ──
@@ -108,6 +120,32 @@ class CartDraft extends Table {
 
   @override
   Set<Column> get primaryKey => {code};
+}
+
+/// B11-1: quote-LEVEL draft (one row) — the fields that ride the whole cart,
+/// not a line: coupon code + delivery texts + customer identity. Same
+/// posture as [CartDraft]: device-local, no company/user columns (the
+/// binary IS the tenant), survives logout, cleared ONLY on submit success.
+/// Coupon is stored as its CODE — restore re-resolves it against the
+/// server catalog (a persisted definition snapshot would be a bug, PM P2
+/// logic: the server owns coupon truth). Null fields = unset; a missing
+/// row = no quote-level draft at all.
+class QuoteDraft extends Table {
+  /// Pinned to 1 — single-row table.
+  IntColumn get id => integer()();
+
+  TextColumn get couponCode => text().nullable()();
+
+  TextColumn get deliveryAddress => text().nullable()();
+
+  TextColumn get deliverySlotNote => text().nullable()();
+
+  TextColumn get customerName => text().nullable()();
+
+  TextColumn get customerPhone => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }
 
 @TableIndex(

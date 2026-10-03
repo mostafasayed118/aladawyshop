@@ -54,13 +54,30 @@ class QuoteRepository {
 
   Future<List<Quote>> all() => (db.select(
     db.quotes,
-  )..where((t) => t.companyId.equals(company.companyId))).get();
+    // B11-7: newest first — the recent-customer autocomplete ranks by recency.
+  )..where((t) => t.companyId.equals(company.companyId))
+        ..orderBy([
+          (t) => OrderingTerm.desc(t.createdAt),
+        ])).get();
 
   Future<Quote?> byId(String id) =>
       (db.select(db.quotes)..where(
             (t) => t.companyId.equals(company.companyId) & t.id.equals(id),
           ))
           .getSingleOrNull();
+
+  /// B11-7: distinct non-blank customer names, NEWEST quote first — the
+  /// quote page's recent-customer suggestions. In-memory dedup (history is
+  /// small; a groupBy query buys nothing at this size).
+  Future<List<String>> distinctCustomerNames() async {
+    final rows = await all();
+    final seen = <String>{};
+    return [
+      for (final r in rows)
+        if (r.customerName?.trim().isNotEmpty ?? false)
+          if (seen.add(r.customerName!.trim())) r.customerName!.trim(),
+    ];
+  }
 
   /// QUOTES-LIFECYCLE (R2): persists server lifecycle statuses onto the local
   /// rows — ONLY ids present in [statuses]; rows the server did not return

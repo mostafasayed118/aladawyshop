@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/utils/search_highlight.dart';
 
 /// SHOP-CLIENT micro-fix: the old tint ladder was a hardcoded AR switch —
 /// the same AR category keys (DB values, mirrored by str.categoryLabel) now
@@ -26,10 +30,32 @@ Color _roleColor(_TintRole role, ColorScheme scheme) => switch (role) {
 };
 
 /// Tappable product card (grid cell). Tap → detail via `push` (wired by the
-/// page). Cart actions are T9 — this card shows info + tier price only.
-class ProductCard extends StatelessWidget {
+/// page) with a shared-element Hero flight on the photo; [+] adds to the
+/// quote cart with on-card confirmation feedback.
+///
+/// CARD-UX (2026-10-03): (1) add-feedback — the + flips to a check for ~1s
+/// with a selection haptic, because a silent tap read as "did it work?";
+/// (2) bestSeller renders the SOLID pill vs newItem's bordered one — same
+/// accent pills used to be visually indistinguishable; (3) retail mode
+/// advertises the item's real wholesale price under the retail one (B2B
+/// scanning without opening the detail page); (4) duplicate wholesale
+/// signals removed (the photo pill stays, the price-row icon is gone);
+/// (5) a hairline outline keeps white-background product photos from
+/// vanishing into the light-mode surface; (6) the unit left the code line
+/// (it already rides the price line); (7) one merged screen-reader label.
+class ProductCard extends StatefulWidget {
   final Product product;
   final PriceStrategy strategy;
+
+  /// Which tier is currently browsed — retail mode shows the wholesale
+  /// hint for wholesale items; wholesale mode IS the hint (main price).
+  final bool wholesaleTier;
+
+  /// CATALOG-UX round 2: the live search query — when it matches the
+  /// DISPLAYED name (Arabic-normalized), the matched characters highlight;
+  /// null/empty = plain name (no query context, e.g. quote screens).
+  final String? query;
+
   final VoidCallback onTap;
   final VoidCallback? onAdd;
   const ProductCard({
@@ -37,6 +63,8 @@ class ProductCard extends StatelessWidget {
     required this.product,
     required this.strategy,
     required this.onTap,
+    this.wholesaleTier = false,
+    this.query,
     this.onAdd,
   });
 
@@ -46,136 +74,291 @@ class ProductCard extends StatelessWidget {
     return [_roleColor(a, scheme), _roleColor(b, scheme)];
   }
 
+  /// Shared-element tag for the card→detail photo flight (store code is
+  /// unique per tenant, and the app is single-tenant per shell).
+  static String heroTag(String code) => 'product-image-$code';
+
+  @override
+  State<ProductCard> createState() => _ProductCardState();
+}
+
+class _ProductCardState extends State<ProductCard> {
+  /// Add-feedback state: true for ~0.9s after the tap (check icon), then
+  /// reverts. The timer is cancelled in [dispose] so widget tests never
+  /// end with a pending timer.
+  bool _added = false;
+  Timer? _addedRevert;
+
+  @override
+  void dispose() {
+    _addedRevert?.cancel();
+    super.dispose();
+  }
+
+  void _handleAdd() {
+    widget.onAdd?.call();
+    HapticFeedback.selectionClick();
+    setState(() => _added = true);
+    _addedRevert?.cancel();
+    _addedRevert = Timer(const Duration(milliseconds: 900), () {
+      if (mounted) setState(() => _added = false);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final accent = Theme.of(context).brightness == Brightness.dark
-        ? scheme.primary
-        : scheme.secondary;
-    final tint = tintFor(product.category, scheme);
-    final p = product;
-    return GlassCard(
-      highlight: p.bestSeller,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Real shelf imagery (D1) — photo block on top (site-style square
-            // when the cell is tall enough), badges overlaid so nothing
-            // covers them. FLEXIBLE, not fixed: wider window classes fit
-            // more columns → shorter cells — the photo absorbs the squeeze
-            // so texts never overflow (flutter_test AHEM fonts are the worst
-            // case). cacheWidth: the bundled webp is 600px; a card cell
-            // never needs more than ~300 decoded px.
-            Flexible(
-              child: Stack(
-                children: [
-                  AspectRatio(
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = dark ? scheme.primary : scheme.secondary;
+    // Solid-pill text color: must pair with the accent actually in use.
+    final onAccent = dark ? scheme.onPrimary : scheme.onSecondary;
+    final tint = ProductCard.tintFor(widget.product.category, scheme);
+    final p = widget.product;
+    final priceLine =
+        '${formatEgp(widget.strategy.price(p))} ${str.egp} / ${str.unitLabel(p.unit)}';
+    // CATALOG-UX round 2: the highlight range against the DISPLAYED name —
+    // null when there is no query or the hit was on the code/other-language
+    // name (the plain path keeps find.text and semantics untouched).
+    final displayName = str.productName(p.nameAr, p.nameEn);
+    final queryRange = (widget.query == null || widget.query!.trim().isEmpty)
+        ? null
+        : matchRange(displayName, widget.query!);
+    return Semantics(
+      container: true,
+      label: str.productSemanticLabel(str.productName(p.nameAr, p.nameEn), priceLine),
+      child: GlassCard(
+        highlight: p.bestSeller,
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: InkWell(
+          onTap: widget.onTap,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Real shelf imagery (D1) — the photo is a square on top, sized to
+              // the full cell width whenever the cell is tall enough, and it
+              // claims ALL the free vertical space so the texts below never
+              // overflow (flutter_test AHEM fonts are the worst case). Badges
+              // are overlaid on the photo itself. cacheWidth: the bundled webp is
+              // 600px; a card cell never needs more than ~300 decoded px.
+              //
+              // 2026-10-06 device fix: the photo used to be a `Flexible` that
+              // split the free space 50/50 with the `Spacer` below it, so on a
+              // real device the square collapsed to a small corner photo and the
+              // top-left / bottom-right badges collided. Now it is `Expanded`
+              // (claims all the free space) and the Stack wraps the photo — not
+              // the slot — so the badges stay pinned to the image at any size.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: AspectRatio(
                     aspectRatio: 1,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                      child: AdawyProductImage(
-                        imageUrl: p.imagePath,
-                        fit: BoxFit.cover,
-                        cacheWidth: 300,
-                        errorWidget: (_, _, _) => Container(
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: tint,
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: Hero(
+                            tag: ProductCard.heroTag(p.code),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(AppRadius.md),
+                              child: AdawyProductImage(
+                                imageUrl: p.imagePath,
+                                fit: BoxFit.cover,
+                                cacheWidth: 300,
+                                errorWidget: (_, _, _) => Container(
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: tint,
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    Icons.inventory_2_rounded,
+                                    // SHOP-CLIENT micro-fix: token, not Colors.white
+                                    // (hard rule 2) — the gradient is scheme roles.
+                                    color: scheme.onPrimary,
+                                    size: 40,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                          child: Icon(
-                            Icons.inventory_2_rounded,
-                            // SHOP-CLIENT micro-fix: token, not Colors.white
-                            // (hard rule 2) — the gradient is scheme roles.
-                            color: scheme.onPrimary,
-                            size: 40,
                           ),
                         ),
-                      ),
-                    ),
-                  ),
-                  if (p.bestSeller || p.isNew || p.isWholesaleItem)
-                    Positioned(
-                      top: AppSpacing.xs,
-                      left: AppSpacing.xs,
-                      child: Row(
-                        children: [
-                          if (p.bestSeller)
-                            AdawyPill(
-                              label: str.bestSeller,
+                        // CARD-UX: white-background shelf photos used to
+                        // vanish into the light-mode card surface — a
+                        // hairline token outline fences the photo. Dark mode
+                        // keeps the glass-card border as the fence.
+                        if (!dark)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.md,
+                                  ),
+                                  border: Border.all(
+                                    color: scheme.outlineVariant,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (p.bestSeller || p.isNew)
+                          Positioned(
+                            top: AppSpacing.xs,
+                            left: AppSpacing.xs,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // CARD-UX: the two badges get DIFFERENT
+                                // weights — bestSeller is the commercial
+                                // hook (solid fill), newItem stays bordered.
+                                if (p.bestSeller)
+                                  AdawyPill(
+                                    label: str.bestSeller,
+                                    color: accent,
+                                    onColor: onAccent,
+                                  ),
+                                if (p.bestSeller && p.isNew)
+                                  const SizedBox(width: AppSpacing.xs),
+                                if (p.isNew)
+                                  AdawyPill(
+                                    label: str.newItem,
+                                    color: accent,
+                                    bordered: true,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        // Wholesale badge rides bottom-right; with the photo now
+                        // a full cell-width square, opposite corners are far
+                        // enough apart that it never touches the top-left pills.
+                        // The price-row trending icon was removed — one signal.
+                        if (p.isWholesaleItem)
+                          Positioned(
+                            bottom: AppSpacing.xs,
+                            right: AppSpacing.xs,
+                            child: AdawyPill(
+                              label: str.wholesaleItem,
                               color: accent,
                               bordered: true,
                             ),
-                          if (p.bestSeller && p.isNew)
-                            const SizedBox(width: AppSpacing.xs),
-                          if (p.isNew)
-                            AdawyPill(
-                              label: str.newItem,
-                              color: accent,
-                              bordered: true,
-                            ),
-                        ],
-                      ),
-                    ),
-                  // Wholesale badge rides bottom-right so the best-seller/new
-                  // pills never collide with it on a small grid cell.
-                  if (p.isWholesaleItem)
-                    Positioned(
-                      bottom: AppSpacing.xs,
-                      right: AppSpacing.xs,
-                      child: AdawyPill(
-                        label: str.wholesaleItem,
-                        color: accent,
-                        bordered: true,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              str.productName(p.nameAr, p.nameEn),
-              style: tt.titleSmall,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            Text(
-              '#${p.code} • ${str.unitLabel(p.unit)}',
-              style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-            const Spacer(),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${formatEgp(strategy.price(p))} ${str.egp} / ${str.unitLabel(p.unit)}',
-                    style: tt.titleSmall?.copyWith(
-                      color: accent,
-                      fontWeight: FontWeight.w900,
+                          ),
+                      ],
                     ),
                   ),
                 ),
-                if (p.isWholesaleItem)
-                  Icon(Icons.trending_down_rounded, size: 13, color: accent),
-                if (onAdd != null)
-                  IconButton(
-                    tooltip: str.addToQuote,
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(Icons.add_circle_rounded, color: accent),
-                    onPressed: onAdd,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              // CATALOG-UX round 2: the query highlights INSIDE the name
+              // (normalized match, raw string preserved); plain Text when
+              // there is no hit so tests/semantics keep the simple path.
+              if (queryRange == null)
+                Text(
+                  displayName,
+                  style: tt.titleSmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                )
+              else
+                Text.rich(
+                  TextSpan(
+                    text: displayName.substring(0, queryRange.$1),
+                    style: tt.titleSmall,
+                    children: [
+                      TextSpan(
+                        text: displayName.substring(
+                          queryRange.$1,
+                          queryRange.$2,
+                        ),
+                        style: tt.titleSmall?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      TextSpan(text: displayName.substring(queryRange.$2)),
+                    ],
                   ),
-              ],
-            ),
-          ],
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              // 2026-10-06: minimal floor gap so the name and code lines can
+              // never paint on top of each other on devices with large
+              // accessibility font scales, whatever the resolved leading is.
+              const SizedBox(height: 2),
+              // CARD-UX: code only — the unit already rides the price line.
+              Text(
+                '#${p.code}',
+                style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          priceLine,
+                          style: tt.titleSmall?.copyWith(
+                            color: accent,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        // CARD-UX: retail-mode B2B hint — this item's real
+                        // wholesale price, no detail-page hop needed. In
+                        // wholesale mode the main price IS the hint.
+                        if (!widget.wholesaleTier && p.isWholesaleItem)
+                          Text(
+                            str.wholesalePriceHint(
+                              '${formatEgp(p.wholesalePrice!)} ${str.egp}',
+                            ),
+                            style: tt.labelSmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        // CATALOG-UX round 2: wholesale mode speaks in
+                        // SAVINGS — the tier fold as a rounded percent,
+                        // hidden below 1% (fóil 60/60 shows nothing).
+                        if (widget.wholesaleTier &&
+                            p.isWholesaleItem &&
+                            p.savingsPercent >= 1)
+                          Text(
+                            str.savePercent(p.savingsPercent),
+                            style: tt.labelSmall?.copyWith(
+                              color: accent,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (widget.onAdd != null)
+                    IconButton(
+                      tooltip: str.addToQuote,
+                      visualDensity: VisualDensity.compact,
+                      // CARD-UX: the tap is CONFIRMED — + flips to a check
+                      // for ~0.9s (reverts above) so a silent tap never
+                      // reads as "did it work?".
+                      icon: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        child: Icon(
+                          _added
+                              ? Icons.check_circle_rounded
+                              : Icons.add_circle_rounded,
+                          key: ValueKey(_added),
+                          color: accent,
+                        ),
+                      ),
+                      onPressed: _handleAdd,
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

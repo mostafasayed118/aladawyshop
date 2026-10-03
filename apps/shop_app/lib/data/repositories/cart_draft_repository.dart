@@ -18,11 +18,31 @@ abstract class CartDraftStore {
   /// cart, so there is no per-line merge logic to get wrong.
   Future<void> replaceAll(List<({String code, int qty, String? note})> rows);
 
-  /// Deletes every draft row. Used ONLY on the post-submit-success clear
-  /// path — immediate, never debounced, so a crash after submit can never
-  /// resurrect a submitted cart.
+  /// B11-1: the quote-LEVEL draft (single row): coupon CODE + delivery texts
+  /// + customer identity. Null = field unset; the row itself may not exist.
+  Future<QuoteLevelDraft?> loadQuote();
+
+  /// Upserts the quote-level draft (single row, id pinned to 1) — full
+  /// snapshot semantics like [replaceAll]: the debounced save always writes
+  /// the FULL current quote fields, no per-field merge to get wrong.
+  Future<void> saveQuote(QuoteLevelDraft data);
+
+  /// Deletes every draft row (line rows AND the quote-level row). Used ONLY
+  /// on the post-submit-success clear path — immediate, never debounced, so
+  /// a crash after submit can never resurrect a submitted cart.
   Future<void> clear();
 }
+
+/// B11-1: quote-level draft snapshot. Coupon rides as its CODE (restore
+/// re-resolves against the server catalog — the server owns coupon truth).
+typedef QuoteLevelDraft =
+    ({
+      String? couponCode,
+      String? deliveryAddress,
+      String? deliverySlotNote,
+      String? customerName,
+      String? customerPhone,
+    });
 
 class DriftCartDraftStore implements CartDraftStore {
   final AppDatabase db;
@@ -55,5 +75,37 @@ class DriftCartDraftStore implements CartDraftStore {
   }
 
   @override
-  Future<void> clear() => db.delete(db.cartDraft).go();
+  Future<void> clear() async {
+    await db.delete(db.cartDraft).go();
+    await db.delete(db.quoteDraft).go();
+  }
+
+  @override
+  Future<QuoteLevelDraft?> loadQuote() async {
+    final query = db.select(db.quoteDraft)
+      ..where((t) => t.id.equals(1));
+    final row = await query.getSingleOrNull();
+    if (row == null) return null;
+    return (
+      couponCode: row.couponCode,
+      deliveryAddress: row.deliveryAddress,
+      deliverySlotNote: row.deliverySlotNote,
+      customerName: row.customerName,
+      customerPhone: row.customerPhone,
+    );
+  }
+
+  @override
+  Future<void> saveQuote(QuoteLevelDraft data) {
+    return db.into(db.quoteDraft).insertOnConflictUpdate(
+      QuoteDraftCompanion.insert(
+        id: const Value(1),
+        couponCode: Value(data.couponCode),
+        deliveryAddress: Value(data.deliveryAddress),
+        deliverySlotNote: Value(data.deliverySlotNote),
+        customerName: Value(data.customerName),
+        customerPhone: Value(data.customerPhone),
+      ),
+    );
+  }
 }

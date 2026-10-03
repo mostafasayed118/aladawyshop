@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
+import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
@@ -28,6 +30,13 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   // the page no longer reaches into the service locator directly.
   late final _product = context.read<CatalogCubit>().byCode(widget.code);
 
+  // CATALOG-UX round 2: the same-category row resolves once, same pattern.
+  late final _related = context.read<CatalogCubit>().related(widget.code);
+
+  /// CATALOG-UX round 2: chosen quantity — null until the user touches the
+  /// stepper, so a fresh page always opens at the item's B2B floor.
+  int? _qty;
+
   @override
   Widget build(BuildContext context) {
     final str = context.str;
@@ -37,9 +46,36 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
       future: _product,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
+          // CATALOG-UX round 4: a skeleton mirroring the real layout (photo
+          // block + title + price card) instead of a bare spinner — same
+          // recipe as the catalog grid skeleton.
           return Scaffold(
             appBar: AdawyAppBar(title: str.shopTitle),
-            body: const Center(child: CircularProgressIndicator()),
+            body: AdawySkeleton(
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                children: [
+                  AspectRatio(
+                    aspectRatio: 1,
+                    child: ColoredBox(
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  FractionallySizedBox(
+                    widthFactor: 0.6,
+                    child: Container(height: 18, color: Theme.of(context).colorScheme.surfaceContainerHighest),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  FractionallySizedBox(
+                    widthFactor: 0.4,
+                    child: Container(height: 12, color: Theme.of(context).colorScheme.surfaceContainerHighest),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Container(height: 120, color: Theme.of(context).colorScheme.surfaceContainerHighest),
+                ],
+              ),
+            ),
           );
         }
         final p = snap.data;
@@ -61,7 +97,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    str.shopNotFound,
+                    str.shopNoResults,
                     style: tt.bodyLarge,
                     textAlign: TextAlign.center,
                   ),
@@ -88,8 +124,20 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             : scheme.secondary;
         final tint = ProductCard.tintFor(p.category, scheme);
         final cheaper = p.isWholesaleItem;
+        final qty = _qty ?? p.minQty;
         return Scaffold(
-          appBar: AdawyAppBar(title: str.productName(p.nameAr, p.nameEn)),
+          appBar: AdawyAppBar(
+            title: str.productName(p.nameAr, p.nameEn),
+            // CATALOG-UX round 2: the salesman's forward — the OS share
+            // sheet carries the item as text (name + code + retail price).
+            actions: [
+              IconButton(
+                tooltip: str.productShare,
+                icon: const Icon(Icons.ios_share_rounded),
+                onPressed: () => _shareProduct(context, p),
+              ),
+            ],
+          ),
           body: ListView(
             padding: const EdgeInsets.all(AppSpacing.xl),
             children: [
@@ -97,34 +145,58 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 highlight: true,
                 child: Column(
                   children: [
-                    Container(
-                      width: 160,
-                      height: 160,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: tint,
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+                    // CATALOG-UX: the photo earns the hero treatment — square,
+                    // same recipe as the shelf card, capped at 420 so a
+                    // tablet/desktop window doesn't render a giant poster;
+                    // the Hero flight lands on a real hero, not a thumbnail.
+                    Hero(
+                      tag: ProductCard.heroTag(p.code),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: AspectRatio(
+                            aspectRatio: 1,
+                            // CATALOG-UX round 2: pinch-zoom on the photo
+                            // (3x, no pan at scale 1 so the page scroll
+                            // keeps winning vertical drags).
+                            // CATALOG-UX round 6: a TAP opens the fullscreen
+                            // viewer — pinch on a 300px square is fiddly;
+                            // the real inspection happens full-screen.
+                            child: GestureDetector(
+                              onTap: () => _openViewer(context, p),
+                              child: InteractiveViewer(
+                                panEnabled: false,
+                                minScale: 1,
+                                maxScale: 3,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: tint,
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: AdawyProductImage(
+                                    imageUrl: p.imagePath,
+                                    fit: BoxFit.cover,
+                                    // Bundled real shelf imagery (D1); gradient icon stays
+                                    // as the offline fallback if a path is ever missing.
+                                    errorWidget: (_, _, _) => Icon(
+                                      // SHOP-CLIENT micro-fix: token, not Colors.white
+                                      // (hard rule 2) — the gradient is scheme roles.
+                                      Icons.inventory_2_rounded,
+                                      color: scheme.onPrimary,
+                                      size: 40,
+                                    ),
+                                  ),
+                                ).animate().scale(duration: 450.ms, curve: Curves.easeOutBack),
+                              ),
+                            ),
+                          ),
                         ),
-                        borderRadius: BorderRadius.circular(24),
                       ),
-                      clipBehavior: Clip.antiAlias,
-                      child: AdawyProductImage(
-                        imageUrl: p.imagePath,
-                        fit: BoxFit.cover,
-                        // Bundled real shelf imagery (D1); gradient icon stays
-                        // as the offline fallback if a path is ever missing.
-                        errorWidget: (_, _, _) => Icon(
-                          // SHOP-CLIENT micro-fix: token, not Colors.white
-                          // (hard rule 2) — the gradient is scheme roles.
-                          Icons.inventory_2_rounded,
-                          color: scheme.onPrimary,
-                          size: 40,
-                        ),
-                      ),
-                    ).animate().scale(
-                      duration: 450.ms,
-                      curve: Curves.easeOutBack,
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
@@ -172,6 +244,27 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         ],
                       ),
                     ],
+                    // CATALOG-UX: the D1 description finally renders — the
+                    // DB carries the site's own Arabic copy; start-aligned
+                    // (long centered body text reads badly in RTL).
+                    if ((p.description ?? '').isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          str.descriptionTitle,
+                          style: tt.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(p.description!, style: tt.bodyMedium),
+                      ),
+                    ],
                   ],
                 ),
               ).animate().fadeIn().slideY(begin: 0.06, end: 0),
@@ -205,23 +298,283 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
+                      // CATALOG-UX round 2: the tier advantage as a number —
+                      // hidden below 1% (fóil 60/60 stays silent).
+                      if (p.savingsPercent >= 1)
+                        Text(
+                          str.savePercent(p.savingsPercent),
+                          style: tt.labelMedium?.copyWith(
+                            color: accent,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                    ],
+                    // CATALOG-UX: the B2B order floor finally renders — only
+                    // when it actually constrains ("min order: 1 pc" on
+                    // every card is noise).
+                    if (p.minQty > 1 || p.qtyMultiple > 1) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        '${str.minOrder('${p.minQty}', str.unitLabel(p.unit))}'
+                        '${p.qtyMultiple > 1 ? ' • ${str.qtyMultipleOf('${p.qtyMultiple}')}' : ''}',
+                        style: tt.labelMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
                     ],
                   ],
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  icon: const Icon(Icons.add_shopping_cart_rounded),
-                  label: Text(str.addToQuote),
-                  onPressed: () {
-                    context.read<CartCubit>().add(p);
-                    context.push('/home/quote');
-                  },
-                ),
+              // CATALOG-UX round 2: same-category shelf — one hop deeper
+              // without a new search; hidden when the item is alone in its
+              // category (or the deep-link repo hit failed).
+              FutureBuilder<List<Product>>(
+                future: _related,
+                builder: (context, rel) {
+                  final items = rel.data ?? const <Product>[];
+                  if (items.isEmpty) return const SizedBox.shrink();
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(str.relatedTitle, style: tt.titleMedium),
+                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(
+                        height: 168,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: items.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(width: AppSpacing.sm),
+                          itemBuilder: (context, i) {
+                            final r = items[i];
+                            final rTint = ProductCard.tintFor(
+                              r.category,
+                              scheme,
+                            );
+                            return SizedBox(
+                              width: 150,
+                              child: GlassCard(
+                                padding: const EdgeInsets.all(AppSpacing.sm),
+                                child: InkWell(
+                                  onTap: () =>
+                                      context.push('/home/product/${r.code}'),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.md,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            AppRadius.sm,
+                                          ),
+                                          child: AdawyProductImage(
+                                            imageUrl: r.imagePath,
+                                            fit: BoxFit.cover,
+                                            cacheWidth: 200,
+                                            errorWidget: (_, _, _) =>
+                                                DecoratedBox(
+                                                  decoration: BoxDecoration(
+                                                    gradient: LinearGradient(
+                                                      colors: rTint,
+                                                      begin: Alignment.topLeft,
+                                                      end:
+                                                          Alignment.bottomRight,
+                                                    ),
+                                                  ),
+                                                  child: Icon(
+                                                    Icons.inventory_2_rounded,
+                                                    color: scheme.onPrimary,
+                                                    size: 28,
+                                                  ),
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: AppSpacing.xs),
+                                      Text(
+                                        str.productName(r.nameAr, r.nameEn),
+                                        style: tt.labelLarge,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      Text(
+                                        '${formatEgp(r.retailPrice)} ${str.egp}',
+                                        style: tt.labelSmall?.copyWith(
+                                          color: accent,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ],
+          ),
+          // CATALOG-UX round 3: the add bar is PINNED — stepper + CTA ride
+          // bottomNavigationBar so they stay reachable while the description
+          // and related shelf scroll. Compact stepper (qty over unit) so the
+          // AHEM test font never squeezes the CTA label into overflow.
+          bottomNavigationBar: SafeArea(
+            top: false,
+            child: Container(
+              decoration: BoxDecoration(
+                color: scheme.surface,
+                border: Border(top: BorderSide(color: scheme.outlineVariant)),
+              ),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // CATALOG-UX round 7: "already in the cart" hint — the
+                  // worker sees the running total for THIS product before
+                  // adding more. Hidden entirely when it's not in the cart.
+                  BlocBuilder<CartCubit, CartState>(
+                    builder: (context, cs) {
+                      final inCart = cs.lines
+                          .where((l) => l.product.id == p.id)
+                          .fold(0, (n, l) => n + l.qty);
+                      if (inCart == 0) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                        child: Text(
+                          str.cartHasItem(inCart),
+                          style: tt.labelMedium?.copyWith(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  Row(
+                    children: [
+                      IconButton(
+                        tooltip: str.qtyDecrease,
+                        icon: const Icon(Icons.remove_circle_outline_rounded),
+                        onPressed: qty > p.minQty
+                            ? () => setState(() {
+                                final dec = qty - p.qtyMultiple;
+                                _qty = dec < p.minQty ? p.minQty : dec;
+                              })
+                            : null,
+                      ),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '$qty',
+                            style: tt.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          Text(
+                            str.unitLabel(p.unit),
+                            style: tt.labelSmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                      IconButton(
+                        tooltip: str.qtyIncrease,
+                        icon: const Icon(Icons.add_circle_outline_rounded),
+                        onPressed: () =>
+                            setState(() => _qty = qty + p.qtyMultiple),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: FilledButton.icon(
+                          icon: const Icon(Icons.add_shopping_cart_rounded),
+                          label: Text(str.addToQuote),
+                          onPressed: () {
+                            context.read<CartCubit>().addQty(p, qty);
+                            context.push('/home/quote');
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// CATALOG-UX round 2: OS share sheet with the item as text. The catch is
+  /// deliberate — no share target (desktop tests, plugin-less env) keeps the
+  /// button a silent no-op instead of crashing the page.
+  Future<void> _shareProduct(BuildContext context, Product p) async {
+    final str = context.str;
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: str.productShareText(
+            str.productName(p.nameAr, p.nameEn),
+            '#${p.code}',
+            '${formatEgp(p.retailPrice)} ${str.egp}',
+          ),
+        ),
+      );
+    } catch (_) {
+      // no share target available — fail silently
+    }
+  }
+
+  /// CATALOG-UX round 6: fullscreen photo viewer — contain-fit on the
+  /// scheme surface (hard rule 2), free pinch+pan up to 5x, X to leave.
+  /// Pinch on a 300px square is fiddly; the real inspection happens here.
+  void _openViewer(BuildContext context, Product p) {
+    showDialog<void>(
+      context: context,
+      builder: (context) {
+        final scheme = Theme.of(context).colorScheme;
+        final str = context.str;
+        return Dialog.fullscreen(
+          backgroundColor: scheme.surface,
+          child: SafeArea(
+            child: Stack(
+              children: [
+                Center(
+                  child: InteractiveViewer(
+                    panEnabled: true,
+                    maxScale: 5,
+                    child: AdawyProductImage(
+                      imageUrl: p.imagePath,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+                PositionedDirectional(
+                  top: AppSpacing.sm,
+                  end: AppSpacing.sm,
+                  child: IconButton.filledTonal(
+                    tooltip: str.productZoomClose,
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

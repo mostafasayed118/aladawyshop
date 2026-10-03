@@ -400,6 +400,8 @@ void main() {
         'coupon', // null here (none applied) — the KEY is the contract
         'delivery_address', // null here (no draft) — the KEY is the contract
         'delivery_slot', // null here (no draft) — the KEY is the contract
+        'customer_name', // null here (none typed) — the KEY is the contract (B10-1)
+        'customer_phone', // null here (none typed) — the KEY is the contract (B10-1)
         'lines',
       };
       expect(payload.keys.toSet(), contract);
@@ -634,6 +636,81 @@ void main() {
       expect(await quotes.all(), isEmpty);
       expect(await items.all(), isEmpty);
       expect(await outboxCount(), 0);
+    });
+  });
+
+  group('B11-6: updateQuote (quote-level edit)', () {
+    test(
+      'writes the 4 text keys optimistically + one update outbox row; money untouched',
+      () async {
+        final id = await service.submitQuote(lines: await lines(), wholesale: false);
+
+        await service.updateQuote(
+          quoteId: id,
+          customerName: ' محمود ',
+          customerPhone: '0100',
+          deliveryAddress: 'مصر الجديدة',
+          deliverySlot: 'بكرة الصبح',
+        );
+
+        final q = await quotes.byId(id);
+        expect(q!.customerName, 'محمود'); // trimmed
+        expect(q.customerPhone, '0100');
+        expect(q.deliveryAddress, 'مصر الجديدة');
+        expect(q.deliverySlot, 'بكرة الصبح');
+        // Money + items untouched (update_quote never rewrites lines).
+        expect(q.totalRetail, 24 * 40.0 + 3 * 245.0);
+        expect(q.totalWholesale, 24 * 38.0 + 3 * 242.0);
+        expect(await items.byQuote(id), hasLength(2));
+
+        final rows = await (db.select(
+          db.syncOutbox,
+        )..where((t) => t.companyId.equals('supplies'))).get();
+        expect(rows, hasLength(2)); // create + update
+        final upd = rows.last;
+        expect(upd.operation, SyncOperation.update);
+        expect(upd.entityId, id);
+        final payload = jsonDecode(upd.payloadJson) as Map<String, dynamic>;
+        // MNT-09 key-set: always-emitted text keys, null when cleared.
+        expect(payload['type'], 'update_quote');
+        expect(payload['quote_id'], id);
+        expect(payload['customer_name'], 'محمود');
+        expect(payload['delivery_slot'], 'بكرة الصبح');
+        expect(payload.keys, containsAll(['customer_phone', 'delivery_address']));
+      },
+    );
+
+    test('null-clears fields (absent in UI = cleared on server too)', () async {
+      final id = await service.submitQuote(
+        lines: await lines(),
+        wholesale: false,
+        customerName: 'قبل',
+      );
+      await service.updateQuote(quoteId: id);
+      final q = await quotes.byId(id);
+      expect(q!.customerName, isNull);
+      final rows = await (db.select(
+        db.syncOutbox,
+      )..where((t) => t.companyId.equals('supplies'))).get();
+      final payload =
+          jsonDecode(rows.last.payloadJson) as Map<String, dynamic>;
+      expect(payload['customer_name'], isNull);
+    });
+
+    test('281-char field → ArgumentError, zero writes', () async {
+      final id = await service.submitQuote(lines: await lines(), wholesale: false);
+      expect(
+        () => service.updateQuote(
+          quoteId: id,
+          customerName: 'a' * (maxDeliveryFieldLength + 1),
+        ),
+        throwsArgumentError,
+      );
+      // Optimistic write never happened; only the submit outbox row exists.
+      final rows = await (db.select(
+        db.syncOutbox,
+      )..where((t) => t.companyId.equals('supplies'))).get();
+      expect(rows, hasLength(1));
     });
   });
 }

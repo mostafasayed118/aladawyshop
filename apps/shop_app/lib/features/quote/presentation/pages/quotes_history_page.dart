@@ -4,13 +4,21 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
+import 'package:shop_app/features/quote/services/quote_csv.dart';
 import 'package:shop_app/features/quote/services/quote_lifecycle_service.dart';
+import 'package:shop_app/features/quote/services/quote_share.dart';
+import 'package:shop_app/features/quote/services/reorder.dart';
 import 'package:shop_app/injection.dart';
+import 'package:shop_app/shared/utils/search_highlight.dart';
 
 /// TASK SHOP-RECEIPT (audit option B — client-only): the list of locally
 /// persisted quotes (newest first). Each row shows its date, the
@@ -28,6 +36,43 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   // re-fire the queries. Non-final ONLY for the QUOTES-LIFECYCLE swap below
   // (still one explicit assignment per event, never re-fired by rebuilds).
   late Future<List<_HistoryRow>> _rows = _load();
+
+  // CATALOG-UX round 3: live filter over the loaded rows — the reference id
+  // is the only searchable key a user actually carries (copied off the
+  // receipt or a WhatsApp message). Case-insensitive substring on the id.
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  // B11-9: the keystroke lands in the field immediately, the FILTER waits
+  // 250ms (same shape as the catalog shelf — TASK 34-P3) so fast typing
+  // re-filters once, not per character.
+  Timer? _searchDebounce;
+
+  /// CATALOG-UX round 6: null = show all statuses.
+  QuoteSyncState? _statusFilter;
+
+  /// CATALOG-UX round 9: date window — null = all periods. Orthogonal to
+  /// the status filter; both compose in the same where-chain.
+  _HistoryWindow? _window;
+
+  /// Round 9: `now` is injectable for the tests.
+  final DateTime Function() _now = DateTime.now;
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  /// B11-9: debounced filter commit (catalog precedent). The clear suffix
+  /// bypasses the debounce — the user asked for a clean slate.
+  void _onSearchChanged(String v) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) setState(() => _query = v);
+    });
+  }
 
   @override
   void initState() {
@@ -57,11 +102,18 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   // item reads + per-quote outbox reads): quotes page + items page + one
   // outbox `IN` query, joined in memory.
   Future<List<_HistoryRow>> _load() async {
+    // Capture the cubit BEFORE any await (no BuildContext across async gaps).
+    final catalog = context.read<CatalogCubit>();
     final quotes = await sl<QuoteRepository>().all();
     final itemsByQuote = <String, List<QuoteItem>>{};
     for (final i in await sl<QuoteItemRepository>().all()) {
       (itemsByQuote[i.quoteId] ??= []).add(i);
     }
+    // CATALOG-UX round 4: item NAMES ride the rows so search can match
+    // product names too — the id is a cold key a worker rarely remembers.
+    // Same join-through-CatalogCubit the receipt uses (never sl directly);
+    // quote items reference the LOCAL product id (read-time join, P5).
+    final shelf = {for (final p in await catalog.allProducts()) p.id: p};
     final syncStates = await resolveQuoteSyncStates(
       sl<AppDatabase>(),
       sl<CompanyConfig>(),
@@ -90,6 +142,13 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
           ),
           total: wholesale ? q.totalWholesale : q.totalRetail,
           wholesale: wholesale,
+          // Both names per item — EN queries match too.
+          names: [
+            for (final i in items) ...[
+              ?shelf[i.productId]?.nameAr,
+              ?shelf[i.productId]?.nameEn,
+            ],
+          ],
         ),
       );
     }
@@ -100,8 +159,20 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
+    final tt = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AdawyAppBar(title: str.shopQuotesTitle),
+      // CATALOG-UX round 10 (B10-5): CSV export — the whole history (ALL
+      // rows, NOT the current filter) as one spreadsheet file.
+      appBar: AdawyAppBar(
+        title: str.shopQuotesTitle,
+        actions: [
+          IconButton(
+            tooltip: str.exportCsv,
+            icon: const Icon(Icons.table_view_rounded),
+            onPressed: _exportCsv,
+          ),
+        ],
+      ),
       body: FutureBuilder<List<_HistoryRow>>(
         future: _rows,
         builder: (context, snap) {
@@ -114,24 +185,320 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
               child: Text(str.shopQuotesEmpty, textAlign: TextAlign.center),
             );
           }
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            itemCount: rows.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (_, i) => _row(context, rows[i]),
+          final q = _query.trim().toLowerCase();
+          final needle = normalizeSearchText(q);
+          // Round 9: calendar-day start (local) — quotes submitted today or
+          // within the last 7 days. createdAt is wall-clock local.
+          final now = _now();
+          final todayStart = DateTime(now.year, now.month, now.day);
+          final weekStart = todayStart.subtract(const Duration(days: 7));
+          final windowStart = switch (_window) {
+            _HistoryWindow.today => todayStart,
+            _HistoryWindow.week => weekStart,
+            null => null,
+          };
+          final filtered = rows
+              .where(
+                (r) =>
+                    (_statusFilter == null ||
+                        r.syncState == _statusFilter) &&
+                    (windowStart == null ||
+                        // Drift column is epoch-ms int (pdfDate precedent).
+                        !DateTime.fromMillisecondsSinceEpoch(
+                          r.quote.createdAt,
+                        ).isBefore(windowStart)) &&
+                    (needle.isEmpty ||
+                        normalizeSearchText(
+                          r.quote.id,
+                        ).contains(needle) ||
+                        normalizeSearchText(
+                          r.names.join(' '),
+                        ).contains(needle) ||
+                        // B10-1: the customer identity is searchable too —
+                        // the office finds "the order for عميل فلان" the
+                        // same way the worker finds a product name.
+                        normalizeSearchText(
+                          '${r.quote.customerName ?? ''} '
+                          '${r.quote.customerPhone ?? ''}',
+                        ).contains(needle)),
+              )
+              .toList();
+          // CATALOG-UX round 10 (B10-2): month-group headers — a growing
+          // history reads as calendar blocks. Rows are newest-first, so a
+          // month change marks a new group (headers reflect the FILTERED
+          // set, never the raw one). B11-9: groups feed the SLIVER tree —
+          // each month is one SliverMainAxisGroup whose header is PINNED,
+          // so the current month stays visible while its rows scroll.
+          final groups = <({String month, List<_HistoryRow> rows})>[];
+          for (final r in filtered) {
+            final d = DateTime.fromMillisecondsSinceEpoch(r.quote.createdAt);
+            final month = str.monthHeader(d.year, d.month);
+            if (groups.isEmpty || groups.last.month != month) {
+              groups.add((month: month, rows: []));
+            }
+            groups.last.rows.add(r);
+          }
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.md,
+                  AppSpacing.xl,
+                  0,
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: _onSearchChanged,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: str.searchQuotes,
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: str.clearFilters,
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () {
+                              _searchDebounce?.cancel();
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                          ),
+                  ),
+                ),
+              ),
+              // CATALOG-UX round 6: status filter chips — the history only
+              // grows; the failed/syncing slices are one tap away. Chip
+              // labels share the badge copy (quoteSyncLabel) so the two
+              // never diverge.
+              SizedBox(
+                height: 52,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                    vertical: AppSpacing.xs,
+                  ),
+                  children: [
+                    _StatusChip(
+                      label: str.historyAll,
+                      selected: _statusFilter == null,
+                      onTap: () => setState(() => _statusFilter = null),
+                    ),
+                    for (final s in QuoteSyncState.values)
+                      _StatusChip(
+                        label: quoteSyncLabel(s, str),
+                        selected: _statusFilter == s,
+                        onTap: () => setState(() => _statusFilter = s),
+                      ),
+                  ],
+                ),
+              ),
+              // CATALOG-UX round 9: date-window chips — the history only
+              // grows; today's/this-week's orders become one tap away.
+              // Distinct copy (historyAnytime) so no label collision with
+              // the status row's historyAll.
+              SizedBox(
+                height: 52,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                    vertical: AppSpacing.xs,
+                  ),
+                  children: [
+                    _StatusChip(
+                      label: str.historyAnytime,
+                      selected: _window == null,
+                      onTap: () => setState(() => _window = null),
+                    ),
+                    _StatusChip(
+                      label: str.historyToday,
+                      selected: _window == _HistoryWindow.today,
+                      onTap: () =>
+                          setState(() => _window = _HistoryWindow.today),
+                    ),
+                    _StatusChip(
+                      label: str.historyWeek,
+                      selected: _window == _HistoryWindow.week,
+                      onTap: () =>
+                          setState(() => _window = _HistoryWindow.week),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: groups.isEmpty
+                    ? Center(
+                        child: Text(
+                          str.shopNoResults,
+                          textAlign: TextAlign.center,
+                        ),
+                      )
+                    : CustomScrollView(
+                        slivers: [
+                          const SliverPadding(
+                            padding: EdgeInsets.fromLTRB(
+                              AppSpacing.xl,
+                              AppSpacing.xl,
+                              AppSpacing.xl,
+                              0,
+                            ),
+                          ),
+                          for (final (:month, :rows) in groups) ...[
+                            SliverPadding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.xl,
+                              ),
+                              sliver: SliverPersistentHeader(
+                                pinned: true,
+                                delegate: _MonthHeaderDelegate(
+                                  label: month,
+                                  style: tt.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.xl,
+                                AppSpacing.sm,
+                                AppSpacing.xl,
+                                AppSpacing.sm,
+                              ),
+                              sliver: SliverList.separated(
+                                itemCount: rows.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: AppSpacing.sm),
+                                itemBuilder: (_, i) => _row(context, rows[i]),
+                              ),
+                            ),
+                          ],
+                          const SliverPadding(
+                            padding: EdgeInsets.only(bottom: AppSpacing.xl),
+                          ),
+                        ],
+                      ),
+              ),
+            ],
           );
         },
       ),
     );
   }
 
-  Widget _row(BuildContext context, _HistoryRow r) {
+  /// CATALOG-UX round 6: row re-order — same shared math as the receipt's
+  /// CTA (shelf join through CatalogCubit, floors re-snapped, misses
+  /// skipped). Lands on the quote page so the worker reviews before submit.
+  /// Everything context-touching is captured BEFORE the repository awaits
+  /// (use_build_context_synchronously).
+  Future<void> _reorderFromRow(Quote q) async {
     final str = context.str;
+    final catalog = context.read<CatalogCubit>();
+    final cart = context.read<CartCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final items = await sl<QuoteItemRepository>().byQuote(q.id);
+    final shelf = {for (final p in await catalog.allProducts()) p.id: p};
+    final added = reorderQuoteIntoCart(
+      items: items,
+      shelf: shelf,
+      cart: cart,
+    );
+    if (added == 0) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(str.reorderMissing)),
+      );
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(str.reorderAdded(added))),
+    );
+    router.push('/home/quote');
+  }
+
+  /// CATALOG-UX round 10 (B10-5): export the WHOLE history as CSV —
+  /// full shelf join through CatalogCubit (context captured BEFORE the
+  /// awaits), same fail-loud snackbar pattern as the row PDF share.
+  bool _exportBusy = false;
+
+  Future<void> _exportCsv() async {
+    if (_exportBusy) return;
+    _exportBusy = true;
+    final str = context.str;
+    final catalog = context.read<CatalogCubit>();
+    final quotes = await sl<QuoteRepository>().all();
+    final items = await sl<QuoteItemRepository>().all();
+    final shelf = {for (final p in await catalog.allProducts()) p.id: p};
+    final csv = buildQuotesCsv(
+      quotes: quotes,
+      items: items,
+      products: shelf,
+    );
+    _exportBusy = false;
+    if (!mounted) return;
+    final ok = await shareQuotesCsvFile(csv, str.exportCsv);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(str.exportCsvFail)));
+    }
+  }
+
+  /// CATALOG-UX round 7: row PDF share — same shared snapshot builder +
+  /// fail-silent file-share as the receipt (quote_share.dart). Snapshot
+  /// prices, never live ones. CATALOG-UX round 8: double-tap guard +
+  /// failure feedback (the old flow swallowed every miss silently).
+  bool _shareBusy = false;
+
+  Future<void> _shareRowPdf(_HistoryRow r) async {
+    if (_shareBusy) return;
+    _shareBusy = true;
+    final str = context.str;
+    final catalog = context.read<CatalogCubit>();
+    final items = await sl<QuoteItemRepository>().byQuote(r.quote.id);
+    final shelf = {for (final p in await catalog.allProducts()) p.id: p};
+    final bytes = await buildQuotePdfFromSnapshot(
+      quote: r.quote,
+      items: items,
+      products: shelf,
+      wholesale: r.wholesale,
+      str: str,
+    );
+    _shareBusy = false;
+    if (!mounted) return;
+    if (bytes == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(str.pdfShareFail)));
+      return;
+    }
+    final ok = await shareQuotePdfFile(bytes, str.quoteShareCover);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(str.pdfShareFail)));
+    }
+  }
+
+  Widget _row(BuildContext context, _HistoryRow r) {    final str = context.str;
     final tt = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     return GlassCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => context.push('/home/quotes/${r.quote.id}'),
+        // CATALOG-UX round 9: long-press copies the reference id — the key
+        // a worker carries to WhatsApp/paper without opening the receipt.
+        // Fire-and-forget write (never await — see receipt copy note).
+        onLongPress: () {
+          unawaited(Clipboard.setData(ClipboardData(text: r.quote.id)));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(str.quoteIdCopied)));
+        },
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
@@ -140,16 +507,113 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  formatQuoteDate(str.pdfDate, r.quote.createdAt),
-                  style: tt.titleSmall,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      formatQuoteDate(str.pdfDate, r.quote.createdAt),
+                      // maxLines:1 — the AHEM test font renders every char
+                      // at full width, squeezing this Expanded to ~20px and
+                      // wrapping the date into ~24 lines (row height 476px,
+                      // rows sliding out of the lazy viewport). Real fonts
+                      // fit one line; a genuinely narrow screen ellipsizes.
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.titleSmall,
+                    ),
+                    // CATALOG-UX round 3: the reference id rides the row —
+                    // it is what the search field matches.
+                    Text(
+                      r.quote.id,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    // CATALOG-UX round 7: the shelf names ride the row (data
+                    // was already there for the search) — the worker tells
+                    // orders apart without opening the receipt. First names
+                    // only; a genuinely long list ellipsizes.
+                    if (r.names.isNotEmpty)
+                      Text(
+                        r.names.join(' • '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    // B11-2: the customer identity rides the row too (same
+                    // labelSmall/onSurfaceVariant family) — WHO it was for,
+                    // without opening the receipt. MaxLines:1 — the AHEM
+                    // wrap-starvation lesson applies to every row Text.
+                    if (r.quote.customerName != null ||
+                        r.quote.customerPhone != null)
+                      Text(
+                        '${str.pdfCustomer}: '
+                        '${[?r.quote.customerName, ?r.quote.customerPhone].join(' • ')}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    // CATALOG-UX round 8: the tier rides the row — a mixed
+                    // retail/wholesale history tells apart without opening
+                    // the receipt.
+                    if (r.wholesale)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xs),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: scheme.secondaryContainer,
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.sm,
+                            ),
+                          ),
+                          child: Text(
+                            str.wholesale,
+                            style: tt.labelSmall?.copyWith(
+                              color: scheme.onSecondaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               QuoteSyncBadge(state: r.syncState),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                '${formatEgp(r.total)} ${str.egp}',
-                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+              // Flexible+ellipsis: the trailing icon adds ~48px of unflexed
+              // width — an unflexed total starves the Expanded under the
+              // AHEM test font (same wrap-starvation family as the date).
+              Flexible(
+                child: Text(
+                  '${formatEgp(r.total)} ${str.egp}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+                ),
+              ),
+              // CATALOG-UX round 6: one-tap re-order straight from the row —
+              // the repeated weekly order skips the receipt hop entirely.
+              IconButton(
+                tooltip: str.reorder,
+                icon: const Icon(Icons.replay_rounded),
+                onPressed: () => _reorderFromRow(r.quote),
+              ),
+              // CATALOG-UX round 7: share the row's PDF straight from the
+              // list — the weekly WhatsApp order never opens the receipt.
+              IconButton(
+                tooltip: str.pdfShare,
+                icon: const Icon(Icons.ios_share_rounded),
+                onPressed: () => _shareRowPdf(r),
               ),
             ],
           ),
@@ -165,10 +629,92 @@ class _HistoryRow {
   final double total;
   final bool wholesale;
 
+  /// CATALOG-UX round 4: the shelf names of the quote's items (AR + EN) —
+  /// what the search field matches besides the reference id.
+  final List<String> names;
+
   const _HistoryRow({
     required this.quote,
     required this.syncState,
     required this.total,
     required this.wholesale,
+    this.names = const [],
   });
+}
+
+/// CATALOG-UX round 9: date-window presets for the history chips.
+enum _HistoryWindow { today, week }
+
+/// B11-9: the pinned month header — floats above its month's rows while
+/// they scroll (SliverPersistentHeaderDelegate, pinned: true). Opaque
+/// surface background so the rows passing under it stay readable.
+class _MonthHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final String label;
+  final TextStyle? style;
+
+  const _MonthHeaderDelegate({required this.label, required this.style});
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      color: scheme.surface,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+    );
+  }
+
+  @override
+  double get maxExtent => 36;
+
+  @override
+  double get minExtent => 36;
+
+  @override
+  bool shouldRebuild(_MonthHeaderDelegate oldDelegate) =>
+      oldDelegate.label != label || oldDelegate.style != style;
+}
+
+/// CATALOG-UX round 6: a history status filter chip — choice-chip look on
+/// scheme containers (hard rule 2: no hardcoded colors).
+class _StatusChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _StatusChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        // B9-5: 48dp-class touch target — the 44px rows were a ~34px tap.
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(
+            color: selected ? scheme.primary : scheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: selected ? scheme.onPrimary : scheme.onSurface,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

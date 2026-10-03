@@ -13,10 +13,15 @@ import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart'
 import 'package:shop_app/features/catalog/presentation/cubit/voice_search_cubit.dart';
 import 'package:shop_app/features/catalog/services/voice_search_recognizer.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/quote/services/most_ordered.dart';
+import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
 import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/data/recent_searches_store.dart';
+import 'package:shop_app/shared/locale/locale_cubit.dart';
 
 /// Shop catalog: 6 category chips + product grid + search + instant
 /// retail/wholesale switch. Card tap `push`es the detail screen, [+] adds to
@@ -26,7 +31,12 @@ import 'package:shop_app/shared/domain/pricing.dart';
 /// below — no behavior change. TASK 34-P3: search keystrokes are debounced
 /// 250ms (each keystroke used to re-filter 53 rows + rebuild the grid live).
 class ShopCatalogPage extends StatefulWidget {
-  const ShopCatalogPage({super.key, this.coachMarkStore, this.voiceRecognizer});
+  const ShopCatalogPage({
+    super.key,
+    this.coachMarkStore,
+    this.voiceRecognizer,
+    this.recentSearchesStore,
+  });
 
   /// T1: injectable for widget tests; null = the real SharedPreferences-
   /// backed store (fail-closed when unavailable).
@@ -36,6 +46,10 @@ class ShopCatalogPage extends StatefulWidget {
   /// Voice search is catalog-only, so its cubit is page-local (the shell
   /// providers are for cross-page state).
   final VoiceSearchRecognizer Function()? voiceRecognizer;
+
+  /// CATALOG-UX round 7: injectable for widget tests; null = the real
+  /// SharedPreferences-backed store (fail-closed when unavailable).
+  final RecentSearchesStore? recentSearchesStore;
 
   @override
   State<ShopCatalogPage> createState() => _ShopCatalogPageState();
@@ -56,12 +70,55 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
   // fast typing filters once, not per character.
   Timer? _searchDebounce;
 
+  // CATALOG-UX round 3: owned controller for the shelf — a filter change
+  // (category/sort/query) jumps back to the top so the user sees the new
+  // shelf from its head, not from wherever the old scroll landed.
+  final _scrollController = ScrollController();
+
   void _onSearchChanged(String q) {
     _searchDebounce?.cancel();
     _searchDebounce = Timer(
       const Duration(milliseconds: 250),
-      () => context.read<CatalogCubit>().search(q),
+      // CATALOG-UX round 7: the COMMITTED query joins the recent-searches
+      // chips (cubit + store captured before the awaits).
+      () async {
+        final cubit = context.read<CatalogCubit>();
+        final store =
+            widget.recentSearchesStore ?? const SharedPrefsRecentSearchesStore();
+        cubit.search(q);
+        if (q.trim().isEmpty) return;
+        await store.record(q);
+        final list = await store.read();
+        if (!mounted) return;
+        setState(() => _recent = list);
+      },
     );
+  }
+
+  /// CATALOG-UX round 7: the persisted recent searches, newest first.
+  List<String> _recent = const [];
+
+  RecentSearchesStore get _recentStore =>
+      widget.recentSearchesStore ?? const SharedPrefsRecentSearchesStore();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRecent();
+  }
+
+  Future<void> _loadRecent() async {
+    final list = await _recentStore.read();
+    if (!mounted || list.isEmpty) return;
+    setState(() => _recent = list);
+  }
+
+  /// CATALOG-UX round 7: a recent chip fills the field and runs the SAME
+  /// debounced path (so it lands in the cubit + re-records to the front).
+  void _useRecent(String q) {
+    _searchController.text = q;
+    _searchController.selection = TextSelection.collapsed(offset: q.length);
+    _onSearchChanged(q);
   }
 
   /// Clear actions bypass the debounce: the user asked for a clean slate —
@@ -73,10 +130,16 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
     context.read<CatalogCubit>().search('');
   }
 
+  /// CATALOG-UX round 3: the scan entry. Round 4 turned the scan into a
+  /// SESSION (codes land in the cart inside the scan page itself) — this
+  /// call is now just the push; nothing is adopted back into the search.
+  Future<void> _scanCode() => context.push('/home/scan');
+
   @override
   void dispose() {
     _searchDebounce?.cancel();
     _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -91,7 +154,21 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
         appBar: AdawyAppBar(
           title: str.shopTitle,
           showBack: false,
-          actions: const [_CartAppBarAction()],
+          actions: [
+            // CATALOG-UX round 4: AR/EN switch — flips MaterialApp's locale
+            // (every context.str + the RTL direction rebuild), persists.
+            IconButton(
+              tooltip: str.langToggle,
+              onPressed: () => context.read<LocaleCubit>().toggle(),
+              icon: Text(
+                str.langToggle,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const _CartAppBarAction(),
+          ],
         ),
         // T3: recognized words ride the EXISTING typed-search path — fill the
         // controlled field and hand off to the same debounced _onSearchChanged.
@@ -107,90 +184,225 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
             );
             _onSearchChanged(vs.words);
           },
-          child: BlocBuilder<CatalogCubit, CatalogState>(
-            builder: (context, s) {
-              final cubit = context.read<CatalogCubit>();
-              if (s.status == CatalogStatus.loading ||
-                  s.status == CatalogStatus.initial) {
-                // TASK 1 pilot: skeleton grid mirroring the real 2/3/4 layout
-                // instead of a bare spinner.
-                return const _CatalogSkeletonGrid();
+          // CATALOG-UX round 3: any filter change (category/sort/query)
+          // resets the scroll to the head — the new shelf is read from its
+          // start, never from a stale offset. jumpTo (not animate) so the
+          // reset is instant and paging can't fire mid-flight.
+          child: BlocListener<CatalogCubit, CatalogState>(
+            listenWhen: (a, b) =>
+                a.category != b.category ||
+                a.sort != b.sort ||
+                a.query != b.query,
+            listener: (context, s) {
+              if (_scrollController.hasClients) {
+                _scrollController.jumpTo(0);
               }
-              if (s.status == CatalogStatus.failure) {
-                return Center(
-                  child: FilledButton.tonal(
-                    onPressed: cubit.load,
-                    child: Text(str.retry),
+            },
+            child: BlocBuilder<CatalogCubit, CatalogState>(
+              builder: (context, s) {
+                final cubit = context.read<CatalogCubit>();
+                final tt = Theme.of(context).textTheme;
+                if (s.status == CatalogStatus.loading ||
+                    s.status == CatalogStatus.initial) {
+                  // TASK 1 pilot: skeleton grid mirroring the real 2/3/4 layout
+                  // instead of a bare spinner.
+                  return const _CatalogSkeletonGrid();
+                }
+                if (s.status == CatalogStatus.failure) {
+                  return Center(
+                    child: FilledButton.tonal(
+                      onPressed: cubit.load,
+                      child: Text(str.retry),
+                    ),
+                  );
+                }
+                return RefreshIndicator(
+                  onRefresh: () => context.read<SyncCubit>().pullCatalog(
+                    onPulled: context.read<CatalogCubit>().load,
                   ),
-                );
-              }
-              return RefreshIndicator(
-                onRefresh: () => context.read<SyncCubit>().pullCatalog(
-                  onPulled: context.read<CatalogCubit>().load,
-                ),
-                child: CustomScrollView(
-                  slivers: [
-                    const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-                        child: SyncBanner(),
-                      ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                        child: Column(
-                          children: [
-                            _TierSwitchCard(
-                              wholesale: s.wholesale,
-                              onToggle: cubit.toggleWholesale,
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            // TASK 34-S5: listening to the controller directly —
-                            // the clear suffix must appear/disappear with the
-                            // visible text, not with a cubit rebuild round-trip.
-                            _SearchField(
-                              controller: _searchController,
-                              onChanged: _onSearchChanged,
-                              onClear: _clearSearch,
-                            ),
-                            // T3: live session feedback — listening / denied
-                            // (rationale + open-settings) / error. Shrinks away
-                            // in idle so the layout is byte-identical to before.
-                            const _VoiceSearchStrip(),
-                            const SizedBox(height: AppSpacing.sm),
-                            // T1: shows-once hint pointing at the category row.
-                            AdawyCoachMark(
-                              markId: _kCategorySwitcherMarkId,
-                              message: str.shopCoachCategorySwitcher,
-                              store: widget.coachMarkStore,
-                              child: _CategoryChips(
-                                categories: s.categories,
-                                selected: s.category,
-                                onPick: cubit.pickCategory,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                          ],
+                  child: NotificationListener<ScrollEndNotification>(
+                    // PAGING (2026-10-06): reaching the bottom reveals the next
+                    // 20. extentAfter>0 makes mid-list scroll-ends no-ops, and
+                    // at the end loadMore itself is a no-op — so a last page
+                    // shorter than the viewport can retrigger harmlessly.
+                    onNotification: (n) {
+                      if (n.metrics.extentAfter == 0 &&
+                          s.shownCount < s.visible.length) {
+                        cubit.loadMore();
+                      }
+                      return false;
+                    },
+                    child: CustomScrollView(
+                      controller: _scrollController,
+                      slivers: [
+                        const SliverToBoxAdapter(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                            child: SyncBanner(),
+                          ),
                         ),
-                      ),
-                    ),
-                    // TASK 33-S1: zero search hits (or an empty shelf) must be
-                    // guided, not a blank void under live chips.
-                    if (s.visible.isEmpty)
-                      SliverToBoxAdapter(
-                        child: _EmptyResults(
-                          onClearFilters: () {
-                            _clearSearch();
-                            cubit.pickCategory('');
+                        // CATALOG-UX round 6: the search field stays PINNED
+                        // under the app bar — with a shelf that only grows,
+                        // losing the filter entry mid-scroll is the #1
+                        // friction. Opaque scheme.surface so the list never
+                        // ghosts through; tier/chips/sort keep scrolling.
+                        SliverPersistentHeader(
+                          pinned: true,
+                          delegate: _SearchHeaderDelegate(
+                            controller: _searchController,
+                            onChanged: _onSearchChanged,
+                            onClear: _clearSearch,
+                            onScan: _scanCode,
+                          ),
+                        ),
+                        // CATALOG-UX round 7: recent searches — visible only
+                        // while the field is empty; a tap replays the SAME
+                        // debounced path (chip re-records to the front).
+                        ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _searchController,
+                          builder: (context, value, _) {
+                            final scheme = Theme.of(context).colorScheme;
+                            final tt = Theme.of(context).textTheme;
+                            return SliverToBoxAdapter(
+                              child: value.text.isEmpty && _recent.isNotEmpty
+                                ? SizedBox(
+                                    height: 40,
+                                    child: ListView(
+                                      scrollDirection: Axis.horizontal,
+                                      padding:
+                                          const EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.lg,
+                                        vertical: AppSpacing.xs,
+                                      ),
+                                      children: [
+                                        Center(
+                                          child: Text(
+                                            str.recentSearches,
+                                            style: tt.labelSmall?.copyWith(
+                                              color: scheme.onSurfaceVariant,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: AppSpacing.sm),
+                                        for (final q in _recent)
+                                          Padding(
+                                            padding:
+                                                const EdgeInsetsDirectional.only(
+                                              end: AppSpacing.sm,
+                                            ),
+                                            child: ActionChip(
+                                              label: Text(q, maxLines: 1),
+                                              onPressed: () => _useRecent(q),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                            );
                           },
                         ),
-                      ),
-                    _ProductGrid(products: s.visible, strategy: s.strategy),
-                  ],
-                ),
-              );
-            },
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                            child: Column(
+                              children: [
+                                _TierSwitchCard(
+                                  wholesale: s.wholesale,
+                                  onToggle: cubit.toggleWholesale,
+                                ),
+                                const SizedBox(height: AppSpacing.md),
+                                // T3: live session feedback — listening / denied
+                                // (rationale + open-settings) / error. Shrinks
+                                // away in idle so the layout is byte-identical to
+                                // before.
+                                const _VoiceSearchStrip(),
+                                const SizedBox(height: AppSpacing.sm),
+                                // T1: shows-once hint pointing at the category row.
+                                AdawyCoachMark(
+                                  markId: _kCategorySwitcherMarkId,
+                                  message: str.shopCoachCategorySwitcher,
+                                  store: widget.coachMarkStore,
+                                  child: _CategoryChips(
+                                    categories: s.categories,
+                                    selected: s.category,
+                                    // CATALOG-UX round 2: per-category counts
+                                    // (data) ride the chip labels.
+                                    counts: cubit.categoryCounts,
+                                    onPick: cubit.pickCategory,
+                                  ),
+                                ),
+                                // CATALOG-UX: the sort entry rides under the
+                                // chips — a local recompute, never a reload.
+                                const SizedBox(height: AppSpacing.xs),
+                                _SortBar(sort: s.sort, onPick: cubit.setSort),
+                                const SizedBox(height: AppSpacing.sm),
+                              ],
+                            ),
+                          ),
+                        ),
+                        // CATALOG-UX round 10 (B10-4): most-ordered —
+                        // mined from the quote history, one tap from the
+                        // shelf top. Hidden while a search is active so
+                        // results stay clean; hidden entirely when the
+                        // worker has no history yet.
+                        if (s.query.isEmpty)
+                          SliverToBoxAdapter(
+                            child: _MostOrderedRow(
+                              onOpen: (p) =>
+                                  context.push('/home/product/${p.code}'),
+                            ),
+                          ),
+                        // TASK 33-S1: zero search hits (or an empty shelf) must be
+                        // guided, not a blank void under live chips.
+                        // CATALOG-UX round 7: the query echoes back — the
+                        // worker sees WHAT found nothing.
+                        if (s.visible.isEmpty)
+                          SliverToBoxAdapter(
+                            child: _EmptyResults(
+                              query: s.query,
+                              onClearFilters: () {
+                                _clearSearch();
+                                cubit.pickCategory('');
+                              },
+                            ),
+                          ),
+                        // PAGING: the grid draws the revealed prefix of the
+                        // filtered list, not the whole shelf.
+                        _ProductGrid(
+                          products: s.visible.take(s.shownCount).toList(),
+                          strategy: s.strategy,
+                          wholesaleTier: s.wholesale,
+                          // CATALOG-UX round 2: the query rides to the card
+                          // for the in-name highlight.
+                          query: s.query,
+                        ),
+                        // CATALOG-UX: the whole filtered shelf is on screen —
+                        // close the infinite scroll with an honest end line
+                        // (count is data; empty state handled above).
+                        if (s.visible.isNotEmpty &&
+                            s.shownCount >= s.visible.length)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                              child: Center(
+                                child: Text(
+                                  str.shelfEnd(s.visible.length),
+                                  style: tt.labelSmall?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -264,15 +476,72 @@ class _TierSwitchCard extends StatelessWidget {
 
 /// Search field with the clear suffix (S-5): the suffix tracks the raw
 /// controller text; the query itself arrives debounced via [onChanged].
+/// CATALOG-UX round 6: pinned search header — fixed extent (M3 field 56 +
+/// 4px breathing top and bottom), opaque surface. The field itself fills
+/// the SizedBox, so theme density changes can't overflow the header.
+class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+  final VoidCallback onScan;
+
+  static const double _fieldHeight = 56;
+
+  const _SearchHeaderDelegate({
+    required this.controller,
+    required this.onChanged,
+    required this.onClear,
+    required this.onScan,
+  });
+
+  @override
+  double get maxExtent => _fieldHeight + 8;
+
+  @override
+  double get minExtent => maxExtent;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+        child: SizedBox(
+          height: _fieldHeight,
+          child: _SearchField(
+            controller: controller,
+            onChanged: onChanged,
+            onClear: onClear,
+            onScan: onScan,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _SearchHeaderDelegate oldDelegate) =>
+      oldDelegate.controller != controller;
+}
+
 class _SearchField extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
 
+  /// CATALOG-UX round 3: the barcode-scan entry beside the mic.
+  final VoidCallback onScan;
+
   const _SearchField({
     required this.controller,
     required this.onChanged,
     required this.onClear,
+    required this.onScan,
   });
 
   @override
@@ -300,6 +569,11 @@ class _SearchField extends StatelessWidget {
                   icon: const Icon(Icons.close_rounded),
                   onPressed: onClear,
                 ),
+              IconButton(
+                tooltip: str.scanTitle,
+                icon: const Icon(Icons.qr_code_scanner_rounded),
+                onPressed: onScan,
+              ),
               const _VoiceButton(),
             ],
           ),
@@ -402,13 +676,17 @@ class _VoiceSearchStrip extends StatelessWidget {
 }
 
 /// The 6 category chips ('' = all), horizontal scroll, 44px tall row.
+/// CATALOG-UX round 2: each chip carries its product count — the shopper
+/// sees the shelf size before picking.
 class _CategoryChips extends StatelessWidget {
   final List<String> categories;
+  final Map<String, int> counts;
   final String selected;
   final ValueChanged<String> onPick;
 
   const _CategoryChips({
     required this.categories,
+    required this.counts,
     required this.selected,
     required this.onPick,
   });
@@ -416,13 +694,15 @@ class _CategoryChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
+    final allCount = counts.values.fold(0, (a, b) => a + b);
     return SizedBox(
       height: 44,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
-          _chip(context, '', str.all),
-          for (final c in categories) _chip(context, c, str.categoryLabel(c)),
+          _chip(context, '', '${str.all} ($allCount)'),
+          for (final c in categories)
+            _chip(context, c, '${str.categoryLabel(c)} (${counts[c] ?? 0})'),
         ],
       ),
     );
@@ -448,9 +728,12 @@ class _CategoryChips extends StatelessWidget {
 
 /// Zero search hits (or an empty shelf): guided clear, never a blank void.
 class _EmptyResults extends StatelessWidget {
+  /// CATALOG-UX round 7: non-empty = the search-aware copy echoes the
+  /// query back; null/empty keeps the generic shelf-empty copy.
+  final String query;
   final VoidCallback onClearFilters;
 
-  const _EmptyResults({required this.onClearFilters});
+  const _EmptyResults({this.query = '', required this.onClearFilters});
 
   @override
   Widget build(BuildContext context) {
@@ -467,7 +750,11 @@ class _EmptyResults extends StatelessWidget {
             color: scheme.onSurfaceVariant,
           ),
           const SizedBox(height: AppSpacing.md),
-          Text(str.noResults, textAlign: TextAlign.center, style: tt.bodyLarge),
+          Text(
+            query.trim().isEmpty ? str.noResults : str.searchNoResultsFor(query.trim()),
+            textAlign: TextAlign.center,
+            style: tt.bodyLarge,
+          ),
           const SizedBox(height: AppSpacing.md),
           FilledButton.tonal(
             onPressed: onClearFilters,
@@ -479,13 +766,71 @@ class _EmptyResults extends StatelessWidget {
   }
 }
 
+/// CATALOG-UX: the shelf sort — a compact menu anchored to the current
+/// choice (check marks it). Picking recomputes locally via [onPick] and
+/// resets paging; the menu closes on selection.
+class _SortBar extends StatelessWidget {
+  final CatalogSort sort;
+  final ValueChanged<CatalogSort> onPick;
+
+  const _SortBar({required this.sort, required this.onPick});
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final tt = Theme.of(context).textTheme;
+    String label(CatalogSort s) => switch (s) {
+      CatalogSort.defaultOrder => str.sortDefault,
+      CatalogSort.priceAsc => str.sortPriceAsc,
+      CatalogSort.priceDesc => str.sortPriceDesc,
+      CatalogSort.bestSellers => str.sortBestSellers,
+    };
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: MenuAnchor(
+        menuChildren: [
+          for (final s in CatalogSort.values)
+            MenuItemButton(
+              leadingIcon: s == sort
+                  ? const Icon(Icons.check_rounded, size: 18)
+                  : null,
+              onPressed: () => onPick(s),
+              child: Text(label(s)),
+            ),
+        ],
+        builder: (context, controller, child) => TextButton.icon(
+          onPressed: controller.open,
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+            textStyle: tt.labelLarge,
+          ),
+          icon: const Icon(Icons.sort_rounded, size: 18),
+          label: Text(label(sort)),
+        ),
+      ),
+    );
+  }
+}
+
 /// The product grid: 2/3/4 columns stretching with the grid's LOCAL width
 /// (responsive standard), staggered fade capped at 10.
 class _ProductGrid extends StatelessWidget {
   final List<Product> products;
   final PriceStrategy strategy;
 
-  const _ProductGrid({required this.products, required this.strategy});
+  /// The browsed tier — the card uses it to decide whether the wholesale
+  /// price hint is an advertisement (retail) or noise (wholesale mode).
+  final bool wholesaleTier;
+
+  /// CATALOG-UX round 2: the live search query for the in-name highlight.
+  final String query;
+
+  const _ProductGrid({
+    required this.products,
+    required this.strategy,
+    required this.wholesaleTier,
+    required this.query,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -493,6 +838,10 @@ class _ProductGrid extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       sliver: SliverLayoutBuilder(
         builder: (_, constraints) => SliverGrid(
+          // 2026-10-06: 0.78 -> 0.70. With Cairo's natural (taller) line
+          // heights, the old 0.78 cells left the photo block squeezed to
+          // nothing and the name/code/price text visually stacked on
+          // themselves; the extra height feeds the Flexible photo first.
           gridDelegate: adawyGridDelegate(
             constraints.crossAxisExtent,
             mobileColumns: 2,
@@ -500,7 +849,7 @@ class _ProductGrid extends StatelessWidget {
             desktopColumns: 4,
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            childAspectRatio: 0.78,
+            childAspectRatio: 0.70,
           ),
           delegate: SliverChildBuilderDelegate((ctx, idx) {
             final p = products[idx];
@@ -509,6 +858,8 @@ class _ProductGrid extends StatelessWidget {
             return ProductCard(
                   product: p,
                   strategy: strategy,
+                  wholesaleTier: wholesaleTier,
+                  query: query,
                   onTap: () => ctx.push('/home/product/${p.code}'),
                   onAdd: () => ctx.read<CartCubit>().add(p),
                 )
@@ -538,7 +889,7 @@ class _CatalogSkeletonGrid extends StatelessWidget {
             desktopColumns: 4,
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            childAspectRatio: 0.78,
+            childAspectRatio: 0.70,
           ),
           itemCount: 6,
           itemBuilder: (_, _) => const _CatalogSkeletonCard(),
@@ -579,6 +930,112 @@ class _CatalogSkeletonCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// CATALOG-UX round 10 (B10-4): the "most ordered" strip — top-3 products
+/// mined from the quote history (read-time join through CatalogCubit).
+/// The future is computed ONCE per State (rebuilds never re-query); a
+/// history-less worker sees nothing (SizedBox.shrink).
+class _MostOrderedRow extends StatefulWidget {
+  final void Function(Product p) onOpen;
+
+  const _MostOrderedRow({required this.onOpen});
+
+  @override
+  State<_MostOrderedRow> createState() => _MostOrderedRowState();
+}
+
+class _MostOrderedRowState extends State<_MostOrderedRow> {
+  Future<List<MostOrderedEntry>>? _future;
+
+  Future<List<MostOrderedEntry>> _load() async {
+    // Capture the cubit BEFORE any await (no BuildContext across gaps).
+    final catalog = context.read<CatalogCubit>();
+    final items = await sl<QuoteItemRepository>().all();
+    final quotes = await sl<QuoteRepository>().all();
+    final shelf = {for (final p in await catalog.allProducts()) p.id: p};
+    // B11-4: cancelled + >30-day-old quotes no longer shape the row.
+    return mostOrderedProducts(quotes: quotes, items: items, shelf: shelf);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final tt = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return FutureBuilder<List<MostOrderedEntry>>(
+      future: _future ??= _load(),
+      builder: (context, snap) {
+        final entries = snap.data ?? const <MostOrderedEntry>[];
+        if (entries.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                str.mostOrdered,
+                style: tt.titleSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              SizedBox(
+                height: 112,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: entries.length,
+                  itemBuilder: (_, i) {
+                    final e = entries[i];
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => widget.onOpen(e.product),
+                      child: SizedBox(
+                        width: 92,
+                        child: Column(
+                          children: [
+                            SizedBox(
+                              height: 72,
+                              width: 72,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: AdawyProductImage(
+                                  imageUrl: e.product.imagePath,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            // maxLines:1 — AHEM wrap-starvation family.
+                            Text(
+                              str.productName(
+                                e.product.nameAr,
+                                e.product.nameEn,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tt.labelSmall,
+                            ),
+                            Text(
+                              '×${e.totalQty}',
+                              style: tt.labelSmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

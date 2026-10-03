@@ -34,9 +34,15 @@ class DioQuotesPullTransport implements PullTransport {
   /// Embedded detail rows ride one request (FK embedding — no N+1).
   /// `note` (T2a): optional per-line free text on server quote_items —
   /// additive; rows written before 20261006000005 return null.
+  /// `customer_name`/`customer_phone` (B10-1, 20261006000010): optional
+  /// quote identity — additive; pre-migration rows return null.
+  /// `delivery_address`/`delivery_slot` (B11-6, 20261006000011): optional
+  /// delivery texts — additive; pre-migration rows return null.
   static const _select =
       'id,status,total_retail,total_wholesale,deleted_at,'
-      'created_at,updated_at,quote_items(id,product_id,qty,price_snapshot,note)';
+      'created_at,updated_at,customer_name,customer_phone,'
+      'delivery_address,delivery_slot,'
+      'quote_items(id,product_id,qty,price_snapshot,note)';
 
   DioQuotesPullTransport({
     required this.dio,

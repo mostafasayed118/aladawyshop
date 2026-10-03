@@ -66,6 +66,11 @@ Future<Uint8List> buildQuotePdf({
   String? deliveryAddress,
   String? deliverySlotNote,
   double? deliveryFee,
+
+  /// B10-1: optional customer identity — renders under the date/tier row;
+  /// null keeps the existing output byte-shape-identical.
+  String? customerName,
+  String? customerPhone,
   bool compress = true,
 }) async {
   final font = pw.Font.ttf(fontBytes);
@@ -95,6 +100,10 @@ Future<Uint8List> buildQuotePdf({
   final hasSlotNote = slotNote != null && slotNote.isNotEmpty;
   final hasFooter = hasAddress || hasSlotNote || fee > 0;
   final payTotal = (total - discount + fee).clamp(0.0, double.infinity);
+  final custName = customerName?.trim(), custPhone = customerPhone?.trim();
+  final hasCustomer =
+      (custName != null && custName.isNotEmpty) ||
+      (custPhone != null && custPhone.isNotEmpty);
 
   doc.addPage(
     pw.Page(
@@ -105,17 +114,60 @@ Future<Uint8List> buildQuotePdf({
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
-            pw.Text(
-              str.brandName,
-              style: pw.TextStyle(font: font, fontSize: 12, color: muted),
-            ),
-            pw.Text(
-              str.quotePdfTitle,
-              style: pw.TextStyle(font: font, fontSize: 26, color: bronzeDeep),
-            ),
-            pw.Text(
-              str.brandTagline,
-              style: pw.TextStyle(font: font, fontSize: 10, color: muted),
+            // B10-3: the bronze 'ع' medallion (same glyph the app icon
+            // renders) — the quote carries a visual mark, not just text.
+            pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.center,
+              children: [
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                    children: [
+                      pw.Text(
+                        str.brandName,
+                        style: pw.TextStyle(
+                          font: font,
+                          fontSize: 12,
+                          color: muted,
+                        ),
+                      ),
+                      pw.Text(
+                        str.quotePdfTitle,
+                        style: pw.TextStyle(
+                          font: font,
+                          fontSize: 26,
+                          color: bronzeDeep,
+                        ),
+                      ),
+                      pw.Text(
+                        str.brandTagline,
+                        style: pw.TextStyle(
+                          font: font,
+                          fontSize: 10,
+                          color: muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                pw.Container(
+                  width: 44,
+                  height: 44,
+                  decoration: pw.BoxDecoration(
+                    color: bronzeDeep,
+                    shape: pw.BoxShape.circle,
+                  ),
+                  alignment: pw.Alignment.center,
+                  child: pw.Text(
+                    'ع',
+                    style: pw.TextStyle(
+                      font: font,
+                      fontSize: 26,
+                      color: PdfColors.white,
+                    ),
+                  ),
+                ),
+              ],
             ),
             pw.SizedBox(height: 8),
             pw.Divider(color: bronzeDeep, thickness: 1.5),
@@ -138,6 +190,19 @@ Future<Uint8List> buildQuotePdf({
               ],
             ),
             pw.SizedBox(height: 12),
+            // B10-1: the customer identity rides under the date/tier row —
+            // name via label, phone as raw data (numbers need no label).
+            if (hasCustomer) ...[
+              if (custName != null && custName.isNotEmpty)
+                pw.Text(
+                  '${str.pdfCustomer}: $custName',
+                  style: cellStyle,
+                  textDirection: pw.TextDirection.rtl,
+                ),
+              if (custPhone != null && custPhone.isNotEmpty)
+                pw.Text(custPhone, style: noteStyle),
+              pw.SizedBox(height: 8),
+            ],
             pw.TableHelper.fromTextArray(
               headers: [
                 str.pdfCode,

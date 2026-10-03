@@ -92,6 +92,22 @@ Future<void> applyQuoteRecords(
             (((r['total_wholesale'] as num?) ?? 0)).toDouble(),
           ),
           deletedAt: Value((r['deleted_at'] as num?)?.toInt()),
+          // B10-1: customer identity — ABSENT-SAFE: a page from a
+          // pre-migration server row (key missing) must NOT wipe a local
+          // value; only a PRESENT key (null or string) overwrites.
+          customerName: r.containsKey('customer_name')
+              ? Value(r['customer_name'] as String?)
+              : const Value.absent(),
+          customerPhone: r.containsKey('customer_phone')
+              ? Value(r['customer_phone'] as String?)
+              : const Value.absent(),
+          // B11-6: delivery texts — same absent-safe rule as customer.
+          deliveryAddress: r.containsKey('delivery_address')
+              ? Value(r['delivery_address'] as String?)
+              : const Value.absent(),
+          deliverySlot: r.containsKey('delivery_slot')
+              ? Value(r['delivery_slot'] as String?)
+              : const Value.absent(),
           serverId: Value(serverId),
           serverUpdatedAt: Value(incomingTs),
         ),
@@ -145,6 +161,13 @@ Future<void> _insertServerQuote(
           createdAt:
               (r['created_at'] as num?)?.toInt() ??
               DateTime.now().millisecondsSinceEpoch,
+          // B10-1: customer identity rides the insert (absent key -> null
+          // — a fresh insert has nothing local to protect).
+          customerName: Value(r['customer_name'] as String?),
+          customerPhone: Value(r['customer_phone'] as String?),
+          // B11-6: delivery texts ride the insert (absent key -> null).
+          deliveryAddress: Value(r['delivery_address'] as String?),
+          deliverySlot: Value(r['delivery_slot'] as String?),
           serverId: Value(serverId),
           serverUpdatedAt: Value(incomingTs),
         ),

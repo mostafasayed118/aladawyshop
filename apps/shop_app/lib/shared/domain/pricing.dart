@@ -33,4 +33,13 @@ class WholesaleStrategy implements PriceStrategy {
 extension ProductWholesale on Product {
   bool get isWholesaleItem =>
       wholesalePrice != null && wholesalePrice! < retailPrice;
+
+  /// CATALOG-UX round 2: the tier advantage as a ROUNDED percent — 0 when
+  /// the item has no real tier or the fold is below 1% (fóil 60/60). One
+  /// rule for the card pill and the detail line, derived like the badge.
+  int get savingsPercent {
+    final w = wholesalePrice;
+    if (w == null || retailPrice <= 0 || w >= retailPrice) return 0;
+    return (((retailPrice - w) / retailPrice) * 100).round();
+  }
 }

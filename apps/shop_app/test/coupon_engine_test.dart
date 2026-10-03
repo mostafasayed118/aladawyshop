@@ -1,5 +1,6 @@
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/adawy_l10n.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -273,6 +274,213 @@ void main() {
       expect(find.text('WELCOME10'), findsNothing);
       expect(find.text('80 ج.م'), findsOneWidget);
       expect(cart.state.coupon, isNull);
+
+      await cart.close();
+      await db.close();
+      await t.pump(const Duration(milliseconds: 200));
+    });
+
+    testWidgets('CATALOG-UX round 5: clear-all + one-tap undo restores', (
+      t,
+    ) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      await seedSupplies(db, CompanyConfig('supplies'));
+      final products = ProductRepository(
+        db: db,
+        company: CompanyConfig('supplies'),
+      );
+      final str = AppStrings('ar');
+      final cart = CartCubit()
+        ..addQty((await products.byCode('229'))!, 24)
+        ..addQty((await products.byCode('59'))!, 20);
+
+      t.view.physicalSize = const Size(1170, 6300);
+      t.view.devicePixelRatio = 1.0;
+      addTearDown(t.view.reset);
+
+      await t.pumpWidget(
+        MaterialApp.router(
+          routerConfig: GoRouter(
+            initialLocation: '/quote',
+            routes: [
+              GoRoute(
+                path: '/quote',
+                builder: (_, _) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider.value(value: cart),
+                    BlocProvider(create: (_) => CatalogCubit(repo: products)),
+                  ],
+                  child: const QuotePage(),
+                ),
+              ),
+            ],
+          ),
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+        ),
+      );
+      await t.pumpAndSettle();
+
+      // Clear-all empties the cart + announces via snackbar.
+      await t.tap(find.byTooltip(str.cartClearAll));
+      await t.pumpAndSettle();
+      expect(cart.state.lines, isEmpty);
+      expect(find.text(str.cartCleared), findsOneWidget);
+
+      // Undo puts BOTH lines straight back (same quantities).
+      await t.tap(find.text(str.undo));
+      await t.pumpAndSettle();
+      expect(cart.state.lines, hasLength(2));
+      expect(cart.state.lines[0].product.code, '229');
+      expect(cart.state.lines[0].qty, 24);
+      expect(cart.state.lines[1].product.code, '59');
+      expect(cart.state.lines[1].qty, 20);
+
+      await cart.close();
+      await db.close();
+      await t.pump(const Duration(milliseconds: 200));
+    });
+
+    testWidgets('CATALOG-UX round 8: line delete + undo (note restored)', (
+      t,
+    ) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      await seedSupplies(db, CompanyConfig('supplies'));
+      final products = ProductRepository(
+        db: db,
+        company: CompanyConfig('supplies'),
+      );
+      final str = AppStrings('ar');
+      final cart = CartCubit()
+        ..addQty((await products.byCode('229'))!, 24)
+        ..addQty((await products.byCode('59'))!, 20)
+        ..setNote('59', 'الرقم ٢ الورقي');
+
+      t.view.physicalSize = const Size(1170, 6300);
+      t.view.devicePixelRatio = 1.0;
+      addTearDown(t.view.reset);
+
+      await t.pumpWidget(
+        MaterialApp.router(
+          routerConfig: GoRouter(
+            initialLocation: '/quote',
+            routes: [
+              GoRoute(
+                path: '/quote',
+                builder: (_, _) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider.value(value: cart),
+                    BlocProvider(create: (_) => CatalogCubit(repo: products)),
+                  ],
+                  child: const QuotePage(),
+                ),
+              ),
+            ],
+          ),
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+        ),
+      );
+      await t.pumpAndSettle();
+
+      // Deleting ONE row (the trash icon in its card) empties just that
+      // line + announces it. Scope to the deleted card — the row shares
+      // copy with other widgets.
+      final row229 = find.ancestor(
+        of: find.textContaining('#229'),
+        matching: find.byType(GlassCard),
+      );
+      expect(row229, findsOneWidget);
+      await t.tap(find.descendant(of: row229, matching: find.byTooltip(str.remove)));
+      await t.pumpAndSettle();
+      expect(cart.state.lines, hasLength(1));
+      expect(cart.state.lines.single.product.code, '59');
+      expect(
+        find.text(str.quoteLineRemoved(str.productName('بكرة لاصق كريستال ١٥٠ متر', 'Crystal Tape Roll 150m'))),
+        findsOneWidget,
+      );
+
+      // Undo brings the line (and its floor qty) straight back. Order: the
+      // survivor keeps its index, the undone line APPENDS.
+      await t.tap(find.text(str.undo));
+      await t.pumpAndSettle();
+      expect(cart.state.lines, hasLength(2));
+      expect(
+        cart.state.lines.map((l) => l.product.code),
+        containsAll(['229', '59']),
+      );
+      expect(
+        cart.state.lines.firstWhere((l) => l.product.code == '229').qty,
+        24,
+      );
+      // The untouched line's note survived the delete+undo cycle.
+      expect(
+        cart.state.lines.firstWhere((l) => l.product.code == '59').note,
+        'الرقم ٢ الورقي',
+      );
+
+      await cart.close();
+      await db.close();
+      await t.pump(const Duration(milliseconds: 200));
+    });
+
+    testWidgets('CATALOG-UX round 9: cart rows carry the floor hint', (
+      t,
+    ) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      await seedSupplies(db, CompanyConfig('supplies'));
+      final products = ProductRepository(
+        db: db,
+        company: CompanyConfig('supplies'),
+      );
+      // 136 = كيس زيبر مكسرات (minQty 3, unit كيلو, no multiple) — same
+      // product the detail-page floor test uses, so the copy is identical.
+      final cart = CartCubit()..add((await products.byCode('136'))!);
+
+      t.view.physicalSize = const Size(1170, 6300);
+      t.view.devicePixelRatio = 1.0;
+      addTearDown(t.view.reset);
+
+      await t.pumpWidget(
+        MaterialApp.router(
+          routerConfig: GoRouter(
+            initialLocation: '/quote',
+            routes: [
+              GoRoute(
+                path: '/quote',
+                builder: (_, _) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider.value(value: cart),
+                    BlocProvider(create: (_) => CatalogCubit(repo: products)),
+                  ],
+                  child: const QuotePage(),
+                ),
+              ),
+            ],
+          ),
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+        ),
+      );
+      await t.pumpAndSettle();
+
+      // The preemptive hint rides the row — same copy as the detail page.
+      expect(find.text('أقل أوردر: 3 كيلو'), findsOneWidget);
 
       await cart.close();
       await db.close();

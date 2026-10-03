@@ -9,10 +9,14 @@ import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/injection.dart';
+import 'package:shop_app/shared/data/catalog_category_store.dart';
+import 'package:shop_app/shared/data/catalog_sort_store.dart';
+import 'package:shop_app/shared/data/catalog_tier_store.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/pages/catalog_page.dart';
 import 'package:shop_app/features/catalog/presentation/pages/product_detail_page.dart';
+import 'package:shop_app/features/catalog/presentation/pages/scan_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.dart';
@@ -45,20 +49,25 @@ Widget shopErrorPage(BuildContext context, GoRouterState state) {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            str.shopNotFound,
+            str.shopNoResults,
             style: tt.bodyLarge,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.md),
           FilledButton.tonal(
             onPressed: () => context.go('/home'),
-            child: Text(str.shopGoHome),
+            child: Text(str.shopNavHome),
           ),
         ],
       ),
     ),
   );
 }
+
+/// Root scaffold messenger: the boot draft-restore snackbar fires from the
+/// router (no page context yet) — the app-level key is the only scaffold
+/// scope guaranteed to exist by the time restore resolves.
+final rootScaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
 /// Factory function, not a global: each ShopApp owns its own GoRouter so
 /// navigation state never leaks between instances (widget tests included) —
@@ -110,12 +119,41 @@ GoRouter buildShopRouter() => GoRouter(
               // table resolved against the CURRENT shelf (fresh prices, unknown
               // codes pruned silently). Fire-and-forget: the shell paints with
               // an empty cart and the restored lines land on the next frame.
-              unawaited(cart.restore());
+              // CATALOG-UX round 3: a non-zero restore confirms with one
+              // snackbar via the ROOT messenger (no page context exists yet);
+              // 0 stays silent (first launch / pruned-only drafts).
+              unawaited(
+                cart.restore().then((restored) {
+                  if (restored <= 0) return;
+                  final ctx = rootScaffoldMessengerKey.currentContext;
+                  if (ctx == null || !ctx.mounted) return;
+                  rootScaffoldMessengerKey.currentState!.showSnackBar(
+                    SnackBar(
+                      content: Text(ctx.str.draftRestored(restored)),
+                      // CATALOG-UX round 4: the user can discard the restored
+                      // draft right from the snackbar (clear wipes state +
+                      // the persisted table).
+                      action: SnackBarAction(
+                        label: ctx.str.draftClear,
+                        onPressed: cart.clear,
+                      ),
+                    ),
+                  );
+                }),
+              );
               return cart;
             },
           ),
           BlocProvider(
-            create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load(),
+            create: (_) => CatalogCubit(
+              repo: sl<ProductRepository>(),
+              // CATALOG-UX round 2: the sort choice persists per device.
+              sortStore: const SharedPrefsCatalogSortStore(),
+              // CATALOG-UX round 4: so does the wholesale tier.
+              tierStore: const SharedPrefsCatalogTierStore(),
+              // CATALOG-UX round 8: so does the category filter.
+              categoryStore: const SharedPrefsCatalogCategoryStore(),
+            )..load(),
           ),
           BlocProvider(create: (_) => sl<SyncCubit>()),
         ],
@@ -124,6 +162,9 @@ GoRouter buildShopRouter() => GoRouter(
       routes: [
         GoRoute(path: '/home', builder: (_, _) => const ShopCatalogPage()),
         GoRoute(path: '/home/quote', builder: (_, _) => const QuotePage()),
+        // CATALOG-UX round 3: barcode scan — pops back with the code string,
+        // which the catalog search field adopts as its text.
+        GoRoute(path: '/home/scan', builder: (_, _) => const ScanPage()),
         GoRoute(
           path: '/home/product/:code',
           builder: (_, s) => ProductDetailPage(code: s.pathParameters['code']!),

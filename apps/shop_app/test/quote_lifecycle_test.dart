@@ -5,6 +5,7 @@ import 'package:adawy_l10n/adawy_l10n.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -12,7 +13,9 @@ import 'package:go_router/go_router.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.dart';
 import 'package:shop_app/features/quote/services/quote_lifecycle_service.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
@@ -52,7 +55,12 @@ void main() {
       routes: [
         GoRoute(
           path: '/home/quotes',
-          builder: (_, _) => child,
+          // CATALOG-UX round 4: the page's name join reads through
+          // CatalogCubit — the harness provides it like the shell does.
+          builder: (_, _) => BlocProvider(
+            create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load(),
+            child: child,
+          ),
         ),
       ],
     ),
@@ -234,9 +242,15 @@ void main() {
 
       await t.pumpWidget(wrap(const QuotesHistoryPage()));
       await t.pumpAndSettle(); // parked gate — local render only
+      // CATALOG-UX round 6: history chips share the badge copy — badge
+      // assertions scope to QuoteSyncBadge so the chips never skew them.
+      Finder badge(String text) => find.descendant(
+        of: find.byType(QuoteSyncBadge),
+        matching: find.text(text),
+      );
       // The outbox row is unacked → the local badge is queued…
-      expect(find.text(str.shopQuoteReceiptQueued), findsOneWidget);
-      expect(find.text(str.orderConfirmed), findsNothing);
+      expect(badge(str.shopQuoteReceiptQueued), findsOneWidget);
+      expect(badge(str.orderConfirmed), findsNothing);
       // …while exactly one read-back went out for this quote's id.
       expect(transport.calls, 1);
       expect(transport.lastIds, [id]);
@@ -245,8 +259,8 @@ void main() {
       gate.complete({id: 'confirmed'});
       await t.pumpAndSettle(); // write-back + row re-derive
 
-      expect(find.text(str.orderConfirmed), findsOneWidget);
-      expect(find.text(str.shopQuoteReceiptQueued), findsNothing);
+      expect(badge(str.orderConfirmed), findsOneWidget);
+      expect(badge(str.shopQuoteReceiptQueued), findsNothing);
     });
 
     testWidgets('a failed refresh is silent — the local list keeps working', (
@@ -258,13 +272,17 @@ void main() {
 
       await t.pumpWidget(wrap(const QuotesHistoryPage()));
       await t.pumpAndSettle();
-      expect(find.text(str.shopQuoteReceiptQueued), findsOneWidget);
+      Finder badge(String text) => find.descendant(
+        of: find.byType(QuoteSyncBadge),
+        matching: find.text(text),
+      );
+      expect(badge(str.shopQuoteReceiptQueued), findsOneWidget);
 
       gate.completeError(StateError('offline'));
       await t.pumpAndSettle(); // swallowed by the service — no error UI
 
-      expect(find.text(str.shopQuoteReceiptQueued), findsOneWidget);
-      expect(find.text(str.orderConfirmed), findsNothing);
+      expect(badge(str.shopQuoteReceiptQueued), findsOneWidget);
+      expect(badge(str.orderConfirmed), findsNothing);
     });
   });
 }

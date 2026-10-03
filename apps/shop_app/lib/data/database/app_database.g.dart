@@ -1190,6 +1190,50 @@ class $QuotesTable extends Quotes with TableInfo<$QuotesTable, Quote> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _customerNameMeta = const VerificationMeta(
+    'customerName',
+  );
+  @override
+  late final GeneratedColumn<String> customerName = GeneratedColumn<String>(
+    'customer_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _customerPhoneMeta = const VerificationMeta(
+    'customerPhone',
+  );
+  @override
+  late final GeneratedColumn<String> customerPhone = GeneratedColumn<String>(
+    'customer_phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deliveryAddressMeta = const VerificationMeta(
+    'deliveryAddress',
+  );
+  @override
+  late final GeneratedColumn<String> deliveryAddress = GeneratedColumn<String>(
+    'delivery_address',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deliverySlotMeta = const VerificationMeta(
+    'deliverySlot',
+  );
+  @override
+  late final GeneratedColumn<String> deliverySlot = GeneratedColumn<String>(
+    'delivery_slot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1241,6 +1285,10 @@ class $QuotesTable extends Quotes with TableInfo<$QuotesTable, Quote> {
     status,
     totalRetail,
     totalWholesale,
+    customerName,
+    customerPhone,
+    deliveryAddress,
+    deliverySlot,
     createdAt,
     serverId,
     serverUpdatedAt,
@@ -1292,6 +1340,42 @@ class $QuotesTable extends Quotes with TableInfo<$QuotesTable, Quote> {
         totalWholesale.isAcceptableOrUnknown(
           data['total_wholesale']!,
           _totalWholesaleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('customer_name')) {
+      context.handle(
+        _customerNameMeta,
+        customerName.isAcceptableOrUnknown(
+          data['customer_name']!,
+          _customerNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('customer_phone')) {
+      context.handle(
+        _customerPhoneMeta,
+        customerPhone.isAcceptableOrUnknown(
+          data['customer_phone']!,
+          _customerPhoneMeta,
+        ),
+      );
+    }
+    if (data.containsKey('delivery_address')) {
+      context.handle(
+        _deliveryAddressMeta,
+        deliveryAddress.isAcceptableOrUnknown(
+          data['delivery_address']!,
+          _deliveryAddressMeta,
+        ),
+      );
+    }
+    if (data.containsKey('delivery_slot')) {
+      context.handle(
+        _deliverySlotMeta,
+        deliverySlot.isAcceptableOrUnknown(
+          data['delivery_slot']!,
+          _deliverySlotMeta,
         ),
       );
     }
@@ -1353,6 +1437,22 @@ class $QuotesTable extends Quotes with TableInfo<$QuotesTable, Quote> {
         DriftSqlType.double,
         data['${effectivePrefix}total_wholesale'],
       )!,
+      customerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_name'],
+      ),
+      customerPhone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_phone'],
+      ),
+      deliveryAddress: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}delivery_address'],
+      ),
+      deliverySlot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}delivery_slot'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -1386,6 +1486,10 @@ class Quote extends DataClass implements Insertable<Quote> {
   final String status;
   final double totalRetail;
   final double totalWholesale;
+  final String? customerName;
+  final String? customerPhone;
+  final String? deliveryAddress;
+  final String? deliverySlot;
   final int createdAt;
   final String? serverId;
   final int? serverUpdatedAt;
@@ -1396,6 +1500,10 @@ class Quote extends DataClass implements Insertable<Quote> {
     required this.status,
     required this.totalRetail,
     required this.totalWholesale,
+    this.customerName,
+    this.customerPhone,
+    this.deliveryAddress,
+    this.deliverySlot,
     required this.createdAt,
     this.serverId,
     this.serverUpdatedAt,
@@ -1409,6 +1517,18 @@ class Quote extends DataClass implements Insertable<Quote> {
     map['status'] = Variable<String>(status);
     map['total_retail'] = Variable<double>(totalRetail);
     map['total_wholesale'] = Variable<double>(totalWholesale);
+    if (!nullToAbsent || customerName != null) {
+      map['customer_name'] = Variable<String>(customerName);
+    }
+    if (!nullToAbsent || customerPhone != null) {
+      map['customer_phone'] = Variable<String>(customerPhone);
+    }
+    if (!nullToAbsent || deliveryAddress != null) {
+      map['delivery_address'] = Variable<String>(deliveryAddress);
+    }
+    if (!nullToAbsent || deliverySlot != null) {
+      map['delivery_slot'] = Variable<String>(deliverySlot);
+    }
     map['created_at'] = Variable<int>(createdAt);
     if (!nullToAbsent || serverId != null) {
       map['server_id'] = Variable<String>(serverId);
@@ -1429,6 +1549,18 @@ class Quote extends DataClass implements Insertable<Quote> {
       status: Value(status),
       totalRetail: Value(totalRetail),
       totalWholesale: Value(totalWholesale),
+      customerName: customerName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerName),
+      customerPhone: customerPhone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerPhone),
+      deliveryAddress: deliveryAddress == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deliveryAddress),
+      deliverySlot: deliverySlot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deliverySlot),
       createdAt: Value(createdAt),
       serverId: serverId == null && nullToAbsent
           ? const Value.absent()
@@ -1453,6 +1585,10 @@ class Quote extends DataClass implements Insertable<Quote> {
       status: serializer.fromJson<String>(json['status']),
       totalRetail: serializer.fromJson<double>(json['totalRetail']),
       totalWholesale: serializer.fromJson<double>(json['totalWholesale']),
+      customerName: serializer.fromJson<String?>(json['customerName']),
+      customerPhone: serializer.fromJson<String?>(json['customerPhone']),
+      deliveryAddress: serializer.fromJson<String?>(json['deliveryAddress']),
+      deliverySlot: serializer.fromJson<String?>(json['deliverySlot']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       serverId: serializer.fromJson<String?>(json['serverId']),
       serverUpdatedAt: serializer.fromJson<int?>(json['serverUpdatedAt']),
@@ -1468,6 +1604,10 @@ class Quote extends DataClass implements Insertable<Quote> {
       'status': serializer.toJson<String>(status),
       'totalRetail': serializer.toJson<double>(totalRetail),
       'totalWholesale': serializer.toJson<double>(totalWholesale),
+      'customerName': serializer.toJson<String?>(customerName),
+      'customerPhone': serializer.toJson<String?>(customerPhone),
+      'deliveryAddress': serializer.toJson<String?>(deliveryAddress),
+      'deliverySlot': serializer.toJson<String?>(deliverySlot),
       'createdAt': serializer.toJson<int>(createdAt),
       'serverId': serializer.toJson<String?>(serverId),
       'serverUpdatedAt': serializer.toJson<int?>(serverUpdatedAt),
@@ -1481,6 +1621,10 @@ class Quote extends DataClass implements Insertable<Quote> {
     String? status,
     double? totalRetail,
     double? totalWholesale,
+    Value<String?> customerName = const Value.absent(),
+    Value<String?> customerPhone = const Value.absent(),
+    Value<String?> deliveryAddress = const Value.absent(),
+    Value<String?> deliverySlot = const Value.absent(),
     int? createdAt,
     Value<String?> serverId = const Value.absent(),
     Value<int?> serverUpdatedAt = const Value.absent(),
@@ -1491,6 +1635,14 @@ class Quote extends DataClass implements Insertable<Quote> {
     status: status ?? this.status,
     totalRetail: totalRetail ?? this.totalRetail,
     totalWholesale: totalWholesale ?? this.totalWholesale,
+    customerName: customerName.present ? customerName.value : this.customerName,
+    customerPhone: customerPhone.present
+        ? customerPhone.value
+        : this.customerPhone,
+    deliveryAddress: deliveryAddress.present
+        ? deliveryAddress.value
+        : this.deliveryAddress,
+    deliverySlot: deliverySlot.present ? deliverySlot.value : this.deliverySlot,
     createdAt: createdAt ?? this.createdAt,
     serverId: serverId.present ? serverId.value : this.serverId,
     serverUpdatedAt: serverUpdatedAt.present
@@ -1509,6 +1661,18 @@ class Quote extends DataClass implements Insertable<Quote> {
       totalWholesale: data.totalWholesale.present
           ? data.totalWholesale.value
           : this.totalWholesale,
+      customerName: data.customerName.present
+          ? data.customerName.value
+          : this.customerName,
+      customerPhone: data.customerPhone.present
+          ? data.customerPhone.value
+          : this.customerPhone,
+      deliveryAddress: data.deliveryAddress.present
+          ? data.deliveryAddress.value
+          : this.deliveryAddress,
+      deliverySlot: data.deliverySlot.present
+          ? data.deliverySlot.value
+          : this.deliverySlot,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       serverId: data.serverId.present ? data.serverId.value : this.serverId,
       serverUpdatedAt: data.serverUpdatedAt.present
@@ -1526,6 +1690,10 @@ class Quote extends DataClass implements Insertable<Quote> {
           ..write('status: $status, ')
           ..write('totalRetail: $totalRetail, ')
           ..write('totalWholesale: $totalWholesale, ')
+          ..write('customerName: $customerName, ')
+          ..write('customerPhone: $customerPhone, ')
+          ..write('deliveryAddress: $deliveryAddress, ')
+          ..write('deliverySlot: $deliverySlot, ')
           ..write('createdAt: $createdAt, ')
           ..write('serverId: $serverId, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
@@ -1541,6 +1709,10 @@ class Quote extends DataClass implements Insertable<Quote> {
     status,
     totalRetail,
     totalWholesale,
+    customerName,
+    customerPhone,
+    deliveryAddress,
+    deliverySlot,
     createdAt,
     serverId,
     serverUpdatedAt,
@@ -1555,6 +1727,10 @@ class Quote extends DataClass implements Insertable<Quote> {
           other.status == this.status &&
           other.totalRetail == this.totalRetail &&
           other.totalWholesale == this.totalWholesale &&
+          other.customerName == this.customerName &&
+          other.customerPhone == this.customerPhone &&
+          other.deliveryAddress == this.deliveryAddress &&
+          other.deliverySlot == this.deliverySlot &&
           other.createdAt == this.createdAt &&
           other.serverId == this.serverId &&
           other.serverUpdatedAt == this.serverUpdatedAt &&
@@ -1567,6 +1743,10 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
   final Value<String> status;
   final Value<double> totalRetail;
   final Value<double> totalWholesale;
+  final Value<String?> customerName;
+  final Value<String?> customerPhone;
+  final Value<String?> deliveryAddress;
+  final Value<String?> deliverySlot;
   final Value<int> createdAt;
   final Value<String?> serverId;
   final Value<int?> serverUpdatedAt;
@@ -1578,6 +1758,10 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
     this.status = const Value.absent(),
     this.totalRetail = const Value.absent(),
     this.totalWholesale = const Value.absent(),
+    this.customerName = const Value.absent(),
+    this.customerPhone = const Value.absent(),
+    this.deliveryAddress = const Value.absent(),
+    this.deliverySlot = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.serverId = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
@@ -1590,6 +1774,10 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
     this.status = const Value.absent(),
     this.totalRetail = const Value.absent(),
     this.totalWholesale = const Value.absent(),
+    this.customerName = const Value.absent(),
+    this.customerPhone = const Value.absent(),
+    this.deliveryAddress = const Value.absent(),
+    this.deliverySlot = const Value.absent(),
     required int createdAt,
     this.serverId = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
@@ -1604,6 +1792,10 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
     Expression<String>? status,
     Expression<double>? totalRetail,
     Expression<double>? totalWholesale,
+    Expression<String>? customerName,
+    Expression<String>? customerPhone,
+    Expression<String>? deliveryAddress,
+    Expression<String>? deliverySlot,
     Expression<int>? createdAt,
     Expression<String>? serverId,
     Expression<int>? serverUpdatedAt,
@@ -1616,6 +1808,10 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
       if (status != null) 'status': status,
       if (totalRetail != null) 'total_retail': totalRetail,
       if (totalWholesale != null) 'total_wholesale': totalWholesale,
+      if (customerName != null) 'customer_name': customerName,
+      if (customerPhone != null) 'customer_phone': customerPhone,
+      if (deliveryAddress != null) 'delivery_address': deliveryAddress,
+      if (deliverySlot != null) 'delivery_slot': deliverySlot,
       if (createdAt != null) 'created_at': createdAt,
       if (serverId != null) 'server_id': serverId,
       if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
@@ -1630,6 +1826,10 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
     Value<String>? status,
     Value<double>? totalRetail,
     Value<double>? totalWholesale,
+    Value<String?>? customerName,
+    Value<String?>? customerPhone,
+    Value<String?>? deliveryAddress,
+    Value<String?>? deliverySlot,
     Value<int>? createdAt,
     Value<String?>? serverId,
     Value<int?>? serverUpdatedAt,
@@ -1642,6 +1842,10 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
       status: status ?? this.status,
       totalRetail: totalRetail ?? this.totalRetail,
       totalWholesale: totalWholesale ?? this.totalWholesale,
+      customerName: customerName ?? this.customerName,
+      customerPhone: customerPhone ?? this.customerPhone,
+      deliveryAddress: deliveryAddress ?? this.deliveryAddress,
+      deliverySlot: deliverySlot ?? this.deliverySlot,
       createdAt: createdAt ?? this.createdAt,
       serverId: serverId ?? this.serverId,
       serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
@@ -1667,6 +1871,18 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
     }
     if (totalWholesale.present) {
       map['total_wholesale'] = Variable<double>(totalWholesale.value);
+    }
+    if (customerName.present) {
+      map['customer_name'] = Variable<String>(customerName.value);
+    }
+    if (customerPhone.present) {
+      map['customer_phone'] = Variable<String>(customerPhone.value);
+    }
+    if (deliveryAddress.present) {
+      map['delivery_address'] = Variable<String>(deliveryAddress.value);
+    }
+    if (deliverySlot.present) {
+      map['delivery_slot'] = Variable<String>(deliverySlot.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
@@ -1694,6 +1910,10 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
           ..write('status: $status, ')
           ..write('totalRetail: $totalRetail, ')
           ..write('totalWholesale: $totalWholesale, ')
+          ..write('customerName: $customerName, ')
+          ..write('customerPhone: $customerPhone, ')
+          ..write('deliveryAddress: $deliveryAddress, ')
+          ..write('deliverySlot: $deliverySlot, ')
           ..write('createdAt: $createdAt, ')
           ..write('serverId: $serverId, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
@@ -2430,6 +2650,443 @@ class CartDraftCompanion extends UpdateCompanion<CartDraftData> {
   }
 }
 
+class $QuoteDraftTable extends QuoteDraft
+    with TableInfo<$QuoteDraftTable, QuoteDraftData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuoteDraftTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _couponCodeMeta = const VerificationMeta(
+    'couponCode',
+  );
+  @override
+  late final GeneratedColumn<String> couponCode = GeneratedColumn<String>(
+    'coupon_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deliveryAddressMeta = const VerificationMeta(
+    'deliveryAddress',
+  );
+  @override
+  late final GeneratedColumn<String> deliveryAddress = GeneratedColumn<String>(
+    'delivery_address',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deliverySlotNoteMeta = const VerificationMeta(
+    'deliverySlotNote',
+  );
+  @override
+  late final GeneratedColumn<String> deliverySlotNote = GeneratedColumn<String>(
+    'delivery_slot_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _customerNameMeta = const VerificationMeta(
+    'customerName',
+  );
+  @override
+  late final GeneratedColumn<String> customerName = GeneratedColumn<String>(
+    'customer_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _customerPhoneMeta = const VerificationMeta(
+    'customerPhone',
+  );
+  @override
+  late final GeneratedColumn<String> customerPhone = GeneratedColumn<String>(
+    'customer_phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    couponCode,
+    deliveryAddress,
+    deliverySlotNote,
+    customerName,
+    customerPhone,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quote_draft';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuoteDraftData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('coupon_code')) {
+      context.handle(
+        _couponCodeMeta,
+        couponCode.isAcceptableOrUnknown(data['coupon_code']!, _couponCodeMeta),
+      );
+    }
+    if (data.containsKey('delivery_address')) {
+      context.handle(
+        _deliveryAddressMeta,
+        deliveryAddress.isAcceptableOrUnknown(
+          data['delivery_address']!,
+          _deliveryAddressMeta,
+        ),
+      );
+    }
+    if (data.containsKey('delivery_slot_note')) {
+      context.handle(
+        _deliverySlotNoteMeta,
+        deliverySlotNote.isAcceptableOrUnknown(
+          data['delivery_slot_note']!,
+          _deliverySlotNoteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('customer_name')) {
+      context.handle(
+        _customerNameMeta,
+        customerName.isAcceptableOrUnknown(
+          data['customer_name']!,
+          _customerNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('customer_phone')) {
+      context.handle(
+        _customerPhoneMeta,
+        customerPhone.isAcceptableOrUnknown(
+          data['customer_phone']!,
+          _customerPhoneMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QuoteDraftData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuoteDraftData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      couponCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}coupon_code'],
+      ),
+      deliveryAddress: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}delivery_address'],
+      ),
+      deliverySlotNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}delivery_slot_note'],
+      ),
+      customerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_name'],
+      ),
+      customerPhone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_phone'],
+      ),
+    );
+  }
+
+  @override
+  $QuoteDraftTable createAlias(String alias) {
+    return $QuoteDraftTable(attachedDatabase, alias);
+  }
+}
+
+class QuoteDraftData extends DataClass implements Insertable<QuoteDraftData> {
+  /// Pinned to 1 — single-row table.
+  final int id;
+  final String? couponCode;
+  final String? deliveryAddress;
+  final String? deliverySlotNote;
+  final String? customerName;
+  final String? customerPhone;
+  const QuoteDraftData({
+    required this.id,
+    this.couponCode,
+    this.deliveryAddress,
+    this.deliverySlotNote,
+    this.customerName,
+    this.customerPhone,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || couponCode != null) {
+      map['coupon_code'] = Variable<String>(couponCode);
+    }
+    if (!nullToAbsent || deliveryAddress != null) {
+      map['delivery_address'] = Variable<String>(deliveryAddress);
+    }
+    if (!nullToAbsent || deliverySlotNote != null) {
+      map['delivery_slot_note'] = Variable<String>(deliverySlotNote);
+    }
+    if (!nullToAbsent || customerName != null) {
+      map['customer_name'] = Variable<String>(customerName);
+    }
+    if (!nullToAbsent || customerPhone != null) {
+      map['customer_phone'] = Variable<String>(customerPhone);
+    }
+    return map;
+  }
+
+  QuoteDraftCompanion toCompanion(bool nullToAbsent) {
+    return QuoteDraftCompanion(
+      id: Value(id),
+      couponCode: couponCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(couponCode),
+      deliveryAddress: deliveryAddress == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deliveryAddress),
+      deliverySlotNote: deliverySlotNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deliverySlotNote),
+      customerName: customerName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerName),
+      customerPhone: customerPhone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerPhone),
+    );
+  }
+
+  factory QuoteDraftData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuoteDraftData(
+      id: serializer.fromJson<int>(json['id']),
+      couponCode: serializer.fromJson<String?>(json['couponCode']),
+      deliveryAddress: serializer.fromJson<String?>(json['deliveryAddress']),
+      deliverySlotNote: serializer.fromJson<String?>(json['deliverySlotNote']),
+      customerName: serializer.fromJson<String?>(json['customerName']),
+      customerPhone: serializer.fromJson<String?>(json['customerPhone']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'couponCode': serializer.toJson<String?>(couponCode),
+      'deliveryAddress': serializer.toJson<String?>(deliveryAddress),
+      'deliverySlotNote': serializer.toJson<String?>(deliverySlotNote),
+      'customerName': serializer.toJson<String?>(customerName),
+      'customerPhone': serializer.toJson<String?>(customerPhone),
+    };
+  }
+
+  QuoteDraftData copyWith({
+    int? id,
+    Value<String?> couponCode = const Value.absent(),
+    Value<String?> deliveryAddress = const Value.absent(),
+    Value<String?> deliverySlotNote = const Value.absent(),
+    Value<String?> customerName = const Value.absent(),
+    Value<String?> customerPhone = const Value.absent(),
+  }) => QuoteDraftData(
+    id: id ?? this.id,
+    couponCode: couponCode.present ? couponCode.value : this.couponCode,
+    deliveryAddress: deliveryAddress.present
+        ? deliveryAddress.value
+        : this.deliveryAddress,
+    deliverySlotNote: deliverySlotNote.present
+        ? deliverySlotNote.value
+        : this.deliverySlotNote,
+    customerName: customerName.present ? customerName.value : this.customerName,
+    customerPhone: customerPhone.present
+        ? customerPhone.value
+        : this.customerPhone,
+  );
+  QuoteDraftData copyWithCompanion(QuoteDraftCompanion data) {
+    return QuoteDraftData(
+      id: data.id.present ? data.id.value : this.id,
+      couponCode: data.couponCode.present
+          ? data.couponCode.value
+          : this.couponCode,
+      deliveryAddress: data.deliveryAddress.present
+          ? data.deliveryAddress.value
+          : this.deliveryAddress,
+      deliverySlotNote: data.deliverySlotNote.present
+          ? data.deliverySlotNote.value
+          : this.deliverySlotNote,
+      customerName: data.customerName.present
+          ? data.customerName.value
+          : this.customerName,
+      customerPhone: data.customerPhone.present
+          ? data.customerPhone.value
+          : this.customerPhone,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuoteDraftData(')
+          ..write('id: $id, ')
+          ..write('couponCode: $couponCode, ')
+          ..write('deliveryAddress: $deliveryAddress, ')
+          ..write('deliverySlotNote: $deliverySlotNote, ')
+          ..write('customerName: $customerName, ')
+          ..write('customerPhone: $customerPhone')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    couponCode,
+    deliveryAddress,
+    deliverySlotNote,
+    customerName,
+    customerPhone,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuoteDraftData &&
+          other.id == this.id &&
+          other.couponCode == this.couponCode &&
+          other.deliveryAddress == this.deliveryAddress &&
+          other.deliverySlotNote == this.deliverySlotNote &&
+          other.customerName == this.customerName &&
+          other.customerPhone == this.customerPhone);
+}
+
+class QuoteDraftCompanion extends UpdateCompanion<QuoteDraftData> {
+  final Value<int> id;
+  final Value<String?> couponCode;
+  final Value<String?> deliveryAddress;
+  final Value<String?> deliverySlotNote;
+  final Value<String?> customerName;
+  final Value<String?> customerPhone;
+  const QuoteDraftCompanion({
+    this.id = const Value.absent(),
+    this.couponCode = const Value.absent(),
+    this.deliveryAddress = const Value.absent(),
+    this.deliverySlotNote = const Value.absent(),
+    this.customerName = const Value.absent(),
+    this.customerPhone = const Value.absent(),
+  });
+  QuoteDraftCompanion.insert({
+    this.id = const Value.absent(),
+    this.couponCode = const Value.absent(),
+    this.deliveryAddress = const Value.absent(),
+    this.deliverySlotNote = const Value.absent(),
+    this.customerName = const Value.absent(),
+    this.customerPhone = const Value.absent(),
+  });
+  static Insertable<QuoteDraftData> custom({
+    Expression<int>? id,
+    Expression<String>? couponCode,
+    Expression<String>? deliveryAddress,
+    Expression<String>? deliverySlotNote,
+    Expression<String>? customerName,
+    Expression<String>? customerPhone,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (couponCode != null) 'coupon_code': couponCode,
+      if (deliveryAddress != null) 'delivery_address': deliveryAddress,
+      if (deliverySlotNote != null) 'delivery_slot_note': deliverySlotNote,
+      if (customerName != null) 'customer_name': customerName,
+      if (customerPhone != null) 'customer_phone': customerPhone,
+    });
+  }
+
+  QuoteDraftCompanion copyWith({
+    Value<int>? id,
+    Value<String?>? couponCode,
+    Value<String?>? deliveryAddress,
+    Value<String?>? deliverySlotNote,
+    Value<String?>? customerName,
+    Value<String?>? customerPhone,
+  }) {
+    return QuoteDraftCompanion(
+      id: id ?? this.id,
+      couponCode: couponCode ?? this.couponCode,
+      deliveryAddress: deliveryAddress ?? this.deliveryAddress,
+      deliverySlotNote: deliverySlotNote ?? this.deliverySlotNote,
+      customerName: customerName ?? this.customerName,
+      customerPhone: customerPhone ?? this.customerPhone,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (couponCode.present) {
+      map['coupon_code'] = Variable<String>(couponCode.value);
+    }
+    if (deliveryAddress.present) {
+      map['delivery_address'] = Variable<String>(deliveryAddress.value);
+    }
+    if (deliverySlotNote.present) {
+      map['delivery_slot_note'] = Variable<String>(deliverySlotNote.value);
+    }
+    if (customerName.present) {
+      map['customer_name'] = Variable<String>(customerName.value);
+    }
+    if (customerPhone.present) {
+      map['customer_phone'] = Variable<String>(customerPhone.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuoteDraftCompanion(')
+          ..write('id: $id, ')
+          ..write('couponCode: $couponCode, ')
+          ..write('deliveryAddress: $deliveryAddress, ')
+          ..write('deliverySlotNote: $deliverySlotNote, ')
+          ..write('customerName: $customerName, ')
+          ..write('customerPhone: $customerPhone')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2437,6 +3094,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $QuotesTable quotes = $QuotesTable(this);
   late final $QuoteItemsTable quoteItems = $QuoteItemsTable(this);
   late final $CartDraftTable cartDraft = $CartDraftTable(this);
+  late final $QuoteDraftTable quoteDraft = $QuoteDraftTable(this);
   late final Index productsCompanyIdx = Index(
     'products_company_idx',
     'CREATE INDEX products_company_idx ON products (company_id)',
@@ -2458,6 +3116,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     quotes,
     quoteItems,
     cartDraft,
+    quoteDraft,
     productsCompanyIdx,
     quotesCompanyIdx,
     quoteItemsCompanyQuoteIdx,
@@ -2971,6 +3630,10 @@ typedef $$QuotesTableCreateCompanionBuilder =
       Value<String> status,
       Value<double> totalRetail,
       Value<double> totalWholesale,
+      Value<String?> customerName,
+      Value<String?> customerPhone,
+      Value<String?> deliveryAddress,
+      Value<String?> deliverySlot,
       required int createdAt,
       Value<String?> serverId,
       Value<int?> serverUpdatedAt,
@@ -2984,6 +3647,10 @@ typedef $$QuotesTableUpdateCompanionBuilder =
       Value<String> status,
       Value<double> totalRetail,
       Value<double> totalWholesale,
+      Value<String?> customerName,
+      Value<String?> customerPhone,
+      Value<String?> deliveryAddress,
+      Value<String?> deliverySlot,
       Value<int> createdAt,
       Value<String?> serverId,
       Value<int?> serverUpdatedAt,
@@ -3045,6 +3712,26 @@ class $$QuotesTableFilterComposer
 
   ColumnFilters<double> get totalWholesale => $composableBuilder(
     column: $table.totalWholesale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerPhone => $composableBuilder(
+    column: $table.customerPhone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deliveryAddress => $composableBuilder(
+    column: $table.deliveryAddress,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deliverySlot => $composableBuilder(
+    column: $table.deliverySlot,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3128,6 +3815,26 @@ class $$QuotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customerPhone => $composableBuilder(
+    column: $table.customerPhone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deliveryAddress => $composableBuilder(
+    column: $table.deliveryAddress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deliverySlot => $composableBuilder(
+    column: $table.deliverySlot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -3174,6 +3881,26 @@ class $$QuotesTableAnnotationComposer
 
   GeneratedColumn<double> get totalWholesale => $composableBuilder(
     column: $table.totalWholesale,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customerPhone => $composableBuilder(
+    column: $table.customerPhone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deliveryAddress => $composableBuilder(
+    column: $table.deliveryAddress,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deliverySlot => $composableBuilder(
+    column: $table.deliverySlot,
     builder: (column) => column,
   );
 
@@ -3250,6 +3977,10 @@ class $$QuotesTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<double> totalRetail = const Value.absent(),
                 Value<double> totalWholesale = const Value.absent(),
+                Value<String?> customerName = const Value.absent(),
+                Value<String?> customerPhone = const Value.absent(),
+                Value<String?> deliveryAddress = const Value.absent(),
+                Value<String?> deliverySlot = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<String?> serverId = const Value.absent(),
                 Value<int?> serverUpdatedAt = const Value.absent(),
@@ -3261,6 +3992,10 @@ class $$QuotesTableTableManager
                 status: status,
                 totalRetail: totalRetail,
                 totalWholesale: totalWholesale,
+                customerName: customerName,
+                customerPhone: customerPhone,
+                deliveryAddress: deliveryAddress,
+                deliverySlot: deliverySlot,
                 createdAt: createdAt,
                 serverId: serverId,
                 serverUpdatedAt: serverUpdatedAt,
@@ -3274,6 +4009,10 @@ class $$QuotesTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<double> totalRetail = const Value.absent(),
                 Value<double> totalWholesale = const Value.absent(),
+                Value<String?> customerName = const Value.absent(),
+                Value<String?> customerPhone = const Value.absent(),
+                Value<String?> deliveryAddress = const Value.absent(),
+                Value<String?> deliverySlot = const Value.absent(),
                 required int createdAt,
                 Value<String?> serverId = const Value.absent(),
                 Value<int?> serverUpdatedAt = const Value.absent(),
@@ -3285,6 +4024,10 @@ class $$QuotesTableTableManager
                 status: status,
                 totalRetail: totalRetail,
                 totalWholesale: totalWholesale,
+                customerName: customerName,
+                customerPhone: customerPhone,
+                deliveryAddress: deliveryAddress,
+                deliverySlot: deliverySlot,
                 createdAt: createdAt,
                 serverId: serverId,
                 serverUpdatedAt: serverUpdatedAt,
@@ -3867,6 +4610,238 @@ typedef $$CartDraftTableProcessedTableManager =
       CartDraftData,
       PrefetchHooks Function()
     >;
+typedef $$QuoteDraftTableCreateCompanionBuilder =
+    QuoteDraftCompanion Function({
+      Value<int> id,
+      Value<String?> couponCode,
+      Value<String?> deliveryAddress,
+      Value<String?> deliverySlotNote,
+      Value<String?> customerName,
+      Value<String?> customerPhone,
+    });
+typedef $$QuoteDraftTableUpdateCompanionBuilder =
+    QuoteDraftCompanion Function({
+      Value<int> id,
+      Value<String?> couponCode,
+      Value<String?> deliveryAddress,
+      Value<String?> deliverySlotNote,
+      Value<String?> customerName,
+      Value<String?> customerPhone,
+    });
+
+class $$QuoteDraftTableFilterComposer
+    extends Composer<_$AppDatabase, $QuoteDraftTable> {
+  $$QuoteDraftTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get couponCode => $composableBuilder(
+    column: $table.couponCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deliveryAddress => $composableBuilder(
+    column: $table.deliveryAddress,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deliverySlotNote => $composableBuilder(
+    column: $table.deliverySlotNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerPhone => $composableBuilder(
+    column: $table.customerPhone,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$QuoteDraftTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuoteDraftTable> {
+  $$QuoteDraftTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get couponCode => $composableBuilder(
+    column: $table.couponCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deliveryAddress => $composableBuilder(
+    column: $table.deliveryAddress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deliverySlotNote => $composableBuilder(
+    column: $table.deliverySlotNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customerPhone => $composableBuilder(
+    column: $table.customerPhone,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$QuoteDraftTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuoteDraftTable> {
+  $$QuoteDraftTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get couponCode => $composableBuilder(
+    column: $table.couponCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deliveryAddress => $composableBuilder(
+    column: $table.deliveryAddress,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deliverySlotNote => $composableBuilder(
+    column: $table.deliverySlotNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customerPhone => $composableBuilder(
+    column: $table.customerPhone,
+    builder: (column) => column,
+  );
+}
+
+class $$QuoteDraftTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuoteDraftTable,
+          QuoteDraftData,
+          $$QuoteDraftTableFilterComposer,
+          $$QuoteDraftTableOrderingComposer,
+          $$QuoteDraftTableAnnotationComposer,
+          $$QuoteDraftTableCreateCompanionBuilder,
+          $$QuoteDraftTableUpdateCompanionBuilder,
+          (
+            QuoteDraftData,
+            BaseReferences<_$AppDatabase, $QuoteDraftTable, QuoteDraftData>,
+          ),
+          QuoteDraftData,
+          PrefetchHooks Function()
+        > {
+  $$QuoteDraftTableTableManager(_$AppDatabase db, $QuoteDraftTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuoteDraftTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuoteDraftTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuoteDraftTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> couponCode = const Value.absent(),
+                Value<String?> deliveryAddress = const Value.absent(),
+                Value<String?> deliverySlotNote = const Value.absent(),
+                Value<String?> customerName = const Value.absent(),
+                Value<String?> customerPhone = const Value.absent(),
+              }) => QuoteDraftCompanion(
+                id: id,
+                couponCode: couponCode,
+                deliveryAddress: deliveryAddress,
+                deliverySlotNote: deliverySlotNote,
+                customerName: customerName,
+                customerPhone: customerPhone,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> couponCode = const Value.absent(),
+                Value<String?> deliveryAddress = const Value.absent(),
+                Value<String?> deliverySlotNote = const Value.absent(),
+                Value<String?> customerName = const Value.absent(),
+                Value<String?> customerPhone = const Value.absent(),
+              }) => QuoteDraftCompanion.insert(
+                id: id,
+                couponCode: couponCode,
+                deliveryAddress: deliveryAddress,
+                deliverySlotNote: deliverySlotNote,
+                customerName: customerName,
+                customerPhone: customerPhone,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$QuoteDraftTable, QuoteDraftData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $QuoteDraftTable,
+                    QuoteDraftData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$QuoteDraftTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuoteDraftTable,
+      QuoteDraftData,
+      $$QuoteDraftTableFilterComposer,
+      $$QuoteDraftTableOrderingComposer,
+      $$QuoteDraftTableAnnotationComposer,
+      $$QuoteDraftTableCreateCompanionBuilder,
+      $$QuoteDraftTableUpdateCompanionBuilder,
+      (
+        QuoteDraftData,
+        BaseReferences<_$AppDatabase, $QuoteDraftTable, QuoteDraftData>,
+      ),
+      QuoteDraftData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3879,4 +4854,6 @@ class $AppDatabaseManager {
       $$QuoteItemsTableTableManager(_db, _db.quoteItems);
   $$CartDraftTableTableManager get cartDraft =>
       $$CartDraftTableTableManager(_db, _db.cartDraft);
+  $$QuoteDraftTableTableManager get quoteDraft =>
+      $$QuoteDraftTableTableManager(_db, _db.quoteDraft);
 }

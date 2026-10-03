@@ -139,6 +139,13 @@ class QuoteService {
     String? couponCode,
     String? deliveryAddress,
     String? deliverySlot,
+
+    /// B10-1: optional customer identity — quote-level keys the server
+    /// accepts (v15). ALWAYS emitted (JSON null when absent — same
+    /// always-emit rationale as the other optional keys: MNT-09 key-set).
+    /// Trimmed here; the 280-char server cap is mirrored below.
+    String? customerName,
+    String? customerPhone,
     String? quoteId,
   }) async {
     if (lines.isEmpty) throw ArgumentError('quote is empty');
@@ -197,6 +204,14 @@ class QuoteService {
         QuoteDeliveryField.slot,
     ];
     if (tooLong.isNotEmpty) throw QuoteDeliveryException(tooLong);
+    // B10-1: mirror the server's 280-char customer caps — same guard
+    // family (blocks the whole submit, zero writes).
+    final custName = customerName?.trim(),
+        custPhone = customerPhone?.trim();
+    if ((custName?.length ?? 0) > maxDeliveryFieldLength ||
+        (custPhone?.length ?? 0) > maxDeliveryFieldLength) {
+      throw ArgumentError('customer field exceeds 280 chars');
+    }
 
     final id = quoteId ?? _newId();
     final uid = await resolveUid?.call();
@@ -227,6 +242,9 @@ class QuoteService {
       'coupon': couponCode,
       'delivery_address': deliveryAddress,
       'delivery_slot': deliverySlot,
+      // B10-1: customer identity — always emitted, null when absent.
+      'customer_name': custName,
+      'customer_phone': custPhone,
       'lines': [
         // T2a: the note key is ALWAYS emitted per line (null when empty) —
         // the MNT-09 key-set stays stable across note/no-note carts, so the
@@ -251,6 +269,9 @@ class QuoteService {
               status: const Value('sent'),
               totalRetail: Value(retail),
               totalWholesale: Value(whole),
+              // B10-1: customer identity persists locally too.
+              customerName: Value(custName),
+              customerPhone: Value(custPhone),
               createdAt: now,
             ),
           );
@@ -278,5 +299,75 @@ class QuoteService {
       );
     });
     return id;
+  }
+
+  /// B11-6: quote-level EDIT — customer identity + delivery texts ONLY.
+  /// Contract v16 (push_outbox_batch) + server `push_update_quote`
+  /// (20261006000011): lines/totals/coupon are NOT writable on update —
+  /// the server leaves quote_items + the money columns untouched. The edit
+  /// is accepted server-side ONLY while `status='sent'` and no coupon is
+  /// attached; anything else answers the FINAL verdict
+  /// `quote_not_editable` (the outbox row parks terminally — the UI only
+  /// exposes the edit on synced, still-'sent' receipts, so this is a
+  /// backstop, not a UX path).
+  ///
+  /// Local write (same single-transaction shape as submit): the quotes row
+  /// gets the new values immediately (optimistic) + ONE outbox row
+  /// ([SyncOperation.update], type `update_quote`). The receipt's sync
+  /// badge re-derives from the NEWEST outbox row for the quote.
+  Future<void> updateQuote({
+    required String quoteId,
+    String? customerName,
+    String? customerPhone,
+    String? deliveryAddress,
+    String? deliverySlot,
+  }) async {
+    final custName = customerName?.trim(),
+        custPhone = customerPhone?.trim();
+    // Mirror the server's 280-char caps — zero writes when violated.
+    if ((custName?.length ?? 0) > maxDeliveryFieldLength ||
+        (custPhone?.length ?? 0) > maxDeliveryFieldLength ||
+        (deliveryAddress?.length ?? 0) > maxDeliveryFieldLength ||
+        (deliverySlot?.length ?? 0) > maxDeliveryFieldLength) {
+      throw ArgumentError('field exceeds 280 chars');
+    }
+
+    final uid = await resolveUid?.call();
+    final payload = jsonEncode({
+      // MNT-09 key-set: the four optional text keys are ALWAYS emitted
+      // (JSON null when absent) — the server's jsonb-null cure treats
+      // absent and null alike (both clear the column).
+      'type': 'update_quote',
+      'quote_id': quoteId,
+      'company_id': company.companyId,
+      'user_id': uid,
+      'customer_name': custName,
+      'customer_phone': custPhone,
+      'delivery_address': deliveryAddress,
+      'delivery_slot': deliverySlot,
+    });
+
+    await quotes.db.transaction(() async {
+      await (quotes.db.update(
+        quotes.db.quotes,
+      )..where(
+            (t) =>
+                t.id.equals(quoteId) &
+                t.companyId.equals(company.companyId),
+          )).write(
+        QuotesCompanion(
+          customerName: Value(custName),
+          customerPhone: Value(custPhone),
+          deliveryAddress: Value(deliveryAddress),
+          deliverySlot: Value(deliverySlot),
+        ),
+      );
+      await outbox.enqueue(
+        entityType: 'quote',
+        entityId: quoteId,
+        operation: SyncOperation.update,
+        payloadJson: payload,
+      );
+    });
   }
 }

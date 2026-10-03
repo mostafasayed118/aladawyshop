@@ -128,7 +128,13 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.text(const AppStrings('ar').wholesaleItem), findsOneWidget);
-    expect(find.byIcon(Icons.trending_down_rounded), findsOneWidget);
+    // CARD-UX: the price-row trending icon is GONE (the photo pill is the
+    // one wholesale signal); retail mode (harness default) advertises the
+    // real wholesale price under the retail one instead.
+    expect(
+      find.text(const AppStrings('ar').wholesalePriceHint('28 ج.م')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('hides the wholesale badge when tiers are equal (fóil 60/60)', (
@@ -139,6 +145,10 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.text(const AppStrings('ar').wholesaleItem), findsNothing);
-    expect(find.byIcon(Icons.trending_down_rounded), findsNothing);
+    // No wholesale ADVANTAGE → no retail-mode hint either.
+    expect(
+      find.textContaining(const AppStrings('ar').wholesalePriceHint('')),
+      findsNothing,
+    );
   });
 }

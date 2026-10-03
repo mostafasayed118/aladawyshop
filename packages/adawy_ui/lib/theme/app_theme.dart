@@ -9,78 +9,75 @@ class AppTheme {
   static const _inputRadius = 14.0;
   static const _borderLight = Color(0xFFE2DCCB);
 
+  // NO explicit `height:` anywhere — 2026-10-06 device fix: the old
+  // compressed values (1.2–1.6) set line boxes SMALLER than Cairo's own
+  // glyph metrics (natural leading ≈ 1.88em — the font carries tall Arabic
+  // ascenders), so consecutive lines painted over each other on real devices
+  // (catalog card: name/c-code lines + wrapped price colliding). Flutter
+  // tests could never catch it — the test surface renders AHEM (≈1em
+  // natural), where 1.2–1.6 looked generous. Letting the font's native
+  // metrics decide is the only collision-proof choice; card grids absorb
+  // the extra leading via their Flexible photo blocks.
   static TextTheme _cairo(TextTheme base, Color body) {
     return base.copyWith(
       displayLarge: GoogleFonts.cairo(
         fontSize: 28,
         fontWeight: FontWeight.w900,
-        height: 1.2,
         color: body,
       ),
       displayMedium: GoogleFonts.cairo(
         fontSize: 24,
         fontWeight: FontWeight.w800,
-        height: 1.25,
         color: body,
       ),
       headlineSmall: GoogleFonts.cairo(
         fontSize: 20,
         fontWeight: FontWeight.w800,
-        height: 1.3,
         color: body,
       ),
       titleLarge: GoogleFonts.cairo(
         fontSize: 18,
         fontWeight: FontWeight.w700,
-        height: 1.35,
         color: body,
       ),
       titleMedium: GoogleFonts.cairo(
         fontSize: 16,
         fontWeight: FontWeight.w700,
-        height: 1.4,
         color: body,
       ),
       titleSmall: GoogleFonts.cairo(
         fontSize: 14,
         fontWeight: FontWeight.w700,
-        height: 1.4,
         color: body,
       ),
       bodyLarge: GoogleFonts.cairo(
         fontSize: 15,
         fontWeight: FontWeight.w400,
-        height: 1.6,
         color: body,
       ),
       bodyMedium: GoogleFonts.cairo(
         fontSize: 14,
         fontWeight: FontWeight.w400,
-        height: 1.6,
         color: body,
       ),
       bodySmall: GoogleFonts.cairo(
         fontSize: 12,
         fontWeight: FontWeight.w400,
-        height: 1.5,
         color: body,
       ),
       labelLarge: GoogleFonts.cairo(
         fontSize: 14,
         fontWeight: FontWeight.w700,
-        height: 1.4,
         color: body,
       ),
       labelMedium: GoogleFonts.cairo(
         fontSize: 12,
         fontWeight: FontWeight.w600,
-        height: 1.4,
         color: body,
       ),
       labelSmall: GoogleFonts.cairo(
         fontSize: 11,
         fontWeight: FontWeight.w600,
-        height: 1.4,
         color: body,
       ),
       displaySmall: GoogleFonts.cairo(textStyle: base.displaySmall),

@@ -115,6 +115,11 @@ void main() {
     expect(find.textContaining('بكرة لاصق'), findsOneWidget);
     expect(find.textContaining('960'), findsOneWidget); // 24 × 40 retail
 
+    // B10-1: the two customer fields lengthen the footer — the send button
+    // sits below the fold on the default test surface; scroll to it like a
+    // real user (same pattern as the G5 test).
+    await t.ensureVisible(find.text('أرسل الطلب (بدون دفع)'));
+    await t.pumpAndSettle();
     await t.tap(find.text('أرسل الطلب (بدون دفع)'));
     await t.pumpAndSettle();
 
@@ -244,6 +249,10 @@ void main() {
     );
     await t.pumpAndSettle();
 
+    // B10-1: customer fields pushed the footer below the fold — scroll to
+    // the send button first (G5 pattern).
+    await t.ensureVisible(find.text('أرسل الطلب (بدون دفع)'));
+    await t.pumpAndSettle();
     await t.tap(find.text('أرسل الطلب (بدون دفع)'));
     await t.pumpAndSettle();
 
@@ -467,6 +476,11 @@ void main() {
       await pumpQuotePage(t, cart: cart, catalog: catalog, sync: sync);
       expect(find.textContaining('#GHOST'), findsOneWidget);
 
+      // The page scrolls (2026-10-06 keyboard-fit fix) — with two lines the
+      // footer's send button sits below the fold on the test surface; scroll
+      // it into view like a real user would, then tap.
+      await t.ensureVisible(find.text('أرسل الطلب (بدون دفع)'));
+      await t.pumpAndSettle();
       await t.tap(find.text('أرسل الطلب (بدون دفع)'));
       await t.pumpAndSettle();
 
@@ -499,6 +513,9 @@ void main() {
 
     await pumpQuotePage(t, cart: cart, catalog: catalog, sync: sync);
 
+    // B10-1: scroll the footer's send button into view (G5 pattern).
+    await t.ensureVisible(find.text('أرسل الطلب (بدون دفع)'));
+    await t.pumpAndSettle();
     await t.tap(find.text('أرسل الطلب (بدون دفع)'));
     await t.pumpAndSettle();
 
@@ -523,6 +540,9 @@ void main() {
 
     await pumpQuotePage(t, cart: cart, catalog: catalog, sync: sync);
 
+    // B10-1: scroll the footer's send button into view (G5 pattern).
+    await t.ensureVisible(find.text('أرسل الطلب (بدون دفع)'));
+    await t.pumpAndSettle();
     await t.tap(find.text('أرسل الطلب (بدون دفع)'));
     await t.pumpAndSettle();
 
@@ -592,6 +612,55 @@ void main() {
 
     await cart.close();
     await cart2.close();
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
+  });
+
+  testWidgets('B11-7: recent-customer suggestion fills the name field; '
+      'B11-1: typing mirrors into the cubit for the draft save', (t) async {
+    // History carries one prior customer — the suggestion source.
+    final p = (await sl<ProductRepository>().byCode('229'))!;
+    await sl<QuoteService>().submitQuote(
+      lines: [CartLine(product: p, qty: 24)],
+      wholesale: false,
+      customerName: 'محمد سعيد',
+    );
+
+    final products = sl<ProductRepository>();
+    final store = DriftCartDraftStore(db);
+    final cart = CartCubit(
+      drafts: store,
+      products: products,
+      quotes: sl<QuoteService>(),
+      saveDebounce: const Duration(milliseconds: 1),
+    );
+    cart.add((await products.byCode('229'))!);
+    // B11-1 hydration: seed the cubit BEFORE the mount (initState reads the
+    // state once) — exactly what restore() would have left behind.
+    cart.setCustomer(name: 'حسن', phone: '01111111111');
+    final catalog = CatalogCubit(repo: products)..load();
+    final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
+    final sync = buildSync(outbox);
+
+    await pumpQuotePage(t, cart: cart, catalog: catalog, sync: sync);
+
+    final nameField = find.text('حسن');
+    expect(nameField, findsOneWidget);
+
+    // Typing 'محمد' filters the recent-customer overlay to the history name
+    // — tap it → field + cubit mirror.
+    await t.enterText(nameField, 'محمد');
+    await t.pumpAndSettle();
+    await t.tap(find.text('محمد سعيد'));
+    await t.pumpAndSettle();
+    expect(cart.state.customerName, 'محمد سعيد');
+
+    // The mirror rides the debounced quote-draft save.
+    await t.pump(const Duration(milliseconds: 10));
+    final persisted = await store.loadQuote();
+    expect(persisted?.customerName, 'محمد سعيد');
+
+    await cart.close();
     await sync.close();
     await t.pump(const Duration(milliseconds: 200));
   });

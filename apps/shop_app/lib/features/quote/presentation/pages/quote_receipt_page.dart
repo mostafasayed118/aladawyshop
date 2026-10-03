@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:async';
 
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
@@ -8,14 +8,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:printing/printing.dart';
-import 'package:share_plus/share_plus.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
-import 'package:shop_app/features/quote/services/quote_pdf.dart';
+import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/quote/services/reorder.dart';
+import 'package:shop_app/features/quote/services/quote_service.dart';
+import 'package:shop_app/features/quote/services/quote_share.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/injection.dart';
 
@@ -49,6 +50,17 @@ QuoteSyncState quoteSyncStateFor(OutboxStatus? status) => switch (status) {
   _ => QuoteSyncState.queued,
 };
 
+/// CATALOG-UX round 6: the badge copy for a sync state — shared with the
+/// history filter chips so the chips and badges never diverge.
+String quoteSyncLabel(QuoteSyncState state, AppStrings str) => switch (state) {
+  QuoteSyncState.synced => str.shopQuoteReceiptSynced,
+  QuoteSyncState.confirmed => str.orderConfirmed,
+  QuoteSyncState.failed => str.shopQuoteReceiptFailed,
+  QuoteSyncState.cancelled => str.orderCancelled,
+  QuoteSyncState.queued => str.shopQuoteReceiptQueued,
+  QuoteSyncState.ordered => str.orderOrdered,
+};
+
 /// Server-side quote lifecycle values (exact strings proposed in the task
 /// report's SERVER-NEEDED entry). Anything else — including the
 /// client-written 'sent' — falls back to the outbox-derived [sync] state.
@@ -63,21 +75,25 @@ QuoteSyncState quoteSyncStateForQuote({
 };
 
 /// Resolves the outbox state of one local quote. A missing row still maps to
-/// queued (drafts never enqueued; the submit flow always does).
+/// queued (drafts never enqueued; the submit flow always does). B11-6: a
+/// quote can carry MULTIPLE outbox rows now (create + update ops) — the
+/// NEWEST row wins (getSingleOrNull would throw on the second op).
 Future<QuoteSyncState> resolveQuoteSyncState(
   AppDatabase db,
   CompanyConfig company,
   String quoteId,
 ) async {
-  final row =
+  final rows =
       await (db.select(db.syncOutbox)..where(
             (t) =>
                 t.companyId.equals(company.companyId) &
                 t.entityType.equals('quote') &
                 t.entityId.equals(quoteId),
           ))
-          .getSingleOrNull();
-  return quoteSyncStateFor(row?.status);
+          .get();
+  if (rows.isEmpty) return quoteSyncStateFor(null);
+  rows.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  return quoteSyncStateFor(rows.first.status);
 }
 
 /// TASK 34-P2: batched variant of [resolveQuoteSyncState] for list pages —
@@ -145,10 +161,6 @@ class QuoteReceiptData {
 
 /// Amiri ships as a bundled asset — load ONCE per process (audit #3, same
 /// cache pattern as the cart page). PDF output is unchanged.
-Future<ByteData>? _amiriFontCache;
-Future<ByteData> _amiriFont() =>
-    _amiriFontCache ??= rootBundle.load('assets/fonts/Amiri-Regular.ttf');
-
 class QuoteReceiptPage extends StatefulWidget {
   final String quoteId;
 
@@ -160,8 +172,8 @@ class QuoteReceiptPage extends StatefulWidget {
 
 class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
   // CQ-03: future hoisted out of build — theme/locale rebuilds must not
-  // re-fire the queries.
-  late final Future<QuoteReceiptData?> _data = _load();
+  // re-fire the queries. B11-6: NOT final — the edit sheet re-fires _load().
+  late Future<QuoteReceiptData?> _data = _load();
 
   // TASK SHOP-QUOTE-RETRY: `true` between the tap and the re-derive — the
   // badge is pinned to queued (the row flips to pending inside the cubit).
@@ -198,59 +210,56 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
 
   /// Re-renders the printable PDF from the STORED snapshots (not live
   /// prices — prices move, receipts don't). Tier label comes from
-  /// [QuoteReceiptData.wholesale].
-  Future<Uint8List?> _buildPdf(QuoteReceiptData data) async {
-    try {
-      final str = context.str;
-      return await buildQuotePdf(
-        fontBytes: await _amiriFont(),
-        str: str,
-        lines: [
-          for (final i in data.items)
-            QuotePdfLine(
-              code: data.products[i.productId]?.code ?? '—',
-              name: str.productName(
-                data.products[i.productId]?.nameAr ?? '—',
-                data.products[i.productId]?.nameEn ?? '—',
-              ),
-              qty: i.qty,
-              unitPrice: i.priceSnapshot,
-              note: i.note,
-            ),
-        ],
+  /// [QuoteReceiptData.wholesale]. Round 7: the builder is the SHARED
+  /// snapshot helper — the history-row share reuses it verbatim.
+  Future<Uint8List?> _buildPdf(QuoteReceiptData data) =>
+      buildQuotePdfFromSnapshot(
+        quote: data.quote,
+        items: data.items,
+        products: data.products,
         wholesale: data.wholesale,
-        issuedAt: DateTime.fromMillisecondsSinceEpoch(data.quote.createdAt),
+        str: context.str,
       );
-    } catch (_) {
-      return null;
-    }
-  }
+
+  /// CATALOG-UX round 8: double-tap guard — the PDF buttons disable into
+  /// `_pdfBusy` while a build/share runs, so a second tap never queues a
+  /// second file.
+  bool _pdfBusy = false;
 
   Future<void> _previewPdf(QuoteReceiptData data) async {
+    if (_pdfBusy) return;
+    setState(() => _pdfBusy = true);
     final bytes = await _buildPdf(data);
-    if (bytes == null || !mounted) return;
+    if (!mounted) return;
+    setState(() => _pdfBusy = false);
+    if (bytes == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.str.pdfShareFail)));
+      return;
+    }
     await Printing.layoutPdf(onLayout: (_) async => bytes);
   }
 
-  /// share_plus v13 needs a real file on disk (cart-page lesson) — bytes go
-  /// to the temp dir first; the cover text rides along in [ShareParams].
+  /// Round 7: file-writing + the share sheet live in the shared helper.
+  /// Round 8: guard + failure feedback (build null OR share-sheet miss).
   Future<void> _sharePdf(QuoteReceiptData data) async {
+    if (_pdfBusy) return;
+    setState(() => _pdfBusy = true);
     final bytes = await _buildPdf(data);
-    if (bytes == null || !mounted) return;
-    try {
-      final stamp = DateTime.now().millisecondsSinceEpoch;
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/quote-$stamp.pdf');
-      await file.writeAsBytes(bytes);
-      if (!mounted) return;
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path, mimeType: 'application/pdf')],
-          text: context.str.quoteShareCover,
-        ),
-      );
-    } catch (_) {
-      // Share sheet unavailable — no-op rather than a dead-end error.
+    if (!mounted) return;
+    setState(() => _pdfBusy = false);
+    if (bytes == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.str.pdfShareFail)));
+      return;
+    }
+    final ok = await shareQuotePdfFile(bytes, context.str.quoteShareCover);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.str.pdfShareFail)));
     }
   }
 
@@ -275,6 +284,87 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
     });
   }
 
+  /// B11-6: the quote-level edit sheet (update_quote). Reachable ONLY from a
+  /// synced, still-'sent' receipt — the server's `quote_not_editable` backstop
+  /// stays unreachable from this UI. Save → [QuoteService.updateQuote]
+  /// (optimistic local write + one update outbox row) → snackbar + reload.
+  Future<void> _openEditSheet(QuoteReceiptData data) async {
+    final str = context.str;
+    final quote = data.quote;
+    final nameCtrl = TextEditingController(text: quote.customerName ?? '');
+    final phoneCtrl = TextEditingController(text: quote.customerPhone ?? '');
+    final addressCtrl = TextEditingController(text: quote.deliveryAddress ?? '');
+    final slotCtrl = TextEditingController(text: quote.deliverySlot ?? '');
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(
+          left: AppSpacing.xl,
+          right: AppSpacing.xl,
+          top: AppSpacing.xl,
+          bottom: MediaQuery.of(sheetContext).viewInsets.bottom + AppSpacing.xl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(str.quoteEditTitle, style: Theme.of(sheetContext).textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              key: const Key('quote_edit_name'),
+              controller: nameCtrl,
+              maxLength: maxDeliveryFieldLength,
+              decoration: InputDecoration(labelText: str.quoteCustomerName),
+            ),
+            TextField(
+              key: const Key('quote_edit_phone'),
+              controller: phoneCtrl,
+              maxLength: maxDeliveryFieldLength,
+              decoration: InputDecoration(labelText: str.quoteCustomerPhone),
+            ),
+            TextField(
+              key: const Key('quote_edit_address'),
+              controller: addressCtrl,
+              maxLength: maxDeliveryFieldLength,
+              decoration: InputDecoration(labelText: str.deliveryAddress),
+            ),
+            TextField(
+              key: const Key('quote_edit_slot'),
+              controller: slotCtrl,
+              maxLength: maxDeliveryFieldLength,
+              decoration: InputDecoration(labelText: str.deliverySlot),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton.icon(
+              key: const Key('quote_edit_save'),
+              onPressed: () => Navigator.of(sheetContext).pop(true),
+              icon: const Icon(Icons.check_rounded),
+              label: Text(str.quoteEditSave),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (saved != true || !mounted) return;
+    await sl<QuoteService>().updateQuote(
+      quoteId: quote.id,
+      customerName: nameCtrl.text.trim().isEmpty ? null : nameCtrl.text.trim(),
+      customerPhone: phoneCtrl.text.trim().isEmpty ? null : phoneCtrl.text.trim(),
+      deliveryAddress: addressCtrl.text.trim().isEmpty
+          ? null
+          : addressCtrl.text.trim(),
+      deliverySlot: slotCtrl.text.trim().isEmpty ? null : slotCtrl.text.trim(),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.str.quoteEditQueued)));
+    setState(() {
+      _data = _load();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final str = context.str;
@@ -294,12 +384,12 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(str.shopNotFound, textAlign: TextAlign.center),
+                  Text(str.shopNoResults, textAlign: TextAlign.center),
                   const SizedBox(height: AppSpacing.md),
                   FilledButton.tonal(
                     onPressed: () =>
                         context.canPop() ? context.pop() : context.go('/home'),
-                    child: Text(str.shopGoHome),
+                    child: Text(str.shopNavHome),
                   ),
                 ],
               ),
@@ -312,6 +402,11 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
             data: data,
             syncState: syncState,
             onRetry: syncState == QuoteSyncState.failed ? _retry : null,
+            // B11-6: the edit path exists ONLY for a synced quote that is
+            // still 'sent' server-side — anything else can't be edited.
+            onEdit: syncState == QuoteSyncState.synced && data.quote.status == 'sent'
+                ? () => _openEditSheet(data)
+                : null,
             onPreview: () => _previewPdf(data),
             onShare: () => _sharePdf(data),
           );
@@ -330,6 +425,10 @@ class _ReceiptBody extends StatelessWidget {
 
   /// Non-null ONLY in the failed state — the retry CTA (SHOP-QUOTE-RETRY).
   final VoidCallback? onRetry;
+
+  /// B11-6: non-null ONLY for a synced, still-'sent' quote — the edit-sheet
+  /// CTA (update_quote). Null = the edit path is hidden entirely.
+  final VoidCallback? onEdit;
   final VoidCallback onPreview;
   final VoidCallback onShare;
 
@@ -339,7 +438,31 @@ class _ReceiptBody extends StatelessWidget {
     required this.onPreview,
     required this.onShare,
     this.onRetry,
+    this.onEdit,
   });
+
+  /// CATALOG-UX round 5: re-order — the past quote's items go back into the
+  /// cart against the CURRENT shelf. The snap/skip math lives in the shared
+  /// [reorderQuoteIntoCart] helper (the history rows reuse it — round 6).
+  void _reorder(BuildContext context) {
+    final cart = context.read<CartCubit>();
+    final added = reorderQuoteIntoCart(
+      items: data.items,
+      shelf: data.products,
+      cart: cart,
+    );
+    final messenger = ScaffoldMessenger.of(context);
+    if (added == 0) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(context.str.reorderMissing)),
+      );
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(context.str.reorderAdded(added))),
+    );
+    context.push('/home/quote');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -360,6 +483,103 @@ class _ReceiptBody extends StatelessWidget {
             QuoteSyncBadge(state: syncState),
           ],
         ),
+        // CATALOG-UX round 9: the reference id finally rides the receipt —
+        // copy button beside it, and the submission tier mirrors the
+        // history row's pill so the two screens read the same.
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                quote.id,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tt.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            if (data.wholesale)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: Text(
+                    str.wholesale,
+                    style: tt.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondaryContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            IconButton(
+              tooltip: str.copyQuoteId,
+              icon: const Icon(Icons.copy_rounded, size: 20),
+              // B9-5 / round-9 lesson: do NOT await the clipboard — the
+              // write is fire-and-forget (and in test FakeAsync the
+              // channel reply would never arrive, stalling the snackbar).
+              onPressed: () {
+                unawaited(Clipboard.setData(ClipboardData(text: quote.id)));
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(str.quoteIdCopied)));
+              },
+            ),
+          ],
+        ),
+        // B10-1: the customer identity rides the receipt when set — the
+        // office knows WHO the order is for without opening the PDF.
+        if (quote.customerName != null || quote.customerPhone != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Row(
+              children: [
+                Text(
+                  '${str.pdfCustomer}: '
+                  '${[
+                    ?quote.customerName,
+                    ?quote.customerPhone,
+                  ].join(' • ')}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        // B11-6: the delivery texts ride the receipt when set (update_quote
+        // round-trips them; the pull mirrors them back).
+        if (quote.deliveryAddress != null || quote.deliverySlot != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${str.deliveryAddress}: '
+                    '${[
+                      ?quote.deliveryAddress,
+                      ?quote.deliverySlot,
+                    ].join(' • ')}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tt.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (onRetry != null) ...[
           const SizedBox(height: AppSpacing.sm),
           SizedBox(
@@ -369,6 +589,18 @@ class _ReceiptBody extends StatelessWidget {
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
               label: Text(str.shopQuoteRetry),
+            ),
+          ),
+        ],
+        if (onEdit != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonalIcon(
+              key: const Key('quote_receipt_edit'),
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(str.quoteEditTitle),
             ),
           ),
         ],
@@ -421,6 +653,18 @@ class _ReceiptBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
+        // CATALOG-UX round 5: the primary action — repeat last week's order
+        // in one tap (items re-join the cart at their CURRENT floors).
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            key: const Key('quote_receipt_reorder'),
+            onPressed: () => _reorder(context),
+            icon: const Icon(Icons.replay_circle_filled_outlined),
+            label: Text(str.reorder),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
             Expanded(

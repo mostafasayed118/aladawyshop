@@ -32,6 +32,10 @@
 	<string>AlAdawy Shop uses speech recognition to search the catalog by voice.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>AlAdawy Shop uses the microphone to search the catalog by voice.</string>
+	<!-- CATALOG-UX round 3: barcode scanner (mobile_scanner) — the prompt
+	     fires when the user opens the scan screen. -->
+	<key>NSCameraUsageDescription</key>
+	<string>AlAdawy Shop uses the camera to scan product barcodes.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
