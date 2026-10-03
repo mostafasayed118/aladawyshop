@@ -55,8 +55,10 @@ class PrintHomePage extends StatelessWidget {
                 count: printProducts.length,
               ),
             ),
+            // 180: the icon + 2-line teaser must survive test-font metrics
+            // (AHEM renders every glyph fontSize-wide/tall — lesson record).
             SizedBox(
-              height: 140,
+              height: 180,
               child: ListView.separated(
                 padding: const EdgeInsets.all(16),
                 scrollDirection: Axis.horizontal,
