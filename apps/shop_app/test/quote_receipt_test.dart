@@ -277,6 +277,14 @@ void main() {
     // page SURFACES the failure (pdfShareFail snackbar) instead of the old
     // silent swallow.
     await t.tap(find.byTooltip(str.pdfShare));
+    // SHOP-PERF P3: the PDF now builds on a background isolate (compute) —
+    // its result port needs REAL async, FakeAsync's pump never delivers it
+    // (same stall family as the unmocked path_provider channel). runAsync =
+    // flutter_test's escape hatch (quote_page share-test precedent):
+    // bounded real-time wait for the build→share-fail chain, then settle.
+    await t.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
     await t.pumpAndSettle();
     expect(find.text(str.pdfShareFail), findsOneWidget);
     // The chips strip is a lazy horizontal ListView — later chips are laid

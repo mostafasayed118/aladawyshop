@@ -1,6 +1,5 @@
-import 'dart:typed_data';
-
 import 'package:adawy_l10n/adawy_l10n.dart';
+import 'package:flutter/foundation.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -55,6 +54,13 @@ class QuotePdfLine {
 /// user-typed address/slot note) or dedicated `str.*` getters — the footer
 /// labels landed in L10N-GAPS (str.couponCode / deliveryAddress /
 /// deliverySlot / deliveryFee).
+/// SHOP-PERF P3: the whole `pw.Document` build + save runs OFF the UI
+/// isolate (pdf/pw generation is pure Dart). The isolate boundary is
+/// [_buildQuotePdfJob] — every argument is SENDABLE DATA: the
+/// already-loaded font [ByteData] (never a live `pw.Font`), the plain
+/// [AppStrings] strings, the snapshot [QuotePdfLine]s and scalars. Nothing
+/// platform-backed (no drift rows, no contexts) crosses; the bytes come
+/// back as plain data. Public signature + output are unchanged.
 Future<Uint8List> buildQuotePdf({
   required ByteData fontBytes,
   required AppStrings str,
@@ -72,7 +78,60 @@ Future<Uint8List> buildQuotePdf({
   String? customerName,
   String? customerPhone,
   bool compress = true,
-}) async {
+}) {
+  return compute(
+    _buildQuotePdfJob,
+    (
+      fontBytes: fontBytes,
+      str: str,
+      lines: lines,
+      wholesale: wholesale,
+      issuedAt: issuedAt,
+      couponCode: couponCode,
+      discount: discount,
+      deliveryAddress: deliveryAddress,
+      deliverySlotNote: deliverySlotNote,
+      deliveryFee: deliveryFee,
+      customerName: customerName,
+      customerPhone: customerPhone,
+      compress: compress,
+    ),
+  );
+}
+
+/// The isolate job: MUST stay top-level (compute() requires a top-level /
+/// static callback) and pure data in/out.
+Future<Uint8List> _buildQuotePdfJob(
+  ({
+    ByteData fontBytes,
+    AppStrings str,
+    List<QuotePdfLine> lines,
+    bool wholesale,
+    DateTime issuedAt,
+    String? couponCode,
+    double discount,
+    String? deliveryAddress,
+    String? deliverySlotNote,
+    double? deliveryFee,
+    String? customerName,
+    String? customerPhone,
+    bool compress,
+  })
+  args,
+) async {
+  final fontBytes = args.fontBytes;
+  final str = args.str;
+  final lines = args.lines;
+  final wholesale = args.wholesale;
+  final issuedAt = args.issuedAt;
+  final couponCode = args.couponCode;
+  final discount = args.discount;
+  final deliveryAddress = args.deliveryAddress;
+  final deliverySlotNote = args.deliverySlotNote;
+  final deliveryFee = args.deliveryFee;
+  final customerName = args.customerName;
+  final customerPhone = args.customerPhone;
+  final compress = args.compress;
   final font = pw.Font.ttf(fontBytes);
   final theme = pw.ThemeData.withFont(base: font);
   final doc = pw.Document(theme: theme, compress: compress);
