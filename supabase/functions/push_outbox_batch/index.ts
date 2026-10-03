@@ -79,6 +79,34 @@ import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_R
 //     discount is derived at read time; the wire success shape is
 //     UNCHANGED (server_id + server_updated_at only).
 //
+// v15 (B10-1, 2026-10-06): customer identity — OPTIONAL QUOTE-level keys
+//   `customer_name` / `customer_phone` (string, optional): the exact v13
+//   note contract — null/absent pass, non-string or >280 chars →
+//   `invalid_customer` 422 FINAL (legacy path pre-validates with the same
+//   validDeliveryText helper; batch path relies on the SQL verdict per
+//   row). `invalid_customer` is added to FINAL_ROW_ERROR +
+//   CONTRACT_ROW_ERROR so a bad row parks terminally instead of
+//   retry-looping as `batch_failed`. Stored verbatim beyond the cap
+//   (SQL 20261006000010).
+//
+// v16 (B11-6, 2026-10-06): update_quote — quote-level EDIT (customer_name /
+//   customer_phone / delivery_address / delivery_slot ONLY; lines, totals
+//   and the coupon are NOT writable — the money stays frozen, line edits
+//   belong to the reorder flow).
+//   - BATCH path: push_create_quote_batch goes v2 — the SQL dispatcher picks
+//     the per-row writer by `payload->>'type'` ('create_quote' → the frozen
+//     create writer, 'update_quote' → public.push_update_quote, anything
+//     else → per-row `unsupported_type`). Two NEW FINAL verdicts join BOTH
+//     regexes below: `quote_not_editable` (unknown quote / wrong company /
+//     status progressed past 'sent' / couponed quote — the SQL editor's
+//     single collapse token) and `unsupported_type` (an unknown payload
+//     type can never succeed on retry — parking beats retry-looping).
+//   - LEGACY path: `type: 'update_quote'` now routes to push_update_quote.
+//     Validation SHARED with create: quote_id (uuid), company_id,
+//     delivery/customer texts (same helpers). tier/total/lines/coupon are
+//     create-only keys — an update body skips their checks (the SQL writer
+//     ignores them). Same 2xx success shape (server_id + server_updated_at).
+//
 // Idempotency: one Idempotency-Key = ONE operation (legacy); in batch mode
 // one in-body key = one row, deduped server-side on `quotes.id` (the frozen
 // RPC) — resends echo the ORIGINAL row, never 409. `quotes.id` (the client
@@ -86,8 +114,9 @@ import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_R
 // ORIGINAL row — a 409 would mark an already-committed operation as
 // terminally failed on the client.
 //
-// Routing: `type` picks the operation (legacy); future ops (update_quote,
-// delete_quote, ...) join as new branches.
+// Routing: `type` picks the operation (legacy): 'create_quote' → the frozen
+// create writer, 'update_quote' → push_update_quote (v16, B11-6); further
+// ops (delete_quote, ...) join as new branches.
 //
 // Hardening (remediation 1.1 + 1.3, SEC-03/SEC-06/SEC-10; TASK 2 P1 + BUG):
 // - The user id is VERIFIED via `auth.getUser(jwt)` against the Auth server —
@@ -124,6 +153,7 @@ const validNote = (n: unknown): boolean =>
 
 // v14: QUOTE-level delivery texts ride the SAME contract as the note —
 // null/absent pass, present string ≤280 chars (no charset/trim rules).
+// v15: customer_name/customer_phone reuse the SAME helper.
 const MAX_DELIVERY_LENGTH = 280;
 
 const validDeliveryText = (v: unknown): boolean =>
@@ -162,8 +192,11 @@ interface BatchRowVerdict {
 
 // FINAL row errors = validation verdicts (SQL P0001 messages verbatim +
 // this function's own row-envelope errors). Anything else is transient.
+// v16 (B11-6): `quote_not_editable` (SQL editor's collapse token) +
+// `unsupported_type` (batch dispatcher, unknown payload type) join — both
+// can never succeed on retry.
 const FINAL_ROW_ERROR =
-  /^(invalid_lines|unknown_product:|invalid_coupon:|invalid_coupon|invalid_delivery|company_mismatch|not_a_member|missing_key|invalid_row|invalid_batch)/;
+  /^(invalid_lines|unknown_product:|invalid_coupon:|invalid_coupon|invalid_delivery|invalid_customer|quote_not_editable|company_mismatch|not_a_member|missing_key|invalid_row|invalid_batch|unsupported_type)/;
 
 const badRow = (key: string, error: string): BatchRowVerdict => ({
   key,
@@ -183,7 +216,7 @@ const badRow = (key: string, error: string): BatchRowVerdict => ({
 // FINAL_ROW_ERROR — only KNOWN-final strings may park a row terminally, so
 // the generic token must stay retryable).
 const CONTRACT_ROW_ERROR =
-  /^(invalid_lines|company_mismatch|not_a_member|missing_key|invalid_row|invalid_batch|invalid_coupon|invalid_delivery)$/;
+  /^(invalid_lines|company_mismatch|not_a_member|missing_key|invalid_row|invalid_batch|invalid_coupon|invalid_delivery|invalid_customer|quote_not_editable|unsupported_type)$/;
 
 const sanitizeRowError = (raw: string): string => {
   if (CONTRACT_ROW_ERROR.test(raw)) return raw;
@@ -359,7 +392,9 @@ Deno.serve(async (req: Request) => {
   const idemKey = req.headers.get("idempotency-key") ?? "";
   if (!idemKey) return json(cors, { error: "missing_idempotency_key" }, 400);
 
-  if (body.type !== "create_quote") {
+  // v16 (B11-6): both types ride the legacy path — validation below splits
+  // on the type; the RPC call picks the writer by it.
+  if (body.type !== "create_quote" && body.type !== "update_quote") {
     return json(cors, { error: "unsupported_type" }, 422);
   }
 
@@ -371,11 +406,21 @@ Deno.serve(async (req: Request) => {
   if (body.company_id !== companyId) {
     return json(cors, { error: "company_mismatch" }, 422);
   }
-  if (body.tier !== "retail" && body.tier !== "wholesale") {
-    return json(cors, { error: "invalid_tier" }, 422);
-  }
-  if (typeof body.total !== "number" || !(body.total > 0)) {
-    return json(cors, { error: "invalid_total" }, 422);
+
+  // Create-only keys: tier + total + lines shape the row the first time.
+  // An update body skips them entirely — the SQL editor ignores these keys
+  // and leaves the money + items untouched (B11-6 scope).
+  if (body.type === "create_quote") {
+    if (body.tier !== "retail" && body.tier !== "wholesale") {
+      return json(cors, { error: "invalid_tier" }, 422);
+    }
+    if (typeof body.total !== "number" || !(body.total > 0)) {
+      return json(cors, { error: "invalid_total" }, 422);
+    }
+    if (!Array.isArray(body.lines) || body.lines.length === 0 ||
+        !body.lines.every(validLine)) {
+      return json(cors, { error: "invalid_lines" }, 422);
+    }
   }
 
   // v14 (CORE-SERVER): optional QUOTE-level coupon + delivery keys. The
@@ -392,24 +437,30 @@ Deno.serve(async (req: Request) => {
     return json(cors, { error: "invalid_delivery" }, 422);
   }
 
-  if (!Array.isArray(body.lines) || body.lines.length === 0 ||
-      !body.lines.every(validLine)) {
-    return json(cors, { error: "invalid_lines" }, 422);
+  // v15 (B10-1): customer identity — same helper, same FINAL class.
+  if (!validDeliveryText(body.customer_name) ||
+      !validDeliveryText(body.customer_phone)) {
+    return json(cors, { error: "invalid_customer" }, 422);
   }
 
   // v12 owner stamping: the verified JWT sub overwrites whatever the client
   // stamped — attribution is decided by the server, never the payload.
   body.user_id = sub;
 
-  const { data, error } = await supabase.rpc("push_create_quote", {
+  // v16 (B11-6): the type picks the SQL writer.
+  const rpcFn = body.type === "update_quote"
+    ? "push_update_quote"
+    : "push_create_quote";
+  const { data, error } = await supabase.rpc(rpcFn, {
     p_company_id: companyId,
     p_payload: body,
   });
   if (error) {
     // Every raise inside push_create_quote is a validation verdict
     // (company_mismatch / invalid_lines / unknown_product:* /
-    // invalid_coupon[:*] / invalid_delivery / not_a_member):
-    // 422 FINAL, never 500 — a 500 would retry a doomed payload 10x.
+    // invalid_coupon[:*] / invalid_delivery / invalid_customer /
+    // not_a_member): 422 FINAL, never 500 — a 500 would retry a doomed
+    // payload 10x.
     // v12: the echoed message goes through the same sanitizer as the batch
     // path — the unknown_product code token is whitelisted-charset-safe and
     // raw sqlerrm never leaves (anything unclassified = push_failed 500).
@@ -417,7 +468,7 @@ Deno.serve(async (req: Request) => {
     if (sanitized !== "batch_failed") {
       return json(cors, { error: sanitized }, 422);
     }
-    console.error("push_create_quote failed:", error.message);
+    console.error("push RPC failed:", error.message);
     return json(cors, { error: "push_failed" }, 500);
   }
 

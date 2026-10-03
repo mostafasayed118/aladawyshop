@@ -41,6 +41,15 @@
 -- cancellation does NOT restore usage. Mirrors (20261006000008).
 -- (20261006000008). Re-capture verbatim from live in the PM window after
 -- the migration applies.
+-- TASK B10-1 (2026-10-06): + customer identity — quotes.customer_name/
+-- customer_phone (20261006000010, supersedes 20261006000008): SAME
+-- note/delivery contract (string ≤280 else `invalid_customer`, FINAL;
+-- jsonb-null cure applies — JSON null and absent both pass), stored
+-- verbatim. TS v15: legacy path pre-validates, batch path relies on the
+-- SQL verdict (`invalid_customer` added to FINAL_ROW_ERROR +
+-- CONTRACT_ROW_ERROR so it parks terminally, never retries as
+-- batch_failed). Dart pull (transport select + applier) carries the
+-- columns; the update path is ABSENT-SAFE. Mirrors 20261006000010.
 -- This file is REFERENCE ONLY — never applied by `db push` (it lives outside
 -- supabase/migrations/). `melos run check:sql` (scripts/check_function_drift.ps1)
 -- fails any migration whose NEWEST definition of this function drops an
@@ -109,6 +118,27 @@ begin
     raise exception 'invalid_delivery' using errcode = 'P0001';
   end if;
 
+  -- B10-1 customer identity (optional): the SAME note/delivery contract —
+  -- jsonb-null cure applies (absent AND JSON null both pass); a real
+  -- non-string JSON value or a string over 280 chars is invalid_customer
+  -- (FINAL). Stored verbatim beyond that.
+  if jsonb_typeof(p_payload->'customer_name') is not null
+     and jsonb_typeof(p_payload->'customer_name') not in ('string', 'null') then
+    raise exception 'invalid_customer' using errcode = 'P0001';
+  end if;
+  if jsonb_typeof(p_payload->'customer_name') = 'string'
+     and char_length(p_payload->>'customer_name') > 280 then
+    raise exception 'invalid_customer' using errcode = 'P0001';
+  end if;
+  if jsonb_typeof(p_payload->'customer_phone') is not null
+     and jsonb_typeof(p_payload->'customer_phone') not in ('string', 'null') then
+    raise exception 'invalid_customer' using errcode = 'P0001';
+  end if;
+  if jsonb_typeof(p_payload->'customer_phone') = 'string'
+     and char_length(p_payload->>'customer_phone') > 280 then
+    raise exception 'invalid_customer' using errcode = 'P0001';
+  end if;
+
   for v_line in select * from jsonb_array_elements(p_payload->'lines') loop
     if (v_line->>'qty')::int is null or (v_line->>'qty')::int <= 0 then
       raise exception 'invalid_lines' using errcode = 'P0001';
@@ -137,7 +167,8 @@ begin
   end if;
 
   insert into quotes (id, company_id, user_id, status, total_retail, total_wholesale,
-                      discount_code, discount_amount, delivery_address, delivery_slot)
+                      discount_code, discount_amount, delivery_address, delivery_slot,
+                      customer_name, customer_phone)
   values (
     (p_payload->>'quote_id')::uuid,
     p_company_id,
@@ -148,7 +179,9 @@ begin
     v_code,
     v_discount,
     p_payload->>'delivery_address',
-    p_payload->>'delivery_slot'
+    p_payload->>'delivery_slot',
+    p_payload->>'customer_name',
+    p_payload->>'customer_phone'
   )
   on conflict (id) do nothing
   returning * into v_quote;
@@ -223,3 +256,7 @@ $function$
 -- INVARIANT: set used_count = used_count + 1
 -- INVARIANT: and (max_uses is null or used_count < max_uses)
 -- INVARIANT: returning code into v_ok
+-- B10-1 (2026-10-06) — customer identity contract:
+-- INVARIANT: invalid_customer
+-- INVARIANT: customer_name
+-- INVARIANT: customer_phone

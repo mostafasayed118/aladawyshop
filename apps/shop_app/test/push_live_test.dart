@@ -10,6 +10,7 @@ import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
+import 'package:uuid/uuid.dart';
 
 /// LIVE push against the real Supabase project — OFF by default so the
 /// normal suite (`melos run test`) never touches the cloud:
@@ -99,6 +100,8 @@ void main() {
       products: products,
       outbox: outbox,
       company: company,
+      // B11-8: the update leg mirrors the real app — owner attribution rides.
+      resolveUid: () async => session.userId,
     );
     final quoteId = await quoteService.submitQuote(
       lines: [
@@ -149,5 +152,54 @@ void main() {
           'a different one would mean the updated_at trigger fired '
           'outside the idempotent path',
     );
+
+    // 6. B11-6/B11-8: the update_quote leg — quote-level edit (customer +
+    //    delivery) rides the engine through the v2 batch dispatcher
+    //    (payload->>'type' = 'update_quote' -> public.push_update_quote).
+    await quoteService.updateQuote(
+      quoteId: quoteId,
+      customerName: 'محمود ليف',
+      customerPhone: '01000000000',
+      deliveryAddress: 'مصر الجديدة، القاهرة',
+      deliverySlot: 'بكرة الصبح',
+    );
+    final updBatch = await outbox.nextBatch(SyncEngine.batchSize);
+    expect(updBatch, hasLength(1));
+    expect(updBatch.single.operation, SyncOperation.update);
+    final updReport = await engine.runPush();
+    expect(updReport.attempted, 1, reason: 'the update row was queued');
+    expect(updReport.failed, 0, reason: 'the cloud accepted the update');
+
+    // 7. Server-side truth via the member read (quotes_read): the row now
+    //    carries the edited texts verbatim, status still 'sent'.
+    final verify = await dio.get(
+      '/rest/v1/quotes',
+      queryParameters: {
+        'id': 'eq.$quoteId',
+        'select':
+            'customer_name,customer_phone,delivery_address,delivery_slot,status',
+      },
+    );
+    expect(verify.data, hasLength(1));
+    final qRow = (verify.data as List).single as Map<String, dynamic>;
+    expect(qRow['customer_name'], 'محمود ليف');
+    expect(qRow['customer_phone'], '01000000000');
+    expect(qRow['delivery_address'], 'مصر الجديدة، القاهرة');
+    expect(qRow['delivery_slot'], 'بكرة الصبح');
+    expect(qRow['status'], 'sent');
+
+    // 8. The backstop: an update against a NONEXISTENT quote answers the
+    //    FINAL `quote_not_editable` verdict — through the REAL batch path
+    //    (the engine's route), classified FINAL by the client mirror regex.
+    final doomedId = const Uuid().v4();
+    await quoteService.updateQuote(quoteId: doomedId, customerName: 'x');
+    final doomedBatch = await outbox.nextBatch(SyncEngine.batchSize);
+    expect(doomedBatch, hasLength(1));
+    final doomedOutcome = await transport.pushBatch(doomedBatch);
+    expect(doomedOutcome.status, BatchPushStatus.ok);
+    final doomedVerdict = doomedOutcome.rows.single;
+    expect(doomedVerdict.ok, isFalse);
+    expect(doomedVerdict.error, 'quote_not_editable');
+    expect(doomedVerdict.retryable, isFalse, reason: 'quote_not_editable is FINAL');
   });
 }
