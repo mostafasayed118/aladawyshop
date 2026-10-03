@@ -850,4 +850,36 @@ class AppStrings {
   String deliveryTooLong(String field) => isAr
       ? '$field أطول من الحد المسموح (٢٨٠ حرفًا)'
       : '$field is too long (280 characters max)';
+
+  // ── print_app (PRINT phase 1-2, append-only) ──
+  // Aladawy Print — company app 3 (print business line). All getters are
+  // print*-prefixed; existing getters above are never renamed or reordered
+  // (byte-safety lesson).
+  String get printAppName => isAr ? 'الأدوي برنت' : 'Aladawy Print';
+  String get printNavHome => isAr ? 'الرئيسية' : 'Home';
+  String get printNavCatalog => isAr ? 'المطبوعات' : 'Catalog';
+  String get printNavBuilder => isAr ? 'صمّم طبعتك' : 'Builder';
+  String get printNavAbout => isAr ? 'من نحن' : 'About';
+  String get printHomeHeroTitle =>
+      isAr ? 'من الملف للمطبوع' : 'From file to finished print';
+  String get printHomeHeroSub => isAr
+      ? 'أوفست وديجيتال ولافتات تحت سقف واحد — جودة مطبعية بتشوفها في كل نسخة.'
+      : 'Offset, digital and signage under one roof — press-grade quality in every copy.';
+  String get printViewCatalog =>
+      isAr ? 'استعرض الكتالوج' : 'Browse the catalog';
+  String get printProductsSection => isAr ? 'الأكثر طلبًا' : 'Most requested';
+  String get printFooterTagline => isAr
+      ? 'جزء من مجموعة الأدوي — ستوديو · باك · برنت.'
+      : 'Part of the Adawy Group — Studio · Pack · Print.';
+  String get printBuilderSoon => isAr
+      ? 'معالج عرض السعر تحت الإنشاء — استعرض الكتالوج واطلب من صفحة المنتج.'
+      : 'The quote wizard is under construction — browse the catalog and order from a product page.';
+  String get printAboutStoryTitle => isAr ? 'قصتنا' : 'Our story';
+  String get printAboutStoryP1 => isAr
+      ? 'مطبعة الأدوي شغالة مع الشركات والمطاعم والمتاجر من أكتر من عشرين سنة — من الكارت الشخصي للّافتة الكبيرة على الواجهة.'
+      : 'The Adawy press has served companies, restaurants and stores for over twenty years — from a business card to the big sign on the facade.';
+  String get printAboutVisionLabel => isAr ? 'رؤيتنا' : 'Our vision';
+  String get printAboutVision => isAr
+      ? 'نكون المطبعة اللي بتستشارك قبل ما تطبع — خامة صح، مقاس صح، وسعر بلا مفاجآت.'
+      : 'To be the press that consults before it prints — the right stock, the right size, and a price with no surprises.';
 }
