@@ -66,6 +66,35 @@ class QuoteRepository {
           ))
           .getSingleOrNull();
 
+  /// SHOP-PERF P1: windowed history — ONE newest-first page of [limit]
+  /// quotes, strictly BEFORE the composite cursor `(createdAt, id)` when
+  /// given. Same total-order lesson as the sync pull cursor (sync_pull.dart
+  /// / chat paging): `createdAt` alone is not unique — a batch of same-ms
+  /// submissions would skip or duplicate rows across page boundaries, so
+  /// the tie breaks on the id. `page(limit: n + 1)` is the has-more probe.
+  Future<List<Quote>> page({
+    required int limit,
+    int? beforeCreatedAtMs,
+    String? beforeId,
+  }) {
+    final hasCursor = beforeCreatedAtMs != null && beforeId != null;
+    return (db.select(db.quotes)
+          ..where(
+            (t) => hasCursor
+                ? t.companyId.equals(company.companyId) &
+                    (t.createdAt.isSmallerThanValue(beforeCreatedAtMs) |
+                        (t.createdAt.equals(beforeCreatedAtMs) &
+                            t.id.isSmallerThanValue(beforeId)))
+                : t.companyId.equals(company.companyId),
+          )
+          ..orderBy([
+            (t) => OrderingTerm.desc(t.createdAt),
+            (t) => OrderingTerm.desc(t.id),
+          ])
+          ..limit(limit))
+        .get();
+  }
+
   /// B11-7: distinct non-blank customer names, NEWEST quote first — the
   /// quote page's recent-customer suggestions. In-memory dedup (history is
   /// small; a groupBy query buys nothing at this size).
@@ -143,4 +172,19 @@ class QuoteItemRepository {
   Future<List<QuoteItem>> all() => (db.select(
     db.quoteItems,
   )..where((t) => t.companyId.equals(company.companyId))).get();
+
+  /// SHOP-PERF P1: the batched input for ONE history window — items of ONLY
+  /// the loaded quotes via a single `IN` query (the same batched shape the
+  /// outbox read in [resolveQuoteSyncStates] uses). Empty ids = empty page.
+  Future<List<QuoteItem>> byQuotes(List<String> quoteIds) {
+    if (quoteIds.isEmpty) return Future.value(const []);
+    return (db.select(
+      db.quoteItems,
+    )..where(
+          (t) =>
+              t.companyId.equals(company.companyId) &
+              t.quoteId.isIn(quoteIds),
+        ))
+        .get();
+  }
 }

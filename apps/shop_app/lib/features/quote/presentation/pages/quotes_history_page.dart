@@ -33,10 +33,30 @@ class QuotesHistoryPage extends StatefulWidget {
 }
 
 class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
+  // SHOP-PERF P1: the history is WINDOWED, not fetch-all. The initial page
+  // loads kHistoryPageSize quotes (newest first); older history walks in
+  // one page per scroll-end via [_loadEarlier] — the composite
+  // `(createdAt, id)` cursor keeps same-millisecond ties from skipping or
+  // duplicating rows across boundaries (sync pull cursor lesson). Page size
+  // mirrors CatalogCubit.kPageSize (the app's only other paging precedent).
+  static const int kHistoryPageSize = 20;
+
   // CQ-03: future hoisted out of build — theme/locale rebuilds must not
   // re-fire the queries. Non-final ONLY for the QUOTES-LIFECYCLE swap below
   // (still one explicit assignment per event, never re-fired by rebuilds).
-  late Future<List<_HistoryRow>> _rows = _load();
+  late Future<List<_HistoryRow>> _rows = _loadInitial();
+
+  // SHOP-PERF P1: window state. `_loadedRows` accumulates every fetched
+  // page; the cursor is the OLDEST loaded quote's (createdAt, id);
+  // `_hasEarlier` comes from the limit+1 probe. `_pagesLoaded` lets the
+  // lifecycle refresh (initState, fires while the window is still one page
+  // deep) re-derive the SAME depth without growing it.
+  List<_HistoryRow> _loadedRows = const [];
+  int _pagesLoaded = 1;
+  bool _hasEarlier = false;
+  bool _earlierLoading = false;
+  int? _oldestTs;
+  String? _oldestId;
 
   // CATALOG-UX round 3: live filter over the loaded rows — the reference id
   // is the only searchable key a user actually carries (copied off the
@@ -89,25 +109,41 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   Future<void> _refreshLifecycle() async {
     await sl<QuoteLifecycleService>().refreshStatuses();
     if (!mounted) return;
-    final fresh = await _load();
+    // SHOP-PERF P1: re-derive the CURRENT window depth (one page at open —
+    // the refresh never grows the window the user has scrolled to).
+    final fresh = await _loadWindow(pages: _pagesLoaded);
     if (!mounted) return;
     // Pre-completed future: FutureBuilder keeps showing the current list for
     // the microtask until the swap — no spinner flash. (Block body: setState
     // forbids a callback that returns a Future — an arrow assignment would.)
     setState(() {
+      _loadedRows = fresh;
       _rows = Future<List<_HistoryRow>>.value(fresh);
     });
   }
 
-  // TASK 34-P2: 3 queries per visit regardless of N (was 1 + 2N — per-quote
-  // item reads + per-quote outbox reads): quotes page + items page + one
-  // outbox `IN` query, joined in memory.
-  Future<List<_HistoryRow>> _load() async {
+  // TASK 34-P2 (SHOP-PERF P1 revision): ONE windowed page per visit —
+  // quotes page (limit+1 has-more probe) + a single `IN` query for ONLY
+  // that page's items + one outbox `IN` query, joined in memory. The shelf
+  // stays a full read: it is the bounded 53-row catalog every join needs
+  // (search names), not the unbounded history the window guards.
+  Future<List<_HistoryRow>> _fetchPage({
+    int? beforeTs,
+    String? beforeId,
+  }) async {
     // Capture the cubit BEFORE any await (no BuildContext across async gaps).
     final catalog = context.read<CatalogCubit>();
-    final quotes = await sl<QuoteRepository>().all();
+    final fetched = await sl<QuoteRepository>().page(
+      limit: kHistoryPageSize + 1,
+      beforeCreatedAtMs: beforeTs,
+      beforeId: beforeId,
+    );
+    final hasMore = fetched.length > kHistoryPageSize;
+    final quotes = hasMore ? fetched.sublist(0, kHistoryPageSize) : fetched;
     final itemsByQuote = <String, List<QuoteItem>>{};
-    for (final i in await sl<QuoteItemRepository>().all()) {
+    for (final i in await sl<QuoteItemRepository>().byQuotes(
+      [for (final q in quotes) q.id],
+    )) {
       (itemsByQuote[i.quoteId] ??= []).add(i);
     }
     // CATALOG-UX round 4: item NAMES ride the rows so search can match
@@ -115,11 +151,13 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     // Same join-through-CatalogCubit the receipt uses (never sl directly);
     // quote items reference the LOCAL product id (read-time join, P5).
     final shelf = {for (final p in await catalog.allProducts()) p.id: p};
-    final syncStates = await resolveQuoteSyncStates(
-      sl<AppDatabase>(),
-      sl<CompanyConfig>(),
-      quotes.map((q) => q.id),
-    );
+    final syncStates = quotes.isEmpty
+        ? const <String, QuoteSyncState>{}
+        : await resolveQuoteSyncStates(
+            sl<AppDatabase>(),
+            sl<CompanyConfig>(),
+            quotes.map((q) => q.id),
+          );
     final rows = <_HistoryRow>[];
     for (final q in quotes) {
       final items = itemsByQuote[q.id] ?? const <QuoteItem>[];
@@ -154,7 +192,61 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
       );
     }
     rows.sort((a, b) => b.quote.createdAt.compareTo(a.quote.createdAt));
+    // The query already orders newest-first; the page's LAST row is the
+    // load-earlier cursor either way.
+    if (rows.isNotEmpty) {
+      _oldestTs = rows.last.quote.createdAt;
+      _oldestId = rows.last.quote.id;
+    }
+    _hasEarlier = hasMore;
     return rows;
+  }
+
+  /// The full CURRENT window: [pages] chained composite-cursor fetches
+  /// (or fewer once the history head is reached). Used by the initial load
+  /// and the lifecycle refresh; [_loadEarlier] appends instead.
+  Future<List<_HistoryRow>> _loadWindow({required int pages}) async {
+    _pagesLoaded = pages;
+    var rows = await _fetchPage();
+    final loaded = [...rows];
+    for (var i = 1; i < pages; i++) {
+      if (!_hasEarlier) break;
+      loaded.addAll(await _fetchPage(beforeTs: _oldestTs, beforeId: _oldestId));
+    }
+    return loaded;
+  }
+
+  Future<List<_HistoryRow>> _loadInitial() => _loadWindow(pages: 1);
+
+  /// SHOP-PERF P1: scroll-end load-earlier — the app's paging precedent is
+  /// the catalog shelf (catalog_page.dart NotificationListener:
+  /// extentAfter == 0 → loadMore; mid-list scroll-ends are no-ops and the
+  /// guard re-trigger is harmless). The group-chat load-earlier BUTTON
+  /// (chat_thread_page.dart) needs its own localized tooltip — a new string
+  /// is out of scope here, so the scroll trigger carries the affordance.
+  /// FILTER TRADEOFF (documented): search/status/date filters run over the
+  /// LOADED window only — full-filter-on-server is deferred; the CSV export
+  /// still reads the WHOLE history.
+  Future<void> _loadEarlier() async {
+    if (_earlierLoading || !_hasEarlier) return;
+    final beforeTs = _oldestTs;
+    final beforeId = _oldestId;
+    if (beforeTs == null || beforeId == null) return;
+    _earlierLoading = true;
+    try {
+      final earlier = await _fetchPage(beforeTs: beforeTs, beforeId: beforeId);
+      _pagesLoaded++;
+      if (!mounted) return;
+      setState(() {
+        _loadedRows = [..._loadedRows, ...earlier];
+        _rows = Future<List<_HistoryRow>>.value(_loadedRows);
+      });
+    } catch (_) {
+      // A failed earlier page keeps the current window (parity with the
+      // FutureBuilder's empty-on-error read) — the next scroll-end retries.
+    } finally {
+      _earlierLoading = false;
+    }
   }
 
   @override
@@ -337,50 +429,65 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
                           textAlign: TextAlign.center,
                         ),
                       )
-                    : CustomScrollView(
-                        slivers: [
-                          const SliverPadding(
-                            padding: EdgeInsets.fromLTRB(
-                              AppSpacing.xl,
-                              AppSpacing.xl,
-                              AppSpacing.xl,
-                              0,
-                            ),
-                          ),
-                          for (final (:month, :rows) in groups) ...[
-                            SliverPadding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.xl,
+                    : NotificationListener<ScrollEndNotification>(
+                        // SHOP-PERF P1: scroll-end load-earlier (catalog
+                        // loadMore precedent). extentAfter > 0 makes
+                        // mid-list scroll-ends no-ops; past the head
+                        // _hasEarlier is false and the fetch is a no-op —
+                        // a short last page can retrigger harmlessly.
+                        onNotification: (n) {
+                          if (n.metrics.extentAfter == 0 &&
+                              _hasEarlier &&
+                              !_earlierLoading) {
+                            unawaited(_loadEarlier());
+                          }
+                          return false;
+                        },
+                        child: CustomScrollView(
+                          slivers: [
+                            const SliverPadding(
+                              padding: EdgeInsets.fromLTRB(
+                                AppSpacing.xl,
+                                AppSpacing.xl,
+                                AppSpacing.xl,
+                                0,
                               ),
-                              sliver: SliverPersistentHeader(
-                                pinned: true,
-                                delegate: _MonthHeaderDelegate(
-                                  label: month,
-                                  style: tt.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w900,
+                            ),
+                            for (final (:month, :rows) in groups) ...[
+                              SliverPadding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.xl,
+                                ),
+                                sliver: SliverPersistentHeader(
+                                  pinned: true,
+                                  delegate: _MonthHeaderDelegate(
+                                    label: month,
+                                    style: tt.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w900,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            SliverPadding(
-                              padding: const EdgeInsets.fromLTRB(
-                                AppSpacing.xl,
-                                AppSpacing.sm,
-                                AppSpacing.xl,
-                                AppSpacing.sm,
+                              SliverPadding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSpacing.xl,
+                                  AppSpacing.sm,
+                                  AppSpacing.xl,
+                                  AppSpacing.sm,
+                                ),
+                                sliver: SliverList.separated(
+                                  itemCount: rows.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(height: AppSpacing.sm),
+                                  itemBuilder: (_, i) => _row(context, rows[i]),
+                                ),
                               ),
-                              sliver: SliverList.separated(
-                                itemCount: rows.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(height: AppSpacing.sm),
-                                itemBuilder: (_, i) => _row(context, rows[i]),
-                              ),
+                            ],
+                            const SliverPadding(
+                              padding: EdgeInsets.only(bottom: AppSpacing.xl),
                             ),
                           ],
-                          const SliverPadding(
-                            padding: EdgeInsets.only(bottom: AppSpacing.xl),
-                          ),
-                        ],
+                        ),
                       ),
               ),
             ],
