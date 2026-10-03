@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:group_app/injection.dart';
+import 'test_supabase_config.dart';
 import 'package:group_app/shared/routing/build_group_router.dart';
 import 'package:group_app/shared/routing/deep_links.dart';
 
@@ -14,7 +15,7 @@ import 'package:group_app/shared/routing/deep_links.dart';
 /// actually renders the right detail page through the real router.
 void main() {
   setUpAll(() async {
-    await initDI();
+    await initDI(supabaseOverride: testSupabase);
   });
 
   group('deepLinkPath (pure parsing)', () {

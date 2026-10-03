@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:group_app/app.dart';
 import 'package:group_app/injection.dart';
+import 'test_supabase_config.dart';
 
 /// G2 section render gates on the REAL bundled content (rootBundle serves
 /// the pubspec assets inside widget tests — proven in content_test.dart).
@@ -14,7 +15,7 @@ import 'package:group_app/injection.dart';
 /// no pumpAndSettle (double-pump instead, uniform with the pack lessons).
 void main() {
   setUpAll(() async {
-    await initDI();
+    await initDI(supabaseOverride: testSupabase);
   });
 
   Future<void> pumpToEN(WidgetTester tester) async {

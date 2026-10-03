@@ -8,6 +8,7 @@ import 'package:group_app/features/catalog/presentation/pages/shop_item_detail_p
 import 'package:group_app/features/catalog/presentation/widgets/product_card.dart';
 import 'package:group_app/features/search/presentation/pages/search_page.dart';
 import 'package:group_app/injection.dart';
+import 'test_supabase_config.dart';
 
 /// G3 UI smoke (pack phase-6 pattern, phone viewport 1170x2532 @ dpr 3):
 /// the home "our work" strip renders, a product card tap lands on the
@@ -15,7 +16,7 @@ import 'package:group_app/injection.dart';
 /// Overflow exceptions fail automatically; never pumpAndSettle (AGENTS §2).
 void main() {
   setUpAll(() async {
-    await initDI();
+    await initDI(supabaseOverride: testSupabase);
   });
 
   Future<void> pumpHomeEn(WidgetTester tester) async {

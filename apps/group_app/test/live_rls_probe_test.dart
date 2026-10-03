@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// suite (`melos run test`) never touches the cloud:
 ///
 ///   flutter test test/live_rls_probe_test.dart --dart-define=RUN_LIVE_RLS=true
+///     --dart-define=SUPABASE_URL=...
+///     --dart-define=SUPABASE_ANON_KEY=...
 ///     --dart-define=SUPABASE_SERVICE_ROLE_KEY=...
 ///     --dart-define=TEST_PROBE_PASSWORD=...
 ///
@@ -45,11 +47,22 @@ void main() {
     );
   }
 
-  test('G4a chat RLS: airtight probe (anon/customer/staff)', () async {
-    final url = const String.fromEnvironment(
-      'SUPABASE_URL',
-      defaultValue: 'https://luypziuvhstbqdrfdqkl.supabase.co',
+  // No committed URL/anon-key defaults (CORE-HARDEN C1 made them fail-closed
+  // repo-wide) — the probe is define-driven exactly like shop's live tests.
+  const url = String.fromEnvironment('SUPABASE_URL');
+  if (url.isEmpty) {
+    throw StateError(
+      'pass --dart-define=SUPABASE_URL=... (or --dart-define-from-file=.env)',
     );
+  }
+  const anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  if (anonKey.isEmpty) {
+    throw StateError(
+      'pass --dart-define=SUPABASE_ANON_KEY=... (or --dart-define-from-file=.env)',
+    );
+  }
+
+  test('G4a chat RLS: airtight probe (anon/customer/staff)', () async {
     final admin =
         Dio(
             BaseOptions(
@@ -69,11 +82,7 @@ void main() {
               receiveTimeout: const Duration(seconds: 30),
             ),
           )
-          ..options.headers['apikey'] = const String.fromEnvironment(
-            'SUPABASE_ANON_KEY',
-            defaultValue:
-                'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1eXB6aXV2aHN0YnFkcmZkcWtsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2NjExMTksImV4cCI6MjEwNjIzNzExOX0.ibCWswhTIhrL9UJnP-yqnlE_hh6EXNjkQWYb4Ebum3E',
-          );
+          ..options.headers['apikey'] = anonKey;
 
     // ── Seed: three throwaway users + memberships + threads ────────────────
     final stamp = DateTime.now().millisecondsSinceEpoch;

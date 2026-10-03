@@ -42,8 +42,13 @@ const _chatAuthConfig = AuthConfig(
 /// shared Supabase auth (adawy_auth via a thin boundary seam), staff
 /// directory, Drift chat cache and the realtime pipe. supabase_flutter stays
 /// banned repo-wide — the realtime client is standalone `realtime_client`.
-Future<void> initDI() async {
-  final config = SupabaseConfig.fromEnvironment;
+///
+/// Backend configuration arrives ONLY via `--dart-define`
+/// (`SupabaseConfig.resolve()` — no defaults, fails closed at boot);
+/// tests pass [supabaseOverride] the same way shop passes its
+/// `supabaseOverride` (shop_app SHOP-PROD 3cdb007 — mirrors `dbOverride`).
+Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
+  final config = supabaseOverride ?? SupabaseConfig.resolve();
   sl.registerSingleton<AppConfig>(const AppConfig());
   sl.registerSingleton<SupabaseConfig>(config);
   sl.registerLazySingleton<SecureStorageService>(SecureStorageService.new);

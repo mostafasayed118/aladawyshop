@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:group_app/app.dart';
 import 'package:group_app/injection.dart';
+import 'test_supabase_config.dart';
 
 /// G2/G4a smoke gates (pack phase-6 pattern): a full 3-tab sweep in EN
 /// (string-leak + overflow check) and a dark-mode sweep (theme
@@ -26,7 +27,7 @@ void main() {
           const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
           (call) async => null,
         );
-    await initDI();
+    await initDI(supabaseOverride: testSupabase);
   });
 
   Future<void> sweepTabs(WidgetTester tester, AppStrings str) async {

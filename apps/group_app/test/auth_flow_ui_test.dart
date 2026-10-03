@@ -10,6 +10,7 @@ import 'package:group_app/features/auth/data/staff_directory_repository.dart';
 import 'package:group_app/features/auth/presentation/cubit/chat_auth_cubit.dart';
 import 'package:group_app/features/auth/presentation/cubit/staff_directory_cubit.dart';
 import 'package:group_app/injection.dart';
+import 'test_supabase_config.dart';
 
 /// G4a scope 3 UI gate: the chat tab's account flow end-to-end with fakes in
 /// the real GetIt graph (smoke-test style, no network).
@@ -69,7 +70,7 @@ void main() {
           const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
           (call) async => null,
         );
-    await initDI();
+    await initDI(supabaseOverride: testSupabase);
   });
 
   void installFakes({
