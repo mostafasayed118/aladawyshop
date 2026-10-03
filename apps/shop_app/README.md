@@ -1,17 +1,65 @@
 # shop_app
 
-A new Flutter project.
+AlAdawy Shop — company app 1 (tenant `company_id='supplies'`). Flutter member
+of the adawy_monorepo workspace (see the root `AGENTS.md` for house rules).
 
-## Getting Started
+## Configuration — dart-defines, fail-closed
 
-This project is a starting point for a Flutter application.
+Backend composition is injected at BUILD time. There are NO committed
+defaults: a binary built without the defines **throws at boot** (release and
+debug alike) instead of silently pointing at a placeholder backend.
 
-A few resources to get you started if this is your first Flutter project:
+| Define | Purpose |
+|---|---|
+| `SUPABASE_URL` | Live Supabase project base URL |
+| `SUPABASE_ANON_KEY` | Publishable anon key (RLS is the boundary, not key secrecy) |
+| `SHOP_DEMO_EMAIL` / `SHOP_DEMO_PASSWORD` / `SHOP_DEMO_OTP` | Demo-gate autofill, DEBUG convenience only — empty by default |
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Setup: copy `.env.example` to `.env`, fill it in. `.env` is gitignored —
+**never commit real values**; secrets live only in the operator's local
+`.env` (or CI secrets), passed via `--dart-define-from-file`.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Development
+
+```powershell
+# from apps/shop_app (workspace resolution comes from the root)
+flutter run --dart-define-from-file=.env
+
+# scoped gates (asset-failures when run from the repo ROOT are a known
+# pre-existing issue — always run these from apps/shop_app)
+flutter analyze --no-pub
+flutter test
+```
+
+Live-sync test suites stay inert unless explicitly enabled:
+
+```powershell
+flutter test test/push_live_test.dart --dart-define=RUN_LIVE_PUSH=true `
+  --dart-define=TEST_USER_EMAIL=... --dart-define=TEST_USER_PASSWORD=...
+```
+
+## Release builds
+
+The defines are mandatory for a binary that can boot — a release built
+without them compiles fine but fails closed at startup.
+
+```powershell
+# from apps/shop_app
+flutter build apk --release --dart-define-from-file=.env
+flutter build appbundle --release --dart-define-from-file=.env
+```
+
+Current version: `1.0.0+1` (`apps/shop_app/pubspec.yaml`).
+
+**Signing (PM decision pending):** `android/app/build.gradle.kts` releases
+with the DEBUG signing config (`signingConfigs.getByName("debug")`). No
+release keystore exists; one must be provisioned + wired via
+`key.properties` before any store upload. Nothing was generated in this task.
+
+## Notes
+
+- Catalog imagery is bundled (`assets/products/`, 53 webp) — offline-first.
+- Quote PDFs embed Amiri-Regular (OFL license in `assets/fonts/`).
+- `shared/config/supabase_config.dart` is a back-compat re-export of
+  `adawy_core`'s `SupabaseConfig`; shop_app resolves its own values via
+  `ShopSupabaseConfig.resolve()` (define-parsing lives HERE, not in core).

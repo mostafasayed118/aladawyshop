@@ -1,7 +1,9 @@
 name: shop_app
 description: AlAdawy Shop — company app 1 of 10 (tenant company_id='supplies').
 publish_to: none
-version: 0.1.0+1
+# First production release (TASK SHOP-PROD). Both prior apps carried 0.1.0+1
+# (demo-era); shop goes live first, so the production line starts at 1.0.0.
+version: 1.0.0+1
 
 environment:
   sdk: ^3.12.0
