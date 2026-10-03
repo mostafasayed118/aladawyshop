@@ -80,18 +80,34 @@ class SyncDb extends _$SyncDb implements SyncSchemaDb {
   SyncDb(super.executor);
 
   /// v2 adds `sync_meta.last_pull_id` (composite pull cursor).
+  /// v3 creates `sync_outbox_push_idx` explicitly (CORE-DBINDEX) — the
+  /// migrator's `createTable` does NOT create @TableIndex indexes (drift
+  /// 2.35.1), so every db created through the v2 strategy lacked it; the
+  /// upgrade arm backfills it on existing v2 devices (core convention:
+  /// every schema change = version bump + documented arm, as in v2).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createTable(syncOutbox);
       await m.createTable(syncMeta);
+      // CORE-DBINDEX: the migrator's createTable does NOT create
+      // @TableIndex-declared indexes (verified in drift 2.35.1
+      // migration.dart) — fresh installs silently lacked the outbox push
+      // index (full scans on every tenant outbox query).
+      await m.createIndex(syncOutboxPushIdx);
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.addColumn(syncMeta, syncMeta.lastPullId);
+      }
+      // CORE-DBINDEX: v2 devices were created without the index (the
+      // createTable gap above) — backfill on the way to v3. Plain
+      // CREATE INDEX is safe: no v2 db can already have it.
+      if (from < 3) {
+        await m.createIndex(syncOutboxPushIdx);
       }
     },
   );
