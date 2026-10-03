@@ -1,4 +1,12 @@
+import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:pointycastle/digests/sha256.dart';
+import 'package:pointycastle/key_derivators/api.dart';
+import 'package:pointycastle/key_derivators/pbkdf2.dart';
+import 'package:pointycastle/macs/hmac.dart';
 
 /// Facade over secure storage — single entry for tokens/2FA/pattern.
 /// High-security: all secrets stay in platform keystore/keychain.
@@ -11,8 +19,32 @@ class SecureStorageService {
   static const _refresh = 'adawy_refresh';
   static const _otpVerified = 'adawy_otp_verified';
   static const _patternHash = 'adawy_pattern_hash';
+  static const _patternSalt = 'adawy_pattern_salt';
   static const _bioEnabled = 'adawy_bio_enabled';
   static const _sessionKind = 'adawy_session_kind';
+
+  // --- Pattern lock (CORE-HARDEN C3 / AUTH-HARDEN A2) ---
+  //
+  // Stored format is VERSIONED:
+  //   legacy: `p_<polynomial int>`              (saltless, weak — migrated)
+  //   current: `s2$<saltB64>$<hashB64>`          (PBKDF2-HMAC-SHA256, salted)
+  //
+  // RESIDUAL (accepted, device-local): the FIRST verify of a legacy value
+  // still runs the old weak polynomial comparison once — that single
+  // comparison exposes nothing beyond what the legacy format already
+  // exposed; on success the value is re-enrolled immediately under the
+  // salted KDF so the weak format never persists after a correct unlock.
+  // A failed legacy verify leaves the value untouched (no lockout, no
+  // upgrade-on-failure oracle).
+
+  /// PBKDF2 iteration count. 100k per the approved design; a verify runs
+  /// only on the unlock path (user-entered 4+ point pattern), where tens of
+  /// milliseconds are imperceptible — measured in the suite
+  /// (secure_storage_pattern_test.dart asserts a <1s UX budget).
+  static const _kdfIterations = 100000;
+  static const _kdfKeyLength = 32;
+  static const _saltLength = 16;
+  static const _versionTag = 's2\$';
 
   /// Demo gate token: NOT a JWT, deliberately recognisable so nothing mistakes
   /// it for a usable session.
@@ -53,8 +85,22 @@ class SecureStorageService {
   Future<bool> isOtpVerified() async =>
       (await _s.read(key: _otpVerified)) == '1';
 
-  // Simple non-reversible hash for demo (real app: argon2/HSM).
+  // Salted PBKDF2-HMAC-SHA256 (non-reversible, rainbow-table resistant):
+  // every enrollment generates a FRESH 16-byte Random.secure() salt, so two
+  // enrollments of the same pattern never share a stored value.
   String hashPattern(List<int> p) {
+    final salt = Uint8List(_saltLength);
+    final rng = Random.secure();
+    for (var i = 0; i < _saltLength; i++) {
+      salt[i] = rng.nextInt(256);
+    }
+    final hash = _derivePatternKey(p, salt);
+    return '$_versionTag${base64.encode(salt)}\$${base64.encode(hash)}';
+  }
+
+  /// Legacy saltless polynomial (pre-C3 format) — kept ONLY to verify and
+  /// migrate old stored values; never written anymore.
+  static String _legacyHashPattern(List<int> p) {
     var h = 7;
     for (final n in p) {
       h = (h * 31 + n) % 1000000007;
@@ -62,10 +108,53 @@ class SecureStorageService {
     return 'p_$h';
   }
 
-  Future<void> savePattern(List<int> p) =>
-      _s.write(key: _patternHash, value: hashPattern(p));
-  Future<bool> verifyPattern(List<int> p) async =>
-      (await _s.read(key: _patternHash)) == hashPattern(p);
+  static Uint8List _derivePatternKey(List<int> p, Uint8List salt) {
+    final password = Uint8List.fromList(utf8.encode(p.join(',')));
+    final derivator = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64))
+      ..init(Pbkdf2Parameters(salt, _kdfIterations, _kdfKeyLength));
+    final out = Uint8List(_kdfKeyLength);
+    derivator.deriveKey(password, 0, out, 0);
+    return out;
+  }
+
+  static bool _constantTimeEquals(Uint8List a, Uint8List b) {
+    if (a.length != b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a[i] ^ b[i];
+    }
+    return diff == 0;
+  }
+
+  Future<void> savePattern(List<int> p) async {
+    final value = hashPattern(p);
+    await _s.write(key: _patternHash, value: value);
+    // Per-install salt record (C3 design): mirrors the salt embedded in the
+    // stored value — the embedded segment is authoritative.
+    // String.split with a String pattern is LITERAL (no regex) — split on '$'.
+    await _s.write(key: _patternSalt, value: value.split(r'$')[1]);
+  }
+
+  Future<bool> verifyPattern(List<int> p) async {
+    final stored = await _s.read(key: _patternHash);
+    if (stored == null || stored.isEmpty) return false;
+    if (stored.startsWith(_versionTag)) {
+      final parts = stored.split(r'$');
+      if (parts.length != 3) return false;
+      final salt = base64.decode(parts[1]);
+      final expected = base64.decode(parts[2]);
+      return _constantTimeEquals(_derivePatternKey(p, salt), expected);
+    }
+    // Legacy migration: verify the weak polynomial once; on SUCCESS
+    // re-enroll immediately under the salted KDF (key stays unlockable,
+    // never locked out). On failure leave everything untouched.
+    if (stored == _legacyHashPattern(p)) {
+      await savePattern(p);
+      return true;
+    }
+    return false;
+  }
+
   Future<bool> hasPattern() async => (await _s.read(key: _patternHash)) != null;
 
   Future<void> setBio(bool v) =>

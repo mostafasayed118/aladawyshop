@@ -217,10 +217,15 @@ void main() {
       final hash = store.hashPattern(pattern);
       expect(hash, isNot(contains('0148')));
       expect(hash, isNot(contains('[0, 1, 4, 8]')));
-      expect(hash, startsWith('p_'));
-      // deterministic + distinct inputs diverge
-      expect(store.hashPattern(pattern), hash);
-      expect(store.hashPattern([8, 4, 1, 0]), isNot(hash));
+      // CORE-HARDEN C3: salted PBKDF2 format s2$<saltB64>$<hashB64> —
+      // versioned, non-reversible (one-way KDF, not the legacy polynomial)
+      expect(hash, startsWith('s2\$'));
+      expect(hash.split(r'$'), hasLength(3));
+      // salted: two enrollments of the SAME pattern never share a stored
+      // value (no fixed comparison target to rainbow-table)
+      final second = store.hashPattern(pattern);
+      expect(second, isNot(hash));
+      expect(second.split(r'$')[2], isNot(hash.split(r'$')[2]));
       // round-trip through storage still verifies
       await store.savePattern(pattern);
       expect(await store.verifyPattern(pattern), isTrue);
