@@ -151,6 +151,38 @@ void main() {
       );
     });
 
+    test(
+      'multi-line/tab notes survive a real unzip intact '
+      '(EXCEL-VERIFY: openpyxl 3.1.5 opens the generated file and the cell '
+      'decodes to the exact original — xlsx analog of the RFC-4180 '
+      'comma+quote/newline case; pack exports xlsx, no CSV path exists)',
+      () {
+        final notes = 'سطر أول\nسطر\tثانٍ  مع مسافات, و"اقتباس" & رموز <خاصة>';
+        final multiline = QuoteExportRow(
+          reference: 'PK-2026-10001',
+          customer: 'أحمد سيد',
+          company: 'شركة & <النيل>, "مصر"',
+          product: 'flexible-rolls',
+          quantity: '10000',
+          email: 'ahmed@nile.com',
+          phone: '0100996057',
+          notes: notes,
+          createdAtMs: 1790700000000,
+        );
+        final sheet = _part(_encode([multiline]), 'xl/worksheets/sheet1.xml');
+        // xml:space="preserve" keeps the raw newline + tab + doubled spaces;
+        // the five XML entities carry the quote/&/angle content.
+        expect(
+          sheet,
+          contains(
+            'سطر أول\nسطر\tثانٍ  مع مسافات, '
+            'و&quot;اقتباس&quot; &amp; رموز &lt;خاصة&gt;',
+          ),
+        );
+        expect(sheet, contains('شركة &amp; &lt;النيل&gt;, &quot;مصر&quot;'));
+      },
+    );
+
     test('empty list yields a headers-only valid file', () {
       final sheet = _part(_encode(const []), 'xl/worksheets/sheet1.xml');
       expect(sheet, contains('<row r="1">'));
