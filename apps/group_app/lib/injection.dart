@@ -16,6 +16,7 @@ import 'features/chat/data/realtime/chat_realtime_service.dart';
 import 'features/chat/data/realtime/chat_realtime_socket.dart';
 import 'features/chat/data/thread_actions_transport.dart';
 import 'features/chat/presentation/cubit/chat_send_cubit.dart';
+import 'features/chat/presentation/cubit/chat_session_controller.dart';
 import 'features/chat/presentation/cubit/thread_actions_cubit.dart';
 import 'features/companies/presentation/cubit/companies_cubit.dart';
 import 'features/home/presentation/cubit/home_cubit.dart';
@@ -99,6 +100,17 @@ Future<void> initDI() async {
         anonKey: sl<SupabaseConfig>().anonKey,
       ),
       cache: sl<ChatCache>(),
+    ),
+  );
+  // G4-HARDEN: the realtime lifecycle owner — the chat page State only
+  // sends intents (customer/staff/dispose); the controller resolves the
+  // token via the ChatAuthBoundary seam and drives the service.
+  sl.registerLazySingleton<ChatSessionController>(
+    () => ChatSessionController(
+      service: sl(),
+      boundary: sl<ChatAuthBoundary>(),
+      auth: sl<ChatAuthCubit>(),
+      staffDirectory: sl<StaffDirectoryCubit>(),
     ),
   );
   // G4b-WIRE: the composer's DEFAULT send path — the real edge-function

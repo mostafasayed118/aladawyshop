@@ -16,6 +16,7 @@ import 'package:group_app/features/chat/data/chat_cache.dart';
 import 'package:group_app/features/chat/data/chat_database.dart';
 import 'package:group_app/features/chat/data/realtime/chat_realtime_service.dart';
 import 'package:group_app/features/chat/data/realtime/chat_realtime_socket.dart';
+import 'package:group_app/features/chat/presentation/cubit/chat_session_controller.dart';
 import 'package:group_app/features/chat/presentation/pages/chat_page.dart';
 import 'package:group_app/injection.dart';
 
@@ -49,7 +50,17 @@ void main() {
       ..registerSingleton(
         ChatRealtimeService(socket: socket, cache: ChatCache(db)),
       )
-      ..registerSingleton<ChatAuthBoundary>(boundary);
+      ..registerSingleton<ChatAuthBoundary>(boundary)
+      ..registerSingleton(
+        // G4-HARDEN: the page no longer drives the service directly — the
+        // lifecycle intent owner joins the harness.
+        ChatSessionController(
+          service: sl<ChatRealtimeService>(),
+          boundary: boundary,
+          auth: sl<ChatAuthCubit>(),
+          staffDirectory: sl<StaffDirectoryCubit>(),
+        ),
+      );
     final router = GoRouter(
       initialLocation: '/chat',
       routes: [

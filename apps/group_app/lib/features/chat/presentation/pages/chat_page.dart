@@ -13,8 +13,8 @@ import '../../../auth/presentation/cubit/chat_auth_cubit.dart';
 import '../../../auth/presentation/cubit/staff_directory_cubit.dart';
 import '../../../../shared/widgets/auth_gate_sheet.dart';
 import '../../data/chat_cache.dart';
-import '../../data/realtime/chat_realtime_service.dart';
 import '../cubit/chat_inbox_cubit.dart';
+import '../cubit/chat_session_controller.dart';
 import '../widgets/conversation_tile.dart';
 import '../widgets/staff_queue_view.dart';
 
@@ -74,7 +74,12 @@ class _GroupChatPageState extends State<GroupChatPage> {
   void _applySignedIn() {
     _hadSession = true;
     sl<StaffDirectoryCubit>().load();
-    unawaited(_startRealtime(sl<ChatAuthCubit>().state));
+    // G4-HARDEN: the realtime lifecycle is the session controller's — the
+    // page only sends the customer intent.
+    final identity = sl<ChatAuthCubit>().state.identity;
+    if (identity != null) {
+      unawaited(sl<ChatSessionController>().startForCustomer(identity));
+    }
   }
 
   @override
@@ -87,7 +92,8 @@ class _GroupChatPageState extends State<GroupChatPage> {
           listenWhen: (prev, next) => prev.status != next.status,
           listener: (context, staff) {
             if (staff.status == StaffDirectoryStatus.ready && staff.isStaff) {
-              unawaited(_startStaffRealtime());
+              // G4-HARDEN: staff intent.
+              unawaited(sl<ChatSessionController>().startForStaff());
             }
           },
           child: BlocConsumer<ChatAuthCubit, ChatAuthState>(
@@ -96,7 +102,9 @@ class _GroupChatPageState extends State<GroupChatPage> {
             if (state.status == ChatAuthStatus.signedOut) {
               // Leftover session plumbing must not outlive the session.
               sl<StaffDirectoryCubit>().reset();
-              unawaited(sl<ChatRealtimeService>().stop());
+              // G4-HARDEN: teardown intent (token-fetch race guard lives in
+              // the controller).
+              unawaited(sl<ChatSessionController>().stop());
               // A sign-out performed ON this page: greet with the auth sheet.
               // (Startup bootstrap lands signed-out silently — the sheet is
               // the shell's tab-tap moment.)
@@ -136,43 +144,12 @@ class _GroupChatPageState extends State<GroupChatPage> {
     );
   }
 
-  Future<void> _startRealtime(ChatAuthState state) async {
-    final identity = state.identity;
-    if (identity == null) return;
-    final token = await sl<ChatAuthBoundary>().accessToken();
-    // RACE GUARD (PACK-GROUP-VERIFY): the token fetch awaits — a sign-out
-    // that landed meanwhile must not resurrect a subscription on a stale
-    // JWT (stop() already tore the session plumbing down).
-    final current = sl<ChatAuthCubit>().state;
-    if (current.status == ChatAuthStatus.signedOut ||
-        current.status == ChatAuthStatus.unknown ||
-        current.identity == null) {
-      return;
-    }
-    if (token == null || token.isEmpty) return;
-    await sl<ChatRealtimeService>().startForCustomer(
-      customerId: identity.userId,
-      accessToken: token,
-    );
-  }
-
-  /// The STAFF feed starts only once the staff directory confirms the role
-  /// (it loads after sign-in) — the service is idempotent, so repeated
-  /// readiness emissions never re-subscribe. RLS scopes what arrives; the
-  /// queue view re-filters with `staffQueueVisible`. Same sign-out race
-  /// guard as [_startRealtime] + a readiness re-check after the awaits.
-  Future<void> _startStaffRealtime() async {
-    final token = await sl<ChatAuthBoundary>().accessToken();
-    final authed = sl<ChatAuthCubit>().state;
-    final staff = sl<StaffDirectoryCubit>().state;
-    if (authed.status == ChatAuthStatus.signedOut ||
-        authed.status == ChatAuthStatus.unknown ||
-        authed.identity == null) {
-      return;
-    }
-    if (staff.status != StaffDirectoryStatus.ready || !staff.isStaff) return;
-    if (token == null || token.isEmpty) return;
-    await sl<ChatRealtimeService>().startForStaff(accessToken: token);
+  @override
+  void dispose() {
+    // G4-HARDEN dispose intent: the page is leaving (IndexedStack teardown)
+    // — the session controller tears the realtime session down.
+    unawaited(sl<ChatSessionController>().stop());
+    super.dispose();
   }
 }
 
