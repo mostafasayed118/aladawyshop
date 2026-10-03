@@ -5,12 +5,18 @@ catalog + quote builder mirroring aladawypack.com (owner-consented mirror).
 
 ## Running
 
+Backend configuration is FAIL-CLOSED (CORE-HARDEN C1 / APP-CONFIG-MIGRATE):
+no committed defaults — the app composes ONLY when the `SUPABASE_URL` /
+`SUPABASE_ANON_KEY` dart-defines are present (`SupabaseConfig.resolve()`
+throws a `StateError` otherwise, ALL modes). Copy `.env.example` to `.env`
+(gitignored — never commit values) and pass it on EVERY run/build:
+
 ```powershell
 cd apps\pack_app
-flutter run
-# Remote quote/contact path (production behavior) — the default injection is
-# remote-first; pass the dart-define explicitly when building a deliverable:
-flutter build apk --release --dart-define=PACK_USE_REMOTE_API=true
+flutter run --dart-define-from-file=.env
+# Deliverable quote/contact path (production behavior) — remote-first AND
+# the real backend; PACK_USE_REMOTE_API must ride every deliverable build:
+flutter build apk --release --dart-define=PACK_USE_REMOTE_API=true --dart-define-from-file=.env
 ```
 
 ## Deliverables (TASK PACK-POLISH release gate, 2026-10-03)

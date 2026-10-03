@@ -1,17 +1,32 @@
 # group_app
 
-A new Flutter project.
+Adawy Group — company app 3 (tenant `company_id='group'`): group home +
+catalog + customer chat (Supabase Auth, G4a).
 
-## Getting Started
+## Backend configuration (fail-closed)
 
-This project is a starting point for a Flutter application.
+Since CORE-HARDEN C1 there are NO committed backend defaults: the app boots
+ONLY with the `SUPABASE_URL` / `SUPABASE_ANON_KEY` dart-defines present —
+`SupabaseConfig.resolve()` throws a `StateError` at composition otherwise
+(ALL modes, dev and release).
 
-A few resources to get you started if this is your first Flutter project:
+Copy `.env.example` to `.env` (gitignored — never commit values) and pass it
+on EVERY run/build:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```powershell
+cd apps\group_app
+flutter run --dart-define-from-file=.env
+flutter build apk --release --dart-define-from-file=.env
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Tests
+
+```powershell
+flutter test
+```
+
+Stock `flutter test` (zero defines) stays green: tests inject the config via
+the `supabaseOverride` seam (shop SHOP-PROD 3cdb007 pattern). LIVE tests are
+gated OFF by default and are define-driven — see the header of
+`test/live_rls_probe_test.dart` for the RUN_LIVE_RLS invocation (its defines
+belong ONLY in live-test docs/commands, never in the release `.env`).
