@@ -107,12 +107,12 @@ void main() {
       },
     );
 
-    test('v4 → v10 upgrade creates the draft tables and quote note', () async {
+    test('v4 → v11 upgrade creates the draft tables and quote note', () async {
       // Simulate a REAL v4 device: current schema minus every later addition
       // (v4-tail cursor, v5 draft table, T2a note column, B10-1 customer
       // columns, B11-1 quote_draft), with drift's version marker
       // (user_version pragma) rewound — so the reopen performs a true
-      // v4 → v9 onUpgrade, not onCreate. The v4 path CREATES cart_draft
+      // v4 → v11 onUpgrade, not onCreate. The v4 path CREATES cart_draft
       // fresh (note included) — the T2b column add is for v5/v6 devices only.
       final db1 = AppDatabase(NativeDatabase(File(dbPath)));
       await seedSupplies(db1, company);
@@ -203,12 +203,12 @@ void main() {
     });
 
     test(
-      'T2b: v6 → v10 upgrade adds cart_draft.note additively; old rows load',
+      'T2b: v6 → v11 upgrade adds cart_draft.note additively; old rows load',
       () async {
         // Simulate a REAL v6 device (T2a shipped it): note column absent from
         // cart_draft, B10-1 customer columns absent from quotes, B11-1
         // quote_draft absent, version marker rewound — the reopen performs a
-        // true v6 → v9 onUpgrade, and the pre-note row must load with note
+        // true v6 → v11 onUpgrade, and the pre-note row must load with note
         // null.
         final db1 = AppDatabase(NativeDatabase(File(dbPath)));
         await seedSupplies(db1, company);

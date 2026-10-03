@@ -5,6 +5,23 @@ import 'shop_tables.dart';
 
 part 'app_database.g.dart';
 
+/// SHOP-DIP-2: core's sync_outbox_push_idx, single-sourced here — onCreate
+/// and the v11 backfill arm below share this ONE definition. The doc comment
+/// in onCreate explains why the codegen can't carry it (core's only instance
+/// is late-final-bound to a SyncDb — not importable here).
+///
+/// Idempotency (SHOP-DBINDEX-2): the SQL carries SQLite's native
+/// `IF NOT EXISTS` clause — drift 2.35.1's `Migrator.createIndex` executes
+/// the Index's stored statement VERBATIM (migration.dart:412 →
+/// entities.dart:63: the constructor keeps `createStatementsByDialect` as
+/// given; drift injects no `IF NOT EXISTS`), so the guard must live in the
+/// SQL we hand it (sqlite.org/lang_createindex.html).
+final Index syncOutboxPushIdx = Index(
+  'sync_outbox_push_idx',
+  'CREATE INDEX IF NOT EXISTS sync_outbox_push_idx '
+      'ON sync_outbox (company_id, status, created_at)',
+);
+
 /// ONE database for shop_app: sync schema (from core) + domain tables on a
 /// single connection — quote + outbox commit in one transaction (T9), and
 /// PullEngine's cursor advances in the same tx as the domain apply.
@@ -37,8 +54,11 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
   /// v10 (B11-6): nullable `delivery_address`/`delivery_slot` on quotes —
   ///      the server-side edit (update_quote) writes them and the pull
   ///      mirrors them back; nullable, old rows stay null. Pure addition.
+  /// v11 (SHOP-DBINDEX-2): NO schema change — backfills the 4 indexes for
+  ///      installs that upgraded past the `from < 2` arm (every install
+  ///      predating SHOP-DBINDEX reached v10 with NONE of them).
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -50,15 +70,9 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
       // is late-final-bound to a SyncDb — not importable here — and our
       // codegen emits no index for the manually-bound sync tables. createTable
       // does NOT create @TableIndex indexes (same gap SHOP-DBINDEX closed for
-      // the shop tables below), so the index is created explicitly. DDL is
-      // duplicated verbatim from core's sync_db.g.dart — a future core
-      // alignment task should expose a standalone instance to import.
-      await m.createIndex(
-        Index(
-          'sync_outbox_push_idx',
-          'CREATE INDEX sync_outbox_push_idx ON sync_outbox (company_id, status, created_at)',
-        ),
-      );
+      // the shop tables below), so the index is created explicitly from the
+      // ONE shared top-level definition above (also used by the v11 arm).
+      await m.createIndex(syncOutboxPushIdx);
       await m.createTable(products);
       await m.createTable(quotes);
       await m.createTable(quoteItems);
@@ -137,6 +151,38 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
         await m.addColumn(quotes, quotes.deliveryAddress);
         await m.addColumn(quotes, quotes.deliverySlot);
       }
+      // SHOP-DBINDEX-2 (v11): index backfill for EXISTING installs. Any
+      // device whose db was ALREADY >= v2 upgrades vN -> v11 without ever
+      // hitting the `from < 2` arm — it holds NONE of the 4 indexes (full
+      // scans on every shelf/history/tenant query). All 4 creations here
+      // are idempotent: the 3 shop-local ones are gated on a sqlite_master
+      // probe (see _createIndexIfAbsent — a v1 device already created them
+      // in the `from < 2` arm above), and the sync index's own SQL carries
+      // `IF NOT EXISTS` (see syncOutboxPushIdx).
+      if (from < 11) {
+        await _createIndexIfAbsent(m, productsCompanyIdx);
+        await _createIndexIfAbsent(m, quotesCompanyIdx);
+        await _createIndexIfAbsent(m, quoteItemsCompanyQuoteIdx);
+        await m.createIndex(syncOutboxPushIdx);
+      }
     },
   );
+
+  /// SHOP-DBINDEX-2 idempotency guard: drift 2.35.1 offers no
+  /// create-if-absent API — `Migrator.createIndex` executes the Index's
+  /// stored SQL verbatim (migration.dart:412 → entities.dart:63 keeps
+  /// `createStatementsByDialect` as given) and the codegen emits plain
+  /// `CREATE INDEX`, so re-creating an existing name throws. Each gated
+  /// creation probes sqlite_master first (the same authority SQLite's
+  /// `CREATE INDEX IF NOT EXISTS` reads) — keeping the codegen Index
+  /// instances as the single DDL source with no hand-written duplication.
+  Future<void> _createIndexIfAbsent(Migrator m, Index index) async {
+    final existing = await customSelect(
+      "SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ?",
+      variables: [Variable.withString(index.entityName)],
+    ).get();
+    if (existing.isEmpty) {
+      await m.createIndex(index);
+    }
+  }
 }
