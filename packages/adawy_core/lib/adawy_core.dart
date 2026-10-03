@@ -5,6 +5,7 @@
 /// Drift + sync outbox arrive in the next task (after the Windows codegen spike).
 library;
 
+export 'src/bootstrap/init_core_di.dart';
 export 'src/net/auth_interceptor.dart';
 export 'src/net/api_key_interceptor.dart';
 export 'src/net/company_config.dart';
@@ -13,6 +14,7 @@ export 'src/net/dio_factory.dart';
 export 'src/net/retry_interceptor.dart';
 export 'src/net/supabase_auth_client.dart';
 export 'src/net/supabase_config.dart';
+export 'src/prefs/prefs_store.dart';
 export 'src/device/device_info_service.dart';
 export 'src/error/app_error_message.dart';
 export 'src/format/format_egp.dart';

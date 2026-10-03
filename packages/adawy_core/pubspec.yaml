@@ -13,6 +13,9 @@ dependencies:
   dartz: 0.10.1
   dio: ^5.11.1
   flutter_secure_storage: ^11.2.0
+  # PrefsStore<T> (CORE-BOOTSTRAP B1) — fail-closed key/value persistence
+  # pattern extracted from the shop stores (pattern in core, keys in callers).
+  shared_preferences: ^2.5.5
   pretty_dio_logger: ^1.4.0
   drift: ^2.35.0
   uuid: ^4.6.0
