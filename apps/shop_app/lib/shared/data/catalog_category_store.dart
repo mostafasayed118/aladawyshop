@@ -1,4 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:adawy_core/adawy_core.dart';
 
 /// CATALOG-UX round 8 (2026-10-03): persists the chosen category filter per
 /// device — the worker filtering to one shelf every launch should not
@@ -13,29 +13,17 @@ abstract class CatalogCategoryStore {
   Future<void> write(String category);
 }
 
-/// SharedPreferences-backed [CatalogCategoryStore]. Single key — the shell
-/// is single-tenant, so no per-company namespacing is needed.
+/// SHOP-PREFS: thin adapter over core's [PrefsStore] (CORE-BOOTSTRAP B1) —
+/// key/type identity pinned by `test/shop_prefs_identity_test.dart`.
 class SharedPrefsCatalogCategoryStore implements CatalogCategoryStore {
   const SharedPrefsCatalogCategoryStore();
 
   static const _key = 'adawy_catalog.category';
+  static final _prefs = SharedPrefsStore.ofString(_key);
 
   @override
-  Future<String?> read() async {
-    try {
-      return (await SharedPreferences.getInstance()).getString(_key);
-    } catch (_) {
-      // fail-closed: no prefs plugin (tests) — session-only category
-      return null;
-    }
-  }
+  Future<String?> read() => _prefs.read();
 
   @override
-  Future<void> write(String category) async {
-    try {
-      await (await SharedPreferences.getInstance()).setString(_key, category);
-    } catch (_) {
-      // fail-closed: nothing to persist into — session-only category
-    }
-  }
+  Future<void> write(String category) => _prefs.write(category);
 }

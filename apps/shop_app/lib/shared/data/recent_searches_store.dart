@@ -1,4 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:adawy_core/adawy_core.dart';
 
 /// CATALOG-UX round 7 (2026-10-03): the last successful searches persist
 /// per device — the worker re-searching the same weekly items taps a chip
@@ -11,40 +11,31 @@ abstract class RecentSearchesStore {
   Future<void> record(String query);
 }
 
-/// SharedPreferences-backed [RecentSearchesStore]. Single key — the shell
-/// is single-tenant, so no per-company namespacing is needed.
+/// SHOP-PREFS: thin wrapper over core's [PrefsStore] (CORE-BOOTSTRAP B1) —
+/// the stringList port carries the raw persistence; the cap/dedup behavior
+/// stays here because it IS the contract (pinned by
+/// `test/shop_prefs_identity_test.dart`).
 class SharedPrefsRecentSearchesStore implements RecentSearchesStore {
   const SharedPrefsRecentSearchesStore();
 
   static const _key = 'adawy_catalog.recent_searches';
   static const _maxEntries = 5;
+  static final _prefs = SharedPrefsStore.ofStringList(_key);
 
   @override
-  Future<List<String>> read() async {
-    try {
-      return (await SharedPreferences.getInstance()).getStringList(_key) ??
-          const [];
-    } catch (_) {
-      // fail-closed: no prefs plugin (tests) — no recent searches
-      return const [];
-    }
-  }
+  Future<List<String>> read() async =>
+      await _prefs.read() ?? const [];
 
   @override
   Future<void> record(String query) async {
     final q = query.trim();
     if (q.isEmpty) return;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      // newest first, first occurrence wins, capped at 5
-      final seen = <String>{};
-      final deduped = [
-        q,
-        ...prefs.getStringList(_key) ?? const <String>[],
-      ].where(seen.add).toList();
-      await prefs.setStringList(_key, deduped.take(_maxEntries).toList());
-    } catch (_) {
-      // fail-closed: nothing to persist into — session-only searches
-    }
+    // newest first, first occurrence wins, capped at 5
+    final seen = <String>{};
+    final deduped = [
+      q,
+      ...await _prefs.read() ?? const <String>[],
+    ].where(seen.add).toList();
+    await _prefs.write(deduped.take(_maxEntries).toList());
   }
 }

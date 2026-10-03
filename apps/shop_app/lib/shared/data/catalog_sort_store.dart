@@ -1,4 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:adawy_core/adawy_core.dart';
 
 /// CATALOG-UX round 2 (2026-10-03): persists the catalog sort choice per
 /// device. Same fail-closed spirit as the coach-mark store: an unavailable
@@ -12,30 +12,17 @@ abstract class CatalogSortStore {
   Future<void> write(int index);
 }
 
-/// SharedPreferences-backed [CatalogSortStore]. Single key — the shell is
-/// single-tenant, so no per-company namespacing is needed.
+/// SHOP-PREFS: thin adapter over core's [PrefsStore] (CORE-BOOTSTRAP B1) —
+/// key/type identity pinned by `test/shop_prefs_identity_test.dart`.
 class SharedPrefsCatalogSortStore implements CatalogSortStore {
   const SharedPrefsCatalogSortStore();
 
   static const _key = 'adawy_catalog.sort';
+  static final _prefs = SharedPrefsStore.ofInt(_key);
 
   @override
-  Future<int?> read() async {
-    try {
-      return (await SharedPreferences.getInstance()).getInt(_key);
-    } catch (_) {
-      // fail-closed: no prefs plugin (tests) — session-only sort
-      return null;
-    }
-  }
+  Future<int?> read() => _prefs.read();
 
   @override
-  Future<void> write(int index) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(_key, index);
-    } catch (_) {
-      // fail-closed: nothing to persist into — session-only sort
-    }
-  }
+  Future<void> write(int index) => _prefs.write(index);
 }
