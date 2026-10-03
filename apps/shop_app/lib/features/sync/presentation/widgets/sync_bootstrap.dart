@@ -1,3 +1,6 @@
+/// Lives in presentation/ (not services/): presentation-lifecycle orchestration that reads cubits from context (PM ruling 2026-10-03, option A; extraction option B deferred).
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

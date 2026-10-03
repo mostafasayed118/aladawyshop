@@ -20,7 +20,7 @@ import 'package:shop_app/features/catalog/presentation/pages/scan_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.dart';
-import 'package:shop_app/features/sync/services/sync_bootstrap.dart';
+import 'package:shop_app/features/sync/presentation/widgets/sync_bootstrap.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
 /// Auth-gated routes. Inter-layer navigation is `push` (Back works);
