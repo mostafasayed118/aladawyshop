@@ -16,16 +16,22 @@ import 'package:shop_app/features/quote/services/quote_service.dart';
 /// drain path is now one wire request per chunk. OFF by default:
 ///
 ///   flutter test test/push_batch_live_test.dart --dart-define=RUN_LIVE_PUSH=true
+///     --dart-define-from-file=.env
 ///     --dart-define=TEST_USER_EMAIL=...
 ///     --dart-define=TEST_USER_PASSWORD=...
 ///
-/// Same skeleton as push_live_test.dart (SEC-07: credentials arrive via
-/// --dart-define, never committed). Scenario: seed THREE quotes offline ->
-/// ONE SyncEngine.runPush -> assert exactly ONE POST to the deployed
-/// `push_outbox_batch` carrying a 3-row ARRAY -> 3 acks with the client
-/// quote ids -> crash-replay: resend the same rows, dedup echoes originals.
-/// Prints `CLEANUP_QUOTE_IDS=<json array>` so the operator can purge the
-/// probe rows server-side (the worker JWT cannot delete quotes — RLS).
+/// Same skeleton as push_live_test.dart (SEC-07 + CORE-HARDEN C2: ALL
+/// backend values arrive via --dart-define, never committed —
+/// `SupabaseConfig.fromEnvironment` no longer carries defaults). The
+/// RUN_LIVE_PUSH gate returns BEFORE any config read, so a plain
+/// `flutter test` stays green with zero defines; an absent define fails
+/// fast instead of attempting a doomed live call. Scenario: seed THREE
+/// quotes offline -> ONE SyncEngine.runPush -> assert exactly ONE POST to
+/// the deployed `push_outbox_batch` carrying a 3-row ARRAY -> 3 acks with
+/// the client quote ids -> crash-replay: resend the same rows, dedup
+/// echoes originals. Prints `CLEANUP_QUOTE_IDS=<json array>` so the
+/// operator can purge the probe rows server-side (the worker JWT cannot
+/// delete quotes — RLS).
 // ignore_for_file: avoid_print — the gated live run reports cleanup ids via stdout.
 void main() {
   const live = bool.fromEnvironment('RUN_LIVE_PUSH');
@@ -34,17 +40,28 @@ void main() {
   test(
     'live batch: 3 offline quotes -> ONE batch request -> 3 acks -> dedup replay',
     () async {
-      const config = SupabaseConfig.fromEnvironment;
-      expect(config.isConfigured, isTrue);
+      const url = String.fromEnvironment('SUPABASE_URL');
+      const anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+      expect(
+        url.isNotEmpty,
+        isTrue,
+        reason:
+            'pass --dart-define=SUPABASE_URL=... (or --dart-define-from-file=.env)',
+      );
+      expect(
+        anonKey.isNotEmpty,
+        isTrue,
+        reason: 'pass --dart-define=SUPABASE_ANON_KEY=... (never commit it)',
+      );
 
       final requests = <RequestOptions>[];
       final dio = Dio(
         BaseOptions(
-          baseUrl: config.url,
+          baseUrl: url,
           connectTimeout: const Duration(seconds: 15),
           receiveTimeout: const Duration(seconds: 30),
         ),
-      )..options.headers['apikey'] = config.anonKey;
+      )..options.headers['apikey'] = anonKey;
       dio.interceptors.add(
         InterceptorsWrapper(
           onRequest: (options, handler) {
@@ -78,8 +95,8 @@ void main() {
       );
       final session = await SupabaseAuthClient(
         dio: dio,
-        supabaseUrl: config.url,
-        anonKey: config.anonKey,
+        supabaseUrl: url,
+        anonKey: anonKey,
       ).signInWithPassword(email: testEmail, password: testPassword);
       bearer = session.accessToken;
 

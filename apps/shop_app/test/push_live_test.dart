@@ -16,35 +16,48 @@ import 'package:uuid/uuid.dart';
 /// normal suite (`melos run test`) never touches the cloud:
 ///
 ///   flutter test test/push_live_test.dart --dart-define=RUN_LIVE_PUSH=true
+///     --dart-define-from-file=.env
 ///     --dart-define=TEST_USER_EMAIL=test@adawy.local
 ///     --dart-define=TEST_USER_PASSWORD=...
 ///
-/// Credentials NEVER live in this file (SEC-07): they arrive via
-/// `--dart-define` from the operator's shell / CI secrets. An empty password
-/// fails fast with a clear message instead of attempting a doomed sign-in.
-/// Runs the REAL app stack headlessly (the GUI route cannot be driven from
-/// CI): SupabaseAuthClient (real gotrue sign-in) -> QuoteService (real Drift
-/// file DB, seeded catalog) -> SyncEngine + DioSyncTransport -> the deployed
-/// `push_outbox_batch` Edge Function. The ONLY shortcut vs the running app is
-/// the bearer injection (an inline interceptor instead of
-/// SecureStorage->AuthInterceptor — that chain is covered by dio_factory
-/// tests). Leaves its quote in the cloud deliberately: it is the evidence of
-/// the first real push.
+/// ALL backend values (URL + anon key + credentials) arrive via
+/// `--dart-define` (SEC-07 + CORE-HARDEN C2: `SupabaseConfig.fromEnvironment`
+/// no longer carries committed defaults). The RUN_LIVE_PUSH gate returns
+/// BEFORE any config read, so a plain `flutter test` stays green with zero
+/// defines. An absent define fails fast with a clear message instead of
+/// attempting a doomed live call. Runs the REAL app stack headlessly (the
+/// GUI route cannot be driven from CI): SupabaseAuthClient (real gotrue
+/// sign-in) -> QuoteService (real Drift file DB, seeded catalog) -> SyncEngine
+/// + DioSyncTransport -> the deployed `push_outbox_batch` Edge Function. The
+/// ONLY shortcut vs the running app is the bearer injection (an inline
+/// interceptor instead of SecureStorage->AuthInterceptor — that chain is
+/// covered by dio_factory tests). Leaves its quote in the cloud deliberately:
+/// it is the evidence of the first real push.
 void main() {
   const live = bool.fromEnvironment('RUN_LIVE_PUSH');
   if (!live) return;
 
   test('first real push: offline quote -> SyncEngine -> cloud', () async {
-    const config = SupabaseConfig.fromEnvironment;
-    expect(config.isConfigured, isTrue);
+    const url = String.fromEnvironment('SUPABASE_URL');
+    const anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+    expect(
+      url.isNotEmpty,
+      isTrue,
+      reason: 'pass --dart-define=SUPABASE_URL=... (or --dart-define-from-file=.env)',
+    );
+    expect(
+      anonKey.isNotEmpty,
+      isTrue,
+      reason: 'pass --dart-define=SUPABASE_ANON_KEY=... (never commit it)',
+    );
 
     final dio = Dio(
       BaseOptions(
-        baseUrl: config.url,
+        baseUrl: url,
         connectTimeout: const Duration(seconds: 15),
         receiveTimeout: const Duration(seconds: 30),
       ),
-    )..options.headers['apikey'] = config.anonKey;
+    )..options.headers['apikey'] = anonKey;
     String? bearer;
     dio.interceptors.add(
       InterceptorsWrapper(
@@ -72,8 +85,8 @@ void main() {
     );
     final session = await SupabaseAuthClient(
       dio: dio,
-      supabaseUrl: config.url,
-      anonKey: config.anonKey,
+      supabaseUrl: url,
+      anonKey: anonKey,
     ).signInWithPassword(email: testEmail, password: testPassword);
     bearer = session.accessToken;
 
