@@ -882,4 +882,20 @@ class AppStrings {
   String get printAboutVision => isAr
       ? 'نكون المطبعة اللي بتستشارك قبل ما تطبع — خامة صح، مقاس صح، وسعر بلا مفاجآت.'
       : 'To be the press that consults before it prints — the right stock, the right size, and a price with no surprises.';
+
+  // ── print_app catalog (PRINT phase 3, append-only) ──
+  String get printSearchHint => isAr ? 'دوّر على منتج…' : 'Search products…';
+  String get printFilters => isAr ? 'الفلاتر' : 'Filters';
+  String get printNoResults =>
+      isAr ? 'مفيش نتائج مطابقة' : 'No matching results';
+  String get printCatOffset => isAr ? 'أوفست' : 'Offset';
+  String get printCatDigital => isAr ? 'ديجيتال' : 'Digital';
+  String get printCatSignage => isAr ? 'لافتات' : 'Signage';
+  String get printDetailSpecs => isAr ? 'المواصفات' : 'Specifications';
+  String get printSpecPaper => isAr ? 'الورق' : 'Paper stock';
+  String get printSpecSizes => isAr ? 'المقاسات' : 'Sizes';
+  String get printSpecColors => isAr ? 'ألوان الطباعة' : 'Print colours';
+  String get printSpecFinish => isAr ? 'التشطيب' : 'Finish';
+  String get printSpecTurnaround => isAr ? 'مدة التنفيذ' : 'Turnaround';
+  String get printCtaQuote => isAr ? 'اطلب عرض سعر' : 'Get a quote';
 }

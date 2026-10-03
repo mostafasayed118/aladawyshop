@@ -1,15 +1,17 @@
 import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/about/presentation/pages/about_page.dart';
 import '../../features/builder/presentation/pages/builder_page.dart';
 import '../../features/catalog/presentation/pages/catalog_page.dart';
+import '../../features/catalog/presentation/pages/product_detail_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 
 /// App shell: bottom NavigationBar over an IndexedStack (tab state kept).
-/// Tabs: home, catalog, builder, about. The product detail screen joins as
-/// a pushed route under /catalog in the catalog commit.
+/// Tabs: home, catalog, builder, about. Product detail joins as a pushed
+/// route under /catalog; unknown slugs render the localized not-found view.
 ///
 /// Factory function, not a global: each PrintApp owns its own GoRouter so
 /// navigation state never leaks between instances (widget tests included).
@@ -26,7 +28,19 @@ GoRouter buildPrintRouter() => GoRouter(
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/catalog', builder: (_, _) => const CatalogPage()),
+            GoRoute(
+              path: '/catalog',
+              builder: (_, _) => const CatalogPage(),
+              routes: [
+                GoRoute(
+                  path: ':slug',
+                  pageBuilder: (_, s) => pushTransition(
+                    s,
+                    ProductDetailPage(slug: s.pathParameters['slug']!),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
         StatefulShellBranch(
@@ -42,6 +56,19 @@ GoRouter buildPrintRouter() => GoRouter(
       ],
     ),
   ],
+  // TASK 34-S8 shape (shop): unknown routes never land on a bare '404' —
+  // localized guidance with a way home (shared AdawyNotFoundView).
+  errorBuilder: (context, _) {
+    final str = context.str;
+    return Scaffold(
+      appBar: AdawyAppBar(title: str.printNavHome),
+      body: AdawyNotFoundView(
+        message: str.printNoResults,
+        actionLabel: str.printNavHome,
+        onAction: () => context.go('/home'),
+      ),
+    );
+  },
 );
 
 class _PrintShell extends StatelessWidget {
