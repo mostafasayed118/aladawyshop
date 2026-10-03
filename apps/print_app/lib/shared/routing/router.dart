@@ -1,13 +1,17 @@
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/about/presentation/pages/about_page.dart';
-import '../../features/builder/presentation/pages/builder_page.dart';
+import '../../features/builder/data/print_quote_repository.dart';
+import '../../features/builder/presentation/cubit/print_quote_cubit.dart';
+import '../../features/builder/presentation/pages/print_builder_screen.dart';
 import '../../features/catalog/presentation/pages/catalog_page.dart';
 import '../../features/catalog/presentation/pages/product_detail_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../injection.dart';
 
 /// App shell: bottom NavigationBar over an IndexedStack (tab state kept).
 /// Tabs: home, catalog, builder, about. Product detail joins as a pushed
@@ -45,7 +49,17 @@ GoRouter buildPrintRouter() => GoRouter(
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/builder', builder: (_, _) => const BuilderPage()),
+            GoRoute(
+              path: '/builder',
+              builder: (_, s) => BlocProvider(
+                create: (_) => PrintQuoteCubit(
+                  repo: sl.isRegistered<PrintQuoteRepository>()
+                      ? sl<PrintQuoteRepository>()
+                      : null,
+                )..applyProduct(s.uri.queryParameters['from']),
+                child: const PrintBuilderScreen(),
+              ),
+            ),
           ],
         ),
         StatefulShellBranch(
