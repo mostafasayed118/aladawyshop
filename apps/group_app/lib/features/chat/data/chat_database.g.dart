@@ -1326,6 +1326,10 @@ abstract class _$ChatDatabase extends GeneratedDatabase {
   late final $ChatConversationsTable chatConversations =
       $ChatConversationsTable(this);
   late final $ChatMessagesTable chatMessages = $ChatMessagesTable(this);
+  late final Index chatMessagesConversationCreated = Index(
+    'chat_messages_conversation_created',
+    'CREATE INDEX chat_messages_conversation_created ON chat_messages (conversation_id, created_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1333,6 +1337,7 @@ abstract class _$ChatDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     chatConversations,
     chatMessages,
+    chatMessagesConversationCreated,
   ];
 }
 

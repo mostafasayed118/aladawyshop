@@ -208,4 +208,54 @@ void main() {
       await db.close();
     },
   );
+
+  Future<bool> indexExists(ChatDatabase db) async {
+    final rows = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' AND "
+          "name = 'chat_messages_conversation_created'",
+        )
+        .get();
+    return rows.isNotEmpty;
+  }
+
+  test('G2: a fresh v2 database carries the thread-read index', () async {
+    final db = openChatDatabase(path: dbPath);
+    expect(await indexExists(db), isTrue);
+    await db.close();
+  });
+
+  test(
+    'G2 rewind: a v1 cache file (no index) upgrades to v2 — index created, rows survive',
+    () async {
+      // Simulate a REAL v1 device (chat schema born at v1): the table DDL is
+      // IDENTICAL in v1 and v2 (the index is purely additive — no column was
+      // added or dropped), so the rewind is: drop the index + rewind drift's
+      // version marker (user_version pragma). The reopen then performs a true
+      // v1 → v2 onUpgrade, not onCreate.
+      final db1 = openChatDatabase(path: dbPath);
+      final cache1 = ChatCache(db1);
+      await cache1.upsertConversation(_conversation());
+      await cache1.upsertMessage(_message(id: 'm1', createdAt: 1000));
+      await cache1.upsertMessage(_message(id: 'm2', createdAt: 2000));
+      await db1.customStatement(
+        'DROP INDEX chat_messages_conversation_created',
+      );
+      await db1.customStatement('PRAGMA user_version = 1');
+      expect(await indexExists(db1), isFalse);
+      await db1.close();
+
+      final db2 = openChatDatabase(path: dbPath);
+      final cache2 = ChatCache(db2);
+      // The upgrade ran (index back in sqlite_master) and the v1 rows
+      // survived byte-identical.
+      expect(await indexExists(db2), isTrue);
+      final msgs = await cache2.messages('c1');
+      expect(msgs.map((m) => m.id).toList(), ['m1', 'm2']);
+      // The indexed read path still answers correctly after the upgrade.
+      final page = await cache2.messagesPage('c1');
+      expect(page.map((m) => m.id).toList(), ['m1', 'm2']);
+      await db2.close();
+    },
+  );
 }

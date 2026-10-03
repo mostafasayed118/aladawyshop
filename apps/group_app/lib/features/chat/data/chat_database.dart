@@ -12,17 +12,28 @@ class ChatDatabase extends _$ChatDatabase {
   ChatDatabase(super.executor);
 
   /// v1 = chat cache born (conversations + messages mirrors).
+  /// v2 = G2 additive drift index on chat_messages (conversationId,
+  /// createdAt) — thread reads no longer scan/sort the whole mirror.
+  /// No column was added or dropped, so a v1 file upgrades with zero
+  /// rewrites (the rewind test in chat_db_test.dart proves it).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createTable(chatConversations);
       await m.createTable(chatMessages);
+      // drift's createTable does NOT create @TableIndex indexes (verified
+      // against drift 2.35.1 + the fresh-v2 test) — create it explicitly.
+      await m.createIndex(chatMessagesConversationCreated);
     },
     onUpgrade: (m, from, to) async {
-      // v1 is the first schema — future versions add steps here.
+      // v2 (G2): the thread-read index. Purely additive — the table DDL is
+      // identical to v1, so only the index needs creating.
+      if (from < 2) {
+        await m.createIndex(chatMessagesConversationCreated);
+      }
     },
   );
 }

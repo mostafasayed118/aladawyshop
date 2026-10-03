@@ -26,6 +26,15 @@ class ChatConversations extends Table {
 }
 
 /// Mirror of public.messages + the local-only send status.
+///
+/// G2 drift index: every thread read (`messages` / `messagesPage` /
+/// `messageCount` in chat_cache.dart) filters by conversationId and
+/// orders by createdAt — without this index each thread open scans and
+/// sorts the whole mirror.
+@TableIndex(
+  name: 'chat_messages_conversation_created',
+  columns: {#conversationId, #createdAt},
+)
 class ChatMessages extends Table {
   TextColumn get id => text()();
   TextColumn get conversationId => text()();
