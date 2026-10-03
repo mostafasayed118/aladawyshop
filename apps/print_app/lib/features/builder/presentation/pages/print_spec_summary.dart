@@ -1,7 +1,7 @@
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../shared/data/mock_options.dart';
+import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/print_models.dart';
 import '../cubit/print_quote_cubit.dart';
 
@@ -65,6 +65,16 @@ class _PrintSummaryRows extends StatelessWidget {
     final finish = printOptionGroups[2];
     final quantity = printOptionGroups[3];
     final sizeValue = labelOf(spec.size, size.options);
+    // Turnaround is READ-ONLY product data — shown only when the wizard
+    // was entered from a catalog product (`?from=<slug>`); it is never a
+    // wizard pick.
+    PrintProduct? fromProduct;
+    for (final p in printProducts) {
+      if (p.slug == spec.fromProduct) {
+        fromProduct = p;
+        break;
+      }
+    }
     final rows = <(String, String)>[
       (str.printStepPaper, labelOf(spec.paper, paper.options) ?? ''),
       // Custom size shows the free-text follow-up instead of the raw id.
@@ -89,6 +99,8 @@ class _PrintSummaryRows extends StatelessWidget {
         ].where((s) => s.isNotEmpty).join(' · '),
       ),
       (str.printBuilderFrom, spec.fromProduct),
+      if (fromProduct?.turnaround != null)
+        (str.printSpecTurnaround, fromProduct!.turnaround!),
     ].where((r) => r.$2.isNotEmpty).toList();
 
     if (rows.isEmpty) {
