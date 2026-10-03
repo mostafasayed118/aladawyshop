@@ -345,6 +345,187 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
   v2→v3 migration RENAMES `image`→`image_path` — acceptable because no real
   user data exists; if this stage ever carries production user data, that
   migration must be re-reviewed as potentially destructive before shipping.
+* Shop UI test lessons (CATALOG-UX rounds 2-3, 2026-10-03):
+  - Lazy footer slivers (shelfEnd) only materialize within
+    viewport+cacheExtent — tests need a drag LOOP until
+    `finder.evaluate().isNotEmpty`, one drag + one expect is flaky.
+  - Toggling a control AFTER scrolling leaves it off-screen — interact
+    BEFORE scrolling, or re-scroll back.
+  - `ensureVisible` throws "No element" on NOT-YET-BUILT lazy children —
+    drag until built first (it cannot build them for you).
+  - `find.text` does not match `Text.rich` — the search-highlight spans
+    only apply when a query matches; plain `Text` otherwise (keeps old
+    finders green).
+  - AHEM WRAP-STARVATION (history row bug, found via a 3-row viewport
+    test): in test envs google_fonts is NOT bundled → every char renders
+    at full fontSize width → a Row's unflexed children (badge 152px +
+    total 112px) starve the `Expanded` to ~20px → long Texts wrap into
+    ~24 lines (row height 476→1052px). Real Cairo fits fine — the bug is
+    test-only UNTIL the extra height pushes later rows out of
+    viewport+cacheExtent and lazy finders miss them (an old test can pass
+    by luck: 3 x 476px rows still built at the 6300px surface; adding an
+    id line doubled row height and the 3rd row vanished). Fix: maxLines:1
+    + ellipsis on the squeezed texts (no visual change on real devices).
+    Corollary: a passing "tall viewport builds N rows" test can be
+    silently relying on massive wrapped rows — probe row RENDER BOXES
+    (`e.renderObject as RenderBox).size` when row-count assertions fail
+    after layout-only edits.
+  - share_plus v13 fail-silent: `SharePlus.instance.share(ShareParams(...))`
+    inside try/catch — MissingPluginException in tests is swallowed by the
+    page's catch (button smoke-testable).
+  - Plugin-backed widgets behind an injectable seam (house pattern):
+    ScanPage takes `scannerBuilder` so tests never construct
+    MobileScannerController; keep the controller NULL until the real view
+    builds (`_controller?.dispose()` in dispose) — a `late final`
+    controller is INSTANTIATED by dispose() itself and touches platform
+    channels in plugin-less tests.
+  - Quote items reference the LOCAL product UUID (`products.id`), not the
+    store code — every shelf join (receipt, history name search) keys the
+    map by `p.id`. Joining by `p.code` silently yields empty names (no
+    exception — the search just matches nothing).
+  - CATALOG-UX round 6 lessons (2026-10-03):
+    - Horizontal-ListView children inside the cacheExtent are LAID OUT but
+      NOT PAINTED → `find.text` (skipOffstage:true default) misses them
+      even though `t.allWidgets` shows the Text. `ensureVisible` works on
+      the laid-out render box and makes the child hittable — do NOT fight
+      drag directions in RTL (Scrollable.first is also usually the search
+      TextField's inner scrollable, not the list you mean).
+    - Flutter 3.47 flutter_test signatures: `WidgetTester.element<T>`
+      takes the ELEMENT type bound (not Widget) and `ensureVisible` takes
+      a FINDER — `finder.evaluate().single` is the escape hatch.
+    - When a new UI element reuses an existing label (filter chips sharing
+      badge copy), every `findsOneWidget/findsNothing` on that label
+      across the suite breaks — scope old assertions to the owning widget
+      (`find.descendant(of: find.byType(QuoteSyncBadge), ...)`) or bump
+      counts with a comment.
+    - Adding a trailing icon to a Row with an Expanded re-triggers the
+      AHEM wrap-starvation on the OTHER unflexed children — the total
+      needed Flexible+ellipsis too (the badge was already flexed-safe).
+    - CATALOG-UX round 7 lessons (2026-10-03):
+      - A BlocBuilder added to an existing bottom bar makes the provider
+        EAGER (initState read) where the old tap-time context.read was
+        lazy — every harness that pumps the page without CartCubit above
+        it (smoke pageShell) throws ProviderNotFoundException. Add the
+        provider to the harness, not a guard in the widget.
+      - The empty-state rename (noResults → query-echo copy when a query
+        is set) silently breaks old `find.text(str.noResults)` asserts —
+        keep the generic getter for the no-query case and update the old
+        test to the query-aware one.
+      - ScannerManual-entry dialog rides the SAME `_onCode` path — test
+        both the known-code floor and the empty-submit no-op via the
+        dialog, not a second decode path.
+      - CATALOG-UX round 8 lessons (2026-10-03):
+        - `getTemporaryDirectory()` (path_provider channel) inside a
+          testWidgets FakeAsync NEVER COMPLETES when unhandled — no
+          MissingPluginException, the test just stalls/passes vacuously.
+          Mock the channel explicitly:
+          `defaultBinaryMessenger.setMockMethodCallHandler(const
+          MethodChannel('plugins.flutter.io/path_provider'), (call) async
+          => null)` + `addTearDown` clear; a null reply throws → the
+          share helper catches → false → snackbar is assertable.
+        - CatalogCubit.load() filtered by `prev.category` instead of the
+          RESOLVED (seeded) category — a persisted seed category never
+          shaped the shelf. Fix: resolve seed first, then filter.
+        - Catlib addQty loses line notes; Undo-delete that restores notes
+          must replay `setNote` per line, not rely on addQty.
+        - Reading the grid scroll offset in tests: the CustomScrollView's
+          OWN Scrollable is tree-order FIRST; chips rows inside its
+          slivers add more Scrollables — never use `.last`/single-match
+          `tester.state` there.
+        - Edit-tool hazard (hit twice): consuming the NEXT test's
+          testWidgets header when inserting before it — always re-read
+          the seam after an insert-anchored edit.
+      - CATALOG-UX round 9 lessons (2026-10-03):
+        - `Clipboard.setData` is ALSO an unmocked channel in testWidgets
+          FakeAsync — awaiting it before the follow-up UI (snackbar)
+          stalls the same silent way as path_provider. App pattern: copy
+          is fire-and-forget (`unawaited(Clipboard.setData(...))`) with
+          the confirmation snackbar shown immediately.
+        - Drift `createdAt` is epoch-ms INT (pdfDate precedent) — date
+          filters must `DateTime.fromMillisecondsSinceEpoch(...)` before
+          `.isBefore`, the compiler catches it but only after you write
+          the wrong mental model twice.
+        - Orthogonal chip rows (status + date window) must use DISTINCT
+          copy — a second 'الكل' collides with historyAll in every
+          find.text assertion (round-6 collision lesson, prevented).
+        - B9 checklist for manual device QA (PM): haptic on card add,
+          cart-row undo snackbar, PDF share fail path (airplane mode),
+          detail scroll restore, wholesale badges (history + receipt),
+          floor hints in cart rows, long-press copy → paste in WhatsApp.
+        - CATALOG-UX round 10 lessons (2026-10-06):
+        - A NEW SQL verdict token (B10-1 `invalid_customer`) MUST join BOTH
+          regexes in push_outbox_batch — FINAL_ROW_ERROR (else the row is
+          retryable) AND CONTRACT_ROW_ERROR/sanitizeRowError (else it
+          collapses to `batch_failed`, which is retryable → a
+          permanently-bad row retry-loops forever). The SQL verdict IS the
+          batch path's contract; TS regexes are its only classifier.
+        - Live-apply pattern for repo migrations (PM-approved window): run
+          the SQL via MCP execute_sql THEN insert the row into
+          `supabase_migrations.schema_migrations (version, name, statements=null)`
+          — else a future `supabase db push` re-runs OLDER definitions in
+          order (…08's CREATE OR REPLACE would silently REGRESS the
+          function and drop the new guards). Verify live state first:
+          header comments lie (…08 said "NOT YET APPLIED" while
+          schema_migrations showed it applied).
+        - Multi-statement MCP execute_sql returns only the LAST statement's
+          result set — verify each statement (columns, functiondef, proacl)
+          in a SEPARATE call, or bundle the checks into one SELECT.
+        - Rewind-upgrade tests (v4→v8 etc.) simulate the old device on a db
+          created by CURRENT code — every migration that addColumn()s a
+          column needs the test to DROP that column during the rewind, else
+          the guarded add hits duplicate-column and the upgrade dies. When
+          schema vN adds columns, update ALL rewind tests in the same task.
+        - Adding footer fields to the quote page (two customer TextFields)
+          pushed the send CTA below the fold at the default test surface —
+          4 quote_page tests needed the G5 pattern
+          (`ensureVisible(find.text('أرسل الطلب…'))` before the tap).
+        - Pull-applier additive columns are ABSENT-SAFE: the update path
+          maps `r.containsKey('col') ? Value(...) : const Value.absent()`
+          so a pre-migration server page never wipes a local value; the
+          fresh-insert path can map directly (nothing local to protect).
+        - CSV export headers stay STABLE ENGLISH TOKENS (id,date,tier,…):
+          a CSV is a machine format — localized headers break every
+          spreadsheet/filter consumer. Test RFC-4180 escaping through the
+          PUBLIC builder with a comma+quote cell; never mirror the private
+          helper in the test (it drifted in review).
+      - Round 11 lessons (2026-10-06, B11-6 update_quote):
+        - `DioSyncTransport.finalRowError` (adawy_core) is a THIRD mirror of
+          the server verdict regexes — it lags behind the TS copy. It was
+          missing B10-1's `invalid_customer` AND shipped without the two
+          new v16 tokens. Rule: ANY new FINAL SQL token updates THREE
+          places in one task (FINAL_ROW_ERROR, CONTRACT_ROW_ERROR/
+          sanitizeRowError, Dart finalRowError).
+        - The legacy single-op `transport.push` failure message does NOT
+          carry the SQL verdict — it surfaces a raw generic Dio message
+          (the response body is ignored). Verdict assertions/UX must go
+          through the REAL engine path: `pushBatch` → `BatchRowOutcome`
+          (`error` = verdict string, `retryable` false for FINAL).
+        - Server dispatcher pattern: `push_create_quote_batch` v2 reads
+          `payload->>'type'` per row and routes `update_quote` to a NEW
+          function (`push_update_quote`) — adding a write verb never
+          touches the batch RPC's signature or the create function.
+        - Race-safe editability: one conditional UPDATE with the guards
+          in the WHERE clause (`status='sent' AND discount_code IS NULL
+          AND company_id=…`) — rows_updated=0 collapses to ONE FINAL
+          verdict (`quote_not_editable`); no SELECT-then-UPDATE TOCTOU.
+        - update_quote is QUOTE-LEVEL ONLY (customer/delivery fields);
+          lines/totals/coupon are frozen (money integrity) — line edits
+          go through the existing reorder flow.
+        - Batch 11 QA checklist (PM, manual device):
+          - cart footer: type name/phone/address/slot → send → history row
+            + receipt show the identity; empty fields show nothing extra.
+          - history search: typing filters rows (id + customer name) after
+            a ~250ms pause, not per keystroke.
+          - name suggestion: a returning customer's name appears while
+            typing; picking it fills the field.
+          - receipt edit: a SYNCED 'sent' receipt shows the edit CTA; a
+            queued/failed one shows none. Edit → save → 'قيد المزامنة'
+            snackbar → badge returns to synced; new texts survive
+            app restart (pull keeps them).
+          - edit OFFLINE → airplane mode on → badge queued → reconnect →
+            badge synced + texts correct in pack_app admin.
+          - CSV export still opens correctly in Excel after the new
+            delivery columns (headers unchanged).
 
 ## 6. Workflow
 
