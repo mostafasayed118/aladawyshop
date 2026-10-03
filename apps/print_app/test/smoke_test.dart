@@ -23,7 +23,10 @@ void main() {
     await tester.tap(find.text(str.printNavBuilder));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text(str.printBuilderSoon), findsOneWidget);
+    // PRINT-WIZARD: the wizard is live — step one shows, not the old
+    // placeholder copy (printBuilderSoon getter retained in l10n).
+    expect(find.text(str.printStepPaper), findsOneWidget);
+    expect(find.text('01'), findsOneWidget);
 
     await tester.tap(find.text(str.printNavAbout));
     await tester.pump(const Duration(milliseconds: 300));
