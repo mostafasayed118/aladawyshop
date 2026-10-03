@@ -898,4 +898,61 @@ class AppStrings {
   String get printSpecFinish => isAr ? 'التشطيب' : 'Finish';
   String get printSpecTurnaround => isAr ? 'مدة التنفيذ' : 'Turnaround';
   String get printCtaQuote => isAr ? 'اطلب عرض سعر' : 'Get a quote';
+
+  // ── print_app quote wizard (PRINT-WIZARD, append-only) ──
+  // 5 steps: paper → size → finish → quantity → merged contact. Reuses the
+  // existing printCtaQuote / printSpec* getters above. Success copy is
+  // deliberately NEUTRAL — nothing implies a human received the request.
+  String get printStepPaper => isAr ? 'الورقة' : 'Paper';
+  String get printStepPaperSub => isAr
+      ? 'اختار الخامة المناسبة لطباعتك'
+      : 'Choose the stock that fits your job';
+  String get printStepSize => isAr ? 'المقاس' : 'Size';
+  String get printStepSizeSub => isAr
+      ? 'مقاس جاهز أو اكتب مقاسك المخصوص'
+      : 'Pick a standard size or describe your own';
+  String get printStepFinish => isAr ? 'التشطيب' : 'Finish';
+  String get printStepFinishSub => isAr
+      ? 'شكل وملمس سطح الطباعة'
+      : 'How the surface looks and feels';
+  String get printStepQuantity => isAr ? 'الكمية' : 'Quantity';
+  String get printStepQuantitySub => isAr
+      ? 'عدد النسخ المطلوبة'
+      : 'How many copies you need';
+  String get printStepContact => isAr ? 'بيانات التواصل' : 'Contact details';
+  String get printStepContactSub => isAr
+      ? 'اكتب بياناتك لإتمام الطلب'
+      : 'Enter your details to complete the request';
+  String get printStepOf => isAr ? 'من' : 'of';
+  String get printBack => isAr ? 'رجوع' : 'Back';
+  String get printNext => isAr ? 'التالي' : 'Next';
+  String get printSubmitCta => isAr ? 'إرسال الطلب' : 'Submit request';
+  String get printSubmitting => isAr ? 'جاري الإرسال…' : 'Sending…';
+  String get printSubmitError =>
+      isAr ? 'تعذر الإرسال — جرب تاني' : 'Could not send — please try again';
+  String get printSummaryTitle => isAr ? 'ملخص الطلب' : 'Request summary';
+  String get printSummaryEmpty => isAr
+      ? 'لسه مفيش اختيارات — ابدأ من أول خطوة'
+      : 'Nothing selected yet — start at step one';
+  String get printBuilderFrom => isAr ? 'مستوحى من' : 'Based on';
+  String get printCustomSizeLabel =>
+      isAr ? 'اكتب المقاس المطلوب' : 'Describe your size';
+  String get printCustomSizeHint =>
+      isAr ? 'مثال: 30×40 سم' : 'e.g. 30 × 40 cm';
+  String get printFieldFirstName => isAr ? 'الاسم الأول' : 'First name';
+  String get printFieldLastName => isAr ? 'اسم العائلة' : 'Last name';
+  String get printFieldCompany =>
+      isAr ? 'الشركة (اختياري)' : 'Company (optional)';
+  String get printFieldEmail => isAr ? 'البريد الإلكتروني' : 'Email';
+  String get printFieldPhone => isAr ? 'رقم الموبايل' : 'Phone number';
+  String get printFieldNotes =>
+      isAr ? 'ملاحظات (اختياري)' : 'Notes (optional)';
+  String get printSuccessTitle =>
+      isAr ? 'تم إرسال طلب عرض السعر' : 'Your quote request was sent';
+  String get printSuccessBody => isAr
+      ? 'احتفظ برقم الطلب ده لمتابعته لاحقًا.'
+      : 'Keep this reference to follow up on your request.';
+  String get printSuccessRef => isAr ? 'رقم المرجع' : 'Reference';
+  String get printSuccessNewQuote => isAr ? 'مواصفات جديدة' : 'New request';
+  String get printSuccessHome => isAr ? 'الرئيسية' : 'Home';
 }
