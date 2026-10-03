@@ -135,4 +135,10 @@ extension GroupStrings on AppStrings {
       isAr ? 'تم التنفيذ — حدّثنا القائمة' : 'Done — queue refreshed';
   String get groupChatStaffActionError =>
       isAr ? 'تعذّر تنفيذ الإجراء — جرب تاني' : 'Action failed — try again';
+  // ── Group G3 (audit#4): not-found view copy — retires the pack*
+  // borrowing (build_group_router.dart errorBuilder + _UnknownProductView).
+  // AR/EN byte-identical to packNoResults/packNavHome.
+  String get groupNotFound =>
+      isAr ? 'مفيش نتائج مطابقة' : 'No matching results';
+  String get groupGoHome => isAr ? 'الرئيسية' : 'Home';
 }

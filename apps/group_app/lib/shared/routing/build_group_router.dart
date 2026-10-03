@@ -105,8 +105,8 @@ GoRouter buildGroupRouter() => GoRouter(
     return Scaffold(
       appBar: AdawyAppBar(title: str.groupNavHome),
       body: AdawyNotFoundView(
-        message: str.packNoResults,
-        actionLabel: str.packNavHome,
+        message: str.groupNotFound,
+        actionLabel: str.groupGoHome,
         onAction: () => context.go('/home'),
       ),
     );
@@ -124,8 +124,8 @@ class _UnknownProductView extends StatelessWidget {
     return Scaffold(
       appBar: AdawyAppBar(title: str.groupNavCompanies),
       body: AdawyNotFoundView(
-        message: str.packNoResults,
-        actionLabel: str.packNavHome,
+        message: str.groupNotFound,
+        actionLabel: str.groupGoHome,
         onAction: () => context.go('/home'),
       ),
     );

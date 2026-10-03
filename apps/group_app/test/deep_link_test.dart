@@ -103,8 +103,8 @@ void main() {
       // not-found view with a way home (the Home token appears twice —
       // app bar title + CTA).
       final str = AppStrings('en');
-      expect(find.text(str.packNoResults), findsOneWidget);
-      expect(find.text(str.packNavHome), findsWidgets);
+      expect(find.text(str.groupNotFound), findsOneWidget);
+      expect(find.text(str.groupGoHome), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   });
