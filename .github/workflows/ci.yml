@@ -1,0 +1,38 @@
+# CATALOG-UX round 6: the gates, enforced on every PR + push to master —
+# the same trio the repo runs locally (analyze / test), on the pinned SDK.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # SDK pin mirrors the machine: Flutter 3.47.5 stable / Dart 3.13.4.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.5
+          cache: true
+
+      # Melos at the EXACT workspace version (§4.2 — the global never drifts).
+      - name: Activate melos 8.9.0
+        run: dart pub global activate melos 8.9.0
+
+      - name: Workspace resolve
+        run: flutter pub get
+
+      - name: melos bootstrap
+        run: melos bootstrap
+
+      - name: melos run analyze
+        run: melos run analyze
+
+      - name: melos run test
+        run: melos run test
