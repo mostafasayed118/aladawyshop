@@ -9,8 +9,11 @@ import 'package:shop_app/data/database/app_database.dart';
 /// fresh install silently lacks ALL of them (full scans on every shelf/
 /// history/tenant query). This pins that a FRESH database actually carries
 /// every declared index in sqlite_master.
+/// SHOP-DIP-2: the set also covers core's sync_outbox_push_idx (declared on
+/// SyncOutbox in core's sync_db.dart; created here explicitly — see
+/// AppDatabase.onCreate).
 void main() {
-  test('fresh install creates every @TableIndex declared in shop_tables', () async {
+  test('fresh install creates every @TableIndex declared in shop_tables + core sync', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
@@ -20,6 +23,7 @@ void main() {
     final names = rows.map((r) => r.data['name'] as String).toSet();
 
     expect(names, containsAll(<String>[
+      'sync_outbox_push_idx',
       'products_company_idx',
       'quotes_company_idx',
       'quote_items_company_quote_idx',

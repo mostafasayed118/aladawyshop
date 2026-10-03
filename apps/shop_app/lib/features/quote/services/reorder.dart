@@ -1,5 +1,5 @@
 import 'package:shop_app/data/database/app_database.dart';
-import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/quote/domain/cart_line.dart';
 
 /// CATALOG-UX round 5/6: shared re-order math — a past quote's lines go
 /// back into the cart against the CURRENT shelf (fresh prices at submit;
@@ -7,14 +7,17 @@ import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 /// skipped, never fail; quantities re-snap to the item's CURRENT floors
 /// (minQty/qtyMultiple may have moved since the quote was made).
 ///
+/// SHOP-DIP-2: returns the rebuilt [CartLine]s instead of touching a cubit —
+/// the caller (a page) feeds them to the cart, so this service stays free
+/// of presentation imports.
+///
 /// [shelf] must be keyed by the LOCAL product id (quote items reference
-/// `products.id`, not the store code). Returns how many items landed.
-int reorderQuoteIntoCart({
+/// `products.id`, not the store code). Returns the lines that landed.
+List<CartLine> reorderQuoteLines({
   required List<QuoteItem> items,
   required Map<String, Product> shelf,
-  required CartCubit cart,
 }) {
-  var added = 0;
+  final lines = <CartLine>[];
   for (final i in items) {
     final p = shelf[i.productId];
     if (p == null) continue; // left the shelf — skip, not fail
@@ -22,8 +25,7 @@ int reorderQuoteIntoCart({
     if (qty < p.minQty) qty = p.minQty;
     final mult = p.qtyMultiple;
     if (mult > 1 && qty % mult != 0) qty += mult - qty % mult;
-    cart.addQty(p, qty);
-    added++;
+    lines.add(CartLine(product: p, qty: qty));
   }
-  return added;
+  return lines;
 }

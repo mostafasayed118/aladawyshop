@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shop_app/data/database/app_database.dart';
-import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
+import 'package:shop_app/features/quote/domain/quote_tier.dart';
 
 /// CATALOG-UX round 10 (B10-5): CSV export of the quote history — the
 /// office side (Excel/Sheets) gets the whole list as one data file.

@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 import 'package:shop_app/features/quote/services/quote_csv.dart';
@@ -402,11 +403,11 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     final router = GoRouter.of(context);
     final items = await sl<QuoteItemRepository>().byQuote(q.id);
     final shelf = {for (final p in await catalog.allProducts()) p.id: p};
-    final added = reorderQuoteIntoCart(
-      items: items,
-      shelf: shelf,
-      cart: cart,
-    );
+    final lines = reorderQuoteLines(items: items, shelf: shelf);
+    for (final l in lines) {
+      cart.addQty(l.product, l.qty);
+    }
+    final added = lines.length;
     if (added == 0) {
       messenger.showSnackBar(
         SnackBar(content: Text(str.reorderMissing)),

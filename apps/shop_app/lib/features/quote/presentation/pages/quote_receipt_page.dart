@@ -13,6 +13,7 @@ import 'package:printing/printing.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/reorder.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
@@ -116,16 +117,6 @@ Future<Map<String, QuoteSyncState>> resolveQuoteSyncStates(
           .get();
   return {for (final r in rows) r.entityId: quoteSyncStateFor(r.status)};
 }
-
-/// Infers the submission tier from the stored snapshot sum: the client
-/// computes the tier total FROM the same snapshots (quote_service), so the
-/// sum equals exactly one of the two stored totals. Wholesale <= retail per
-/// product, so the totals alone cannot disambiguate.
-bool isWholesaleTier({
-  required double snapshotSum,
-  required double totalRetail,
-  required double totalWholesale,
-}) => (snapshotSum - totalWholesale).abs() <= (snapshotSum - totalRetail).abs();
 
 String formatQuoteDate(String dateLabel, int epochMs) {
   String two(int v) => v.toString().padLeft(2, '0');
@@ -443,14 +434,17 @@ class _ReceiptBody extends StatelessWidget {
 
   /// CATALOG-UX round 5: re-order — the past quote's items go back into the
   /// cart against the CURRENT shelf. The snap/skip math lives in the shared
-  /// [reorderQuoteIntoCart] helper (the history rows reuse it — round 6).
+  /// [reorderQuoteLines] helper (the history rows reuse it — round 6).
   void _reorder(BuildContext context) {
     final cart = context.read<CartCubit>();
-    final added = reorderQuoteIntoCart(
+    final lines = reorderQuoteLines(
       items: data.items,
       shelf: data.products,
-      cart: cart,
     );
+    for (final l in lines) {
+      cart.addQty(l.product, l.qty);
+    }
+    final added = lines.length;
     final messenger = ScaffoldMessenger.of(context);
     if (added == 0) {
       messenger.showSnackBar(

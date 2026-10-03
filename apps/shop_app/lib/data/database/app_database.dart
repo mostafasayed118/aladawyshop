@@ -45,6 +45,20 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
     onCreate: (m) async {
       await m.createTable(syncOutbox);
       await m.createTable(syncMeta);
+      // SHOP-DIP-2 (CORE-DBINDEX fallback): core declares sync_outbox_push_idx
+      // on SyncOutbox (@TableIndex, core sync_db.dart) but its only instance
+      // is late-final-bound to a SyncDb — not importable here — and our
+      // codegen emits no index for the manually-bound sync tables. createTable
+      // does NOT create @TableIndex indexes (same gap SHOP-DBINDEX closed for
+      // the shop tables below), so the index is created explicitly. DDL is
+      // duplicated verbatim from core's sync_db.g.dart — a future core
+      // alignment task should expose a standalone instance to import.
+      await m.createIndex(
+        Index(
+          'sync_outbox_push_idx',
+          'CREATE INDEX sync_outbox_push_idx ON sync_outbox (company_id, status, created_at)',
+        ),
+      );
       await m.createTable(products);
       await m.createTable(quotes);
       await m.createTable(quoteItems);
