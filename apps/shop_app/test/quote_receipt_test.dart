@@ -280,12 +280,17 @@ void main() {
     // SHOP-PERF P3: the PDF now builds on a background isolate (compute) —
     // its result port needs REAL async, FakeAsync's pump never delivers it
     // (same stall family as the unmocked path_provider channel). runAsync =
-    // flutter_test's escape hatch (quote_page share-test precedent):
-    // bounded real-time wait for the build→share-fail chain, then settle.
-    await t.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-    });
-    await t.pumpAndSettle();
+    // flutter_test's escape hatch (quote_page share-test precedent) —
+    // BOUNDED real-time poll (≤2s + settles), never a fixed delay: a fixed
+    // 500ms wait flaked once under full-suite load.
+    for (var i = 0;
+        i < 40 && find.text(str.pdfShareFail).evaluate().isEmpty;
+        i++) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await t.pumpAndSettle();
+    }
     expect(find.text(str.pdfShareFail), findsOneWidget);
     // The chips strip is a lazy horizontal ListView — later chips are laid
     // out inside cacheExtent but NOT painted (finders call them offstage).

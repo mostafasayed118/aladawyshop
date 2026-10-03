@@ -21,6 +21,7 @@ import 'package:shop_app/features/catalog/presentation/pages/catalog_page.dart';
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/catalog/presentation/pages/product_detail_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
+import 'package:shop_app/features/quote/services/most_ordered_query.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
 
@@ -810,6 +811,11 @@ void main() {
       // B11-4: the strip now filters cancelled/old quotes — it reads them.
       sl.registerSingleton<QuoteRepository>(
         QuoteRepository(db: db, company: supplies),
+      );
+      // SHOP-PERF P4: the strip's orchestration reads through the query
+      // service seam, not the repositories directly.
+      sl.registerSingleton<MostOrderedQuery>(
+        MostOrderedQuery(quotes: sl(), items: sl()),
       );
       final p229 = (await sl<ProductRepository>().byCode('229'))!;
       final p136 = (await sl<ProductRepository>().byCode('136'))!;

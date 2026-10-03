@@ -24,6 +24,7 @@ import 'features/sync/services/quotes_pull_transport.dart';
 import 'features/quote/services/quote_lifecycle_service.dart';
 import 'features/quote/services/quote_lifecycle_transport.dart';
 import 'features/quote/services/quote_service.dart';
+import 'features/quote/services/most_ordered_query.dart';
 import 'features/sync/presentation/cubit/sync_cubit.dart';
 
 final sl = GetIt.instance;
@@ -177,6 +178,11 @@ Future<void> initDI({
       db: sl<AppDatabase>(),
       company: sl<CompanyConfig>(),
     ),
+  );
+  // SHOP-PERF P4: the most-ordered strip's orchestration — quote-history
+  // reads rank in quote/services, never in the catalog widget.
+  sl.registerLazySingleton(
+    () => MostOrderedQuery(quotes: sl(), items: sl()),
   );
   sl.registerLazySingleton(
     () => QuoteService(

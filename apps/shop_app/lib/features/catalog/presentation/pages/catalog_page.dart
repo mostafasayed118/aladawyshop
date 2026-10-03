@@ -14,7 +14,7 @@ import 'package:shop_app/features/catalog/presentation/cubit/voice_search_cubit.
 import 'package:shop_app/features/catalog/services/voice_search_recognizer.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/most_ordered.dart';
-import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/features/quote/services/most_ordered_query.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
 import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
@@ -953,11 +953,13 @@ class _MostOrderedRowState extends State<_MostOrderedRow> {
   Future<List<MostOrderedEntry>> _load() async {
     // Capture the cubit BEFORE any await (no BuildContext across gaps).
     final catalog = context.read<CatalogCubit>();
-    final items = await sl<QuoteItemRepository>().all();
-    final quotes = await sl<QuoteRepository>().all();
+    // SHOP-PERF P4: the quote-history orchestration moved behind the
+    // MostOrderedQuery seam (quote/services — pages never touch the quote
+    // repositories directly, TASK 34-P5 rule). The shelf join stays the
+    // sanctioned CatalogCubit read.
     final shelf = {for (final p in await catalog.allProducts()) p.id: p};
     // B11-4: cancelled + >30-day-old quotes no longer shape the row.
-    return mostOrderedProducts(quotes: quotes, items: items, shelf: shelf);
+    return sl<MostOrderedQuery>().load(shelf: shelf);
   }
 
   @override
