@@ -25,6 +25,10 @@ verify_jwt = true
 enabled = true
 verify_jwt = true
 
+[functions.print-quote]
+enabled = true
+verify_jwt = true
+
 [functions.chat-send]
 enabled = true
 verify_jwt = true
