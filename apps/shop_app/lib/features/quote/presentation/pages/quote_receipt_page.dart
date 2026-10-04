@@ -468,6 +468,13 @@ class _ReceiptBody extends StatelessWidget {
     final str = context.str;
     final tt = Theme.of(context).textTheme;
     final quote = data.quote;
+    // UI-KIT-R1 adoption: localized EGP money (Arabic-Indic digits + ج.م
+    // suffix in AR, "EGP" prefix in EN) replaces the bare number + token.
+    final currency = AppCurrency(
+      Localizations.localeOf(context).languageCode == 'ar'
+          ? AppCurrencyLocale.ar
+          : AppCurrencyLocale.en,
+    );
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.xl),
       children: [
@@ -618,11 +625,11 @@ class _ReceiptBody extends StatelessWidget {
                     style: tt.titleSmall,
                   ),
                   subtitle: Text(
-                    '${i.qty} × ${formatEgp(i.priceSnapshot)} ${str.egp}',
+                    '${i.qty} × ${currency.format(i.priceSnapshot)}',
                     style: tt.bodySmall,
                   ),
                   trailing: Text(
-                    '${formatEgp(i.priceSnapshot * i.qty)} ${str.egp}',
+                    currency.format(i.priceSnapshot * i.qty),
                     style: tt.titleSmall,
                   ),
                 ),
@@ -638,13 +645,13 @@ class _ReceiptBody extends StatelessWidget {
               children: [
                 Text(
                   '${str.total} (${str.retail}): '
-                  '${formatEgp(quote.totalRetail)} ${str.egp}',
+                  '${currency.format(quote.totalRetail)}',
                   style: tt.titleSmall,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   '${str.total} (${str.wholesale}): '
-                  '${formatEgp(quote.totalWholesale)} ${str.egp}',
+                  '${currency.format(quote.totalWholesale)}',
                   style: tt.titleSmall,
                 ),
               ],

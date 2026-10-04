@@ -156,7 +156,7 @@ void main() {
     await t.enterText(find.byType(TextField), 'زيبر');
     await t.pump(const Duration(milliseconds: 300));
     await t.pumpAndSettle();
-    expect(find.textContaining('245 ج.م'), findsOneWidget);
+    expect(find.textContaining('٢٤٥ ج.م'), findsOneWidget);
     // CATALOG-UX round 2: the query highlights INSIDE the displayed name
     // (Text.rich span) — the normalized matcher hit the raw string.
     expect(
@@ -171,7 +171,7 @@ void main() {
     expect(wholesaleSwitch, findsOneWidget);
     await t.tap(wholesaleSwitch);
     await t.pumpAndSettle();
-    expect(find.textContaining('242 ج.م'), findsOneWidget);
+    expect(find.textContaining('٢٤٢ ج.م'), findsOneWidget);
     // CATALOG-UX round 2: wholesale mode speaks in SAVINGS — (245-242)/245
     // rounds to 1%.
     expect(find.text(const AppStrings('ar').savePercent(1)), findsOneWidget);
@@ -522,7 +522,7 @@ void main() {
       await t.enterText(find.byType(TextField), 'زيبر');
       await t.pump(const Duration(milliseconds: 300));
       await t.pumpAndSettle();
-      expect(find.text('سعر الجملة: 242 ج.م'), findsOneWidget);
+      expect(find.text('سعر الجملة: ٢٤٢ ج.م'), findsOneWidget);
 
       // Wholesale mode FIRST — the switch sits at the top of the page;
       // toggling AFTER the add-scroll below would leave it off-screen and
@@ -534,8 +534,8 @@ void main() {
       expect(wholesaleSwitch, findsOneWidget);
       await t.tap(wholesaleSwitch);
       await t.pumpAndSettle();
-      expect(find.text('سعر الجملة: 242 ج.م'), findsNothing);
-      expect(find.textContaining('242 ج.م'), findsOneWidget);
+      expect(find.text('سعر الجملة: ٢٤٢ ج.م'), findsNothing);
+      expect(find.textContaining('٢٤٢ ج.م'), findsOneWidget);
 
       // Tap [+] on the single visible card → the icon flips to a check
       // (explicit pumps — pumpAndSettle would burn the revert timer). The

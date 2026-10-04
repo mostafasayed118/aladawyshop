@@ -611,6 +611,13 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     final str = context.str;
     final tt = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    // UI-KIT-R1 adoption: localized EGP money (Arabic-Indic digits + ج.م
+    // suffix in AR, "EGP" prefix in EN) replaces the bare number + token.
+    final currency = AppCurrency(
+      Localizations.localeOf(context).languageCode == 'ar'
+          ? AppCurrencyLocale.ar
+          : AppCurrencyLocale.en,
+    );
     return GlassCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -718,7 +725,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
               // AHEM test font (same wrap-starvation family as the date).
               Flexible(
                 child: Text(
-                  '${formatEgp(r.total)} ${str.egp}',
+                  currency.format(r.total),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w900),

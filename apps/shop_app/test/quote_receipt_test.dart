@@ -238,11 +238,11 @@ void main() {
       expect(find.textContaining('بكرة لاصق'), findsOneWidget);
       expect(find.textContaining('كوب شاي ورق'), findsOneWidget);
       // Snapshot prices, not live ones: 24 × 40 and 20 × 30.
-      expect(find.text('24 × 40 ج.م'), findsOneWidget);
-      expect(find.text('20 × 30 ج.م'), findsOneWidget);
+      expect(find.text('24 × ٤٠ ج.م'), findsOneWidget);
+      expect(find.text('20 × ٣٠ ج.م'), findsOneWidget);
       // BOTH totals ride the receipt (the push carries one; local stores both).
-      expect(find.textContaining('1560 ج.م'), findsOneWidget);
-      expect(find.textContaining('1472 ج.م'), findsOneWidget);
+      expect(find.textContaining('١٬٥٦٠ ج.م'), findsOneWidget);
+      expect(find.textContaining('١٬٤٧٢ ج.م'), findsOneWidget);
       // The submit enqueued the outbox row in the same tx — still unacked.
       expect(find.text(str.shopQuoteReceiptQueued), findsOneWidget);
       // History entry point lives on the receipt.
@@ -624,9 +624,9 @@ void main() {
     await t.pumpWidget(wrap(const QuotesHistoryPage()));
     await t.pumpAndSettle();
 
-    expect(find.textContaining('1560 ج.م'), findsOneWidget);
-    expect(find.textContaining('120 ج.م'), findsOneWidget);
-    expect(find.textContaining('220 ج.م'), findsOneWidget);
+    expect(find.textContaining('١٬٥٦٠ ج.م'), findsOneWidget);
+    expect(find.textContaining('١٢٠ ج.م'), findsOneWidget);
+    expect(find.textContaining('٢٢٠ ج.م'), findsOneWidget);
     // Three unacked submissions → three queued badges.
     // 3 row badges + the queued FILTER CHIP (round 6) which shares the copy.
     expect(find.text(str.shopQuoteReceiptQueued), findsNWidgets(4));
@@ -719,7 +719,7 @@ void main() {
   });
 
   testWidgets('history row opens the receipt', (t) async {
-    await submit(code: '198', qty: 10); // '120 ج.م' row
+    await submit(code: '198', qty: 10); // '١٢٠ ج.م' row
 
     await t.pumpWidget(
       MaterialApp.router(
@@ -759,7 +759,7 @@ void main() {
 
     await t.tap(
       find.ancestor(
-        of: find.textContaining('120 ج.م'),
+        of: find.textContaining('١٢٠ ج.م'),
         matching: find.byType(InkWell),
       ),
     );

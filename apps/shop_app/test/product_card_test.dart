@@ -132,7 +132,7 @@ void main() {
     // one wholesale signal); retail mode (harness default) advertises the
     // real wholesale price under the retail one instead.
     expect(
-      find.text(const AppStrings('ar').wholesalePriceHint('28 ج.م')),
+      find.text(const AppStrings('ar').wholesalePriceHint('٢٨ ج.م')),
       findsOneWidget,
     );
   });
