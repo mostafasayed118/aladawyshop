@@ -249,6 +249,7 @@ adawy_monorepo/
      no longer compiles (`flutter build apk --release`, `:app:compileFlutterBuildRelease` red).
      Bumping = API migration of `adawyPreview`, separate task. Update the adawy_ui yaml
      comment when either lands.
+   - core auth errors = stable diagnostic tokens, no bilingual text, no server detail echo (closes audit-2026-10-04 #3).
 7. **Responsive standard (approved 2026-09-30, binding):** breakpoints
    mobile <600 / tablet 600–1023 / desktop >=1024; wide >=1440 is a
    content-cap ONLY (`AdawyContentWidth`), never a fourth layout.

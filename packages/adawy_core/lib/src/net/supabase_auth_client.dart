@@ -43,8 +43,12 @@ class SupabaseSignUpResult {
   });
 }
 
-/// Typed failure so callers can render a bilingual message without parsing
-/// Dio exceptions (mirrors `AuthFailure` in adawy_auth).
+/// Typed failure wrapping a GoTrue/Dio error (mirrors `AuthFailure` in
+/// adawy_auth).
+///
+/// [message] is a STABLE DIAGNOSTIC TOKEN (e.g. `auth.gotrue_credentials`) —
+/// never rendered, never carries server text. Callers branch on [statusCode]
+/// (or map it to an `AuthErrorCode` upstream); UI text comes from l10n.
 class SupabaseAuthException implements Exception {
   final String message;
   final int? statusCode;
@@ -209,31 +213,24 @@ class SupabaseAuthClient {
     );
   }
 
-  /// Maps GoTrue's error body to a bilingual, non-leaky message.
+  /// Maps a GoTrue/Dio failure to a STABLE DIAGNOSTIC TOKEN — same
+  /// information the old bilingual text carried, but machine-only: no UI
+  /// strings, no echo of the server's error body (its text is untrusted).
+  /// AuthRepository branches on the STATUS CODE only; this token is for
+  /// logs/diagnostics.
   String _messageFor(DioException e) {
-    final status = e.response?.statusCode;
-    final body = e.response?.data;
-    var detail = '';
-    if (body is Map) {
-      detail = (body['error_description'] ?? body['msg'] ?? body['error'] ?? '')
-          .toString();
-    }
-    switch (status) {
+    switch (e.response?.statusCode) {
       case 400:
-        return detail.isNotEmpty
-            ? detail
-            : 'بيانات الدخول غير صحيحة / Invalid login credentials';
       case 401:
-        return 'بيانات الدخول غير صحيحة / Invalid login credentials';
+        return 'auth.gotrue_credentials';
       case 422:
-        return 'الإيميل غير مؤكد / Email not confirmed';
+        return 'auth.gotrue_email_unconfirmed';
       case 429:
-        return 'محاولات كثيرة — استنى شوية / Too many attempts, slow down';
+        return 'auth.gotrue_rate_limited';
+      case null:
+        return 'auth.gotrue_network';
       default:
-        if (status == null) {
-          return 'تعذّر الاتصال بالسيرفر / Network unreachable';
-        }
-        return detail.isNotEmpty ? detail : 'فشل تسجيل الدخول (HTTP $status)';
+        return 'auth.gotrue_http_${e.response?.statusCode}';
     }
   }
 }
