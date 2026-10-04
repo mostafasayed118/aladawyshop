@@ -22,6 +22,7 @@ export 'widgets/adawy_app_shell.dart';
 export 'widgets/adawy_coach_mark.dart';
 export 'widgets/adawy_coupon_field.dart';
 export 'widgets/adawy_count_up_grid.dart';
+export 'widgets/adawy_error_retry_row.dart';
 export 'widgets/adawy_laminate_exploder.dart';
 export 'widgets/adawy_logo.dart';
 export 'widgets/adawy_not_found.dart';

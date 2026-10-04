@@ -961,4 +961,13 @@ class AppStrings {
 
   // ── Pack: builder spec summary (audit 2026-10-04 l10n hygiene) ──
   String get packSpecSeparator => isAr ? '، ' : ', ';
+
+  // ── UI kit shared chrome (TASK UI-KIT-R1, append-only) ──
+  // Canonical copy for the shared adawy_ui widgets (AdawyErrorRetryRow,
+  // AdawyEmptyState). NO consumers yet — R2 adopts at call sites; the
+  // getters are exercised by the l10n parity net + the ui widget tests.
+  String get commonErrorTitle => isAr ? 'حصل خطأ' : 'Something went wrong';
+  String get commonRetry => isAr ? 'إعادة المحاولة' : 'Retry';
+  String get commonDiagnosticCode =>
+      isAr ? 'كود التشخيص' : 'Diagnostic code';
 }

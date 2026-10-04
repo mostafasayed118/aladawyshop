@@ -70,6 +70,9 @@ const _pinnedAppStringGetters = <String>{
   'coachDismiss',
   'coachDontShowAgain',
   'coachScan',
+  'commonDiagnosticCode',
+  'commonErrorTitle',
+  'commonRetry',
   'copyQuoteId',
   'couponApplied',
   'couponCode',
@@ -471,7 +474,7 @@ const _pinnedGroupGetters = <String>{
 };
 
 /// Pinned totals (drift detector — append-only means these only grow).
-const _pinnedCountAppStrings = 341;
+const _pinnedCountAppStrings = 344;
 const _pinnedCountGroup = 75;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
@@ -498,7 +501,7 @@ const _knownDuplicatePairs = <String, Set<String>>{
     'groupGoHome',
   },
   'رجوع\u0000Back': {'back', 'packBack', 'printBack'},
-  'إعادة المحاولة\u0000Retry': {'retry', 'syncRetry'},
+  'إعادة المحاولة\u0000Retry': {'retry', 'syncRetry', 'commonRetry'},
   'الكل\u0000All': {'all', 'historyAll'},
   'مشاركة المنتج\u0000Share product': {'productShare', 'groupShareProduct'},
   'تواصل معنا\u0000Get in touch': {'groupCtaContact', 'groupContactSection'},
@@ -650,6 +653,12 @@ String _invoke(AppStrings s, String name) {
       return s.coachDontShowAgain;
     case 'coachScan':
       return s.coachScan;
+    case 'commonDiagnosticCode':
+      return s.commonDiagnosticCode;
+    case 'commonErrorTitle':
+      return s.commonErrorTitle;
+    case 'commonRetry':
+      return s.commonRetry;
     case 'copyQuoteId':
       return s.copyQuoteId;
     case 'couponApplied':
