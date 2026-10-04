@@ -284,8 +284,11 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
           }
           final rows = snap.data ?? const [];
           if (rows.isEmpty) {
-            return Center(
-              child: Text(str.shopQuotesEmpty, textAlign: TextAlign.center),
+            return AdawyEmptyState(
+              title: str.shopQuotesEmpty,
+              icon: Icons.receipt_long_outlined,
+              actionLabel: str.commonEmptyCta,
+              onAction: () => context.go('/home'),
             );
           }
           final q = _query.trim().toLowerCase();
@@ -430,13 +433,11 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
               ),
               Expanded(
                 child: groups.isEmpty
-                    ? Center(
-                        child: Text(
-                          str.shopNoResults,
-                          textAlign: TextAlign.center,
-                        ),
-                      )
-                    : RefreshIndicator(
+                  ? AdawyEmptyState(
+                      title: str.shopNoResults,
+                      icon: Icons.search_off_rounded,
+                    )
+                  : RefreshIndicator(
                         // SHOP-R1: pull-to-refresh rides the EXISTING refresh
                         // action — the QUOTES-LIFECYCLE silent refresh path
                         // (statuses re-read + the current window re-derived).

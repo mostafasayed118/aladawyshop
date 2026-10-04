@@ -12,29 +12,15 @@ class _EmptyResults extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final scheme = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-        children: [
-          Icon(
-            Icons.search_off_rounded,
-            size: 56,
-            color: scheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            query.trim().isEmpty ? str.noResults : str.searchNoResultsFor(query.trim()),
-            textAlign: TextAlign.center,
-            style: tt.bodyLarge,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          FilledButton.tonal(
-            onPressed: onClearFilters,
-            child: Text(str.clearFilters),
-          ),
-        ],
+      child: AdawyEmptyState(
+        title: query.trim().isEmpty
+            ? str.noResults
+            : str.searchNoResultsFor(query.trim()),
+        icon: Icons.search_off_rounded,
+        actionLabel: str.clearFilters,
+        onAction: onClearFilters,
       ),
     );
   }
