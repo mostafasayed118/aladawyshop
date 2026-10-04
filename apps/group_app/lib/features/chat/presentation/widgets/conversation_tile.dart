@@ -27,7 +27,13 @@ class ConversationTile extends StatelessWidget {
         '${conversation.status} • ${conversation.mode}',
         overflow: TextOverflow.ellipsis,
       ),
-      trailing: const Icon(Icons.chevron_right_rounded),
+      // Direction-aware affordance: the chevron points forward in the
+      // ambient reading direction (RTL flips it — R3 a11y pass).
+      trailing: Icon(
+        Directionality.of(context) == TextDirection.rtl
+            ? Icons.chevron_left_rounded
+            : Icons.chevron_right_rounded,
+      ),
       onTap: onTap,
     );
   }
