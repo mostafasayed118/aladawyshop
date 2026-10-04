@@ -9,7 +9,6 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
-import 'package:shop_app/shared/utils/adawy_haptics.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
@@ -521,7 +520,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                           label: Text(str.addToQuote),
                           onPressed: () {
                             // R3: eyes-free confirmation the item landed.
-                            AdawyHaptics.addToCart();
+                            AdawyHaptics.success();
                             context.read<CartCubit>().addQty(p, qty);
                             context.push('/home/quote');
                           },

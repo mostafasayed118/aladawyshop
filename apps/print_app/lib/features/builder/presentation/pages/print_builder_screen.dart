@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:adawy_l10n/app_strings_print.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -43,7 +40,7 @@ class _PrintBuilderScreenState extends State<PrintBuilderScreen> {
     // R3 a11y: one medium haptic on the SUCCESS transition (fire-and-forget
     // — the platform channel must never gate the frame or stall tests).
     if (state.isDone && !_wasDone) {
-      unawaited(HapticFeedback.mediumImpact());
+      AdawyHaptics.success();
     }
     _wasDone = state.isDone;
     if (state.step != _lastStep) {

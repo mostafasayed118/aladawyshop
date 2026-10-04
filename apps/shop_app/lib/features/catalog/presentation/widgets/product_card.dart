@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
-import 'package:shop_app/shared/utils/adawy_haptics.dart';
 import 'package:shop_app/shared/utils/search_highlight.dart';
 
 /// SHOP-CLIENT micro-fix: the old tint ladder was a hardcoded AR switch —
@@ -102,7 +101,7 @@ class _ProductCardState extends State<ProductCard> {
     widget.onAdd?.call();
     // R3: the shared haptics vocabulary (medium impact — a louder "landed"
     // than the old selection tick; submit uses the heavier beat).
-    AdawyHaptics.addToCart();
+    AdawyHaptics.success();
     setState(() => _added = true);
     _addedRevert?.cancel();
     _addedRevert = Timer(const Duration(milliseconds: 900), () {
