@@ -970,4 +970,7 @@ class AppStrings {
   String get commonRetry => isAr ? 'إعادة المحاولة' : 'Retry';
   String get commonDiagnosticCode =>
       isAr ? 'كود التشخيص' : 'Diagnostic code';
+  String get commonEmptyTitle =>
+      isAr ? 'لا يوجد شيء هنا بعد' : 'Nothing here yet';
+  String get commonEmptyCta => isAr ? 'استعرض' : 'Browse';
 }

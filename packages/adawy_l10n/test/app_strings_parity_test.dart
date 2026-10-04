@@ -71,6 +71,8 @@ const _pinnedAppStringGetters = <String>{
   'coachDontShowAgain',
   'coachScan',
   'commonDiagnosticCode',
+  'commonEmptyCta',
+  'commonEmptyTitle',
   'commonErrorTitle',
   'commonRetry',
   'copyQuoteId',
@@ -474,7 +476,7 @@ const _pinnedGroupGetters = <String>{
 };
 
 /// Pinned totals (drift detector — append-only means these only grow).
-const _pinnedCountAppStrings = 344;
+const _pinnedCountAppStrings = 346;
 const _pinnedCountGroup = 75;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
@@ -655,6 +657,10 @@ String _invoke(AppStrings s, String name) {
       return s.coachScan;
     case 'commonDiagnosticCode':
       return s.commonDiagnosticCode;
+    case 'commonEmptyCta':
+      return s.commonEmptyCta;
+    case 'commonEmptyTitle':
+      return s.commonEmptyTitle;
     case 'commonErrorTitle':
       return s.commonErrorTitle;
     case 'commonRetry':
