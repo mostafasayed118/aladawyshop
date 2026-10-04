@@ -489,11 +489,16 @@ const _pinnedPackGetters = <String>{
 };
 
 /// Pinned string getters in lib/app_strings_print.dart (PrintStrings
-/// extension).
+/// extension). The 3 printSubmit* code getters joined in
+/// PRINT-BACKEND-SEAM (PM-granted atomic bundle); `server` failures keep
+/// the legacy printSubmitError fallback (pinned in app_strings.dart).
 const _pinnedPrintGetters = <String>{
   'printErrEmail',
   'printErrPhone',
   'printErrRequired',
+  'printSubmitNetwork',
+  'printSubmitRateLimited',
+  'printSubmitRejected',
 };
 
 /// Pinned string getters in lib/app_strings_shop.dart (ShopStrings
@@ -506,7 +511,7 @@ const _pinnedShopGetters = <String>{'shopSyncJustNow'};
 const _pinnedCountAppStrings = 346;
 const _pinnedCountGroup = 76;
 const _pinnedCountPack = 3;
-const _pinnedCountPrint = 3;
+const _pinnedCountPrint = 6;
 const _pinnedCountShop = 1;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
@@ -1327,6 +1332,12 @@ String _invoke(AppStrings s, String name) {
       return s.printSubmitCta;
     case 'printSubmitError':
       return s.printSubmitError;
+    case 'printSubmitNetwork':
+      return s.printSubmitNetwork;
+    case 'printSubmitRateLimited':
+      return s.printSubmitRateLimited;
+    case 'printSubmitRejected':
+      return s.printSubmitRejected;
     case 'printSubmitting':
       return s.printSubmitting;
     case 'printSuccessBody':

@@ -20,4 +20,16 @@ extension PrintStrings on AppStrings {
   String get printErrPhone => isAr
       ? 'اكتب رقم موبايل صحيح — ٦ أرقام على الأقل'
       : 'Enter a valid phone — at least 6 digits';
+
+  // ── Print PRINT-BACKEND-SEAM: stable failure-code copy (PM rulings 2+3).
+  // `server` keeps the legacy printSubmitError fallback — no fourth getter.
+  String get printSubmitNetwork => isAr
+      ? 'مشكلة في الاتصال — اتأكد من النت وجرب تاني'
+      : 'Connection problem — check your network and try again';
+  String get printSubmitRateLimited => isAr
+      ? 'في محاولات كتير من الجهاز ده — استنى شوية وجرب تاني'
+      : 'Too many attempts from this device — wait a moment and try again';
+  String get printSubmitRejected => isAr
+      ? 'الطلب اتأخر أو اترفض — راجع البيانات وجرب تاني'
+      : 'The request was rejected — review the details and try again';
 }

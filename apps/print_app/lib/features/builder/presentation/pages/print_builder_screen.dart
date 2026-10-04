@@ -1,3 +1,4 @@
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/app_strings_print.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
@@ -221,7 +222,15 @@ class _PrintWizard extends StatelessWidget {
               if (state.failure != null) ...[
                 const SizedBox(height: 8),
                 Text(
-                  str.printSubmitError,
+                  // Stable code → localized copy (PRINT-BACKEND-SEAM):
+                  // server keeps the legacy generic fallback getter.
+                  switch (state.failure!.code) {
+                    EdgeSubmitErrorCode.network => str.printSubmitNetwork,
+                    EdgeSubmitErrorCode.rateLimited =>
+                      str.printSubmitRateLimited,
+                    EdgeSubmitErrorCode.rejected => str.printSubmitRejected,
+                    EdgeSubmitErrorCode.server => str.printSubmitError,
+                  },
                   style: tt.bodySmall?.copyWith(color: scheme.error),
                   textAlign: TextAlign.center,
                 ),
