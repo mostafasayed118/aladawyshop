@@ -1,10 +1,9 @@
 import 'package:adawy_core/adawy_core.dart';
 import 'package:dio/dio.dart';
 
-import '../../../../shared/data/edge_fn_client.dart';
-
-/// Thin wrapper around the `pack-quote` Edge Function via the pack-local
-/// [EdgeFnClient] (`<SUPABASE_URL>/functions/v1/pack-quote`).
+/// Thin wrapper around the `pack-quote` Edge Function via the shared
+/// [EdgeFnClient] (`<SUPABASE_URL>/functions/v1/pack-quote`) — hoisted to
+/// adawy_core once it gained a second consumer (PRINT-BACKEND-SEAM).
 ///
 /// Pins the quote flow's contract: route `/pack-quote`, reference key
 /// `reference` (`PK-<year>-<seq>`).
@@ -12,7 +11,12 @@ class PackApiClient {
   /// [config] rides through to [EdgeFnClient] — omitted means
   /// `SupabaseConfig.resolve()` (fail-closed, no committed defaults).
   PackApiClient({Dio? dio, SupabaseConfig? config})
-    : _fn = EdgeFnClient('/pack-quote', dio: dio, config: config);
+    : _fn = EdgeFnClient(
+        '/pack-quote',
+        company: CompanyConfig('pack'),
+        dio: dio,
+        config: config,
+      );
 
   final EdgeFnClient _fn;
 

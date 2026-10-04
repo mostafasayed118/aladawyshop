@@ -1,17 +1,22 @@
-import 'package:adawy_core/adawy_core.dart';
 import 'package:dio/dio.dart';
 
-/// Pack-local gateway for the Supabase Edge Functions
+import '../net/company_config.dart';
+import '../net/dio_factory.dart';
+import '../net/supabase_config.dart';
+import '../security/secure_storage_service.dart';
+
+/// Shared gateway for the Supabase Edge Functions
 /// (`<SUPABASE_URL>/functions/v1/<path>`): POSTs a snake_case payload and
-/// unwraps the generated reference from the JSON body.
+/// unwraps the generated reference from the JSON body. Hoisted here once it
+/// gained its second consumer (pack quote/contact → print quote,
+/// PRINT-BACKEND-SEAM) per governance §4.1.
 ///
 /// The gateway (verify_jwt) accepts the public anon key as the Bearer token;
 /// payload validation and the table insert happen server-side.
 ///
 /// Auth is sent PER-REQUEST (`Authorization: Bearer <anon>`) so the client
 /// works with any Dio — including the shared [DioFactory] instance from DI
-/// (which carries apikey/company/retry interceptors). Previously the quote
-/// and contact clients built this wiring verbatim, twice.
+/// (which carries apikey/company/retry interceptors).
 class EdgeFnClient {
   /// [config] defaults to `SupabaseConfig.resolve()` — fail-closed
   /// (CORE-HARDEN C1): composing without the SUPABASE_URL /
@@ -19,19 +24,21 @@ class EdgeFnClient {
   /// at an empty host. Tests inject a config explicitly.
   factory EdgeFnClient(
     String path, {
+    required CompanyConfig company,
     Dio? dio,
     SupabaseConfig? config,
   }) => EdgeFnClient._(
     path,
+    company: company,
     dio: dio,
     config: config ?? SupabaseConfig.resolve(),
   );
 
-  EdgeFnClient._(this.path, {Dio? dio, required SupabaseConfig config})
+  EdgeFnClient._(this.path, {required CompanyConfig company, Dio? dio, required SupabaseConfig config})
     : _dio =
           dio ??
           DioFactory.create(
-            company: CompanyConfig('pack'),
+            company: company,
             secureStorage: SecureStorageService(),
             baseUrl: '${config.url}/functions/v1',
             apiKey: config.anonKey,

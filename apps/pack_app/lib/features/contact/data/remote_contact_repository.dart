@@ -1,12 +1,12 @@
 import 'package:adawy_core/adawy_core.dart';
 import 'package:dio/dio.dart';
 
-import '../../../../shared/data/edge_fn_client.dart';
 import '../../../../shared/domain/contact_models.dart';
 import 'contact_repository.dart';
 
-/// Thin wrapper around the `pack-contact` Edge Function via the pack-local
-/// [EdgeFnClient] (`<SUPABASE_URL>/functions/v1/pack-contact`).
+/// Thin wrapper around the `pack-contact` Edge Function via the shared
+/// [EdgeFnClient] (`<SUPABASE_URL>/functions/v1/pack-contact`) — hoisted to
+/// adawy_core once it gained a second consumer (PRINT-BACKEND-SEAM).
 ///
 /// Pins the contact flow's contract: route `/pack-contact`, reference key
 /// `ref` (the `ref` column default composes `CT-<year>-<seq>`).
@@ -14,7 +14,12 @@ class PackContactApiClient {
   /// [config] rides through to [EdgeFnClient] — omitted means
   /// `SupabaseConfig.resolve()` (fail-closed, no committed defaults).
   PackContactApiClient({Dio? dio, SupabaseConfig? config})
-    : _fn = EdgeFnClient('/pack-contact', dio: dio, config: config);
+    : _fn = EdgeFnClient(
+        '/pack-contact',
+        company: CompanyConfig('pack'),
+        dio: dio,
+        config: config,
+      );
 
   final EdgeFnClient _fn;
 

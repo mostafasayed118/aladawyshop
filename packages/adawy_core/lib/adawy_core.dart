@@ -13,6 +13,8 @@ export 'src/net/company_header_interceptor.dart';
 export 'src/net/dio_factory.dart';
 export 'src/net/retry_interceptor.dart';
 export 'src/net/supabase_auth_client.dart';
+export 'src/quote_submission/edge_fn_client.dart';
+export 'src/quote_submission/edge_submit_error.dart';
 export 'src/net/supabase_config.dart';
 export 'src/prefs/prefs_store.dart';
 export 'src/device/device_info_service.dart';
