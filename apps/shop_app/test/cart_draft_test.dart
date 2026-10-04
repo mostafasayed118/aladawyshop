@@ -35,6 +35,24 @@ void main() {
 
   Product byCode(String code) => shelf.firstWhere((p) => p.code == code);
 
+/// HYGIENE-F2: fixed `Future.delayed` waits race the (10ms) debounced save on
+/// slow machines. Poll until [done] is satisfied, deadline-bounded — if the
+/// deadline passes, the LAST snapshot is returned and the caller's expect
+/// fails naturally (a slow machine slows the test; it never silently passes).
+Future<T> pollFor<T>(
+  Future<T> Function() probe,
+  bool Function(T) done, {
+  Duration timeout = const Duration(seconds: 2),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  var value = await probe();
+  while (!done(value) && DateTime.now().isBefore(deadline)) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    value = await probe();
+  }
+  return value;
+}
+
   group('restart persistence (FILE db in systemTemp + close/reopen)', () {
     late Directory tempDir;
     late String dbPath;
@@ -72,8 +90,7 @@ void main() {
         );
         cart1.add(byCode('229'));
         cart1.add(byCode('229'));
-        await Future<void>.delayed(const Duration(milliseconds: 80));
-        final persisted = await store1.load();
+        final persisted = await pollFor(store1.load, (lines) => lines.isNotEmpty);
         expect(persisted, hasLength(1));
         expect(persisted.single.code, '229');
         expect(persisted.single.qty, 2);
@@ -182,8 +199,7 @@ void main() {
       );
       cart1.add(byCode('229'));
       cart1.setNote('229', 'تسليم الأحد');
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      final persisted = await store1.load();
+      final persisted = await pollFor(store1.load, (lines) => lines.isNotEmpty);
       expect(persisted.single.code, '229');
       expect(persisted.single.qty, 1);
       expect(persisted.single.note, 'تسليم الأحد');
@@ -260,7 +276,9 @@ void main() {
         await cart1.applyCoupon('SAVE25');
         cart1.setDelivery(address: 'مدينة نصر', slotNote: 'بعد 5');
         cart1.setCustomer(name: 'أحمد', phone: '01000000000');
-        await Future<void>.delayed(const Duration(milliseconds: 80));
+        // One debounced timer writes BOTH tables — the quote row is the
+        // laggard signal that the save fired.
+        await pollFor(store1.loadQuote, (q) => q != null);
         await cart1.close();
         await db1.close();
 
@@ -293,8 +311,9 @@ void main() {
         );
         await cart3.restore();
         cart3.clear();
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        expect(await store3.loadQuote(), isNull);
+        // clear() deletes via an unawaited async hook — poll until it lands.
+        final remaining = await pollFor(store3.loadQuote, (q) => q == null);
+        expect(remaining, isNull);
         await cart3.close();
         await db3.close();
       },
