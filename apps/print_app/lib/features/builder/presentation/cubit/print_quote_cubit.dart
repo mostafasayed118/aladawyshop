@@ -42,20 +42,34 @@ class PrintQuoteState extends Equatable {
 
   String get _stepId => stepIdAt(step);
 
-  /// Gate for the Next button — every step states its own requirement.
-  /// The custom size reveal needs its follow-up text too; contact needs a
-  /// name, a reachable address and a usable phone number.
+  /// Per-contact-field validity — the SAME rules [canProceed] gates on,
+  /// exposed so the UI can flag a field the user just left (validate on
+  /// leave, PRINT-R1). Unknown/optional fields are trivially valid.
+  bool contactFieldValid(String field) => switch (field) {
+    'firstName' => spec.firstName.trim().isNotEmpty,
+    'lastName' => spec.lastName.trim().isNotEmpty,
+    'email' => spec.email.contains('@'),
+    'phone' => spec.phone.trim().length >= 6,
+    _ => true,
+  };
+
+  /// Size step's text follow-up: required only when the custom option is
+  /// the selected size.
+  bool get customSizeTextValid =>
+      spec.size != 'custom' ||
+      (spec.customSizeText?.trim().isNotEmpty ?? false);
+
+  /// Gate for the Next button — every step states its own requirement,
+  /// composed from the per-field rules above.
   bool get canProceed => switch (_stepId) {
     'paper' => spec.paper != null,
-    'size' => spec.size != null &&
-        (spec.size != 'custom' ||
-            (spec.customSizeText?.trim().isNotEmpty ?? false)),
+    'size' => spec.size != null && customSizeTextValid,
     'finish' => spec.finish != null,
     'quantity' => spec.quantity != null,
-    _ => spec.firstName.trim().isNotEmpty &&
-        spec.lastName.trim().isNotEmpty &&
-        spec.email.contains('@') &&
-        spec.phone.trim().length >= 6,
+    _ => contactFieldValid('firstName') &&
+        contactFieldValid('lastName') &&
+        contactFieldValid('email') &&
+        contactFieldValid('phone'),
   };
 
   PrintQuoteState copyWith({

@@ -1,3 +1,4 @@
+import 'package:adawy_l10n/app_strings_print.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -268,7 +269,7 @@ class _PrintWizard extends StatelessWidget {
     final cubit = context.read<PrintQuoteCubit>();
     final spec = state.spec;
     if (step >= printOptionGroups.length) {
-      return PrintContactStep(spec: spec, onChanged: cubit.updateSpec);
+      return PrintContactStep(state: state, onChanged: cubit.updateSpec);
     }
     final group = printOptionGroups[step];
     final selectedId = switch (group.id) {
@@ -289,14 +290,14 @@ class _PrintWizard extends StatelessWidget {
         children: [
           grid,
           const SizedBox(height: 12),
-          TextFormField(
-            initialValue: spec.customSizeText,
+          PrintValidatedTextField(
+            key: const ValueKey('printCustomSizeField'),
+            label: context.str.printCustomSizeLabel,
+            hint: context.str.printCustomSizeHint,
+            value: spec.customSizeText ?? '',
+            valid: state.customSizeTextValid,
+            errorText: context.str.printErrRequired,
             onChanged: cubit.setCustomSizeText,
-            decoration: InputDecoration(
-              labelText: context.str.printCustomSizeLabel,
-              hintText: context.str.printCustomSizeHint,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            ),
           ),
         ],
       );
