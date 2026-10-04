@@ -11,8 +11,8 @@ import 'spec_summary.dart';
 import 'submit_quote_screen.dart';
 
 /// Bag Builder tab — the 9-step wizard (mirror of aladawypack.com/build):
-/// one PageView, progress 01/09, spec summary via an app-bar sheet, and a
-/// submit that lands on the in-tab success view.
+/// one PageView, progress 01/09 + tappable step dots, spec summary via an
+/// app-bar sheet, and a submit that lands on the in-tab success view.
 ///
 /// Responsive (approved standard):
 /// mobile   — wizard alone, spec summary in a bottom sheet (app-bar button)
@@ -188,6 +188,12 @@ class _Wizard extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 8),
+              _StepDots(
+                stepCount: _stepCount,
+                current: state.step,
+                onDotTap: cubit.goTo,
+              ),
               const SizedBox(height: 16),
               Text(titles[state.step], style: tt.headlineSmall),
               const SizedBox(height: 4),
@@ -310,5 +316,81 @@ class _Wizard extends StatelessWidget {
       7 => AboutStep(spec: spec, onChanged: cubit.updateSpec),
       _ => ContactStep(spec: spec, onChanged: cubit.updateSpec),
     };
+  }
+}
+
+/// Tappable progress dots under the 01/09 bar — the visual twin of the
+/// counter. A COMPLETED dot jumps back via [BagBuilderCubit.goTo] (that
+/// method's documented use) so the user can review earlier answers —
+/// selections persist in the spec, so returning forward re-passes the
+/// same Next gates. The current step is the elongated pill; upcoming
+/// dots are inert (forward navigation must stay gated by validation).
+class _StepDots extends StatelessWidget {
+  final int stepCount;
+  final int current;
+  final ValueChanged<int> onDotTap;
+
+  const _StepDots({
+    required this.stepCount,
+    required this.current,
+    required this.onDotTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < stepCount; i++)
+          _Dot(
+            key: ValueKey('builder-dot-$i'),
+            filled: i <= current,
+            elongated: i == current,
+            color: i <= current ? scheme.secondary : scheme.outlineVariant,
+            // RTL lesson: dots are positional — the Row mirrors in Arabic
+            // the same way the progress bar fills, direction-neutral.
+            onTap: i < current ? () => onDotTap(i) : null,
+          ),
+      ],
+    );
+  }
+}
+
+class _Dot extends StatelessWidget {
+  final bool filled;
+  final bool elongated;
+  final Color color;
+  final VoidCallback? onTap;
+
+  const _Dot({
+    super.key,
+    required this.filled,
+    required this.elongated,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      // Opaque + padded hit target: an 8px dot alone is untappable.
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          width: elongated ? 22 : 8,
+          height: 8,
+          decoration: BoxDecoration(
+            color: filled ? color : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: color, width: 1),
+          ),
+        ),
+      ),
+    );
   }
 }

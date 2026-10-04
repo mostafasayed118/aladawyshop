@@ -248,6 +248,36 @@ void main() {
       expect(find.text(str.packStepLayers), findsOneWidget);
     });
 
+    testWidgets('progress dots: completed dot jumps back, upcoming inert', (
+      tester,
+    ) async {
+      await pumpBuilder(tester);
+      // 9 dots rendered, keyed per step.
+      for (var i = 0; i < 9; i++) {
+        expect(find.byKey(ValueKey('builder-dot-$i')), findsOneWidget);
+      }
+      // An upcoming dot does NOT skip ahead (validation stays gated).
+      await tester.tap(find.byKey(const ValueKey('builder-dot-5')));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('01'), findsOneWidget);
+
+      // Answer step 1 and advance — dot 0 is now completed.
+      await pickAndNext(tester, 'طبقتان');
+      expect(find.text('02'), findsOneWidget);
+
+      // Tapping the completed dot jumps back with the selection intact.
+      await tester.tap(find.byKey(const ValueKey('builder-dot-0')));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('01'), findsOneWidget);
+      expect(find.text(str.packStepLayers), findsOneWidget);
+      final next = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, str.packNext),
+      );
+      expect(next.onPressed, isNotNull); // 'طبقتان' survived the jump
+    });
+
     testWidgets('summary sheet: empty then reflects selections', (
       tester,
     ) async {
