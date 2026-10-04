@@ -1,8 +1,10 @@
 part of '../pages/catalog_page.dart';
 
-/// The 6 category chips ('' = all), horizontal scroll, 44px tall row.
+/// The 6 category chips ('' = all), horizontal scroll, 48px tall row.
 /// CATALOG-UX round 2: each chip carries its product count — the shopper
 /// sees the shelf size before picking.
+/// R3 a11y: padded tap targets — the chips resolve to a 48dp hit box
+/// (the M3 default ~32px chip read as a sub-44px target).
 class _CategoryChips extends StatelessWidget {
   final List<String> categories;
   final Map<String, int> counts;
@@ -21,7 +23,7 @@ class _CategoryChips extends StatelessWidget {
     final str = context.str;
     final allCount = counts.values.fold(0, (a, b) => a + b);
     return SizedBox(
-      height: 44,
+      height: 48,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
@@ -42,6 +44,8 @@ class _CategoryChips extends StatelessWidget {
         label: Text(label),
         selected: sel,
         showCheckmark: false,
+        // R3 a11y: 48dp-class hit box (padded tap target).
+        materialTapTargetSize: MaterialTapTargetSize.padded,
         avatar: sel
             ? Icon(Icons.check_rounded, size: 14, color: scheme.onPrimary)
             : null,

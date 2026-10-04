@@ -346,7 +346,9 @@ class _ProductCardState extends State<ProductCard> {
                   if (widget.onAdd != null)
                     IconButton(
                       tooltip: str.addToQuote,
-                      visualDensity: VisualDensity.compact,
+                      // R3 a11y: the compact density shrank the tap target
+                      // below 48dp — the full-size button keeps the same
+                      // icon at a finger-sized hit box.
                       // CARD-UX: the tap is CONFIRMED — + flips to a check
                       // for ~0.9s (reverts above) so a silent tap never
                       // reads as "did it work?".

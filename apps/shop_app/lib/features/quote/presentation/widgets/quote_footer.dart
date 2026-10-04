@@ -269,8 +269,9 @@ class _QuoteFooter extends StatelessWidget {
                                 ),
                               ),
                               IconButton(
-                                visualDensity: VisualDensity.compact,
                                 tooltip: str.remove,
+                                // R3 a11y: drop the compact density — the
+                                // coupon-clear X keeps a 48dp tap target.
                                 icon: const Icon(Icons.cancel_outlined),
                                 onPressed: () => cubit.clearCoupon(),
                               ),
