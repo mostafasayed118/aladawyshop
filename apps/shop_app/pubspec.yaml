@@ -36,6 +36,10 @@ dependencies:
   app_settings: ^9.0.0
   shared_preferences: ^2.5.5
   mobile_scanner: ^7.4.2
+  # SYNC-LIVE-HARDEN: real connectivity source for release builds (7.3.2 was
+  # pub.dev latest at task time; Android needs AGP>=8.12.1/Gradle>=8.13/
+  # Kotlin>=2.2 — shop ships AGP 9.0.1/Gradle 9.1.0/Kotlin 2.3.20, no conflict).
+  connectivity_plus: ^7.3.2
 
 dev_dependencies:
   flutter_test:

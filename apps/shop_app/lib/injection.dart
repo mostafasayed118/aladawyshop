@@ -4,6 +4,7 @@ import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_core/adawy_core.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -20,6 +21,7 @@ import 'data/database/seed.dart';
 import 'features/quote/presentation/cubit/cart_cubit.dart';
 import 'features/quote/services/coupon_catalog.dart';
 import 'features/sync/services/connectivity.dart';
+import 'features/sync/services/connectivity_plus_source.dart';
 import 'features/sync/services/quotes_pull_transport.dart';
 import 'features/quote/services/quote_lifecycle_service.dart';
 import 'features/quote/services/quote_lifecycle_transport.dart';
@@ -236,9 +238,20 @@ Future<void> initDI({
       couponCatalog: sl<DioCouponCatalog>().fetch,
     ),
   );
-  // Sync UI stack (§8 + §3 triggers). Connectivity is a DEMO-ONLY manual
-  // switch until `connectivity_plus` lands (same policy as AuthConfig).
-  sl.registerSingleton(ManualConnectivity());
+  // Sync UI stack (§8 + §3 triggers). SYNC-LIVE-HARDEN: release builds get
+  // the REAL connectivity source (connectivity_plus) so the reconnect
+  // trigger actually fires outside debug; debug/tests keep the manual
+  // switch (sync_banner.dart's kDebugMode gate reads it). kDebugMode is a
+  // compile-time constant — release tree-shakes the manual branch entirely.
+  // The `await create()` primes isOnline from checkConnectivity BEFORE any
+  // cubit exists, so app-open never misreads priming as a reconnect.
+  if (kDebugMode) {
+    sl.registerSingleton<SyncConnectivity>(ManualConnectivity());
+  } else {
+    sl.registerSingleton<SyncConnectivity>(
+      await PlusConnectivitySource.create(),
+    );
+  }
   sl.registerFactory(
     () => SyncCubit(
       push: sl(),

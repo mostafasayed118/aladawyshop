@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adawy_core/adawy_core.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,31 @@ import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
+
+/// SYNC-LIVE-HARDEN commit 1: a raw seam double with NO dedupe — unlike
+/// [ManualConnectivity] it forwards every event, so the cubit's own
+/// same-state guard is what gets tested (the real connectivity_plus source
+/// can deliver duplicates; the adapter dedupes too, but defense in depth).
+class _RawConnectivity implements SyncConnectivity {
+  final _controller = StreamController<bool>.broadcast();
+  bool _isOnline = true;
+
+  void prime(bool v) => _isOnline = v;
+
+  @override
+  bool get isOnline => _isOnline;
+
+  @override
+  Stream<bool> get stream => _controller.stream;
+
+  void emitRaw(bool v) {
+    _isOnline = v;
+    _controller.add(v);
+  }
+
+  @override
+  void dispose() => _controller.close();
+}
 
 /// T10 gates: counter follows the outbox stream, triggers drive the engines,
 /// offline blocks, debounce coalesces, applier merges per §5.
@@ -358,6 +385,90 @@ void main() {
     final repo = ProductRepository(db: db, company: supplies);
     expect((await repo.byCode('229'))!.retailPrice, 77.0);
   });
+
+  test(
+    'SYNC-LIVE-HARDEN: offline->online fires the initialSync sequence exactly once',
+    () async {
+      // Raw source (no dedupe) started OFFLINE — like a release build
+      // opening with no interface. The cubit must come up offline...
+      final conn = _RawConnectivity()..prime(false);
+      final cubit = SyncCubit(
+        push: SyncEngine(outbox: outbox, transport: pushT),
+        pull: PullEngine(outbox: outbox, transport: pullT),
+        quotesPull: PullEngine(outbox: outbox, transport: pullT),
+        quotesApply: (records) =>
+            applyQuoteRecords(db, supplies, outbox, records),
+        outbox: outbox,
+        connectivity: conn,
+        productsApply: (records) => applyProductRecords(db, supplies, records),
+        writeDebounce: const Duration(milliseconds: 10),
+      );
+      cubits.add(cubit);
+      expect(cubit.state.online, isFalse);
+
+      await outbox.enqueue(
+        entityType: 'quote',
+        entityId: 'q1',
+        operation: SyncOperation.create,
+        payloadJson: '{}',
+      );
+      pullT.onFetch = () => [
+        {'code': '229', 'retail_price': 77, 'server_updated_at': 888},
+      ];
+
+      // Interface regained: recover + push + both pulls, ONE sequence.
+      conn.emitRaw(true);
+      await settle();
+      await settle();
+      expect(pushT.calls, 1);
+      expect(pullT.calls, greaterThan(0));
+      expect(await outbox.pendingCount(), 0);
+      expect((await outbox.getPullCursor('quotes')).$1, 888);
+      expect((await outbox.getPullCursor('products')).$1, 888);
+      final repo = ProductRepository(db: db, company: supplies);
+      expect((await repo.byCode('229'))!.retailPrice, 77.0);
+
+      // A repeated same-state event must NOT re-run the sequence.
+      conn.emitRaw(true);
+      await settle();
+      await settle();
+      expect(pushT.calls, 1, reason: 'no spurious re-trigger');
+    },
+  );
+
+  test(
+    'SYNC-LIVE-HARDEN: repeated same-state online events never re-trigger',
+    () async {
+      // Up at construction (the primed create() case), then duplicate
+      // same-state events rain in — none of them may start a push.
+      final conn = _RawConnectivity();
+      final cubit = SyncCubit(
+        push: SyncEngine(outbox: outbox, transport: pushT),
+        pull: PullEngine(outbox: outbox, transport: pullT),
+        quotesPull: PullEngine(outbox: outbox, transport: pullT),
+        quotesApply: (records) =>
+            applyQuoteRecords(db, supplies, outbox, records),
+        outbox: outbox,
+        connectivity: conn,
+        productsApply: (records) => applyProductRecords(db, supplies, records),
+        writeDebounce: const Duration(milliseconds: 10),
+      );
+      cubits.add(cubit);
+
+      await outbox.enqueue(
+        entityType: 'quote',
+        entityId: 'q1',
+        operation: SyncOperation.create,
+        payloadJson: '{}',
+      );
+      conn.emitRaw(true);
+      conn.emitRaw(true);
+      await settle();
+      await settle();
+      expect(pushT.calls, 0);
+      expect(await outbox.pendingCount(), 1);
+    },
+  );
 
   test(
     'tied server_updated_at rows all arrive across pages (53-row case)',

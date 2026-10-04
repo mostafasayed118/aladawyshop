@@ -9,8 +9,9 @@ import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
 /// Sync status banner (sync-design.md §8): online/offline dot + pending
-/// counter + "sync now" + last successful sync. The trailing switch flips the
-/// DEMO-ONLY [ManualConnectivity] (stand-in for `connectivity_plus`) —
+/// counter + "sync now" + last successful sync. The trailing switch flips
+/// the DEBUG/TEST [ManualConnectivity] source behind the SyncConnectivity
+/// seam (release runs [PlusConnectivitySource] — connectivity_plus) —
 /// TASK 34-S14: debug builds only (see the kDebugMode gate below).
 class SyncBanner extends StatelessWidget {
   const SyncBanner({super.key});

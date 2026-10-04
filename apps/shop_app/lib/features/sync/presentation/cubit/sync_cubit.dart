@@ -60,7 +60,9 @@ class SyncCubit extends Cubit<SyncState> {
   final SyncEngine push;
   final PullEngine pull;
   final OutboxService outbox;
-  final ManualConnectivity connectivity;
+  // SYNC-LIVE-HARDEN: the seam, not the concrete source — release injects
+  // PlusConnectivitySource, debug/tests inject ManualConnectivity.
+  final SyncConnectivity connectivity;
   final PullApplier productsApply;
 
   /// Second pull pair (TASK QUOTES-PULL): the `quotes` scope over PostgREST.
