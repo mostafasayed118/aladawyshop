@@ -39,8 +39,7 @@ melos run test      # all package + app tests green
 
 ```powershell
 cd apps\shop_app
-flutter run -d windows          # desktop window (window_manager) + DevicePreview panels in debug
-flutter run                     # Android device — desktop-only plugins are platform-guarded
+flutter run                     # Android device
 ```
 
 ## Offline-first push (shop_app → Supabase)
