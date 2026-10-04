@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 
-/// One admin-console detail row (W4 S-4): fixed-width muted label beside an
-/// expanded value; renders nothing when [value] is null or empty. Shared by
-/// the quote-details and contact-message-details consoles.
-class AdminDetailRow extends StatelessWidget {
+/// One admin-console detail row: fixed-width muted label beside an expanded
+/// value; renders nothing when [value] is null or empty. Shared by the
+/// quote-details and contact-message-details consoles.
+///
+/// Provenance (KIT-PROMOTE 2026-10-04): promoted from the byte-identical
+/// pack/print admin clones (`pack_app`/`print_app`
+/// `shared/widgets/admin_detail_row.dart`, originally W4 S-4). Satisfies
+/// governance §4.1 — a package in `packages/` must serve >= 2 apps.
+class AdawyAdminDetailRow extends StatelessWidget {
   final String label;
   final String? value;
 
-  const AdminDetailRow({super.key, required this.label, this.value});
+  const AdawyAdminDetailRow({super.key, required this.label, this.value});
 
   @override
   Widget build(BuildContext context) {

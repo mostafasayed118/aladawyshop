@@ -1,7 +1,7 @@
 import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../shared/widgets/admin_detail_row.dart';
 import '../data/pack_admin_repository.dart';
 
 String _two(int v) => v.toString().padLeft(2, '0');
@@ -39,35 +39,35 @@ List<Widget> quoteDetailChildren(
       style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
     ),
     const SizedBox(height: 8),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.packStepLayers,
       value: q.layers.isEmpty ? null : q.layers,
     ),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.packStepShape,
       value: q.shape.isEmpty ? null : q.shape,
     ),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.packStepSize,
       value: q.size.isEmpty ? null : q.size,
     ),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.packStepMaterial,
       value: q.material.isEmpty ? null : q.material,
     ),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.packStepFinish,
       value: q.finish.isEmpty ? null : q.finish,
     ),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.packStepExtras,
       value: q.extras.isEmpty ? null : q.extras.join(', '),
     ),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.packStepQuantity,
       value: q.quantity.isEmpty ? null : q.quantity,
     ),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.packBuilderFrom,
       value: q.product.isEmpty ? str.packAdminNoProduct : q.product,
     ),
@@ -77,19 +77,19 @@ List<Widget> quoteDetailChildren(
       style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
     ),
     const SizedBox(height: 8),
-    AdminDetailRow(label: str.packFieldFirstName, value: q.firstName),
-    AdminDetailRow(label: str.packFieldLastName, value: q.lastName),
-    AdminDetailRow(
+    AdawyAdminDetailRow(label: str.packFieldFirstName, value: q.firstName),
+    AdawyAdminDetailRow(label: str.packFieldLastName, value: q.lastName),
+    AdawyAdminDetailRow(
       label: str.packFieldCompany,
       value: q.company.isEmpty ? null : q.company,
     ),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.packFieldCountry,
       value: q.country.isEmpty ? null : q.country,
     ),
-    AdminDetailRow(label: str.packFieldEmail, value: q.email),
-    AdminDetailRow(label: str.packFieldPhone, value: q.phone),
-    AdminDetailRow(
+    AdawyAdminDetailRow(label: str.packFieldEmail, value: q.email),
+    AdawyAdminDetailRow(label: str.packFieldPhone, value: q.phone),
+    AdawyAdminDetailRow(
       label: str.packFieldNotes,
       value: q.notes.isEmpty ? null : q.notes,
     ),

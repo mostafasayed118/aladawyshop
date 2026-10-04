@@ -1,4 +1,4 @@
-import 'package:pack_app/shared/widgets/admin_detail_row.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,7 +7,7 @@ void main() {
 
   testWidgets('AdminDetailRow renders label + value', (tester) async {
     await tester.pumpWidget(
-      host(const AdminDetailRow(label: 'Email', value: 'a@b.com')),
+      host(const AdawyAdminDetailRow(label: 'Email', value: 'a@b.com')),
     );
     expect(find.text('Email'), findsOneWidget);
     expect(find.text('a@b.com'), findsOneWidget);
@@ -20,8 +20,8 @@ void main() {
       host(
         const Column(
           children: [
-            AdminDetailRow(label: 'L1', value: null),
-            AdminDetailRow(label: 'L2', value: ''),
+            AdawyAdminDetailRow(label: 'L1', value: null),
+            AdawyAdminDetailRow(label: 'L2', value: ''),
           ],
         ),
       ),
@@ -30,3 +30,4 @@ void main() {
     expect(find.text('L2'), findsNothing);
   });
 }
+

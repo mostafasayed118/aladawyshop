@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../presentation/admin_quote_details.dart' show formatQuoteDate;
-import '../../../../shared/widgets/admin_detail_row.dart';
 import 'contact_admin_repository.dart';
 
 /// Contact messages console INSIDE the admin screen (TASK CONTACT-ADMIN).
@@ -268,9 +267,9 @@ List<Widget> contactDetailChildren(
       style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
     ),
     const SizedBox(height: 8),
-    AdminDetailRow(label: str.packContactFieldName, value: m.name),
-    AdminDetailRow(label: str.packFieldEmail, value: m.email),
-    AdminDetailRow(label: str.packFieldPhone, value: m.phone),
+    AdawyAdminDetailRow(label: str.packContactFieldName, value: m.name),
+    AdawyAdminDetailRow(label: str.packFieldEmail, value: m.email),
+    AdawyAdminDetailRow(label: str.packFieldPhone, value: m.phone),
     const SizedBox(height: 16),
     Text(
       str.packContactAdminMessageSection,

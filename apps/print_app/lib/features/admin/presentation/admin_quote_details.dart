@@ -1,7 +1,7 @@
 import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../shared/widgets/admin_detail_row.dart';
 import '../data/print_admin_repository.dart';
 
 String _two(int v) => v.toString().padLeft(2, '0');
@@ -39,27 +39,27 @@ List<Widget> quoteDetailChildren(
       style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
     ),
     const SizedBox(height: 8),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.printSpecPaper,
       value: q.paper.isEmpty ? null : q.paper,
     ),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.printStepSize,
       value: q.size.isEmpty ? null : q.size,
     ),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.printCustomSizeLabel,
       value: q.customSize.isEmpty ? null : q.customSize,
     ),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.printSpecFinish,
       value: q.finish.isEmpty ? null : q.finish,
     ),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.printStepQuantity,
       value: q.quantity.isEmpty ? null : q.quantity,
     ),
-    AdminDetailRow(
+    AdawyAdminDetailRow(
       label: str.printBuilderFrom,
       value: q.fromProduct.isEmpty ? str.printAdminNoProduct : q.fromProduct,
     ),
@@ -69,15 +69,15 @@ List<Widget> quoteDetailChildren(
       style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
     ),
     const SizedBox(height: 8),
-    AdminDetailRow(label: str.printFieldFirstName, value: q.firstName),
-    AdminDetailRow(label: str.printFieldLastName, value: q.lastName),
-    AdminDetailRow(
+    AdawyAdminDetailRow(label: str.printFieldFirstName, value: q.firstName),
+    AdawyAdminDetailRow(label: str.printFieldLastName, value: q.lastName),
+    AdawyAdminDetailRow(
       label: str.printFieldCompany,
       value: q.company.isEmpty ? null : q.company,
     ),
-    AdminDetailRow(label: str.printFieldEmail, value: q.email),
-    AdminDetailRow(label: str.printFieldPhone, value: q.phone),
-    AdminDetailRow(
+    AdawyAdminDetailRow(label: str.printFieldEmail, value: q.email),
+    AdawyAdminDetailRow(label: str.printFieldPhone, value: q.phone),
+    AdawyAdminDetailRow(
       label: str.printFieldNotes,
       value: q.notes.isEmpty ? null : q.notes,
     ),
