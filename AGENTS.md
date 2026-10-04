@@ -33,7 +33,7 @@ adawy_monorepo/
   apps/                (one dir per company app; first: shop_app, company_id='supplies')
   apps/shop_app/lib/   (feature-first: main/app/injection + shared/ + data/ + features/catalog,quote,sync)
   apps/pack_app/lib/   (company app 2: company_id='pack' — mirrors aladawypack.com,
-                        analysis in ../docs/aladawypack-analysis.md. Mock-only so far:
+                        analysis in docs/aladawypack-analysis.md. Mock-only so far:
                         shared/domain/pack_models.dart + shared/data/mock_data.dart,
                         shell = 4 tabs (home/catalog/builder/about). DONE phase 1: home
                         (hero, numbers, process, partners marquee, preview). DONE phase 2:
@@ -62,7 +62,8 @@ adawy_monorepo/
                         advisor INFO is expected), reference via
                         `pack_quote_ref_seq` start 10000 -> PK-<year>-<seq>,
                         verify_jwt=true (app sends the public anon key as
-                        Bearer). Flutter: shared/config/supabase_config.dart
+                        Bearer). Flutter: adawy_core SupabaseConfig.resolve()
+                        (packages/adawy_core/lib/src/net/supabase_config.dart)
                         (same pattern+project as shop_app), PackApiClient (Dio
                         5.11.1 exact, same pin as shop), RemotePackRepository
                         (every throw -> QuoteFailure; payload snake_case
@@ -213,9 +214,9 @@ adawy_monorepo/
    upstream melos loosens it.)
 3. `dartz` stays in `adawy_core` (extracted code uses it). Switching to `fpdart` is a separate
    decision — never mix both in one repo.
-4. Design sources of truth: sync = `../docs/sync-design.md`
+4. Design sources of truth: sync = `docs/sync-design.md`
    (Drift-local source, foreground-only outbox, idempotency keys),
-   multi-tenancy = `../docs/multitenancy.md` (`company_id` everywhere + split read/write RLS).
+   multi-tenancy = `docs/multitenancy.md` (`company_id` everywhere + split read/write RLS).
 5. `equatable` is `^3.0.0` (locked `3.0.0`) — deliberate jump from the demo's 2.x,
    verified by `adawy_auth` cubit tests. Changelog 3.0.0 breaking items checked:
    no `runtimeType` in `==` (no Equatable subclasses here), no custom `toString`
@@ -258,7 +259,7 @@ adawy_monorepo/
    exported from the barrel). pack_app is fully migrated (home, catalog,
    detail two-pane, builder side panel, about, admin table) and
    `shop_app`'s catalog grid stretches 2/3/4. Full table + rules +
-   viewport-test matrix (375/430/810/1080/1440): `../docs/RESPONSIVE_STANDARD.md`,
+    viewport-test matrix (375/430/810/1080/1440): `docs/RESPONSIVE_STANDARD.md`,
    gate: `apps/pack_app/test/responsive_viewport_test.dart`. Grid-card
    imagery must be `Flexible` (default test surface 800×600 logical =
    tablet band → shorter cells squeeze the photo, never overflow).

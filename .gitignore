@@ -39,3 +39,6 @@ build/
 # Supabase CLI local state (tokens, branch links)
 supabase/.temp/
 /.vscode/
+
+# Local worktree noise
+.kilo/
