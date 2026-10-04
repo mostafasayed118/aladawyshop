@@ -23,6 +23,10 @@ import 'package:shop_app/features/quote/services/quote_pdf.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
+part '../widgets/quote_app_bar_actions.dart';
+part '../widgets/quote_empty_state.dart';
+part '../widgets/quote_footer.dart';
+
 /// Quote cart — add/remove/quantities + **send without payment**.
 /// The tier follows the catalog switch (single source: [CatalogCubit]).
 
@@ -442,40 +446,12 @@ class _QuotePageState extends State<QuotePage> {
       appBar: AdawyAppBar(
         title: str.quoteTitle,
         actions: [
-          BlocBuilder<CartCubit, CartState>(
-            builder: (context, cart) {
-              final cubit = context.read<CartCubit>();
-              final disabled = cart.lines.isEmpty || _pdfBusy;
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // CATALOG-UX round 5 / S-11: clear-all with a one-tap
-                  // undo — the pre-clear lines return via addQty (captured
-                  // quantities already satisfy the floors).
-                  IconButton(
-                    tooltip: str.cartClearAll,
-                    icon: const Icon(Icons.delete_sweep_outlined),
-                    onPressed: cart.lines.isEmpty
-                        ? null
-                        : () => _clearAllWithUndo(cubit),
-                  ),
-                  IconButton(
-                    tooltip: str.pdfPreview,
-                    icon: const Icon(Icons.picture_as_pdf_outlined),
-                    onPressed: disabled
-                        ? null
-                        : () => _previewPdf(cubit, wholesale),
-                  ),
-                  IconButton(
-                    tooltip: str.pdfShare,
-                    icon: const Icon(Icons.share_outlined),
-                    onPressed: disabled
-                        ? null
-                        : () => _sharePdf(cubit, wholesale),
-                  ),
-                ],
-              );
-            },
+          _QuoteAppBarActions(
+            pdfBusy: _pdfBusy,
+            wholesale: wholesale,
+            onClearAll: _clearAllWithUndo,
+            onPreviewPdf: _previewPdf,
+            onSharePdf: _sharePdf,
           ),
         ],
       ),
@@ -486,28 +462,7 @@ class _QuotePageState extends State<QuotePage> {
           if (cart.lines.isEmpty) {
             // S-15 G5: a vanish-strip may empty the cart — the stripped-codes
             // message must stay visible above the empty state.
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_error != null)
-                      Text(
-                        _error!,
-                        textAlign: TextAlign.center,
-                        style: tt.bodySmall?.copyWith(color: scheme.error),
-                      ),
-                    if (_error != null) const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      str.quoteEmpty,
-                      textAlign: TextAlign.center,
-                      style: tt.bodyLarge,
-                    ),
-                  ],
-                ),
-              ),
-            );
+            return _QuoteEmptyState(error: _error);
           }
           final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
           // 2026-10-06 device fix: with the on-screen keyboard up the body
@@ -537,274 +492,24 @@ class _QuotePageState extends State<QuotePage> {
                   itemBuilder: (_, i) =>
                       _line(context, cubit, cart.lines[i], strategy),
                 ),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                child: GlassCard(
-                  child: Column(
-                    children: [
-                      // SHOP-CLOSE-LOOP: coupon ENTRY — the typed code goes
-                      // through the cubit's SERVER catalog seam (validated
-                      // apply); the field's own status line carries the
-                      // applied/invalid copy.
-                      AdawyCouponField(
-                        controller: _couponCtrl,
-                        status: cart.coupon != null
-                            ? CouponFieldStatus.applied
-                            : (_couponRejected
-                                  ? CouponFieldStatus.invalid
-                                  : CouponFieldStatus.none),
-                        onSubmitted: (code) => _applyCoupon(cubit, code),
-                      ),
-                      // B10-1: optional customer identity — rides the
-                      // payload + PDF + history + the quote draft. Above the
-                      // delivery block: WHO the order is for comes before
-                      // WHERE it goes.
-                      // B11-7: RawAutocomplete over the local history's
-                      // distinct names — a repeat customer is one tap away.
-                      // Empty history = zero options = behaves as a plain
-                      // field (the overlay never opens).
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.sm),
-                        child: RawAutocomplete<String>(
-                          textEditingController: _customerNameCtrl,
-                          focusNode: _customerNameFocus,
-                          optionsBuilder: (v) {
-                            final t = v.text.trim();
-                            return [
-                              for (final n in _recentCustomers)
-                                if (t.isEmpty || n.contains(t)) n,
-                            ].take(4);
-                          },
-                          onSelected: (n) {
-                            _customerNameCtrl.text = n;
-                            _setCustomer(cubit);
-                          },
-                          fieldViewBuilder:
-                              (
-                                context,
-                                ctrl,
-                                focus,
-                                onFieldSubmitted,
-                              ) => TextField(
-                                controller: ctrl,
-                                focusNode: focus,
-                                maxLength: maxDeliveryFieldLength,
-                                textInputAction: TextInputAction.next,
-                                onChanged: (_) => _setCustomer(cubit),
-                                decoration: InputDecoration(
-                                  labelText: str.quoteCustomerName,
-                                  isDense: true,
-                                  border: const OutlineInputBorder(),
-                                ),
-                              ),
-                          optionsViewBuilder:
-                              (context, onSelected, options) => Align(
-                                alignment: AlignmentDirectional.topStart,
-                                child: Material(
-                                  elevation: 4,
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.sm,
-                                  ),
-                                  // Docs pattern: bounded box, NOT
-                                  // shrinkWrap/IntrinsicWidth — a ListView
-                                  // cannot compute intrinsic dimensions.
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 420,
-                                      maxHeight: 220,
-                                    ),
-                                    child: ListView.builder(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: AppSpacing.xs,
-                                      ),
-                                      itemCount: options.length,
-                                      itemBuilder: (_, i) {
-                                        final n = options.elementAt(i);
-                                        return ListTile(
-                                          dense: true,
-                                          leading: const Icon(
-                                            Icons.person_rounded,
-                                          ),
-                                          title: Text(
-                                            n,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          onTap: () => onSelected(n),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              ),
-                        ),
-                      ),
-                      TextField(
-                        controller: _customerPhoneCtrl,
-                        maxLength: maxDeliveryFieldLength,
-                        keyboardType: TextInputType.phone,
-                        textInputAction: TextInputAction.next,
-                        onChanged: (_) => _setCustomer(cubit),
-                        decoration: InputDecoration(
-                          labelText: str.quoteCustomerPhone,
-                          isDense: true,
-                          border: const OutlineInputBorder(),
-                        ),
-                      ),
-                      // SHOP-CLOSE-LOOP: delivery draft entry — address +
-                      // slot note ride the payload; both capped at the
-                      // server's 280 (maxLength + the service guard). No
-                      // fee entry — no fee schedule exists client-side.
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.sm),
-                        child: TextField(
-                          controller: _addressCtrl,
-                          maxLength: maxDeliveryFieldLength,
-                          maxLines: 2,
-                          textInputAction: TextInputAction.next,
-                          onChanged: (_) => _setDelivery(cubit),
-                          decoration: InputDecoration(
-                            labelText: str.deliveryAddress,
-                            isDense: true,
-                            border: const OutlineInputBorder(),
-                          ),
-                        ),
-                      ),
-                      TextField(
-                        controller: _slotCtrl,
-                        maxLength: maxDeliveryFieldLength,
-                        maxLines: 2,
-                        textInputAction: TextInputAction.done,
-                        onChanged: (_) => _setDelivery(cubit),
-                        decoration: InputDecoration(
-                          labelText: str.deliverySlot,
-                          isDense: true,
-                          border: const OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      // CATALOG-UX round 2: Wrap, not Row — at phone width
-                      // (390) the label + tier chip + money refused to fit
-                      // one line and overflowed; now the money wraps to its
-                      // own line instead of painting off-card. spaceBetween
-                      // keeps the wide layout identical (label+chip | total).
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.xs,
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(str.total, style: tt.titleMedium),
-                              const SizedBox(width: AppSpacing.sm),
-                              // TASK 34-S4: the active tier rides beside the total —
-                              // a price without its tier is ambiguous. It follows
-                              // the catalog switch (the context.select above is the
-                              // single source); flipping it there reprices and
-                              // relabels this chip together.
-                              Chip(
-                                label: Text(
-                                  wholesale ? str.wholesale : str.retail,
-                                ),
-                                visualDensity: VisualDensity.compact,
-                                labelStyle: tt.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                backgroundColor: scheme.surfaceContainerHighest
-                                    .withValues(alpha: 0.6),
-                              ),
-                            ],
-                          ),
-                          // SHOP-CLIENT: display-only payable = subtotal −
-                          // coupon discount + delivery fee (equals the plain
-                          // total when neither is set).
-                          Text(
-                            '${formatEgp(cart.payable(strategy))} ${str.egp}',
-                            style: tt.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ],
-                      ),
-                      // SHOP-CLIENT task 1: the applied coupon row — the CODE
-                      // is the label (data, not a string literal); tapping the
-                      // X reverts the display total to the plain subtotal.
-                      // SHOP-CLOSE-LOOP: application now goes through the
-                      // AdawyCouponField above → CartCubit.applyCoupon
-                      // (server catalog).
-                      if (cart.coupon != null && cart.discount(strategy) > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.xs),
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  cart.coupon!.code,
-                                  style: tt.labelMedium?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                '-${formatEgp(cart.discount(strategy))} ${str.egp}',
-                                style: tt.titleSmall?.copyWith(
-                                  color: scheme.primary,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              IconButton(
-                                visualDensity: VisualDensity.compact,
-                                tooltip: str.remove,
-                                icon: const Icon(Icons.cancel_outlined),
-                                onPressed: () => cubit.clearCoupon(),
-                              ),
-                            ],
-                          ),
-                        ),
-                      // SHOP-CLIENT task 3: the delivery fee shows beside the
-                      // payable (data-only — the amount is the information).
-                      if (cart.deliveryFee != null && cart.deliveryFee! > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.xs),
-                          child: Row(
-                            children: [
-                              const Spacer(),
-                              Text(
-                                '+${formatEgp(cart.deliveryFee!)} ${str.egp}',
-                                style: tt.titleSmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      const SizedBox(height: AppSpacing.sm),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          onPressed: _sending
-                              ? null
-                              : () => _send(cubit, wholesale),
-                          icon: _sending
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.send_rounded),
-                          label: Text(str.quoteSend),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              _QuoteFooter(
+                cart: cart,
+                cubit: cubit,
+                strategy: strategy,
+                wholesale: wholesale,
+                sending: _sending,
+                couponRejected: _couponRejected,
+                couponCtrl: _couponCtrl,
+                customerNameCtrl: _customerNameCtrl,
+                customerNameFocus: _customerNameFocus,
+                recentCustomers: _recentCustomers,
+                customerPhoneCtrl: _customerPhoneCtrl,
+                addressCtrl: _addressCtrl,
+                slotCtrl: _slotCtrl,
+                onApplyCoupon: (code) => _applyCoupon(cubit, code),
+                onSetCustomer: () => _setCustomer(cubit),
+                onSetDelivery: () => _setDelivery(cubit),
+                onSend: () => _send(cubit, wholesale),
               ),
             ],
           ),
