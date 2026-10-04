@@ -5,6 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/about/presentation/pages/about_page.dart';
+import '../../features/admin/data/print_admin_auth.dart';
+import '../../features/admin/data/print_admin_repository.dart';
+import '../../features/admin/presentation/admin_quotes_screen.dart';
 import '../../features/builder/data/print_quote_repository.dart';
 import '../../features/builder/presentation/cubit/print_quote_cubit.dart';
 import '../../features/builder/presentation/pages/print_builder_screen.dart';
@@ -68,6 +71,18 @@ GoRouter buildPrintRouter() => GoRouter(
           ],
         ),
       ],
+    ),
+    // Pushed FULL-SCREEN over the shell (outside the branches): the admin
+    // console is a secondary screen, not a public nav destination.
+    GoRoute(
+      path: '/admin',
+      pageBuilder: (_, s) => pushTransition(
+        s,
+        PrintAdminQuotesScreen(
+          repo: sl<PrintAdminRepository>(),
+          auth: sl<PrintAdminAuth>(),
+        ),
+      ),
     ),
   ],
   // TASK 34-S8 shape (shop): unknown routes never land on a bare '404' —

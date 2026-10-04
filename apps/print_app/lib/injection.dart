@@ -2,6 +2,8 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 
+import 'features/admin/data/print_admin_auth.dart';
+import 'features/admin/data/print_admin_repository.dart';
 import 'features/builder/data/print_api_client.dart';
 import 'features/builder/data/print_quote_repository.dart';
 
@@ -34,5 +36,32 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
             PrintApiClient(dio: sl<Dio>(), config: core.supabase),
           )
         : MockPrintQuoteRepository(),
+  );
+  // The admin console (pack Task 5.7 pattern) ALWAYS needs the live backend
+  // + a Supabase Auth admin account: there is no mock admin. Row access is
+  // the print_quotes_admin_select RLS policy — the client carries no secret.
+  sl.registerLazySingleton<SupabaseAuthClient>(
+    () => SupabaseAuthClient(
+      dio: sl<Dio>(),
+      supabaseUrl: sl<SupabaseConfig>().url,
+      anonKey: sl<SupabaseConfig>().anonKey,
+    ),
+  );
+  sl.registerLazySingleton<PrintAdminAuth>(
+    () => SupabasePrintAdminAuth(
+      authClient: sl<SupabaseAuthClient>(),
+      storage: sl<SecureStorageService>(),
+    ),
+  );
+  sl.registerLazySingleton<PrintAdminRepository>(
+    () => PrintAdminRepository(
+      dio: DioFactory.create(
+        company: sl<CompanyConfig>(),
+        secureStorage: sl<SecureStorageService>(),
+        baseUrl: '${sl<SupabaseConfig>().url}/rest/v1',
+        apiKey: sl<SupabaseConfig>().anonKey,
+      ),
+      tokenProvider: () => sl<PrintAdminAuth>().accessToken(),
+    ),
   );
 }

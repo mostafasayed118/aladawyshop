@@ -1,6 +1,7 @@
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// About tab — story + vision (short-form; the full company profile joins
 /// with a later phase, pack_app phase-2 shape is the template).
@@ -38,6 +39,11 @@ class AboutPage extends StatelessWidget {
                     Text(str.printAboutVision, style: tt.titleMedium),
                   ],
                 ),
+              ),
+              // Discreet entry to the admin console (pushed full-screen).
+              TextButton(
+                onPressed: () => context.push('/admin'),
+                child: Text(str.printAdminEntry, style: tt.bodySmall),
               ),
             ],
           ),
