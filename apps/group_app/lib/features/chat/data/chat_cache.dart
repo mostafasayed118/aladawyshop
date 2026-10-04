@@ -73,12 +73,6 @@ class ChatCache {
   Future<List<ChatConversation>> conversations() =>
       db.select(db.chatConversations).get();
 
-  Future<List<ChatMessage>> messages(String conversationId) =>
-      (db.select(db.chatMessages)
-            ..where((tbl) => tbl.conversationId.equals(conversationId))
-            ..orderBy([(tbl) => OrderingTerm.asc(tbl.createdAt)]))
-          .get();
-
   /// Page size for the paged thread read — the thread view loads the LAST
   /// page first and walks backwards via [loadEarlierMessages] in the cubit.
   static const messagePageSize = 50;

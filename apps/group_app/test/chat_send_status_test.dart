@@ -68,7 +68,7 @@ void main() {
 
         await cubit.send(conversationId: 'c1', text: 'hello');
 
-        expect(await cache.messages('c1'), isEmpty);
+        expect(await cache.messagesPage('c1', limit: 1000), isEmpty);
         expect(cubit.state.status, ComposerSendStatus.sent);
         await cubit.close();
       },

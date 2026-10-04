@@ -134,7 +134,7 @@ void main() {
     });
     await Future<void>.delayed(Duration.zero);
 
-    final msgs = await service.cache.messages('c1');
+    final msgs = await service.cache.messagesPage('c1', limit: 1000);
     expect(msgs.single.body, 'hello');
     expect(received.single.id, 'm1');
     await sub.cancel();

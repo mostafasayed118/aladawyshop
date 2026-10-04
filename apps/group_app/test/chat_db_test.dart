@@ -34,6 +34,12 @@ MessageEntity _message({
   createdAt: createdAt,
 );
 
+/// HYGIENE-F3: the unbounded `messages()` is deleted — full-list reads in
+/// these tests go through the paged path with a limit larger than any
+/// fixture (identical rows, identical ascending order).
+Future<List<ChatMessage>> _allMessages(ChatCache cache, String conversationId) =>
+    cache.messagesPage(conversationId, limit: 1000);
+
 void main() {
   late Directory tempDir;
   late String dbPath;
@@ -59,7 +65,7 @@ void main() {
     final db2 = openChatDatabase(path: dbPath);
     final cache2 = ChatCache(db2);
     final convs = await cache2.conversations();
-    final msgs = await cache2.messages('c1');
+    final msgs = await _allMessages(cache2, 'c1');
     expect(convs, hasLength(1));
     expect(convs.single.status, 'queued');
     expect(msgs.single.body, 'hello');
@@ -72,7 +78,7 @@ void main() {
     final cache = ChatCache(db);
     await cache.upsertMessage(_message(id: 'm2', createdAt: 2000));
     await cache.upsertMessage(_message(id: 'm1', createdAt: 1000));
-    final msgs = await cache.messages('c1');
+    final msgs = await _allMessages(cache, 'c1');
     expect(msgs.map((m) => m.id).toList(), ['m1', 'm2']);
     await db.close();
   });
@@ -112,7 +118,7 @@ void main() {
     await cache.upsertMessage(
       _message(id: 'm1', createdAt: 1000),
     ); // realtime echo/dedup
-    final msgs = await cache.messages('c1');
+    final msgs = await _allMessages(cache, 'c1');
     expect(msgs, hasLength(1));
     await db.close();
   });
@@ -162,7 +168,7 @@ void main() {
     await cache.upsertMessage(_message());
     await cache.clear();
     expect(await cache.conversations(), isEmpty);
-    expect(await cache.messages('c1'), isEmpty);
+    expect(await _allMessages(cache, 'c1'), isEmpty);
     await db.close();
   });
 
@@ -181,8 +187,8 @@ void main() {
         createdAt: 1001,
       ),
     );
-    expect((await cache.messages('c1')).single.id, 'm1');
-    expect((await cache.messages('c2')).single.id, 'm9');
+    expect((await _allMessages(cache, 'c1')).single.id, 'm1');
+    expect((await _allMessages(cache, 'c2')).single.id, 'm9');
     await db.close();
   });
 
@@ -202,7 +208,7 @@ void main() {
         createdAt: 1000,
       );
       await cache.upsertMessage(ai);
-      final row = (await cache.messages('c1')).single;
+      final row = (await _allMessages(cache, 'c1')).single;
       expect(row.clientMessageId, isNull);
       expect(row.senderId, isNull);
       await db.close();
@@ -250,7 +256,7 @@ void main() {
       // The upgrade ran (index back in sqlite_master) and the v1 rows
       // survived byte-identical.
       expect(await indexExists(db2), isTrue);
-      final msgs = await cache2.messages('c1');
+      final msgs = await _allMessages(cache2, 'c1');
       expect(msgs.map((m) => m.id).toList(), ['m1', 'm2']);
       // The indexed read path still answers correctly after the upgrade.
       final page = await cache2.messagesPage('c1');

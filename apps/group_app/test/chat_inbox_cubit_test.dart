@@ -233,7 +233,7 @@ class _CacheReads {
   int messageReads = 0;
 }
 
-/// Counts conversations()/messages() reads while delegating to the real
+/// Counts conversations()/messagesPage() reads while delegating to the real
 /// cache — the spy behind the "1 message → no load call" proof.
 class _CountingCache extends ChatCache {
   final ChatCache _inner;
@@ -245,12 +245,6 @@ class _CountingCache extends ChatCache {
   Future<List<ChatConversation>> conversations() {
     reads.conversationReads++;
     return _inner.conversations();
-  }
-
-  @override
-  Future<List<ChatMessage>> messages(String conversationId) {
-    reads.messageReads++;
-    return _inner.messages(conversationId);
   }
 
   @override

@@ -27,7 +27,7 @@ class ChatConversations extends Table {
 
 /// Mirror of public.messages + the local-only send status.
 ///
-/// G2 drift index: every thread read (`messages` / `messagesPage` /
+/// G2 drift index: every thread read (`messagesPage` /
 /// `messageCount` in chat_cache.dart) filters by conversationId and
 /// orders by createdAt — without this index each thread open scans and
 /// sorts the whole mirror.
