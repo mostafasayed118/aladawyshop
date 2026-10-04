@@ -402,11 +402,16 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       Text(
+                                        // R3: the 150px shelf cell is narrow —
+                                        // the price line must not wrap into
+                                        // the card under inflated fonts.
                                         '${formatEgp(r.retailPrice)} ${str.egp}',
                                         style: tt.labelSmall?.copyWith(
                                           color: accent,
                                           fontWeight: FontWeight.w800,
                                         ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ],
                                   ),
@@ -591,12 +596,23 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   ) {
     final tt = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    // R3 text-scaling resilience: the label flexes + ellipsizes instead of
+    // Spacer (inflated test/AX fonts can't starve it into an overflow), the
+    // price line never wraps.
     return Row(
       children: [
-        Text(label, style: tt.titleSmall),
-        const Spacer(),
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tt.titleSmall,
+          ),
+        ),
         Text(
           '${formatEgp(value)} $currency',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: tt.titleMedium?.copyWith(
             color: active ? accent : scheme.onSurface,
             fontWeight: FontWeight.w900,

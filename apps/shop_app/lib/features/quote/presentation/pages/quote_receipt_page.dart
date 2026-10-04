@@ -547,16 +547,20 @@ class _ReceiptBody extends StatelessWidget {
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Row(
               children: [
-                Text(
-                  '${str.pdfCustomer}: '
-                  '${[
-                    ?quote.customerName,
-                    ?quote.customerPhone,
-                  ].join(' • ')}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tt.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                // R3: Expanded so a long identity line ellipsizes instead of
+                // overflowing the Row (the delivery line below is the twin).
+                Expanded(
+                  child: Text(
+                    '${str.pdfCustomer}: '
+                    '${[
+                      ?quote.customerName,
+                      ?quote.customerPhone,
+                    ].join(' • ')}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tt.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],
@@ -617,20 +621,29 @@ class _ReceiptBody extends StatelessWidget {
               for (final i in data.items)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
+                  // R3 text-scaling resilience: bounded lines — inflated
+                  // fonts can't wrap a row title into a page-tall block
+                  // (AHEM wrap-starvation lesson).
                   title: Text(
                     str.productName(
                       data.products[i.productId]?.nameAr ?? '—',
                       data.products[i.productId]?.nameEn ?? '—',
                     ),
                     style: tt.titleSmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   subtitle: Text(
                     '${i.qty} × ${currency.format(i.priceSnapshot)}',
                     style: tt.bodySmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   trailing: Text(
                     currency.format(i.priceSnapshot * i.qty),
                     style: tt.titleSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
             ],
@@ -758,6 +771,10 @@ class QuoteSyncBadge extends StatelessWidget {
       ),
       child: Text(
         label,
+        // R3: the badge rides unflexed Rows on the receipt + history rows —
+        // one bounded line keeps inflated fonts from stretching it.
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: fg,
           fontWeight: FontWeight.w700,
