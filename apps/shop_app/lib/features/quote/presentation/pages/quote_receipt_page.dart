@@ -347,6 +347,11 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
           : addressCtrl.text.trim(),
       deliverySlot: slotCtrl.text.trim().isEmpty ? null : slotCtrl.text.trim(),
     );
+    // SYNC-LIVE-HARDEN commit 2: the edit path uses the SAME trigger-4
+    // debounce as the submit path (quote_page.dart _send) — without this the
+    // update_quote row waited for the next UNRELATED trigger.
+    if (!mounted) return;
+    context.read<SyncCubit>().syncAfterWrite();
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,

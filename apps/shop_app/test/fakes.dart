@@ -4,11 +4,15 @@ import 'package:shop_app/features/quote/services/quote_lifecycle_transport.dart'
 /// Shared fakes for sync tests (no network, no Dio).
 class FakePushTransport extends SyncTransport {
   int calls = 0;
+  // SYNC-LIVE-HARDEN commit 2: payload capture — assertions on WHAT was
+  // pushed (e.g. the receipt edit's update_quote) ride the real engine path.
+  final List<String> pushedPayloads = [];
   PushOutcome Function(SyncOutboxData row)? onPush;
 
   @override
   Future<PushOutcome> push(SyncOutboxData row) async {
     calls++;
+    pushedPayloads.add(row.payloadJson);
     return onPush?.call(row) ??
         PushSuccess(serverId: 'srv-${row.id}', serverUpdatedAt: 1);
   }

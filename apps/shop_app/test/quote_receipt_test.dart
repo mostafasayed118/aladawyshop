@@ -113,6 +113,64 @@ void main() {
     ],
   );
 
+  // SYNC-LIVE-HARDEN commit 2: a SyncCubit-provided variant of the harness —
+  // the edit-save path reads SyncCubit (trigger 4). Provided BY VALUE and
+  // closed MANUALLY with a flush pump afterwards (house lesson: BlocProvider
+  // auto-close cancels Drift streams inside tree disposal, and the fake-zone
+  // cancel timer never gets flushed -> !timersPending invariant trips).
+  Widget wrapWithSync(SyncCubit sync, Widget child) => MaterialApp.router(
+    routerConfig: GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => MultiBlocProvider(
+            providers: [
+              // Explicit .value binding (round lesson: bare inference would
+              // provide the subtype and read<SyncCubit>() can never find it).
+              BlocProvider<SyncCubit>.value(value: sync),
+              BlocProvider(
+                create: (_) =>
+                    CatalogCubit(repo: sl<ProductRepository>())..load(),
+              ),
+            ],
+            child: child,
+          ),
+        ),
+      ],
+    ),
+    locale: const Locale('ar'),
+    supportedLocales: const [Locale('ar'), Locale('en')],
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+  );
+
+  SyncCubit makeSyncCubit({
+    FakePushTransport? pushT,
+    Duration? debounce,
+  }) => SyncCubit(
+    push: SyncEngine(
+      outbox: sl<OutboxService>(),
+      transport: pushT ?? FakePushTransport(),
+    ),
+    pull: PullEngine(
+      outbox: sl<OutboxService>(),
+      transport: FakePullTransport(),
+    ),
+    quotesPull: PullEngine(
+      outbox: sl<OutboxService>(),
+      transport: FakePullTransport(),
+    ),
+    quotesApply: (_) async {},
+    outbox: sl<OutboxService>(),
+    connectivity: ManualConnectivity(),
+    productsApply: (_) async {},
+    writeDebounce: debounce ?? const Duration(milliseconds: 10),
+  );
+
   setUp(() async {
     await sl.reset();
     db = AppDatabase(NativeDatabase.memory());
@@ -422,8 +480,9 @@ void main() {
     final id = await submit(code: '229', qty: 24);
     final outbox = sl<OutboxService>();
     await outbox.markAcked((await outbox.nextBatch(10)).single.id);
+    final sync = makeSyncCubit();
 
-    await t.pumpWidget(wrap(QuoteReceiptPage(quoteId: id)));
+    await t.pumpWidget(wrapWithSync(sync, QuoteReceiptPage(quoteId: id)));
     await t.pumpAndSettle();
 
     // The edit CTA exists ONLY for a synced, still-'sent' quote.
@@ -453,6 +512,10 @@ void main() {
     final payload = jsonDecode(upd.payloadJson) as Map<String, dynamic>;
     expect(payload['type'], 'update_quote');
     expect(payload['customer_name'], 'محمود');
+
+    // Manual close + flush (wrapWithSync contract — see its doc).
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
   });
 
   testWidgets('B11-6: queued receipt shows NO edit CTA', (t) async {
@@ -461,6 +524,69 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('quote_receipt_edit')), findsNothing);
   });
+
+  testWidgets(
+    'SYNC-LIVE-HARDEN: saving a receipt edit fires the debounced push '
+    'with the edit payload (trigger 4 on the edit path)',
+    (t) async {
+      final id = await submit(code: '229', qty: 24);
+      final outbox = sl<OutboxService>();
+      await outbox.markAcked((await outbox.nextBatch(10)).single.id);
+
+      // The REAL 2s production debounce — the window under test is the
+      // behavior, not a shrunk stand-in. Payload capture rides the real
+      // engine path (pushBatch -> transport.push).
+      final pushT = FakePushTransport();
+      final sync = makeSyncCubit(pushT: pushT, debounce: const Duration(seconds: 2));
+
+      // TALL viewport: the receipt is a lazy ListView — build it all.
+      t.view.physicalSize = const Size(1170, 6300);
+      t.view.devicePixelRatio = 3.0;
+      addTearDown(t.view.reset);
+
+      await t.pumpWidget(wrapWithSync(sync, QuoteReceiptPage(quoteId: id)));
+      await t.pumpAndSettle();
+
+      await t.ensureVisible(find.byKey(const Key('quote_receipt_edit')));
+      await t.pump();
+      await t.tap(find.byKey(const Key('quote_receipt_edit')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('quote_edit_name')), 'محمود');
+      await t.ensureVisible(find.byKey(const Key('quote_edit_save')));
+      await t.pump();
+      await t.tap(find.byKey(const Key('quote_edit_save')));
+
+      // Sheet pop + snackbar, bounded pumps (NO pumpAndSettle here — its
+      // 100ms steps could eat into the 2s window and fire the debounce).
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+
+      // The update_quote row is enqueued immediately, but INSIDE the 2s
+      // debounce window nothing pushed yet.
+      final rows = await (db.select(
+        db.syncOutbox,
+      )..where((tbl) => tbl.entityId.equals(id))).get();
+      final upd = rows.firstWhere((r) => r.operation == SyncOperation.update);
+      expect(jsonDecode(upd.payloadJson)['type'], 'update_quote');
+      expect(pushT.calls, 0);
+
+      // Past the 2s window the debounced syncNow drains the outbox.
+      await t.pump(const Duration(seconds: 2));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(pushT.calls, 1);
+      expect(await outbox.pendingCount(), 0);
+      // The pushed payload IS the edit: quote-level identity only.
+      final payload =
+          jsonDecode(pushT.pushedPayloads.single) as Map<String, dynamic>;
+      expect(payload['type'], 'update_quote');
+      expect(payload['quote_id'], id);
+      expect(payload['customer_name'], 'محمود');
+
+      await sync.close();
+      await t.pump(const Duration(milliseconds: 200));
+    },
+  );
 
   testWidgets('failed outbox row flips the badge to push-failed', (t) async {
     final id = await submit(code: '229', qty: 24);
