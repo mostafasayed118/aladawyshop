@@ -4,9 +4,11 @@
 //
 // MECHANISM: dart:mirrors is unavailable under flutter test, so the net is
 // a SOURCE-SCAN + PINNED-NAME + EXHAUSTIVE-SWITCH design:
-//   1. lib/app_strings.dart + lib/app_strings_group.dart are read from disk
-//      (cwd = package root under `flutter test`/melos) and scanned with
-//      regexes for `String get x =>` and `List<...> get x =>`.
+//   1. lib/app_strings.dart, lib/app_strings_group.dart and the R2 extension
+//      files (app_strings_pack.dart / app_strings_print.dart /
+//      app_strings_shop.dart) are read from disk (cwd = package root under
+//      `flutter test`/melos) and scanned with regexes for `String get x =>`
+//      and `List<...> get x =>`.
 //   2. Found names must EXACTLY equal the pinned sets below — any
 //      add/remove/rename shows as a set-difference failure.
 //   3. Pinned per-file totals double as a count drift detector (append-only
@@ -39,6 +41,9 @@ import 'dart:io';
 
 import 'package:adawy_l10n/app_strings.dart';
 import 'package:adawy_l10n/app_strings_group.dart';
+import 'package:adawy_l10n/app_strings_pack.dart';
+import 'package:adawy_l10n/app_strings_print.dart';
+import 'package:adawy_l10n/app_strings_shop.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Pinned string getters in lib/app_strings.dart (source-scanned name set).
@@ -476,9 +481,33 @@ const _pinnedGroupGetters = <String>{
   'groupViewCompanies',
 };
 
+/// Pinned string getters in lib/app_strings_pack.dart (PackStrings extension).
+const _pinnedPackGetters = <String>{
+  'packErrEmail',
+  'packErrPhone',
+  'packErrRequired',
+};
+
+/// Pinned string getters in lib/app_strings_print.dart (PrintStrings
+/// extension).
+const _pinnedPrintGetters = <String>{
+  'printErrEmail',
+  'printErrPhone',
+  'printErrRequired',
+};
+
+/// Pinned string getters in lib/app_strings_shop.dart (ShopStrings
+/// extension). The parameterized methods (shopLastSyncAgo, shopAgoMin,
+/// shopAgoHours, shopAgoDays) are NOT getters — they stay in the net's
+/// documented parameterized-method blind spot.
+const _pinnedShopGetters = <String>{'shopSyncJustNow'};
+
 /// Pinned totals (drift detector — append-only means these only grow).
 const _pinnedCountAppStrings = 346;
 const _pinnedCountGroup = 76;
+const _pinnedCountPack = 3;
+const _pinnedCountPrint = 3;
+const _pinnedCountShop = 1;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -952,6 +981,12 @@ String _invoke(AppStrings s, String name) {
       return s.packCatSpecialty;
     case 'packCerts':
       return s.packCerts.map((e) => '${e.$1}\u0000${e.$2}').join('\u0001');
+    case 'packErrEmail':
+      return s.packErrEmail;
+    case 'packErrPhone':
+      return s.packErrPhone;
+    case 'packErrRequired':
+      return s.packErrRequired;
     case 'packContactAdminDetails':
       return s.packContactAdminDetails;
     case 'packContactAdminEmpty':
@@ -1214,6 +1249,12 @@ String _invoke(AppStrings s, String name) {
       return s.printCustomSizeLabel;
     case 'printDetailSpecs':
       return s.printDetailSpecs;
+    case 'printErrEmail':
+      return s.printErrEmail;
+    case 'printErrPhone':
+      return s.printErrPhone;
+    case 'printErrRequired':
+      return s.printErrRequired;
     case 'printFieldCompany':
       return s.printFieldCompany;
     case 'printFieldEmail':
@@ -1398,6 +1439,8 @@ String _invoke(AppStrings s, String name) {
       return s.shopQuotesEmpty;
     case 'shopQuotesTitle':
       return s.shopQuotesTitle;
+    case 'shopSyncJustNow':
+      return s.shopSyncJustNow;
     case 'shopTitle':
       return s.shopTitle;
     case 'sortBestSellers':
@@ -1450,6 +1493,9 @@ String _invoke(AppStrings s, String name) {
 
 final app = _scan('lib/app_strings.dart');
 final groupScan = _scan('lib/app_strings_group.dart');
+final packScan = _scan('lib/app_strings_pack.dart');
+final printScan = _scan('lib/app_strings_print.dart');
+final shopScan = _scan('lib/app_strings_shop.dart');
 
 void main() {
   group('L10N-PARITY net (source scan + pinned names + exhaustive switch)', () {
@@ -1474,6 +1520,36 @@ void main() {
         isEmpty,
         reason: 'app_strings_group.dart grew a list getter — pin it',
       );
+      expect(
+        packScan.strings,
+        _pinnedPackGetters,
+        reason: 'app_strings_pack.dart getters drifted',
+      );
+      expect(
+        printScan.strings,
+        _pinnedPrintGetters,
+        reason: 'app_strings_print.dart getters drifted',
+      );
+      expect(
+        shopScan.strings,
+        _pinnedShopGetters,
+        reason: 'app_strings_shop.dart getters drifted',
+      );
+      expect(
+        packScan.lists,
+        isEmpty,
+        reason: 'app_strings_pack.dart grew a list getter — pin it',
+      );
+      expect(
+        printScan.lists,
+        isEmpty,
+        reason: 'app_strings_print.dart grew a list getter — pin it',
+      );
+      expect(
+        shopScan.lists,
+        isEmpty,
+        reason: 'app_strings_shop.dart grew a list getter — pin it',
+      );
     });
 
     test(
@@ -1489,6 +1565,21 @@ void main() {
           _pinnedCountGroup,
           reason: 'app_strings_group.dart getter count drifted',
         );
+        expect(
+          packScan.strings.length + packScan.lists.length,
+          _pinnedCountPack,
+          reason: 'app_strings_pack.dart getter count drifted',
+        );
+        expect(
+          printScan.strings.length + printScan.lists.length,
+          _pinnedCountPrint,
+          reason: 'app_strings_print.dart getter count drifted',
+        );
+        expect(
+          shopScan.strings.length + shopScan.lists.length,
+          _pinnedCountShop,
+          reason: 'app_strings_shop.dart getter count drifted',
+        );
       },
     );
 
@@ -1496,7 +1587,14 @@ void main() {
       final ar = const AppStrings('ar');
       final en = const AppStrings('en');
       final empty = <String, List<String>>{};
-      for (final name in [...app.strings, ...app.lists, ...groupScan.strings]) {
+      for (final name in [
+        ...app.strings,
+        ...app.lists,
+        ...groupScan.strings,
+        ...packScan.strings,
+        ...printScan.strings,
+        ...shopScan.strings,
+      ]) {
         final arValue = _invoke(ar, name);
         final enValue = _invoke(en, name);
         if (arValue.trim().isEmpty || enValue.trim().isEmpty) {
@@ -1525,6 +1623,9 @@ void main() {
           ...app.strings,
           ...app.lists,
           ...groupScan.strings,
+          ...packScan.strings,
+          ...printScan.strings,
+          ...shopScan.strings,
         ]) {
           final key = '${_invoke(ar, name)}\u0000${_invoke(en, name)}';
           (byPair[key] ??= {}).add(name);
