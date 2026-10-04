@@ -6,15 +6,6 @@ import 'package:flutter/material.dart';
 import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/pack_models.dart';
 
-/// Option-card grid width for the LOCAL pane: 2 columns on mobile, 3 from
-/// tablet up (the wizard side panel already took its share of the window).
-int _optionColumns(double width) => adawyGridColumns(
-  width,
-  mobileColumns: 2,
-  tabletColumns: 3,
-  desktopColumns: 3,
-);
-
 /// Step 1/3/4/5/7 (layers, size, material, finish, quantity) —
 /// single-select grid of option cards.
 class ChoiceStep extends StatelessWidget {
@@ -33,28 +24,18 @@ class ChoiceStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cols = _optionColumns(constraints.maxWidth);
-        final cardWidth = (constraints.maxWidth - 8 * (cols - 1)) / cols;
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.start,
-          children: [
-            for (final option in options)
-              SizedBox(
-                width: cardWidth,
-                child: _ChoiceCard(
-                  option: option,
-                  selected: option.id == selectedId,
-                  showHint: showHints,
-                  onTap: () => onSelect(option.id),
-                ),
-              ),
-          ],
-        );
-      },
+    final locale = Localizations.localeOf(context).languageCode;
+    return AdawyOptionCardGrid(
+      options: [
+        for (final option in options)
+          AdawyOptionCardData(
+            id: option.id,
+            label: option.label(locale),
+            hint: showHints ? option.hint(locale) : null,
+          ),
+      ],
+      selectedIds: {?selectedId},
+      onSelect: onSelect,
     );
   }
 }
@@ -68,114 +49,15 @@ class ExtrasStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cols = _optionColumns(constraints.maxWidth);
-        final cardWidth = (constraints.maxWidth - 8 * (cols - 1)) / cols;
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.start,
-          children: [
-            for (final option in buildOptions.extras)
-              SizedBox(
-                width: cardWidth,
-                child: _ChoiceCard(
-                  option: option,
-                  selected: selected.contains(option.id),
-                  multi: true,
-                  onTap: () => onToggle(option.id),
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _ChoiceCard extends StatelessWidget {
-  final BuildOption option;
-  final bool selected;
-  final bool multi;
-  final bool showHint;
-  final VoidCallback onTap;
-
-  const _ChoiceCard({
-    required this.option,
-    required this.selected,
-    required this.onTap,
-    this.multi = false,
-    this.showHint = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
-    final tt = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final hint = showHint ? option.hint(locale) : null;
-    final labelColor = selected
-        ? scheme.onSecondaryContainer
-        : scheme.onSurface;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: selected
-              ? scheme.secondaryContainer
-              : scheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? scheme.secondary : scheme.outlineVariant,
-            width: selected ? 1.6 : 1,
-          ),
-        ),
-        child: multi
-            ? Row(
-                children: [
-                  if (selected)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 6),
-                      child: Icon(
-                        Icons.check_circle_rounded,
-                        size: 18,
-                        color: scheme.secondary,
-                      ),
-                    ),
-                  Expanded(
-                    child: Text(
-                      option.label(locale),
-                      style: tt.titleSmall?.copyWith(color: labelColor),
-                    ),
-                  ),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    option.label(locale),
-                    style: tt.titleSmall?.copyWith(color: labelColor),
-                  ),
-                  if (hint != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      hint,
-                      style: tt.labelSmall?.copyWith(
-                        color: selected
-                            ? scheme.onSecondaryContainer
-                            : scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-      ),
+    return AdawyOptionCardGrid(
+      options: [
+        for (final option in buildOptions.extras)
+          AdawyOptionCardData(id: option.id, label: option.label(locale)),
+      ],
+      selectedIds: selected.toSet(),
+      onSelect: onToggle,
+      multi: true,
     );
   }
 }

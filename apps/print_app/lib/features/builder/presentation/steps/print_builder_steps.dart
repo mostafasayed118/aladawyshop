@@ -6,16 +6,6 @@ import 'package:flutter/material.dart';
 import '../../../../shared/domain/print_models.dart';
 import '../cubit/print_quote_cubit.dart';
 
-/// Option-card grid width for the LOCAL pane: 2 columns on mobile, 3 from
-/// tablet up (the wizard side panel already took its share of the window).
-/// LOCAL decision via LayoutBuilder + adawyGridColumns (responsive §4.7).
-int _optionColumns(double width) => adawyGridColumns(
-  width,
-  mobileColumns: 2,
-  tabletColumns: 3,
-  desktopColumns: 3,
-);
-
 /// Option-group steps (paper/size/finish/quantity) — single-select grid of
 /// option cards, data-driven over [PrintOptionGroup.options].
 class PrintChoiceStep extends StatelessWidget {
@@ -32,94 +22,18 @@ class PrintChoiceStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cols = _optionColumns(constraints.maxWidth);
-        final cardWidth = (constraints.maxWidth - 8 * (cols - 1)) / cols;
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.start,
-          children: [
-            for (final option in options)
-              SizedBox(
-                width: cardWidth,
-                child: _PrintChoiceCard(
-                  option: option,
-                  selected: option.id == selectedId,
-                  onTap: () => onSelect(option.id),
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _PrintChoiceCard extends StatelessWidget {
-  final PrintOption option;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _PrintChoiceCard({
-    required this.option,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
-    final tt = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final hint = option.hint(locale);
-    final labelColor = selected ? scheme.onSecondaryContainer : scheme.onSurface;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: selected
-              ? scheme.secondaryContainer
-              : scheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? scheme.secondary : scheme.outlineVariant,
-            width: selected ? 1.6 : 1,
+    return AdawyOptionCardGrid(
+      options: [
+        for (final option in options)
+          AdawyOptionCardData(
+            id: option.id,
+            label: option.label(locale),
+            hint: option.hint(locale),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // AHEM wrap-starvation lesson: test fonts render every char at
-            // full fontSize width — squeezed card texts ellipsize instead of
-            // wrapping into tall rows (no visual change on real devices).
-            Text(
-              option.label(locale),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tt.titleSmall?.copyWith(color: labelColor),
-            ),
-            if (hint != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                hint,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tt.labelSmall?.copyWith(
-                  color: selected
-                      ? scheme.onSecondaryContainer
-                      : scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+      ],
+      selectedIds: {?selectedId},
+      onSelect: onSelect,
     );
   }
 }
