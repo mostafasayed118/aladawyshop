@@ -1,11 +1,14 @@
-import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 
-/// FORK of pack_app's SubmitSuccessView (shared/widgets/submit_success_view.dart)
-/// — print-owned copy so the print flow never couples to pack's widget.
-/// Keep the two in visual sync by review, not import. Strings arrive
-/// resolved from l10n — this widget adds none.
-class PrintSubmitSuccessView extends StatelessWidget {
+import 'glass_card.dart';
+
+/// The submit-success body for fire-and-forget submission flows (quote
+/// builders, contact forms): centered icon, title, body, a reference
+/// GlassCard and primary/secondary actions. Hoisted to the kit once it
+/// gained its second consumer (pack → print, PRINT-BACKEND-SEAM) ending the
+/// documented print fork per governance §4.1. Strings arrive resolved from
+/// l10n — this widget adds none.
+class SubmitSuccessView extends StatelessWidget {
   final IconData icon;
   final String title;
   final String body;
@@ -16,7 +19,7 @@ class PrintSubmitSuccessView extends StatelessWidget {
   final String secondaryLabel;
   final VoidCallback onSecondary;
 
-  const PrintSubmitSuccessView({
+  const SubmitSuccessView({
     super.key,
     required this.icon,
     required this.title,

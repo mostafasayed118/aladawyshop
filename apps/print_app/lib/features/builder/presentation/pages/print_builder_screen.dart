@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/data/mock_options.dart';
-import '../../../../shared/widgets/print_submit_success_view.dart';
 import '../cubit/print_quote_cubit.dart';
 import '../steps/print_builder_steps.dart';
 import '../widgets/print_step_progress_header.dart';
@@ -113,9 +112,9 @@ class _PrintBuilderScreenState extends State<PrintBuilderScreen> {
   }
 }
 
-/// In-tab success view swap — the forked print copy of SubmitSuccessView
-/// with this flow's icon + strings. Copy says only that the REQUEST was
-/// sent; nothing implies a human received it.
+/// In-tab success view swap — the SHARED kit [SubmitSuccessView] with this
+/// flow's icon + strings (the print fork ended PRINT-BACKEND-SEAM). Copy
+/// says only that the REQUEST was sent; nothing implies a human received it.
 class _PrintSuccessBody extends StatelessWidget {
   final PrintQuoteState state;
   final VoidCallback onNewQuote;
@@ -130,7 +129,7 @@ class _PrintSuccessBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    return PrintSubmitSuccessView(
+    return SubmitSuccessView(
       icon: Icons.check_circle_rounded,
       title: str.printSuccessTitle,
       body: str.printSuccessBody,

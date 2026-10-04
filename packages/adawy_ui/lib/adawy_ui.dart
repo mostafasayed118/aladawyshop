@@ -31,6 +31,7 @@ export 'widgets/adawy_not_found.dart';
 export 'widgets/adawy_pill.dart';
 export 'widgets/adawy_scaffold.dart';
 export 'widgets/adawy_spec_card.dart';
+export 'widgets/adawy_submit_success_view.dart';
 export 'widgets/delivery_slot_tile.dart';
 export 'widgets/glass_card.dart';
 export 'widgets/price_tiers_card.dart';
