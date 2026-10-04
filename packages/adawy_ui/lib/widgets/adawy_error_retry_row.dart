@@ -75,7 +75,22 @@ class AdawyErrorRetryRow extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.sm),
         if (actionLabel != null)
-          FilledButton.tonal(onPressed: onRetry, child: Text(actionLabel!)),
+          // Unflexed but CLAMPED: a flexed slot would steal half the free
+          // space from the message's Expanded (both flex:1 — proven by the
+          // golden). The maxWidth clamp + single-line ellipsis is what keeps
+          // the row overflow-safe at large textScale: the label truncates
+          // instead of blowing the row on narrow surfaces.
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 180),
+            child: FilledButton.tonal(
+              onPressed: onRetry,
+              child: Text(
+                actionLabel!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
       ],
     );
   }

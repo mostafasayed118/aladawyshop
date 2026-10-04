@@ -41,7 +41,13 @@ class AdawyNotFoundView extends StatelessWidget {
             color: scheme.onSurfaceVariant,
           ),
           const SizedBox(height: AppSpacing.md),
-          Text(message, style: tt.bodyLarge, textAlign: TextAlign.center),
+          Text(
+            message,
+            style: tt.bodyLarge,
+            textAlign: TextAlign.center,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+          ),
           if (code != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
@@ -51,7 +57,14 @@ class AdawyNotFoundView extends StatelessWidget {
           ],
           if (actionLabel != null) ...[
             const SizedBox(height: AppSpacing.md),
-            FilledButton.tonal(onPressed: onAction, child: Text(actionLabel!)),
+            FilledButton.tonal(
+              onPressed: onAction,
+              child: Text(
+                actionLabel!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ],
       ),

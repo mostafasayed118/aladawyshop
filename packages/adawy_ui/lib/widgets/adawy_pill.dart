@@ -43,6 +43,8 @@ class AdawyPill extends StatelessWidget {
             fontSize: 10,
             fontWeight: FontWeight.w800,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       );
     }
@@ -61,6 +63,8 @@ class AdawyPill extends StatelessWidget {
             fontSize: 10,
             fontWeight: FontWeight.w800,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       );
     }
@@ -70,7 +74,12 @@ class AdawyPill extends StatelessWidget {
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(99),
       ),
-      child: Text(label, style: tt.labelMedium?.copyWith(color: color)),
+      child: Text(
+        label,
+        style: tt.labelMedium?.copyWith(color: color),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
   }
 }

@@ -79,7 +79,14 @@ class AdawyEmptyState extends StatelessWidget {
           ),
           if (actionLabel != null) ...[
             const SizedBox(height: AppSpacing.lg),
-            FilledButton.tonal(onPressed: onAction, child: Text(actionLabel!)),
+            FilledButton.tonal(
+              onPressed: onAction,
+              child: Text(
+                actionLabel!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ],
       ),
