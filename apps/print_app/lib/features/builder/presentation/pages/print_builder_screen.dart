@@ -219,6 +219,14 @@ class _PrintWizard extends StatelessWidget {
                   style: tt.bodySmall?.copyWith(color: scheme.error),
                   textAlign: TextAlign.center,
                 ),
+                // Explicit retry on the existing failure surface — submit
+                // only fires from the contact step (earlier steps keep the
+                // text-only error; next() clears it via clearFailure).
+                if (isLast)
+                  TextButton(
+                    onPressed: state.isSubmitting ? null : cubit.submit,
+                    child: Text(str.commonRetry),
+                  ),
               ],
               const SizedBox(height: 8),
               Row(
