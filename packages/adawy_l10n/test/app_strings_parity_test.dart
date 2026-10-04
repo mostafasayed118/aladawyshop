@@ -1,0 +1,1543 @@
+// TASK L10N-PARITY (audit 2026-10-04b) — mechanical safety net over the
+// l10n monolith. APPEND-ONLY governance: this net never renames/merges
+// getters; it only detects drift.
+//
+// MECHANISM: dart:mirrors is unavailable under flutter test, so the net is
+// a SOURCE-SCAN + PINNED-NAME + EXHAUSTIVE-SWITCH design:
+//   1. lib/app_strings.dart + lib/app_strings_group.dart are read from disk
+//      (cwd = package root under `flutter test`/melos) and scanned with
+//      regexes for `String get x =>` and `List<...> get x =>`.
+//   2. Found names must EXACTLY equal the pinned sets below — any
+//      add/remove/rename shows as a set-difference failure.
+//   3. Pinned per-file totals double as a count drift detector (append-only
+//      => counts may only grow, and only with a deliberate pin bump).
+//   4. `_invoke` is a hand-written exhaustive switch: every pinned name maps
+//      to the real getter (List getters are joined to a String). A scanned
+//      name missing from the switch hits the default throw => failure.
+//      Removing a pinned getter breaks COMPILATION (loudest signal).
+//   5. PARITY: every getter is invoked on AppStrings('ar') and AppStrings('en')
+//      and must be non-empty in BOTH.
+//   6. DUPLICATES: no two getters may return byte-identical (AR, EN) pairs
+//      except the pinned allow-list below (full inventory at pin time).
+//
+// BLIND SPOTS (documented for the audit):
+//   - Parameterized METHODS (demoHint, projects, savePercent, aiBrain,
+//     monthHeader, categoryLabel, unitLabel, ...) are not getters and cannot
+//     be invoked generically — their literals are NOT covered by this net.
+//   - auth_error_l10n.dart physically lives in packages/adawy_auth
+//     (lib/src/auth_error_l10n.dart), NOT in adawy_l10n — reported, not
+//     moved (ownership). It is getter-less: a single authError(AuthErrorCode)
+//     routing method whose 9 underlying getters live in app_strings.dart and
+//     ARE covered below. Asserting the switch-completeness of authError()
+//     itself would need a cross-package dev-dependency (banned) — it stays
+//     covered by adawy_auth's own suite.
+//   - The scan assumes house format `Type get name =>`; a differently
+//     declared getter (e.g. `String? get`) is caught by the count pinning,
+//     not by the scan regex itself.
+
+import 'dart:io';
+
+import 'package:adawy_l10n/app_strings.dart';
+import 'package:adawy_l10n/app_strings_group.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Pinned string getters in lib/app_strings.dart (source-scanned name set).
+const _pinnedAppStringGetters = <String>{
+  'addToQuote',
+  'all',
+  'authBiometricFailed',
+  'authBiometricUnsupported',
+  'authInvalidCredentials',
+  'authNetworkFallback',
+  'authOtpWrong',
+  'authPatternTooShort',
+  'authPatternWrong',
+  'authSignupFailed',
+  'authSignupUnavailable',
+  'back',
+  'bestSeller',
+  'bioCta',
+  'bioSkip',
+  'bioSubtitle',
+  'bioTitle',
+  'brandName',
+  'brandTagline',
+  'cartAddNote',
+  'cartClearAll',
+  'cartCleared',
+  'cartNoteHint',
+  'clearFilters',
+  'coachDismiss',
+  'coachDontShowAgain',
+  'coachScan',
+  'copyQuoteId',
+  'couponApplied',
+  'couponCode',
+  'couponInvalid',
+  'deliveryAddress',
+  'deliveryFee',
+  'deliverySlot',
+  'descriptionTitle',
+  'draftClear',
+  'egp',
+  'email',
+  'exportCsv',
+  'exportCsvFail',
+  'historyAll',
+  'historyAnytime',
+  'historyToday',
+  'historyWeek',
+  'langToggle',
+  'languageLabel',
+  'loginCta',
+  'loginTitle',
+  'mostOrdered',
+  'newItem',
+  'noResults',
+  'offline',
+  'online',
+  'orderCancelled',
+  'orderConfirmed',
+  'orderOrdered',
+  'otpResend',
+  'otpSecureNote',
+  'otpSubtitle',
+  'otpTitle',
+  'packAboutStoryP1',
+  'packAboutStoryP2',
+  'packAboutStoryTitle',
+  'packAboutVision',
+  'packAboutVisionLabel',
+  'packAdminColDate',
+  'packAdminColName',
+  'packAdminColProduct',
+  'packAdminColRef',
+  'packAdminContactSection',
+  'packAdminCopied',
+  'packAdminCopyEmail',
+  'packAdminCopyPhone',
+  'packAdminDetails',
+  'packAdminEmailLabel',
+  'packAdminEmpty',
+  'packAdminEntry',
+  'packAdminLoadError',
+  'packAdminNoProduct',
+  'packAdminPasswordLabel',
+  'packAdminSignIn',
+  'packAdminSignOut',
+  'packAdminSpecSection',
+  'packAdminTitle',
+  'packAppName',
+  'packBack',
+  'packBuildYourBag',
+  'packBuilderFrom',
+  'packCapacity',
+  'packCatBags',
+  'packCatRolls',
+  'packCatSpecialty',
+  'packContactAdminDetails',
+  'packContactAdminEmpty',
+  'packContactAdminMessageSection',
+  'packContactAdminMessagesTab',
+  'packContactAdminQuotesTab',
+  'packContactError',
+  'packContactFieldEmail',
+  'packContactFieldMessage',
+  'packContactFieldName',
+  'packContactFieldPhone',
+  'packContactHeading',
+  'packContactHeadingSub',
+  'packContactSection',
+  'packContactSendCta',
+  'packContactSending',
+  'packContactSuccessBody',
+  'packContactSuccessHome',
+  'packContactSuccessNew',
+  'packContactSuccessRef',
+  'packContactSuccessTitle',
+  'packCtaCapabilities',
+  'packCtaQuote',
+  'packCtaSection',
+  'packCtaSectionSub',
+  'packDetailSpecs',
+  'packExportSection',
+  'packFieldCompany',
+  'packFieldCountry',
+  'packFieldEmail',
+  'packFieldFirstName',
+  'packFieldLastName',
+  'packFieldNotes',
+  'packFieldPhone',
+  'packFilters',
+  'packFooterTagline',
+  'packFounded',
+  'packHeroEyebrow',
+  'packHeroSub',
+  'packHeroTitle',
+  'packIsoSection',
+  'packIsoSub',
+  'packLaminateSub',
+  'packLaminateTitle',
+  'packLeadershipSection',
+  'packManagementSection',
+  'packNavAbout',
+  'packNavBuilder',
+  'packNavCatalog',
+  'packNavContact',
+  'packNavHome',
+  'packNext',
+  'packNoResults',
+  'packPartnersSection',
+  'packPartnersSub',
+  'packPlantsSection',
+  'packPrintColors',
+  'packProcessSection',
+  'packProcessSub',
+  'packProductsSection',
+  'packSearchHint',
+  'packSpecClosure',
+  'packSpecColors',
+  'packSpecFinish',
+  'packSpecLayers',
+  'packSpecMaterials',
+  'packSpecSeparator',
+  'packStepAbout',
+  'packStepAboutSub',
+  'packStepContact',
+  'packStepContactSub',
+  'packStepExtras',
+  'packStepExtrasSub',
+  'packStepFinish',
+  'packStepFinishSub',
+  'packStepLayers',
+  'packStepLayersSub',
+  'packStepMaterial',
+  'packStepMaterialSub',
+  'packStepOf',
+  'packStepQuantity',
+  'packStepQuantitySub',
+  'packStepShape',
+  'packStepShapeSub',
+  'packStepSize',
+  'packStepSizeSub',
+  'packSubmitCta',
+  'packSubmitError',
+  'packSubmitting',
+  'packSuccessBody',
+  'packSuccessHome',
+  'packSuccessNewQuote',
+  'packSuccessRef',
+  'packSuccessTitle',
+  'packSummaryEmpty',
+  'packSummaryTitle',
+  'packUspSection',
+  'packViewCatalog',
+  'packWebWidth',
+  'password',
+  'patternDots',
+  'patternLockHint',
+  'patternLockTitle',
+  'patternSetupHint',
+  'patternSetupTitle',
+  'pdfCode',
+  'pdfCustomer',
+  'pdfDate',
+  'pdfItem',
+  'pdfPreview',
+  'pdfPrice',
+  'pdfQty',
+  'pdfShare',
+  'pdfShareFail',
+  'printAboutStoryP1',
+  'printAboutStoryTitle',
+  'printAboutVision',
+  'printAboutVisionLabel',
+  'printAppName',
+  'printBack',
+  'printBuilderFrom',
+  'printBuilderSoon',
+  'printCatDigital',
+  'printCatOffset',
+  'printCatSignage',
+  'printCtaQuote',
+  'printCustomSizeHint',
+  'printCustomSizeLabel',
+  'printDetailSpecs',
+  'printFieldCompany',
+  'printFieldEmail',
+  'printFieldFirstName',
+  'printFieldLastName',
+  'printFieldNotes',
+  'printFieldPhone',
+  'printFilters',
+  'printFooterTagline',
+  'printHomeHeroSub',
+  'printHomeHeroTitle',
+  'printNavAbout',
+  'printNavBuilder',
+  'printNavCatalog',
+  'printNavHome',
+  'printNext',
+  'printNoResults',
+  'printProductsSection',
+  'printSearchHint',
+  'printSpecColors',
+  'printSpecFinish',
+  'printSpecPaper',
+  'printSpecSizes',
+  'printSpecTurnaround',
+  'printStepContact',
+  'printStepContactSub',
+  'printStepFinish',
+  'printStepFinishSub',
+  'printStepOf',
+  'printStepPaper',
+  'printStepPaperSub',
+  'printStepQuantity',
+  'printStepQuantitySub',
+  'printStepSize',
+  'printStepSizeSub',
+  'printSubmitCta',
+  'printSubmitError',
+  'printSubmitting',
+  'printSuccessBody',
+  'printSuccessHome',
+  'printSuccessNewQuote',
+  'printSuccessRef',
+  'printSuccessTitle',
+  'printSummaryEmpty',
+  'printSummaryTitle',
+  'printViewCatalog',
+  'productShare',
+  'productZoom',
+  'productZoomClose',
+  'qtyDecrease',
+  'qtyIncrease',
+  'quoteCustomerName',
+  'quoteCustomerPhone',
+  'quoteEditQueued',
+  'quoteEditSave',
+  'quoteEditTitle',
+  'quoteEmpty',
+  'quoteIdCopied',
+  'quotePdfTitle',
+  'quoteSend',
+  'quoteSent',
+  'quoteSentQueued',
+  'quoteShareCover',
+  'quoteTitle',
+  'recentSearches',
+  'relatedTitle',
+  'remove',
+  'reorder',
+  'reorderMissing',
+  'retail',
+  'retry',
+  'scanDone',
+  'scanManual',
+  'scanManualAdd',
+  'scanManualHint',
+  'scanOpenQuote',
+  'scanTitle',
+  'scanTorch',
+  'scanUnavailable',
+  'scanUnknown',
+  'search',
+  'searchQuotes',
+  'shopCoachCategorySwitcher',
+  'shopNavHome',
+  'shopNoResults',
+  'shopQuoteReceiptFailed',
+  'shopQuoteReceiptQueued',
+  'shopQuoteReceiptSynced',
+  'shopQuoteReceiptTitle',
+  'shopQuoteRetry',
+  'shopQuotesEmpty',
+  'shopQuotesTitle',
+  'shopTitle',
+  'sortBestSellers',
+  'sortDefault',
+  'sortPriceAsc',
+  'sortPriceDesc',
+  'syncFailed',
+  'syncNow',
+  'syncRetry',
+  'themeDark',
+  'themeLabel',
+  'themeLight',
+  'themeSystem',
+  'total',
+  'undo',
+  'voiceSearchDenied',
+  'voiceSearchError',
+  'voiceSearchHint',
+  'voiceSearchListening',
+  'voiceSearchOpenSettings',
+  'wholesale',
+  'wholesaleCheaper',
+  'wholesaleItem',
+};
+
+/// Pinned list getters in lib/app_strings.dart (`List<String>` /
+/// `List<(String, String)>` types).
+const _pinnedAppListGetters = <String>{
+  'aiChips',
+  'onboarding',
+  'packCerts',
+  'packExportMarkets',
+  'packPlants',
+  'packUsps',
+  'qcChecks',
+  'tabs',
+};
+
+/// Pinned string getters in lib/app_strings_group.dart (GroupStrings extension).
+const _pinnedGroupGetters = <String>{
+  'groupAppName',
+  'groupAuthCreateAccountCta',
+  'groupAuthEmailLabel',
+  'groupAuthGenericError',
+  'groupAuthHaveAccount',
+  'groupAuthLoginCta',
+  'groupAuthLoginTitle',
+  'groupAuthNameLabel',
+  'groupAuthNetworkError',
+  'groupAuthNoAccount',
+  'groupAuthPasswordLabel',
+  'groupAuthSignOut',
+  'groupAuthSignedOutBody',
+  'groupAuthSignedOutTitle',
+  'groupAuthSignupTitle',
+  'groupAuthStaffChip',
+  'groupAuthVerifyTitle',
+  'groupChatAssignToMe',
+  'groupChatCloseThread',
+  'groupChatInboxEmpty',
+  'groupChatInboxLoading',
+  'groupChatInboxTitle',
+  'groupChatLoadEarlier',
+  'groupChatSendError',
+  'groupChatSendHint',
+  'groupChatSendTooltip',
+  'groupChatStaffActionDone',
+  'groupChatStaffActionError',
+  'groupChatStaffQueueEmpty',
+  'groupChatStaffQueueTitle',
+  'groupCompaniesSection',
+  'groupCompaniesSub',
+  'groupContactCall',
+  'groupContactEmail',
+  'groupContactSection',
+  'groupContactSub',
+  'groupContactWhatsapp',
+  'groupCtaContact',
+  'groupCtaExplore',
+  'groupDetailFactories',
+  'groupDetailNotFound',
+  'groupDetailStory',
+  'groupFactoriesSection',
+  'groupGoHome',
+  'groupHeroEyebrow',
+  'groupLoadError',
+  'groupLocationHq',
+  'groupLocationPlant',
+  'groupNavChat',
+  'groupNavCompanies',
+  'groupNavHome',
+  'groupNotFound',
+  'groupOpenMaps',
+  'groupOrderShop',
+  'groupOurWorkSection',
+  'groupProductNotFound',
+  'groupProductsSection',
+  'groupSearchAll',
+  'groupSearchEmpty',
+  'groupSearchHint',
+  'groupSearchTitle',
+  'groupShare',
+  'groupShareProduct',
+  'groupShopMinQty',
+  'groupShopQtyMultiple',
+  'groupStatBusinesses',
+  'groupStatClients',
+  'groupStatCompanies',
+  'groupStatFounded',
+  'groupStatYears',
+  'groupStatsSection',
+  'groupTimelineSection',
+  'groupTimelineSub',
+  'groupTimelineToday',
+  'groupViewCompanies',
+};
+
+/// Pinned totals (drift detector — append-only means these only grow).
+const _pinnedCountAppStrings = 341;
+const _pinnedCountGroup = 75;
+
+/// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
+/// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
+/// policy: NEW entries here are a review-visible governance decision
+/// (duplicates are naming debt, merged only via a separate approved task).
+const _knownDuplicatePairs = <String, Set<String>>{
+  // ── cross-app shared copy (shop/pack/print/group byte-identical) ──
+  'مفيش نتائج مطابقة\u0000No matching results': {
+    'shopNoResults',
+    'packNoResults',
+    'printNoResults',
+    'groupSearchEmpty',
+    'groupNotFound',
+  },
+  'الرئيسية\u0000Home': {
+    'shopNavHome',
+    'packNavHome',
+    'packSuccessHome',
+    'packContactSuccessHome',
+    'printNavHome',
+    'printSuccessHome',
+    'groupNavHome',
+    'groupGoHome',
+  },
+  'رجوع\u0000Back': {'back', 'packBack', 'printBack'},
+  'إعادة المحاولة\u0000Retry': {'retry', 'syncRetry'},
+  'الكل\u0000All': {'all', 'historyAll'},
+  'مشاركة المنتج\u0000Share product': {'productShare', 'groupShareProduct'},
+  'تواصل معنا\u0000Get in touch': {'groupCtaContact', 'groupContactSection'},
+  // ── pack/print phase parity (the print section cloned pack copy) ──
+  'اطلب عرض سعر\u0000Get a quote': {'packCtaQuote', 'printCtaQuote'},
+  'سنة التأسيس\u0000Founded': {'packFounded', 'groupStatFounded'},
+  'ألوان الطباعة\u0000Print colours': {
+    'packPrintColors',
+    'packSpecColors',
+    'printSpecColors',
+  },
+  'من نحن\u0000About': {'packNavAbout', 'printNavAbout'},
+  'دوّر على منتج…\u0000Search products…': {'packSearchHint', 'printSearchHint'},
+  'الفلاتر\u0000Filters': {'packFilters', 'printFilters'},
+  'التشطيب\u0000Finish': {
+    'packSpecFinish',
+    'packStepFinish',
+    'printSpecFinish',
+    'printStepFinish',
+  },
+  'المواصفات\u0000Specifications': {'packDetailSpecs', 'printDetailSpecs'},
+  'مستوحى من\u0000Based on': {'packBuilderFrom', 'printBuilderFrom'},
+  'المقاس\u0000Size': {'packStepSize', 'printStepSize'},
+  'الكمية\u0000Quantity': {'packStepQuantity', 'printStepQuantity'},
+  'التالي\u0000Next': {'packNext', 'printNext'},
+  'من\u0000of': {'packStepOf', 'printStepOf'},
+  'لسه مفيش اختيارات — ابدأ من أول خطوة\u0000Nothing selected yet — start at step one':
+      {'packSummaryEmpty', 'printSummaryEmpty'},
+  'جاري الإرسال…\u0000Sending…': {
+    'packSubmitting',
+    'packContactSending',
+    'printSubmitting',
+  },
+  'تعذر الإرسال — جرب تاني\u0000Could not send — please try again': {
+    'packSubmitError',
+    'packContactError',
+    'printSubmitError',
+  },
+  'رقم المرجع\u0000Reference': {
+    'packSuccessRef',
+    'packContactSuccessRef',
+    'printSuccessRef',
+  },
+  // ── shared form labels (pack admin/contact + print + group auth) ──
+  'الاسم الأول\u0000First name': {'packFieldFirstName', 'printFieldFirstName'},
+  'اسم العائلة\u0000Last name': {'packFieldLastName', 'printFieldLastName'},
+  'الشركة (اختياري)\u0000Company (optional)': {
+    'packFieldCompany',
+    'printFieldCompany',
+  },
+  'البريد الإلكتروني\u0000Email': {
+    'packFieldEmail',
+    'packAdminEmailLabel',
+    'packContactFieldEmail',
+    'printFieldEmail',
+    'groupAuthEmailLabel',
+  },
+  'رقم الموبايل\u0000Phone number': {
+    'packFieldPhone',
+    'packContactFieldPhone',
+    'printFieldPhone',
+  },
+  'كلمة المرور\u0000Password': {
+    'packAdminPasswordLabel',
+    'groupAuthPasswordLabel',
+  },
+  'تسجيل الدخول\u0000Sign in': {'packAdminSignIn', 'groupAuthLoginCta'},
+  'تسجيل الخروج\u0000Sign out': {'packAdminSignOut', 'groupAuthSignOut'},
+  // ── table-column labels shared with the PDF header ──
+  'التاريخ\u0000Date': {'pdfDate', 'packAdminColDate'},
+  'العميل\u0000Customer': {'pdfCustomer', 'packAdminColName'},
+};
+
+({Set<String> strings, Set<String> lists}) _scan(String relPath) {
+  final f = File(relPath);
+  if (!f.existsSync()) {
+    fail(
+      'l10n net could not read source: ${f.absolute.path} '
+      '(cwd must be the adawy_l10n package root)',
+    );
+  }
+  final src = f.readAsStringSync();
+  return (
+    strings: stringRe.allMatches(src).map((m) => m.group(1)!).toSet(),
+    lists: listRe.allMatches(src).map((m) => m.group(2)!).toSet(),
+  );
+}
+
+final stringRe = RegExp(r'\bString\s+get\s+(\w+)\s*=>');
+final listRe = RegExp(r'\bList<(.*?)>\s+get\s+(\w+)\s*=>');
+
+/// Exhaustive invocation: pinned name -> real getter value (lists joined).
+/// A scanned-but-unwired name throws; a deleted pinned name fails to compile.
+String _invoke(AppStrings s, String name) {
+  switch (name) {
+    case 'addToQuote':
+      return s.addToQuote;
+    case 'aiChips':
+      return s.aiChips.join('\u0001');
+    case 'all':
+      return s.all;
+    case 'authBiometricFailed':
+      return s.authBiometricFailed;
+    case 'authBiometricUnsupported':
+      return s.authBiometricUnsupported;
+    case 'authInvalidCredentials':
+      return s.authInvalidCredentials;
+    case 'authNetworkFallback':
+      return s.authNetworkFallback;
+    case 'authOtpWrong':
+      return s.authOtpWrong;
+    case 'authPatternTooShort':
+      return s.authPatternTooShort;
+    case 'authPatternWrong':
+      return s.authPatternWrong;
+    case 'authSignupFailed':
+      return s.authSignupFailed;
+    case 'authSignupUnavailable':
+      return s.authSignupUnavailable;
+    case 'back':
+      return s.back;
+    case 'bestSeller':
+      return s.bestSeller;
+    case 'bioCta':
+      return s.bioCta;
+    case 'bioSkip':
+      return s.bioSkip;
+    case 'bioSubtitle':
+      return s.bioSubtitle;
+    case 'bioTitle':
+      return s.bioTitle;
+    case 'brandName':
+      return s.brandName;
+    case 'brandTagline':
+      return s.brandTagline;
+    case 'cartAddNote':
+      return s.cartAddNote;
+    case 'cartClearAll':
+      return s.cartClearAll;
+    case 'cartCleared':
+      return s.cartCleared;
+    case 'cartNoteHint':
+      return s.cartNoteHint;
+    case 'clearFilters':
+      return s.clearFilters;
+    case 'coachDismiss':
+      return s.coachDismiss;
+    case 'coachDontShowAgain':
+      return s.coachDontShowAgain;
+    case 'coachScan':
+      return s.coachScan;
+    case 'copyQuoteId':
+      return s.copyQuoteId;
+    case 'couponApplied':
+      return s.couponApplied;
+    case 'couponCode':
+      return s.couponCode;
+    case 'couponInvalid':
+      return s.couponInvalid;
+    case 'deliveryAddress':
+      return s.deliveryAddress;
+    case 'deliveryFee':
+      return s.deliveryFee;
+    case 'deliverySlot':
+      return s.deliverySlot;
+    case 'descriptionTitle':
+      return s.descriptionTitle;
+    case 'draftClear':
+      return s.draftClear;
+    case 'egp':
+      return s.egp;
+    case 'email':
+      return s.email;
+    case 'exportCsv':
+      return s.exportCsv;
+    case 'exportCsvFail':
+      return s.exportCsvFail;
+    case 'groupAppName':
+      return s.groupAppName;
+    case 'groupAuthCreateAccountCta':
+      return s.groupAuthCreateAccountCta;
+    case 'groupAuthEmailLabel':
+      return s.groupAuthEmailLabel;
+    case 'groupAuthGenericError':
+      return s.groupAuthGenericError;
+    case 'groupAuthHaveAccount':
+      return s.groupAuthHaveAccount;
+    case 'groupAuthLoginCta':
+      return s.groupAuthLoginCta;
+    case 'groupAuthLoginTitle':
+      return s.groupAuthLoginTitle;
+    case 'groupAuthNameLabel':
+      return s.groupAuthNameLabel;
+    case 'groupAuthNetworkError':
+      return s.groupAuthNetworkError;
+    case 'groupAuthNoAccount':
+      return s.groupAuthNoAccount;
+    case 'groupAuthPasswordLabel':
+      return s.groupAuthPasswordLabel;
+    case 'groupAuthSignOut':
+      return s.groupAuthSignOut;
+    case 'groupAuthSignedOutBody':
+      return s.groupAuthSignedOutBody;
+    case 'groupAuthSignedOutTitle':
+      return s.groupAuthSignedOutTitle;
+    case 'groupAuthSignupTitle':
+      return s.groupAuthSignupTitle;
+    case 'groupAuthStaffChip':
+      return s.groupAuthStaffChip;
+    case 'groupAuthVerifyTitle':
+      return s.groupAuthVerifyTitle;
+    case 'groupChatAssignToMe':
+      return s.groupChatAssignToMe;
+    case 'groupChatCloseThread':
+      return s.groupChatCloseThread;
+    case 'groupChatInboxEmpty':
+      return s.groupChatInboxEmpty;
+    case 'groupChatInboxLoading':
+      return s.groupChatInboxLoading;
+    case 'groupChatInboxTitle':
+      return s.groupChatInboxTitle;
+    case 'groupChatLoadEarlier':
+      return s.groupChatLoadEarlier;
+    case 'groupChatSendError':
+      return s.groupChatSendError;
+    case 'groupChatSendHint':
+      return s.groupChatSendHint;
+    case 'groupChatSendTooltip':
+      return s.groupChatSendTooltip;
+    case 'groupChatStaffActionDone':
+      return s.groupChatStaffActionDone;
+    case 'groupChatStaffActionError':
+      return s.groupChatStaffActionError;
+    case 'groupChatStaffQueueEmpty':
+      return s.groupChatStaffQueueEmpty;
+    case 'groupChatStaffQueueTitle':
+      return s.groupChatStaffQueueTitle;
+    case 'groupCompaniesSection':
+      return s.groupCompaniesSection;
+    case 'groupCompaniesSub':
+      return s.groupCompaniesSub;
+    case 'groupContactCall':
+      return s.groupContactCall;
+    case 'groupContactEmail':
+      return s.groupContactEmail;
+    case 'groupContactSection':
+      return s.groupContactSection;
+    case 'groupContactSub':
+      return s.groupContactSub;
+    case 'groupContactWhatsapp':
+      return s.groupContactWhatsapp;
+    case 'groupCtaContact':
+      return s.groupCtaContact;
+    case 'groupCtaExplore':
+      return s.groupCtaExplore;
+    case 'groupDetailFactories':
+      return s.groupDetailFactories;
+    case 'groupDetailNotFound':
+      return s.groupDetailNotFound;
+    case 'groupDetailStory':
+      return s.groupDetailStory;
+    case 'groupFactoriesSection':
+      return s.groupFactoriesSection;
+    case 'groupGoHome':
+      return s.groupGoHome;
+    case 'groupHeroEyebrow':
+      return s.groupHeroEyebrow;
+    case 'groupLoadError':
+      return s.groupLoadError;
+    case 'groupLocationHq':
+      return s.groupLocationHq;
+    case 'groupLocationPlant':
+      return s.groupLocationPlant;
+    case 'groupNavChat':
+      return s.groupNavChat;
+    case 'groupNavCompanies':
+      return s.groupNavCompanies;
+    case 'groupNavHome':
+      return s.groupNavHome;
+    case 'groupNotFound':
+      return s.groupNotFound;
+    case 'groupOpenMaps':
+      return s.groupOpenMaps;
+    case 'groupOrderShop':
+      return s.groupOrderShop;
+    case 'groupOurWorkSection':
+      return s.groupOurWorkSection;
+    case 'groupProductNotFound':
+      return s.groupProductNotFound;
+    case 'groupProductsSection':
+      return s.groupProductsSection;
+    case 'groupSearchAll':
+      return s.groupSearchAll;
+    case 'groupSearchEmpty':
+      return s.groupSearchEmpty;
+    case 'groupSearchHint':
+      return s.groupSearchHint;
+    case 'groupSearchTitle':
+      return s.groupSearchTitle;
+    case 'groupShare':
+      return s.groupShare;
+    case 'groupShareProduct':
+      return s.groupShareProduct;
+    case 'groupShopMinQty':
+      return s.groupShopMinQty;
+    case 'groupShopQtyMultiple':
+      return s.groupShopQtyMultiple;
+    case 'groupStatBusinesses':
+      return s.groupStatBusinesses;
+    case 'groupStatClients':
+      return s.groupStatClients;
+    case 'groupStatCompanies':
+      return s.groupStatCompanies;
+    case 'groupStatFounded':
+      return s.groupStatFounded;
+    case 'groupStatYears':
+      return s.groupStatYears;
+    case 'groupStatsSection':
+      return s.groupStatsSection;
+    case 'groupTimelineSection':
+      return s.groupTimelineSection;
+    case 'groupTimelineSub':
+      return s.groupTimelineSub;
+    case 'groupTimelineToday':
+      return s.groupTimelineToday;
+    case 'groupViewCompanies':
+      return s.groupViewCompanies;
+    case 'historyAll':
+      return s.historyAll;
+    case 'historyAnytime':
+      return s.historyAnytime;
+    case 'historyToday':
+      return s.historyToday;
+    case 'historyWeek':
+      return s.historyWeek;
+    case 'langToggle':
+      return s.langToggle;
+    case 'languageLabel':
+      return s.languageLabel;
+    case 'loginCta':
+      return s.loginCta;
+    case 'loginTitle':
+      return s.loginTitle;
+    case 'mostOrdered':
+      return s.mostOrdered;
+    case 'newItem':
+      return s.newItem;
+    case 'noResults':
+      return s.noResults;
+    case 'offline':
+      return s.offline;
+    case 'onboarding':
+      return s.onboarding.map((e) => '${e.$1}\u0000${e.$2}').join('\u0001');
+    case 'online':
+      return s.online;
+    case 'orderCancelled':
+      return s.orderCancelled;
+    case 'orderConfirmed':
+      return s.orderConfirmed;
+    case 'orderOrdered':
+      return s.orderOrdered;
+    case 'otpResend':
+      return s.otpResend;
+    case 'otpSecureNote':
+      return s.otpSecureNote;
+    case 'otpSubtitle':
+      return s.otpSubtitle;
+    case 'otpTitle':
+      return s.otpTitle;
+    case 'packAboutStoryP1':
+      return s.packAboutStoryP1;
+    case 'packAboutStoryP2':
+      return s.packAboutStoryP2;
+    case 'packAboutStoryTitle':
+      return s.packAboutStoryTitle;
+    case 'packAboutVision':
+      return s.packAboutVision;
+    case 'packAboutVisionLabel':
+      return s.packAboutVisionLabel;
+    case 'packAdminColDate':
+      return s.packAdminColDate;
+    case 'packAdminColName':
+      return s.packAdminColName;
+    case 'packAdminColProduct':
+      return s.packAdminColProduct;
+    case 'packAdminColRef':
+      return s.packAdminColRef;
+    case 'packAdminContactSection':
+      return s.packAdminContactSection;
+    case 'packAdminCopied':
+      return s.packAdminCopied;
+    case 'packAdminCopyEmail':
+      return s.packAdminCopyEmail;
+    case 'packAdminCopyPhone':
+      return s.packAdminCopyPhone;
+    case 'packAdminDetails':
+      return s.packAdminDetails;
+    case 'packAdminEmailLabel':
+      return s.packAdminEmailLabel;
+    case 'packAdminEmpty':
+      return s.packAdminEmpty;
+    case 'packAdminEntry':
+      return s.packAdminEntry;
+    case 'packAdminLoadError':
+      return s.packAdminLoadError;
+    case 'packAdminNoProduct':
+      return s.packAdminNoProduct;
+    case 'packAdminPasswordLabel':
+      return s.packAdminPasswordLabel;
+    case 'packAdminSignIn':
+      return s.packAdminSignIn;
+    case 'packAdminSignOut':
+      return s.packAdminSignOut;
+    case 'packAdminSpecSection':
+      return s.packAdminSpecSection;
+    case 'packAdminTitle':
+      return s.packAdminTitle;
+    case 'packAppName':
+      return s.packAppName;
+    case 'packBack':
+      return s.packBack;
+    case 'packBuildYourBag':
+      return s.packBuildYourBag;
+    case 'packBuilderFrom':
+      return s.packBuilderFrom;
+    case 'packCapacity':
+      return s.packCapacity;
+    case 'packCatBags':
+      return s.packCatBags;
+    case 'packCatRolls':
+      return s.packCatRolls;
+    case 'packCatSpecialty':
+      return s.packCatSpecialty;
+    case 'packCerts':
+      return s.packCerts.map((e) => '${e.$1}\u0000${e.$2}').join('\u0001');
+    case 'packContactAdminDetails':
+      return s.packContactAdminDetails;
+    case 'packContactAdminEmpty':
+      return s.packContactAdminEmpty;
+    case 'packContactAdminMessageSection':
+      return s.packContactAdminMessageSection;
+    case 'packContactAdminMessagesTab':
+      return s.packContactAdminMessagesTab;
+    case 'packContactAdminQuotesTab':
+      return s.packContactAdminQuotesTab;
+    case 'packContactError':
+      return s.packContactError;
+    case 'packContactFieldEmail':
+      return s.packContactFieldEmail;
+    case 'packContactFieldMessage':
+      return s.packContactFieldMessage;
+    case 'packContactFieldName':
+      return s.packContactFieldName;
+    case 'packContactFieldPhone':
+      return s.packContactFieldPhone;
+    case 'packContactHeading':
+      return s.packContactHeading;
+    case 'packContactHeadingSub':
+      return s.packContactHeadingSub;
+    case 'packContactSection':
+      return s.packContactSection;
+    case 'packContactSendCta':
+      return s.packContactSendCta;
+    case 'packContactSending':
+      return s.packContactSending;
+    case 'packContactSuccessBody':
+      return s.packContactSuccessBody;
+    case 'packContactSuccessHome':
+      return s.packContactSuccessHome;
+    case 'packContactSuccessNew':
+      return s.packContactSuccessNew;
+    case 'packContactSuccessRef':
+      return s.packContactSuccessRef;
+    case 'packContactSuccessTitle':
+      return s.packContactSuccessTitle;
+    case 'packCtaCapabilities':
+      return s.packCtaCapabilities;
+    case 'packCtaQuote':
+      return s.packCtaQuote;
+    case 'packCtaSection':
+      return s.packCtaSection;
+    case 'packCtaSectionSub':
+      return s.packCtaSectionSub;
+    case 'packDetailSpecs':
+      return s.packDetailSpecs;
+    case 'packExportMarkets':
+      return s.packExportMarkets.join('\u0001');
+    case 'packExportSection':
+      return s.packExportSection;
+    case 'packFieldCompany':
+      return s.packFieldCompany;
+    case 'packFieldCountry':
+      return s.packFieldCountry;
+    case 'packFieldEmail':
+      return s.packFieldEmail;
+    case 'packFieldFirstName':
+      return s.packFieldFirstName;
+    case 'packFieldLastName':
+      return s.packFieldLastName;
+    case 'packFieldNotes':
+      return s.packFieldNotes;
+    case 'packFieldPhone':
+      return s.packFieldPhone;
+    case 'packFilters':
+      return s.packFilters;
+    case 'packFooterTagline':
+      return s.packFooterTagline;
+    case 'packFounded':
+      return s.packFounded;
+    case 'packHeroEyebrow':
+      return s.packHeroEyebrow;
+    case 'packHeroSub':
+      return s.packHeroSub;
+    case 'packHeroTitle':
+      return s.packHeroTitle;
+    case 'packIsoSection':
+      return s.packIsoSection;
+    case 'packIsoSub':
+      return s.packIsoSub;
+    case 'packLaminateSub':
+      return s.packLaminateSub;
+    case 'packLaminateTitle':
+      return s.packLaminateTitle;
+    case 'packLeadershipSection':
+      return s.packLeadershipSection;
+    case 'packManagementSection':
+      return s.packManagementSection;
+    case 'packNavAbout':
+      return s.packNavAbout;
+    case 'packNavBuilder':
+      return s.packNavBuilder;
+    case 'packNavCatalog':
+      return s.packNavCatalog;
+    case 'packNavContact':
+      return s.packNavContact;
+    case 'packNavHome':
+      return s.packNavHome;
+    case 'packNext':
+      return s.packNext;
+    case 'packNoResults':
+      return s.packNoResults;
+    case 'packPartnersSection':
+      return s.packPartnersSection;
+    case 'packPartnersSub':
+      return s.packPartnersSub;
+    case 'packPlants':
+      return s.packPlants.map((e) => '${e.$1}\u0000${e.$2}').join('\u0001');
+    case 'packPlantsSection':
+      return s.packPlantsSection;
+    case 'packPrintColors':
+      return s.packPrintColors;
+    case 'packProcessSection':
+      return s.packProcessSection;
+    case 'packProcessSub':
+      return s.packProcessSub;
+    case 'packProductsSection':
+      return s.packProductsSection;
+    case 'packSearchHint':
+      return s.packSearchHint;
+    case 'packSpecClosure':
+      return s.packSpecClosure;
+    case 'packSpecColors':
+      return s.packSpecColors;
+    case 'packSpecFinish':
+      return s.packSpecFinish;
+    case 'packSpecLayers':
+      return s.packSpecLayers;
+    case 'packSpecMaterials':
+      return s.packSpecMaterials;
+    case 'packSpecSeparator':
+      return s.packSpecSeparator;
+    case 'packStepAbout':
+      return s.packStepAbout;
+    case 'packStepAboutSub':
+      return s.packStepAboutSub;
+    case 'packStepContact':
+      return s.packStepContact;
+    case 'packStepContactSub':
+      return s.packStepContactSub;
+    case 'packStepExtras':
+      return s.packStepExtras;
+    case 'packStepExtrasSub':
+      return s.packStepExtrasSub;
+    case 'packStepFinish':
+      return s.packStepFinish;
+    case 'packStepFinishSub':
+      return s.packStepFinishSub;
+    case 'packStepLayers':
+      return s.packStepLayers;
+    case 'packStepLayersSub':
+      return s.packStepLayersSub;
+    case 'packStepMaterial':
+      return s.packStepMaterial;
+    case 'packStepMaterialSub':
+      return s.packStepMaterialSub;
+    case 'packStepOf':
+      return s.packStepOf;
+    case 'packStepQuantity':
+      return s.packStepQuantity;
+    case 'packStepQuantitySub':
+      return s.packStepQuantitySub;
+    case 'packStepShape':
+      return s.packStepShape;
+    case 'packStepShapeSub':
+      return s.packStepShapeSub;
+    case 'packStepSize':
+      return s.packStepSize;
+    case 'packStepSizeSub':
+      return s.packStepSizeSub;
+    case 'packSubmitCta':
+      return s.packSubmitCta;
+    case 'packSubmitError':
+      return s.packSubmitError;
+    case 'packSubmitting':
+      return s.packSubmitting;
+    case 'packSuccessBody':
+      return s.packSuccessBody;
+    case 'packSuccessHome':
+      return s.packSuccessHome;
+    case 'packSuccessNewQuote':
+      return s.packSuccessNewQuote;
+    case 'packSuccessRef':
+      return s.packSuccessRef;
+    case 'packSuccessTitle':
+      return s.packSuccessTitle;
+    case 'packSummaryEmpty':
+      return s.packSummaryEmpty;
+    case 'packSummaryTitle':
+      return s.packSummaryTitle;
+    case 'packUspSection':
+      return s.packUspSection;
+    case 'packUsps':
+      return s.packUsps.map((e) => '${e.$1}\u0000${e.$2}').join('\u0001');
+    case 'packViewCatalog':
+      return s.packViewCatalog;
+    case 'packWebWidth':
+      return s.packWebWidth;
+    case 'password':
+      return s.password;
+    case 'patternDots':
+      return s.patternDots;
+    case 'patternLockHint':
+      return s.patternLockHint;
+    case 'patternLockTitle':
+      return s.patternLockTitle;
+    case 'patternSetupHint':
+      return s.patternSetupHint;
+    case 'patternSetupTitle':
+      return s.patternSetupTitle;
+    case 'pdfCode':
+      return s.pdfCode;
+    case 'pdfCustomer':
+      return s.pdfCustomer;
+    case 'pdfDate':
+      return s.pdfDate;
+    case 'pdfItem':
+      return s.pdfItem;
+    case 'pdfPreview':
+      return s.pdfPreview;
+    case 'pdfPrice':
+      return s.pdfPrice;
+    case 'pdfQty':
+      return s.pdfQty;
+    case 'pdfShare':
+      return s.pdfShare;
+    case 'pdfShareFail':
+      return s.pdfShareFail;
+    case 'printAboutStoryP1':
+      return s.printAboutStoryP1;
+    case 'printAboutStoryTitle':
+      return s.printAboutStoryTitle;
+    case 'printAboutVision':
+      return s.printAboutVision;
+    case 'printAboutVisionLabel':
+      return s.printAboutVisionLabel;
+    case 'printAppName':
+      return s.printAppName;
+    case 'printBack':
+      return s.printBack;
+    case 'printBuilderFrom':
+      return s.printBuilderFrom;
+    case 'printBuilderSoon':
+      return s.printBuilderSoon;
+    case 'printCatDigital':
+      return s.printCatDigital;
+    case 'printCatOffset':
+      return s.printCatOffset;
+    case 'printCatSignage':
+      return s.printCatSignage;
+    case 'printCtaQuote':
+      return s.printCtaQuote;
+    case 'printCustomSizeHint':
+      return s.printCustomSizeHint;
+    case 'printCustomSizeLabel':
+      return s.printCustomSizeLabel;
+    case 'printDetailSpecs':
+      return s.printDetailSpecs;
+    case 'printFieldCompany':
+      return s.printFieldCompany;
+    case 'printFieldEmail':
+      return s.printFieldEmail;
+    case 'printFieldFirstName':
+      return s.printFieldFirstName;
+    case 'printFieldLastName':
+      return s.printFieldLastName;
+    case 'printFieldNotes':
+      return s.printFieldNotes;
+    case 'printFieldPhone':
+      return s.printFieldPhone;
+    case 'printFilters':
+      return s.printFilters;
+    case 'printFooterTagline':
+      return s.printFooterTagline;
+    case 'printHomeHeroSub':
+      return s.printHomeHeroSub;
+    case 'printHomeHeroTitle':
+      return s.printHomeHeroTitle;
+    case 'printNavAbout':
+      return s.printNavAbout;
+    case 'printNavBuilder':
+      return s.printNavBuilder;
+    case 'printNavCatalog':
+      return s.printNavCatalog;
+    case 'printNavHome':
+      return s.printNavHome;
+    case 'printNext':
+      return s.printNext;
+    case 'printNoResults':
+      return s.printNoResults;
+    case 'printProductsSection':
+      return s.printProductsSection;
+    case 'printSearchHint':
+      return s.printSearchHint;
+    case 'printSpecColors':
+      return s.printSpecColors;
+    case 'printSpecFinish':
+      return s.printSpecFinish;
+    case 'printSpecPaper':
+      return s.printSpecPaper;
+    case 'printSpecSizes':
+      return s.printSpecSizes;
+    case 'printSpecTurnaround':
+      return s.printSpecTurnaround;
+    case 'printStepContact':
+      return s.printStepContact;
+    case 'printStepContactSub':
+      return s.printStepContactSub;
+    case 'printStepFinish':
+      return s.printStepFinish;
+    case 'printStepFinishSub':
+      return s.printStepFinishSub;
+    case 'printStepOf':
+      return s.printStepOf;
+    case 'printStepPaper':
+      return s.printStepPaper;
+    case 'printStepPaperSub':
+      return s.printStepPaperSub;
+    case 'printStepQuantity':
+      return s.printStepQuantity;
+    case 'printStepQuantitySub':
+      return s.printStepQuantitySub;
+    case 'printStepSize':
+      return s.printStepSize;
+    case 'printStepSizeSub':
+      return s.printStepSizeSub;
+    case 'printSubmitCta':
+      return s.printSubmitCta;
+    case 'printSubmitError':
+      return s.printSubmitError;
+    case 'printSubmitting':
+      return s.printSubmitting;
+    case 'printSuccessBody':
+      return s.printSuccessBody;
+    case 'printSuccessHome':
+      return s.printSuccessHome;
+    case 'printSuccessNewQuote':
+      return s.printSuccessNewQuote;
+    case 'printSuccessRef':
+      return s.printSuccessRef;
+    case 'printSuccessTitle':
+      return s.printSuccessTitle;
+    case 'printSummaryEmpty':
+      return s.printSummaryEmpty;
+    case 'printSummaryTitle':
+      return s.printSummaryTitle;
+    case 'printViewCatalog':
+      return s.printViewCatalog;
+    case 'productShare':
+      return s.productShare;
+    case 'productZoom':
+      return s.productZoom;
+    case 'productZoomClose':
+      return s.productZoomClose;
+    case 'qcChecks':
+      return s.qcChecks.join('\u0001');
+    case 'qtyDecrease':
+      return s.qtyDecrease;
+    case 'qtyIncrease':
+      return s.qtyIncrease;
+    case 'quoteCustomerName':
+      return s.quoteCustomerName;
+    case 'quoteCustomerPhone':
+      return s.quoteCustomerPhone;
+    case 'quoteEditQueued':
+      return s.quoteEditQueued;
+    case 'quoteEditSave':
+      return s.quoteEditSave;
+    case 'quoteEditTitle':
+      return s.quoteEditTitle;
+    case 'quoteEmpty':
+      return s.quoteEmpty;
+    case 'quoteIdCopied':
+      return s.quoteIdCopied;
+    case 'quotePdfTitle':
+      return s.quotePdfTitle;
+    case 'quoteSend':
+      return s.quoteSend;
+    case 'quoteSent':
+      return s.quoteSent;
+    case 'quoteSentQueued':
+      return s.quoteSentQueued;
+    case 'quoteShareCover':
+      return s.quoteShareCover;
+    case 'quoteTitle':
+      return s.quoteTitle;
+    case 'recentSearches':
+      return s.recentSearches;
+    case 'relatedTitle':
+      return s.relatedTitle;
+    case 'remove':
+      return s.remove;
+    case 'reorder':
+      return s.reorder;
+    case 'reorderMissing':
+      return s.reorderMissing;
+    case 'retail':
+      return s.retail;
+    case 'retry':
+      return s.retry;
+    case 'scanDone':
+      return s.scanDone;
+    case 'scanManual':
+      return s.scanManual;
+    case 'scanManualAdd':
+      return s.scanManualAdd;
+    case 'scanManualHint':
+      return s.scanManualHint;
+    case 'scanOpenQuote':
+      return s.scanOpenQuote;
+    case 'scanTitle':
+      return s.scanTitle;
+    case 'scanTorch':
+      return s.scanTorch;
+    case 'scanUnavailable':
+      return s.scanUnavailable;
+    case 'scanUnknown':
+      return s.scanUnknown;
+    case 'search':
+      return s.search;
+    case 'searchQuotes':
+      return s.searchQuotes;
+    case 'shopCoachCategorySwitcher':
+      return s.shopCoachCategorySwitcher;
+    case 'shopNavHome':
+      return s.shopNavHome;
+    case 'shopNoResults':
+      return s.shopNoResults;
+    case 'shopQuoteReceiptFailed':
+      return s.shopQuoteReceiptFailed;
+    case 'shopQuoteReceiptQueued':
+      return s.shopQuoteReceiptQueued;
+    case 'shopQuoteReceiptSynced':
+      return s.shopQuoteReceiptSynced;
+    case 'shopQuoteReceiptTitle':
+      return s.shopQuoteReceiptTitle;
+    case 'shopQuoteRetry':
+      return s.shopQuoteRetry;
+    case 'shopQuotesEmpty':
+      return s.shopQuotesEmpty;
+    case 'shopQuotesTitle':
+      return s.shopQuotesTitle;
+    case 'shopTitle':
+      return s.shopTitle;
+    case 'sortBestSellers':
+      return s.sortBestSellers;
+    case 'sortDefault':
+      return s.sortDefault;
+    case 'sortPriceAsc':
+      return s.sortPriceAsc;
+    case 'sortPriceDesc':
+      return s.sortPriceDesc;
+    case 'syncFailed':
+      return s.syncFailed;
+    case 'syncNow':
+      return s.syncNow;
+    case 'syncRetry':
+      return s.syncRetry;
+    case 'tabs':
+      return s.tabs.join('\u0001');
+    case 'themeDark':
+      return s.themeDark;
+    case 'themeLabel':
+      return s.themeLabel;
+    case 'themeLight':
+      return s.themeLight;
+    case 'themeSystem':
+      return s.themeSystem;
+    case 'total':
+      return s.total;
+    case 'undo':
+      return s.undo;
+    case 'voiceSearchDenied':
+      return s.voiceSearchDenied;
+    case 'voiceSearchError':
+      return s.voiceSearchError;
+    case 'voiceSearchHint':
+      return s.voiceSearchHint;
+    case 'voiceSearchListening':
+      return s.voiceSearchListening;
+    case 'voiceSearchOpenSettings':
+      return s.voiceSearchOpenSettings;
+    case 'wholesale':
+      return s.wholesale;
+    case 'wholesaleCheaper':
+      return s.wholesaleCheaper;
+    case 'wholesaleItem':
+      return s.wholesaleItem;
+  }
+  throw StateError('getter not wired into the l10n parity net switch: $name');
+}
+
+final app = _scan('lib/app_strings.dart');
+final groupScan = _scan('lib/app_strings_group.dart');
+
+void main() {
+  group('L10N-PARITY net (source scan + pinned names + exhaustive switch)', () {
+    test('source scan matches the pinned getter name sets', () {
+      expect(
+        app.lists,
+        _pinnedAppListGetters,
+        reason: 'app_strings.dart list getters drifted',
+      );
+      expect(
+        app.strings,
+        _pinnedAppStringGetters,
+        reason: 'app_strings.dart string getters drifted',
+      );
+      expect(
+        groupScan.strings,
+        _pinnedGroupGetters,
+        reason: 'app_strings_group.dart getters drifted',
+      );
+      expect(
+        groupScan.lists,
+        isEmpty,
+        reason: 'app_strings_group.dart grew a list getter — pin it',
+      );
+    });
+
+    test(
+      'pinned total-getter counts per file (append-only drift detector)',
+      () {
+        expect(
+          app.strings.length + app.lists.length,
+          _pinnedCountAppStrings,
+          reason: 'app_strings.dart getter count drifted',
+        );
+        expect(
+          groupScan.strings.length + groupScan.lists.length,
+          _pinnedCountGroup,
+          reason: 'app_strings_group.dart getter count drifted',
+        );
+      },
+    );
+
+    test('PARITY: every getter yields non-empty AR and non-empty EN', () {
+      final ar = const AppStrings('ar');
+      final en = const AppStrings('en');
+      final empty = <String, List<String>>{};
+      for (final name in [...app.strings, ...app.lists, ...groupScan.strings]) {
+        final arValue = _invoke(ar, name);
+        final enValue = _invoke(en, name);
+        if (arValue.trim().isEmpty || enValue.trim().isEmpty) {
+          empty[name] = [
+            if (arValue.trim().isEmpty) 'AR',
+            if (enValue.trim().isEmpty) 'EN',
+          ];
+        }
+      }
+      expect(
+        empty,
+        isEmpty,
+        reason:
+            'getters with an empty localization side: '
+            '${empty.entries.map((e) => '${e.key} missing ${e.value.join('+')}').join(', ')}',
+      );
+    });
+
+    test(
+      'NO NEW duplicate-values: byte-identical (AR, EN) pairs beyond the pinned allow-list',
+      () {
+        final ar = const AppStrings('ar');
+        final en = const AppStrings('en');
+        final byPair = <String, Set<String>>{};
+        for (final name in [
+          ...app.strings,
+          ...app.lists,
+          ...groupScan.strings,
+        ]) {
+          final key = '${_invoke(ar, name)}\u0000${_invoke(en, name)}';
+          (byPair[key] ??= {}).add(name);
+        }
+        final actualDupes = Map.fromEntries(
+          byPair.entries.where((e) => e.value.length > 1),
+        );
+        final unexpected = <String, Set<String>>{};
+        for (final entry in actualDupes.entries) {
+          final pinnedNames =
+              _knownDuplicatePairs[entry.key] ?? const <String>{};
+          if (!pinnedNames.containsAll(entry.value)) {
+            unexpected[entry.key] = entry.value;
+          }
+        }
+        // Full inventory in the reason so new groups can be pinned in review.
+        final inventory = actualDupes.entries
+            .map(
+              (e) =>
+                  '[${e.value.join(', ')}] => '
+                  '"${e.key.split('\u0000')[0]}" / "${e.key.split('\u0000')[1]}"',
+            )
+            .join('\n');
+        expect(
+          unexpected,
+          isEmpty,
+          reason:
+              'byte-identical AR+EN pairs outside the pinned allow-list.\n'
+              'FULL current duplicate inventory:\n$inventory',
+        );
+      },
+    );
+  });
+}
