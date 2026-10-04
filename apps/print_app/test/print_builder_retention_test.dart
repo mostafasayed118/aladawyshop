@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:print_app/app.dart';
 import 'package:print_app/features/builder/presentation/pages/print_builder_screen.dart';
-import 'package:print_app/features/catalog/presentation/pages/product_detail_page.dart';
 import 'package:print_app/features/catalog/presentation/widgets/product_card.dart';
 import 'package:print_app/shared/data/mock_data.dart';
 
