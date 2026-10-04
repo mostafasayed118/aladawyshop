@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:adawy_l10n/app_strings_print.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,6 +31,7 @@ class PrintBuilderScreen extends StatefulWidget {
 class _PrintBuilderScreenState extends State<PrintBuilderScreen> {
   late final PageController _controller = PageController(keepPage: false);
   int _lastStep = 0;
+  bool _wasDone = false;
 
   @override
   void dispose() {
@@ -36,6 +40,12 @@ class _PrintBuilderScreenState extends State<PrintBuilderScreen> {
   }
 
   void _onStateChanged(PrintQuoteState state) {
+    // R3 a11y: one medium haptic on the SUCCESS transition (fire-and-forget
+    // — the platform channel must never gate the frame or stall tests).
+    if (state.isDone && !_wasDone) {
+      unawaited(HapticFeedback.mediumImpact());
+    }
+    _wasDone = state.isDone;
     if (state.step != _lastStep) {
       _lastStep = state.step;
       if (_controller.hasClients) {

@@ -57,17 +57,23 @@ class PrintHomePage extends StatelessWidget {
             ),
             // 180: the icon + 2-line teaser must survive test-font metrics
             // (AHEM renders every glyph fontSize-wide/tall — lesson record).
-            SizedBox(
-              height: 180,
-              child: ListView.separated(
-                padding: const EdgeInsets.all(16),
-                scrollDirection: Axis.horizontal,
-                itemCount: printProducts.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => _PreviewCard(
-                  product: printProducts[i],
-                  locale: locale,
-                  onTap: () => context.go('/catalog'),
+            // R3 a11y: the strip is fixed-height, so its text scale clamps
+            // at 1.4 — large-type users still get partial scaling without
+            // the card column overflowing.
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.4,
+              child: SizedBox(
+                height: 180,
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: printProducts.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (_, i) => _PreviewCard(
+                    product: printProducts[i],
+                    locale: locale,
+                    onTap: () => context.go('/catalog'),
+                  ),
                 ),
               ),
             ),
