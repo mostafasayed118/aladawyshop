@@ -355,6 +355,42 @@ void main() {
       expect(find.text(str.packErrEmail), findsNothing);
     });
 
+    testWidgets('state retention: tab round-trip keeps step, gate and selection', (
+      tester,
+    ) async {
+      // INVESTIGATION (PACK-R1 commit 3): the builder branch lives in a
+      // StatefulShellRoute.indexedStack — branch Navigators stay mounted
+      // (offstage) across tab switches, the route's BlocProvider creates
+      // the cubit once per branch, and the shell holds the GoRouter in a
+      // late final (locale/theme rebuilds never recreate it). Retention is
+      // therefore structural, not incidental — this test pins it.
+      await pumpBuilder(tester);
+      await pickAndNext(tester, 'طبقتان');
+      expect(find.text('02'), findsOneWidget);
+
+      // Leave the builder tab and come back via the nav bar.
+      await tester.tap(find.byIcon(Icons.home_outlined));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byIcon(Icons.tune_outlined));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Draft survived: same step, same title — and stepping BACK shows
+      // the gate still open (the layers pick is intact; on the shape step
+      // itself Next is correctly disabled until a shape is chosen).
+      expect(find.text('02'), findsOneWidget);
+      expect(find.text(str.packStepShape), findsOneWidget);
+      await tester.tap(find.widgetWithText(OutlinedButton, str.packBack));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('01'), findsOneWidget);
+      final next = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, str.packNext),
+      );
+      expect(next.onPressed, isNotNull);
+    });
+
     testWidgets('summary sheet: empty then reflects selections', (
       tester,
     ) async {
