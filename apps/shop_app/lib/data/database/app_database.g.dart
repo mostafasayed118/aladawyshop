@@ -66,6 +66,17 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _categoryCodeMeta = const VerificationMeta(
+    'categoryCode',
+  );
+  @override
+  late final GeneratedColumn<String> categoryCode = GeneratedColumn<String>(
+    'category_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _retailPriceMeta = const VerificationMeta(
     'retailPrice',
   );
@@ -234,6 +245,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     nameAr,
     nameEn,
     category,
+    categoryCode,
     retailPrice,
     wholesalePrice,
     unit,
@@ -305,6 +317,15 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
       );
     } else if (isInserting) {
       context.missing(_categoryMeta);
+    }
+    if (data.containsKey('category_code')) {
+      context.handle(
+        _categoryCodeMeta,
+        categoryCode.isAcceptableOrUnknown(
+          data['category_code']!,
+          _categoryCodeMeta,
+        ),
+      );
     }
     if (data.containsKey('retail_price')) {
       context.handle(
@@ -446,6 +467,10 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.string,
         data['${effectivePrefix}category'],
       )!,
+      categoryCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_code'],
+      ),
       retailPrice: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}retail_price'],
@@ -522,6 +547,16 @@ class Product extends DataClass implements Insertable<Product> {
   final String nameEn;
   final String category;
 
+  /// TINT-CODE (v12): stable non-text category key — the presentation tint
+  /// ladder keys off THIS code, never the seeded Arabic name (data-as-key
+  /// coupling: a renamed category keeps its code and its tint). Nullable =
+  /// additive-safe for the pull applier (it doesn't write the column, so
+  /// pulled rows stay NULL); rows whose category isn't one of the six seeded
+  /// families stay NULL — unknown names never invent codes. The ONLY
+  /// name→code mapping lives in app_database.dart (productCategoryCodeByName),
+  /// shared by the v12 upgrade arm and the fresh-install seed.
+  final String? categoryCode;
+
   /// EGP. Wholesale null = no wholesale tier (falls back to retail, T8).
   /// On the real shelf (D1: aladawyshop.com JSON-LD) 19 of 53 items carry a
   /// true wholesale tier (1.2–25% below retail); the rest price both tiers
@@ -557,6 +592,7 @@ class Product extends DataClass implements Insertable<Product> {
     required this.nameAr,
     required this.nameEn,
     required this.category,
+    this.categoryCode,
     required this.retailPrice,
     this.wholesalePrice,
     required this.unit,
@@ -581,6 +617,9 @@ class Product extends DataClass implements Insertable<Product> {
     map['name_ar'] = Variable<String>(nameAr);
     map['name_en'] = Variable<String>(nameEn);
     map['category'] = Variable<String>(category);
+    if (!nullToAbsent || categoryCode != null) {
+      map['category_code'] = Variable<String>(categoryCode);
+    }
     map['retail_price'] = Variable<double>(retailPrice);
     if (!nullToAbsent || wholesalePrice != null) {
       map['wholesale_price'] = Variable<double>(wholesalePrice);
@@ -618,6 +657,9 @@ class Product extends DataClass implements Insertable<Product> {
       nameAr: Value(nameAr),
       nameEn: Value(nameEn),
       category: Value(category),
+      categoryCode: categoryCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryCode),
       retailPrice: Value(retailPrice),
       wholesalePrice: wholesalePrice == null && nullToAbsent
           ? const Value.absent()
@@ -659,6 +701,7 @@ class Product extends DataClass implements Insertable<Product> {
       nameAr: serializer.fromJson<String>(json['nameAr']),
       nameEn: serializer.fromJson<String>(json['nameEn']),
       category: serializer.fromJson<String>(json['category']),
+      categoryCode: serializer.fromJson<String?>(json['categoryCode']),
       retailPrice: serializer.fromJson<double>(json['retailPrice']),
       wholesalePrice: serializer.fromJson<double?>(json['wholesalePrice']),
       unit: serializer.fromJson<String>(json['unit']),
@@ -685,6 +728,7 @@ class Product extends DataClass implements Insertable<Product> {
       'nameAr': serializer.toJson<String>(nameAr),
       'nameEn': serializer.toJson<String>(nameEn),
       'category': serializer.toJson<String>(category),
+      'categoryCode': serializer.toJson<String?>(categoryCode),
       'retailPrice': serializer.toJson<double>(retailPrice),
       'wholesalePrice': serializer.toJson<double?>(wholesalePrice),
       'unit': serializer.toJson<String>(unit),
@@ -709,6 +753,7 @@ class Product extends DataClass implements Insertable<Product> {
     String? nameAr,
     String? nameEn,
     String? category,
+    Value<String?> categoryCode = const Value.absent(),
     double? retailPrice,
     Value<double?> wholesalePrice = const Value.absent(),
     String? unit,
@@ -730,6 +775,7 @@ class Product extends DataClass implements Insertable<Product> {
     nameAr: nameAr ?? this.nameAr,
     nameEn: nameEn ?? this.nameEn,
     category: category ?? this.category,
+    categoryCode: categoryCode.present ? categoryCode.value : this.categoryCode,
     retailPrice: retailPrice ?? this.retailPrice,
     wholesalePrice: wholesalePrice.present
         ? wholesalePrice.value
@@ -757,6 +803,9 @@ class Product extends DataClass implements Insertable<Product> {
       nameAr: data.nameAr.present ? data.nameAr.value : this.nameAr,
       nameEn: data.nameEn.present ? data.nameEn.value : this.nameEn,
       category: data.category.present ? data.category.value : this.category,
+      categoryCode: data.categoryCode.present
+          ? data.categoryCode.value
+          : this.categoryCode,
       retailPrice: data.retailPrice.present
           ? data.retailPrice.value
           : this.retailPrice,
@@ -795,6 +844,7 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('nameAr: $nameAr, ')
           ..write('nameEn: $nameEn, ')
           ..write('category: $category, ')
+          ..write('categoryCode: $categoryCode, ')
           ..write('retailPrice: $retailPrice, ')
           ..write('wholesalePrice: $wholesalePrice, ')
           ..write('unit: $unit, ')
@@ -814,13 +864,14 @@ class Product extends DataClass implements Insertable<Product> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     companyId,
     code,
     nameAr,
     nameEn,
     category,
+    categoryCode,
     retailPrice,
     wholesalePrice,
     unit,
@@ -835,7 +886,7 @@ class Product extends DataClass implements Insertable<Product> {
     serverUpdatedAt,
     deletedAt,
     updatedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -846,6 +897,7 @@ class Product extends DataClass implements Insertable<Product> {
           other.nameAr == this.nameAr &&
           other.nameEn == this.nameEn &&
           other.category == this.category &&
+          other.categoryCode == this.categoryCode &&
           other.retailPrice == this.retailPrice &&
           other.wholesalePrice == this.wholesalePrice &&
           other.unit == this.unit &&
@@ -869,6 +921,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<String> nameAr;
   final Value<String> nameEn;
   final Value<String> category;
+  final Value<String?> categoryCode;
   final Value<double> retailPrice;
   final Value<double?> wholesalePrice;
   final Value<String> unit;
@@ -891,6 +944,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.nameAr = const Value.absent(),
     this.nameEn = const Value.absent(),
     this.category = const Value.absent(),
+    this.categoryCode = const Value.absent(),
     this.retailPrice = const Value.absent(),
     this.wholesalePrice = const Value.absent(),
     this.unit = const Value.absent(),
@@ -914,6 +968,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     required String nameAr,
     required String nameEn,
     required String category,
+    this.categoryCode = const Value.absent(),
     required double retailPrice,
     this.wholesalePrice = const Value.absent(),
     required String unit,
@@ -944,6 +999,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<String>? nameAr,
     Expression<String>? nameEn,
     Expression<String>? category,
+    Expression<String>? categoryCode,
     Expression<double>? retailPrice,
     Expression<double>? wholesalePrice,
     Expression<String>? unit,
@@ -967,6 +1023,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (nameAr != null) 'name_ar': nameAr,
       if (nameEn != null) 'name_en': nameEn,
       if (category != null) 'category': category,
+      if (categoryCode != null) 'category_code': categoryCode,
       if (retailPrice != null) 'retail_price': retailPrice,
       if (wholesalePrice != null) 'wholesale_price': wholesalePrice,
       if (unit != null) 'unit': unit,
@@ -992,6 +1049,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<String>? nameAr,
     Value<String>? nameEn,
     Value<String>? category,
+    Value<String?>? categoryCode,
     Value<double>? retailPrice,
     Value<double?>? wholesalePrice,
     Value<String>? unit,
@@ -1015,6 +1073,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       nameAr: nameAr ?? this.nameAr,
       nameEn: nameEn ?? this.nameEn,
       category: category ?? this.category,
+      categoryCode: categoryCode ?? this.categoryCode,
       retailPrice: retailPrice ?? this.retailPrice,
       wholesalePrice: wholesalePrice ?? this.wholesalePrice,
       unit: unit ?? this.unit,
@@ -1053,6 +1112,9 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     }
     if (category.present) {
       map['category'] = Variable<String>(category.value);
+    }
+    if (categoryCode.present) {
+      map['category_code'] = Variable<String>(categoryCode.value);
     }
     if (retailPrice.present) {
       map['retail_price'] = Variable<double>(retailPrice.value);
@@ -1111,6 +1173,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('nameAr: $nameAr, ')
           ..write('nameEn: $nameEn, ')
           ..write('category: $category, ')
+          ..write('categoryCode: $categoryCode, ')
           ..write('retailPrice: $retailPrice, ')
           ..write('wholesalePrice: $wholesalePrice, ')
           ..write('unit: $unit, ')
@@ -3131,6 +3194,7 @@ typedef $$ProductsTableCreateCompanionBuilder =
       required String nameAr,
       required String nameEn,
       required String category,
+      Value<String?> categoryCode,
       required double retailPrice,
       Value<double?> wholesalePrice,
       required String unit,
@@ -3155,6 +3219,7 @@ typedef $$ProductsTableUpdateCompanionBuilder =
       Value<String> nameAr,
       Value<String> nameEn,
       Value<String> category,
+      Value<String?> categoryCode,
       Value<double> retailPrice,
       Value<double?> wholesalePrice,
       Value<String> unit,
@@ -3208,6 +3273,11 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<String> get category => $composableBuilder(
     column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryCode => $composableBuilder(
+    column: $table.categoryCode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3321,6 +3391,11 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get categoryCode => $composableBuilder(
+    column: $table.categoryCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get retailPrice => $composableBuilder(
     column: $table.retailPrice,
     builder: (column) => ColumnOrderings(column),
@@ -3419,6 +3494,11 @@ class $$ProductsTableAnnotationComposer
   GeneratedColumn<String> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
 
+  GeneratedColumn<String> get categoryCode => $composableBuilder(
+    column: $table.categoryCode,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<double> get retailPrice => $composableBuilder(
     column: $table.retailPrice,
     builder: (column) => column,
@@ -3508,6 +3588,7 @@ class $$ProductsTableTableManager
                 Value<String> nameAr = const Value.absent(),
                 Value<String> nameEn = const Value.absent(),
                 Value<String> category = const Value.absent(),
+                Value<String?> categoryCode = const Value.absent(),
                 Value<double> retailPrice = const Value.absent(),
                 Value<double?> wholesalePrice = const Value.absent(),
                 Value<String> unit = const Value.absent(),
@@ -3530,6 +3611,7 @@ class $$ProductsTableTableManager
                 nameAr: nameAr,
                 nameEn: nameEn,
                 category: category,
+                categoryCode: categoryCode,
                 retailPrice: retailPrice,
                 wholesalePrice: wholesalePrice,
                 unit: unit,
@@ -3554,6 +3636,7 @@ class $$ProductsTableTableManager
                 required String nameAr,
                 required String nameEn,
                 required String category,
+                Value<String?> categoryCode = const Value.absent(),
                 required double retailPrice,
                 Value<double?> wholesalePrice = const Value.absent(),
                 required String unit,
@@ -3576,6 +3659,7 @@ class $$ProductsTableTableManager
                 nameAr: nameAr,
                 nameEn: nameEn,
                 category: category,
+                categoryCode: categoryCode,
                 retailPrice: retailPrice,
                 wholesalePrice: wholesalePrice,
                 unit: unit,

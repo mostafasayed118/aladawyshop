@@ -933,6 +933,11 @@ Future<int> seedSupplies(AppDatabase db, CompanyConfig company) async {
           nameAr: p.nameAr,
           nameEn: p.nameEn,
           category: p.category,
+          // TINT-CODE (v12): the code rides the SAME single mapping the v12
+          // upgrade arm backfills from (productCategoryCodeByName) — fresh
+          // installs are born coded, no second backfill pass. Unknown
+          // category names insert NULL.
+          categoryCode: Value(productCategoryCodeByName[p.category]),
           retailPrice: p.retail,
           wholesalePrice: Value(p.wholesale),
           unit: p.unit,

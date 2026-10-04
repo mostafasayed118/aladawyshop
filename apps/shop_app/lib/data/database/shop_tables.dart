@@ -24,6 +24,16 @@ class Products extends Table {
   TextColumn get nameEn => text()();
   TextColumn get category => text()();
 
+  /// TINT-CODE (v12): stable non-text category key — the presentation tint
+  /// ladder keys off THIS code, never the seeded Arabic name (data-as-key
+  /// coupling: a renamed category keeps its code and its tint). Nullable =
+  /// additive-safe for the pull applier (it doesn't write the column, so
+  /// pulled rows stay NULL); rows whose category isn't one of the six seeded
+  /// families stay NULL — unknown names never invent codes. The ONLY
+  /// name→code mapping lives in app_database.dart (productCategoryCodeByName),
+  /// shared by the v12 upgrade arm and the fresh-install seed.
+  TextColumn get categoryCode => text().nullable()();
+
   /// EGP. Wholesale null = no wholesale tier (falls back to retail, T8).
   /// On the real shelf (D1: aladawyshop.com JSON-LD) 19 of 53 items carry a
   /// true wholesale tier (1.2–25% below retail); the rest price both tiers

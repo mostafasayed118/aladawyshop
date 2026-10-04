@@ -12,14 +12,19 @@ import 'package:shop_app/shared/utils/search_highlight.dart';
 /// SHOP-CLIENT micro-fix: the old tint ladder was a hardcoded AR switch —
 /// the same AR category keys (DB values, mirrored by str.categoryLabel) now
 /// live in one const map of scheme-role pairs with a default fallback.
+/// TINT-CODE (v12): the ladder keys off the STABLE `products.category_code`
+/// column, never the seeded Arabic name (data-as-key coupling closed — a
+/// renamed category keeps its code and its tint). Rows with a NULL/unknown
+/// code — including 'العناية بالمنزل' (home_care), which never had a mapped
+/// pair — ride the same default fallback as before.
 enum _TintRole { primary, secondary, tertiary }
 
-const Map<String, (_TintRole, _TintRole)> _tintByCategory = {
-  'مستلزمات المائدة': (_TintRole.primary, _TintRole.tertiary),
-  'أكياس وتغليف': (_TintRole.secondary, _TintRole.primary),
-  'فويل وورق': (_TintRole.tertiary, _TintRole.secondary),
-  'لواصق': (_TintRole.primary, _TintRole.secondary),
-  'أدوات المطبخ': (_TintRole.secondary, _TintRole.tertiary),
+const Map<String, (_TintRole, _TintRole)> _tintByCategoryCode = {
+  'tableware': (_TintRole.primary, _TintRole.tertiary),
+  'bags_wrap': (_TintRole.secondary, _TintRole.primary),
+  'foil_paper': (_TintRole.tertiary, _TintRole.secondary),
+  'adhesives': (_TintRole.primary, _TintRole.secondary),
+  'kitchen_tools': (_TintRole.secondary, _TintRole.tertiary),
 };
 
 Color _roleColor(_TintRole role, ColorScheme scheme) => switch (role) {
@@ -67,9 +72,13 @@ class ProductCard extends StatefulWidget {
     this.onAdd,
   });
 
-  static List<Color> tintFor(String category, ColorScheme scheme) {
+  /// TINT-CODE (v12): [categoryCode] is the product's `category_code` —
+  /// NULL/unknown codes resolve to the same default pair the old Arabic-name
+  /// map's miss path used.
+  static List<Color> tintFor(String? categoryCode, ColorScheme scheme) {
     final (a, b) =
-        _tintByCategory[category] ?? (_TintRole.tertiary, _TintRole.primary);
+        _tintByCategoryCode[categoryCode] ??
+        (_TintRole.tertiary, _TintRole.primary);
     return [_roleColor(a, scheme), _roleColor(b, scheme)];
   }
 
@@ -118,7 +127,7 @@ class _ProductCardState extends State<ProductCard> {
     final accent = dark ? scheme.primary : scheme.secondary;
     // Solid-pill text color: must pair with the accent actually in use.
     final onAccent = dark ? scheme.onPrimary : scheme.onSecondary;
-    final tint = ProductCard.tintFor(widget.product.category, scheme);
+    final tint = ProductCard.tintFor(widget.product.categoryCode, scheme);
     final p = widget.product;
     // UI-KIT-R1 adoption: localized EGP money (Arabic-Indic digits + ج.م
     // suffix in AR, "EGP" prefix in EN) replaces the bare number + token.

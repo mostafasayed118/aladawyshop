@@ -145,6 +145,8 @@ Future<T> pollFor<T>(
       // guard rule as every addColumn migration).
       await db1.customStatement('ALTER TABLE quotes DROP COLUMN delivery_address');
       await db1.customStatement('ALTER TABLE quotes DROP COLUMN delivery_slot');
+      // TINT-CODE (v12): category_code joins the rewind (same rule).
+      await db1.customStatement('ALTER TABLE products DROP COLUMN category_code');
       await db1.customStatement('PRAGMA user_version = 4');
       await db1.close();
 
@@ -237,6 +239,8 @@ Future<T> pollFor<T>(
         await db1.customStatement('ALTER TABLE quotes DROP COLUMN delivery_address');
         await db1.customStatement('ALTER TABLE quotes DROP COLUMN delivery_slot');
         await db1.customStatement('DROP TABLE quote_draft');
+        // TINT-CODE (v12): category_code joins the rewind (same rule).
+        await db1.customStatement('ALTER TABLE products DROP COLUMN category_code');
         await db1.customStatement('PRAGMA user_version = 6');
         await db1.close();
 

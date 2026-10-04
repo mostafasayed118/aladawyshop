@@ -1,9 +1,11 @@
 import 'dart:io';
 
+import 'package:adawy_core/adawy_core.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
+import 'package:shop_app/data/database/seed.dart';
 
 /// SHOP-DBINDEX: the drift migrator's `createTable` does NOT create
 /// @TableIndex-declared indexes (verified in drift migration.dart, GROUP-
@@ -97,6 +99,11 @@ void main() {
     for (final name in droppedIndexes) {
       expect(preNames, isNot(contains(name)), reason: 'simulated v10 must lack $name');
     }
+    // TINT-CODE (v12): category_code joins the rewind — every addColumn
+    // migration's column must be DROPPED during the simulate-old step, else
+    // the guarded add hits duplicate-column and the upgrade dies (house
+    // rule, CATALOG-UX round 10).
+    await db1.customStatement('ALTER TABLE products DROP COLUMN category_code');
     await db1.customStatement('PRAGMA user_version = 10');
     await db1.close(); // Windows file lock: close before reopen
 
@@ -118,5 +125,70 @@ void main() {
     final item = await db2.select(db2.quoteItems).getSingle();
     expect(item.quoteId, 'q1');
     expect(item.productId, 'p1');
+  });
+
+  test('v11 -> v12 upgrade backfills category_code for the 6 seeded families; unknown stays NULL', () async {
+    // TINT-CODE: simulate a REAL v11 device (schema identical to current
+    // minus category_code, marker rewound) — the reopen performs a true
+    // v11 -> v12 onUpgrade whose arm addColumn()s + CASE-backfills from the
+    // single productCategoryCodeByName map. Also proves the fresh-install
+    // mechanism first: seedSupplies inserts the codes directly (ONE
+    // mechanism — no post-seed backfill pass).
+    final tempDir = Directory(
+      '${Directory.systemTemp.path}${Platform.pathSeparator}'
+      'db_index_test_${DateTime.now().microsecondsSinceEpoch}',
+    )..createSync(recursive: true);
+    addTearDown(() {
+      try {
+        tempDir.deleteSync(recursive: true);
+      } on FileSystemException {
+        // Windows AV race — cleanup ≠ assert (same pattern as cart_draft_test).
+      }
+    });
+    final dbPath = '${tempDir.path}${Platform.pathSeparator}tint_code.db';
+
+    // ── session 1: create at the current version, seed, add an
+    // unknown-category row, strip the column, rewind to 11 ──
+    final db1 = AppDatabase(NativeDatabase(File(dbPath)));
+    final company = CompanyConfig('supplies');
+    await seedSupplies(db1, company);
+    // Fresh-install mechanism proof: every seeded row is born coded.
+    final seeded = await db1.select(db1.products).get();
+    expect(seeded, hasLength(demoSeedProductCount));
+    expect(seeded.map((p) => p.categoryCode), everyElement(isNotNull));
+    // A product whose category is NOT one of the six families.
+    await db1.into(db1.products).insert(
+          ProductsCompanion.insert(
+            id: 'p-unknown',
+            companyId: company.companyId,
+            code: '999',
+            nameAr: 'مجهول',
+            nameEn: 'Unknown',
+            category: 'غير مصنف',
+            retailPrice: 10,
+            unit: 'قطعة',
+          ),
+        );
+
+    await db1.customStatement('ALTER TABLE products DROP COLUMN category_code');
+    await db1.customStatement('PRAGMA user_version = 11');
+    await db1.close(); // Windows file lock: close before reopen
+
+    // ── session 2: reopen under current code → true 11 -> 12 onUpgrade ──
+    final db2 = AppDatabase(NativeDatabase(File(dbPath)));
+    addTearDown(db2.close);
+
+    final rows = await db2.select(db2.products).get();
+    // All 6 seeded families carry their stable code after the backfill.
+    for (final entry in productCategoryCodeByName.entries) {
+      expect(
+        rows.where((p) => p.category == entry.key).map((p) => p.categoryCode),
+        everyElement(entry.value),
+        reason: '${entry.key} must backfill to ${entry.value}',
+      );
+    }
+    // Unknown names never invent codes — NULL, exactly as before.
+    final unknown = rows.singleWhere((p) => p.category == 'غير مصنف');
+    expect(unknown.categoryCode, isNull);
   });
 }

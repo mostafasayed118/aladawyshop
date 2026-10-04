@@ -335,7 +335,7 @@ class _DetailHeaderCard extends StatelessWidget {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final tint = ProductCard.tintFor(p.category, scheme);
+    final tint = ProductCard.tintFor(p.categoryCode, scheme);
     return GlassCard(
       highlight: true,
       child: Column(
@@ -630,7 +630,7 @@ class _RelatedShelf extends StatelessWidget {
                 itemBuilder: (context, i) {
                   final r = items[i];
                   final rTint = ProductCard.tintFor(
-                    r.category,
+                    r.categoryCode,
                     scheme,
                   );
                   return SizedBox(

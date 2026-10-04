@@ -5,6 +5,20 @@ import 'shop_tables.dart';
 
 part 'app_database.g.dart';
 
+/// TINT-CODE (v12): the SINGLE source of truth mapping the seeded Arabic
+/// family names to stable category codes. Consumed by BOTH the v12 upgrade
+/// arm (CASE backfill below) and the fresh-install seed insert (seed.dart
+/// reads it directly — ONE mechanism, no duplicated literals). Names not
+/// listed (unknown/future categories) map to nothing: those rows stay NULL.
+const Map<String, String> productCategoryCodeByName = {
+  'مستلزمات المائدة': 'tableware',
+  'أكياس وتغليف': 'bags_wrap',
+  'فويل وورق': 'foil_paper',
+  'لواصق': 'adhesives',
+  'أدوات المطبخ': 'kitchen_tools',
+  'العناية بالمنزل': 'home_care',
+};
+
 /// CORE-ALIGNMENT: the sync index definition is single-sourced in core now
 /// (adawy_core's standalone `syncOutboxPushIdx` — importable by any
 /// SyncSchemaDb implementor, unlike the codegen's late-final instance). Its
@@ -46,8 +60,12 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
   /// v11 (SHOP-DBINDEX-2): NO schema change — backfills the 4 indexes for
   ///      installs that upgraded past the `from < 2` arm (every install
   ///      predating SHOP-DBINDEX reached v10 with NONE of them).
+  /// v12 (TINT-CODE): additive nullable `products.category_code` — the
+  ///      stable non-text tint key. Backfilled from the seeded Arabic names
+  ///      via the single [productCategoryCodeByName] map (shared with the
+  ///      fresh-install seed); unknown names stay NULL.
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -150,6 +168,33 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
         await _createIndexIfAbsent(m, quotesCompanyIdx);
         await _createIndexIfAbsent(m, quoteItemsCompanyQuoteIdx);
         await m.createIndex(syncOutboxPushIdx);
+      }
+      // TINT-CODE (v12): the card tint ladder used to key off the seeded
+      // ARABIC category names (data-as-key coupling — a renamed category
+      // silently lost its tint). Additive nullable `products.category_code`,
+      // backfilled via ONE CASE statement built from the single
+      // productCategoryCodeByName map above (the same const the
+      // fresh-install seed inserts from). Guarded `from >= 2` (same shape
+      // as the v6/v8/v10 addColumn arms): a v1 device freshly CREATES
+      // products above with the current def (column included) — an
+      // unguarded add would die on duplicate-column. Unknown names →
+      // NULL (never invent codes); the pull applier doesn't write the
+      // column, so pulled rows stay NULL by design.
+      if (from >= 2 && from < 12) {
+        await m.addColumn(products, products.categoryCode);
+        await customStatement(
+          'UPDATE products SET category_code = CASE category '
+          '${productCategoryCodeByName.keys.map((_) => 'WHEN ? THEN ?').join(' ')} '
+          'ELSE NULL END',
+          [
+            // customStatement binds RAW values (unlike customSelect's
+            // Variable wrapper) — strings straight to sqlite3.
+            for (final entry in productCategoryCodeByName.entries) ...[
+              entry.key,
+              entry.value,
+            ],
+          ],
+        );
       }
     },
   );
