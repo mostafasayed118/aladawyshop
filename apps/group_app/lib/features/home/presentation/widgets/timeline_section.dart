@@ -1,3 +1,5 @@
+import 'package:adawy_l10n/app_strings_group.dart';
+import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -109,7 +111,7 @@ class _TimelineSectionState extends State<TimelineSection> {
                     ),
                     child: Text(
                       m.year == 'present'
-                          ? (locale.startsWith('ar') ? 'اليوم' : 'Present')
+                          ? context.str.groupTimelineToday
                           : m.year,
                       style: tt.labelMedium?.copyWith(color: scheme.secondary),
                       textDirection: TextDirection.ltr,

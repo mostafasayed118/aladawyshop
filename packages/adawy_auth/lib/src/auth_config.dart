@@ -14,6 +14,8 @@ class AuthConfig {
     required this.demoEmail,
     required this.demoPassword,
     required this.demoOtp,
+    // ACCEPTED DEVIATION (audit 2026-10-04b, PM): bilingual default left
+    // as-is on purpose — record lives in the audit 2026-10-04b decisions.
     this.biometricReason = 'افتح التطبيق بالبصمة / Unlock with biometrics',
   });
 }

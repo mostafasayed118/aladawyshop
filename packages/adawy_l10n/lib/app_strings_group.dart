@@ -141,4 +141,7 @@ extension GroupStrings on AppStrings {
   String get groupNotFound =>
       isAr ? 'مفيش نتائج مطابقة' : 'No matching results';
   String get groupGoHome => isAr ? 'الرئيسية' : 'Home';
+
+  // ── Group G2 (audit 2026-10-04 l10n hygiene): timeline present-badge ──
+  String get groupTimelineToday => isAr ? 'اليوم' : 'Present';
 }

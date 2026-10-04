@@ -92,7 +92,7 @@ class _SummaryRows extends StatelessWidget {
       return null;
     }
 
-    final separator = locale.startsWith('ar') ? '، ' : ', ';
+    final separator = str.packSpecSeparator;
     final rows = <(String, String)>[
       (str.packStepLayers, labelOf(spec.layers, buildOptions.layers) ?? ''),
       (str.packStepShape, labelOf(spec.shape, buildOptions.shapes) ?? ''),

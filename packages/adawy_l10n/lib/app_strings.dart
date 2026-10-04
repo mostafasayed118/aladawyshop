@@ -1,6 +1,9 @@
-/// Full AR/EN strings for the whole demo app.
-/// Usage: `context.str.login` via [L10nX] extension (reads MaterialApp locale,
-/// so the AR/EN floating button rebuilds every screen automatically + RTL).
+/// AR/EN strings for the adawy_monorepo apps (extracted from the frozen
+/// ../adawy_super_app demo). Shared getters live here — shop/pack/print
+/// sections inline; group-app getters in `app_strings_group.dart`; auth
+/// error getters in `auth_error_l10n.dart`. Usage: `context.str.login`
+/// via [L10nX] extension (reads MaterialApp locale, so the AR/EN floating
+/// button rebuilds every screen automatically + RTL).
 class AppStrings {
   final String locale; // 'ar' | 'en'
   const AppStrings(this.locale);
@@ -955,4 +958,7 @@ class AppStrings {
   String get printSuccessRef => isAr ? 'رقم المرجع' : 'Reference';
   String get printSuccessNewQuote => isAr ? 'مواصفات جديدة' : 'New request';
   String get printSuccessHome => isAr ? 'الرئيسية' : 'Home';
+
+  // ── Pack: builder spec summary (audit 2026-10-04 l10n hygiene) ──
+  String get packSpecSeparator => isAr ? '، ' : ', ';
 }
