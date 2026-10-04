@@ -59,3 +59,6 @@ flutter:
     # Real catalog imagery from aladawyshop.com (webp 600x600, one per store
     # code). Bundled so the catalog renders offline (offline-first, D1).
     - assets/products/
+    # Demo catalog seed (53 rows) as a reviewed data artifact — loaded by
+    # lib/data/database/seed.dart (SEED-JSON).
+    - assets/seed/products.json
