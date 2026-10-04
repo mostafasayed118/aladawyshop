@@ -235,6 +235,7 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
           quotes: quotes,
           loading: false,
           checkingSession: false,
+          networkError: false,
           selected: quotes.isEmpty ? null : quotes.first,
           clearSelected: quotes.isEmpty,
         ),
@@ -268,9 +269,16 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
         tab: AdminTab.quotes,
         loading: false,
         checkingSession: false,
+        networkError: false,
       ),
     );
   }
+
+  /// R2 retry affordance: the listload failure surface (login form shows
+  /// the localized error + retry) re-runs ONLY the fetch — no credential
+  /// re-entry. A dead session mid-retry lands on the 401 contract
+  /// ([_signedOut]); success clears the stale error flag ([_load]).
+  Future<void> retryLoad() => _load();
 
   /// Same contract as a quotes 401/403: dead or non-admin session → sign
   /// out, back to the login form, never a stuck spinner.

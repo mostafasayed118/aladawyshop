@@ -100,7 +100,20 @@ class _ContactAdminSectionState extends State<ContactAdminSection> {
   Widget build(BuildContext context) {
     final str = context.str;
     if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_error) return Center(child: Text(str.packAdminLoadError));
+    if (_error) {
+      // R2 retry affordance: the failure surface carries the retry action
+      // (the fetch is re-callable — same _load, fresh loading state).
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: AdawyErrorRetryRow(
+            message: str.packAdminLoadError,
+            actionLabel: str.commonRetry,
+            onRetry: _load,
+          ),
+        ),
+      );
+    }
     final messages = _messages!;
     if (messages.isEmpty) {
       return Center(child: Text(str.packContactAdminEmpty));

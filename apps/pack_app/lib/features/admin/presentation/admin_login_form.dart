@@ -13,6 +13,11 @@ class AdminLoginForm extends StatefulWidget {
   /// Typed sign-in failure — mapped to the S-7 AppStrings getters below.
   final PackAdminAuthErrorCode? authErrorCode;
   final bool networkError;
+
+  /// R2 retry affordance: shown only while [networkError] is up — re-runs
+  /// the failed quotes listload without credential re-entry (cubit
+  /// [AdminQuotesCubit.retryLoad]). Null = no retry button.
+  final VoidCallback? onRetry;
   final void Function(String email, String password) onSubmitted;
 
   const AdminLoginForm({
@@ -21,6 +26,7 @@ class AdminLoginForm extends StatefulWidget {
     required this.onSubmitted,
     this.authErrorCode,
     this.networkError = false,
+    this.onRetry,
   });
 
   @override
@@ -93,6 +99,12 @@ class _AdminLoginFormState extends State<AdminLoginForm> {
                 str.packAdminLoadError,
                 style: tt.bodySmall?.copyWith(color: scheme.error),
               ),
+              if (widget.onRetry != null)
+                TextButton.icon(
+                  onPressed: widget.loading ? null : widget.onRetry,
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: Text(str.commonRetry),
+                ),
             ],
             const SizedBox(height: 16),
             FilledButton(

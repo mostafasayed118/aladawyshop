@@ -157,7 +157,7 @@ class _AdminQuotesView extends StatelessWidget {
       if (!cubit.isClosed && cubit.state.networkError && context.mounted) {
         messenger
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(str.packAdminLoadError)));
+          ..showSnackBar(_errorSnackbar(context, str, cubit, tab));
       }
       return;
     }
@@ -177,7 +177,7 @@ class _AdminQuotesView extends StatelessWidget {
       if (context.mounted && !cubit.isClosed) {
         messenger
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(str.packAdminLoadError)));
+          ..showSnackBar(_errorSnackbar(context, str, cubit, tab));
       }
       return;
     }
@@ -198,6 +198,26 @@ class _AdminQuotesView extends StatelessWidget {
       // no-op rather than a dead-end error.
     }
   }
+
+  /// R2 retry affordance: the export failure snackbar carries a Retry
+  /// action that re-fires the SAME export (the app-bar button also stays
+  /// enabled — the retry path existed; this surfaces it on the failure
+  /// itself). Guards the async gap before touching context/cubit.
+  SnackBar _errorSnackbar(
+    BuildContext context,
+    AppStrings str,
+    AdminQuotesCubit cubit,
+    AdminTab tab,
+  ) => SnackBar(
+    content: Text(str.packAdminLoadError),
+    action: SnackBarAction(
+      label: str.commonRetry,
+      onPressed: () {
+        if (!context.mounted || cubit.isClosed) return;
+        unawaited(_export(context, cubit, tab));
+      },
+    ),
+  );
 
   void _openDetails(BuildContext context, PackAdminQuote q) {
     final str = context.str;
@@ -326,6 +346,7 @@ class _AdminLoginFormSection extends StatelessWidget {
       loading: state.loading,
       authErrorCode: state.authErrorCode,
       networkError: state.networkError,
+      onRetry: () => cubit.retryLoad(),
       onSubmitted: (email, password) =>
           cubit.signIn(email: email, password: password),
     );
