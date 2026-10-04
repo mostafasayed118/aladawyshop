@@ -259,7 +259,86 @@ void main() {
       final result = await gateway.login(email: 'c@test.dev', password: 'pw');
       expect(result.fold((_) => null, (id) => id), _identity);
     });
+
+    // OBSERVE-SEED (audit 2026-10-04b #3): both gateway failure branches
+    // speak through the single diagnostic channel (codes only, warning).
+    group('diagnostic channel', () {
+      late List<AdawyLogEntry> captured;
+
+      setUp(() {
+        captured = <AdawyLogEntry>[];
+        AdawyLog.sink = _CaptureSink(captured);
+      });
+
+      tearDown(() => AdawyLog.sink = const DeveloperLogSink());
+
+      test('networkFallback failure → warning logged + UNREWRAPPED pass-through', () async {
+        final gateway = AuthRepositoryChatAuthGateway(
+          sharedRepository: _FakeAuthRepository(
+            loginResult: const Left(
+              AuthFailure(
+                'auth.network_fallback',
+                code: AuthErrorCode.networkFallback,
+              ),
+            ),
+          ),
+          sessionBoundary: _FakeBoundary(null),
+        );
+        final result = await gateway.login(email: 'c@test.dev', password: 'pw');
+        expect(
+          result.fold((f) => f.message, (_) => ''),
+          'auth.network_fallback',
+        );
+        expect(captured.single.level, AdawyLogLevel.warning);
+        expect(captured.single.context, 'group.chat_auth_gateway');
+        expect(
+          captured.single.message,
+          contains('code=${AuthErrorCode.networkFallback.name}'),
+        );
+      });
+
+      test('demo-gate branch (no real session) → warning logged', () async {
+        final gateway = AuthRepositoryChatAuthGateway(
+          sharedRepository: _FakeAuthRepository(
+            loginResult: const Right('otp_required'),
+            realSession: false,
+          ),
+          sessionBoundary: _FakeBoundary(null),
+        );
+        final result = await gateway.login(email: 'c@test.dev', password: 'pw');
+        expect(
+          result.fold((f) => f.code, (_) => null),
+          AuthErrorCode.networkFallback,
+        );
+        expect(captured.single.level, AdawyLogLevel.warning);
+        expect(captured.single.context, 'group.chat_auth_gateway');
+      });
+
+      test('credential failure → NO log (not a diagnostic anomaly)', () async {
+        final gateway = AuthRepositoryChatAuthGateway(
+          sharedRepository: _FakeAuthRepository(
+            loginResult: const Left(
+              AuthFailure(
+                'auth.invalid_credentials',
+                code: AuthErrorCode.invalidCredentials,
+              ),
+            ),
+          ),
+          sessionBoundary: _FakeBoundary(null),
+        );
+        await gateway.login(email: 'c@test.dev', password: 'bad');
+        expect(captured, isEmpty);
+      });
+    });
   });
+}
+
+class _CaptureSink implements AdawyLogSink {
+  final List<AdawyLogEntry> entries;
+  _CaptureSink(this.entries);
+
+  @override
+  void emit(AdawyLogEntry entry) => entries.add(entry);
 }
 
 /// Dio-free AuthRepository fake: overrides the two touchpoints the gateway

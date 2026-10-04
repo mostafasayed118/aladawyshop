@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:adawy_core/adawy_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shop_app/shared/auth/shop_auth_uid.dart';
@@ -61,4 +62,70 @@ void main() {
       isNull,
     );
   });
+
+  // OBSERVE-SEED (audit 2026-10-04b #3): the two failure FAMILIES are now
+  // distinguishable in the diagnostic channel — storage failure = error,
+  // malformed JWT = warning, demo-gate/missing-sub = SILENT null (normal
+  // shape). The sink is process-global: assign, capture, restore.
+  group('diagnostic channel', () {
+    late List<AdawyLogEntry> captured;
+
+    setUp(() {
+      captured = <AdawyLogEntry>[];
+      AdawyLog.sink = _CaptureSink(captured);
+    });
+
+    tearDown(() => AdawyLog.sink = const DeveloperLogSink());
+
+    test('uid: storage throw → null + error (uid_storage_failed)', () async {
+      expect(await seam(sessionThrows: true).uid(), isNull);
+      expect(captured.map((e) => (e.level, e.context)).single, (
+        AdawyLogLevel.error,
+        'shop.shop_auth_uid',
+      ));
+      expect(
+        captured.single.message,
+        contains('code=shop.auth.uid_storage_failed'),
+      );
+    });
+
+    test('uid: token() throw → null + error', () async {
+      expect(await seam(tokenThrows: true).uid(), isNull);
+      expect(
+        captured.single.message,
+        contains('code=shop.auth.uid_storage_failed'),
+      );
+    });
+
+    test('uid: undecodable JWT → null + warning (uid_jwt_malformed)', () async {
+      expect(await seam(token: 'a.%%%%').uid(), isNull);
+      expect(captured.single.level, AdawyLogLevel.warning);
+      expect(
+        captured.single.message,
+        contains('code=shop.auth.uid_jwt_malformed'),
+      );
+    });
+
+    test('uid: demo token → null and SILENT (normal shape)', () async {
+      expect(await seam(token: 'demo_jwt_1727777777777').uid(), isNull);
+      expect(captured, isEmpty);
+    });
+
+    test('memberJwt: storage throw → null + error', () async {
+      expect(await seam(sessionThrows: true).memberJwt(), isNull);
+      expect(captured.single.level, AdawyLogLevel.error);
+      expect(
+        captured.single.message,
+        contains('code=shop.auth.jwt_storage_failed'),
+      );
+    });
+  });
+}
+
+class _CaptureSink implements AdawyLogSink {
+  final List<AdawyLogEntry> entries;
+  _CaptureSink(this.entries);
+
+  @override
+  void emit(AdawyLogEntry entry) => entries.add(entry);
 }

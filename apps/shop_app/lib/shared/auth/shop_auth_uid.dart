@@ -33,17 +33,41 @@ class ShopAuthUid {
       if (!await hasSupabaseSession()) return null;
       return await token();
     } catch (_) {
+      // AUDIT 2026-10-04b #3: this catch used to be indistinguishable from
+      // a swallow — a storage/backend failure reading the session. Codes
+      // only, never the token.
+      AdawyLog.error(
+        'code=shop.auth.jwt_storage_failed — session/token read threw; '
+        'member JWT unavailable (ownerless-quote posture)',
+        context: 'shop.shop_auth_uid',
+      );
       return null;
     }
   }
 
   /// The auth uid, or null when signed out / demo-gated / malformed token.
   /// Never throws — attribution is best-effort, submission must not block.
+  ///
+  /// AUDIT 2026-10-04b #3: the two failure FAMILIES are now distinguished
+  /// in the diagnostic channel (returns were always null either way):
+  /// storage failure (error) vs a token that is present but undecodable
+  /// (warning). A demo-gate token / missing sub stays SILENT null — that
+  /// is a normal shape, not an anomaly.
   Future<String?> uid() async {
+    final String? token;
     try {
       if (!await hasSupabaseSession()) return null;
-      final token = await this.token();
-      if (token == null) return null;
+      token = await this.token();
+    } catch (_) {
+      AdawyLog.error(
+        'code=shop.auth.uid_storage_failed — session/token read threw; '
+        'attribution skipped',
+        context: 'shop.shop_auth_uid',
+      );
+      return null;
+    }
+    if (token == null) return null;
+    try {
       final parts = token.split('.');
       if (parts.length < 2) return null;
       final payload =
@@ -54,6 +78,11 @@ class ShopAuthUid {
       final sub = payload['sub'];
       return sub is String && sub.isNotEmpty ? sub : null;
     } catch (_) {
+      AdawyLog.warning(
+        'code=shop.auth.uid_jwt_malformed — token present but the JWT '
+        'decode threw; attribution skipped',
+        context: 'shop.shop_auth_uid',
+      );
       return null;
     }
   }

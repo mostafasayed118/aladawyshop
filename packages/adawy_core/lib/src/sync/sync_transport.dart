@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../logging/adawy_log.dart';
 import 'sync_db.dart';
 
 /// Result of one push attempt for one outbox row.
@@ -170,6 +171,15 @@ class DioSyncTransport extends SyncTransport {
           jsonDecode(row.payloadJson)
               as Object; // strict-casts: dynamic needs the cast.
     } catch (e) {
+      // AUDIT 2026-10-04b #3 (sync half): logged code-only — the exception
+      // text may quote the payload (FormatException echoes the source), so
+      // it stays OUT of the log. The failure message below keeps the
+      // pre-existing shape.
+      AdawyLog.error(
+        'code=sync.bad_payload_json key=${row.idempotencyKey} — '
+        'payload_json undecodable; FINAL (no retry)',
+        context: 'sync.transport',
+      );
       return PushFailure(message: 'bad payload_json: $e', retryable: false);
     }
     try {
@@ -198,6 +208,19 @@ class DioSyncTransport extends SyncTransport {
       final retryable =
           status == null || status == 408 || status == 429 || status >= 500;
       final label = status == null ? e.type.name : 'HTTP $status';
+      if (retryable) {
+        AdawyLog.warning(
+          'code=sync.push_transport_failed verdict=retryable detail=$label '
+          'key=${row.idempotencyKey}',
+          context: 'sync.transport',
+        );
+      } else {
+        AdawyLog.error(
+          'code=sync.push_transport_failed verdict=final detail=$label '
+          'key=${row.idempotencyKey}',
+          context: 'sync.transport',
+        );
+      }
       return PushFailure(message: '$label: ${e.message}', retryable: retryable);
     }
   }
@@ -254,6 +277,12 @@ class DioSyncTransport extends SyncTransport {
           'payload': jsonDecode(row.payloadJson) as Object,
         });
       } catch (e) {
+        // Code-only log — same payload-quoting hazard as push() above.
+        AdawyLog.error(
+          'code=sync.bad_payload_json key=${row.idempotencyKey} — '
+          'payload_json undecodable; FINAL verdict',
+          context: 'sync.transport',
+        );
         preFinal[row.idempotencyKey] = BatchRowOutcome.failure(
           key: row.idempotencyKey,
           error: 'bad payload_json: $e',
@@ -278,6 +307,19 @@ class DioSyncTransport extends SyncTransport {
           status == null || status == 408 || status == 429 || status >= 500;
       final label = status == null ? e.type.name : 'HTTP $status';
       final message = '$label: ${e.message}';
+      if (retryable) {
+        AdawyLog.warning(
+          'code=sync.batch_transport_failed verdict=retryable detail=$label '
+          'rows=${rows.length}',
+          context: 'sync.transport',
+        );
+      } else {
+        AdawyLog.error(
+          'code=sync.batch_transport_failed verdict=rejected detail=$label '
+          'rows=${rows.length}',
+          context: 'sync.transport',
+        );
+      }
       return retryable
           ? BatchPushOutcome.retryable(message)
           : BatchPushOutcome.rejected(message);
@@ -286,6 +328,11 @@ class DioSyncTransport extends SyncTransport {
       // bug, not a transient — but only the PARSING failed here; the server
       // may or may not have committed, so the safe verdict is retryable
       // (resends dedup). Never throw (contract, TASK 28).
+      AdawyLog.error(
+        'code=sync.bad_batch_envelope — response body undecodable; '
+        'retryable (resends dedup)',
+        context: 'sync.transport',
+      );
       return BatchPushOutcome.retryable('bad batch envelope: $e');
     }
 

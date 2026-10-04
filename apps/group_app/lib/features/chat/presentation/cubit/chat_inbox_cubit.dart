@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:adawy_core/adawy_core.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -89,6 +90,15 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
       if (isClosed) return;
       emit(state.copyWith(status: ChatInboxStatus.ready, conversations: convs));
     } catch (_) {
+      // AUDIT 2026-10-04b #3: logged through the single diagnostic channel
+      // (codes only). The user-facing failure state is unchanged. Remaining
+      // bare catches in this cubit (select / loadEarlierMessages) get the
+      // same treatment opportunistically in future touching-tasks.
+      AdawyLog.warning(
+        'code=chat.inbox_load_failed — Drift cache read threw; inbox '
+        'surfaced failure',
+        context: 'group.chat_inbox_cubit',
+      );
       if (isClosed) return;
       emit(state.copyWith(status: ChatInboxStatus.failure));
     }

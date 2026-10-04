@@ -1,3 +1,4 @@
+import 'package:adawy_core/adawy_core.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:group_app/features/chat/data/chat_cache.dart';
@@ -103,6 +104,26 @@ void main() {
     expect(cubit.state.status, ChatInboxStatus.failure);
     await cubit.close();
   });
+
+  test(
+    'load: cache failure → warning on the diagnostic channel (code only)',
+    () async {
+      // OBSERVE-SEED (audit 2026-10-04b #3): the catch now logs through the
+      // single channel; the user-facing failure state is unchanged (the
+      // test above still pins it). Sink is process-global: assign + restore.
+      final captured = <AdawyLogEntry>[];
+      AdawyLog.sink = _CaptureSink(captured);
+      addTearDown(() => AdawyLog.sink = const DeveloperLogSink());
+
+      final cubit = ChatInboxCubit(_FailingCache(db));
+      await cubit.load();
+      expect(cubit.state.status, ChatInboxStatus.failure);
+      expect(captured.single.level, AdawyLogLevel.warning);
+      expect(captured.single.context, 'group.chat_inbox_cubit');
+      expect(captured.single.message, contains('code=chat.inbox_load_failed'));
+      await cubit.close();
+    },
+  );
 
   test('refresh: re-reads the list and the open thread', () async {
     await cache.upsertConversation(_conversation());
@@ -314,4 +335,12 @@ class _FailingCache extends ChatCache {
 
   @override
   Future<List<ChatConversation>> conversations() => throw Exception('boom');
+}
+
+class _CaptureSink implements AdawyLogSink {
+  final List<AdawyLogEntry> entries;
+  _CaptureSink(this.entries);
+
+  @override
+  void emit(AdawyLogEntry entry) => entries.add(entry);
 }

@@ -1,4 +1,5 @@
 import 'package:adawy_auth/adawy_auth.dart';
+import 'package:adawy_core/adawy_core.dart';
 import 'package:dartz/dartz.dart';
 
 import 'chat_auth_boundary.dart';
@@ -39,8 +40,6 @@ class AuthRepositoryChatAuthGateway implements ChatAuthGateway {
   }) : _repository = sharedRepository,
        _boundary = sessionBoundary;
 
-  static const _networkCodeToken = 'auth.network_fallback';
-
   @override
   Future<Either<AuthFailure, ChatIdentity?>> login({
     required String email,
@@ -54,17 +53,38 @@ class AuthRepositoryChatAuthGateway implements ChatAuthGateway {
         // it surfaces as AuthErrorCode.networkFallback since S-7. Chat
         // customers get that code back on a token-carrying failure — never
         // user text, never demo credentials.
+        //
+        // AUDIT 2026-10-04b #3 (gateway half): the hand-synced
+        // 'auth.network_fallback' literal that used to live here 3x is
+        // GONE — the failure passes through UNREWRAPPED. Boundary finding:
+        // the string does not cross a contract — adawy_auth's
+        // AuthRepository (auth_repository.dart:179) emits it as the
+        // diagnostic-only message ALONGSIDE the typed code, and
+        // AuthFailure.message is documented "never rendered"; the typed
+        // AuthErrorCode channel is the public contract and is already set.
+        // No test asserts the message (codes only). The demo-gate branch
+        // below now derives its diagnostic message from the code channel.
         if (f.code == AuthErrorCode.networkFallback) {
-          return Left(
-            AuthFailure(_networkCodeToken, code: AuthErrorCode.networkFallback),
+          AdawyLog.warning(
+            'code=${AuthErrorCode.networkFallback.name} — backend trouble '
+            'fell through to the offline demo gate',
+            context: 'group.chat_auth_gateway',
           );
         }
         return Left(f);
       },
       (_) async {
         if (!await _repository.hasRealSession()) {
+          AdawyLog.warning(
+            'code=${AuthErrorCode.networkFallback.name} — login returned OK '
+            'but no real Supabase session landed (demo gate)',
+            context: 'group.chat_auth_gateway',
+          );
           return Left(
-            AuthFailure(_networkCodeToken, code: AuthErrorCode.networkFallback),
+            AuthFailure(
+              AuthErrorCode.networkFallback.name,
+              code: AuthErrorCode.networkFallback,
+            ),
           );
         }
         return Right(await _boundary.identity());

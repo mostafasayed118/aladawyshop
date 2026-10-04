@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../logging/adawy_log.dart';
 import '../net/company_config.dart';
 import 'outbox_service.dart';
 
@@ -9,6 +10,12 @@ Object? _tryDecode(String body) {
   try {
     return jsonDecode(body);
   } catch (_) {
+    // Benign probe (string bodies are the exception, not the rule) — debug.
+    AdawyLog.debug(
+      'code=sync.pull_body_not_json — string body undecodable; treated as '
+      'a non-list page',
+      context: 'sync.pull',
+    );
     return null;
   }
 }
@@ -117,6 +124,14 @@ class DioRpcPullTransport implements PullTransport {
       throw const PullException('expected a JSON list page');
     } on DioException catch (e) {
       final status = e.response?.statusCode;
+      // AUDIT 2026-10-04b #3: the pull failure used to be invisible — the
+      // caller sees only PullException. Codes only; e.message can embed a
+      // URL, which stays out of the log.
+      AdawyLog.warning(
+        'code=sync.pull_transport_failed '
+        'detail=${status == null ? e.type.name : 'HTTP $status'}',
+        context: 'sync.pull',
+      );
       throw PullException(
         status == null ? 'network: ${e.type.name}' : 'HTTP $status',
       );
