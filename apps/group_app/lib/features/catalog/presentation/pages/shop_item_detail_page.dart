@@ -178,8 +178,13 @@ class _DetailBody extends StatelessWidget {
         Text(item.description, style: tt.bodyMedium),
         const SizedBox(height: 16),
         OutlinedButton.icon(
-          onPressed: () =>
-              shareProduct(item.companyId, item.code, item.name.en),
+          onPressed: () => shareProduct(
+            item.companyId,
+            item.code,
+            item.name.en,
+            price: '${formatEgp(item.retail)} ${str.egp}',
+            availability: str.groupShareSiteLine,
+          ),
           icon: const Icon(Icons.share_rounded),
           label: Text(str.groupShareProduct),
         ),

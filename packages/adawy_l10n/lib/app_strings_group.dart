@@ -144,4 +144,8 @@ extension GroupStrings on AppStrings {
 
   // ── Group G2 (audit 2026-10-04 l10n hygiene): timeline present-badge ──
   String get groupTimelineToday => isAr ? 'اليوم' : 'Present';
+
+  // ── Group R1: richer share text (availability line under the price) ──
+  String get groupShareSiteLine =>
+      isAr ? 'متوفر في aladawygroup.com' : 'Available at aladawygroup.com';
 }

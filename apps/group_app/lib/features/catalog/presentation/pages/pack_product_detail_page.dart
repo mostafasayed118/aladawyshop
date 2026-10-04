@@ -234,6 +234,7 @@ class _DetailBody extends StatelessWidget {
                   product.companyId,
                   product.slug,
                   product.name.byLocale(locale),
+                  availability: str.groupShareSiteLine,
                 ),
                 icon: const Icon(Icons.share_rounded),
                 label: Text(str.groupShareProduct),

@@ -461,6 +461,7 @@ const _pinnedGroupGetters = <String>{
   'groupSearchTitle',
   'groupShare',
   'groupShareProduct',
+  'groupShareSiteLine',
   'groupShopMinQty',
   'groupShopQtyMultiple',
   'groupStatBusinesses',
@@ -477,7 +478,7 @@ const _pinnedGroupGetters = <String>{
 
 /// Pinned totals (drift detector — append-only means these only grow).
 const _pinnedCountAppStrings = 346;
-const _pinnedCountGroup = 75;
+const _pinnedCountGroup = 76;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -817,6 +818,8 @@ String _invoke(AppStrings s, String name) {
       return s.groupShare;
     case 'groupShareProduct':
       return s.groupShareProduct;
+    case 'groupShareSiteLine':
+      return s.groupShareSiteLine;
     case 'groupShopMinQty':
       return s.groupShopMinQty;
     case 'groupShopQtyMultiple':
