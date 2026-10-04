@@ -1,3 +1,4 @@
+import 'package:adawy_l10n/app_strings_pack.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -189,18 +190,24 @@ class AboutStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
+    // Validators mirror the cubit's canProceed for step 7 exactly — the
+    // inline error and the Next gate can never disagree.
+    String? required(String v) =>
+        v.trim().isEmpty ? str.packErrRequired : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         _SpecTextField(
           label: str.packFieldFirstName,
           value: spec.firstName,
+          validator: required,
           onChanged: (v) => onChanged(spec.copyWith(firstName: v)),
         ),
         const SizedBox(height: 12),
         _SpecTextField(
           label: str.packFieldLastName,
           value: spec.lastName,
+          validator: required,
           onChanged: (v) => onChanged(spec.copyWith(lastName: v)),
         ),
         const SizedBox(height: 12),
@@ -230,6 +237,7 @@ class ContactStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
+    // Validators mirror the cubit's canProceed for step 8 exactly.
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -237,6 +245,7 @@ class ContactStep extends StatelessWidget {
           label: str.packFieldEmail,
           value: spec.email,
           keyboardType: TextInputType.emailAddress,
+          validator: (v) => v.contains('@') ? null : str.packErrEmail,
           onChanged: (v) => onChanged(spec.copyWith(email: v)),
         ),
         const SizedBox(height: 12),
@@ -245,6 +254,8 @@ class ContactStep extends StatelessWidget {
           value: spec.phone,
           keyboardType: TextInputType.phone,
           textDirection: TextDirection.ltr,
+          validator: (v) =>
+              v.trim().length >= 6 ? null : str.packErrPhone,
           onChanged: (v) => onChanged(spec.copyWith(phone: v)),
         ),
         const SizedBox(height: 12),
@@ -259,13 +270,23 @@ class ContactStep extends StatelessWidget {
   }
 }
 
-class _SpecTextField extends StatelessWidget {
+/// PACK-R1 validate-on-leave: the gate contract for one field — mirrors
+/// [BagBuilderState.canProceed] so the inline error and the Next gate can
+/// never disagree. null = valid/optional.
+typedef _SpecFieldValidator = String? Function(String value);
+
+class _SpecTextField extends StatefulWidget {
   final String label;
   final String value;
   final ValueChanged<String> onChanged;
   final TextInputType? keyboardType;
   final int maxLines;
   final TextDirection? textDirection;
+
+  /// Evaluated when focus LEAVES the field (and on every change while an
+  /// error is showing) — never on first build, so untouched fields stay
+  /// quiet until the user has actually been there.
+  final _SpecFieldValidator? validator;
 
   const _SpecTextField({
     required this.label,
@@ -274,18 +295,55 @@ class _SpecTextField extends StatelessWidget {
     this.keyboardType,
     this.maxLines = 1,
     this.textDirection,
+    this.validator,
   });
+
+  @override
+  State<_SpecTextField> createState() => _SpecTextFieldState();
+}
+
+class _SpecTextFieldState extends State<_SpecTextField> {
+  late final FocusNode _focus = FocusNode()..addListener(_onFocusChanged);
+
+  /// Latest text — [TextFormField] keeps its edit state internally
+  /// (initialValue is only read once), so onChanged is the source of truth.
+  late String _latest = widget.value;
+
+  String? _error;
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChanged() {
+    if (_focus.hasFocus) return;
+    // Focus LEFT the field — the "leave" moment. Validate now: early but
+    // honest feedback while the invalid value is still on screen.
+    setState(() => _error = widget.validator?.call(_latest));
+  }
+
+  void _handleChanged(String v) {
+    _latest = v;
+    widget.onChanged(v);
+    // Once an error is visible, re-validate live so it clears the moment
+    // the value becomes valid (no leave required the second time).
+    if (_error != null) setState(() => _error = widget.validator?.call(v));
+  }
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
-      initialValue: value,
-      onChanged: onChanged,
-      keyboardType: keyboardType,
-      maxLines: maxLines,
-      textDirection: textDirection,
+      initialValue: widget.value,
+      onChanged: _handleChanged,
+      keyboardType: widget.keyboardType,
+      maxLines: widget.maxLines,
+      textDirection: widget.textDirection,
+      focusNode: _focus,
       decoration: InputDecoration(
-        labelText: label,
+        labelText: widget.label,
+        errorText: _error,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
