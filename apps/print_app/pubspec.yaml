@@ -29,6 +29,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # Exact pin — same as pack_app (monorepo AGENTS §4.2) — for the
+  # print-quote payload-contract golden (PRINT-BACKEND-SEAM TEST window).
+  http_mock_adapter: 0.6.1
 
 resolution: workspace
 
