@@ -384,9 +384,18 @@ class _InboxSection extends StatelessWidget {
             ),
           ),
           ChatInboxStatus.failure => Center(
+            // R2 adoption: shared retry affordance (UI-KIT-R1) on the
+            // chat.inbox_load_failed path — the exact code the cubit's
+            // diagnostic log emits when the Drift cache read throws
+            // (debug-only display). Retry re-enters the honest load().
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text(str.groupLoadError),
+              child: AdawyErrorRetryRow(
+                message: str.groupLoadError,
+                actionLabel: str.commonRetry,
+                onRetry: () => context.read<ChatInboxCubit>().load(),
+                diagnosticCode: 'chat.inbox_load_failed',
+              ),
             ),
           ),
           ChatInboxStatus.ready when state.conversations.isEmpty => Center(
