@@ -1,4 +1,5 @@
 import 'package:adawy_core/adawy_core.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -115,6 +116,89 @@ void main() {
 
     // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer
     // (catalog_page_test lesson: skip this and a timer pends forever).
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(milliseconds: 200));
+  });
+
+  testWidgets('R3 regression: the flight is IMAGE-ONLY — animate/pinch '
+      'wrappers stay OUTSIDE the Hero', (t) async {
+    await t.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    final cart = CartCubit();
+    final router = GoRouter(
+      initialLocation: '/home/product/136',
+      routes: [
+        ShellRoute(
+          builder: (_, _, child) => MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: cart),
+              BlocProvider(
+                create: (_) =>
+                    CatalogCubit(repo: sl<ProductRepository>())..load(),
+              ),
+              BlocProvider(create: (_) => _makeSync(db, supplies)),
+            ],
+            child: child,
+          ),
+          routes: [
+            GoRoute(path: '/home', builder: (_, _) => const ShopCatalogPage()),
+            GoRoute(
+              path: '/home/product/:code',
+              builder: (_, s) =>
+                  ProductDetailPage(code: s.pathParameters['code']!),
+            ),
+          ],
+        ),
+      ],
+    );
+    await t.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byType(ProductDetailPage), findsOneWidget);
+
+    final heroFinder = find.descendant(
+      of: find.byType(ProductDetailPage),
+      matching: find.byType(Hero),
+    );
+    expect(heroFinder, findsOneWidget);
+
+    // INSIDE the flight: the image alone (clip + product image).
+    expect(
+      find.descendant(of: heroFinder, matching: find.byType(AdawyProductImage)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: heroFinder, matching: find.byType(InteractiveViewer)),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: heroFinder, matching: find.byType(GestureDetector)),
+      findsNothing,
+    );
+
+    // OUTSIDE the flight: pinch + tap wrappers wrap the Hero, never the
+    // reverse (a gesture wrapper inside the flight would scale the whole
+    // flight subtree).
+    expect(
+      find.ancestor(of: heroFinder, matching: find.byType(InteractiveViewer)),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(of: heroFinder, matching: find.byType(GestureDetector)),
+      findsAtLeastNWidgets(1),
+    );
+
+    // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(milliseconds: 200));
   });
