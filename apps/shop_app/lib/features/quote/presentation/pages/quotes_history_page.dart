@@ -278,7 +278,12 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
               child: AdawyErrorRetryRow(
                 message: str.commonErrorTitle,
                 actionLabel: str.commonRetry,
-                onRetry: () => setState(() => _rows = _loadInitial()),
+                // setState forbids a callback that returns a Future — the
+                // arrow assignment handed back the new future and killed
+                // every retry tap (R2 defect, caught by the R2 test gate).
+                onRetry: () => setState(() {
+                  _rows = _loadInitial();
+                }),
               ),
             );
           }
