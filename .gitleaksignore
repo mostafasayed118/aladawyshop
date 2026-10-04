@@ -1,0 +1,15 @@
+# Gitleaks fingerprint ignore-list — EVERY entry carries its recorded
+# acceptance rationale. Never add an entry without a PM decision + a
+# comment here. Do NOT weaken rules to avoid this file.
+#
+# HYGIENE-F1 (2026-10-04): the Supabase ANON (publishable) JWT,
+# role:"anon", ref:"luypziuvhstbqdrfdqkl" — public BY DESIGN: it ships
+# inside every client build and rides every request as the `apikey`
+# header. It guards nothing on its own (RLS + PostgREST grants guard
+# data), so rotation offers zero security (the rotated key is equally
+# public). Residue is history-only: removed from HEAD by CORE-HARDEN C1
+# (the file is now define-driven, fails closed). Distinct from
+# 'Adawy#2026' (a real user password — ROTATED + globally signed out,
+# Security Decisions 2026-09-30), which gitleaks 8.24.3 does NOT flag.
+b491ce4b7d2f57ed992881b4450c3437cc959191:apps/group_app/test/live_rls_probe_test.dart:jwt:75
+ebb5077da1c35e05409d0440378106239d0c5146:apps/group_app/test/live_rls_probe_test.dart:jwt:66
