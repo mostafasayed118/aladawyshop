@@ -74,7 +74,9 @@ class SectionHeader extends StatelessWidget {
                   horizontal: 10,
                   vertical: 6,
                 ),
-                minimumSize: Size.zero,
+                // 48 logical px minimum hit height (R3 touch-target audit):
+                // width stays intrinsic via shrinkWrap — the 48 is vertical.
+                minimumSize: const Size(0, 48),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Row(

@@ -84,6 +84,11 @@ class AdawyErrorRetryRow extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 180),
             child: FilledButton.tonal(
               onPressed: onRetry,
+              // 48x48 minimum hit target (R3 touch-target audit; M3 default
+              // is 64x40 — the height fell 8px short of the 48 floor).
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(48, 48),
+              ),
               child: Text(
                 actionLabel!,
                 maxLines: 1,
