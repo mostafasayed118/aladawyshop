@@ -141,9 +141,9 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     final hasMore = fetched.length > kHistoryPageSize;
     final quotes = hasMore ? fetched.sublist(0, kHistoryPageSize) : fetched;
     final itemsByQuote = <String, List<QuoteItem>>{};
-    for (final i in await sl<QuoteItemRepository>().byQuotes(
-      [for (final q in quotes) q.id],
-    )) {
+    for (final i in await sl<QuoteItemRepository>().byQuotes([
+      for (final q in quotes) q.id,
+    ])) {
       (itemsByQuote[i.quoteId] ??= []).add(i);
     }
     // CATALOG-UX round 4: item NAMES ride the rows so search can match
@@ -293,17 +293,14 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
           final filtered = rows
               .where(
                 (r) =>
-                    (_statusFilter == null ||
-                        r.syncState == _statusFilter) &&
+                    (_statusFilter == null || r.syncState == _statusFilter) &&
                     (windowStart == null ||
                         // Drift column is epoch-ms int (pdfDate precedent).
                         !DateTime.fromMillisecondsSinceEpoch(
                           r.quote.createdAt,
                         ).isBefore(windowStart)) &&
                     (needle.isEmpty ||
-                        normalizeSearchText(
-                          r.quote.id,
-                        ).contains(needle) ||
+                        normalizeSearchText(r.quote.id).contains(needle) ||
                         normalizeSearchText(
                           r.names.join(' '),
                         ).contains(needle) ||
@@ -429,64 +426,75 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
                           textAlign: TextAlign.center,
                         ),
                       )
-                    : NotificationListener<ScrollEndNotification>(
-                        // SHOP-PERF P1: scroll-end load-earlier (catalog
-                        // loadMore precedent). extentAfter > 0 makes
-                        // mid-list scroll-ends no-ops; past the head
-                        // _hasEarlier is false and the fetch is a no-op —
-                        // a short last page can retrigger harmlessly.
-                        onNotification: (n) {
-                          if (n.metrics.extentAfter == 0 &&
-                              _hasEarlier &&
-                              !_earlierLoading) {
-                            unawaited(_loadEarlier());
-                          }
-                          return false;
-                        },
-                        child: CustomScrollView(
-                          slivers: [
-                            const SliverPadding(
-                              padding: EdgeInsets.fromLTRB(
-                                AppSpacing.xl,
-                                AppSpacing.xl,
-                                AppSpacing.xl,
-                                0,
-                              ),
-                            ),
-                            for (final (:month, :rows) in groups) ...[
-                              SliverPadding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.xl,
+                    : RefreshIndicator(
+                        // SHOP-R1: pull-to-refresh rides the EXISTING refresh
+                        // action — the QUOTES-LIFECYCLE silent refresh path
+                        // (statuses re-read + the current window re-derived).
+                        // AlwaysScrollable so a short history still accepts
+                        // the pull. (The catalog shelf is already wired —
+                        // catalog_page.dart RefreshIndicator → pullCatalog.)
+                        onRefresh: _refreshLifecycle,
+                        child: NotificationListener<ScrollEndNotification>(
+                          // SHOP-PERF P1: scroll-end load-earlier (catalog
+                          // loadMore precedent). extentAfter > 0 makes
+                          // mid-list scroll-ends no-ops; past the head
+                          // _hasEarlier is false and the fetch is a no-op —
+                          // a short last page can retrigger harmlessly.
+                          onNotification: (n) {
+                            if (n.metrics.extentAfter == 0 &&
+                                _hasEarlier &&
+                                !_earlierLoading) {
+                              unawaited(_loadEarlier());
+                            }
+                            return false;
+                          },
+                          child: CustomScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            slivers: [
+                              const SliverPadding(
+                                padding: EdgeInsets.fromLTRB(
+                                  AppSpacing.xl,
+                                  AppSpacing.xl,
+                                  AppSpacing.xl,
+                                  0,
                                 ),
-                                sliver: SliverPersistentHeader(
-                                  pinned: true,
-                                  delegate: _MonthHeaderDelegate(
-                                    label: month,
-                                    style: tt.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.w900,
+                              ),
+                              for (final (:month, :rows) in groups) ...[
+                                SliverPadding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.xl,
+                                  ),
+                                  sliver: SliverPersistentHeader(
+                                    pinned: true,
+                                    delegate: _MonthHeaderDelegate(
+                                      label: month,
+                                      style: tt.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w900,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                              SliverPadding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  AppSpacing.xl,
-                                  AppSpacing.sm,
-                                  AppSpacing.xl,
-                                  AppSpacing.sm,
+                                SliverPadding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    AppSpacing.xl,
+                                    AppSpacing.sm,
+                                    AppSpacing.xl,
+                                    AppSpacing.sm,
+                                  ),
+                                  sliver: SliverList.separated(
+                                    itemCount: rows.length,
+                                    separatorBuilder: (_, _) =>
+                                        const SizedBox(height: AppSpacing.sm),
+                                    itemBuilder: (_, i) =>
+                                        _row(context, rows[i]),
+                                  ),
                                 ),
-                                sliver: SliverList.separated(
-                                  itemCount: rows.length,
-                                  separatorBuilder: (_, _) =>
-                                      const SizedBox(height: AppSpacing.sm),
-                                  itemBuilder: (_, i) => _row(context, rows[i]),
-                                ),
+                              ],
+                              const SliverPadding(
+                                padding: EdgeInsets.only(bottom: AppSpacing.xl),
                               ),
                             ],
-                            const SliverPadding(
-                              padding: EdgeInsets.only(bottom: AppSpacing.xl),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
               ),
@@ -516,14 +524,10 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     }
     final added = lines.length;
     if (added == 0) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(str.reorderMissing)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(str.reorderMissing)));
       return;
     }
-    messenger.showSnackBar(
-      SnackBar(content: Text(str.reorderAdded(added))),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(str.reorderAdded(added))));
     router.push('/home/quote');
   }
 
@@ -540,11 +544,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     final quotes = await sl<QuoteRepository>().all();
     final items = await sl<QuoteItemRepository>().all();
     final shelf = {for (final p in await catalog.allProducts()) p.id: p};
-    final csv = buildQuotesCsv(
-      quotes: quotes,
-      items: items,
-      products: shelf,
-    );
+    final csv = buildQuotesCsv(quotes: quotes, items: items, products: shelf);
     _exportBusy = false;
     if (!mounted) return;
     final ok = await shareQuotesCsvFile(csv, str.exportCsv);
@@ -591,7 +591,8 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     }
   }
 
-  Widget _row(BuildContext context, _HistoryRow r) {    final str = context.str;
+  Widget _row(BuildContext context, _HistoryRow r) {
+    final str = context.str;
     final tt = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return GlassCard(
@@ -680,9 +681,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
                           ),
                           decoration: BoxDecoration(
                             color: scheme.secondaryContainer,
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.sm,
-                            ),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           child: Text(
                             str.wholesale,
@@ -768,7 +767,12 @@ class _MonthHeaderDelegate extends SliverPersistentHeaderDelegate {
     return Container(
       color: scheme.surface,
       alignment: AlignmentDirectional.centerStart,
-      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      ),
     );
   }
 

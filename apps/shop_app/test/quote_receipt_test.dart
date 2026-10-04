@@ -1025,4 +1025,26 @@ void main() {
       expect(find.text(str.shopNoResults), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'SHOP-R1: pull-to-refresh on the history list reloads the window',
+    (t) async {
+      final id1 = await submit(code: '229', qty: 24);
+      await t.pumpWidget(wrap(const QuotesHistoryPage()));
+      await t.pumpAndSettle();
+      expect(find.text(id1), findsOneWidget);
+
+      // A second quote lands while the page is open — the analogue of data
+      // that arrived server-side since the window was loaded.
+      final id2 = await submit(code: '59', qty: 20);
+      expect(find.text(id2), findsNothing);
+
+      // Pull down on the list → the EXISTING refresh action (the lifecycle
+      // refresh path) re-derives the current window → the new row appears.
+      await t.drag(find.byType(CustomScrollView), const Offset(0, 400));
+      await t.pumpAndSettle();
+      expect(find.text(id2), findsOneWidget);
+      expect(find.text(id1), findsOneWidget);
+    },
+  );
 }
