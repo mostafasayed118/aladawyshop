@@ -959,6 +959,32 @@ class AppStrings {
   String get printSuccessNewQuote => isAr ? 'مواصفات جديدة' : 'New request';
   String get printSuccessHome => isAr ? 'الرئيسية' : 'Home';
 
+  // ── print_app admin console (PRINT-ADMIN, append-only) ──
+  // Byte-identical clone of the pack admin copy (Task 5.7 pattern): the
+  // print console reads print_quotes via RLS with the admin's own JWT.
+  String get printAdminEntry => isAr ? 'لوحة الإدارة' : 'Admin console';
+  String get printAdminTitle =>
+      isAr ? 'عروض الأسعار الواردة' : 'Incoming quote requests';
+  String get printAdminEmailLabel => isAr ? 'البريد الإلكتروني' : 'Email';
+  String get printAdminPasswordLabel => isAr ? 'كلمة المرور' : 'Password';
+  String get printAdminSignIn => isAr ? 'تسجيل الدخول' : 'Sign in';
+  String get printAdminSignOut => isAr ? 'تسجيل الخروج' : 'Sign out';
+  String get printAdminEmpty => isAr ? 'مفيش طلبات لسه' : 'No requests yet';
+  String get printAdminColRef => isAr ? 'المرجع' : 'Reference';
+  String get printAdminColName => isAr ? 'العميل' : 'Customer';
+  String get printAdminColDate => isAr ? 'التاريخ' : 'Date';
+  String get printAdminColProduct => isAr ? 'المنتج' : 'Product';
+  String get printAdminLoadError =>
+      isAr ? 'تعذر التحميل — جرب تاني' : 'Failed to load — try again';
+  String get printAdminDetails => isAr ? 'تفاصيل الطلب' : 'Request details';
+  String get printAdminSpecSection => isAr ? 'المواصفات' : 'Spec';
+  String get printAdminContactSection => isAr ? 'بيانات التواصل' : 'Contact';
+  String get printAdminCopyPhone => isAr ? 'نسخ الرقم' : 'Copy phone';
+  String get printAdminCopyEmail => isAr ? 'نسخ البريد' : 'Copy email';
+  String get printAdminCopied => isAr ? 'تم النسخ' : 'Copied';
+  String get printAdminNoProduct =>
+      isAr ? 'بدون منتج محدد' : 'No product linked';
+
   // ── Pack: builder spec summary (audit 2026-10-04 l10n hygiene) ──
   String get packSpecSeparator => isAr ? '، ' : ', ';
 

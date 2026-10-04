@@ -258,6 +258,25 @@ const _pinnedAppStringGetters = <String>{
   'pdfQty',
   'pdfShare',
   'pdfShareFail',
+  'printAdminColDate',
+  'printAdminColName',
+  'printAdminColProduct',
+  'printAdminColRef',
+  'printAdminContactSection',
+  'printAdminCopied',
+  'printAdminCopyEmail',
+  'printAdminCopyPhone',
+  'printAdminDetails',
+  'printAdminEmailLabel',
+  'printAdminEmpty',
+  'printAdminEntry',
+  'printAdminLoadError',
+  'printAdminNoProduct',
+  'printAdminPasswordLabel',
+  'printAdminSignIn',
+  'printAdminSignOut',
+  'printAdminSpecSection',
+  'printAdminTitle',
   'printAboutStoryP1',
   'printAboutStoryTitle',
   'printAboutVision',
@@ -508,7 +527,7 @@ const _pinnedPrintGetters = <String>{
 const _pinnedShopGetters = <String>{'shopSyncJustNow'};
 
 /// Pinned totals (drift detector — append-only means these only grow).
-const _pinnedCountAppStrings = 346;
+const _pinnedCountAppStrings = 365;
 const _pinnedCountGroup = 76;
 const _pinnedCountPack = 3;
 const _pinnedCountPrint = 6;
@@ -594,6 +613,7 @@ const _knownDuplicatePairs = <String, Set<String>>{
     'packAdminEmailLabel',
     'packContactFieldEmail',
     'printFieldEmail',
+    'printAdminEmailLabel',
     'groupAuthEmailLabel',
   },
   'رقم الموبايل\u0000Phone number': {
@@ -603,13 +623,58 @@ const _knownDuplicatePairs = <String, Set<String>>{
   },
   'كلمة المرور\u0000Password': {
     'packAdminPasswordLabel',
+    'printAdminPasswordLabel',
     'groupAuthPasswordLabel',
   },
-  'تسجيل الدخول\u0000Sign in': {'packAdminSignIn', 'groupAuthLoginCta'},
-  'تسجيل الخروج\u0000Sign out': {'packAdminSignOut', 'groupAuthSignOut'},
+  'تسجيل الدخول\u0000Sign in': {
+    'packAdminSignIn',
+    'printAdminSignIn',
+    'groupAuthLoginCta',
+  },
+  'تسجيل الخروج\u0000Sign out': {
+    'packAdminSignOut',
+    'printAdminSignOut',
+    'groupAuthSignOut',
+  },
+  // ── print admin console (PRINT-ADMIN): byte-identical pack clone ──
+  'لوحة الإدارة\u0000Admin console': {'packAdminEntry', 'printAdminEntry'},
+  'عروض الأسعار الواردة\u0000Incoming quote requests': {
+    'packAdminTitle',
+    'printAdminTitle',
+  },
+  'مفيش طلبات لسه\u0000No requests yet': {
+    'packAdminEmpty',
+    'printAdminEmpty',
+  },
+  'المرجع\u0000Reference': {'packAdminColRef', 'printAdminColRef'},
+  'المنتج\u0000Product': {'packAdminColProduct', 'printAdminColProduct'},
+  'تعذر التحميل — جرب تاني\u0000Failed to load — try again': {
+    'packAdminLoadError',
+    'printAdminLoadError',
+  },
+  'تفاصيل الطلب\u0000Request details': {
+    'packAdminDetails',
+    'printAdminDetails',
+  },
+  'المواصفات\u0000Spec': {'packAdminSpecSection', 'printAdminSpecSection'},
+  'بيانات التواصل\u0000Contact': {
+    'packAdminContactSection',
+    'printAdminContactSection',
+  },
+  'نسخ الرقم\u0000Copy phone': {'packAdminCopyPhone', 'printAdminCopyPhone'},
+  'نسخ البريد\u0000Copy email': {'packAdminCopyEmail', 'printAdminCopyEmail'},
+  'تم النسخ\u0000Copied': {'packAdminCopied', 'printAdminCopied'},
+  'بدون منتج محدد\u0000No product linked': {
+    'packAdminNoProduct',
+    'printAdminNoProduct',
+  },
   // ── table-column labels shared with the PDF header ──
-  'التاريخ\u0000Date': {'pdfDate', 'packAdminColDate'},
-  'العميل\u0000Customer': {'pdfCustomer', 'packAdminColName'},
+  'التاريخ\u0000Date': {'pdfDate', 'packAdminColDate', 'printAdminColDate'},
+  'العميل\u0000Customer': {
+    'pdfCustomer',
+    'packAdminColName',
+    'printAdminColName',
+  },
 };
 
 ({Set<String> strings, Set<String> lists}) _scan(String relPath) {
@@ -1224,6 +1289,44 @@ String _invoke(AppStrings s, String name) {
       return s.pdfShare;
     case 'pdfShareFail':
       return s.pdfShareFail;
+    case 'printAdminColDate':
+      return s.printAdminColDate;
+    case 'printAdminColName':
+      return s.printAdminColName;
+    case 'printAdminColProduct':
+      return s.printAdminColProduct;
+    case 'printAdminColRef':
+      return s.printAdminColRef;
+    case 'printAdminContactSection':
+      return s.printAdminContactSection;
+    case 'printAdminCopied':
+      return s.printAdminCopied;
+    case 'printAdminCopyEmail':
+      return s.printAdminCopyEmail;
+    case 'printAdminCopyPhone':
+      return s.printAdminCopyPhone;
+    case 'printAdminDetails':
+      return s.printAdminDetails;
+    case 'printAdminEmailLabel':
+      return s.printAdminEmailLabel;
+    case 'printAdminEmpty':
+      return s.printAdminEmpty;
+    case 'printAdminEntry':
+      return s.printAdminEntry;
+    case 'printAdminLoadError':
+      return s.printAdminLoadError;
+    case 'printAdminNoProduct':
+      return s.printAdminNoProduct;
+    case 'printAdminPasswordLabel':
+      return s.printAdminPasswordLabel;
+    case 'printAdminSignIn':
+      return s.printAdminSignIn;
+    case 'printAdminSignOut':
+      return s.printAdminSignOut;
+    case 'printAdminSpecSection':
+      return s.printAdminSpecSection;
+    case 'printAdminTitle':
+      return s.printAdminTitle;
     case 'printAboutStoryP1':
       return s.printAboutStoryP1;
     case 'printAboutStoryTitle':
