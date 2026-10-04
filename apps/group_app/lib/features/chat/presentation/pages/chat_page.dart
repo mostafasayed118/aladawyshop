@@ -97,49 +97,49 @@ class _GroupChatPageState extends State<GroupChatPage> {
             }
           },
           child: BlocConsumer<ChatAuthCubit, ChatAuthState>(
-          listenWhen: (prev, next) => prev.status != next.status,
-          listener: (context, state) {
-            if (state.status == ChatAuthStatus.signedOut) {
-              // Leftover session plumbing must not outlive the session.
-              sl<StaffDirectoryCubit>().reset();
-              // G4-HARDEN: teardown intent (token-fetch race guard lives in
-              // the controller).
-              unawaited(sl<ChatSessionController>().stop());
-              // A sign-out performed ON this page: greet with the auth sheet.
-              // (Startup bootstrap lands signed-out silently — the sheet is
-              // the shell's tab-tap moment.)
-              if (_hadSession) {
-                _hadSession = false;
-                unawaited(showGroupAuthSheet(context));
+            listenWhen: (prev, next) => prev.status != next.status,
+            listener: (context, state) {
+              if (state.status == ChatAuthStatus.signedOut) {
+                // Leftover session plumbing must not outlive the session.
+                sl<StaffDirectoryCubit>().reset();
+                // G4-HARDEN: teardown intent (token-fetch race guard lives in
+                // the controller).
+                unawaited(sl<ChatSessionController>().stop());
+                // A sign-out performed ON this page: greet with the auth sheet.
+                // (Startup bootstrap lands signed-out silently — the sheet is
+                // the shell's tab-tap moment.)
+                if (_hadSession) {
+                  _hadSession = false;
+                  unawaited(showGroupAuthSheet(context));
+                }
+                return;
               }
-              return;
-            }
-            if (state.status == ChatAuthStatus.signedIn) {
-              _applySignedIn();
-            }
-          },
-          builder: (context, state) => _ChatScaffold(
-            body: switch (state.status) {
-              ChatAuthStatus.unknown || ChatAuthStatus.busy
-                  when state.identity == null =>
-                const Center(child: CircularProgressIndicator()),
-              ChatAuthStatus.verifyEmail => _VerifyEmailView(state: state),
-              ChatAuthStatus.signedIn when state.identity != null =>
-                _SignedInView(
-                  identity: state.identity!,
-                  busy: state.status == ChatAuthStatus.busy,
-                ),
-              _ => _SignedOutView(
-                onLogin: () => context.push('/auth/login'),
-                onSignup: () => context.push('/auth/signup'),
-                errorText: state.status == ChatAuthStatus.failure
-                    ? chatAuthErrorText(context.str, state.code)
-                    : null,
-              ),
+              if (state.status == ChatAuthStatus.signedIn) {
+                _applySignedIn();
+              }
             },
+            builder: (context, state) => _ChatScaffold(
+              body: switch (state.status) {
+                ChatAuthStatus.unknown || ChatAuthStatus.busy
+                    when state.identity == null =>
+                  const Center(child: CircularProgressIndicator()),
+                ChatAuthStatus.verifyEmail => _VerifyEmailView(state: state),
+                ChatAuthStatus.signedIn when state.identity != null =>
+                  _SignedInView(
+                    identity: state.identity!,
+                    busy: state.status == ChatAuthStatus.busy,
+                  ),
+                _ => _SignedOutView(
+                  onLogin: () => context.push('/auth/login'),
+                  onSignup: () => context.push('/auth/signup'),
+                  errorText: state.status == ChatAuthStatus.failure
+                      ? chatAuthErrorText(context.str, state.code)
+                      : null,
+                ),
+              },
+            ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -284,74 +284,86 @@ class _SignedInBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Row(
-          children: [
-            CircleAvatar(
-              radius: 24,
-              child: Text(chatAvatarInitial(identity)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    identity.displayName,
-                    style: Theme.of(context).textTheme.titleMedium,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    identity.email,
-                    style: Theme.of(context).textTheme.bodySmall,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+    // R1 pull-to-refresh: this body hosts the group app's two REMOTE-BACKED
+    // lists (conversation inbox + staff queue — both read ChatInboxState),
+    // so a pull re-reads them through the honest refresh() path. Bundled/
+    // static screens (home, companies, catalog, search) SKIP the affordance
+    // (shop skip-rule: only sync-backed lists get it — a refresh there is a
+    // guaranteed no-op). AlwaysScrollable so a pull works even when the
+    // content is shorter than the viewport.
+    return RefreshIndicator(
+      onRefresh: () => context.read<ChatInboxCubit>().refresh(),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(24),
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                child: Text(chatAvatarInitial(identity)),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        // Staff chip — G4a scope 4 (StaffDirectory); the inbox consumes it
-        // in G4c.
-        BlocBuilder<StaffDirectoryCubit, StaffDirectoryState>(
-          builder: (context, staff) {
-            if (staff.status != StaffDirectoryStatus.ready || !staff.isStaff) {
-              return const SizedBox.shrink();
-            }
-            return Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Chip(
-                avatar: Icon(
-                  Icons.support_agent_rounded,
-                  size: 18,
-                  color: scheme.onPrimaryContainer,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      identity.displayName,
+                      style: Theme.of(context).textTheme.titleMedium,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      identity.email,
+                      style: Theme.of(context).textTheme.bodySmall,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
-                label: Text(str.groupAuthStaffChip),
-                visualDensity: VisualDensity.compact,
               ),
-            );
-          },
-        ),
-        const SizedBox(height: 16),
-        Text(
-          str.groupChatInboxTitle,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
-        // Inbox (G4c read path): cached conversations; tap pushes the thread.
-        const _InboxSection(),
-        const SizedBox(height: 16),
-        // Staff queue (G4c): RLS-mirrored subset, staff only.
-        _StaffQueueSection(identity: identity),
-        const SizedBox(height: 32),
-        OutlinedButton(
-          onPressed: busy ? null : () => sl<ChatAuthCubit>().signOut(),
-          child: Text(str.groupAuthSignOut),
-        ),
-      ],
+            ],
+          ),
+          const SizedBox(height: 8),
+          // Staff chip — G4a scope 4 (StaffDirectory); the inbox consumes it
+          // in G4c.
+          BlocBuilder<StaffDirectoryCubit, StaffDirectoryState>(
+            builder: (context, staff) {
+              if (staff.status != StaffDirectoryStatus.ready ||
+                  !staff.isStaff) {
+                return const SizedBox.shrink();
+              }
+              return Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Chip(
+                  avatar: Icon(
+                    Icons.support_agent_rounded,
+                    size: 18,
+                    color: scheme.onPrimaryContainer,
+                  ),
+                  label: Text(str.groupAuthStaffChip),
+                  visualDensity: VisualDensity.compact,
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          Text(
+            str.groupChatInboxTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          // Inbox (G4c read path): cached conversations; tap pushes the thread.
+          const _InboxSection(),
+          const SizedBox(height: 16),
+          // Staff queue (G4c): RLS-mirrored subset, staff only.
+          _StaffQueueSection(identity: identity),
+          const SizedBox(height: 32),
+          OutlinedButton(
+            onPressed: busy ? null : () => sl<ChatAuthCubit>().signOut(),
+            child: Text(str.groupAuthSignOut),
+          ),
+        ],
+      ),
     );
   }
 }
