@@ -28,6 +28,16 @@ void main() {
     // `_$SyncDb.syncOutboxPushIdx` instance rides on every SyncDb.
     expect(db.syncOutboxPushIdx.entityName, 'sync_outbox_push_idx');
 
+    // CORE-ALIGNMENT: the STANDALONE instance is the shared DDL source for
+    // app databases implementing SyncSchemaDb on their own generated class
+    // (shop's AppDatabase) — reachable from the barrel, same index name,
+    // and idempotent SQL (IF NOT EXISTS) so both creation paths coexist.
+    expect(syncOutboxPushIdx.entityName, 'sync_outbox_push_idx');
+    expect(
+      syncOutboxPushIdx.createStatementsByDialect.values,
+      everyElement(contains('IF NOT EXISTS')),
+    );
+
     final rows = await db
         .customSelect("SELECT name FROM sqlite_master WHERE type = 'index'")
         .get();

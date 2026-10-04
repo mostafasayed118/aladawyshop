@@ -2,6 +2,21 @@ import 'package:drift/drift.dart';
 
 import 'sync_db.dart';
 
+/// CORE-DBINDEX alignment: the one importable definition of the outbox push
+/// index. Drift's codegen binds @TableIndex instances late-final to the
+/// generated db class (sync_db.g.dart) — app databases that implement
+/// [SyncSchemaDb] on their own generated class (shop_app's AppDatabase) can
+/// never see it, which forced a hand-written duplicate there. This
+/// standalone instance is the single DDL source for both: the SQL carries
+/// SQLite's native `IF NOT EXISTS` so re-running it on a db that created the
+/// index through either path is safe (drift executes the stored statement
+/// verbatim — drift 2.35.1 injects no IF NOT EXISTS of its own).
+final Index syncOutboxPushIdx = Index(
+  'sync_outbox_push_idx',
+  'CREATE INDEX IF NOT EXISTS sync_outbox_push_idx '
+      'ON sync_outbox (company_id, status, created_at)',
+);
+
 /// Narrow contract over the sync tables + the query surface the sync stack
 /// needs — nothing else.
 ///

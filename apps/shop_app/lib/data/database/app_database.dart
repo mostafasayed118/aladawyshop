@@ -5,22 +5,11 @@ import 'shop_tables.dart';
 
 part 'app_database.g.dart';
 
-/// SHOP-DIP-2: core's sync_outbox_push_idx, single-sourced here — onCreate
-/// and the v11 backfill arm below share this ONE definition. The doc comment
-/// in onCreate explains why the codegen can't carry it (core's only instance
-/// is late-final-bound to a SyncDb — not importable here).
-///
-/// Idempotency (SHOP-DBINDEX-2): the SQL carries SQLite's native
-/// `IF NOT EXISTS` clause — drift 2.35.1's `Migrator.createIndex` executes
-/// the Index's stored statement VERBATIM (migration.dart:412 →
-/// entities.dart:63: the constructor keeps `createStatementsByDialect` as
-/// given; drift injects no `IF NOT EXISTS`), so the guard must live in the
-/// SQL we hand it (sqlite.org/lang_createindex.html).
-final Index syncOutboxPushIdx = Index(
-  'sync_outbox_push_idx',
-  'CREATE INDEX IF NOT EXISTS sync_outbox_push_idx '
-      'ON sync_outbox (company_id, status, created_at)',
-);
+/// CORE-ALIGNMENT: the sync index definition is single-sourced in core now
+/// (adawy_core's standalone `syncOutboxPushIdx` — importable by any
+/// SyncSchemaDb implementor, unlike the codegen's late-final instance). Its
+/// SQL carries `IF NOT EXISTS`, so the v11 backfill arm below stays safe on
+/// devices that already created the index via onCreate.
 
 /// ONE database for shop_app: sync schema (from core) + domain tables on a
 /// single connection — quote + outbox commit in one transaction (T9), and
@@ -65,13 +54,10 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
     onCreate: (m) async {
       await m.createTable(syncOutbox);
       await m.createTable(syncMeta);
-      // SHOP-DIP-2 (CORE-DBINDEX fallback): core declares sync_outbox_push_idx
-      // on SyncOutbox (@TableIndex, core sync_db.dart) but its only instance
-      // is late-final-bound to a SyncDb — not importable here — and our
-      // codegen emits no index for the manually-bound sync tables. createTable
-      // does NOT create @TableIndex indexes (same gap SHOP-DBINDEX closed for
-      // the shop tables below), so the index is created explicitly from the
-      // ONE shared top-level definition above (also used by the v11 arm).
+      // SHOP-DIP-2 (CORE-DBINDEX fallback): createTable does NOT create
+      // @TableIndex indexes (same gap SHOP-DBINDEX closed for the shop
+      // tables below), so the sync index is created explicitly from the
+      // core single-sourced definition (also used by the v11 arm).
       await m.createIndex(syncOutboxPushIdx);
       await m.createTable(products);
       await m.createTable(quotes);
