@@ -5,6 +5,7 @@ import 'package:adawy_l10n/app_strings_group.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:get_it/get_it.dart';
 
 import '../cubit/search_cubit.dart';
@@ -120,7 +121,16 @@ class _SearchBodyState extends State<_SearchBody> {
         ),
         Expanded(
           child: state.results.isEmpty
-              ? Center(child: Text(str.groupSearchEmpty))
+              // R2 adoption: shared empty state (UI-KIT-R1) — existing group
+              // getter + common CTA routed to the home tab (existing route).
+              ? Center(
+                  child: AdawyEmptyState(
+                    title: str.groupSearchEmpty,
+                    icon: Icons.search_off_rounded,
+                    actionLabel: str.commonEmptyCta,
+                    onAction: () => context.go('/home'),
+                  ),
+                )
               : LayoutBuilder(
                   builder: (context, constraints) {
                     final width = constraints.maxWidth;

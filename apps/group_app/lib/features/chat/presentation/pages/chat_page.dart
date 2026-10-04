@@ -399,9 +399,16 @@ class _InboxSection extends StatelessWidget {
             ),
           ),
           ChatInboxStatus.ready when state.conversations.isEmpty => Center(
+            // R2 adoption: shared empty state (UI-KIT-R1) — existing group
+            // getter + common CTA routed to the home tab (existing route,
+            // tab switch = go — HARD RULE 3).
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text(str.groupChatInboxEmpty),
+              child: AdawyEmptyState(
+                title: str.groupChatInboxEmpty,
+                actionLabel: str.commonEmptyCta,
+                onAction: () => context.go('/home'),
+              ),
             ),
           ),
           _ => Column(
