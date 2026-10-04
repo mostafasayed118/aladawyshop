@@ -1,4 +1,6 @@
 import 'package:adawy_core/adawy_core.dart';
+import 'package:adawy_l10n/adawy_l10n.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,8 +15,11 @@ import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
 
-/// T10 gate (§8): banner mirrors connectivity + pending count + last success,
-/// and the button drives the engine.
+/// SHOP-R1 gate: the calm presence (subtle relative last-synced line +
+/// pending-changes badge) replaces the always-prominent banner; the
+/// prominent GlassCard survives ONLY for real failures (offline / lastError
+/// / failed rows — the kept §8 failure states). The badge tap drives the
+/// existing syncNow — no engine changes.
 void main() {
   late AppDatabase db;
   late OutboxService outbox;
@@ -65,7 +70,56 @@ void main() {
     productsApply: (_) async {},
   );
 
-  testWidgets('online + pending count + button pushes', (t) async {
+  test('SHOP-R1: relative ago label — now/minute/hour/day buckets, AR + EN', () {
+    final ar = const AppStrings('ar');
+    final en = const AppStrings('en');
+    final now = DateTime(2026, 10, 4, 12);
+    expect(SyncBanner.agoLabel(now, now, ar), 'آخر مزامنة: الآن');
+    expect(
+      SyncBanner.agoLabel(
+        now.subtract(const Duration(minutes: 5)),
+        now,
+        ar,
+      ),
+      'آخر مزامنة: قبل 5 د',
+    );
+    expect(
+      SyncBanner.agoLabel(
+        now.subtract(const Duration(minutes: 5)),
+        now,
+        en,
+      ),
+      'Last synced: 5m ago',
+    );
+    expect(
+      SyncBanner.agoLabel(
+        now.subtract(const Duration(minutes: 90)),
+        now,
+        ar,
+      ),
+      'آخر مزامنة: قبل 1 س',
+    );
+    expect(
+      SyncBanner.agoLabel(
+        now.subtract(const Duration(hours: 3)),
+        now,
+        en,
+      ),
+      'Last synced: 3h ago',
+    );
+    expect(
+      SyncBanner.agoLabel(now.subtract(const Duration(hours: 26)), now, ar),
+      'آخر مزامنة: قبل 1 ي',
+    );
+    expect(
+      SyncBanner.agoLabel(now.subtract(const Duration(days: 3)), now, en),
+      'Last synced: 3d ago',
+    );
+  });
+
+  testWidgets('SHOP-R1: calm presence — badge counts the outbox, no card', (
+    t,
+  ) async {
     await outbox.enqueue(
       entityType: 'quote',
       entityId: 'q1',
@@ -83,13 +137,19 @@ void main() {
       await pumpBanner(t, cubit);
       await t.pumpAndSettle();
 
-      expect(find.text('متصل'), findsOneWidget);
-      expect(find.text('2 بانتظار المزامنة'), findsOneWidget);
+      // The prominent banner is GONE in the calm state.
+      expect(find.byType(GlassCard), findsNothing);
+      expect(find.text('متصل'), findsNothing);
+      expect(find.text('مزامنة الآن'), findsNothing);
+      // Pending-changes badge shows the outbox count (pending-count path).
+      expect(find.text('2'), findsOneWidget);
 
-      await t.tap(find.text('مزامنة الآن'));
+      // The badge tap IS the manual push — the existing syncNow path.
+      await t.tap(find.text('2'));
       await t.pumpAndSettle();
       expect(pushT.calls, 2); // one transport push per pending row
-      expect(find.textContaining('آخر مزامنة ناجحة'), findsOneWidget);
+      expect(find.text('2'), findsNothing);
+      expect(find.textContaining('آخر مزامنة: الآن'), findsOneWidget);
     } finally {
       // Drift's stream-cancel schedules a fake-zone timer — flush it before
       // the framework's !timersPending invariant runs.
@@ -98,13 +158,15 @@ void main() {
     }
   });
 
-  testWidgets('offline banner, button disabled', (t) async {
+  testWidgets('offline keeps the prominent card, button disabled', (t) async {
     connectivity.setOnline(false);
     final cubit = makeCubit();
     try {
       await pumpBanner(t, cubit);
       await t.pumpAndSettle();
 
+      // A real failure state stays prominent (the kept §8 card).
+      expect(find.byType(GlassCard), findsOneWidget);
       expect(find.text('غير متصل'), findsOneWidget);
       await t.tap(find.text('مزامنة الآن'));
       await t.pumpAndSettle();
@@ -116,7 +178,7 @@ void main() {
   });
 
   testWidgets(
-    'TASK 33-S3: failed rows show a red count + retry button that drains them',
+    'TASK 33-S3: failed rows keep the prominent card + a retry button that drains them',
     (t) async {
       final r1 = await outbox.enqueue(
         entityType: 'quote',
@@ -137,6 +199,8 @@ void main() {
         await pumpBanner(t, cubit);
         await t.pumpAndSettle();
 
+        // Failed rows are a REAL failure — the card stays.
+        expect(find.byType(GlassCard), findsOneWidget);
         expect(find.text('فشل مزامنة 2 عنصر'), findsOneWidget);
         expect(find.text('إعادة المحاولة'), findsOneWidget);
         // The retry button replaces sync-now while failed rows exist.
@@ -146,7 +210,9 @@ void main() {
         await t.pumpAndSettle();
         expect(pushT.calls, 2);
         expect(find.textContaining('فشل مزامنة'), findsNothing);
-        expect(find.textContaining('آخر مزامنة ناجحة'), findsOneWidget);
+        // Drained → back to the calm presence (relative last-synced).
+        expect(find.byType(GlassCard), findsNothing);
+        expect(find.textContaining('آخر مزامنة: الآن'), findsOneWidget);
       } finally {
         await cubit.close();
         await t.pump(const Duration(milliseconds: 200));

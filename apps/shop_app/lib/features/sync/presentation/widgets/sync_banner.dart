@@ -1,4 +1,5 @@
 import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_l10n/app_strings_shop.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,115 +9,217 @@ import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
-/// Sync status banner (sync-design.md §8): online/offline dot + pending
-/// counter + "sync now" + last successful sync. The trailing switch flips
-/// the DEBUG/TEST [ManualConnectivity] source behind the SyncConnectivity
-/// seam (release runs [PlusConnectivitySource] — connectivity_plus) —
-/// TASK 34-S14: debug builds only (see the kDebugMode gate below).
+/// SHOP-R1: calm sync presence. The always-prominent GlassCard banner is
+/// demoted to a subtle relative last-synced line ("آخر مزامنة: قبل X") +
+/// a pending-changes badge driven by the outbox count stream that already
+/// feeds [SyncState.pending] (no engine changes). The prominent card —
+/// dot, pending/failed lines, retry/sync-now buttons, debug connectivity
+/// switch — survives ONLY for real failures: offline, a preserved
+/// [SyncState.lastError], or terminally failed rows (the kept §8 failure
+/// states).
 class SyncBanner extends StatelessWidget {
   const SyncBanner({super.key});
 
   static String clock(DateTime t) =>
       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
+  /// SHOP-R1: relative last-synced copy. Pure ([now] is a parameter) so the
+  /// now/minute/hour/day buckets are unit-testable. Sub-minute reads as
+  /// "الآن" — "قبل الآن" would be ungrammatical.
+  static String agoLabel(DateTime lastSuccess, DateTime now, AppStrings str) {
+    final d = now.difference(lastSuccess);
+    if (d < const Duration(minutes: 1)) return str.shopSyncJustNow;
+    if (d < const Duration(hours: 1)) {
+      return str.shopLastSyncAgo(str.shopAgoMin(d.inMinutes));
+    }
+    if (d < const Duration(days: 1)) {
+      return str.shopLastSyncAgo(str.shopAgoHours(d.inHours));
+    }
+    return str.shopLastSyncAgo(str.shopAgoDays(d.inDays));
+  }
+
   @override
   Widget build(BuildContext context) {
-    final str = context.str;
-    final scheme = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     return BlocBuilder<SyncCubit, SyncState>(
       builder: (context, s) {
         final cubit = context.read<SyncCubit>();
-        final dot = s.online ? scheme.primary : scheme.error;
-        return GlassCard(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      s.online ? str.online : str.offline,
-                      style: tt.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      s.pending == 0 && s.lastSuccess != null
-                          ? str.lastSync(clock(s.lastSuccess!))
-                          : str.pendingSync(s.pending),
-                      style: tt.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    // CQ-06: the preserved lastError surfaces here, localized
-                    // via str — never the raw exception text.
-                    if (s.lastError != null)
-                      Text(
-                        str.syncFailed,
-                        style: tt.labelSmall?.copyWith(color: scheme.error),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    // TASK 33-S3: terminally failed rows are invisible in the
-                    // pending counter (pending-only by design) and lastError
-                    // is cleared by any later successful sync — so the failed
-                    // count renders on its own line, driven by failedCount.
-                    if (s.failed > 0)
-                      Text(
-                        str.failedSync(s.failed),
-                        style: tt.labelSmall?.copyWith(color: scheme.error),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
-                ),
-              ),
-              if (s.syncing)
-                const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              else if (s.failed > 0)
-                // Retry replaces sync-now while failed rows exist — it ends
-                // in the same push (syncNow), so nothing is lost.
-                Flexible(
-                  child: TextButton.icon(
-                    onPressed: cubit.retryFailed,
-                    icon: const Icon(Icons.replay_rounded, size: 18),
-                    label: Text(str.retry),
-                  ),
-                )
-              else
-                Flexible(
-                  child: TextButton.icon(
-                    onPressed: s.online ? cubit.syncNow : null,
-                    icon: const Icon(Icons.sync_rounded, size: 18),
-                    label: Text(str.syncNow),
-                  ),
-                ),
-              // TASK 34-S14: the manual connectivity switch is a diagnostic
-              // tool for the DEMO-ONLY [ManualConnectivity] stand-in, not
-              // customer UI — release builds hide it entirely (kDebugMode is
-              // a compile-time constant, so the branch tree-shakes away).
-              // Tests are unaffected: the flutter test VM runs in debug mode.
-              if (kDebugMode)
-                Switch(
-                  value: s.online,
-                  onChanged: (v) => sl<ManualConnectivity>().setOnline(v),
-                ),
-            ],
-          ),
-        );
+        final failed = !s.online || s.lastError != null || s.failed > 0;
+        if (failed) return _prominent(context, s, cubit);
+        return _calm(context, s, cubit);
       },
+    );
+  }
+
+  /// SHOP-R1: the calm state — one quiet row, no card. The pending badge
+  /// tap IS the manual push affordance (the old banner's sync-now button,
+  /// demoted): it ends in the same existing [SyncCubit.syncNow].
+  Widget _calm(BuildContext context, SyncState s, SyncCubit cubit) {
+    final str = context.str;
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final label = s.lastSuccess == null
+        ? null
+        : agoLabel(s.lastSuccess!, DateTime.now(), str);
+    // Nothing has synced yet and nothing is waiting — the calmest state is
+    // silence (the debug switch below keeps the row alive in debug builds).
+    if (label == null && s.pending == 0 && !kDebugMode) {
+      return const SizedBox.shrink();
+    }
+    return Row(
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: scheme.primary, shape: BoxShape.circle),
+        ),
+        if (label != null) ...[
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ),
+        ],
+        if (s.syncing) ...[
+          const SizedBox(width: 8),
+          const SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ],
+        if (s.pending > 0) ...[
+          const SizedBox(width: 8),
+          Tooltip(
+            message: str.pendingSync(s.pending),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
+              onTap: s.syncing ? null : cubit.syncNow,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(
+                  color: scheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '${s.pending}',
+                  style: tt.labelSmall?.copyWith(
+                    color: scheme.onSecondaryContainer,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+        // TASK 34-S14: the manual connectivity switch is a diagnostic
+        // tool for the DEMO-ONLY [ManualConnectivity] stand-in, not
+        // customer UI — release builds hide it entirely (kDebugMode is
+        // a compile-time constant, so the branch tree-shakes away).
+        // Tests are unaffected: the flutter test VM runs in debug mode.
+        if (kDebugMode) ...[
+          const SizedBox(width: 8),
+          Switch(
+            value: s.online,
+            onChanged: (v) => sl<ManualConnectivity>().setOnline(v),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// The kept §8 failure card, byte-equivalent to the old always-on banner.
+  Widget _prominent(BuildContext context, SyncState s, SyncCubit cubit) {
+    final str = context.str;
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final dot = s.online ? scheme.primary : scheme.error;
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Row(
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  s.online ? str.online : str.offline,
+                  style: tt.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  s.pending == 0 && s.lastSuccess != null
+                      ? str.lastSync(clock(s.lastSuccess!))
+                      : str.pendingSync(s.pending),
+                  style: tt.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                // CQ-06: the preserved lastError surfaces here, localized
+                // via str — never the raw exception text.
+                if (s.lastError != null)
+                  Text(
+                    str.syncFailed,
+                    style: tt.labelSmall?.copyWith(color: scheme.error),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                // TASK 33-S3: terminally failed rows are invisible in the
+                // pending counter (pending-only by design) and lastError
+                // is cleared by any later successful sync — so the failed
+                // count renders on its own line, driven by failedCount.
+                if (s.failed > 0)
+                  Text(
+                    str.failedSync(s.failed),
+                    style: tt.labelSmall?.copyWith(color: scheme.error),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
+          ),
+          if (s.syncing)
+            const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          else if (s.failed > 0)
+            // Retry replaces sync-now while failed rows exist — it ends
+            // in the same push (syncNow), so nothing is lost.
+            Flexible(
+              child: TextButton.icon(
+                onPressed: cubit.retryFailed,
+                icon: const Icon(Icons.replay_rounded, size: 18),
+                label: Text(str.retry),
+              ),
+            )
+          else
+            Flexible(
+              child: TextButton.icon(
+                onPressed: s.online ? cubit.syncNow : null,
+                icon: const Icon(Icons.sync_rounded, size: 18),
+                label: Text(str.syncNow),
+              ),
+            ),
+          // TASK 34-S14: debug-only connectivity switch (see _calm note).
+          if (kDebugMode)
+            Switch(
+              value: s.online,
+              onChanged: (v) => sl<ManualConnectivity>().setOnline(v),
+            ),
+        ],
+      ),
     );
   }
 }
