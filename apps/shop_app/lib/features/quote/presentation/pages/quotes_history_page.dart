@@ -25,6 +25,12 @@ import 'package:shop_app/shared/utils/search_highlight.dart';
 /// persisted quotes (newest first). Each row shows its date, the
 /// submission-tier total (inferred from the stored snapshot sum — see
 /// [isWholesaleTier]) and the outbox sync badge; tapping pushes the receipt.
+///
+/// SHOP-SLIM-2: decomposed into private widgets (content / status chips /
+/// window chips / group scroll view / history card) following the existing
+/// [_HistoryRow]/[_MonthHeaderDelegate]/[_StatusChip] pattern. State
+/// ownership stays in the State: children receive values + callbacks.
+/// Visual tree byte-identical (height-sensitive rows — quote_viewport_test).
 class QuotesHistoryPage extends StatefulWidget {
   const QuotesHistoryPage({super.key});
 
@@ -249,10 +255,77 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     }
   }
 
+  /// SHOP-SLIM-2: the scroll-end guard moved VERBATIM out of the old
+  /// NotificationListener closure (extentAfter check stays in the widget;
+  /// the `_hasEarlier`/`_earlierLoading` flags are State-owned).
+  void _maybeLoadEarlier() {
+    if (_hasEarlier && !_earlierLoading) {
+      unawaited(_loadEarlier());
+    }
+  }
+
+  /// SHOP-SLIM-2: filter + month grouping, moved VERBATIM out of the old
+  /// build (search needle, status/window composition, month-change groups).
+  List<({String month, List<_HistoryRow> rows})> _filteredGroups(
+    List<_HistoryRow> rows,
+    AppStrings str,
+  ) {
+    final q = _query.trim().toLowerCase();
+    final needle = normalizeSearchText(q);
+    // Round 9: calendar-day start (local) — quotes submitted today or
+    // within the last 7 days. createdAt is wall-clock local.
+    final now = _now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final weekStart = todayStart.subtract(const Duration(days: 7));
+    final windowStart = switch (_window) {
+      _HistoryWindow.today => todayStart,
+      _HistoryWindow.week => weekStart,
+      null => null,
+    };
+    final filtered = rows
+        .where(
+          (r) =>
+              (_statusFilter == null || r.syncState == _statusFilter) &&
+              (windowStart == null ||
+                  // Drift column is epoch-ms int (pdfDate precedent).
+                  !DateTime.fromMillisecondsSinceEpoch(
+                    r.quote.createdAt,
+                  ).isBefore(windowStart)) &&
+              (needle.isEmpty ||
+                  normalizeSearchText(r.quote.id).contains(needle) ||
+                  normalizeSearchText(
+                    r.names.join(' '),
+                  ).contains(needle) ||
+                  // B10-1: the customer identity is searchable too —
+                  // the office finds "the order for عميل فلان" the
+                  // same way the worker finds a product name.
+                  normalizeSearchText(
+                    '${r.quote.customerName ?? ''} '
+                    '${r.quote.customerPhone ?? ''}',
+                  ).contains(needle)),
+        )
+        .toList();
+    // CATALOG-UX round 10 (B10-2): month-group headers — a growing
+    // history reads as calendar blocks. Rows are newest-first, so a
+    // month change marks a new group (headers reflect the FILTERED
+    // set, never the raw one). B11-9: groups feed the SLIVER tree —
+    // each month is one SliverMainAxisGroup whose header is PINNED,
+    // so the current month stays visible while its rows scroll.
+    final groups = <({String month, List<_HistoryRow> rows})>[];
+    for (final r in filtered) {
+      final d = DateTime.fromMillisecondsSinceEpoch(r.quote.createdAt);
+      final month = str.monthHeader(d.year, d.month);
+      if (groups.isEmpty || groups.last.month != month) {
+        groups.add((month: month, rows: []));
+      }
+      groups.last.rows.add(r);
+    }
+    return groups;
+  }
+
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final tt = Theme.of(context).textTheme;
     return Scaffold(
       // CATALOG-UX round 10 (B10-5): CSV export — the whole history (ALL
       // rows, NOT the current filter) as one spreadsheet file.
@@ -296,225 +369,24 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
               onAction: () => context.go('/home'),
             );
           }
-          final q = _query.trim().toLowerCase();
-          final needle = normalizeSearchText(q);
-          // Round 9: calendar-day start (local) — quotes submitted today or
-          // within the last 7 days. createdAt is wall-clock local.
-          final now = _now();
-          final todayStart = DateTime(now.year, now.month, now.day);
-          final weekStart = todayStart.subtract(const Duration(days: 7));
-          final windowStart = switch (_window) {
-            _HistoryWindow.today => todayStart,
-            _HistoryWindow.week => weekStart,
-            null => null,
-          };
-          final filtered = rows
-              .where(
-                (r) =>
-                    (_statusFilter == null || r.syncState == _statusFilter) &&
-                    (windowStart == null ||
-                        // Drift column is epoch-ms int (pdfDate precedent).
-                        !DateTime.fromMillisecondsSinceEpoch(
-                          r.quote.createdAt,
-                        ).isBefore(windowStart)) &&
-                    (needle.isEmpty ||
-                        normalizeSearchText(r.quote.id).contains(needle) ||
-                        normalizeSearchText(
-                          r.names.join(' '),
-                        ).contains(needle) ||
-                        // B10-1: the customer identity is searchable too —
-                        // the office finds "the order for عميل فلان" the
-                        // same way the worker finds a product name.
-                        normalizeSearchText(
-                          '${r.quote.customerName ?? ''} '
-                          '${r.quote.customerPhone ?? ''}',
-                        ).contains(needle)),
-              )
-              .toList();
-          // CATALOG-UX round 10 (B10-2): month-group headers — a growing
-          // history reads as calendar blocks. Rows are newest-first, so a
-          // month change marks a new group (headers reflect the FILTERED
-          // set, never the raw one). B11-9: groups feed the SLIVER tree —
-          // each month is one SliverMainAxisGroup whose header is PINNED,
-          // so the current month stays visible while its rows scroll.
-          final groups = <({String month, List<_HistoryRow> rows})>[];
-          for (final r in filtered) {
-            final d = DateTime.fromMillisecondsSinceEpoch(r.quote.createdAt);
-            final month = str.monthHeader(d.year, d.month);
-            if (groups.isEmpty || groups.last.month != month) {
-              groups.add((month: month, rows: []));
-            }
-            groups.last.rows.add(r);
-          }
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
-                  AppSpacing.md,
-                  AppSpacing.xl,
-                  0,
-                ),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: _onSearchChanged,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: str.searchQuotes,
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: _query.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: str.clearFilters,
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () {
-                              _searchDebounce?.cancel();
-                              _searchController.clear();
-                              setState(() => _query = '');
-                            },
-                          ),
-                  ),
-                ),
-              ),
-              // CATALOG-UX round 6: status filter chips — the history only
-              // grows; the failed/syncing slices are one tap away. Chip
-              // labels share the badge copy (quoteSyncLabel) so the two
-              // never diverge.
-              SizedBox(
-                height: 52,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xl,
-                    vertical: AppSpacing.xs,
-                  ),
-                  children: [
-                    _StatusChip(
-                      label: str.historyAll,
-                      selected: _statusFilter == null,
-                      onTap: () => setState(() => _statusFilter = null),
-                    ),
-                    for (final s in QuoteSyncState.values)
-                      _StatusChip(
-                        label: quoteSyncLabel(s, str),
-                        selected: _statusFilter == s,
-                        onTap: () => setState(() => _statusFilter = s),
-                      ),
-                  ],
-                ),
-              ),
-              // CATALOG-UX round 9: date-window chips — the history only
-              // grows; today's/this-week's orders become one tap away.
-              // Distinct copy (historyAnytime) so no label collision with
-              // the status row's historyAll.
-              SizedBox(
-                height: 52,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xl,
-                    vertical: AppSpacing.xs,
-                  ),
-                  children: [
-                    _StatusChip(
-                      label: str.historyAnytime,
-                      selected: _window == null,
-                      onTap: () => setState(() => _window = null),
-                    ),
-                    _StatusChip(
-                      label: str.historyToday,
-                      selected: _window == _HistoryWindow.today,
-                      onTap: () =>
-                          setState(() => _window = _HistoryWindow.today),
-                    ),
-                    _StatusChip(
-                      label: str.historyWeek,
-                      selected: _window == _HistoryWindow.week,
-                      onTap: () =>
-                          setState(() => _window = _HistoryWindow.week),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: groups.isEmpty
-                  ? AdawyEmptyState(
-                      title: str.shopNoResults,
-                      icon: Icons.search_off_rounded,
-                    )
-                  : RefreshIndicator(
-                        // SHOP-R1: pull-to-refresh rides the EXISTING refresh
-                        // action — the QUOTES-LIFECYCLE silent refresh path
-                        // (statuses re-read + the current window re-derived).
-                        // AlwaysScrollable so a short history still accepts
-                        // the pull. (The catalog shelf is already wired —
-                        // catalog_page.dart RefreshIndicator → pullCatalog.)
-                        onRefresh: _refreshLifecycle,
-                        child: NotificationListener<ScrollEndNotification>(
-                          // SHOP-PERF P1: scroll-end load-earlier (catalog
-                          // loadMore precedent). extentAfter > 0 makes
-                          // mid-list scroll-ends no-ops; past the head
-                          // _hasEarlier is false and the fetch is a no-op —
-                          // a short last page can retrigger harmlessly.
-                          onNotification: (n) {
-                            if (n.metrics.extentAfter == 0 &&
-                                _hasEarlier &&
-                                !_earlierLoading) {
-                              unawaited(_loadEarlier());
-                            }
-                            return false;
-                          },
-                          child: CustomScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            slivers: [
-                              const SliverPadding(
-                                padding: EdgeInsets.fromLTRB(
-                                  AppSpacing.xl,
-                                  AppSpacing.xl,
-                                  AppSpacing.xl,
-                                  0,
-                                ),
-                              ),
-                              for (final (:month, :rows) in groups) ...[
-                                SliverPadding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.xl,
-                                  ),
-                                  sliver: SliverPersistentHeader(
-                                    pinned: true,
-                                    delegate: _MonthHeaderDelegate(
-                                      label: month,
-                                      style: tt.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SliverPadding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    AppSpacing.xl,
-                                    AppSpacing.sm,
-                                    AppSpacing.xl,
-                                    AppSpacing.sm,
-                                  ),
-                                  sliver: SliverList.separated(
-                                    itemCount: rows.length,
-                                    separatorBuilder: (_, _) =>
-                                        const SizedBox(height: AppSpacing.sm),
-                                    itemBuilder: (_, i) =>
-                                        _row(context, rows[i]),
-                                  ),
-                                ),
-                              ],
-                              const SliverPadding(
-                                padding: EdgeInsets.only(bottom: AppSpacing.xl),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-              ),
-            ],
+          return _HistoryContent(
+            searchController: _searchController,
+            queryEmpty: _query.isEmpty,
+            onSearchChanged: _onSearchChanged,
+            onClearSearch: () {
+              _searchDebounce?.cancel();
+              _searchController.clear();
+              setState(() => _query = '');
+            },
+            statusFilter: _statusFilter,
+            onStatusFilter: (s) => setState(() => _statusFilter = s),
+            window: _window,
+            onWindow: (w) => setState(() => _window = w),
+            groups: _filteredGroups(rows, str),
+            onRefresh: _refreshLifecycle,
+            onScrollEnd: _maybeLoadEarlier,
+            onReorder: _reorderFromRow,
+            onSharePdf: _shareRowPdf,
           );
         },
       ),
@@ -606,8 +478,295 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
       ).showSnackBar(SnackBar(content: Text(str.pdfShareFail)));
     }
   }
+}
 
-  Widget _row(BuildContext context, _HistoryRow r) {
+/// SHOP-SLIM-2: the loaded history body — search field, the two chip rows,
+/// and the month-grouped scroll view. All filter state lives in the owning
+/// State; every change flows up through callbacks.
+class _HistoryContent extends StatelessWidget {
+  final TextEditingController searchController;
+  final bool queryEmpty;
+  final ValueChanged<String> onSearchChanged;
+  final VoidCallback onClearSearch;
+  final QuoteSyncState? statusFilter;
+  final ValueChanged<QuoteSyncState?> onStatusFilter;
+  final _HistoryWindow? window;
+  final ValueChanged<_HistoryWindow?> onWindow;
+  final List<({String month, List<_HistoryRow> rows})> groups;
+  final Future<void> Function() onRefresh;
+  final VoidCallback onScrollEnd;
+  final void Function(Quote quote) onReorder;
+  final void Function(_HistoryRow row) onSharePdf;
+
+  const _HistoryContent({
+    required this.searchController,
+    required this.queryEmpty,
+    required this.onSearchChanged,
+    required this.onClearSearch,
+    required this.statusFilter,
+    required this.onStatusFilter,
+    required this.window,
+    required this.onWindow,
+    required this.groups,
+    required this.onRefresh,
+    required this.onScrollEnd,
+    required this.onReorder,
+    required this.onSharePdf,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.md,
+            AppSpacing.xl,
+            0,
+          ),
+          child: TextField(
+            controller: searchController,
+            onChanged: onSearchChanged,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: str.searchQuotes,
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: queryEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: str.clearFilters,
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: onClearSearch,
+                    ),
+            ),
+          ),
+        ),
+        // CATALOG-UX round 6: status filter chips — the history only
+        // grows; the failed/syncing slices are one tap away. Chip
+        // labels share the badge copy (quoteSyncLabel) so the two
+        // never diverge.
+        _HistoryStatusChips(
+          selected: statusFilter,
+          onSelect: onStatusFilter,
+        ),
+        // CATALOG-UX round 9: date-window chips — the history only
+        // grows; today's/this-week's orders become one tap away.
+        // Distinct copy (historyAnytime) so no label collision with
+        // the status row's historyAll.
+        _HistoryWindowChips(
+          selected: window,
+          onSelect: onWindow,
+        ),
+        Expanded(
+          child: groups.isEmpty
+            ? AdawyEmptyState(
+                title: str.shopNoResults,
+                icon: Icons.search_off_rounded,
+              )
+            : _HistoryScrollView(
+                groups: groups,
+                onRefresh: onRefresh,
+                onScrollEnd: onScrollEnd,
+                onReorder: onReorder,
+                onSharePdf: onSharePdf,
+              ),
+        ),
+      ],
+    );
+  }
+}
+
+/// CATALOG-UX round 6: the status filter chip row — verbatim from the old
+/// build (historyAll + one chip per QuoteSyncState).
+class _HistoryStatusChips extends StatelessWidget {
+  final QuoteSyncState? selected;
+  final ValueChanged<QuoteSyncState?> onSelect;
+
+  const _HistoryStatusChips({required this.selected, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return SizedBox(
+      height: 52,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xl,
+          vertical: AppSpacing.xs,
+        ),
+        children: [
+          _StatusChip(
+            label: str.historyAll,
+            selected: selected == null,
+            onTap: () => onSelect(null),
+          ),
+          for (final s in QuoteSyncState.values)
+            _StatusChip(
+              label: quoteSyncLabel(s, str),
+              selected: selected == s,
+              onTap: () => onSelect(s),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// CATALOG-UX round 9: the date-window chip row — verbatim from the old
+/// build (historyAnytime/today/week).
+class _HistoryWindowChips extends StatelessWidget {
+  final _HistoryWindow? selected;
+  final ValueChanged<_HistoryWindow?> onSelect;
+
+  const _HistoryWindowChips({required this.selected, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return SizedBox(
+      height: 52,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xl,
+          vertical: AppSpacing.xs,
+        ),
+        children: [
+          _StatusChip(
+            label: str.historyAnytime,
+            selected: selected == null,
+            onTap: () => onSelect(null),
+          ),
+          _StatusChip(
+            label: str.historyToday,
+            selected: selected == _HistoryWindow.today,
+            onTap: () => onSelect(_HistoryWindow.today),
+          ),
+          _StatusChip(
+            label: str.historyWeek,
+            selected: selected == _HistoryWindow.week,
+            onTap: () => onSelect(_HistoryWindow.week),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The month-grouped sliver tree — verbatim from the old build's
+/// RefreshIndicator + NotificationListener + CustomScrollView.
+class _HistoryScrollView extends StatelessWidget {
+  final List<({String month, List<_HistoryRow> rows})> groups;
+  final Future<void> Function() onRefresh;
+  final VoidCallback onScrollEnd;
+  final void Function(Quote quote) onReorder;
+  final void Function(_HistoryRow row) onSharePdf;
+
+  const _HistoryScrollView({
+    required this.groups,
+    required this.onRefresh,
+    required this.onScrollEnd,
+    required this.onReorder,
+    required this.onSharePdf,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    return RefreshIndicator(
+      // SHOP-R1: pull-to-refresh rides the EXISTING refresh
+      // action — the QUOTES-LIFECYCLE silent refresh path
+      // (statuses re-read + the current window re-derived).
+      // AlwaysScrollable so a short history still accepts
+      // the pull. (The catalog shelf is already wired —
+      // catalog_page.dart RefreshIndicator → pullCatalog.)
+      onRefresh: onRefresh,
+      child: NotificationListener<ScrollEndNotification>(
+        // SHOP-PERF P1: scroll-end load-earlier (catalog
+        // loadMore precedent). extentAfter > 0 makes
+        // mid-list scroll-ends no-ops; past the head
+        // _hasEarlier is false and the fetch is a no-op —
+        // a short last page can retrigger harmlessly.
+        onNotification: (n) {
+          if (n.metrics.extentAfter == 0) onScrollEnd();
+          return false;
+        },
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            const SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.xl,
+                AppSpacing.xl,
+                0,
+              ),
+            ),
+            for (final (:month, :rows) in groups) ...[
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xl,
+                ),
+                sliver: SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _MonthHeaderDelegate(
+                    label: month,
+                    style: tt.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.sm,
+                  AppSpacing.xl,
+                  AppSpacing.sm,
+                ),
+                sliver: SliverList.separated(
+                  itemCount: rows.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpacing.sm),
+                  itemBuilder: (_, i) => _HistoryCard(
+                    r: rows[i],
+                    onReorder: () => onReorder(rows[i].quote),
+                    onSharePdf: () => onSharePdf(rows[i]),
+                  ),
+                ),
+              ),
+            ],
+            const SliverPadding(
+              padding: EdgeInsets.only(bottom: AppSpacing.xl),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// CATALOG-UX round 6: the history row card (was the State's `_row`
+/// method) — extracted verbatim; reorder + PDF share flow UP to the owning
+/// State via callbacks. Height-sensitive: every Text keeps its exact
+/// maxLines/overflow (AHEM wrap-starvation lesson — quote_viewport_test
+/// probes render boxes).
+class _HistoryCard extends StatelessWidget {
+  final _HistoryRow r;
+  final VoidCallback onReorder;
+  final VoidCallback onSharePdf;
+
+  const _HistoryCard({
+    required this.r,
+    required this.onReorder,
+    required this.onSharePdf,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final str = context.str;
     final tt = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
@@ -736,14 +895,14 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
               IconButton(
                 tooltip: str.reorder,
                 icon: const Icon(Icons.replay_rounded),
-                onPressed: () => _reorderFromRow(r.quote),
+                onPressed: onReorder,
               ),
               // CATALOG-UX round 7: share the row's PDF straight from the
               // list — the weekly WhatsApp order never opens the receipt.
               IconButton(
                 tooltip: str.pdfShare,
                 icon: const Icon(Icons.ios_share_rounded),
-                onPressed: () => _shareRowPdf(r),
+                onPressed: onSharePdf,
               ),
             ],
           ),
