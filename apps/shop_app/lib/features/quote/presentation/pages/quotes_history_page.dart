@@ -272,6 +272,16 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
+          if (snap.hasError) {
+            return Padding(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: AdawyErrorRetryRow(
+                message: str.commonErrorTitle,
+                actionLabel: str.commonRetry,
+                onRetry: () => setState(() => _rows = _loadInitial()),
+              ),
+            );
+          }
           final rows = snap.data ?? const [];
           if (rows.isEmpty) {
             return Center(
