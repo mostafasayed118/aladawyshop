@@ -116,7 +116,9 @@ class _ContactAdminSectionState extends State<ContactAdminSection> {
     }
     final messages = _messages!;
     if (messages.isEmpty) {
-      return Center(child: Text(str.packContactAdminEmpty));
+      // R2 empty state: shared-kit adoption — the no-message copy stays
+      // the existing pack getter (l10n frozen).
+      return AdawyEmptyState(title: str.packContactAdminEmpty);
     }
     final window = AppBreakpoints.windowOf(MediaQuery.sizeOf(context).width);
     if (window == WindowSize.mobile) {

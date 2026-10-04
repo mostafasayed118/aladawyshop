@@ -402,7 +402,9 @@ class _QuotesBody extends StatelessWidget {
     // raw fetch stays untouched (no API change).
     final quotes = state.filteredQuotes;
     if (quotes.isEmpty) {
-      return Center(child: Text(str.packAdminEmpty));
+      // R2 empty state: shared-kit adoption — the no-quote copy stays the
+      // existing pack getter (l10n frozen).
+      return AdawyEmptyState(title: str.packAdminEmpty);
     }
     final scheme = Theme.of(context).colorScheme;
     if (window == WindowSize.mobile) {

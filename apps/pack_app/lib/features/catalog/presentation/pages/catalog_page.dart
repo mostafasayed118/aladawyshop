@@ -170,22 +170,14 @@ class _ResultsGrid extends StatelessWidget {
     return BlocBuilder<CatalogCubit, CatalogState>(
       builder: (context, state) {
         if (state.results.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.search_off_rounded,
-                  size: 44,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  context.str.packNoResults,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-              ],
-            ),
+          // R2 empty state: shared-kit adoption — the noResults copy stays
+          // caller-owned (pack getter); the CTA clears the active
+          // search/category filters back to the full catalogue.
+          return AdawyEmptyState(
+            title: context.str.packNoResults,
+            icon: Icons.search_off_rounded,
+            actionLabel: context.str.commonEmptyCta,
+            onAction: () => context.read<CatalogCubit>().reset(),
           );
         }
         return LayoutBuilder(
