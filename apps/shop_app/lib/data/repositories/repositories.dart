@@ -35,6 +35,15 @@ class ProductRepository {
   Future<Product?> byCode(String code) =>
       (_scoped()..where((t) => t.code.equals(code))).getSingleOrNull();
 
+  /// SYNC-PERF: ONE scoped set-query for a batch of store codes (the quote
+  /// money path resolves the whole cart in a single query instead of one
+  /// `byCode` per line). Same tenant scoping BY CONSTRUCTION (`_scoped()`).
+  /// Empty input short-circuits — no db hit.
+  Future<List<Product>> byCodes(List<String> codes) async {
+    if (codes.isEmpty) return const [];
+    return (_scoped()..where((t) => t.code.isIn(codes))).get();
+  }
+
   Future<int> count() async {
     final expr = db.products.id.count();
     final row =

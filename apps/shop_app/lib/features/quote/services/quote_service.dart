@@ -158,12 +158,19 @@ class QuoteService {
     }
 
     // Resolve every line against the FRESH products row (money path).
+    // SYNC-PERF: ONE scoped set-query for the whole cart (was: one
+    // `byCode` query per line) — the map collapses duplicate codes to the
+    // same row, and the guards below iterate `lines` in the SAME order,
+    // so the exception shape/order is unchanged.
     final vanished = <String>[];
     final softDeleted = <String>[];
     final floors = <QuoteFloorViolation>[];
     final fresh = <_FreshLine>[];
+    final rows = await products
+        .byCodes([for (final l in lines) l.product.code]);
+    final byCode = {for (final p in rows) p.code: p};
     for (final l in lines) {
-      final row = await products.byCode(l.product.code);
+      final row = byCode[l.product.code];
       if (row == null) {
         if (!vanished.contains(l.product.code)) vanished.add(l.product.code);
         continue;
@@ -275,22 +282,26 @@ class QuoteService {
               createdAt: now,
             ),
           );
-      for (final f in fresh) {
-        await items.db
-            .into(items.db.quoteItems)
-            .insert(
-              QuoteItemsCompanion.insert(
-                id: _newId(),
-                companyId: company.companyId,
-                quoteId: id,
-                productId: f.product.id,
-                qty: Value(f.qty),
-                priceSnapshot: strategy.price(f.product),
-                // T2a: the receipt PDF re-renders from THIS row.
-                note: Value(f.note),
-              ),
-            );
-      }
+      // SYNC-PERF: all item rows in ONE drift batch — a batch commits with
+      // the enclosing transaction, so the atomicity contract is unchanged
+      // (quotes insert + outbox.enqueue stay exactly as they were).
+      await quotes.db.batch((b) {
+        for (final f in fresh) {
+          b.insert(
+            items.db.quoteItems,
+            QuoteItemsCompanion.insert(
+              id: _newId(),
+              companyId: company.companyId,
+              quoteId: id,
+              productId: f.product.id,
+              qty: Value(f.qty),
+              priceSnapshot: strategy.price(f.product),
+              // T2a: the receipt PDF re-renders from THIS row.
+              note: Value(f.note),
+            ),
+          );
+        }
+      });
       await outbox.enqueue(
         entityType: 'quote',
         entityId: id,

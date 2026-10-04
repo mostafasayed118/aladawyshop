@@ -181,6 +181,26 @@ void main() {
     });
   });
 
+  group('byCodes (SYNC-PERF set-query)', () {
+    test('multi-code fetch, tenant-scoped, missing codes absent', () async {
+      await insertPackProduct(); // same code '59', other tenant
+      final rows = await products.byCodes(['229', '136', '59', 'NOPE']);
+      expect(rows.map((p) => p.code).toSet(), {'229', '136', '59'});
+      expect(rows.every((p) => p.companyId == 'supplies'), isTrue);
+    });
+
+    test('duplicate codes resolve to one row per code', () async {
+      final rows = await products.byCodes(['229', '229', '229']);
+      expect(rows, hasLength(1));
+      expect(rows.single.code, '229');
+    });
+
+    test('empty list short-circuits without hitting the db', () async {
+      await db.close();
+      expect(await products.byCodes(const []), isEmpty);
+    });
+  });
+
   group('isolation — pack rows invisible everywhere', () {
     test('products: all/count/byCategory/byCode ignore pack', () async {
       await insertPackProduct();
