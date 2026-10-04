@@ -4,10 +4,10 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/utils/adawy_haptics.dart';
 import 'package:shop_app/shared/utils/search_highlight.dart';
 
 /// SHOP-CLIENT micro-fix: the old tint ladder was a hardcoded AR switch —
@@ -74,9 +74,12 @@ class ProductCard extends StatefulWidget {
     return [_roleColor(a, scheme), _roleColor(b, scheme)];
   }
 
-  /// Shared-element tag for the card→detail photo flight (store code is
-  /// unique per tenant, and the app is single-tenant per shell).
-  static String heroTag(String code) => 'product-image-$code';
+  /// Shared-element tag for the card→detail photo flight.
+  ///
+  /// STABLE TAG SCHEME (R3): `'shop-product-<code>'` — the store code is the
+  /// per-tenant unique product identifier and both flight ends key off it;
+  /// the app is single-tenant per shell so one flat namespace is safe.
+  static String heroTag(String code) => 'shop-product-$code';
 
   @override
   State<ProductCard> createState() => _ProductCardState();
@@ -97,7 +100,9 @@ class _ProductCardState extends State<ProductCard> {
 
   void _handleAdd() {
     widget.onAdd?.call();
-    HapticFeedback.selectionClick();
+    // R3: the shared haptics vocabulary (medium impact — a louder "landed"
+    // than the old selection tick; submit uses the heavier beat).
+    AdawyHaptics.addToCart();
     setState(() => _added = true);
     _addedRevert?.cancel();
     _addedRevert = Timer(const Duration(milliseconds: 900), () {

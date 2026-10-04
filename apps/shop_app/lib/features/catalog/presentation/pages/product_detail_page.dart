@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/utils/adawy_haptics.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
@@ -149,51 +150,61 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     // same recipe as the shelf card, capped at 420 so a
                     // tablet/desktop window doesn't render a giant poster;
                     // the Hero flight lands on a real hero, not a thumbnail.
-                    Hero(
-                      tag: ProductCard.heroTag(p.code),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 420),
-                          child: AspectRatio(
-                            aspectRatio: 1,
-                            // CATALOG-UX round 2: pinch-zoom on the photo
-                            // (3x, no pan at scale 1 so the page scroll
-                            // keeps winning vertical drags).
-                            // CATALOG-UX round 6: a TAP opens the fullscreen
-                            // viewer — pinch on a 300px square is fiddly;
-                            // the real inspection happens full-screen.
-                            child: GestureDetector(
-                              onTap: () => _openViewer(context, p),
-                              child: InteractiveViewer(
-                                panEnabled: false,
-                                minScale: 1,
-                                maxScale: 3,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: tint,
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ),
-                                    borderRadius: BorderRadius.circular(24),
-                                  ),
-                                  clipBehavior: Clip.antiAlias,
+                    // R3: the Hero wraps ONLY the image (tag scheme
+                    // 'shop-product-<code>', see ProductCard.heroTag) — the
+                    // tap/pinch wrappers stay outside the flight.
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: AspectRatio(
+                          aspectRatio: 1,
+                          // CATALOG-UX round 2: pinch-zoom on the photo
+                          // (3x, no pan at scale 1 so the page scroll
+                          // keeps winning vertical drags).
+                          // CATALOG-UX round 6: a TAP opens the fullscreen
+                          // viewer — pinch on a 300px square is fiddly;
+                          // the real inspection happens full-screen.
+                          child: GestureDetector(
+                            onTap: () => _openViewer(context, p),
+                            child: InteractiveViewer(
+                              panEnabled: false,
+                              minScale: 1,
+                              maxScale: 3,
+                              child: Hero(
+                                tag: ProductCard.heroTag(p.code),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(24),
                                   child: AdawyProductImage(
                                     imageUrl: p.imagePath,
                                     fit: BoxFit.cover,
-                                    // Bundled real shelf imagery (D1); gradient icon stays
-                                    // as the offline fallback if a path is ever missing.
-                                    errorWidget: (_, _, _) => Icon(
-                                      // SHOP-CLIENT micro-fix: token, not Colors.white
-                                      // (hard rule 2) — the gradient is scheme roles.
-                                      Icons.inventory_2_rounded,
-                                      color: scheme.onPrimary,
-                                      size: 40,
+                                    // Bundled real shelf imagery (D1); the
+                                    // gradient fallback moves INTO the
+                                    // errorWidget (R3) so the hero child is
+                                    // the image alone.
+                                    errorWidget: (_, _, _) => DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: tint,
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ),
+                                      ),
+                                      child: Icon(
+                                        // SHOP-CLIENT micro-fix: token, not
+                                        // Colors.white (hard rule 2) — the
+                                        // gradient is scheme roles.
+                                        Icons.inventory_2_rounded,
+                                        color: scheme.onPrimary,
+                                        size: 40,
+                                      ),
                                     ),
                                   ),
-                                ).animate().scale(duration: 450.ms, curve: Curves.easeOutBack),
+                                ),
                               ),
                             ),
+                          ).animate().scale(
+                            duration: 450.ms,
+                            curve: Curves.easeOutBack,
                           ),
                         ),
                       ),
@@ -509,6 +520,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                           icon: const Icon(Icons.add_shopping_cart_rounded),
                           label: Text(str.addToQuote),
                           onPressed: () {
+                            // R3: eyes-free confirmation the item landed.
+                            AdawyHaptics.addToCart();
                             context.read<CartCubit>().addQty(p, qty);
                             context.push('/home/quote');
                           },

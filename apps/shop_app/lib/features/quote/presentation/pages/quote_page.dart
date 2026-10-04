@@ -18,6 +18,7 @@ import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/utils/adawy_haptics.dart';
 import 'package:shop_app/features/quote/services/coupon_engine.dart';
 import 'package:shop_app/features/quote/services/quote_pdf.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
@@ -310,6 +311,9 @@ class _QuotePageState extends State<QuotePage> {
       _pendingQuoteId = null;
       cart.clear();
       _clearEntryFields();
+      // R3: success beat — fires ONLY on the success path above (every
+      // failure branch returns before this line).
+      AdawyHaptics.submitSuccess();
       if (!mounted) return;
       // Trigger 4 (§3): debounced push 2s after the local write.
       final sync = context.read<SyncCubit>();
