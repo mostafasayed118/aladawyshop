@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,6 +31,7 @@ class BagBuilderScreen extends StatefulWidget {
 class _BagBuilderScreenState extends State<BagBuilderScreen> {
   late final PageController _controller = PageController(keepPage: false);
   int _lastStep = 0;
+  bool _wasDone = false;
 
   @override
   void dispose() {
@@ -36,6 +40,12 @@ class _BagBuilderScreenState extends State<BagBuilderScreen> {
   }
 
   void _onStateChanged(BagBuilderState state) {
+    // R3 a11y: one medium haptic on the SUCCESS transition (fire-and-forget
+    // — the platform channel must never gate the frame or stall tests).
+    if (state.isDone && !_wasDone) {
+      unawaited(HapticFeedback.mediumImpact());
+    }
+    _wasDone = state.isDone;
     if (state.step != _lastStep) {
       _lastStep = state.step;
       if (_controller.hasClients) {
@@ -192,6 +202,7 @@ class _Wizard extends StatelessWidget {
               _StepDots(
                 stepCount: _stepCount,
                 current: state.step,
+                labels: titles,
                 onDotTap: cubit.goTo,
               ),
               const SizedBox(height: 16),
@@ -325,14 +336,20 @@ class _Wizard extends StatelessWidget {
 /// selections persist in the spec, so returning forward re-passes the
 /// same Next gates. The current step is the elongated pill; upcoming
 /// dots are inert (forward navigation must stay gated by validation).
+///
+/// R3 a11y: each dot's hit area is padded to a ~48px tall target (nine
+/// 48px-WIDE targets cannot fit a mobile row, so width stays compact)
+/// and every dot carries a Semantics label from the step titles.
 class _StepDots extends StatelessWidget {
   final int stepCount;
   final int current;
+  final List<String> labels;
   final ValueChanged<int> onDotTap;
 
   const _StepDots({
     required this.stepCount,
     required this.current,
+    required this.labels,
     required this.onDotTap,
   });
 
@@ -348,6 +365,7 @@ class _StepDots extends StatelessWidget {
             filled: i <= current,
             elongated: i == current,
             color: i <= current ? scheme.secondary : scheme.outlineVariant,
+            label: labels[i],
             // RTL lesson: dots are positional — the Row mirrors in Arabic
             // the same way the progress bar fills, direction-neutral.
             onTap: i < current ? () => onDotTap(i) : null,
@@ -361,6 +379,7 @@ class _Dot extends StatelessWidget {
   final bool filled;
   final bool elongated;
   final Color color;
+  final String label;
   final VoidCallback? onTap;
 
   const _Dot({
@@ -368,26 +387,32 @@ class _Dot extends StatelessWidget {
     required this.filled,
     required this.elongated,
     required this.color,
+    required this.label,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      // Opaque + padded hit target: an 8px dot alone is untappable.
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          width: elongated ? 22 : 8,
-          height: 8,
-          decoration: BoxDecoration(
-            color: filled ? color : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: color, width: 1),
+    return Semantics(
+      label: label,
+      button: onTap != null,
+      enabled: onTap != null,
+      child: GestureDetector(
+        // Opaque + padded hit target: an 8px dot alone is untappable.
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 20),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            width: elongated ? 22 : 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: filled ? color : Colors.transparent,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: color, width: 1),
+            ),
           ),
         ),
       ),

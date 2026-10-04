@@ -145,16 +145,21 @@ class _DetailBodyState extends State<_DetailBody> {
       borderRadius: BorderRadius.circular(20),
       child: AspectRatio(
         aspectRatio: 1.6,
-        child: AdawyProductImage(
-          imageUrl: product.imageUrl,
-          assetPrefixes: PackAssetPrefixes.table,
-          fit: BoxFit.cover,
-          errorWidget: (_, _, _) => Container(
-            color: scheme.surfaceContainerHighest,
-            child: Icon(
-              Icons.inventory_2_outlined,
-              size: 56,
-              color: scheme.onSurfaceVariant,
+        // R3: paired with the catalog ProductCard hero — same tag
+        // ('pack-product-<slug>') so the card image flies into place.
+        child: Hero(
+          tag: 'pack-product-${product.slug}',
+          child: AdawyProductImage(
+            imageUrl: product.imageUrl,
+            assetPrefixes: PackAssetPrefixes.table,
+            fit: BoxFit.cover,
+            errorWidget: (_, _, _) => Container(
+              color: scheme.surfaceContainerHighest,
+              child: Icon(
+                Icons.inventory_2_outlined,
+                size: 56,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ),
         ),

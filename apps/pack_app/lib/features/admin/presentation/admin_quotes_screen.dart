@@ -279,6 +279,9 @@ class _AdminQuotesView extends StatelessWidget {
             // (in-memory only). Active filter = filled icon.
             if (state.tab == AdminTab.quotes)
               IconButton(
+                // R3 a11y: semantic label (existing getter) for the
+                // icon-only filter entry.
+                tooltip: str.packFilters,
                 icon: Icon(
                   (state.filterFrom == null && state.filterTo == null)
                       ? Icons.filter_alt_outlined
@@ -289,6 +292,8 @@ class _AdminQuotesView extends StatelessWidget {
             // TASK PACK-EXPORT-WIRING: export the active console's rows to
             // xlsx and open the share sheet.
             IconButton(
+              // R3 a11y: semantic label (existing getter).
+              tooltip: str.exportCsv,
               icon: state.exporting
                   ? const SizedBox(
                       width: 18,

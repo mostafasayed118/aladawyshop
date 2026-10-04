@@ -35,20 +35,25 @@ class ProductCard extends StatelessWidget {
             Flexible(
               child: AspectRatio(
                 aspectRatio: 1.4,
-                child: AdawyProductImage(
-                  imageUrl: product.imageUrl,
-                  assetPrefixes: PackAssetPrefixes.table,
-                  fit: BoxFit.cover,
-                  errorWidget: (_, _, _) => Container(
-                    color: scheme.surfaceContainerHighest,
-                    child: Icon(
-                      Icons.inventory_2_outlined,
-                      size: 40,
-                      color: scheme.onSurfaceVariant,
+                // R3 a11y/motion: catalog -> detail hero flight, tag mirrors
+                // the detail page's image ('pack-product-<slug>').
+                child: Hero(
+                  tag: 'pack-product-${product.slug}',
+                  child: AdawyProductImage(
+                    imageUrl: product.imageUrl,
+                    assetPrefixes: PackAssetPrefixes.table,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, _, _) => Container(
+                      color: scheme.surfaceContainerHighest,
+                      child: Icon(
+                        Icons.inventory_2_outlined,
+                        size: 40,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
+                    placeholder: (_, _) =>
+                        Container(color: scheme.surfaceContainerHighest),
                   ),
-                  placeholder: (_, _) =>
-                      Container(color: scheme.surfaceContainerHighest),
                 ),
               ),
             ),
