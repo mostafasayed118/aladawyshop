@@ -4,7 +4,7 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:pack_app/features/builder/data/pack_api_client.dart';
 import 'test_supabase_config.dart';
 import 'package:pack_app/features/builder/data/pack_repository.dart';
-import 'package:pack_app/shared/config/supabase_config.dart';
+import 'package:adawy_core/adawy_core.dart';
 import 'package:pack_app/shared/domain/pack_models.dart';
 
 const _spec = BuildSpec(

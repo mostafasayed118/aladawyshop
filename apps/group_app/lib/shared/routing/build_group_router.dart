@@ -26,8 +26,7 @@ import '../widgets/auth_gate_sheet.dart';
 /// company detail (/company/:id), unified product detail
 /// (/product/:companyId/:slug) and search (/search). Detail = push, tab
 /// switches = go — HARD RULE 3. G4a adds pushed /auth/login + /auth/signup
-/// (customer auth, no gate layers). Deep links (adawy://app/...) land on these
-/// same paths — see deep_links.dart.
+/// (customer auth, no gate layers).
 GoRouter buildGroupRouter() => GoRouter(
   initialLocation: '/home',
   routes: [
