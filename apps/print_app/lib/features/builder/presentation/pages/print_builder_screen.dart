@@ -8,6 +8,7 @@ import '../../../../shared/data/mock_options.dart';
 import '../../../../shared/widgets/print_submit_success_view.dart';
 import '../cubit/print_quote_cubit.dart';
 import '../steps/print_builder_steps.dart';
+import '../widgets/print_step_progress_header.dart';
 import 'print_spec_summary.dart';
 
 /// Print quote wizard tab — 5 steps (paper → size → finish → quantity →
@@ -173,42 +174,7 @@ class _PrintWizard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 250),
-                    child: Text(
-                      '0${state.step + 1}',
-                      key: ValueKey(state.step),
-                      style: tt.titleLarge?.copyWith(color: scheme.secondary),
-                      // RTL lesson: the step counter stays LTR in Arabic.
-                      textDirection: TextDirection.ltr,
-                    ),
-                  ),
-                  Text(
-                    ' ${str.printStepOf} 0$stepCount',
-                    style: tt.labelLarge?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(end: (state.step + 1) / stepCount),
-                  duration: const Duration(milliseconds: 350),
-                  curve: Curves.easeOutCubic,
-                  builder: (_, value, _) => LinearProgressIndicator(
-                    value: value,
-                    minHeight: 4,
-                    backgroundColor: scheme.surfaceContainerHighest,
-                    color: scheme.secondary,
-                  ),
-                ),
-              ),
+              PrintStepProgressHeader(step: state.step, stepCount: stepCount),
               const SizedBox(height: 16),
               Text(titles[state.step], style: tt.headlineSmall),
               const SizedBox(height: 4),
