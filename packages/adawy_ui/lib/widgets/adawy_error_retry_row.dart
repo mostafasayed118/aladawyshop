@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../src/haptics/adawy_haptics.dart';
 import '../theme/app_tokens.dart';
 
 /// Shared code-aware retry affordance (TASK UI-KIT-R1): error icon + short
@@ -83,7 +84,12 @@ class AdawyErrorRetryRow extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 180),
             child: FilledButton.tonal(
-              onPressed: onRetry,
+              onPressed: onRetry == null
+                  ? null
+                  : () {
+                      AdawyHaptics.light();
+                      onRetry!();
+                    },
               // 48x48 minimum hit target (R3 touch-target audit; M3 default
               // is 64x40 — the height fell 8px short of the 48 floor).
               style: FilledButton.styleFrom(

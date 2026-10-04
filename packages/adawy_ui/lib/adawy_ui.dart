@@ -7,6 +7,7 @@
 /// Theme (colorScheme-driven), tokens, GlassCard, AdawyAppBar, SectionHeader.
 library;
 
+export 'src/haptics/adawy_haptics.dart';
 export 'src/loading/adawy_skeleton.dart';
 export 'src/media/adawy_product_image.dart';
 export 'src/preview/adawy_preview.dart';

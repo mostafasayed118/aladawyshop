@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../src/haptics/adawy_haptics.dart';
 import '../theme/app_tokens.dart';
 
 /// Severity tone of an [AdawyEmptyState] — picks the illustration tint from
@@ -80,7 +81,12 @@ class AdawyEmptyState extends StatelessWidget {
           if (actionLabel != null) ...[
             const SizedBox(height: AppSpacing.lg),
             FilledButton.tonal(
-              onPressed: onAction,
+              onPressed: onAction == null
+                  ? null
+                  : () {
+                      AdawyHaptics.light();
+                      onAction!();
+                    },
               // 48x48 minimum hit target (R3 touch-target audit).
               style: FilledButton.styleFrom(
                 minimumSize: const Size(48, 48),

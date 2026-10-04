@@ -1,6 +1,7 @@
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:flutter/material.dart';
 
+import '../src/haptics/adawy_haptics.dart';
 import '../theme/app_tokens.dart';
 
 /// Feedback state the CALLER drives from its own validation result —
@@ -43,6 +44,7 @@ class AdawyCouponField extends StatelessWidget {
   void _submit(BuildContext context) {
     final code = controller.text.trim();
     if (code.isEmpty) return;
+    AdawyHaptics.light();
     onSubmitted(code);
   }
 

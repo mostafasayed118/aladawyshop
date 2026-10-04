@@ -1,6 +1,7 @@
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:flutter/material.dart';
 
+import '../src/haptics/adawy_haptics.dart';
 import '../theme/app_tokens.dart';
 
 /// One selectable delivery option (CORE-SERVER batch): the slot value as
@@ -50,7 +51,10 @@ class DeliverySlotTile extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => onSelected(slot),
+        onTap: () {
+          AdawyHaptics.selection();
+          onSelected(slot);
+        },
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(

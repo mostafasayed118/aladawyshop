@@ -10,12 +10,18 @@ class GlassCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
   final bool highlight;
+
+  /// Opt-in contrast scrim for text-over-image usage (R3 audit): a
+  /// colorScheme-derived [ColorScheme.scrim] gradient behind [child] where
+  /// the DARK glass overlaps imagery (the light card is already solid).
+  final bool scrim;
   const GlassCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.onTap,
     this.highlight = false,
+    this.scrim = false,
   });
 
   @override
@@ -43,7 +49,26 @@ class GlassCard extends StatelessWidget {
                       : scheme.outlineVariant.withValues(alpha: 0.7),
                 ),
               ),
-              child: child,
+              child: scrim
+                  ? Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                scheme.scrim.withValues(alpha: 0.45),
+                                scheme.scrim.withValues(alpha: 0.25),
+                              ],
+                            ),
+                          ),
+                        ),
+                        child,
+                      ],
+                    )
+                  : child,
             ),
           ),
         ),

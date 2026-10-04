@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../src/haptics/adawy_haptics.dart';
 import '../theme/app_tokens.dart';
 
 /// The shared not-found pattern (TASK 34-S8 shape, extracted for pack+group):
@@ -58,7 +59,12 @@ class AdawyNotFoundView extends StatelessWidget {
           if (actionLabel != null) ...[
             const SizedBox(height: AppSpacing.md),
             FilledButton.tonal(
-              onPressed: onAction,
+              onPressed: onAction == null
+                  ? null
+                  : () {
+                      AdawyHaptics.light();
+                      onAction!();
+                    },
               // 48x48 minimum hit target (R3 touch-target audit).
               style: FilledButton.styleFrom(
                 minimumSize: const Size(48, 48),

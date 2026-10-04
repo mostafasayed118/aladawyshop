@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../src/haptics/adawy_haptics.dart';
+
 /// Section header with staggered fade/slide animation.
 /// Uses textTheme — one typographic voice across tabs.
 class SectionHeader extends StatelessWidget {
@@ -66,7 +68,12 @@ class SectionHeader extends StatelessWidget {
           // Cairo the button takes its natural intrinsic width.
           Flexible(
             child: TextButton(
-              onPressed: onAction,
+              onPressed: onAction == null
+                  ? null
+                  : () {
+                      AdawyHaptics.selection();
+                      onAction!();
+                    },
               style: TextButton.styleFrom(
                 foregroundColor: scheme.secondary,
                 textStyle: tt.labelMedium,
