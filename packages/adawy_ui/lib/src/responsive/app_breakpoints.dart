@@ -1,5 +1,5 @@
 /// Material 3 canonical window size classes, tuned to the Adawy standard
-/// (approved 2026-09-29 — see docs/RESPONSIVE_STANDARD.md):
+/// (approved 2026-09-29 — see ../docs/RESPONSIVE_STANDARD.md):
 ///
 /// | Window | Width      | Typical device                        |
 /// |--------|------------|---------------------------------------|

@@ -527,6 +527,21 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.da
           - CSV export still opens correctly in Excel after the new
             delivery columns (headers unchanged).
 
+      AUDIT 2026-10-04 — lessons/conventions (append-only):
+        - PAYLOAD CONTRACT RULE (audit 2026-10-04): any shop push-payload
+          change updates THREE places in ONE commit — the TS contract
+          comments in push_outbox_batch/index.ts (versioned), the Dart
+          payload builder (quote_service.dart), the golden fixture test
+          (push_payload_golden_test.dart) — with a contract-version bump.
+          Same discipline as the verdict-token three-mirror rule (round 11).
+        - HEADER-LIES, 2nd occurrence (2026-10-04): 20261006000000 shipped
+          'NOT YET APPLIED' while live-applied for days — an audit reading
+          headers alone mis-reported (audit 2026-10-04 #4:
+          messages_company_idx reported missing while declared in
+          20261005000000:37 and live). Rule: verify live state via
+          schema_migrations/pg_indexes, never headers; migrations carry an
+          APPLIED/PENDING tombstone updated at apply time.
+
 ## 6. Workflow
 
 1. One tracked task at a time; skeleton before extraction, extraction before apps.
