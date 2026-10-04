@@ -6,6 +6,8 @@ Flutter monorepo (pub workspace + Melos) — one codebase for the Aladawy group 
 |---|---|---|
 | `apps/shop_app` | aladawyshop.com (B2C supplies catalog) | `'supplies'` |
 | `apps/pack_app` | aladawypack.com (B2B packaging catalog + quote builder) | `'pack'` |
+| `apps/print_app` | print business line (mock-only shell phase) | `'print'` |
+| `apps/group_app` | adawygroup.com (corporate portfolio + chat) | `'group'` |
 
 Shared packages: `adawy_core` (Dio, Drift + sync outbox), `adawy_ui` (AppTheme,
 GlassCard, AdawyAppBar, SectionHeader), `adawy_auth` (4-layer gate), `adawy_l10n`
@@ -14,10 +16,10 @@ GlassCard, AdawyAppBar, SectionHeader), `adawy_auth` (4-layer gate), `adawy_l10n
 ## Requirements
 
 - Flutter `3.47.5 stable` / Dart `3.13.4` (system install — no FVM yet)
-- Melos **7.8.2 exact** — the global activation must match the workspace version:
+- Melos **8.9.0 exact** — the global activation must match the workspace version:
 
 ```powershell
-dart pub global activate melos 7.8.2
+dart pub global activate melos 8.9.0
 ```
 
 ## Setup
@@ -34,6 +36,17 @@ melos bootstrap
 melos run analyze   # must end: No issues found!
 melos run test      # all package + app tests green
 ```
+
+Current test ledger (audit 2026-10-04): `adawy_core` 95, `shop_app` 276,
+`pack_app` 176, `print_app` 48, `group_app` 196, `adawy_auth` 41,
+`adawy_ui` 47 — all green.
+
+## DEMO-MODE INVARIANT (production/release gate)
+
+Production/release `.env` files must NEVER define `SHOP_DEMO_*` /
+`PACK_DEMO_*` defines — demo credentials are debug-only fixtures (empty by
+default; the gate fails closed on empty config — AUTH-DEMO-HARDEN). A
+release build shipping non-empty demo defines is a process breach.
 
 ## Running shop_app
 
@@ -99,7 +112,7 @@ Outputs in `build\app\outputs\flutter-apk\`:
   Function is RETIRED (deleted, `ADMIN_PIN` secret unset, retired URL → 404).
 - **STATUS 2026-09-30:** live-verified — admin JWT sees the row, anon sees
   0, non-admin authed user sees 0 (test row submitted + deleted, table left
-  clean). `pack_app` tests: 105 green.
+  clean). `pack_app` tests: 176 green.
 
 ## Known divergences from the frozen demo (`../adawy_super_app`, read-only)
 
@@ -116,4 +129,4 @@ Outputs in `build\app\outputs\flutter-apk\`:
 2. No hardcoded `Colors.*` — `Theme.of(context).colorScheme` only.
 3. Tab switches use `go`; secondary screens use `push`.
 4. Windows Android builds need the Kotlin-cache lines in each app's
-   `android/gradle.properties` (already applied to both apps).
+   `android/gradle.properties` (already applied to all four apps).

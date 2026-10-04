@@ -60,6 +60,8 @@ release keystore exists; one must be provisioned + wired via
 
 - Catalog imagery is bundled (`assets/products/`, 53 webp) — offline-first.
 - Quote PDFs embed Amiri-Regular (OFL license in `assets/fonts/`).
-- `shared/config/supabase_config.dart` is a back-compat re-export of
-  `adawy_core`'s `SupabaseConfig`; shop_app resolves its own values via
-  `ShopSupabaseConfig.resolve()` (define-parsing lives HERE, not in core).
+- shop_app resolves its own backend values via `ShopSupabaseConfig.resolve()`
+  (define-parsing lives HERE, not in core).
+- DEMO-MODE INVARIANT: release `.env` must NEVER define `SHOP_DEMO_*`
+  defines — demo credentials are debug-only fixtures (AUTH-DEMO-HARDEN);
+  see the root README.
