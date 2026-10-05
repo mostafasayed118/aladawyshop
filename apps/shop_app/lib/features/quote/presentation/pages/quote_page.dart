@@ -26,17 +26,10 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 part '../widgets/quote_app_bar_actions.dart';
 part '../widgets/quote_empty_state.dart';
 part '../widgets/quote_footer.dart';
+part '../widgets/quote_pdf_helpers.dart';
 
 /// Quote cart — add/remove/quantities + **send without payment**.
 /// The tier follows the catalog switch (single source: [CatalogCubit]).
-
-/// Amiri ships as a bundled asset — load it ONCE per process (audit #3:
-/// every PDF action re-read it). A cached Future dedupes concurrent
-/// callers too; PDF output is unchanged.
-Future<ByteData>? _amiriFontCache;
-
-Future<ByteData> _amiriFont() =>
-    _amiriFontCache ??= rootBundle.load('assets/fonts/Amiri-Regular.ttf');
 
 class QuotePage extends StatefulWidget {
   const QuotePage({super.key});
@@ -276,12 +269,6 @@ class _QuotePageState extends State<QuotePage> {
     } catch (e, s) {
       if (mounted) setState(() => _error = appErrorMessage(e, stack: s));
     }
-  }
-
-  /// B10-1: blank → null so the payload key stays clean.
-  String? _blankNull(String v) {
-    final t = v.trim();
-    return t.isEmpty ? null : t;
   }
 
   Future<void> _send(CartCubit cart, bool wholesale) async {    setState(() {

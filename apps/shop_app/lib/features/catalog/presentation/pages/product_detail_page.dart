@@ -14,6 +14,7 @@ import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart'
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
 
 part '../widgets/product_detail_widgets.dart';
+part '../widgets/product_detail_cards.dart';
 
 /// Product detail — reached by `push` from the catalog card, so Back returns
 /// to the grid (HARD RULES). Loads its row by store [code]; both tiers shown.

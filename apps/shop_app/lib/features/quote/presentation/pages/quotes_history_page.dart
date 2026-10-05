@@ -22,6 +22,7 @@ import 'package:shop_app/injection.dart';
 import 'package:shop_app/shared/utils/search_highlight.dart';
 
 part '../widgets/quotes_history_widgets.dart';
+part '../widgets/quotes_history_cards.dart';
 
 /// TASK SHOP-RECEIPT (audit option B — client-only): the list of locally
 /// persisted quotes (newest first). Each row shows its date, the
