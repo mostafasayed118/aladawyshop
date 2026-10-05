@@ -167,79 +167,86 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
     final phoneCtrl = TextEditingController(text: quote.customerPhone ?? '');
     final addressCtrl = TextEditingController(text: quote.deliveryAddress ?? '');
     final slotCtrl = TextEditingController(text: quote.deliverySlot ?? '');
-    final saved = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.only(
-          left: AppSpacing.xl,
-          right: AppSpacing.xl,
-          top: AppSpacing.xl,
-          bottom: MediaQuery.of(sheetContext).viewInsets.bottom + AppSpacing.xl,
+    try {
+      final saved = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        builder: (sheetContext) => Padding(
+          padding: EdgeInsets.only(
+            left: AppSpacing.xl,
+            right: AppSpacing.xl,
+            top: AppSpacing.xl,
+            bottom: MediaQuery.of(sheetContext).viewInsets.bottom + AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(str.quoteEditTitle, style: Theme.of(sheetContext).textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.md),
+              TextField(
+                key: const Key('quote_edit_name'),
+                controller: nameCtrl,
+                maxLength: maxDeliveryFieldLength,
+                decoration: InputDecoration(labelText: str.quoteCustomerName),
+              ),
+              TextField(
+                key: const Key('quote_edit_phone'),
+                controller: phoneCtrl,
+                maxLength: maxDeliveryFieldLength,
+                decoration: InputDecoration(labelText: str.quoteCustomerPhone),
+              ),
+              TextField(
+                key: const Key('quote_edit_address'),
+                controller: addressCtrl,
+                maxLength: maxDeliveryFieldLength,
+                decoration: InputDecoration(labelText: str.deliveryAddress),
+              ),
+              TextField(
+                key: const Key('quote_edit_slot'),
+                controller: slotCtrl,
+                maxLength: maxDeliveryFieldLength,
+                decoration: InputDecoration(labelText: str.deliverySlot),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              FilledButton.icon(
+                key: const Key('quote_edit_save'),
+                onPressed: () => Navigator.of(sheetContext).pop(true),
+                icon: const Icon(Icons.check_rounded),
+                label: Text(str.quoteEditSave),
+              ),
+            ],
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(str.quoteEditTitle, style: Theme.of(sheetContext).textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              key: const Key('quote_edit_name'),
-              controller: nameCtrl,
-              maxLength: maxDeliveryFieldLength,
-              decoration: InputDecoration(labelText: str.quoteCustomerName),
-            ),
-            TextField(
-              key: const Key('quote_edit_phone'),
-              controller: phoneCtrl,
-              maxLength: maxDeliveryFieldLength,
-              decoration: InputDecoration(labelText: str.quoteCustomerPhone),
-            ),
-            TextField(
-              key: const Key('quote_edit_address'),
-              controller: addressCtrl,
-              maxLength: maxDeliveryFieldLength,
-              decoration: InputDecoration(labelText: str.deliveryAddress),
-            ),
-            TextField(
-              key: const Key('quote_edit_slot'),
-              controller: slotCtrl,
-              maxLength: maxDeliveryFieldLength,
-              decoration: InputDecoration(labelText: str.deliverySlot),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            FilledButton.icon(
-              key: const Key('quote_edit_save'),
-              onPressed: () => Navigator.of(sheetContext).pop(true),
-              icon: const Icon(Icons.check_rounded),
-              label: Text(str.quoteEditSave),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (saved != true || !mounted) return;
-    await sl<QuoteService>().updateQuote(
-      quoteId: quote.id,
-      customerName: nameCtrl.text.trim().isEmpty ? null : nameCtrl.text.trim(),
-      customerPhone: phoneCtrl.text.trim().isEmpty ? null : phoneCtrl.text.trim(),
-      deliveryAddress: addressCtrl.text.trim().isEmpty
-          ? null
-          : addressCtrl.text.trim(),
-      deliverySlot: slotCtrl.text.trim().isEmpty ? null : slotCtrl.text.trim(),
-    );
-    // SYNC-LIVE-HARDEN commit 2: the edit path uses the SAME trigger-4
-    // debounce as the submit path (quote_page.dart _send) — without this the
-    // update_quote row waited for the next UNRELATED trigger.
-    if (!mounted) return;
-    context.read<SyncCubit>().syncAfterWrite();
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(context.str.quoteEditQueued)));
-    setState(() {
-      _data = _load();
-    });
+      );
+      if (saved != true || !mounted) return;
+      await sl<QuoteService>().updateQuote(
+        quoteId: quote.id,
+        customerName: nameCtrl.text.trim().isEmpty ? null : nameCtrl.text.trim(),
+        customerPhone: phoneCtrl.text.trim().isEmpty ? null : phoneCtrl.text.trim(),
+        deliveryAddress: addressCtrl.text.trim().isEmpty
+            ? null
+            : addressCtrl.text.trim(),
+        deliverySlot: slotCtrl.text.trim().isEmpty ? null : slotCtrl.text.trim(),
+      );
+      // SYNC-LIVE-HARDEN commit 2: the edit path uses the SAME trigger-4
+      // debounce as the submit path (quote_page.dart _send) — without this the
+      // update_quote row waited for the next UNRELATED trigger.
+      if (!mounted) return;
+      context.read<SyncCubit>().syncAfterWrite();
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.str.quoteEditQueued)));
+      setState(() {
+        _data = _load();
+      });
+    } finally {
+      nameCtrl.dispose();
+      phoneCtrl.dispose();
+      addressCtrl.dispose();
+      slotCtrl.dispose();
+    }
   }
 
   @override
