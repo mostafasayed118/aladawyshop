@@ -11,6 +11,7 @@ import 'package:printing/printing.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/data/repositories/repository_contracts.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/reorder.dart';
@@ -33,10 +34,27 @@ part '../widgets/quote_receipt_body.dart';
 
 /// Amiri ships as a bundled asset — load ONCE per process (audit #3, same
 /// cache pattern as the cart page). PDF output is unchanged.
+///
+/// B4b-2: optional constructor injection seam (house ScanPage/scannerBuilder
+/// precedent) — production resolves everything via GetIt; tests inject
+/// fakes. Repository params are typed to the B4a contracts where they exist.
 class QuoteReceiptPage extends StatefulWidget {
   final String quoteId;
+  final QuoteRepositoryContract? quoteRepository;
+  final QuoteItemRepositoryContract? quoteItemRepository;
+  final QuoteService? quoteService;
+  final AppDatabase? database;
+  final CompanyConfig? companyConfig;
 
-  const QuoteReceiptPage({super.key, required this.quoteId});
+  const QuoteReceiptPage({
+    super.key,
+    required this.quoteId,
+    this.quoteRepository,
+    this.quoteItemRepository,
+    this.quoteService,
+    this.database,
+    this.companyConfig,
+  });
 
   @override
   State<QuoteReceiptPage> createState() => _QuoteReceiptPageState();
@@ -54,16 +72,26 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
   bool _retrying = false;
   QuoteSyncState? _syncOverride;
 
+  // B4b-2: service edges — a constructor-passed instance ALWAYS wins
+  // (test fakes), otherwise resolve via GetIt (production).
+  QuoteRepositoryContract get _quoteRepo =>
+      widget.quoteRepository ?? sl<QuoteRepository>();
+  QuoteItemRepositoryContract get _quoteItemRepo =>
+      widget.quoteItemRepository ?? sl<QuoteItemRepository>();
+  QuoteService get _quoteService => widget.quoteService ?? sl<QuoteService>();
+  AppDatabase get _database => widget.database ?? sl<AppDatabase>();
+  CompanyConfig get _company => widget.companyConfig ?? sl<CompanyConfig>();
+
   Future<QuoteReceiptData?> _load() async {
     // TASK 34-P5: the shelf rows come through the shell-scoped CatalogCubit
     // — the page no longer reaches into the service locator for products.
     // Read BEFORE the first await (no BuildContext across async gaps).
     final shelf = await context.read<CatalogCubit>().allProducts();
-    final db = sl<AppDatabase>();
-    final company = sl<CompanyConfig>();
-    final quote = await sl<QuoteRepository>().byId(widget.quoteId);
+    final db = _database;
+    final company = _company;
+    final quote = await _quoteRepo.byId(widget.quoteId);
     if (quote == null) return null;
-    final items = await sl<QuoteItemRepository>().byQuote(quote.id);
+    final items = await _quoteItemRepo.byQuote(quote.id);
     // Receipts reference the LOCAL product id; the shelf join is read-time.
     final products = {for (final p in shelf) p.id: p};
     // SHOP-CLIENT (task 2): a server lifecycle status (confirmed/ordered/
@@ -145,8 +173,8 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
     await context.read<SyncCubit>().retryFailed();
     if (!mounted) return;
     final fresh = await resolveQuoteSyncState(
-      sl<AppDatabase>(),
-      sl<CompanyConfig>(),
+      _database,
+      _company,
       widget.quoteId,
     );
     if (!mounted) return;
@@ -173,7 +201,7 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
       ),
     );
     if (saved == null || !mounted) return;
-    await sl<QuoteService>().updateQuote(
+    await _quoteService.updateQuote(
       quoteId: quote.id,
       customerName: saved.name.trim().isEmpty ? null : saved.name.trim(),
       customerPhone: saved.phone.trim().isEmpty ? null : saved.phone.trim(),
