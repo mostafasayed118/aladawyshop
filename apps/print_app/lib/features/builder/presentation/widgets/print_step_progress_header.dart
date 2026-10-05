@@ -24,22 +24,35 @@ class PrintStepProgressHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // UXD1: the counter Row's min-content (~240px @2.0 AHEM) must
+        // collapse when its band is squeezed (audit probe: overflow 218px
+        // @375 @2.0 with constraints collapsed to w=22). Both children are
+        // Flexible so the Row never overflows any band; at scale 1.0 the
+        // natural sizes fit and the rendering is untouched (golden-pinned).
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: Text(
-                '0${step + 1}',
-                key: ValueKey(step),
-                style: tt.titleLarge?.copyWith(color: scheme.secondary),
-                // RTL lesson: the step counter stays LTR in Arabic.
-                textDirection: TextDirection.ltr,
+            Flexible(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: Text(
+                  '0${step + 1}',
+                  key: ValueKey(step),
+                  style: tt.titleLarge?.copyWith(color: scheme.secondary),
+                  // RTL lesson: the step counter stays LTR in Arabic.
+                  textDirection: TextDirection.ltr,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
-            Text(
-              ' ${str.printStepOf} 0$stepCount',
-              style: tt.labelLarge?.copyWith(color: scheme.onSurfaceVariant),
+            Flexible(
+              child: Text(
+                ' ${str.printStepOf} 0$stepCount',
+                style: tt.labelLarge?.copyWith(color: scheme.onSurfaceVariant),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
