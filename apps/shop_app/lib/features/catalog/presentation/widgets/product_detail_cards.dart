@@ -69,9 +69,7 @@ class _DetailPriceCard extends StatelessWidget {
             Text(
               '${str.minOrder('${p.minQty}', str.unitLabel(p.unit))}'
               '${p.qtyMultiple > 1 ? ' • ${str.qtyMultipleOf('${p.qtyMultiple}')}' : ''}',
-              style: tt.labelMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
+              style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ],
         ],
@@ -102,15 +100,21 @@ class _PriceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    return Row(
+    // UXD2 (SH-4): the label Expanded + unflexed price Row overflowed at
+    // high text scale (audit probe: tier labels + prices unreadable @810
+    // @2.0 AHEM). Direct Wrap children (quote_footer UXD1 precedent): the
+    // run limit applies to each, and a non-fitting price drops to its own
+    // full-width run instead of overflowing. Single-run rendering (scale
+    // 1.0) keeps label at start + price at end — pixel-identical.
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: tt.titleSmall,
-          ),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: tt.titleSmall,
         ),
         Text(
           '${formatEgp(value)} $currency',
@@ -158,23 +162,16 @@ class _RelatedShelf extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                 itemBuilder: (context, i) {
                   final r = items[i];
-                  final rTint = ProductCard.tintFor(
-                    r.categoryCode,
-                    scheme,
-                  );
+                  final rTint = ProductCard.tintFor(r.categoryCode, scheme);
                   return SizedBox(
                     width: 150,
                     child: GlassCard(
                       padding: const EdgeInsets.all(AppSpacing.sm),
                       child: InkWell(
-                        onTap: () =>
-                            context.push('/home/product/${r.code}'),
-                        borderRadius: BorderRadius.circular(
-                          AppRadius.md,
-                        ),
+                        onTap: () => context.push('/home/product/${r.code}'),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
                               child: ClipRRect(
@@ -185,22 +182,20 @@ class _RelatedShelf extends StatelessWidget {
                                   imageUrl: r.imagePath,
                                   fit: BoxFit.cover,
                                   cacheWidth: 200,
-                                  errorWidget: (_, _, _) =>
-                                      DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: rTint,
-                                            begin: Alignment.topLeft,
-                                            end:
-                                                Alignment.bottomRight,
-                                          ),
-                                        ),
-                                        child: Icon(
-                                          Icons.inventory_2_rounded,
-                                          color: scheme.onPrimary,
-                                          size: 28,
-                                        ),
+                                  errorWidget: (_, _, _) => DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: rTint,
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
                                       ),
+                                    ),
+                                    child: Icon(
+                                      Icons.inventory_2_rounded,
+                                      color: scheme.onPrimary,
+                                      size: 28,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),

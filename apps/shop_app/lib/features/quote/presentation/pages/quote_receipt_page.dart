@@ -347,54 +347,73 @@ class _QuoteEditSheetState extends State<_QuoteEditSheet> {
         top: AppSpacing.xl,
         bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.xl,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            str.quoteEditTitle,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          TextField(
-            key: const Key('quote_edit_name'),
-            controller: _nameCtrl,
-            maxLength: maxDeliveryFieldLength,
-            decoration: InputDecoration(labelText: str.quoteCustomerName),
-          ),
-          TextField(
-            key: const Key('quote_edit_phone'),
-            controller: _phoneCtrl,
-            maxLength: maxDeliveryFieldLength,
-            decoration: InputDecoration(labelText: str.quoteCustomerPhone),
-          ),
-          TextField(
-            key: const Key('quote_edit_address'),
-            controller: _addressCtrl,
-            maxLength: maxDeliveryFieldLength,
-            decoration: InputDecoration(labelText: str.deliveryAddress),
-          ),
-          TextField(
-            key: const Key('quote_edit_slot'),
-            controller: _slotCtrl,
-            maxLength: maxDeliveryFieldLength,
-            decoration: InputDecoration(labelText: str.deliverySlot),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          FilledButton.icon(
-            key: const Key('quote_edit_save'),
-            onPressed: () => Navigator.of(context).pop(
-              _QuoteEditResult(
-                _nameCtrl.text,
-                _phoneCtrl.text,
-                _addressCtrl.text,
-                _slotCtrl.text,
-              ),
+      child: SingleChildScrollView(
+        // UXD2 (SH-5): @2.0 + keyboard the 4-field sheet's static Column
+        // clipped (audit static-clip risk) — the sheet now scrolls; at 1.0
+        // everything fits so the scroll view is inert.
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              str.quoteEditTitle,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-            icon: const Icon(Icons.check_rounded),
-            label: Text(str.quoteEditSave),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              key: const Key('quote_edit_name'),
+              controller: _nameCtrl,
+              maxLength: maxDeliveryFieldLength,
+              // UXD2 (SH-5): keyboard flow — next/done chain, the last
+              // field's done submits (same pop path as the save button).
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(labelText: str.quoteCustomerName),
+            ),
+            TextField(
+              key: const Key('quote_edit_phone'),
+              controller: _phoneCtrl,
+              maxLength: maxDeliveryFieldLength,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(labelText: str.quoteCustomerPhone),
+            ),
+            TextField(
+              key: const Key('quote_edit_address'),
+              controller: _addressCtrl,
+              maxLength: maxDeliveryFieldLength,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(labelText: str.deliveryAddress),
+            ),
+            TextField(
+              key: const Key('quote_edit_slot'),
+              controller: _slotCtrl,
+              maxLength: maxDeliveryFieldLength,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _save(),
+              decoration: InputDecoration(labelText: str.deliverySlot),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton.icon(
+              key: const Key('quote_edit_save'),
+              onPressed: _save,
+              icon: const Icon(Icons.check_rounded),
+              label: Text(str.quoteEditSave),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // UXD2 (SH-5): the single save path — the button and the last field's
+  // done action both pop with the same result object (behavior identical
+  // to the previous inline closure).
+  void _save() {
+    Navigator.of(context).pop(
+      _QuoteEditResult(
+        _nameCtrl.text,
+        _phoneCtrl.text,
+        _addressCtrl.text,
+        _slotCtrl.text,
       ),
     );
   }
