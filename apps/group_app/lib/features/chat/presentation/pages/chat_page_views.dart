@@ -258,15 +258,22 @@ class _InboxSection extends StatelessWidget {
               ),
             ),
           ),
-          _ => Column(
-            children: [
-              for (final c in state.conversations)
-                ConversationTile(
+          _ =>
+            // CHAT-INBOX-VIRTUALIZE: lazy build — the outer ListView stays the
+            // pull-to-refresh scroll surface (drag test targets
+            // byType(ListView).first).
+            ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: state.conversations.length,
+              itemBuilder: (_, i) {
+                final c = state.conversations[i];
+                return ConversationTile(
                   conversation: c,
                   onTap: () => context.push('/chat/thread/${c.id}'),
-                ),
-            ],
-          ),
+                );
+              },
+            ),
         };
       },
     );
