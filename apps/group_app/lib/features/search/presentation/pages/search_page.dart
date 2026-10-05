@@ -34,20 +34,22 @@ class _SearchView extends StatelessWidget {
     final str = context.str;
     return Scaffold(
       appBar: AdawyAppBar(title: str.groupSearchTitle),
-      body: BlocBuilder<SearchCubit, SearchState>(
-        builder: (context, state) {
-          return AsyncStatusView(
-            loading:
-                state.status == SearchStatus.initial ||
-                    state.status == SearchStatus.loading
-                ? const Center(child: CircularProgressIndicator())
-                : null,
-            failureText: state.failure ?? str.groupLoadError,
-            ready: state.status == SearchStatus.ready
-                ? _SearchBody(state: state)
-                : null,
-          );
-        },
+      body: AdawyContentWidth(
+        child: BlocBuilder<SearchCubit, SearchState>(
+          builder: (context, state) {
+            return AsyncStatusView(
+              loading:
+                  state.status == SearchStatus.initial ||
+                      state.status == SearchStatus.loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : null,
+              failureText: state.failure ?? str.groupLoadError,
+              ready: state.status == SearchStatus.ready
+                  ? _SearchBody(state: state)
+                  : null,
+            );
+          },
+        ),
       ),
     );
   }
@@ -132,16 +134,13 @@ class _SearchBodyState extends State<_SearchBody> {
                 )
               : LayoutBuilder(
                   builder: (context, constraints) {
-                    final width = constraints.maxWidth;
-                    final columns = width >= 1024
-                        ? 4
-                        : width >= 600
-                        ? 3
-                        : 2;
                     return GridView.builder(
                       padding: const EdgeInsets.all(16),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: columns,
+                      gridDelegate: adawyGridDelegate(
+                        constraints.maxWidth,
+                        mobileColumns: 2,
+                        tabletColumns: 3,
+                        desktopColumns: 4,
                         mainAxisSpacing: 12,
                         crossAxisSpacing: 12,
                         childAspectRatio: 0.72,

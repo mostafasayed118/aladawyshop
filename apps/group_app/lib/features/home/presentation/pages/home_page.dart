@@ -97,56 +97,69 @@ class _HomeBody extends StatelessWidget {
             );
           },
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-          child: SectionHeader(
-            title: str.groupStatsSection,
-            count: content.stats.length,
+        // Mid-sections (stats/companies/work/timeline/factories) — the
+        // hero and contact footer cap themselves internally (UX5), so this
+        // single cap covers exactly the uncapped stretchers.
+        AdawyContentWidth(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                child: SectionHeader(
+                  title: str.groupStatsSection,
+                  count: content.stats.length,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: GroupStatsGrid(stats: content.stats),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: CompaniesStrip(companies: content.companies),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 24),
+                child: OurWorkSection(group: content),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                child: SectionHeader(
+                  title: str.groupTimelineSection,
+                  count: content.timeline.length,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Text(
+                  str.groupTimelineSub,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: TimelineSection(
+                  controller: scroll,
+                  milestones: content.timeline,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                child: SectionHeader(
+                  title: str.groupFactoriesSection,
+                  count: content.locations.length,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: FactoriesStrip(locations: content.locations),
+              ),
+            ],
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: GroupStatsGrid(stats: content.stats),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: CompaniesStrip(companies: content.companies),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 24),
-          child: OurWorkSection(group: content),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-          child: SectionHeader(
-            title: str.groupTimelineSection,
-            count: content.timeline.length,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text(
-            str.groupTimelineSub,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: TimelineSection(
-            controller: scroll,
-            milestones: content.timeline,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-          child: SectionHeader(
-            title: str.groupFactoriesSection,
-            count: content.locations.length,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: FactoriesStrip(locations: content.locations),
         ),
         Padding(
           padding: const EdgeInsets.only(top: 24),
