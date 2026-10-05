@@ -188,7 +188,8 @@ class AuthRepository {
     await Future.delayed(const Duration(milliseconds: 500));
     // Fail closed: an empty injected demoOtp must NEVER verify — an
     // empty-vs-empty match would pass the gate on a stock build.
-    if (config.demoOtp.isNotEmpty && code == config.demoOtp) {
+    if (config.demoOtp.isNotEmpty &&
+        _constantTimeEquals(code, config.demoOtp)) {
       await store.setOtpVerified(true);
       return const Right(true);
     }
@@ -229,4 +230,19 @@ class AuthRepository {
       );
     }
   }
+}
+
+/// Timing-side-channel hardening (audit 2026-10-05): compare the OTP
+/// candidate against the configured demo OTP without short-circuiting on
+/// the first differing code unit. The early length return is acceptable
+/// because the demo OTP length is public config, not a secret; the XOR
+/// fold is length-uniform — the same number of iterations runs whether the
+/// strings match or not.
+bool _constantTimeEquals(String a, String b) {
+  if (a.length != b.length) return false;
+  var diff = 0;
+  for (var i = 0; i < a.length; i++) {
+    diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+  }
+  return diff == 0;
 }
