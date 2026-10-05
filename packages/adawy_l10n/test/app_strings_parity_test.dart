@@ -133,6 +133,9 @@ const _pinnedGroupGetters = <String>{
   'groupChatInboxLoading',
   'groupChatInboxTitle',
   'groupChatLoadEarlier',
+  'groupChatModeAi',
+  'groupChatModeHuman',
+  'groupChatNoMessages',
   'groupChatSendError',
   'groupChatSendHint',
   'groupChatSendTooltip',
@@ -140,6 +143,11 @@ const _pinnedGroupGetters = <String>{
   'groupChatStaffActionError',
   'groupChatStaffQueueEmpty',
   'groupChatStaffQueueTitle',
+  'groupChatStatusActive',
+  'groupChatStatusClosed',
+  'groupChatStatusOpen',
+  'groupChatStatusQueued',
+  'groupChatUntitled',
   'groupCompaniesSection',
   'groupCompaniesSub',
   'groupContactCall',
@@ -529,7 +537,7 @@ const _pinnedShopListGetters = <String>{'aiChips', 'qcChecks'};
 
 /// Pinned totals (drift detector — append-only means these only grow).
 const _pinnedCountAppStrings = 60;
-const _pinnedCountGroup = 76;
+const _pinnedCountGroup = 84;
 const _pinnedCountPack = 137;
 const _pinnedCountPrint = 85;
 const _pinnedCountShop = 94;
@@ -835,6 +843,12 @@ String _invoke(AppStrings s, String name) {
       return s.groupChatInboxTitle;
     case 'groupChatLoadEarlier':
       return s.groupChatLoadEarlier;
+    case 'groupChatModeAi':
+      return s.groupChatModeAi;
+    case 'groupChatModeHuman':
+      return s.groupChatModeHuman;
+    case 'groupChatNoMessages':
+      return s.groupChatNoMessages;
     case 'groupChatSendError':
       return s.groupChatSendError;
     case 'groupChatSendHint':
@@ -849,6 +863,16 @@ String _invoke(AppStrings s, String name) {
       return s.groupChatStaffQueueEmpty;
     case 'groupChatStaffQueueTitle':
       return s.groupChatStaffQueueTitle;
+    case 'groupChatStatusActive':
+      return s.groupChatStatusActive;
+    case 'groupChatStatusClosed':
+      return s.groupChatStatusClosed;
+    case 'groupChatStatusOpen':
+      return s.groupChatStatusOpen;
+    case 'groupChatStatusQueued':
+      return s.groupChatStatusQueued;
+    case 'groupChatUntitled':
+      return s.groupChatUntitled;
     case 'groupCompaniesSection':
       return s.groupCompaniesSection;
     case 'groupCompaniesSub':

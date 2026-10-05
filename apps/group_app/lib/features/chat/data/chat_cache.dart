@@ -73,6 +73,39 @@ class ChatCache {
   Future<List<ChatConversation>> conversations() =>
       db.select(db.chatConversations).get();
 
+  /// UX3b: the latest message per conversation — ONE query. Each row is
+  /// pinned to its conversation's newest (created_at, id) by the correlated
+  /// subquery (the same composite total order [messagesPage] uses; the
+  /// thread-read index covers the inner probe). Read-only: no DDL, no
+  /// schema change. Feeds the inbox previews — an empty result simply means
+  /// no conversation carries messages yet (tiles render the fallback).
+  Future<List<ChatMessage>> latestMessages() async {
+    final rows =
+        await db
+            .customSelect(
+              'SELECT * FROM chat_messages m WHERE m.id = ('
+              'SELECT id FROM chat_messages WHERE conversation_id = '
+              'm.conversation_id ORDER BY created_at DESC, id DESC LIMIT 1)',
+              readsFrom: {db.chatMessages},
+            )
+            .get();
+    return [
+      for (final row in rows)
+        ChatMessage(
+          id: row.read('id'),
+          conversationId: row.read('conversation_id'),
+          companyId: row.read('company_id'),
+          senderId: row.readNullable('sender_id'),
+          senderRole: row.read('sender_role'),
+          senderName: row.read('sender_name'),
+          body: row.read('body'),
+          clientMessageId: row.readNullable('client_message_id'),
+          createdAt: row.read('created_at'),
+          sendStatus: ChatSendStatus.values.byName(row.read('send_status')),
+        ),
+    ];
+  }
+
   /// Page size for the paged thread read — the thread view loads the LAST
   /// page first and walks backwards via [loadEarlierMessages] in the cubit.
   static const messagePageSize = 50;

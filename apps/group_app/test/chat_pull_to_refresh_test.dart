@@ -13,6 +13,7 @@ import 'package:group_app/features/auth/presentation/cubit/staff_directory_cubit
 import 'package:group_app/features/chat/data/chat_cache.dart';
 import 'package:group_app/features/chat/data/chat_database.dart';
 import 'package:group_app/features/chat/data/chat_models.dart';
+import 'package:group_app/features/chat/presentation/widgets/conversation_tile.dart';
 import 'package:group_app/injection.dart';
 import 'test_supabase_config.dart';
 
@@ -131,10 +132,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 200));
 
-      // Signed-in view with the initial load: c1 only.
+      // Signed-in view with the initial load: c1 only. UX3b: the tile no
+      // longer renders the raw UUID — row identity is read widget-level.
       expect(find.text('Mustafa'), findsOneWidget);
-      expect(find.text('c1'), findsOneWidget);
-      expect(find.text('c2'), findsNothing);
+      final tileIds = tester
+          .widgetList<ConversationTile>(find.byType(ConversationTile))
+          .map((t) => t.conversation.id);
+      expect(tileIds, contains('c1'));
+      expect(tileIds, isNot(contains('c2')));
 
       // A row lands in the cache AFTER the load (the realtime service's
       // write path) — invisible until a refresh.
@@ -146,7 +151,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pump(const Duration(milliseconds: 600));
 
-      expect(find.text('c2'), findsOneWidget);
+      expect(
+        tester
+            .widgetList<ConversationTile>(find.byType(ConversationTile))
+            .map((t) => t.conversation.id),
+        contains('c2'),
+      );
     },
   );
 }

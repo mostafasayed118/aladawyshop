@@ -148,4 +148,18 @@ extension GroupStrings on AppStrings {
   // ── Group R1: richer share text (availability line under the price) ──
   String get groupShareSiteLine =>
       isAr ? 'متوفر في aladawygroup.com' : 'Available at aladawygroup.com';
+
+  // ── Group UX3b: localized inbox tiles (tile vocabulary + last-message
+  // previews). Status/mode names mirror the server check constraints in
+  // 20261003000006_group_chat_schema.sql (status: open/queued/active/closed;
+  // mode: ai/human) — groupChatStatus<Val>/groupChatMode<Val> per value.
+  String get groupChatUntitled =>
+      isAr ? 'محادثة بدون عنوان' : 'Untitled conversation';
+  String get groupChatNoMessages => isAr ? 'لا رسائل بعد' : 'No messages yet';
+  String get groupChatStatusOpen => isAr ? 'مفتوحة' : 'Open';
+  String get groupChatStatusQueued => isAr ? 'قيد الانتظار' : 'Queued';
+  String get groupChatStatusActive => isAr ? 'نشطة' : 'Active';
+  String get groupChatStatusClosed => isAr ? 'مغلقة' : 'Closed';
+  String get groupChatModeAi => isAr ? 'آلي' : 'AI';
+  String get groupChatModeHuman => isAr ? 'بشري' : 'Human';
 }

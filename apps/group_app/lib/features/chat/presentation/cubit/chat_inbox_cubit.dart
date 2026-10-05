@@ -31,8 +31,29 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     emit(state.copyWith(status: ChatInboxStatus.loading));
     try {
       final convs = await _cache.conversations();
+      // UX3b: last-message previews, keyed by conversation id. FAIL-SOFT —
+      // the lookup is best-effort: a throw leaves the previews empty (tiles
+      // render the localized fallback) and never fails the inbox read.
+      Map<String, ChatInboxPreview> previews = const {};
+      try {
+        previews = {
+          for (final m in await _cache.latestMessages())
+            m.conversationId: ChatInboxPreview(
+              senderName: m.senderName,
+              body: m.body,
+            ),
+        };
+      } catch (_) {
+        previews = const {};
+      }
       if (isClosed) return;
-      emit(state.copyWith(status: ChatInboxStatus.ready, conversations: convs));
+      emit(
+        state.copyWith(
+          status: ChatInboxStatus.ready,
+          conversations: convs,
+          previews: previews,
+        ),
+      );
     } catch (_) {
       // AUDIT 2026-10-04b #3: logged through the single diagnostic channel
       // (codes only). The user-facing failure state is unchanged. Remaining
@@ -44,7 +65,12 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
         context: 'group.chat_inbox_cubit',
       );
       if (isClosed) return;
-      emit(state.copyWith(status: ChatInboxStatus.failure));
+      emit(
+        state.copyWith(
+          status: ChatInboxStatus.failure,
+          previews: const {},
+        ),
+      );
     }
   }
 
@@ -184,6 +210,15 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
           for (final c in state.conversations)
             if (c.id == m.conversationId) _patchLastMessage(c, m) else c,
         ],
+        // UX3b: the delivered row IS the thread's newest message — refresh
+        // its preview in place (same data the inbox read would surface).
+        previews: {
+          ...state.previews,
+          m.conversationId: ChatInboxPreview(
+            senderName: m.senderName,
+            body: m.body,
+          ),
+        },
       ),
     );
   }

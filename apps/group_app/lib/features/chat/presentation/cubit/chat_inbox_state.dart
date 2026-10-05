@@ -4,9 +4,26 @@ import '../../data/chat_database.dart';
 
 enum ChatInboxStatus { initial, loading, ready, failure }
 
+/// UX3b: last-message preview for one inbox row (sender name + body).
+/// Fail-soft data: a missing entry never blocks rendering — the tile falls
+/// back to localized copy.
+class ChatInboxPreview extends Equatable {
+  final String senderName;
+  final String body;
+
+  const ChatInboxPreview({required this.senderName, required this.body});
+
+  @override
+  List<Object?> get props => [senderName, body];
+}
+
 class ChatInboxState extends Equatable {
   final ChatInboxStatus status;
   final List<ChatConversation> conversations;
+
+  /// Last-message previews keyed by conversation id (UX3b). Absent key =
+  /// no cached message for that thread yet.
+  final Map<String, ChatInboxPreview> previews;
 
   /// Open thread (set by [ChatInboxCubit.select]).
   final String? selectedId;
@@ -24,6 +41,7 @@ class ChatInboxState extends Equatable {
   const ChatInboxState({
     this.status = ChatInboxStatus.initial,
     this.conversations = const [],
+    this.previews = const {},
     this.selectedId,
     this.messages = const [],
     this.messagesLoading = false,
@@ -34,6 +52,7 @@ class ChatInboxState extends Equatable {
   ChatInboxState copyWith({
     ChatInboxStatus? status,
     List<ChatConversation>? conversations,
+    Map<String, ChatInboxPreview>? previews,
     String? selectedId,
     List<ChatMessage>? messages,
     bool? messagesLoading,
@@ -42,6 +61,7 @@ class ChatInboxState extends Equatable {
   }) => ChatInboxState(
     status: status ?? this.status,
     conversations: conversations ?? this.conversations,
+    previews: previews ?? this.previews,
     selectedId: selectedId ?? this.selectedId,
     messages: messages ?? this.messages,
     messagesLoading: messagesLoading ?? this.messagesLoading,
@@ -53,6 +73,7 @@ class ChatInboxState extends Equatable {
   List<Object?> get props => [
     status,
     conversations,
+    previews,
     selectedId,
     messages,
     messagesLoading,

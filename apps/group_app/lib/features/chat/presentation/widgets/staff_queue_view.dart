@@ -40,6 +40,11 @@ bool staffQueueVisible({
 /// crash).
 class StaffQueueView extends StatelessWidget {
   final List<ChatConversation> conversations;
+
+  /// UX3b: last-message previews keyed by conversation id — the SAME state
+  /// the inbox list reads (ChatInboxState.previews). Empty-safe: a missing
+  /// key renders the tile's localized fallback.
+  final Map<String, ChatInboxPreview> previews;
   final String userId;
   final GroupRole? role;
 
@@ -50,6 +55,7 @@ class StaffQueueView extends StatelessWidget {
   const StaffQueueView({
     super.key,
     required this.conversations,
+    this.previews = const {},
     required this.userId,
     required this.role,
     this.gateway,
@@ -80,7 +86,12 @@ class StaffQueueView extends StatelessWidget {
           )
         else
           for (final c in queue)
-            _StaffTile(conversation: c, userId: userId, gateway: gateway),
+            _StaffTile(
+              conversation: c,
+              preview: previews[c.id],
+              userId: userId,
+              gateway: gateway,
+            ),
       ],
     );
   }
@@ -92,11 +103,13 @@ class StaffQueueView extends StatelessWidget {
 /// SnackBar; colors come from the theme's colorScheme only.
 class _StaffTile extends StatelessWidget {
   final ChatConversation conversation;
+  final ChatInboxPreview? preview;
   final String userId;
   final ThreadActionsGateway? gateway;
 
   const _StaffTile({
     required this.conversation,
+    this.preview,
     required this.userId,
     this.gateway,
   });
@@ -148,6 +161,7 @@ class _StaffTile extends StatelessWidget {
             children: [
               ConversationTile(
                 conversation: conversation,
+                preview: preview,
                 onTap: () => context.push('/chat/thread/${conversation.id}'),
               ),
               Padding(

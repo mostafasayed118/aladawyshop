@@ -270,6 +270,7 @@ class _InboxSection extends StatelessWidget {
                 final c = state.conversations[i];
                 return ConversationTile(
                   conversation: c,
+                  preview: state.previews[c.id],
                   onTap: () => context.push('/chat/thread/${c.id}'),
                 );
               },
@@ -299,6 +300,7 @@ class _StaffQueueSection extends StatelessWidget {
             }
             return StaffQueueView(
               conversations: inbox.conversations,
+              previews: inbox.previews,
               userId: identity.userId,
               role: staff.role,
             );

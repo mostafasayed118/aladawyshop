@@ -12,6 +12,7 @@ import 'package:group_app/features/chat/data/chat_database.dart';
 import 'package:group_app/features/chat/data/chat_models.dart';
 import 'package:group_app/features/chat/presentation/cubit/chat_inbox_cubit.dart';
 import 'package:group_app/features/chat/presentation/cubit/thread_actions_cubit.dart';
+import 'package:group_app/features/chat/presentation/widgets/conversation_tile.dart';
 import 'package:group_app/features/chat/presentation/widgets/staff_queue_view.dart';
 import 'package:group_app/injection.dart';
 
@@ -374,9 +375,15 @@ void main() {
         gateway: gateway,
       );
       // Present in the cache only — the view must not show it until a
-      // refresh re-reads.
+      // refresh re-reads. UX3b: the tile no longer renders the raw UUID —
+      // row identity is read widget-level.
       await cache.upsertConversation(_conversation(id: 'c2'));
-      expect(find.text('c2'), findsNothing);
+      expect(
+        tester
+            .widgetList<ConversationTile>(find.byType(ConversationTile))
+            .map((t) => t.conversation.id),
+        isNot(contains('c2')),
+      );
 
       await tester.tap(find.text(_assignLabel));
       await tester.pump(); // working rebuild (gateway still in flight)
@@ -392,7 +399,12 @@ void main() {
 
       expect(find.text(_doneMessage), findsOneWidget);
       expect(gateway.assigned, ['c1']);
-      expect(find.text('c2'), findsOneWidget);
+      expect(
+        tester
+            .widgetList<ConversationTile>(find.byType(ConversationTile))
+            .map((t) => t.conversation.id),
+        contains('c2'),
+      );
       expect(
         inbox.state.conversations.map((c) => c.id),
         containsAll(['c1', 'c2']),
@@ -417,8 +429,14 @@ void main() {
 
       expect(find.text(_errorMessage), findsOneWidget);
       expect(gateway.closed, ['c1']);
-      // The failed action never refreshes: the hidden row stays hidden.
-      expect(find.text('c2'), findsNothing);
+      // The failed action never refreshes: the hidden row stays hidden
+      // (UX3b: identity read widget-level, not via the retired UUID text).
+      expect(
+        tester
+            .widgetList<ConversationTile>(find.byType(ConversationTile))
+            .map((t) => t.conversation.id),
+        isNot(contains('c2')),
+      );
       final buttons = tester
           .widgetList<TextButton>(find.byType(TextButton))
           .toList();
