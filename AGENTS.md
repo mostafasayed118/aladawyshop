@@ -261,9 +261,17 @@ adawy_monorepo/
    detail two-pane, builder side panel, about, admin table) and
    `shop_app`'s catalog grid stretches 2/3/4. Full table + rules +
     viewport-test matrix (375/430/810/1080/1440): `docs/RESPONSIVE_STANDARD.md`,
-   gate: `apps/pack_app/test/responsive_viewport_test.dart`. Grid-card
-   imagery must be `Flexible` (default test surface 800×600 logical =
-   tablet band → shorter cells squeeze the photo, never overflow).
+    gate: `apps/pack_app/test/responsive_viewport_test.dart`. Grid-card
+    imagery must be `Flexible` (default test surface 800×600 logical =
+    tablet band → shorter cells squeeze the photo, never overflow).
+8. **File-length cap (2026-10-05, SHOP-TRIM/L10N-SPLIT lesson):** a lib/
+    Dart file targets **<= 500 lines** — the DCM `avoid-long-files`
+    default (the only published Dart-community number; Effective Dart
+    and the SDK linter set none). Applies to NEW code and growth;
+    the 3 pre-existing part files (643/506) are grandfathered. Part
+    files (`part of`) + pure data files (theme/seed) count toward
+    their parent library's readability, not as standalone violations —
+    split them only when they grow their own internal complexity.
 
 ## 5. Commands (run from `E:\adawy_work\adawy_monorepo`)
 
