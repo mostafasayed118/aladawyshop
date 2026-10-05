@@ -15,6 +15,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/data/repositories/repository_contracts.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
@@ -30,15 +31,27 @@ part '../widgets/quote_pdf_helpers.dart';
 
 /// Quote cart — add/remove/quantities + **send without payment**.
 /// The tier follows the catalog switch (single source: [CatalogCubit]).
-
+///
+/// B4b-3: optional constructor injection seam (house ScanPage/scannerBuilder
+/// precedent) — production resolves everything via GetIt; tests inject
+/// fakes. Repository params are typed to the B4a contracts where they exist.
 class QuotePage extends StatefulWidget {
-  const QuotePage({super.key});
+  final QuoteRepositoryContract? quoteRepository;
+  final OutboxService? outboxService;
+
+  const QuotePage({super.key, this.quoteRepository, this.outboxService});
 
   @override
   State<QuotePage> createState() => _QuotePageState();
 }
 
 class _QuotePageState extends State<QuotePage> {
+  // B4b-3: service edges — a constructor-passed instance ALWAYS wins
+  // (test fakes), otherwise resolve via GetIt (production).
+  QuoteRepositoryContract get _quoteRepo =>
+      widget.quoteRepository ?? sl<QuoteRepository>();
+  OutboxService get _outbox => widget.outboxService ?? sl<OutboxService>();
+
   bool _sending = false;
   bool _pdfBusy = false;
   String? _error;
@@ -84,7 +97,7 @@ class _QuotePageState extends State<QuotePage> {
   /// failure — suggestions are a convenience, never a blocking surface.
   Future<void> _loadRecentCustomers() async {
     try {
-      final names = await sl<QuoteRepository>().distinctCustomerNames();
+      final names = await _quoteRepo.distinctCustomerNames();
       if (!mounted) return;
       setState(() => _recentCustomers = names);
     } catch (_) {
@@ -281,7 +294,7 @@ class _QuotePageState extends State<QuotePage> {
       // the write would make queued/sent meaningless. Pre-write pending>0
       // means this quote joins a queue that has not drained; offline means
       // nothing will move until reconnect. Either way: no "sent" promise.
-      final drainedBefore = (await sl<OutboxService>().pendingCount()) == 0;
+      final drainedBefore = (await _outbox.pendingCount()) == 0;
       // S-15 G7: stable id across retries — same id until success (dedupe).
       // TASK 34-P5: the submit goes through the cart cubit (the page never
       // touches sl<QuoteService> directly).
