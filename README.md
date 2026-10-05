@@ -37,9 +37,9 @@ melos run analyze   # must end: No issues found!
 melos run test      # all package + app tests green
 ```
 
-Current test ledger (audit 2026-10-04): `adawy_core` 95, `shop_app` 276,
-`pack_app` 176, `print_app` 48, `group_app` 196, `adawy_auth` 41,
-`adawy_ui` 47 — all green.
+Current test ledger (audit 2026-10-05): `adawy_core` 133, `shop_app` 293,
+`pack_app` 187, `print_app` 92, `group_app` 209, `adawy_auth` 41,
+`adawy_ui` 81, `adawy_l10n` 4 — all green. (Total 1040.)
 
 ## DEMO-MODE INVARIANT (production/release gate)
 
