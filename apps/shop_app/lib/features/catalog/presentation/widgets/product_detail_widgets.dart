@@ -136,19 +136,23 @@ class _DetailLoaded extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        children: [
-          _DetailHeaderCard(p: p, accent: accent, onOpenViewer: onOpenViewer)
-              .animate().fadeIn().slideY(begin: 0.06, end: 0),
-          const SizedBox(height: AppSpacing.md),
-          _DetailPriceCard(p: p, accent: accent, cheaper: cheaper),
-          const SizedBox(height: AppSpacing.md),
-          // CATALOG-UX round 2: same-category shelf — one hop deeper
-          // without a new search; hidden when the item is alone in its
-          // category (or the deep-link repo hit failed).
-          _RelatedShelf(related: related, accent: accent),
-        ],
+      // UX1b: the scroll body caps at 1440 on wide — Scaffold, AppBar and
+      // the pinned bottomNavigationBar CTA stay full-width by design.
+      body: AdawyContentWidth(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          children: [
+            _DetailHeaderCard(p: p, accent: accent, onOpenViewer: onOpenViewer)
+                .animate().fadeIn().slideY(begin: 0.06, end: 0),
+            const SizedBox(height: AppSpacing.md),
+            _DetailPriceCard(p: p, accent: accent, cheaper: cheaper),
+            const SizedBox(height: AppSpacing.md),
+            // CATALOG-UX round 2: same-category shelf — one hop deeper
+            // without a new search; hidden when the item is alone in its
+            // category (or the deep-link repo hit failed).
+            _RelatedShelf(related: related, accent: accent),
+          ],
+        ),
       ),
       // CATALOG-UX round 3: the add bar is PINNED — stepper + CTA ride
       // bottomNavigationBar so they stay reachable while the description
