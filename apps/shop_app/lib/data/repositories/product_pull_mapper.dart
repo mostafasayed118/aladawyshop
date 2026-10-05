@@ -20,31 +20,69 @@ Future<void> applyProductRecords(
   CompanyConfig company,
   List<Map<String, dynamic>> records,
 ) async {
+  // audit 2026-10-05: ONE existence select per key-set per PAGE (was: one
+  // indexed SELECT per row per key — a ~100-row page paid 100-200 selects).
+  // Same resolution order per row: hard server link first, then the
+  // tenant-unique store code.
+  final serverIds = <String>{
+    for (final r in records)
+      if (r['server_id'] is String) r['server_id'] as String,
+  };
+  final codes = <String>{
+    for (final r in records)
+      if (r['code'] is String) r['code'] as String,
+  };
+  final byServerId = <String, Product>{};
+  final byCode = <String, Product>{};
+  if (serverIds.isNotEmpty) {
+    final query = db.select(db.products)
+      ..where(
+        (t) =>
+            t.companyId.equals(company.companyId) & t.serverId.isIn(serverIds),
+      );
+    for (final row in await query.get()) {
+      final sid = row.serverId;
+      if (sid == null) continue;
+      if (byServerId.containsKey(sid)) {
+        throw StateError(
+          'product_pull_mapper: duplicate local products.server_id '
+          '"$sid" — data-model assumption broken',
+        );
+      }
+      byServerId[sid] = row;
+    }
+  }
+  if (codes.isNotEmpty) {
+    final query = db.select(db.products)
+      ..where(
+        (t) => t.companyId.equals(company.companyId) & t.code.isIn(codes),
+      );
+    for (final row in await query.get()) {
+      if (byCode.containsKey(row.code)) {
+        throw StateError(
+          'product_pull_mapper: duplicate local products.code '
+          '"${row.code}" — data-model assumption broken',
+        );
+      }
+      byCode[row.code] = row;
+    }
+  }
+
   for (final r in records) {
     final serverId = r['server_id'] as String?;
     final code = r['code'] as String?;
     if (serverId == null && code == null) continue;
     final incomingTs = (r['server_updated_at'] as num?)?.toInt();
 
-    // Resolve the local twin: prefer the hard server link, fall back to the
-    // tenant-unique store code (covers rows seeded before their first pull).
+    // Resolve the local twin from the batch maps (same order as before:
+    // prefer the hard server link, fall back to the tenant-unique store
+    // code — covers rows seeded before their first pull).
     Product? existing;
     if (serverId != null) {
-      existing =
-          await (db.select(db.products)..where(
-                (t) =>
-                    t.companyId.equals(company.companyId) &
-                    t.serverId.equals(serverId),
-              ))
-              .getSingleOrNull();
+      existing = byServerId[serverId];
     }
     if (existing == null && code != null) {
-      existing =
-          await (db.select(db.products)..where(
-                (t) =>
-                    t.companyId.equals(company.companyId) & t.code.equals(code),
-              ))
-              .getSingleOrNull();
+      existing = byCode[code];
     }
     if (existing == null) continue; // no local twin -> nothing to merge into
 

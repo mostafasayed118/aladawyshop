@@ -37,25 +37,57 @@ Future<void> applyQuoteRecords(
   // to be rebuilt inside every _replaceItems (a full products re-read per
   // quote; an N-quote page paid N shelf scans).
   final byServerProductId = await _loadServerProductIdMap(db, company);
+
+  // audit 2026-10-05: ONE quotes existence select per key-set per PAGE
+  // (was: two indexed SELECTs per row — a ~100-row page paid ~200 selects).
+  // Twin resolution order per row is unchanged: hard server link first,
+  // then the push-path id match.
+  final serverIds = <String>{
+    for (final r in records)
+      if (r['server_id'] is String && (r['server_id'] as String).isNotEmpty)
+        r['server_id'] as String,
+  };
+  final byServerId = <String, Quote>{};
+  final byId = <String, Quote>{};
+  if (serverIds.isNotEmpty) {
+    final serverLinkQuery = db.select(db.quotes)
+      ..where(
+        (t) =>
+            t.companyId.equals(company.companyId) & t.serverId.isIn(serverIds),
+      );
+    for (final row in await serverLinkQuery.get()) {
+      final sid = row.serverId;
+      if (sid == null) continue;
+      if (byServerId.containsKey(sid)) {
+        throw StateError(
+          'quote_pull_applier: duplicate local quotes.server_id '
+          '"$sid" — data-model assumption broken',
+        );
+      }
+      byServerId[sid] = row;
+    }
+    final idQuery = db.select(db.quotes)
+      ..where(
+        (t) => t.companyId.equals(company.companyId) & t.id.isIn(serverIds),
+      );
+    for (final row in await idQuery.get()) {
+      if (byId.containsKey(row.id)) {
+        throw StateError(
+          'quote_pull_applier: duplicate local quotes.id '
+          '"${row.id}" — data-model assumption broken',
+        );
+      }
+      byId[row.id] = row;
+    }
+  }
+
   for (final r in records) {
     final serverId = r['server_id'] as String?;
     if (serverId == null || serverId.isEmpty) continue;
     final incomingTs = (r['server_updated_at'] as num?)?.toInt();
 
-    // Local twin: hard server link first, then the push-path id match.
-    var existing =
-        await (db.select(db.quotes)..where(
-              (t) =>
-                  t.companyId.equals(company.companyId) &
-                  t.serverId.equals(serverId),
-            ))
-            .getSingleOrNull();
-    existing ??=
-        await (db.select(db.quotes)..where(
-              (t) =>
-                  t.companyId.equals(company.companyId) & t.id.equals(serverId),
-            ))
-            .getSingleOrNull();
+    // Local twin from the batch maps (hard server link, then push-path id).
+    var existing = byServerId[serverId] ?? byId[serverId];
 
     // §5: local is newer until acked — never overwrite a row this device
     // still owns (its pending/failed/syncing push would be clobbered).
@@ -84,7 +116,7 @@ Future<void> applyQuoteRecords(
       }
       await (db.update(
         db.quotes,
-      )..where((t) => t.id.equals(existing!.id))).write(
+      )..where((t) => t.id.equals(existing.id))).write(
         QuotesCompanion(
           status: Value((r['status'] as String?) ?? existing.status),
           totalRetail: Value((((r['total_retail'] as num?) ?? 0)).toDouble()),
