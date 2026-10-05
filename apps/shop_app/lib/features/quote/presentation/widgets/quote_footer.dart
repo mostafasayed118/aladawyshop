@@ -205,28 +205,31 @@ class _QuoteFooter extends StatelessWidget {
                         alignment: WrapAlignment.spaceBetween,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(str.total, style: tt.titleMedium),
-                              const SizedBox(width: AppSpacing.sm),
-                              // TASK 34-S4: the active tier rides beside the total —
-                              // a price without its tier is ambiguous. It follows
-                              // the catalog switch (the context.select above is the
-                              // single source); flipping it there reprices and
-                              // relabels this chip together.
-                              Chip(
-                                label: Text(
-                                  wholesale ? str.wholesale : str.retail,
-                                ),
-                                visualDensity: VisualDensity.compact,
-                                labelStyle: tt.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                backgroundColor: scheme.surfaceContainerHighest
-                                    .withValues(alpha: 0.6),
-                              ),
-                            ],
+                          // UXD1: the total group used to be a Row(min)
+                          // INSIDE this Wrap — a Wrap hands its children
+                          // UNBOUNDED width, so the inner Row could never
+                          // wrap and its min-content overflowed the run
+                          // limit by 109px @375 @2.0. The elements are now
+                          // direct Wrap children: the run limit applies to
+                          // each, and overflow splits into runs instead.
+                          // Single-run rendering (wide/1.0-scale) keeps the
+                          // label → chip → money order with spaceBetween.
+                          Text(str.total, style: tt.titleMedium),
+                          // TASK 34-S4: the active tier rides beside the total —
+                          // a price without its tier is ambiguous. It follows
+                          // the catalog switch (the context.select above is the
+                          // single source); flipping it there reprices and
+                          // relabels this chip together.
+                          Chip(
+                            label: Text(
+                              wholesale ? str.wholesale : str.retail,
+                            ),
+                            visualDensity: VisualDensity.compact,
+                            labelStyle: tt.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                            backgroundColor: scheme.surfaceContainerHighest
+                                .withValues(alpha: 0.6),
                           ),
                           // SHOP-CLIENT: display-only payable = subtotal −
                           // coupon discount + delivery fee (equals the plain

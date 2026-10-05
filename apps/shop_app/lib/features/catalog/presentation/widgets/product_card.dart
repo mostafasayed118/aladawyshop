@@ -147,239 +147,257 @@ class _ProductCardState extends State<ProductCard> {
         : matchRange(displayName, widget.query!);
     return Semantics(
       container: true,
-      label: str.productSemanticLabel(str.productName(p.nameAr, p.nameEn), priceLine),
+      label: str.productSemanticLabel(
+        str.productName(p.nameAr, p.nameEn),
+        priceLine,
+      ),
       child: GlassCard(
         highlight: p.bestSeller,
         padding: const EdgeInsets.all(AppSpacing.md),
-        child: InkWell(
-          onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Real shelf imagery (D1) — the photo is a square on top, sized to
-              // the full cell width whenever the cell is tall enough, and it
-              // claims ALL the free vertical space so the texts below never
-              // overflow (flutter_test AHEM fonts are the worst case). Badges
-              // are overlaid on the photo itself. cacheWidth: the bundled webp is
-              // 600px; a card cell never needs more than ~300 decoded px.
-              //
-              // 2026-10-06 device fix: the photo used to be a `Flexible` that
-              // split the free space 50/50 with the `Spacer` below it, so on a
-              // real device the square collapsed to a small corner photo and the
-              // top-left / bottom-right badges collided. Now it is `Expanded`
-              // (claims all the free space) and the Stack wraps the photo — not
-              // the slot — so the badges stay pinned to the image at any size.
-              Expanded(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned.fill(
-                          child: Hero(
-                            tag: ProductCard.heroTag(p.code),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(AppRadius.md),
-                              child: AdawyProductImage(
-                                imageUrl: p.imagePath,
-                                fit: BoxFit.cover,
-                                cacheWidth: 300,
-                                errorWidget: (_, _, _) => Container(
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: tint,
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
+        // UXD1: the 0.70-aspect grid cell is FIXED — it cannot absorb
+        // text-scaled line stacks (temp probe: 270px overflow @375 @2.0
+        // AHEM, @1.0 clean). A FittedBox on the info column cannot engage
+        // here (inflexible child = unbounded height, scaleDown never
+        // fires), so the card's text scale clamps at 1.0 — the identity
+        // transform at the default scale (pixel-identical) and the same
+        // effective ~1.0 rendering the audit's uniform-downscale option
+        // converges to. House precedent: print home strip's
+        // withClampedTextScaling on a fixed-height surface.
+        child: MediaQuery.withNoTextScaling(
+          child: InkWell(
+            onTap: widget.onTap,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Real shelf imagery (D1) — the photo is a square on top, sized to
+                // the full cell width whenever the cell is tall enough, and it
+                // claims ALL the free vertical space so the texts below never
+                // overflow (flutter_test AHEM fonts are the worst case). Badges
+                // are overlaid on the photo itself. cacheWidth: the bundled webp is
+                // 600px; a card cell never needs more than ~300 decoded px.
+                //
+                // 2026-10-06 device fix: the photo used to be a `Flexible` that
+                // split the free space 50/50 with the `Spacer` below it, so on a
+                // real device the square collapsed to a small corner photo and the
+                // top-left / bottom-right badges collided. Now it is `Expanded`
+                // (claims all the free space) and the Stack wraps the photo — not
+                // the slot — so the badges stay pinned to the image at any size.
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned.fill(
+                            child: Hero(
+                              tag: ProductCard.heroTag(p.code),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.md,
+                                ),
+                                child: AdawyProductImage(
+                                  imageUrl: p.imagePath,
+                                  fit: BoxFit.cover,
+                                  cacheWidth: 300,
+                                  errorWidget: (_, _, _) => Container(
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: tint,
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      Icons.inventory_2_rounded,
+                                      // SHOP-CLIENT micro-fix: token, not Colors.white
+                                      // (hard rule 2) — the gradient is scheme roles.
+                                      color: scheme.onPrimary,
+                                      size: 40,
                                     ),
                                   ),
-                                  child: Icon(
-                                    Icons.inventory_2_rounded,
-                                    // SHOP-CLIENT micro-fix: token, not Colors.white
-                                    // (hard rule 2) — the gradient is scheme roles.
-                                    color: scheme.onPrimary,
-                                    size: 40,
-                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        // CARD-UX: white-background shelf photos used to
-                        // vanish into the light-mode card surface — a
-                        // hairline token outline fences the photo. Dark mode
-                        // keeps the glass-card border as the fence.
-                        if (!dark)
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.md,
-                                  ),
-                                  border: Border.all(
-                                    color: scheme.outlineVariant,
+                          // CARD-UX: white-background shelf photos used to
+                          // vanish into the light-mode card surface — a
+                          // hairline token outline fences the photo. Dark mode
+                          // keeps the glass-card border as the fence.
+                          if (!dark)
+                            Positioned.fill(
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.md,
+                                    ),
+                                    border: Border.all(
+                                      color: scheme.outlineVariant,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        if (p.bestSeller || p.isNew)
-                          Positioned(
-                            top: AppSpacing.xs,
-                            left: AppSpacing.xs,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                // CARD-UX: the two badges get DIFFERENT
-                                // weights — bestSeller is the commercial
-                                // hook (solid fill), newItem stays bordered.
-                                if (p.bestSeller)
-                                  AdawyPill(
-                                    label: str.bestSeller,
-                                    color: accent,
-                                    onColor: onAccent,
-                                  ),
-                                if (p.bestSeller && p.isNew)
-                                  const SizedBox(width: AppSpacing.xs),
-                                if (p.isNew)
-                                  AdawyPill(
-                                    label: str.newItem,
-                                    color: accent,
-                                    bordered: true,
-                                  ),
-                              ],
+                          if (p.bestSeller || p.isNew)
+                            Positioned(
+                              top: AppSpacing.xs,
+                              left: AppSpacing.xs,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  // CARD-UX: the two badges get DIFFERENT
+                                  // weights — bestSeller is the commercial
+                                  // hook (solid fill), newItem stays bordered.
+                                  if (p.bestSeller)
+                                    AdawyPill(
+                                      label: str.bestSeller,
+                                      color: accent,
+                                      onColor: onAccent,
+                                    ),
+                                  if (p.bestSeller && p.isNew)
+                                    const SizedBox(width: AppSpacing.xs),
+                                  if (p.isNew)
+                                    AdawyPill(
+                                      label: str.newItem,
+                                      color: accent,
+                                      bordered: true,
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                        // Wholesale badge rides bottom-right; with the photo now
-                        // a full cell-width square, opposite corners are far
-                        // enough apart that it never touches the top-left pills.
-                        // The price-row trending icon was removed — one signal.
-                        if (p.isWholesaleItem)
-                          Positioned(
-                            bottom: AppSpacing.xs,
-                            right: AppSpacing.xs,
-                            child: AdawyPill(
-                              label: str.wholesaleItem,
-                              color: accent,
-                              bordered: true,
+                          // Wholesale badge rides bottom-right; with the photo now
+                          // a full cell-width square, opposite corners are far
+                          // enough apart that it never touches the top-left pills.
+                          // The price-row trending icon was removed — one signal.
+                          if (p.isWholesaleItem)
+                            Positioned(
+                              bottom: AppSpacing.xs,
+                              right: AppSpacing.xs,
+                              child: AdawyPill(
+                                label: str.wholesaleItem,
+                                color: accent,
+                                bordered: true,
+                              ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              // CATALOG-UX round 2: the query highlights INSIDE the name
-              // (normalized match, raw string preserved); plain Text when
-              // there is no hit so tests/semantics keep the simple path.
-              if (queryRange == null)
-                Text(
-                  displayName,
-                  style: tt.titleSmall,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                )
-              else
-                Text.rich(
-                  TextSpan(
-                    text: displayName.substring(0, queryRange.$1),
+                const SizedBox(height: AppSpacing.sm),
+                // CATALOG-UX round 2: the query highlights INSIDE the name
+                // (normalized match, raw string preserved); plain Text when
+                // there is no hit so tests/semantics keep the simple path.
+                if (queryRange == null)
+                  Text(
+                    displayName,
                     style: tt.titleSmall,
-                    children: [
-                      TextSpan(
-                        text: displayName.substring(
-                          queryRange.$1,
-                          queryRange.$2,
-                        ),
-                        style: tt.titleSmall?.copyWith(
-                          color: accent,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      TextSpan(text: displayName.substring(queryRange.$2)),
-                    ],
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              // 2026-10-06: minimal floor gap so the name and code lines can
-              // never paint on top of each other on devices with large
-              // accessibility font scales, whatever the resolved leading is.
-              const SizedBox(height: 2),
-              // CARD-UX: code only — the unit already rides the price line.
-              Text(
-                '#${p.code}',
-                style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                else
+                  Text.rich(
+                    TextSpan(
+                      text: displayName.substring(0, queryRange.$1),
+                      style: tt.titleSmall,
                       children: [
-                        Text(
-                          priceLine,
+                        TextSpan(
+                          text: displayName.substring(
+                            queryRange.$1,
+                            queryRange.$2,
+                          ),
                           style: tt.titleSmall?.copyWith(
                             color: accent,
                             fontWeight: FontWeight.w900,
                           ),
                         ),
-                        // CARD-UX: retail-mode B2B hint — this item's real
-                        // wholesale price, no detail-page hop needed. In
-                        // wholesale mode the main price IS the hint.
-                        if (!widget.wholesaleTier && p.isWholesaleItem)
-                          Text(
-                            str.wholesalePriceHint(
-                              currency.format(p.wholesalePrice!),
-                            ),
-                            style: tt.labelSmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        // CATALOG-UX round 2: wholesale mode speaks in
-                        // SAVINGS — the tier fold as a rounded percent,
-                        // hidden below 1% (fóil 60/60 shows nothing).
-                        if (widget.wholesaleTier &&
-                            p.isWholesaleItem &&
-                            p.savingsPercent >= 1)
-                          Text(
-                            str.savePercent(p.savingsPercent),
-                            style: tt.labelSmall?.copyWith(
-                              color: accent,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
+                        TextSpan(text: displayName.substring(queryRange.$2)),
                       ],
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  if (widget.onAdd != null)
-                    IconButton(
-                      tooltip: str.addToQuote,
-                      // R3 a11y: the compact density shrank the tap target
-                      // below 48dp — the full-size button keeps the same
-                      // icon at a finger-sized hit box.
-                      // CARD-UX: the tap is CONFIRMED — + flips to a check
-                      // for ~0.9s (reverts above) so a silent tap never
-                      // reads as "did it work?".
-                      icon: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 200),
-                        child: Icon(
-                          _added
-                              ? Icons.check_circle_rounded
-                              : Icons.add_circle_rounded,
-                          key: ValueKey(_added),
-                          color: accent,
-                        ),
+                // 2026-10-06: minimal floor gap so the name and code lines can
+                // never paint on top of each other on devices with large
+                // accessibility font scales, whatever the resolved leading is.
+                const SizedBox(height: 2),
+                // CARD-UX: code only — the unit already rides the price line.
+                Text(
+                  '#${p.code}',
+                  style: tt.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            priceLine,
+                            style: tt.titleSmall?.copyWith(
+                              color: accent,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          // CARD-UX: retail-mode B2B hint — this item's real
+                          // wholesale price, no detail-page hop needed. In
+                          // wholesale mode the main price IS the hint.
+                          if (!widget.wholesaleTier && p.isWholesaleItem)
+                            Text(
+                              str.wholesalePriceHint(
+                                currency.format(p.wholesalePrice!),
+                              ),
+                              style: tt.labelSmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          // CATALOG-UX round 2: wholesale mode speaks in
+                          // SAVINGS — the tier fold as a rounded percent,
+                          // hidden below 1% (fóil 60/60 shows nothing).
+                          if (widget.wholesaleTier &&
+                              p.isWholesaleItem &&
+                              p.savingsPercent >= 1)
+                            Text(
+                              str.savePercent(p.savingsPercent),
+                              style: tt.labelSmall?.copyWith(
+                                color: accent,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                        ],
                       ),
-                      onPressed: _handleAdd,
                     ),
-                ],
-              ),
-            ],
+                    if (widget.onAdd != null)
+                      IconButton(
+                        tooltip: str.addToQuote,
+                        // R3 a11y: the compact density shrank the tap target
+                        // below 48dp — the full-size button keeps the same
+                        // icon at a finger-sized hit box.
+                        // CARD-UX: the tap is CONFIRMED — + flips to a check
+                        // for ~0.9s (reverts above) so a silent tap never
+                        // reads as "did it work?".
+                        icon: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: Icon(
+                            _added
+                                ? Icons.check_circle_rounded
+                                : Icons.add_circle_rounded,
+                            key: ValueKey(_added),
+                            color: accent,
+                          ),
+                        ),
+                        onPressed: _handleAdd,
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
