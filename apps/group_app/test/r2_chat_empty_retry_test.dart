@@ -1,6 +1,5 @@
 import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_l10n/adawy_l10n.dart';
-import 'package:adawy_l10n/app_strings_group.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:dartz/dartz.dart';
 import 'package:drift/native.dart';

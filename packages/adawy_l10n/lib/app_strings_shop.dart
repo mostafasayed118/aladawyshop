@@ -21,4 +21,425 @@ extension ShopStrings on AppStrings {
   String shopAgoMin(int n) => isAr ? 'قبل $n د' : '${n}m ago';
   String shopAgoHours(int n) => isAr ? 'قبل $n س' : '${n}h ago';
   String shopAgoDays(int n) => isAr ? 'قبل $n ي' : '${n}d ago';
+
+  // ── L10N-SPLIT: the inline sections below moved here VERBATIM from app_strings.dart
+  // (zero text change; same ownership contract, append-only). ──
+
+  // ── Shop ──
+  // No item count in the title: the shelf size is data (seed: 48, real
+  // site: 53) — a hardcoded number here would lie after every sync/seed.
+  String get shopTitle => isAr ? 'العدوي شوب' : 'AlAdawy Shop';
+
+  String get quoteTitle => isAr ? 'طلب عرض سعر' : 'Request Quote';
+  String get quoteEmpty => isAr
+      ? 'فاضي — ضيف أصناف من الكتالوج\nبدون حساب، بدون دفع (زي الموقع)'
+      : 'Empty — add items from the catalog\nNo account, no payment (like the site)';
+  String get quoteSend =>
+      isAr ? 'أرسل الطلب (بدون دفع)' : 'Send request (no payment)';
+  String get quoteSent => isAr
+      ? 'اترسل! هنأكد التوفر ونرد في نفس يوم العمل ✅'
+      : 'Sent! We confirm stock within the same business day ✅';
+  // TASK 33-S2: local-first send with nothing pushed yet (offline or pending
+  // rows) — honest queue wording instead of promising an office reply.
+  String get quoteSentQueued => isAr
+      ? 'تم الحفظ — هيتزامن أول ما النت يرجع'
+      : 'Saved — will sync when online';
+  String get wholesaleCheaper =>
+      isAr ? 'سعر الجملة أقل ✔' : 'Wholesale cheaper ✔';
+
+  /// Shelf badge: this item has a real wholesale tier (wholesale < retail).
+  String get wholesaleItem => isAr ? 'صنف جملة' : 'Wholesale item';
+  String get addToQuote => isAr ? 'أضف للعرض' : 'Add to quote';
+
+  // CARD-UX: retail-mode card hint — the item's real wholesale price,
+  // advertised under the retail price without opening the detail page
+  // ([price] is pre-formatted by formatEgp + str.egp at the call site).
+  String wholesalePriceHint(String price) =>
+      isAr ? 'سعر الجملة: $price' : 'Wholesale: $price';
+
+  /// CARD-UX: screen-reader merge for the product card — one actionable
+  /// label (name + price line) instead of scattered per-Text nodes.
+  String productSemanticLabel(String name, String priceLine) =>
+      isAr ? '$name، $priceLine' : '$name, $priceLine';
+
+  // ── CATALOG-UX (2026-10-03): shelf sort menu + end-of-shelf footer ──
+  String get sortDefault => isAr ? 'الترتيب الافتراضي' : 'Default order';
+  String get sortPriceAsc => isAr ? 'السعر: من الأقل' : 'Price: low to high';
+  String get sortPriceDesc => isAr ? 'السعر: من الأعلى' : 'Price: high to low';
+  String get sortBestSellers =>
+      isAr ? 'الأكثر مبيعا أولا' : 'Best sellers first';
+
+  /// End-of-shelf footer shown once the whole filtered shelf is revealed —
+  /// count is DATA (passed in), never a frozen number.
+  String shelfEnd(int n) =>
+      isAr ? 'ده كل الرف ($n)' : "That's the whole shelf ($n)";
+
+  /// Detail page: B2B order floor + multiples (rendered only when they
+  /// exceed 1 — "min order: 1 pc" on every card is noise).
+  String minOrder(String qty, String unit) =>
+      isAr ? 'أقل أوردر: $qty $unit' : 'Min order: $qty $unit';
+  String qtyMultipleOf(String n) => isAr ? 'بمضاعفات $n' : 'multiples of $n';
+  String get descriptionTitle => isAr ? 'الوصف' : 'Description';
+
+  // ── CATALOG-UX round 2 (2026-10-03): savings, stepper, related, share ──
+  /// The wholesale tier speaks in SAVINGS — the rounded percent the
+  /// wholesale price folds off retail (hidden below 1%: fóil 60/60).
+  String savePercent(int pct) => isAr ? 'وفّر $pct%' : 'Save $pct%';
+
+  /// Detail page quantity stepper — the value line is data ($qty + unit).
+  String get qtyDecrease => isAr ? 'أنقص الكمية' : 'Decrease quantity';
+  String get qtyIncrease => isAr ? 'زود الكمية' : 'Increase quantity';
+
+  /// Detail page: same-category horizontal shelf.
+  String get relatedTitle => isAr ? 'من نفس الفئة' : 'From the same category';
+
+  /// Detail page AppBar share button + its OS-sheet text.
+  String get productShare => isAr ? 'مشاركة المنتج' : 'Share product';
+  String productShareText(String name, String code, String price) =>
+      isAr ? '$name\n$code\nالسعر: $price' : '$name\n$code\nPrice: $price';
+
+  /// CATALOG-UX round 3 (2026-10-03): barcode scan entry + draft restore.
+  String get scanTitle => isAr ? 'امسح كود المنتج' : 'Scan product code';
+  String get scanUnavailable => isAr
+      ? 'الكاميرا مش متاحة على الجهاز ده'
+      : 'The camera is not available on this device';
+
+  /// Shown once after a boot draft-restore put lines back in the cart.
+  String draftRestored(int n) =>
+      isAr ? 'رجّعنا عرضك السابق ($n أصناف)' : 'Restored your draft ($n items)';
+
+  /// The restore snackbar's action: discard the restored draft entirely.
+  String get draftClear => isAr ? 'تفريغ' : 'Clear';
+
+  /// Language toggle (AppBar): shows the OTHER language's self-name.
+  String get langToggle => isAr ? 'EN' : 'ع';
+
+  /// Re-order (receipt): push a past quote's items back into the cart.
+  String get reorder => isAr ? 'أعد الطلب' : 'Re-order';
+  String reorderAdded(int n) =>
+      isAr ? 'رجّعنا $n صنف في عربتك' : 'Put $n items back in your cart';
+  String get reorderMissing => isAr
+      ? 'الأصناف دي مش موجودة في الرفوف دلوقتي'
+      : 'None of those items are on the shelves now';
+
+  /// Cart page: clear-all + undo (S-11).
+  String get cartClearAll => isAr ? 'تفريغ الكل' : 'Clear all';
+  String get cartCleared => isAr ? 'اتفرّغت العربة' : 'Cart cleared';
+  String get undo => isAr ? 'تراجع' : 'Undo';
+
+  /// CATALOG-UX round 8: single-line delete + undo (mirrors the S-11
+  /// clear-all flow, one row at a time).
+  String quoteLineRemoved(String name) =>
+      isAr ? 'اتمسح «$name»' : 'Removed "$name"';
+
+  /// CATALOG-UX round 8: PDF generation/share failure — the old flow was
+  /// fail-silent and the worker never knew the tap did nothing.
+  String get pdfShareFail =>
+      isAr ? 'تعذر إنشاء الـPDF' : 'Could not create the PDF';
+
+  /// Quotes history search field.
+  String get searchQuotes => isAr ? 'ابحث في العروض' : 'Search quotes';
+
+  /// Scan session: added-item confirmation strip / unknown-code strip.
+  String scanAdded(String name, int qty) =>
+      isAr ? 'اتضاف: $name ×$qty' : 'Added: $name ×$qty';
+  String get scanUnknown =>
+      isAr ? 'الكود ده مش موجود في الرفوف' : 'This code is not on the shelves';
+
+  /// Scan session AppBar torch toggle (tooltip).
+  String get scanTorch => isAr ? 'الفلاش' : 'Torch';
+
+  /// Scan coach mark (first use): the session contract in one line.
+  String get coachScan => isAr
+      ? 'امسح كود المنتج — يتضاف للعربة لوحده، والكاميرا تفضل شغالة'
+      : 'Scan a code — it lands in the cart by itself; the camera keeps rolling';
+
+  /// CATALOG-UX round 6: product photo fullscreen viewer.
+  String get productZoom => isAr ? 'اعرض الصورة' : 'View image';
+  String get productZoomClose => isAr ? 'إغلاق الصورة' : 'Close image';
+
+  /// CATALOG-UX round 7: the detail's "already in the cart" hint (hidden
+  /// when the product isn't in the cart).
+  String cartHasItem(int n) => isAr ? 'في العربة: $n' : 'In cart: $n';
+
+  /// CATALOG-UX round 7: manual code entry — the scratched-barcode
+  /// fallback inside the scan session.
+  String get scanManual => isAr ? 'إدخال الكود' : 'Enter code';
+  String get scanManualHint =>
+      isAr ? 'اكتب كود المنتج' : 'Type the product code';
+  String get scanManualAdd => isAr ? 'إضافة' : 'Add';
+
+  /// CATALOG-UX round 7: the search-aware empty state — the query echoes
+  /// back so the worker sees WHAT found nothing.
+  String searchNoResultsFor(String q) =>
+      isAr ? 'مفيش نتائج لـ"$q"' : 'No results for "$q"';
+
+  /// CATALOG-UX round 7: the persisted recent-searches chips row label.
+  String get recentSearches => isAr ? 'آخر عمليات البحث' : 'Recent searches';
+
+  /// Scan session bottom bar: jump to the quote / back to the shelf.
+  String get scanOpenQuote => isAr ? 'العرض' : 'The quote';
+
+  /// With a non-empty cart: the distinct-item count rides the CTA.
+  String scanOpenQuoteN(int n) => isAr ? 'العرض ($n)' : 'The quote ($n)';
+  String get scanDone => isAr ? 'خلصت' : 'Done';
+
+  /// Sync banner retry action.
+  String get syncRetry => isAr ? 'إعادة المحاولة' : 'Retry';
+
+  // Catalog empty state (TASK 33-S1): zero search hits or zero products.
+  String get noResults => isAr
+      ? 'مفيش نتائج مطابقة — عدّل البحث أو امسح الفلاتر'
+      : 'No matching results — adjust the search or clear the filters';
+  String get clearFilters => isAr ? 'مسح الفلاتر' : 'Clear filters';
+  // ── Quote PDF (T11: bundled Amiri TTF, RTL via pdf pkg bidi) ──
+  String get quotePdfTitle => isAr ? 'عرض سعر' : 'Quotation';
+  String get pdfCode => isAr ? 'الكود' : 'Code';
+  String get pdfItem => isAr ? 'الصنف' : 'Item';
+  String get pdfQty => isAr ? 'الكمية' : 'Qty';
+  String get pdfPrice => isAr ? 'السعر' : 'Price';
+  String get pdfDate => isAr ? 'التاريخ' : 'Date';
+  String get pdfPreview => isAr ? 'معاينة PDF' : 'Preview PDF';
+  String get pdfShare => isAr ? 'مشاركة PDF' : 'Share PDF';
+
+  /// Share sheet cover text accompanying the quote PDF file (share_plus).
+  String get quoteShareCover => isAr
+      ? 'طلب عرض سعر من العدوي شوب — مرفق PDF بالأصناف والأسعار'
+      : 'Quote request from AlAdawy Shop — PDF attached with items and prices';
+  String get online => isAr ? 'متصل' : 'Online';
+  String get offline => isAr ? 'غير متصل' : 'Offline';
+  String get syncNow => isAr ? 'مزامنة الآن' : 'Sync now';
+  String pendingSync(int n) => isAr ? '$n بانتظار المزامنة' : '$n pending sync';
+  String lastSync(String time) =>
+      isAr ? 'آخر مزامنة ناجحة: $time' : 'Last synced: $time';
+  String get syncFailed => isAr ? 'تعذرت المزامنة' : 'Sync failed';
+  // TASK 33-S3: terminally failed outbox rows (quotes here) — shown on their
+  // own red line in the sync banner; the retry button reuses str.retry.
+  String failedSync(int n) =>
+      isAr ? 'فشل مزامنة $n عنصر' : '$n item(s) failed to sync';
+  // TASK L10N-RENAME: shop-scoped copies of the pack getters shop screens
+  // used to reuse (packNoResults/packNavHome stay for pack_app consumers —
+  // values are byte-identical, only the getter names are shop-scoped).
+  // CATALOG-UX round 7: renamed to match what they SAY (a "no results"
+  // message + a nav-home label) — shopNotFound/shopGoHome dropped.
+  String get shopNoResults =>
+      isAr ? 'مفيش نتائج مطابقة' : 'No matching results';
+  String get shopNavHome => isAr ? 'الرئيسية' : 'Home';
+
+  String categoryLabel(String arKey) {
+    if (isAr) return arKey;
+    return const {
+          'الكل': 'All',
+          'مستلزمات المائدة': 'Disposables',
+          'أكياس وتغليف': 'Bags & Packaging',
+          'فويل وورق': 'Foil & Paper',
+          'لواصق': 'Tapes',
+          'أدوات المطبخ': 'Kitchen Tools',
+          'العناية بالمنزل': 'Home Care',
+        }[arKey] ??
+        arKey;
+  }
+
+  String productName(String ar, String en) => isAr ? ar : en;
+  String unitLabel(String ar) {
+    if (isAr) return ar;
+    return const {
+          'باكو': 'pack',
+          'كيلو': 'kg',
+          'رول': 'roll',
+          'قطعة': 'pc',
+          'طقم': 'set',
+          'متر': 'm',
+        }[ar] ??
+        ar;
+  }
+
+  // ── Orders ──
+  String stageTitle(String ar, String en) => isAr ? ar : en;
+
+  // ── Factory ──
+  String qrFound(String v) => 'Batch: $v — food-grade ✔';
+  List<String> get qcChecks => isAr
+      ? const [
+          'نظافة المكن',
+          'حرارة اللامينيشن',
+          'جودة الطباعة (روتو)',
+          'مقاس القص',
+        ]
+      : const [
+          'Machine hygiene',
+          'Lamination heat',
+          'Roto print quality',
+          'Cut size',
+        ];
+
+  // ── AI ──
+  List<String> get aiChips => isAr
+      ? const ['فين الأوردر؟', 'اقترح إعادة طلب', 'أسعار الجملة']
+      : const ['Where is my order?', 'Suggest reorder', 'Wholesale prices'];
+  String aiBrain(String q) {
+    if (isAr) {
+      if (q.contains('فين') || q.contains('أوردر')) {
+        return 'أوردر #AD-2091 في مرحلة الطباعة والتصنيع (70%) — التسليم خلال ٤ أيام ✅';
+      }
+      if (q.contains('إعادة') || q.contains('طلب')) {
+        return 'بناء على استهلاكك: رول فويل ١٠م هيخلص خلال ٩ أيام — أضيفه لطلب السعر؟';
+      }
+      if (q.contains('سعر') || q.contains('جملة')) {
+        return 'اللاصق الكريستال: قطاعي ٤٨ / جملة ٤٠ — الجملة أوفر لو فوق ٢٠ قطعة.';
+      }
+      return 'فهمتك ✔ — حولتك لأفضل شركة في الإيكوسيستم للطلب ده (Studio → Pack → Print).';
+    }
+    if (q.toLowerCase().contains('where') ||
+        q.toLowerCase().contains('order')) {
+      return 'Order #AD-2091 is in print & manufacturing (70%) — delivery in 4 days ✅';
+    }
+    if (q.toLowerCase().contains('reorder') ||
+        q.toLowerCase().contains('suggest')) {
+      return 'Based on usage: 10m foil roll runs out in 9 days — add it to the quote?';
+    }
+    if (q.toLowerCase().contains('price')) {
+      return 'Crystal tape: retail 48 / wholesale 40 — wholesale wins above 20 pcs.';
+    }
+    return 'Got it ✔ — routed to the best ecosystem company (Studio → Pack → Print).';
+  }
+
+  // Quote receipt + local history (TASK SHOP-RECEIPT): client-only screens
+  // reading the locally-persisted quotes/quote_items rows. Sync-state badge
+  // labels mirror the outbox statuses (queued/synced/failed); date + total
+  // formatting reuses the existing str.total/retail/wholesale/egp getters.
+  String get shopQuoteReceiptTitle =>
+      isAr ? 'إيصال عرض السعر' : 'Quote receipt';
+  String get shopQuotesTitle => isAr ? 'عروضي السابقة' : 'My quotes';
+  String get shopQuotesEmpty => isAr ? 'مفيش عروض لسه' : 'No quotes yet';
+  String get historyAll => isAr ? 'الكل' : 'All';
+
+  // CATALOG-UX round 9: history date-window chips (orthogonal to the status
+  // chips — DISTINCT copy so find.text can never collide with historyAll).
+  String get historyToday => isAr ? 'اليوم' : 'Today';
+  String get historyWeek => isAr ? 'هذا الأسبوع' : 'This week';
+  String get historyAnytime => isAr ? 'كل التواريخ' : 'All dates';
+
+  // CATALOG-UX round 10: history month-group headers (B10-2). Calendar
+  // month names live here (not intl) to keep the zero-intl date policy.
+  String monthHeader(int year, int month) {
+    const ar = [
+      'يناير',
+      'فبراير',
+      'مارس',
+      'أبريل',
+      'مايو',
+      'يونيو',
+      'يوليو',
+      'أغسطس',
+      'سبتمبر',
+      'أكتوبر',
+      'نوفمبر',
+      'ديسمبر',
+    ];
+    const en = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    final names = isAr ? ar : en;
+    return '${names[month - 1]} $year';
+  }
+
+  // CATALOG-UX round 9: copy the quote reference id (history long-press +
+  // receipt copy button) — the id is the key a worker carries to WhatsApp.
+  String get quoteIdCopied => isAr ? 'تم نسخ رقم العرض' : 'Quote id copied';
+  String get copyQuoteId => isAr ? 'نسخ رقم العرض' : 'Copy quote id';
+
+  // CATALOG-UX round 10: PDF customer identity (B10-1) + most-ordered row.
+  String get pdfCustomer => isAr ? 'العميل' : 'Customer';
+  String get quoteCustomerName =>
+      isAr ? 'اسم العميل (اختياري)' : 'Customer name (optional)';
+  String get quoteCustomerPhone =>
+      isAr ? 'تليفون العميل (اختياري)' : 'Customer phone (optional)';
+  String get mostOrdered => isAr ? 'الأكثر طلباً' : 'Most ordered';
+
+  String get shopQuoteReceiptQueued => isAr ? 'قيد المزامنة' : 'Syncing…';
+  String get shopQuoteReceiptSynced => isAr ? 'تم التأكيد' : 'Synced';
+  String get shopQuoteReceiptFailed => isAr ? 'تعذر الإرسال' : 'Push failed';
+
+  // TASK SHOP-QUOTE-RETRY: the failed receipt's way out — hands the stranded
+  // outbox row back to SyncCubit.retryFailed (manualRetry → one push).
+  String get shopQuoteRetry => isAr ? 'إعادة المحاولة' : 'Retry sync';
+
+  // B11-6: quote-level edit (update_quote) — the receipt's edit sheet for
+  // synced, still-'sent' quotes. Reuses str.quoteCustomerName /
+  // str.quoteCustomerPhone / str.deliveryAddress / str.deliverySlot for the
+  // field labels; only the sheet chrome is new.
+  String get quoteEditTitle =>
+      isAr ? 'تعديل بيانات الطلب' : 'Edit order details';
+  String get quoteEditSave => isAr ? 'حفظ التعديل' : 'Save changes';
+  String get quoteEditQueued =>
+      isAr ? 'تم إرسال التعديل — قيد المزامنة' : 'Edit sent — syncing';
+
+  // CART-SUBMIT (S-15 G3/G4/G5/G7): submit-path guards. Fresh prices are the
+  // money path (CartLine snapshots may go stale across a pull); soft-deleted
+  // rows block with the codes named; vanished codes are auto-stripped with
+  // the stripped codes named for review; floors name code + required qty.
+  String quoteBlockedDeleted(String codes) => isAr
+      ? 'تعذر الإرسال — أصناف موقوفة: $codes'
+      : 'Cannot submit — discontinued items: $codes';
+  String quoteStrippedVanished(String codes) => isAr
+      ? 'اتشالت أصناف مش موجودة: $codes — راجع السلة قبل الإرسال'
+      : 'Removed unavailable items: $codes — review the cart before sending';
+  String quoteFloor(String code, int minQty, int multiple) => isAr
+      ? 'الصنف $code محتاج $minQty على الأقل وبمضاعفات $multiple'
+      : 'Item $code needs at least $minQty in multiples of $multiple';
+
+  String get shopCoachCategorySwitcher =>
+      isAr ? 'بدّل بين الأقسام من هنا' : 'Switch categories from here';
+
+  // ── Cart line notes (TASK T2b) ──
+  // The 280 cap is CartLine.maxNoteLength and the counter is numeric
+  // (TextField maxLength) — deliberately no string for either.
+  String get cartAddNote => isAr ? 'إضافة ملاحظة' : 'Add note';
+  String get cartNoteHint => isAr
+      ? 'ملاحظة للصنف — بتظهر في عرض السعر'
+      : 'Note for this item — shows on the quote';
+
+  // ── Voice search (TASK T3) ──
+  // The mic tooltip + the three inline strip states under the search field.
+  // Recognized words themselves are never a string literal — they come from
+  // the recognizer.
+  String get voiceSearchHint => isAr ? 'بحث بالصوت' : 'Search by voice';
+  String get voiceSearchListening =>
+      isAr ? 'بتسمع… اتكلم دلوقتي' : 'Listening… speak now';
+  String get voiceSearchDenied =>
+      isAr ? 'صلاحية المايك مش مفعّلة' : 'Microphone permission is off';
+  String get voiceSearchOpenSettings => isAr ? 'الإعدادات' : 'Open settings';
+  String get voiceSearchError => isAr
+      ? 'التعرف على الصوت فشل — اكتب بدلها'
+      : 'Voice recognition failed — type instead';
+
+  // L10N-FOLLOWUP (2026-10-02): label for the delivery fee line in the
+  // quote PDF footer (SHOP-CLIENT task 3 left it a bare signed amount).
+  String get deliveryFee => isAr ? 'رسوم التوصيل' : 'Delivery fee';
+  String get orderConfirmed => isAr ? 'تم تأكيد الأوردر' : 'Order confirmed';
+  String get orderCancelled => isAr ? 'تم إلغاء الأوردر' : 'Order cancelled';
+  // L10N-FOLLOWUP (2026-10-02): dedicated badge copy for the `ordered`
+  // lifecycle state — the shop badge used the orders-tab label before.
+  String get orderOrdered => isAr ? 'تم الطلب' : 'Order placed';
+
+  // ── SHOP-CLOSE-LOOP (append-only) ──
+  // The server's 280-char delivery caps are mirrored client-side: an
+  // oversized draft BLOCKS the submit (zero writes) and this message names
+  // the offending field — the label itself rides in as [field]
+  // (str.deliveryAddress / str.deliverySlot), so one getter covers both.
+  String deliveryTooLong(String field) => isAr
+      ? '$field أطول من الحد المسموح (٢٨٠ حرفًا)'
+      : '$field is too long (280 characters max)';
 }

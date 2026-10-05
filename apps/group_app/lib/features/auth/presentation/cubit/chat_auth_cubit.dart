@@ -1,6 +1,5 @@
 import 'package:adawy_auth/adawy_auth.dart'
     show AuthErrorL10n, AuthErrorCode, AuthFailure;
-import 'package:adawy_l10n/app_strings_group.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

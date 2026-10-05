@@ -1,5 +1,4 @@
 import 'package:adawy_l10n/adawy_l10n.dart';
-import 'package:adawy_l10n/app_strings_group.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

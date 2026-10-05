@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:adawy_l10n/app_strings_group.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
