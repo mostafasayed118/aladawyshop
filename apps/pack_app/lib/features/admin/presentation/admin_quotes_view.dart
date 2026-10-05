@@ -192,7 +192,6 @@ class _AdminQuotesView extends StatelessWidget {
     final str = context.str;
     final cubit = context.watch<AdminQuotesCubit>();
     final state = cubit.state;
-    // Structural decision (sheet vs panel vs table) is a WINDOW decision.
     final window = AppBreakpoints.windowOf(MediaQuery.sizeOf(context).width);
     return Scaffold(
       appBar: AdawyAppBar(

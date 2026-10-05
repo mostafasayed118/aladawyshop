@@ -184,7 +184,6 @@ class _DetailBody extends StatelessWidget {
             ),
           ),
         ),
-        // Story.
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
           child: SectionHeader(title: str.groupDetailStory),
@@ -280,7 +279,6 @@ class _DetailBody extends StatelessWidget {
             child: FactoriesStrip(locations: locations),
           ),
         ],
-        // Share + contact band.
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: OutlinedButton.icon(

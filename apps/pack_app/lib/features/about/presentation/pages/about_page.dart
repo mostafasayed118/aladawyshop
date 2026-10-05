@@ -29,7 +29,6 @@ class AboutPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Story
               SectionHeader(title: str.packAboutStoryTitle),
               const SizedBox(height: 8),
               Text(str.packAboutStoryP1, style: tt.bodyMedium),
@@ -53,7 +52,6 @@ class AboutPage extends StatelessWidget {
               ),
               const SizedBox(height: 24),
 
-              // ISO certifications
               SectionHeader(
                 title: str.packIsoSection,
                 count: str.packCerts.length,
@@ -108,7 +106,6 @@ class AboutPage extends StatelessWidget {
               ),
               const SizedBox(height: 24),
 
-              // Nine USPs
               SectionHeader(
                 title: str.packUspSection,
                 count: str.packUsps.length,
@@ -122,7 +119,6 @@ class AboutPage extends StatelessWidget {
                 ),
               const SizedBox(height: 24),
 
-              // Leadership + management
               SectionHeader(title: str.packLeadershipSection),
               const SizedBox(height: 10),
               for (final person in leadership)
@@ -134,7 +130,6 @@ class AboutPage extends StatelessWidget {
                 _PersonCard(person: person, locale: locale),
               const SizedBox(height: 24),
 
-              // Footprint + export
               SectionHeader(title: str.packPlantsSection),
               const SizedBox(height: 10),
               for (final (name, sub) in str.packPlants)

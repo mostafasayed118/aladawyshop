@@ -208,8 +208,6 @@ class CatalogCubit extends Cubit<CatalogState> {
       }
       return true;
     }).toList();
-    // 6.6: one emit per action — the old copy-then-apply emitted twice per
-    // keystroke and rebuilt the whole CustomScrollView + 53 images per char.
     // PAGING: a new filter is a new shelf — restart the infinite scroll on
     // page 1 so the user isn't stranded mid-list with a shrunken result.
     emit(
