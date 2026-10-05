@@ -1,29 +1,10 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:shop_app/features/catalog/services/voice_search_recognizer.dart';
 
-enum VoiceSearchStatus { idle, listening, denied, error }
+import 'voice_search_state.dart';
 
-class VoiceSearchState extends Equatable {
-  final VoiceSearchStatus status;
-
-  /// Live recognized words (partials included) — the page fills the search
-  /// field from this; empty = nothing recognized (silent no-op on the UI).
-  final String words;
-
-  /// True on the terminal result of the session.
-  final bool isFinal;
-
-  const VoiceSearchState({
-    this.status = VoiceSearchStatus.idle,
-    this.words = '',
-    this.isFinal = false,
-  });
-
-  @override
-  List<Object?> get props => [status, words, isFinal];
-}
+export 'voice_search_state.dart';
 
 /// Voice entry for the catalog search (TASK T3): mic tap → recognize
 /// (AR preferred, EN fallback, else device default) → the recognized words

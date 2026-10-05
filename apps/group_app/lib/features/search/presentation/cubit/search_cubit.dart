@@ -1,10 +1,13 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../shared/content/catalog_models.dart';
 import '../../../../shared/content/catalog_repository.dart';
 import '../../../../shared/content/group_content_models.dart';
 import '../../../../shared/content/group_content_repository.dart';
+
+import 'search_state.dart';
+
+export 'search_state.dart';
 
 /// Global product search (G3): free-text over both catalogs' names
 /// (AR/EN, case-insensitive) + a company filter chip row. The query also
@@ -105,66 +108,9 @@ class SearchCubit extends Cubit<SearchState> {
 
   static bool _matches(CatalogHit hit, String q) {
     if (q.isEmpty) return true;
-    return hit.name.ar.toLowerCase().contains(q) ||
-        hit.name.en.toLowerCase().contains(q) ||
-        hit.categoryKey.toLowerCase().contains(q);
+      return hit.name.ar.toLowerCase().contains(q) ||
+          hit.name.en.toLowerCase().contains(q) ||
+          hit.categoryKey.toLowerCase().contains(q);
   }
 }
 
-enum SearchStatus { initial, loading, ready, failure }
-
-enum CatalogCompanyFilter { all, pack, supplies }
-
-class SearchState extends Equatable {
-  final SearchStatus status;
-  final CatalogContent? content;
-  final Map<String, BiText> companyNames;
-  final String query;
-  final CatalogCompanyFilter company;
-  final List<CatalogHit> results;
-
-  /// Technical failure detail (debug/parity only — the UI shows the
-  /// localized groupLoadError line, never this).
-  final String? failure;
-
-  const SearchState({
-    required this.status,
-    this.content,
-    this.companyNames = const {},
-    this.query = '',
-    this.company = CatalogCompanyFilter.all,
-    this.results = const [],
-    this.failure,
-  });
-
-  const SearchState.initial() : this(status: SearchStatus.initial);
-
-  SearchState copyWith({
-    SearchStatus? status,
-    CatalogContent? content,
-    Map<String, BiText>? companyNames,
-    String? query,
-    CatalogCompanyFilter? company,
-    List<CatalogHit>? results,
-    String? failure,
-  }) => SearchState(
-    status: status ?? this.status,
-    content: content ?? this.content,
-    companyNames: companyNames ?? this.companyNames,
-    query: query ?? this.query,
-    company: company ?? this.company,
-    results: results ?? this.results,
-    failure: failure,
-  );
-
-  @override
-  List<Object?> get props => [
-    status,
-    content,
-    companyNames,
-    query,
-    company,
-    results,
-    failure,
-  ];
-}

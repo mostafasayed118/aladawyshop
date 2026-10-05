@@ -1,25 +1,10 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../shared/content/group_content_models.dart';
 import '../../../../shared/content/group_content_repository.dart';
 
-enum HomeStatus { loading, ready, failure }
+import 'home_state.dart';
 
-class HomeState extends Equatable {
-  final HomeStatus status;
-  final GroupContent? content;
-
-  const HomeState({this.status = HomeStatus.loading, this.content});
-
-  HomeState copyWith({HomeStatus? status, GroupContent? content}) => HomeState(
-    status: status ?? this.status,
-    content: content ?? this.content,
-  );
-
-  @override
-  List<Object?> get props => [status, content];
-}
+export 'home_state.dart';
 
 /// Loads the bundled portfolio content once for the Home tab (hero tagline,
 /// stats grid, companies preview, timeline, plants, contact footer).

@@ -1,8 +1,11 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/chat_cache.dart';
 import '../../data/chat_tables.dart';
+
+import 'chat_send_state.dart';
+
+export 'chat_send_state.dart';
 
 /// One send attempt's outcome. The real transport (backend wiring task)
 /// returns this verdict; the MockChatSendGateway fake (test/fakes/) scripts
@@ -32,24 +35,6 @@ class ChatSendFailed extends ChatSendVerdict {
 /// only; no network lives here.
 abstract class ChatSendGateway {
   Future<ChatSendVerdict> send(String conversationId, String text);
-}
-
-/// The COMPOSER's send status (N-1 rename — was ChatSendStatus, which
-/// collided with the drift column enum of the same name in chat_tables.dart
-/// and forced an import alias). UI state only; the cached row's status
-/// remains the drift ChatSendStatus.
-enum ComposerSendStatus { idle, sending, sent, failure }
-
-class ChatSendState extends Equatable {
-  final ComposerSendStatus status;
-
-  const ChatSendState({this.status = ComposerSendStatus.idle});
-
-  ChatSendState copyWith({ComposerSendStatus? status}) =>
-      ChatSendState(status: status ?? this.status);
-
-  @override
-  List<Object?> get props => [status];
 }
 
 /// Customer SEND path (G4b): sending -> sent/error. NO optimistic local

@@ -1,4 +1,3 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../auth/data/chat_auth_boundary.dart';
@@ -6,26 +5,9 @@ import '../../../auth/presentation/cubit/chat_auth_cubit.dart';
 import '../../../auth/presentation/cubit/staff_directory_cubit.dart';
 import '../../data/realtime/chat_realtime_service.dart';
 
-/// What the session controller last did to the realtime service. Not
-/// consumed by the UI — the pages render from ChatAuth/StaffDirectory —
-/// it exists so the lifecycle is observable in tests and future views.
-class ChatSessionState extends Equatable {
-  final bool customerFeedActive;
-  final bool staffFeedActive;
+import 'chat_session_state.dart';
 
-  const ChatSessionState({this.customerFeedActive = false, this.staffFeedActive = false});
-
-  const ChatSessionState.initial() : this();
-
-  ChatSessionState copyWith({bool? customerFeedActive, bool? staffFeedActive}) =>
-      ChatSessionState(
-        customerFeedActive: customerFeedActive ?? this.customerFeedActive,
-        staffFeedActive: staffFeedActive ?? this.staffFeedActive,
-      );
-
-  @override
-  List<Object?> get props => [customerFeedActive, staffFeedActive];
-}
+export 'chat_session_state.dart';
 
 /// Owns the realtime lifecycle (G4-HARDEN): the chat page's State only
 /// sends intents — [startForCustomer] / [startForStaff] / [stop] (sign-out

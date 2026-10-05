@@ -1,43 +1,10 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/staff_directory_repository.dart';
 
-enum StaffDirectoryStatus { initial, loading, ready, failure }
+import 'staff_directory_state.dart';
 
-class StaffDirectoryState extends Equatable {
-  final StaffDirectoryStatus status;
-
-  /// True when the signed-in user holds an admin/manager row on 'group' —
-  /// exactly the RLS chat-staff predicate.
-  final bool isStaff;
-  final GroupRole? role;
-  final bool networkError;
-
-  const StaffDirectoryState({
-    this.status = StaffDirectoryStatus.initial,
-    this.isStaff = false,
-    this.role,
-    this.networkError = false,
-  });
-
-  const StaffDirectoryState.initial() : this();
-
-  StaffDirectoryState copyWith({
-    StaffDirectoryStatus? status,
-    bool? isStaff,
-    GroupRole? role,
-    bool? networkError,
-  }) => StaffDirectoryState(
-    status: status ?? this.status,
-    isStaff: isStaff ?? this.isStaff,
-    role: role ?? this.role,
-    networkError: networkError ?? this.networkError,
-  );
-
-  @override
-  List<Object?> get props => [status, isStaff, role, networkError];
-}
+export 'staff_directory_state.dart';
 
 /// Resolves the signed-in user's staff-ness for the chat surface (G4a). The
 /// inbox UI arrives in G4c; today the result drives the staff chip + the

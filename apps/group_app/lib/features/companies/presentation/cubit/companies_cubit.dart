@@ -1,26 +1,10 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../shared/content/group_content_models.dart';
 import '../../../../shared/content/group_content_repository.dart';
 
-enum CompaniesStatus { loading, ready, failure }
+import 'companies_state.dart';
 
-class CompaniesState extends Equatable {
-  final CompaniesStatus status;
-  final GroupContent? content;
-
-  const CompaniesState({this.status = CompaniesStatus.loading, this.content});
-
-  CompaniesState copyWith({CompaniesStatus? status, GroupContent? content}) =>
-      CompaniesState(
-        status: status ?? this.status,
-        content: content ?? this.content,
-      );
-
-  @override
-  List<Object?> get props => [status, content];
-}
+export 'companies_state.dart';
 
 /// Loads the bundled content for the Companies tab grid and for the pushed
 /// company-detail route (story, offerings, locations, contact, share).

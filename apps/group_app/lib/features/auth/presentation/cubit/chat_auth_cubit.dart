@@ -1,48 +1,13 @@
 import 'package:adawy_auth/adawy_auth.dart'
     show AuthErrorL10n, AuthErrorCode, AuthFailure;
 import 'package:adawy_l10n/l10n_x.dart';
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/chat_auth_boundary.dart';
 import '../../data/chat_auth_gateway.dart';
 
-enum ChatAuthStatus { unknown, signedOut, busy, verifyEmail, signedIn, failure }
+import 'chat_auth_state.dart';
 
-class ChatAuthState extends Equatable {
-  final ChatAuthStatus status;
-  final ChatIdentity? identity;
-
-  /// The email a verification link was sent to (verifyEmail state).
-  final String? pendingEmail;
-
-  /// Stable failure code (G-4 — parity with adawy_auth's AuthState.code).
-  /// Pages render it localized via [chatAuthErrorText]; the raw failure
-  /// text never crosses into the UI.
-  final AuthErrorCode? code;
-
-  const ChatAuthState({
-    this.status = ChatAuthStatus.unknown,
-    this.identity,
-    this.pendingEmail,
-    this.code,
-  });
-
-  ChatAuthState copyWith({
-    ChatAuthStatus? status,
-    ChatIdentity? identity,
-    String? pendingEmail,
-    AuthErrorCode? code,
-  }) => ChatAuthState(
-    status: status ?? this.status,
-    identity: identity ?? this.identity,
-    pendingEmail: pendingEmail ?? this.pendingEmail,
-    code: code,
-  );
-
-  @override
-  List<Object?> get props => [status, identity, pendingEmail, code];
-}
+export 'chat_auth_state.dart';
 
 /// The ONE chat-auth failure → text mapping (G-4): a known S-7 code renders
 /// via the shared authError table, the chat network case keeps the group's
