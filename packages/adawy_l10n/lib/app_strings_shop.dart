@@ -192,6 +192,10 @@ extension ShopStrings on AppStrings {
       ? 'مفيش نتائج مطابقة — عدّل البحث أو امسح الفلاتر'
       : 'No matching results — adjust the search or clear the filters';
   String get clearFilters => isAr ? 'مسح الفلاتر' : 'Clear filters';
+
+  /// Catalog filter entry (UX2): the tablet drawer's tune button tooltip +
+  /// semantic label (sibling of packFilters/printFilters).
+  String get shopFilters => isAr ? 'الفلاتر' : 'Filters';
   // ── Quote PDF (T11: bundled Amiri TTF, RTL via pdf pkg bidi) ──
   String get quotePdfTitle => isAr ? 'عرض سعر' : 'Quotation';
   String get pdfCode => isAr ? 'الكود' : 'Code';

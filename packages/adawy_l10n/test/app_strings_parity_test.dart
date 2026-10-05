@@ -487,6 +487,7 @@ const _pinnedShopGetters = <String>{
   'scanUnknown',
   'searchQuotes',
   'shopCoachCategorySwitcher',
+  'shopFilters',
   'shopNavHome',
   'shopNoResults',
   'shopQuoteReceiptFailed',
@@ -531,7 +532,7 @@ const _pinnedCountAppStrings = 60;
 const _pinnedCountGroup = 76;
 const _pinnedCountPack = 137;
 const _pinnedCountPrint = 85;
-const _pinnedCountShop = 93;
+const _pinnedCountShop = 94;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -571,7 +572,7 @@ const _knownDuplicatePairs = <String, Set<String>>{
   },
   'من نحن\u0000About': {'packNavAbout', 'printNavAbout'},
   'دوّر على منتج…\u0000Search products…': {'packSearchHint', 'printSearchHint'},
-  'الفلاتر\u0000Filters': {'packFilters', 'printFilters'},
+  'الفلاتر\u0000Filters': {'packFilters', 'printFilters', 'shopFilters'},
   'التشطيب\u0000Finish': {
     'packSpecFinish',
     'packStepFinish',
@@ -1532,6 +1533,8 @@ String _invoke(AppStrings s, String name) {
       return s.searchQuotes;
     case 'shopCoachCategorySwitcher':
       return s.shopCoachCategorySwitcher;
+    case 'shopFilters':
+      return s.shopFilters;
     case 'shopNavHome':
       return s.shopNavHome;
     case 'shopNoResults':

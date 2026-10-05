@@ -1,5 +1,34 @@
 part of '../pages/catalog_page.dart';
 
+/// UX2: the tablet-drawer / desktop-sidebar host for the category chips —
+/// the SAME [_CategoryChips] the mobile shelf renders inline, reading the
+/// catalog state itself so the placements can sit at the Scaffold level,
+/// above the page's BlocBuilder (pack precedent _FiltersPanel(inPanel:)).
+class _CatalogFilterPanel extends StatelessWidget {
+  final bool inPanel;
+
+  const _CatalogFilterPanel({required this.inPanel});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<CatalogCubit, CatalogState>(
+      builder: (context, s) {
+        final cubit = context.read<CatalogCubit>();
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: _CategoryChips(
+            categories: s.categories,
+            counts: cubit.categoryCounts,
+            selected: s.category,
+            onPick: cubit.pickCategory,
+            inPanel: inPanel,
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// The 6 category chips ('' = all), horizontal scroll, 48px tall row.
 /// CATALOG-UX round 2: each chip carries its product count — the shopper
 /// sees the shelf size before picking.
@@ -11,26 +40,36 @@ class _CategoryChips extends StatelessWidget {
   final String selected;
   final ValueChanged<String> onPick;
 
+  /// UX2: false = the mobile inline 48px horizontal row; true = the
+  /// drawer/sidebar placement — the same chips reflow as a vertical Wrap
+  /// inside the narrow panel (pack precedent _FiltersPanel(inPanel:)).
+  final bool inPanel;
+
   const _CategoryChips({
     required this.categories,
     required this.counts,
     required this.selected,
     required this.onPick,
+    this.inPanel = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final str = context.str;
     final allCount = counts.values.fold(0, (a, b) => a + b);
+    final chips = [
+      _chip(context, '', '${str.all} ($allCount)'),
+      for (final c in categories)
+        _chip(context, c, '${str.categoryLabel(c)} (${counts[c] ?? 0})'),
+    ];
+    if (inPanel) {
+      return Wrap(spacing: 8, runSpacing: 8, children: chips);
+    }
     return SizedBox(
       height: 48,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        children: [
-          _chip(context, '', '${str.all} ($allCount)'),
-          for (final c in categories)
-            _chip(context, c, '${str.categoryLabel(c)} (${counts[c] ?? 0})'),
-        ],
+        children: chips,
       ),
     );
   }
@@ -39,7 +78,11 @@ class _CategoryChips extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final sel = selected == key;
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      // UX2: the panel's Wrap spaces the chips itself — the inline row's
+      // physical trailing pad would double the gap there.
+      padding: inPanel
+          ? EdgeInsets.zero
+          : const EdgeInsets.only(right: 8),
       child: ChoiceChip(
         label: Text(label),
         selected: sel,

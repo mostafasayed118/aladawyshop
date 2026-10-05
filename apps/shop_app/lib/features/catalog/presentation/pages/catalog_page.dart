@@ -160,31 +160,91 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
       create: (_) => VoiceSearchCubit(
         recognizer: widget.voiceRecognizer ?? SpeechToTextRecognizer.new,
       ),
-      child: Scaffold(
-        appBar: AdawyAppBar(
-          title: str.shopTitle,
-          showBack: false,
-          actions: [
-            // CATALOG-UX round 4: AR/EN switch — flips MaterialApp's locale
-            // (every context.str + the RTL direction rebuild), persists.
-            IconButton(
-              tooltip: str.langToggle,
-              onPressed: () => context.read<LocaleCubit>().toggle(),
-              icon: Text(
-                str.langToggle,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
+      // UX2: drawer-vs-sidebar is a WINDOW decision — resolved from the
+      // LAYOUT surface via LayoutBuilder (the grid re-resolves its columns
+      // from the same constraints inside the slivers; MediaQuery lags the
+      // actual surface in widget tests).
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final window = AppBreakpoints.windowOf(constraints.maxWidth);
+          final drawer = window == WindowSize.tablet;
+          final sidebar = window == WindowSize.desktop;
+          return Scaffold(
+            appBar: AdawyAppBar(
+              title: str.shopTitle,
+              showBack: false,
+              actions: [
+                // UX2: tablet hosts the category filters in the endDrawer —
+                // the tune button is the only affordance (mobile keeps the
+                // inline chips; desktop gets the 280px sidebar instead).
+                if (drawer)
+                  Builder(
+                    builder: (drawerContext) => IconButton(
+                      tooltip: str.shopFilters,
+                      onPressed: () =>
+                          Scaffold.of(drawerContext).openEndDrawer(),
+                      icon: Icon(
+                        Icons.tune_rounded,
+                        semanticLabel: str.shopFilters,
+                      ),
+                    ),
+                  ),
+                // CATALOG-UX round 4: AR/EN switch — flips MaterialApp's
+                // locale (every context.str + the RTL direction rebuild),
+                // persists.
+                IconButton(
+                  tooltip: str.langToggle,
+                  onPressed: () => context.read<LocaleCubit>().toggle(),
+                  icon: Text(
+                    str.langToggle,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
-              ),
+                const _CartAppBarAction(),
+              ],
             ),
-            const _CartAppBarAction(),
-          ],
-        ),
-        // T3: recognized words ride the EXISTING typed-search path — fill the
-        // controlled field and hand off to the same debounced _onSearchChanged.
-        // Empty words (no match / cleared session) = silent no-op: the field
-        // and the query are never touched.
-        body: BlocListener<VoiceSearchCubit, VoiceSearchState>(
+            // UX2: tablet's filter placement — the SAME chips widget the
+            // mobile shelf renders inline, hosted in the endDrawer (pack
+            // precedent).
+            endDrawer: drawer
+                ? Drawer(
+                    child: SafeArea(child: _CatalogFilterPanel(inPanel: true)),
+                  )
+                : null,
+            // UX2: desktop's filter placement — a permanent 280px sidebar
+            // next to the shelf (grid keeps its local 4-column resolution).
+            body: sidebar
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(
+                        width: 280,
+                        child: _CatalogFilterPanel(inPanel: true),
+                      ),
+                      VerticalDivider(
+                        width: 1,
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
+                      Expanded(child: _shelf(window)),
+                    ],
+                  )
+                : _shelf(window),
+          );
+        },
+      ),
+    );
+  }
+
+  /// UX2: the whole scrollable shelf — inline on mobile/tablet, beside the
+  /// permanent 280px sidebar on desktop. T3: recognized words ride the
+  /// EXISTING typed-search path — fill the controlled field and hand off to
+  /// the same debounced _onSearchChanged. Empty words (no match / cleared
+  /// session) = silent no-op: the field and the query are never touched.
+  Widget _shelf(WindowSize window) {
+    final str = context.str;
+    return BlocListener<VoiceSearchCubit, VoiceSearchState>(
           listenWhen: (a, b) => a.words != b.words,
           listener: (context, vs) {
             if (vs.words.isEmpty) return;
@@ -329,22 +389,27 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                                 const _VoiceSearchStrip(),
                                 const SizedBox(height: AppSpacing.sm),
                                 // T1: shows-once hint pointing at the category row.
-                                AdawyCoachMark(
-                                  markId: _kCategorySwitcherMarkId,
-                                  message: str.shopCoachCategorySwitcher,
-                                  store: widget.coachMarkStore,
-                                  child: _CategoryChips(
-                                    categories: s.categories,
-                                    selected: s.category,
-                                    // CATALOG-UX round 2: per-category counts
-                                    // (data) ride the chip labels.
-                                    counts: cubit.categoryCounts,
-                                    onPick: cubit.pickCategory,
+                                // UX2: the inline chips are the MOBILE
+                                // placement only — tablet hosts them in the
+                                // endDrawer, desktop in the 280px sidebar.
+                                if (window == WindowSize.mobile) ...[
+                                  AdawyCoachMark(
+                                    markId: _kCategorySwitcherMarkId,
+                                    message: str.shopCoachCategorySwitcher,
+                                    store: widget.coachMarkStore,
+                                    child: _CategoryChips(
+                                      categories: s.categories,
+                                      selected: s.category,
+                                      // CATALOG-UX round 2: per-category counts
+                                      // (data) ride the chip labels.
+                                      counts: cubit.categoryCounts,
+                                      onPick: cubit.pickCategory,
+                                    ),
                                   ),
-                                ),
-                                // CATALOG-UX: the sort entry rides under the
-                                // chips — a local recompute, never a reload.
-                                const SizedBox(height: AppSpacing.xs),
+                                  // CATALOG-UX: the sort entry rides under the
+                                  // chips — a local recompute, never a reload.
+                                  const SizedBox(height: AppSpacing.xs),
+                                ],
                                 _SortBar(sort: s.sort, onPick: cubit.setSort),
                                 const SizedBox(height: AppSpacing.sm),
                               ],
@@ -414,8 +479,6 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
               },
             ),
           ),
-        ),
-      ),
-    );
+        );
   }
 }

@@ -111,6 +111,10 @@ void main() {
   });
 
   testWidgets('grid renders, chip + search filter, switch reprices', (t) async {
+    // UX2: the chips are the MOBILE inline placement — declare the phone
+    // viewport explicitly (default 800x600 = tablet band, chips in drawer).
+    await t.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => t.binding.setSurfaceSize(null));
     final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
     await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
     await t.pumpAndSettle();
@@ -122,14 +126,34 @@ void main() {
     expect(find.byType(Image), findsWidgets);
     // CATALOG-UX round 2: chips carry DATA counts (sum = the full shelf).
     expect(find.text('الكل (53)'), findsOneWidget);
-    expect(find.textContaining('أكياس وتغليف ('), findsOneWidget);
+    // UX2: at the phone width the later chips sit beyond the horizontal
+    // row's laid range — drag the row until the bags chip materializes
+    // (the file's drag-loop convention for unbuilt sliver children), then
+    // the count assertion + tap run against it.
+    final bagsChip = find.textContaining('أكياس وتغليف (');
+    for (var i = 0; i < 6 && bagsChip.evaluate().isEmpty; i++) {
+      await t.drag(find.byType(ListView).first, const Offset(150, 0));
+      await t.pumpAndSettle();
+    }
+    await t.ensureVisible(bagsChip);
+    await t.pumpAndSettle();
+    expect(bagsChip, findsOneWidget);
 
-    await t.tap(find.textContaining('أكياس وتغليف ('));
+    await t.tap(bagsChip);
     await t.pumpAndSettle();
     expect(find.text('كيس زيبر مكسرات'), findsOneWidget);
     expect(find.text('أعواد شيش طاووك'), findsNothing);
 
-    await t.tap(find.textContaining('الكل ('));
+    // UX2: drag the row back — 'الكل' is the leading chip, off the laid
+    // range while the row stays scrolled at the bags chip.
+    final allChip = find.textContaining('الكل (');
+    for (var i = 0; i < 6 && allChip.evaluate().isEmpty; i++) {
+      await t.drag(find.byType(ListView).first, const Offset(-150, 0));
+      await t.pumpAndSettle();
+    }
+    await t.ensureVisible(allChip);
+    await t.pumpAndSettle();
+    await t.tap(allChip);
     await t.pumpAndSettle();
     // TASK 34-P3: search is debounced 250ms — advance the fake clock first.
     await t.enterText(find.byType(TextField), 'شاليموه');
@@ -505,7 +529,10 @@ void main() {
       }
 
       expect(await columnsAt(const Size(810, 1200)), 3); // tablet
-      expect(await columnsAt(const Size(1200, 1200)), 4); // desktop
+      // UX2: desktop now carries the 280px filter sidebar — the grid area
+      // (window − 281 sidebar/divider − 32 grid padding) crosses the 1024
+      // desktop threshold at a 1337 window; 1366 = a real desktop viewport.
+      expect(await columnsAt(const Size(1366, 1200)), 4); // desktop
       expect(await columnsAt(const Size(390, 1200)), 2); // mobile unchanged
     },
   );
@@ -753,6 +780,11 @@ void main() {
   testWidgets(
     'TASK T1: category coach mark shows once — dismissal persists across builds',
     (t) async {
+      // UX2: the coach bubble points at the inline chips row — a MOBILE
+      // placement, so declare the phone viewport (default 800x600 = tablet
+      // band, chips in drawer).
+      await t.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => t.binding.setSurfaceSize(null));
       final store = _FakeCoachStore();
       Widget harnessWith(CatalogCubit cubit) =>
           catalogHarness(cubit, CartCubit(), makeSync(), coachStore: store);
@@ -871,6 +903,36 @@ void main() {
         findsNothing,
       );
       expect(find.text('×34'), findsNothing);
+
+      // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(milliseconds: 200));
+    },
+  );
+
+  testWidgets(
+    'UX2: tablet hosts the filters in the endDrawer behind the tune button',
+    (t) async {
+      await t.binding.setSurfaceSize(const Size(810, 1200));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
+      await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
+      await t.pumpAndSettle();
+
+      // Tablet band: the inline chips are gone; the tune button (tooltip +
+      // semantic label = shopFilters) is the filter affordance.
+      expect(find.byType(ChoiceChip), findsNothing);
+      final tune = find.byTooltip(const AppStrings('ar').shopFilters);
+      expect(tune, findsOneWidget);
+      await t.tap(tune);
+      await t.pumpAndSettle();
+
+      // The SAME chips render inside the drawer, wired to the SAME cubit —
+      // picking one filters the shelf behind the barrier.
+      await t.tap(find.textContaining('أكياس وتغليف ('));
+      await t.pumpAndSettle();
+      expect(cubit.state.category, isNotEmpty);
+      expect(find.text('أعواد شيش طاووك'), findsNothing);
 
       // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
       await t.pumpWidget(const SizedBox());
