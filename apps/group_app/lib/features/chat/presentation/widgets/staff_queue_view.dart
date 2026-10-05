@@ -177,7 +177,9 @@ class _StaffTile extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 16),
-                child: Row(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     if (conversation.assignedTo != userId)
                       TextButton.icon(
