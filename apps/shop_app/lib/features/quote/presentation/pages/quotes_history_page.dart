@@ -325,9 +325,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
                   ).isBefore(windowStart)) &&
               (needle.isEmpty ||
                   normalizeSearchText(r.quote.id).contains(needle) ||
-                  normalizeSearchText(
-                    r.names.join(' '),
-                  ).contains(needle) ||
+                  normalizeSearchText(r.names.join(' ')).contains(needle) ||
                   // B10-1: the customer identity is searchable too —
                   // the office finds "the order for عميل فلان" the
                   // same way the worker finds a product name.
@@ -401,24 +399,29 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
               onAction: () => context.go('/home'),
             );
           }
-          return _HistoryContent(
-            searchController: _searchController,
-            queryEmpty: _query.isEmpty,
-            onSearchChanged: _onSearchChanged,
-            onClearSearch: () {
-              _searchDebounce?.cancel();
-              _searchController.clear();
-              setState(() => _query = '');
-            },
-            statusFilter: _statusFilter,
-            onStatusFilter: (s) => setState(() => _statusFilter = s),
-            window: _window,
-            onWindow: (w) => setState(() => _window = w),
-            groups: _filteredGroups(rows, str),
-            onRefresh: _refreshLifecycle,
-            onScrollEnd: _maybeLoadEarlier,
-            onReorder: _reorderFromRow,
-            onSharePdf: _shareRowPdf,
+          return AdawyContentWidth(
+            child: SizedBox(
+              width: double.infinity,
+              child: _HistoryContent(
+                searchController: _searchController,
+                queryEmpty: _query.isEmpty,
+                onSearchChanged: _onSearchChanged,
+                onClearSearch: () {
+                  _searchDebounce?.cancel();
+                  _searchController.clear();
+                  setState(() => _query = '');
+                },
+                statusFilter: _statusFilter,
+                onStatusFilter: (s) => setState(() => _statusFilter = s),
+                window: _window,
+                onWindow: (w) => setState(() => _window = w),
+                groups: _filteredGroups(rows, str),
+                onRefresh: _refreshLifecycle,
+                onScrollEnd: _maybeLoadEarlier,
+                onReorder: _reorderFromRow,
+                onSharePdf: _shareRowPdf,
+              ),
+            ),
           );
         },
       ),

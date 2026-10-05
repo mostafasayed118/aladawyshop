@@ -284,7 +284,8 @@ class _QuotePageState extends State<QuotePage> {
     }
   }
 
-  Future<void> _send(CartCubit cart, bool wholesale) async {    setState(() {
+  Future<void> _send(CartCubit cart, bool wholesale) async {
+    setState(() {
       _sending = true;
       _error = null;
     });
@@ -474,48 +475,54 @@ class _QuotePageState extends State<QuotePage> {
           // (yellow-stripes assertion). Page-level scroll keeps the footer
           // reachable (standard form-page behavior); the row list itself
           // never scrolls (shrinkWrap + NeverScrollable physics).
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Text(
-                      _error!,
-                      style: tt.bodySmall?.copyWith(color: scheme.error),
+          return AdawyContentWidth(
+            child: SizedBox(
+              width: double.infinity,
+              height: double.infinity,
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: Text(
+                          _error!,
+                          style: tt.bodySmall?.copyWith(color: scheme.error),
+                        ),
+                      ),
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      itemCount: cart.lines.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: AppSpacing.sm),
+                      itemBuilder: (_, i) =>
+                          _line(context, cubit, cart.lines[i], strategy),
                     ),
-                  ),
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  itemCount: cart.lines.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.sm),
-                  itemBuilder: (_, i) =>
-                      _line(context, cubit, cart.lines[i], strategy),
+                    _QuoteFooter(
+                      cart: cart,
+                      cubit: cubit,
+                      strategy: strategy,
+                      wholesale: wholesale,
+                      sending: _sending,
+                      couponRejected: _couponRejected,
+                      couponCtrl: _couponCtrl,
+                      customerNameCtrl: _customerNameCtrl,
+                      customerNameFocus: _customerNameFocus,
+                      recentCustomers: _recentCustomers,
+                      customerPhoneCtrl: _customerPhoneCtrl,
+                      addressCtrl: _addressCtrl,
+                      slotCtrl: _slotCtrl,
+                      onApplyCoupon: (code) => _applyCoupon(cubit, code),
+                      onSetCustomer: () => _setCustomer(cubit),
+                      onSetDelivery: () => _setDelivery(cubit),
+                      onSend: () => _send(cubit, wholesale),
+                    ),
+                  ],
                 ),
-              _QuoteFooter(
-                cart: cart,
-                cubit: cubit,
-                strategy: strategy,
-                wholesale: wholesale,
-                sending: _sending,
-                couponRejected: _couponRejected,
-                couponCtrl: _couponCtrl,
-                customerNameCtrl: _customerNameCtrl,
-                customerNameFocus: _customerNameFocus,
-                recentCustomers: _recentCustomers,
-                customerPhoneCtrl: _customerPhoneCtrl,
-                addressCtrl: _addressCtrl,
-                slotCtrl: _slotCtrl,
-                onApplyCoupon: (code) => _applyCoupon(cubit, code),
-                onSetCustomer: () => _setCustomer(cubit),
-                onSetDelivery: () => _setDelivery(cubit),
-                onSend: () => _send(cubit, wholesale),
               ),
-            ],
-          ),
+            ),
           );
         },
       ),

@@ -205,7 +205,9 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
       quoteId: quote.id,
       customerName: saved.name.trim().isEmpty ? null : saved.name.trim(),
       customerPhone: saved.phone.trim().isEmpty ? null : saved.phone.trim(),
-      deliveryAddress: saved.address.trim().isEmpty ? null : saved.address.trim(),
+      deliveryAddress: saved.address.trim().isEmpty
+          ? null
+          : saved.address.trim(),
       deliverySlot: saved.slot.trim().isEmpty ? null : saved.slot.trim(),
     );
     // SYNC-LIVE-HARDEN commit 2: the edit path uses the SAME trigger-4
@@ -255,17 +257,24 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
           final syncState = _retrying
               ? QuoteSyncState.queued
               : (_syncOverride ?? data.syncState);
-          return _ReceiptBody(
-            data: data,
-            syncState: syncState,
-            onRetry: syncState == QuoteSyncState.failed ? _retry : null,
-            // B11-6: the edit path exists ONLY for a synced quote that is
-            // still 'sent' server-side — anything else can't be edited.
-            onEdit: syncState == QuoteSyncState.synced && data.quote.status == 'sent'
-                ? () => _openEditSheet(data)
-                : null,
-            onPreview: () => _previewPdf(data),
-            onShare: () => _sharePdf(data),
+          return AdawyContentWidth(
+            child: SizedBox(
+              width: double.infinity,
+              child: _ReceiptBody(
+                data: data,
+                syncState: syncState,
+                onRetry: syncState == QuoteSyncState.failed ? _retry : null,
+                // B11-6: the edit path exists ONLY for a synced quote that is
+                // still 'sent' server-side — anything else can't be edited.
+                onEdit:
+                    syncState == QuoteSyncState.synced &&
+                        data.quote.status == 'sent'
+                    ? () => _openEditSheet(data)
+                    : null,
+                onPreview: () => _previewPdf(data),
+                onShare: () => _sharePdf(data),
+              ),
+            ),
           );
         },
       ),
@@ -342,7 +351,10 @@ class _QuoteEditSheetState extends State<_QuoteEditSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(str.quoteEditTitle, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            str.quoteEditTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: AppSpacing.md),
           TextField(
             key: const Key('quote_edit_name'),
