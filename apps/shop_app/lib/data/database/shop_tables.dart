@@ -11,6 +11,7 @@ import 'package:drift/drift.dart';
 /// no per-row server link — only `company_id` for isolation.
 
 @TableIndex(name: 'products_company_idx', columns: {#companyId})
+@TableIndex(name: 'products_company_server_idx', columns: {#companyId, #serverId})
 class Products extends Table {
   /// Local uuid v4 (stable across sync; server rows map via `server_id`).
   TextColumn get id => text()();
@@ -76,6 +77,8 @@ class Products extends Table {
 }
 
 @TableIndex(name: 'quotes_company_idx', columns: {#companyId})
+@TableIndex(name: 'quotes_company_server_idx', columns: {#companyId, #serverId})
+@TableIndex(name: 'quotes_company_created_idx', columns: {#companyId, #createdAt})
 class Quotes extends Table {
   TextColumn get id => text()();
   TextColumn get companyId => text()();

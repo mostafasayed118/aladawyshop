@@ -64,8 +64,11 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
   ///      stable non-text tint key. Backfilled from the seeded Arabic names
   ///      via the single [productCategoryCodeByName] map (shared with the
   ///      fresh-install seed); unknown names stay NULL.
+  /// v13 (audit 2026-10-05): NO schema change — three additive composite
+  ///      pull indexes (company+serverId on products/quotes,
+  ///      company+createdAt on quotes) for the batched pull lookups.
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -90,6 +93,11 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
       await m.createIndex(productsCompanyIdx);
       await m.createIndex(quotesCompanyIdx);
       await m.createIndex(quoteItemsCompanyQuoteIdx);
+      // audit 2026-10-05 (v13): composite pull indexes — same createTable
+      // gap as above, so fresh installs create them explicitly too.
+      await m.createIndex(productsCompanyServerIdx);
+      await m.createIndex(quotesCompanyServerIdx);
+      await m.createIndex(quotesCompanyCreatedIdx);
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
@@ -195,6 +203,14 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
             ],
           ],
         );
+      }
+      // audit 2026-10-05 (v13): composite pull indexes for EXISTING
+      // installs — idempotent via the same _createIndexIfAbsent probe as
+      // the v11 arm (fresh installs created them in onCreate above).
+      if (from < 13) {
+        await _createIndexIfAbsent(m, productsCompanyServerIdx);
+        await _createIndexIfAbsent(m, quotesCompanyServerIdx);
+        await _createIndexIfAbsent(m, quotesCompanyCreatedIdx);
       }
     },
   );

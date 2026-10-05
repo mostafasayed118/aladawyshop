@@ -3162,9 +3162,21 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'products_company_idx',
     'CREATE INDEX products_company_idx ON products (company_id)',
   );
+  late final Index productsCompanyServerIdx = Index(
+    'products_company_server_idx',
+    'CREATE INDEX products_company_server_idx ON products (company_id, server_id)',
+  );
   late final Index quotesCompanyIdx = Index(
     'quotes_company_idx',
     'CREATE INDEX quotes_company_idx ON quotes (company_id)',
+  );
+  late final Index quotesCompanyServerIdx = Index(
+    'quotes_company_server_idx',
+    'CREATE INDEX quotes_company_server_idx ON quotes (company_id, server_id)',
+  );
+  late final Index quotesCompanyCreatedIdx = Index(
+    'quotes_company_created_idx',
+    'CREATE INDEX quotes_company_created_idx ON quotes (company_id, created_at)',
   );
   late final Index quoteItemsCompanyQuoteIdx = Index(
     'quote_items_company_quote_idx',
@@ -3181,7 +3193,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cartDraft,
     quoteDraft,
     productsCompanyIdx,
+    productsCompanyServerIdx,
     quotesCompanyIdx,
+    quotesCompanyServerIdx,
+    quotesCompanyCreatedIdx,
     quoteItemsCompanyQuoteIdx,
   ];
 }
