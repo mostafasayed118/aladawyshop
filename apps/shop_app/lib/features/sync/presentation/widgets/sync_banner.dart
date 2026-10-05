@@ -16,8 +16,18 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 /// switch — survives ONLY for real failures: offline, a preserved
 /// [SyncState.lastError], or terminally failed rows (the kept §8 failure
 /// states).
+///
+/// B4b-4: optional constructor injection seam (house ScanPage/scannerBuilder
+/// precedent) — production resolves via GetIt; tests inject fakes.
 class SyncBanner extends StatelessWidget {
-  const SyncBanner({super.key});
+  const SyncBanner({super.key, this.manualConnectivity});
+
+  final ManualConnectivity? manualConnectivity;
+
+  // B4b-4: service edge — a constructor-passed instance ALWAYS wins
+  // (test fakes), otherwise resolve via GetIt (production).
+  ManualConnectivity get _connectivity =>
+      manualConnectivity ?? sl<ManualConnectivity>();
 
   static String clock(DateTime t) =>
       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
@@ -123,7 +133,7 @@ class SyncBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Switch(
             value: s.online,
-            onChanged: (v) => sl<ManualConnectivity>().setOnline(v),
+            onChanged: (v) => _connectivity.setOnline(v),
           ),
         ],
       ],
@@ -215,7 +225,7 @@ class SyncBanner extends StatelessWidget {
           if (kDebugMode)
             Switch(
               value: s.online,
-              onChanged: (v) => sl<ManualConnectivity>().setOnline(v),
+              onChanged: (v) => _connectivity.setOnline(v),
             ),
         ],
       ),
