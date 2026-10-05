@@ -97,9 +97,10 @@ class _HomeBody extends StatelessWidget {
             );
           },
         ),
-        // Mid-sections (stats/companies/work/timeline/factories) — the
-        // hero and contact footer cap themselves internally (UX5), so this
-        // single cap covers exactly the uncapped stretchers.
+        // Mid-sections (stats/companies/work/timeline/factories) plus the
+        // mission paragraph — the hero and contact footer cap themselves
+        // internally (UX5), so this single cap covers exactly the uncapped
+        // stretchers.
         AdawyContentWidth(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -158,15 +159,15 @@ class _HomeBody extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 child: FactoriesStrip(locations: content.locations),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                child: Text(
+                  content.about.mission.byLocale(locale),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 24),
-          child: Text(
-            content.about.mission.byLocale(locale),
-            style: Theme.of(context).textTheme.bodyMedium,
-            textAlign: TextAlign.center,
           ),
         ),
         const SizedBox(height: 16),
