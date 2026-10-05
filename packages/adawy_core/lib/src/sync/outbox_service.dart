@@ -232,6 +232,53 @@ class OutboxService {
     ),
   );
 
+  /// TASK 34-P4 batch-note style: batched [markFailedFinal] — ONE update for
+  /// a whole chunk of rejected rows (envelope-level rejection: every row in
+  /// the chunk shares one uniform message). Additive; the single-row method
+  /// stays for the per-row verdict sweep (distinct errors).
+  Future<void> markFailedFinalAll(Iterable<String> ids, String error) {
+    final idList = ids.toList();
+    if (idList.isEmpty) return Future.value();
+    return _updateStatus(
+      idList,
+      SyncOutboxCompanion(
+        status: const Value(OutboxStatus.failed),
+        lastError: Value(error),
+      ),
+    );
+  }
+
+  /// Batched [markFailed] — preserves the per-row semantics (`retry_count
+  /// + 1`; `failed` at [maxAttempts], else back to `pending`) with minimal
+  /// statements: ONE scoped select for the whole chunk, then one isIn update
+  /// per `(status, retryCount)` group. Typical chunk = 1-2 statements.
+  /// Additive; the single-row method stays for the verdict sweep.
+  Future<void> markFailedAll(Iterable<String> ids, String error) async {
+    final idList = ids.toList();
+    if (idList.isEmpty) return;
+    final query = _db.select(_db.syncOutbox)
+      ..where((t) => t.companyId.equals(companyId) & t.id.isIn(idList));
+    final rows = await query.get();
+    final groups = <(OutboxStatus, int), List<String>>{};
+    for (final row in rows) {
+      final retries = row.retryCount + 1;
+      final status = retries >= maxAttempts
+          ? OutboxStatus.failed
+          : OutboxStatus.pending;
+      groups.putIfAbsent((status, retries), () => []).add(row.id);
+    }
+    for (final entry in groups.entries) {
+      await _updateStatus(
+        entry.value,
+        SyncOutboxCompanion(
+          status: Value(entry.key.$1),
+          retryCount: Value(entry.key.$2),
+          lastError: Value(error),
+        ),
+      );
+    }
+  }
+
   /// The user's "retry" button: `failed` → `pending` + `retry_count` reset.
   /// The `idempotency_key` never changes (it never does, anywhere).
   /// No-op unless the row is currently `failed` — double-tap safe.

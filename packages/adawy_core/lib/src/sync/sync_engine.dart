@@ -152,20 +152,16 @@ class SyncEngine {
           await outbox.markAckedAll(ackedIds);
         case BatchPushStatus.retryable:
           failed += chunk.length;
-          for (final row in chunk) {
-            await outbox.markFailed(
-              row.id,
-              outcome.message ?? 'batch_retryable',
-            );
-          }
+          await outbox.markFailedAll(
+            chunk.map((row) => row.id),
+            outcome.message ?? 'batch_retryable',
+          );
         case BatchPushStatus.rejected:
           failed += chunk.length;
-          for (final row in chunk) {
-            await outbox.markFailedFinal(
-              row.id,
-              outcome.message ?? 'batch_rejected',
-            );
-          }
+          await outbox.markFailedFinalAll(
+            chunk.map((row) => row.id),
+            outcome.message ?? 'batch_rejected',
+          );
       }
     }
     return SyncReport(acked: acked, attempted: eligible.length, failed: failed);
