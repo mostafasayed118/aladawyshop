@@ -18,74 +18,76 @@ class PrintHomePage extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AdawyAppBar(title: str.printAppName),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Hero — theme-owned surfaces only (HARD RULE 2).
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    str.printHomeHeroTitle,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    str.printHomeHeroSub,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
+      body: AdawyContentWidth(
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Hero — theme-owned surfaces only (HARD RULE 2).
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      str.printHomeHeroTitle,
+                      style: Theme.of(context).textTheme.headlineSmall,
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    onPressed: () => context.go('/catalog'),
-                    icon: const Icon(Icons.print_rounded),
-                    label: Text(str.printViewCatalog),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Text(
+                      str.printHomeHeroSub,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: () => context.go('/catalog'),
+                      icon: const Icon(Icons.print_rounded),
+                      label: Text(str.printViewCatalog),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SectionHeader(
-                title: str.printProductsSection,
-                count: printProducts.length,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SectionHeader(
+                  title: str.printProductsSection,
+                  count: printProducts.length,
+                ),
               ),
-            ),
-            // 180: the icon + 2-line teaser must survive test-font metrics
-            // (AHEM renders every glyph fontSize-wide/tall — lesson record).
-            // R3 a11y: the strip is fixed-height, so its text scale clamps
-            // at 1.4 — large-type users still get partial scaling without
-            // the card column overflowing.
-            MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.4,
-              child: SizedBox(
-                height: 180,
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: printProducts.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (_, i) => _PreviewCard(
-                    product: printProducts[i],
-                    locale: locale,
-                    onTap: () => context.go('/catalog'),
+              // 180: the icon + 2-line teaser must survive test-font metrics
+              // (AHEM renders every glyph fontSize-wide/tall — lesson record).
+              // R3 a11y: the strip is fixed-height, so its text scale clamps
+              // at 1.4 — large-type users still get partial scaling without
+              // the card column overflowing.
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.4,
+                child: SizedBox(
+                  height: 180,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: printProducts.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (_, i) => _PreviewCard(
+                      product: printProducts[i],
+                      locale: locale,
+                      onTap: () => context.go('/catalog'),
+                    ),
                   ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                str.printFooterTagline,
-                style: Theme.of(context).textTheme.bodySmall,
-                textAlign: TextAlign.center,
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  str.printFooterTagline,
+                  style: Theme.of(context).textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -115,10 +117,7 @@ class _PreviewCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              Icons.print_outlined,
-              color: scheme.secondary,
-            ),
+            Icon(Icons.print_outlined, color: scheme.secondary),
             const SizedBox(height: 8),
             Text(
               product.name(locale),
