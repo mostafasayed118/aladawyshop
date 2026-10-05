@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/data/repositories/repository_contracts.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
@@ -34,8 +35,25 @@ part '../widgets/quotes_history_cards.dart';
 /// [_HistoryRow]/[_MonthHeaderDelegate]/[_StatusChip] pattern. State
 /// ownership stays in the State: children receive values + callbacks.
 /// Visual tree byte-identical (height-sensitive rows — quote_viewport_test).
+///
+/// B4b-1: optional constructor injection seam (house ScanPage/scannerBuilder
+/// precedent) — production resolves everything via GetIt; tests inject
+/// fakes. Repository params are typed to the B4a contracts where they exist.
 class QuotesHistoryPage extends StatefulWidget {
-  const QuotesHistoryPage({super.key});
+  const QuotesHistoryPage({
+    super.key,
+    this.quoteRepository,
+    this.quoteItemRepository,
+    this.lifecycleService,
+    this.database,
+    this.companyConfig,
+  });
+
+  final QuoteRepositoryContract? quoteRepository;
+  final QuoteItemRepositoryContract? quoteItemRepository;
+  final QuoteLifecycleService? lifecycleService;
+  final AppDatabase? database;
+  final CompanyConfig? companyConfig;
 
   @override
   State<QuotesHistoryPage> createState() => _QuotesHistoryPageState();
@@ -88,6 +106,17 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   /// Round 9: `now` is injectable for the tests.
   final DateTime Function() _now = DateTime.now;
 
+  // B4b-1: service edges — a constructor-passed instance ALWAYS wins
+  // (test fakes), otherwise resolve via GetIt (production).
+  QuoteRepositoryContract get _quoteRepo =>
+      widget.quoteRepository ?? sl<QuoteRepository>();
+  QuoteItemRepositoryContract get _quoteItemRepo =>
+      widget.quoteItemRepository ?? sl<QuoteItemRepository>();
+  QuoteLifecycleService get _lifecycle =>
+      widget.lifecycleService ?? sl<QuoteLifecycleService>();
+  AppDatabase get _database => widget.database ?? sl<AppDatabase>();
+  CompanyConfig get _company => widget.companyConfig ?? sl<CompanyConfig>();
+
   @override
   void dispose() {
     _searchDebounce?.cancel();
@@ -116,7 +145,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   }
 
   Future<void> _refreshLifecycle() async {
-    await sl<QuoteLifecycleService>().refreshStatuses();
+    await _lifecycle.refreshStatuses();
     if (!mounted) return;
     // SHOP-PERF P1: re-derive the CURRENT window depth (one page at open —
     // the refresh never grows the window the user has scrolled to).
@@ -142,7 +171,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   }) async {
     // Capture the cubit BEFORE any await (no BuildContext across async gaps).
     final catalog = context.read<CatalogCubit>();
-    final fetched = await sl<QuoteRepository>().page(
+    final fetched = await _quoteRepo.page(
       limit: kHistoryPageSize + 1,
       beforeCreatedAtMs: beforeTs,
       beforeId: beforeId,
@@ -150,7 +179,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     final hasMore = fetched.length > kHistoryPageSize;
     final quotes = hasMore ? fetched.sublist(0, kHistoryPageSize) : fetched;
     final itemsByQuote = <String, List<QuoteItem>>{};
-    for (final i in await sl<QuoteItemRepository>().byQuotes([
+    for (final i in await _quoteItemRepo.byQuotes([
       for (final q in quotes) q.id,
     ])) {
       (itemsByQuote[i.quoteId] ??= []).add(i);
@@ -163,8 +192,8 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     final syncStates = quotes.isEmpty
         ? const <String, QuoteSyncState>{}
         : await resolveQuoteSyncStates(
-            sl<AppDatabase>(),
-            sl<CompanyConfig>(),
+            _database,
+            _company,
             quotes.map((q) => q.id),
           );
     final rows = <_HistoryRow>[];
@@ -407,7 +436,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     final cart = context.read<CartCubit>();
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
-    final items = await sl<QuoteItemRepository>().byQuote(q.id);
+    final items = await _quoteItemRepo.byQuote(q.id);
     final shelf = {for (final p in await catalog.allProducts()) p.id: p};
     final lines = reorderQuoteLines(items: items, shelf: shelf);
     for (final l in lines) {
@@ -432,8 +461,8 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     _exportBusy = true;
     final str = context.str;
     final catalog = context.read<CatalogCubit>();
-    final quotes = await sl<QuoteRepository>().all();
-    final items = await sl<QuoteItemRepository>().all();
+    final quotes = await _quoteRepo.all();
+    final items = await _quoteItemRepo.all();
     final shelf = {for (final p in await catalog.allProducts()) p.id: p};
     final csv = buildQuotesCsv(quotes: quotes, items: items, products: shelf);
     _exportBusy = false;
@@ -457,7 +486,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     _shareBusy = true;
     final str = context.str;
     final catalog = context.read<CatalogCubit>();
-    final items = await sl<QuoteItemRepository>().byQuote(r.quote.id);
+    final items = await _quoteItemRepo.byQuote(r.quote.id);
     final shelf = {for (final p in await catalog.allProducts()) p.id: p};
     final bytes = await buildQuotePdfFromSnapshot(
       quote: r.quote,
