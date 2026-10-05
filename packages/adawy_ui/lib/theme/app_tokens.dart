@@ -29,30 +29,3 @@ class AppRadius {
   static BorderRadius get lgAll => BorderRadius.circular(lg);
   static BorderRadius get xlAll => BorderRadius.circular(xl);
 }
-
-/// Elevation/shadow tokens — soft ambient shadows, one depth language.
-class AppShadows {
-  static List<BoxShadow> cardLight(BuildContext context) => [
-    BoxShadow(
-      color: Colors.black.withValues(alpha: 0.05),
-      blurRadius: 16,
-      offset: const Offset(0, 6),
-    ),
-  ];
-  static List<BoxShadow> popLight() => [
-    BoxShadow(
-      color: Colors.black.withValues(alpha: 0.10),
-      blurRadius: 28,
-      offset: const Offset(0, 12),
-    ),
-  ];
-}
-
-/// Motion tokens — shared durations/curves so transitions feel uniform.
-class AppMotion {
-  static const Duration fast = Duration(milliseconds: 250);
-  static const Duration med = Duration(milliseconds: 400);
-  static const Duration slow = Duration(milliseconds: 600);
-  static const Curve ease = Curves.easeOutCubic;
-  static const Curve spring = Curves.elasticOut;
-}
