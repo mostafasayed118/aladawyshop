@@ -57,7 +57,13 @@ class AdawyAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: canPop
           ? IconButton(
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              icon: const Icon(Icons.arrow_back_rounded),
+              // Back in RTL must point the other way (Material spec):
+              // flip the glyph visually — IconData unchanged so tests and
+              // semantics stay pinned.
+              icon: Transform.flip(
+                flipX: Directionality.of(context) == TextDirection.rtl,
+                child: const Icon(Icons.arrow_back_rounded),
+              ),
               onPressed: () => context.pop(),
             )
           : null,

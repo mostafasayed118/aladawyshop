@@ -93,7 +93,12 @@ class SectionHeader extends StatelessWidget {
                     child: Text(action!, overflow: TextOverflow.ellipsis),
                   ),
                   const SizedBox(width: 2),
-                  const Icon(Icons.arrow_forward_rounded, size: 14),
+                  // See-all arrow mirrors in RTL (Material spec): flip the
+                  // glyph visually — IconData unchanged.
+                  Transform.flip(
+                    flipX: Directionality.of(context) == TextDirection.rtl,
+                    child: const Icon(Icons.arrow_forward_rounded, size: 14),
+                  ),
                 ],
               ),
             ),

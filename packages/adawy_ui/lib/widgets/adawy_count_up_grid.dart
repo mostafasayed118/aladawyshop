@@ -100,31 +100,42 @@ class _AdawyCountUpGridState extends State<AdawyCountUpGrid>
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AnimatedBuilder(
-                    animation: _clock,
-                    builder: (context, _) {
-                      final curve = Interval(
-                        0.12 * i,
-                        1,
-                        curve: Curves.easeOutCubic,
-                      );
-                      final value =
-                          (stat.target * curve.transform(_clock.value)).round();
-                      final text = stat.grouped
-                          ? '${_thousands(value)}${stat.suffix}'
-                          : '$value${stat.suffix}';
-                      return Text(
-                        text,
-                        style: tt.titleLarge?.copyWith(color: scheme.secondary),
-                        textDirection: TextDirection.ltr,
-                      );
-                    },
+                  // Flexible (loose) both texts: identical layout at scale
+                  // 1.0 (natural sizes fit), but at large text scales the
+                  // cell absorbs the growth instead of overflowing — the
+                  // value wraps, the label ellipsizes.
+                  Flexible(
+                    child: AnimatedBuilder(
+                      animation: _clock,
+                      builder: (context, _) {
+                        final curve = Interval(
+                          0.12 * i,
+                          1,
+                          curve: Curves.easeOutCubic,
+                        );
+                        final value =
+                            (stat.target * curve.transform(_clock.value))
+                                .round();
+                        final text = stat.grouped
+                            ? '${_thousands(value)}${stat.suffix}'
+                            : '$value${stat.suffix}';
+                        return Text(
+                          text,
+                          style: tt.titleLarge?.copyWith(
+                            color: scheme.secondary,
+                          ),
+                          textDirection: TextDirection.ltr,
+                        );
+                      },
+                    ),
                   ),
-                  Text(
-                    stat.label,
-                    style: tt.labelSmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Flexible(
+                    child: Text(
+                      stat.label,
+                      style: tt.labelSmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
