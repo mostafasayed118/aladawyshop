@@ -4,10 +4,18 @@ part of '../pages/catalog_page.dart';
 /// mined from the quote history (read-time join through CatalogCubit).
 /// The future is computed ONCE per State (rebuilds never re-query); a
 /// history-less worker sees nothing (SizedBox.shrink).
+///
+/// B4b-5: optional constructor injection seam (house ScanPage/scannerBuilder
+/// precedent) — production resolves via GetIt; tests inject fakes. The
+/// parent (catalog_page.dart) is untouched — the param is optional.
 class _MostOrderedRow extends StatefulWidget {
   final void Function(Product p) onOpen;
+  final MostOrderedQuery? mostOrderedQuery;
 
-  const _MostOrderedRow({required this.onOpen});
+  // The seam is exercised by tests constructing the widget directly —
+  // the parent call site (catalog_page.dart) stays unchanged.
+  // ignore: unused_element_parameter
+  const _MostOrderedRow({required this.onOpen, this.mostOrderedQuery});
 
   @override
   State<_MostOrderedRow> createState() => _MostOrderedRowState();
@@ -15,6 +23,11 @@ class _MostOrderedRow extends StatefulWidget {
 
 class _MostOrderedRowState extends State<_MostOrderedRow> {
   Future<List<MostOrderedEntry>>? _future;
+
+  // B4b-5: service edge — a constructor-passed instance ALWAYS wins
+  // (test fakes), otherwise resolve via GetIt (production).
+  MostOrderedQuery get _query =>
+      widget.mostOrderedQuery ?? sl<MostOrderedQuery>();
 
   Future<List<MostOrderedEntry>> _load() async {
     // Capture the cubit BEFORE any await (no BuildContext across gaps).
@@ -25,7 +38,7 @@ class _MostOrderedRowState extends State<_MostOrderedRow> {
     // sanctioned CatalogCubit read.
     final shelf = {for (final p in await catalog.allProducts()) p.id: p};
     // B11-4: cancelled + >30-day-old quotes no longer shape the row.
-    return sl<MostOrderedQuery>().load(shelf: shelf);
+    return _query.load(shelf: shelf);
   }
 
   @override
