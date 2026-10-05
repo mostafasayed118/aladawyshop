@@ -267,11 +267,22 @@ adawy_monorepo/
 8. **File-length cap (2026-10-05, SHOP-TRIM/L10N-SPLIT lesson):** a lib/
     Dart file targets **<= 500 lines** — the DCM `avoid-long-files`
     default (the only published Dart-community number; Effective Dart
-    and the SDK linter set none). Applies to NEW code and growth;
-    the 3 pre-existing part files (643/506) are grandfathered. Part
-    files (`part of`) + pure data files (theme/seed) count toward
+    and the SDK linter set none). Applies to NEW code and growth; as
+    of SHOP-TRIM-2 every lib file is at/under the cap except the sole
+    documented exception `quote_page.dart` (632 — irreducible
+    `_QuotePageState`; build decomposition banned by zero-behavior).
+    Part files (`part of`) + pure data files (theme/seed) count toward
     their parent library's readability, not as standalone violations —
     split them only when they grow their own internal complexity.
+9. **Cubit state placement (2026-10-05, FILE-INVENTORY-AUDIT
+    decision):** a Cubit's public State class — plus the enums that
+    describe its shape (status/sort/tab enums) — lives in a sibling
+    `<name>_state.dart` and is re-exported from the cubit file
+    (`export 'cart_state.dart';`), matching the community scaffold
+    (bloc_cli / Very Good Ventures). The export shim keeps all
+    existing call-site imports working unchanged. Sealed verdict
+    hierarchies and transport gateway abstractions stay with the
+    Cubit (transport contracts, not state shape).
 
 ## 5. Commands (run from `E:\adawy_work\adawy_monorepo`)
 
