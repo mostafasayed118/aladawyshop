@@ -4,7 +4,16 @@ part of 'home_sections.dart';
 /// offset wraps at half the extent, so the loop has no visible seam.
 class PartnersMarquee extends StatefulWidget {
   final List<Partner> partners;
-  const PartnersMarquee({super.key, required this.partners});
+
+  /// Page-level scroll controller. When supplied, the driver pauses while
+  /// this strip is scrolled fully out of view and resumes on re-entry.
+  /// Null = always runs (back-compat).
+  final ScrollController? pageScroll;
+  const PartnersMarquee({
+    super.key,
+    required this.partners,
+    this.pageScroll,
+  });
 
   @override
   State<PartnersMarquee> createState() => _PartnersMarqueeState();
@@ -25,6 +34,47 @@ class _PartnersMarqueeState extends State<PartnersMarquee>
   void initState() {
     super.initState();
     _driver.addListener(_tick);
+    widget.pageScroll?.addListener(_updateDriver);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _updateDriver();
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant PartnersMarquee oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.pageScroll != widget.pageScroll) {
+      oldWidget.pageScroll?.removeListener(_updateDriver);
+      widget.pageScroll?.addListener(_updateDriver);
+      _updateDriver();
+    }
+  }
+
+  /// Pauses the driver when this strip is fully outside the page viewport
+  /// and restarts it when it scrolls back in. No-op while on-screen.
+  void _updateDriver() {
+    final pageScroll = widget.pageScroll;
+    final box = context.findRenderObject();
+    if (pageScroll == null ||
+        !pageScroll.hasClients ||
+        box is! RenderBox ||
+        !box.attached ||
+        !box.hasSize) {
+      return;
+    }
+    final top = box.localToGlobal(Offset.zero).dy;
+    final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
+    final view = View.of(context);
+    final screenH = view.physicalSize.height / view.devicePixelRatio;
+    final visible = bottom > 0 && top < screenH;
+    if (visible) {
+      if (!_driver.isAnimating) {
+        _last = Duration.zero;
+        _driver.repeat();
+      }
+    } else if (_driver.isAnimating) {
+      _driver.stop();
+    }
   }
 
   void _tick() {
@@ -41,6 +91,7 @@ class _PartnersMarqueeState extends State<PartnersMarquee>
 
   @override
   void dispose() {
+    widget.pageScroll?.removeListener(_updateDriver);
     _driver.dispose();
     _scroll.dispose();
     super.dispose();

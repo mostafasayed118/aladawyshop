@@ -9,8 +9,23 @@ import 'home_sections.dart';
 
 /// Home tab — mirrors aladawypack.com/: hero, by-the-numbers, the four-step
 /// line, the partner marquee, a catalogue preview and the closing CTA.
-class PackHomePage extends StatelessWidget {
+class PackHomePage extends StatefulWidget {
   const PackHomePage({super.key});
+
+  @override
+  State<PackHomePage> createState() => _PackHomePageState();
+}
+
+class _PackHomePageState extends State<PackHomePage> {
+  // Owned here so PartnersMarquee can pause its driver when scrolled
+  // fully offscreen (see PartnersMarquee.pageScroll).
+  final ScrollController _pageScroll = ScrollController();
+
+  @override
+  void dispose() {
+    _pageScroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +35,7 @@ class PackHomePage extends StatelessWidget {
     return Scaffold(
       appBar: AdawyAppBar(title: str.packAppName),
       body: SingleChildScrollView(
+        controller: _pageScroll,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -45,7 +61,10 @@ class PackHomePage extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.only(top: 4, bottom: 8),
-              child: PartnersMarquee(partners: partners),
+              child: PartnersMarquee(
+                partners: partners,
+                pageScroll: _pageScroll,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
