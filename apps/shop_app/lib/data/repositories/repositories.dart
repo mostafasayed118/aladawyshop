@@ -3,12 +3,13 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
+import 'package:shop_app/data/repositories/repository_contracts.dart';
 
 /// Domain repositories — tenant filter comes from the injected
 /// [CompanyConfig] BY CONSTRUCTION (every query filters `company_id`),
 /// never by caller discipline (multitenancy.md §5).
 
-class ProductRepository {
+class ProductRepository implements ProductRepositoryContract {
   final AppDatabase db;
   final CompanyConfig company;
   ProductRepository({required this.db, required this.company});
@@ -21,6 +22,7 @@ class ProductRepository {
 
   /// Shelf order mirrors aladawyshop.com's default (الأكثر مبيعًا first):
   /// bestSellers lead, then everything else by store code as text.
+  @override
   Future<List<Product>> all() =>
       (_scoped()..orderBy([
             (t) =>
@@ -29,9 +31,11 @@ class ProductRepository {
           ]))
           .get();
 
+  @override
   Future<List<Product>> byCategory(String category) =>
       (_scoped()..where((t) => t.category.equals(category))).get();
 
+  @override
   Future<Product?> byCode(String code) =>
       (_scoped()..where((t) => t.code.equals(code))).getSingleOrNull();
 
@@ -39,11 +43,13 @@ class ProductRepository {
   /// money path resolves the whole cart in a single query instead of one
   /// `byCode` per line). Same tenant scoping BY CONSTRUCTION (`_scoped()`).
   /// Empty input short-circuits — no db hit.
+  @override
   Future<List<Product>> byCodes(List<String> codes) async {
     if (codes.isEmpty) return const [];
     return (_scoped()..where((t) => t.code.isIn(codes))).get();
   }
 
+  @override
   Future<int> count() async {
     final expr = db.products.id.count();
     final row =
@@ -56,11 +62,12 @@ class ProductRepository {
   }
 }
 
-class QuoteRepository {
+class QuoteRepository implements QuoteRepositoryContract {
   final AppDatabase db;
   final CompanyConfig company;
   QuoteRepository({required this.db, required this.company});
 
+  @override
   Future<List<Quote>> all() => (db.select(
     db.quotes,
     // B11-7: newest first — the recent-customer autocomplete ranks by recency.
@@ -69,6 +76,7 @@ class QuoteRepository {
           (t) => OrderingTerm.desc(t.createdAt),
         ])).get();
 
+  @override
   Future<Quote?> byId(String id) =>
       (db.select(db.quotes)..where(
             (t) => t.companyId.equals(company.companyId) & t.id.equals(id),
@@ -81,6 +89,7 @@ class QuoteRepository {
   /// / chat paging): `createdAt` alone is not unique — a batch of same-ms
   /// submissions would skip or duplicate rows across page boundaries, so
   /// the tie breaks on the id. `page(limit: n + 1)` is the has-more probe.
+  @override
   Future<List<Quote>> page({
     required int limit,
     int? beforeCreatedAtMs,
@@ -107,6 +116,7 @@ class QuoteRepository {
   /// B11-7: distinct non-blank customer names, NEWEST quote first — the
   /// quote page's recent-customer suggestions. In-memory dedup (history is
   /// small; a groupBy query buys nothing at this size).
+  @override
   Future<List<String>> distinctCustomerNames() async {
     final rows = await all();
     final seen = <String>{};
@@ -122,6 +132,7 @@ class QuoteRepository {
   /// (incl. outbox `failed` rows whose server row may not exist) stay
   /// untouched. Status values are pre-filtered by [QuoteLifecycleService];
   /// this method trusts them. Never touches the outbox table.
+  @override
   Future<void> writeServerStatuses(Map<String, String> statuses) async {
     if (statuses.isEmpty) return;
     await db.transaction(() async {
@@ -136,7 +147,7 @@ class QuoteRepository {
   }
 }
 
-class QuoteItemRepository {
+class QuoteItemRepository implements QuoteItemRepositoryContract {
   final AppDatabase db;
   final CompanyConfig company;
   final String Function() _newId;
@@ -146,6 +157,7 @@ class QuoteItemRepository {
     String Function()? newId,
   }) : _newId = newId ?? const Uuid().v4;
 
+  @override
   Future<String> add({
     required String quoteId,
     required String productId,
@@ -168,6 +180,7 @@ class QuoteItemRepository {
     return id;
   }
 
+  @override
   Future<List<QuoteItem>> byQuote(String quoteId) =>
       (db.select(db.quoteItems)..where(
             (t) =>
@@ -178,6 +191,7 @@ class QuoteItemRepository {
 
   /// Every quote item for the company — the batched input for list pages
   /// (TASK 34-P2: history groups this in memory instead of 1 query/quote).
+  @override
   Future<List<QuoteItem>> all() => (db.select(
     db.quoteItems,
   )..where((t) => t.companyId.equals(company.companyId))).get();
@@ -185,6 +199,7 @@ class QuoteItemRepository {
   /// SHOP-PERF P1: the batched input for ONE history window — items of ONLY
   /// the loaded quotes via a single `IN` query (the same batched shape the
   /// outbox read in [resolveQuoteSyncStates] uses). Empty ids = empty page.
+  @override
   Future<List<QuoteItem>> byQuotes(List<String> quoteIds) {
     if (quoteIds.isEmpty) return Future.value(const []);
     return (db.select(
