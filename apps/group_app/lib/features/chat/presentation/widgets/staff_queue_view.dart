@@ -85,13 +85,24 @@ class StaffQueueView extends StatelessWidget {
             ),
           )
         else
-          for (final c in queue)
-            _StaffTile(
-              conversation: c,
-              preview: previews[c.id],
-              userId: userId,
-              gateway: gateway,
-            ),
+          // CHAT-INBOX-VIRTUALIZE mirror: lazy build — shrinkWrap keeps the
+          // bounded-height section inside the outer ListView, which stays
+          // the pull-to-refresh scroll surface (drag test targets
+          // byType(ListView).first).
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: queue.length,
+            itemBuilder: (_, i) {
+              final c = queue[i];
+              return _StaffTile(
+                conversation: c,
+                preview: previews[c.id],
+                userId: userId,
+                gateway: gateway,
+              );
+            },
+          ),
       ],
     );
   }
