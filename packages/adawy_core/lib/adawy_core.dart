@@ -30,3 +30,4 @@ export 'src/sync/sync_schema.dart' show SyncSchemaDb, syncOutboxPushIdx;
 export 'src/sync/sync_engine.dart';
 export 'src/sync/sync_pull.dart';
 export 'src/sync/sync_transport.dart';
+export 'src/auth/admin_auth.dart';
