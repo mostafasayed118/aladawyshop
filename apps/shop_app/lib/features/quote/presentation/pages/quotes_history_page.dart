@@ -12,6 +12,7 @@ import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/data/repositories/repository_contracts.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/features/notifications/presentation/widgets/notifications_bell.dart';
 import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
@@ -367,6 +368,8 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
             icon: const Icon(Icons.table_view_rounded),
             onPressed: _exportCsv,
           ),
+          // NOTIF N-UI: the shared bell (cubit provided above the router).
+          const NotificationsBell(),
         ],
       ),
       body: FutureBuilder<List<_HistoryRow>>(

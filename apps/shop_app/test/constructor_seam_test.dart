@@ -27,6 +27,7 @@ import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/injection.dart';
 import 'fakes.dart';
+import 'notifications_test_support.dart';
 
 /// B4b-TEST: fake-injection coverage for the optional constructor seams
 /// landed on the 5 presentation widgets. Each dependency resolves as
@@ -218,6 +219,9 @@ void main() {
               if (cart != null) BlocProvider.value(value: cart),
               BlocProvider.value(value: catalog),
               if (sync != null) BlocProvider<SyncCubit>.value(value: sync),
+              // NOTIF N-UI harness patch: the catalog/history bell's
+              // provider (silent fake-backed cubit).
+              BlocProvider.value(value: silentCubitWithOwnDb()),
             ],
             child: child,
           ),
@@ -470,6 +474,10 @@ void main() {
     );
 
     final sync = makeSync(db, supplies);
+    // NOTIF N-UI harness patch: the catalog bell's provider (silent,
+    // closed before the harness db — addTearDown LIFO).
+    final notif = silentCubit(db);
+    addTearDown(notif.close);
     await t.pumpWidget(
       MaterialApp(
         locale: const Locale('ar'),
@@ -488,6 +496,9 @@ void main() {
               )..load(),
             ),
             BlocProvider.value(value: sync),
+            // NOTIF N-UI harness patch: the catalog bell's provider
+            // (closed before the harness db — addTearDown LIFO).
+            BlocProvider.value(value: notif),
           ],
           child: ShopCatalogPage(),
         ),

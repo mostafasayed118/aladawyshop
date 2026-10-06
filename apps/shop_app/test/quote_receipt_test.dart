@@ -25,6 +25,7 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/injection.dart';
 import 'fakes.dart';
+import 'notifications_test_support.dart';
 
 /// TASK SHOP-QUOTE-RETRY: records retry taps and holds the retry open on
 /// [gate] so the queued-while-retrying badge is observable. Engine
@@ -95,6 +96,9 @@ void main() {
               BlocProvider(
                 create: (_) => CartCubit(products: sl<ProductRepository>()),
               ),
+              // NOTIF N-UI harness patch: the history bell's provider
+              // (silent fake-backed cubit, fake-zone born).
+              BlocProvider.value(value: silentCubitWithOwnDb()),
             ],
             child: child,
           ),
@@ -134,6 +138,8 @@ void main() {
                 create: (_) =>
                     CatalogCubit(repo: sl<ProductRepository>())..load(),
               ),
+              // NOTIF N-UI harness patch: the history bell's provider.
+              BlocProvider.value(value: silentCubitWithOwnDb()),
             ],
             child: child,
           ),
@@ -736,9 +742,15 @@ void main() {
               path: '/home/quotes',
               // CATALOG-UX round 4: the page's name join reads through
               // CatalogCubit — the harness provides it like the shell does.
-              builder: (_, _) => BlocProvider(
-                create: (_) =>
-                    CatalogCubit(repo: sl<ProductRepository>())..load(),
+              builder: (_, _) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(
+                    create: (_) =>
+                        CatalogCubit(repo: sl<ProductRepository>())..load(),
+                  ),
+                  // NOTIF N-UI harness patch: the history bell's provider.
+                  BlocProvider.value(value: silentCubitWithOwnDb()),
+                ],
                 child: const QuotesHistoryPage(),
               ),
             ),

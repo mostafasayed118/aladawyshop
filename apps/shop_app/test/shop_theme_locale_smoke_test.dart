@@ -23,6 +23,7 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/injection.dart';
 import 'fakes.dart';
+import 'notifications_test_support.dart';
 
 /// CATALOG-UX round 5: EN + DARK smoke — the money pages render under the
 /// English locale and the dark theme with zero overflows (the RenderFlex
@@ -96,6 +97,8 @@ void main() {
                 create: (_) =>
                     CatalogCubit(repo: sl<ProductRepository>())..load(),
               ),
+              // NOTIF N-UI harness patch: the catalog/history bell's provider.
+              BlocProvider.value(value: silentCubit(db)),
             ],
             child: child,
           ),

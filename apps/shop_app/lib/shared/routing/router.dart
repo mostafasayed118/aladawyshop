@@ -23,6 +23,7 @@ import 'package:shop_app/features/quote/presentation/pages/cart_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.dart';
+import 'package:shop_app/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:shop_app/features/sync/presentation/widgets/sync_bootstrap.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
@@ -115,6 +116,13 @@ GoRouter buildShopRouter() => GoRouter(
       path: '/biometric',
       builder: (ctx, _) =>
           BiometricPage(onAuthenticated: () => ctx.go('/home')),
+    ),
+    // NOTIF N-UI: the notification center — a TOP-LEVEL pushed route
+    // (full-screen: the bottom nav stays behind) reading the app-level
+    // NotificationsCubit provided above the router (app.dart).
+    GoRoute(
+      path: '/notifications',
+      builder: (_, _) => const NotificationsPage(),
     ),
     StatefulShellRoute.indexedStack(
       builder: (_, _, shell) => MultiBlocProvider(

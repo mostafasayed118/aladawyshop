@@ -496,12 +496,17 @@ const _pinnedShopGetters = <String>{
   'searchQuotes',
   'shopCoachCategorySwitcher',
   'shopFilters',
+  'shopMarkAllRead',
   'shopNavAccount',
   'shopNavCart',
   'shopNavHome',
   'shopNavInvoices',
   'shopNavStore',
   'shopNoResults',
+  'shopNotifQuoteSubmitted',
+  'shopNotifYesterday',
+  'shopNotifications',
+  'shopNotificationsEmpty',
   'shopQuoteReceiptFailed',
   'shopQuoteReceiptQueued',
   'shopQuoteReceiptSynced',
@@ -544,7 +549,7 @@ const _pinnedCountAppStrings = 60;
 const _pinnedCountGroup = 84;
 const _pinnedCountPack = 137;
 const _pinnedCountPrint = 85;
-const _pinnedCountShop = 98;
+const _pinnedCountShop = 103;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -1563,6 +1568,8 @@ String _invoke(AppStrings s, String name) {
       return s.shopCoachCategorySwitcher;
     case 'shopFilters':
       return s.shopFilters;
+    case 'shopMarkAllRead':
+      return s.shopMarkAllRead;
     case 'shopNavAccount':
       return s.shopNavAccount;
     case 'shopNavCart':
@@ -1575,6 +1582,14 @@ String _invoke(AppStrings s, String name) {
       return s.shopNavStore;
     case 'shopNoResults':
       return s.shopNoResults;
+    case 'shopNotifQuoteSubmitted':
+      return s.shopNotifQuoteSubmitted;
+    case 'shopNotifYesterday':
+      return s.shopNotifYesterday;
+    case 'shopNotifications':
+      return s.shopNotifications;
+    case 'shopNotificationsEmpty':
+      return s.shopNotificationsEmpty;
     case 'shopQuoteReceiptFailed':
       return s.shopQuoteReceiptFailed;
     case 'shopQuoteReceiptQueued':

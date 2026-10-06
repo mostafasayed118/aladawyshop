@@ -18,6 +18,7 @@ import 'package:shop_app/features/catalog/services/voice_search_recognizer.dart'
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
+import 'notifications_test_support.dart';
 
 /// TASK T3: voice search — the mic entry fills the EXISTING search field and
 /// rides the same debounced typed-search path; denial explains + offers the
@@ -69,6 +70,8 @@ void main() {
         BlocProvider.value(value: CartCubit()),
         BlocProvider.value(value: cubit),
         BlocProvider.value(value: makeSync()),
+        // NOTIF N-UI harness patch: the catalog bell's provider.
+        BlocProvider.value(value: silentCubitWithOwnDb()),
       ],
       child: ShopCatalogPage(voiceRecognizer: () => mic),
     ),

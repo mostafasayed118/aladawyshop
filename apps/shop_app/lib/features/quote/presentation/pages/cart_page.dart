@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/features/notifications/presentation/widgets/notifications_bell.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/shared/domain/pricing.dart';
 
@@ -21,7 +22,11 @@ class CartPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final str = context.str;
     return Scaffold(
-      appBar: AdawyAppBar(title: str.shopNavCart),
+      appBar: AdawyAppBar(
+        title: str.shopNavCart,
+        // NOTIF N-UI: the shared bell (cubit provided above the router).
+        actions: const [NotificationsBell()],
+      ),
       body: BlocBuilder<CartCubit, CartState>(
         builder: (context, cart) {
           if (cart.lines.isEmpty) {

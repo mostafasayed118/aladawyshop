@@ -455,4 +455,18 @@ extension ShopStrings on AppStrings {
   String get shopNavCart => isAr ? 'السلة' : 'Cart';
   String get shopNavInvoices => isAr ? 'الفواتير' : 'Invoices';
   String get shopNavAccount => isAr ? 'حسابي' : 'Account';
+
+  // ── NOTIF N-UI (2026-10-06): the notification center + app-bar bell ──
+  // The bell tooltip + center AppBar title.
+  String get shopNotifications => isAr ? 'الإشعارات' : 'Notifications';
+  String get shopNotificationsEmpty =>
+      isAr ? 'مفيش إشعارات لسه' : 'No notifications yet';
+  // Center AppBar TextButton (visible only while unreadCount > 0).
+  String get shopMarkAllRead => isAr ? 'تحديد الكل كمقروء' : 'Mark all read';
+  // The quote_submitted row title (phase 1's only producer type).
+  String get shopNotifQuoteSubmitted => isAr ? 'عرض جديد' : 'New quote';
+  // Day-group header — today reuses historyToday and older groups reuse
+  // monthHeader; yesterday is the one date word the grouping needs that
+  // no getter carried.
+  String get shopNotifYesterday => isAr ? 'أمس' : 'Yesterday';
 }

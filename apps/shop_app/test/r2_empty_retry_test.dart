@@ -19,6 +19,7 @@ import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.d
 import 'package:shop_app/features/quote/services/quote_lifecycle_service.dart';
 import 'package:shop_app/injection.dart';
 import 'fakes.dart';
+import 'notifications_test_support.dart';
 
 /// UI-KIT-R1 adoption gates on the quotes history page (R2 wiring):
 /// the FutureBuilder error surface carries the shared AdawyErrorRetryRow
@@ -50,8 +51,14 @@ void main() {
       routes: [
         GoRoute(
           path: '/home/quotes',
-          builder: (_, _) => BlocProvider(
-            create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load(),
+          builder: (_, _) => MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load(),
+              ),
+              // NOTIF N-UI harness patch: the history bell's provider.
+              BlocProvider.value(value: silentCubit(db)),
+            ],
             child: child,
           ),
         ),

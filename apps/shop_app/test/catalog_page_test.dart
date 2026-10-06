@@ -24,6 +24,7 @@ import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
 import 'package:shop_app/features/quote/services/most_ordered_query.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
+import 'notifications_test_support.dart';
 
 /// T8 gate: catalog widget test — grid renders, chip filters, search filters,
 /// wholesale toggle reprices instantly, card tap `push`es detail (Back pops).
@@ -80,6 +81,10 @@ void main() {
         BlocProvider.value(value: cart),
         BlocProvider.value(value: cubit),
         BlocProvider.value(value: sync),
+        // NOTIF N-UI harness patch (N2/N3 lesson): the AppBar bell made the
+        // NotificationsCubit provider a hard harness requirement — silent
+        // fake-backed cubit (badge stays 0), fake-zone born.
+        BlocProvider.value(value: silentCubitWithOwnDb()),
       ],
       child: ShopCatalogPage(
         coachMarkStore: coachStore,
@@ -228,6 +233,8 @@ void main() {
                     CatalogCubit(repo: sl<ProductRepository>())..load(),
               ),
               BlocProvider(create: (_) => makeSync()),
+              // NOTIF N-UI harness patch: the catalog bell's provider.
+              BlocProvider.value(value: silentCubitWithOwnDb()),
             ],
             child: child,
           ),
@@ -407,6 +414,8 @@ void main() {
                     CatalogCubit(repo: sl<ProductRepository>())..load(),
               ),
               BlocProvider(create: (_) => makeSync()),
+              // NOTIF N-UI harness patch: the catalog bell's provider.
+              BlocProvider.value(value: silentCubitWithOwnDb()),
             ],
             child: child,
           ),

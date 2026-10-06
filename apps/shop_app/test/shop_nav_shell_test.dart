@@ -19,6 +19,8 @@ import 'package:shop_app/features/quote/presentation/pages/cart_page.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/shared/routing/shop_shell.dart';
 
+import 'notifications_test_support.dart';
+
 /// NAV N3 smoke tests: the shop's first bottom-nav shell + the two NEW
 /// branch pages (/cart, /account). The shell shape mirrors the production
 /// router (StatefulShellRoute.indexedStack + [ShopShell]); branch bodies are
@@ -61,6 +63,9 @@ void main() {
               BlocProvider.value(
                 value: CatalogCubit(repo: sl<ProductRepository>()),
               ),
+              // NOTIF N-UI harness patch (disclosed): the tab pages'
+              // AppBar bell needs the NotificationsCubit provider.
+              BlocProvider.value(value: silentCubitWithOwnDb()),
             ],
             child: ShopShell(shell: shell),
           ),

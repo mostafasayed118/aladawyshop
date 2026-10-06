@@ -19,6 +19,7 @@ import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
+import 'notifications_test_support.dart';
 
 /// R3 test session: the `shop-product-<code>` Hero tag must exist at BOTH
 /// flight ends — the shelf card (start) and the detail page's photo (end) —
@@ -62,6 +63,8 @@ void main() {
                     CatalogCubit(repo: sl<ProductRepository>())..load(),
               ),
               BlocProvider(create: (_) => _makeSync(db, supplies)),
+              // NOTIF N-UI harness patch: the catalog bell's provider.
+              BlocProvider.value(value: silentCubitWithOwnDb()),
             ],
             child: child,
           ),
@@ -146,6 +149,8 @@ void main() {
                     CatalogCubit(repo: sl<ProductRepository>())..load(),
               ),
               BlocProvider(create: (_) => _makeSync(db, supplies)),
+              // NOTIF N-UI harness patch: the catalog bell's provider.
+              BlocProvider.value(value: silentCubitWithOwnDb()),
             ],
             child: child,
           ),

@@ -21,6 +21,7 @@ import 'package:shop_app/features/quote/services/quote_lifecycle_service.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'package:shop_app/injection.dart';
 import 'fakes.dart';
+import 'notifications_test_support.dart';
 
 /// TASK QUOTES-LIFECYCLE: the read-back that teaches the local quote history
 /// the server lifecycle (sent→confirmed→ordered→cancelled). (a) service over
@@ -57,8 +58,14 @@ void main() {
           path: '/home/quotes',
           // CATALOG-UX round 4: the page's name join reads through
           // CatalogCubit — the harness provides it like the shell does.
-          builder: (_, _) => BlocProvider(
-            create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load(),
+          builder: (_, _) => MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load(),
+              ),
+              // NOTIF N-UI harness patch: the history bell's provider.
+              BlocProvider.value(value: silentCubit(db)),
+            ],
             child: child,
           ),
         ),

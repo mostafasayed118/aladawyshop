@@ -12,6 +12,7 @@ import 'package:app_settings/app_settings.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/voice_search_cubit.dart';
 import 'package:shop_app/features/catalog/services/voice_search_recognizer.dart';
+import 'package:shop_app/features/notifications/presentation/widgets/notifications_bell.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/most_ordered.dart';
 import 'package:shop_app/features/quote/services/most_ordered_query.dart';
@@ -190,6 +191,9 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                   ),
                 ),
                 const _CartAppBarAction(),
+                // NOTIF N-UI: the shared bell (cubit provided above the
+                // router).
+                const NotificationsBell(),
               ],
             ),
             tuneTooltip: str.shopFilters,

@@ -21,6 +21,7 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/injection.dart';
 import 'fakes.dart';
+import 'notifications_test_support.dart';
 
 /// CATALOG-UX round 3: viewport sweep — the money pages (quote, receipt,
 /// history) render with zero overflows at the real phone sizes (390, 430)
@@ -86,8 +87,14 @@ void main() {
       routes: [
         GoRoute(
           path: '/p',
-          builder: (_, _) => BlocProvider(
-            create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load(),
+          builder: (_, _) => MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load(),
+              ),
+              // NOTIF N-UI harness patch: the history bell's provider.
+              BlocProvider.value(value: silentCubit(db)),
+            ],
             child: child,
           ),
         ),

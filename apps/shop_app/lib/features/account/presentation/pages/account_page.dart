@@ -7,6 +7,7 @@ import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:shop_app/features/notifications/presentation/widgets/notifications_bell.dart';
 import 'package:shop_app/injection.dart';
 
 /// Session reader result: whether a REAL Supabase session is stored and the
@@ -92,7 +93,11 @@ class _AccountPageState extends State<AccountPage> {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AdawyAppBar(title: str.shopNavAccount),
+      // NOTIF N-UI: the shared bell (cubit provided above the router).
+      appBar: AdawyAppBar(
+        title: str.shopNavAccount,
+        actions: const [NotificationsBell()],
+      ),
       body: Center(
         child: _loading
             ? const CircularProgressIndicator()
