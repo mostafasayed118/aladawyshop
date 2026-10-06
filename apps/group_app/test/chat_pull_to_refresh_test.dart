@@ -1,4 +1,5 @@
 import 'package:adawy_auth/adawy_auth.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:dartz/dartz.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -128,8 +129,8 @@ void main() {
 
       await tester.tap(
         find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text('Chat'),
+          of: find.byType(AdawyBottomNav),
+          matching: find.byIcon(Icons.chat_bubble_outline_rounded),
         ),
       );
       await tester.pump(const Duration(milliseconds: 400));

@@ -164,23 +164,23 @@ class _GroupShell extends StatelessWidget {
     final str = context.str;
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (i) => _onDestinationSelected(context, i),
+      bottomNavigationBar: AdawyBottomNav(
+        currentIndex: shell.currentIndex,
+        onTap: (i) => _onDestinationSelected(context, i),
         destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home_rounded),
+          AdawyNavDestination(
+            icon: Icons.home_outlined,
+            selectedIcon: Icons.home_rounded,
             label: str.groupNavHome,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.apartment_outlined),
-            selectedIcon: const Icon(Icons.apartment_rounded),
+          AdawyNavDestination(
+            icon: Icons.apartment_outlined,
+            selectedIcon: Icons.apartment_rounded,
             label: str.groupNavCompanies,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.chat_bubble_outline_rounded),
-            selectedIcon: const Icon(Icons.chat_bubble_rounded),
+          AdawyNavDestination(
+            icon: Icons.chat_bubble_outline_rounded,
+            selectedIcon: Icons.chat_bubble_rounded,
             label: str.groupNavChat,
           ),
         ],

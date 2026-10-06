@@ -1,4 +1,5 @@
 import 'package:adawy_auth/adawy_auth.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -89,9 +90,11 @@ void main() {
     );
   }
 
+  // AdawyBottomNav renders the label only on the ACTIVE capsule — tap by
+  // the destination's icon, scoped to the bar.
   Finder chatTab() => find.descendant(
-    of: find.byType(NavigationBar),
-    matching: find.text('Chat'),
+    of: find.byType(AdawyBottomNav),
+    matching: find.byIcon(Icons.chat_bubble_outline_rounded),
   );
 
   testWidgets('chat tab signed-out: sheet → login page → signed-in view', (

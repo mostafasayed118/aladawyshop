@@ -1,4 +1,5 @@
 import 'package:adawy_l10n/app_strings.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -36,9 +37,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1700));
   }
 
-  Finder navLabel(String label) => find.descendant(
-    of: find.byType(NavigationBar),
-    matching: find.text(label),
+  // AdawyBottomNav renders the label only on the ACTIVE capsule — tap by
+  // the destination's icon, scoped to the bar (page content can repeat it).
+  Finder navTab(IconData icon) => find.descendant(
+    of: find.byType(AdawyBottomNav),
+    matching: find.byIcon(icon),
   );
 
   testWidgets('home renders every section from the bundled content (EN)', (
@@ -71,7 +74,7 @@ void main() {
     await pumpToEN(tester);
     final str = AppStrings('en');
 
-    await tester.tap(navLabel(str.groupNavCompanies));
+    await tester.tap(navTab(Icons.apartment_outlined).last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
@@ -115,7 +118,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     final str = AppStrings('en');
 
-    await tester.tap(navLabel(str.groupNavCompanies));
+    await tester.tap(navTab(Icons.apartment_outlined).last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
 

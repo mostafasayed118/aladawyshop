@@ -1,4 +1,5 @@
 import 'package:adawy_l10n/app_strings.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,21 +30,30 @@ void main() {
     await initDI(supabaseOverride: testSupabase);
   });
 
-  Future<void> sweepTabs(WidgetTester tester, AppStrings str) async {
-    Finder navLabel(String label) => find.descendant(
-      of: find.byType(NavigationBar),
-      matching: find.text(label),
+  // AdawyBottomNav renders the label only on the ACTIVE capsule — tap by
+  // the destination's icon (either state), scoped to the bar (page content
+  // can repeat the same icons).
+  Future<void> sweepTabs(WidgetTester tester) async {
+    Finder navTab((IconData, IconData, String) tab) => find.descendant(
+      of: find.byType(AdawyBottomNav),
+      matching: find.byWidgetPredicate(
+        (w) => w is Icon && (w.icon == tab.$1 || w.icon == tab.$2),
+      ),
     );
-    for (final nav in [
-      str.groupNavHome,
-      str.groupNavCompanies,
-      str.groupNavChat,
+    for (final tab in [
+      (Icons.home_rounded, Icons.home_outlined, 'home'),
+      (Icons.apartment_rounded, Icons.apartment_outlined, 'companies'),
+      (
+        Icons.chat_bubble_rounded,
+        Icons.chat_bubble_outline_rounded,
+        'chat',
+      ),
     ]) {
-      await tester.tap(navLabel(nav));
+      await tester.tap(navTab(tab).last);
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(tester.takeException(), isNull, reason: 'overflow on tab "$nav"');
-      if (nav == str.groupNavChat) {
+      expect(tester.takeException(), isNull, reason: 'overflow on tab "${tab.$3}"');
+      if (tab.$3 == 'chat') {
         // G4a: the signed-out chat tab auto-opens the auth bottom sheet —
         // dismiss it (barrier tap) so the sweep can continue.
         await tester.tapAt(const Offset(10, 10));
@@ -77,7 +87,7 @@ void main() {
     expect(find.text('Adawy Group'), findsWidgets);
     expect(find.text(str.groupStatsSection), findsOneWidget);
 
-    await sweepTabs(tester, str);
+    await sweepTabs(tester);
 
     // Ended on Chat: the signed-out gate is on screen (G4a scope 3 —
     // the sheet auto-opened and was dismissed by the sweep).
@@ -104,7 +114,7 @@ void main() {
     final scaffold = tester.element(find.byType(Scaffold).first);
     expect(Theme.of(scaffold).brightness, Brightness.dark);
 
-    await sweepTabs(tester, AppStrings('ar'));
+    await sweepTabs(tester);
     expect(find.text(AppStrings('ar').groupAuthSignedOutTitle), findsOneWidget);
     expect(find.text(AppStrings('ar').groupAuthLoginCta), findsOneWidget);
   });
