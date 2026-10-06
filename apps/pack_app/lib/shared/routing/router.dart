@@ -17,6 +17,8 @@ import '../../features/contact/data/contact_repository.dart';
 import '../../features/contact/presentation/cubit/contact_cubit.dart';
 import '../../features/contact/presentation/pages/contact_screen.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/notifications/presentation/cubit/pack_notifications_cubit.dart';
+import '../../features/notifications/presentation/pages/pack_notifications_page.dart';
 import '../../injection.dart';
 
 /// App shell: [AdawyBottomNav] over an IndexedStack (tab state kept).
@@ -103,6 +105,20 @@ GoRouter buildPackRouter() => GoRouter(
         AdminQuotesScreen(
           repo: sl<PackAdminRepository>(),
           auth: sl<PackAdminAuth>(),
+        ),
+      ),
+    ),
+    // NOTIF 2B-2: the admin notification center — pushed TOP-LEVEL too
+    // (the /admin precedent, not a shell branch), riding the SAME app-level
+    // cubit singleton the About bell shares (BlocProvider.value over the
+    // get_it lazySingleton).
+    GoRoute(
+      path: '/notifications',
+      pageBuilder: (_, s) => pushTransition(
+        s,
+        BlocProvider.value(
+          value: sl<PackNotificationsCubit>(),
+          child: const PackNotificationsPage(),
         ),
       ),
     ),

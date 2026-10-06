@@ -11,6 +11,8 @@ import 'features/builder/data/pack_api_client.dart';
 import 'features/builder/data/pack_repository.dart';
 import 'features/contact/data/contact_repository.dart';
 import 'features/contact/data/remote_contact_repository.dart';
+import 'features/notifications/data/pack_notifications_repository.dart';
+import 'features/notifications/presentation/cubit/pack_notifications_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -87,5 +89,27 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
       repository: sl<PackAdminRepository>(),
       writer: sl<XlsxWriter>(),
     ),
+  );
+  // NOTIF 2B-2: the live-read admin notification inbox — ONE repository
+  // (house PostgREST shape, own /rest/v1 Dio mirroring the admin repo
+  // above) + ONE cubit lazily shared by the About bell and the pushed
+  // /notifications center via BlocProvider.value (a get_it lazySingleton
+  // is the single instance; AdawyAppShell offers no provider insertion
+  // point and adawy_ui is out of scope). Token rides the SAME
+  // PackAdminAuth.accessToken tear-off as the admin repo (line-81
+  // pattern).
+  sl.registerLazySingleton<PackNotificationsRepository>(
+    () => PackNotificationsRepository(
+      dio: DioFactory.create(
+        company: sl<CompanyConfig>(),
+        secureStorage: sl<SecureStorageService>(),
+        baseUrl: '${sl<SupabaseConfig>().url}/rest/v1',
+        apiKey: sl<SupabaseConfig>().anonKey,
+      ),
+      tokenProvider: () => sl<PackAdminAuth>().accessToken(),
+    ),
+  );
+  sl.registerLazySingleton<PackNotificationsCubit>(
+    () => PackNotificationsCubit(repository: sl<PackNotificationsRepository>()),
   );
 }

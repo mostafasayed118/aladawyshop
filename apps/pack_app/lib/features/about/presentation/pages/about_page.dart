@@ -1,11 +1,15 @@
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pack_app/shared/data/pack_asset_prefixes.dart';
 
+import '../../../../injection.dart';
 import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/pack_models.dart';
+import '../../../notifications/presentation/cubit/pack_notifications_cubit.dart';
+import '../../../notifications/presentation/widgets/pack_notifications_bell.dart';
 
 part 'about_page_cards.dart';
 
@@ -21,7 +25,24 @@ class AboutPage extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final tt = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AdawyAppBar(title: str.packNavAbout),
+      appBar: AdawyAppBar(
+        title: str.packNavAbout,
+        // NOTIF 2B-2: the notifications bell lives HERE (About), not on
+        // home — this page hosts the admin console's discreet entry
+        // (packAdminEntry → /admin below), so it is the admin's surface;
+        // home is the public marketing page. Guard: tests compose PackApp
+        // without initDI (router's PackRepository precedent) — a
+        // unregistered locator renders nothing, the real app always has
+        // the registration. The bell itself renders nothing while
+        // signed-out (its own cubit posture).
+        actions: [
+          if (sl.isRegistered<PackNotificationsCubit>())
+            BlocProvider.value(
+              value: sl<PackNotificationsCubit>(),
+              child: const PackNotificationsBell(),
+            ),
+        ],
+      ),
       // Long-form page — capped at the wide breakpoint instead of stretching.
       body: AdawyContentWidth(
         child: SingleChildScrollView(
