@@ -26,7 +26,7 @@ void main() {
       useTallView(t);
       await t.pumpWidget(const PackApp());
       await t.pump(const Duration(milliseconds: 100));
-      await t.tap(find.text(AppStrings('ar').packNavCatalog));
+      await t.tap(find.byIcon(Icons.inventory_2_outlined).last);
       await t.pump(const Duration(milliseconds: 300));
       await t.pump(const Duration(milliseconds: 100));
 

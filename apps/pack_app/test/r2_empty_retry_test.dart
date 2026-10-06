@@ -197,7 +197,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const PackApp());
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text(str.packNavCatalog));
+    await tester.tap(find.byIcon(Icons.inventory_2_outlined).last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
 

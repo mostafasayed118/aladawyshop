@@ -13,7 +13,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const PackApp());
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text(AppStrings('ar').packNavAbout));
+    await tester.tap(find.byIcon(Icons.info_outline_rounded).last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
   }

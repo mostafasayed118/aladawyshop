@@ -1,4 +1,5 @@
 import 'package:adawy_l10n/app_strings.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pack_app/app.dart';
@@ -43,7 +44,7 @@ void main() {
     useTallView(tester);
     await tester.pumpWidget(const PackApp());
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text(str.packNavContact).last);
+    await tester.tap(find.byIcon(Icons.mail_outline_rounded).last);
     // Never pumpAndSettle (marquee ticker) — double-pump the tab transition.
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
@@ -71,7 +72,16 @@ void main() {
     tester,
   ) async {
     await pumpContact(tester);
-    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    // One Tooltip per destination = 5 destinations (icon count is NOT
+    // stable: the capsule's AnimatedSwitcher keeps outgoing children for
+    // the 250ms transition, which outlives the test's pumps).
+    expect(
+      find.descendant(
+        of: find.byType(AdawyBottomNav),
+        matching: find.byType(Tooltip),
+      ),
+      findsNWidgets(5),
+    );
     expect(find.text(str.packContactHeading), findsOneWidget);
     expect(field(str.packContactFieldName), findsOneWidget);
     expect(field(str.packContactFieldEmail), findsOneWidget);
@@ -134,7 +144,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
-    final nav = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(nav.selectedIndex, 0);
+    // Home destination active: its filled icon renders in the nav capsule.
+    expect(find.byIcon(Icons.home_rounded), findsOneWidget);
   });
 }

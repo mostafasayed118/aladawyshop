@@ -21,15 +21,23 @@ void main() {
   tearDown(sl.reset);
 
   // Never pumpAndSettle — the partner marquee ticker repeats forever.
-  Future<void> sweepTabs(WidgetTester tester, AppStrings str) async {
-    for (final nav in [
-      str.packNavHome,
-      str.packNavCatalog,
-      str.packNavBuilder,
-      str.packNavContact,
-      str.packNavAbout,
+  // AdawyBottomNav renders the label only on the ACTIVE capsule — tap by
+  // the destination's icon (either state) instead.
+  Future<void> sweepTabs(WidgetTester tester) async {
+    for (final tab in [
+      (Icons.home_rounded, Icons.home_outlined),
+      (Icons.inventory_2_rounded, Icons.inventory_2_outlined),
+      (Icons.tune_rounded, Icons.tune_outlined),
+      (Icons.mail_rounded, Icons.mail_outline_rounded),
+      (Icons.info_rounded, Icons.info_outline_rounded),
     ]) {
-      await tester.tap(find.text(nav).last);
+      await tester.tap(
+        find
+            .byWidgetPredicate(
+              (w) => w is Icon && (w.icon == tab.$1 || w.icon == tab.$2),
+            )
+            .last,
+      );
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -54,7 +62,7 @@ void main() {
     expect(find.text('Packaging the future'), findsOneWidget);
     expect(find.text(str.packCtaQuote), findsOneWidget);
 
-    await sweepTabs(tester, str);
+    await sweepTabs(tester);
 
     // Ended on the About tab: its EN section headers must be present.
     expect(find.text(str.packAboutStoryTitle), findsOneWidget);
@@ -82,7 +90,7 @@ void main() {
     expect(Theme.of(scaffold).brightness, Brightness.dark);
 
     final str = AppStrings('ar');
-    await sweepTabs(tester, str);
+    await sweepTabs(tester);
     expect(find.text(str.packAboutStoryTitle), findsOneWidget);
   });
 
@@ -100,7 +108,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     final str = AppStrings('en');
-    await tester.tap(find.text(str.packNavCatalog).last);
+    await tester.tap(find.byIcon(Icons.inventory_2_outlined).last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
 

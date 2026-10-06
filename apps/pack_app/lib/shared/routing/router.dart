@@ -19,7 +19,7 @@ import '../../features/contact/presentation/pages/contact_screen.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../injection.dart';
 
-/// App shell: bottom NavigationBar over an IndexedStack (tab state kept).
+/// App shell: [AdawyBottomNav] over an IndexedStack (tab state kept).
 /// Tabs: home, catalog, builder, about, contact. Detail screens (product)
 /// and the admin console join as pushed routes.
 ///
@@ -131,34 +131,34 @@ class _PackShell extends StatelessWidget {
     final str = context.str;
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (i) =>
+      bottomNavigationBar: AdawyBottomNav(
+        currentIndex: shell.currentIndex,
+        onTap: (i) =>
             shell.goBranch(i, initialLocation: i == shell.currentIndex),
         destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home_rounded),
+          AdawyNavDestination(
+            icon: Icons.home_outlined,
+            selectedIcon: Icons.home_rounded,
             label: str.packNavHome,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.inventory_2_outlined),
-            selectedIcon: const Icon(Icons.inventory_2_rounded),
+          AdawyNavDestination(
+            icon: Icons.inventory_2_outlined,
+            selectedIcon: Icons.inventory_2_rounded,
             label: str.packNavCatalog,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.tune_outlined),
-            selectedIcon: const Icon(Icons.tune_rounded),
+          AdawyNavDestination(
+            icon: Icons.tune_outlined,
+            selectedIcon: Icons.tune_rounded,
             label: str.packNavBuilder,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.info_outline_rounded),
-            selectedIcon: const Icon(Icons.info_rounded),
+          AdawyNavDestination(
+            icon: Icons.info_outline_rounded,
+            selectedIcon: Icons.info_rounded,
             label: str.packNavAbout,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.mail_outline_rounded),
-            selectedIcon: const Icon(Icons.mail_rounded),
+          AdawyNavDestination(
+            icon: Icons.mail_outline_rounded,
+            selectedIcon: Icons.mail_rounded,
             label: str.packNavContact,
           ),
         ],

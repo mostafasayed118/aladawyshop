@@ -49,8 +49,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pump(const Duration(milliseconds: 100));
 
-    final str = AppStrings('ar');
-    await tester.tap(find.text(str.packNavCatalog));
+    await tester.tap(find.byIcon(Icons.inventory_2_outlined).last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
 

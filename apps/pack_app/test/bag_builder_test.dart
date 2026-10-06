@@ -476,7 +476,7 @@ void main() {
       useTallView(tester);
       await tester.pumpWidget(const PackApp());
       await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(find.text(str.packNavCatalog));
+      await tester.tap(find.byIcon(Icons.inventory_2_outlined).last);
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
       // The product name also matches a category chip label; tap the card.
