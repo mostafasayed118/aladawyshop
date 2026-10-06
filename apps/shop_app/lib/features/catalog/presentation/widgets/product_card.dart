@@ -313,7 +313,14 @@ class _ProductCardState extends State<ProductCard> {
                   Text(
                     displayName,
                     style: tt.titleSmall,
-                    maxLines: 2,
+                    // CARD-UX DEVICE FIX (owner screenshot: photos came out
+                    // one-big-one-small): the photo inside Expanded+
+                    // AspectRatio sizes from the cell's REMAINING height —
+                    // a 2-line name stole height and shrank the photo.
+                    // ONE name line everywhere = identical text-block
+                    // height = identical photo size on every card (the
+                    // full name lives on the detail page).
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   )
                 else
@@ -335,7 +342,9 @@ class _ProductCardState extends State<ProductCard> {
                         TextSpan(text: displayName.substring(queryRange.$2)),
                       ],
                     ),
-                    maxLines: 2,
+                    // CARD-UX DEVICE FIX: one name line everywhere (same
+                    // photo-size contract as the plain branch above).
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 // 2026-10-06: minimal floor gap so the name and code lines can
