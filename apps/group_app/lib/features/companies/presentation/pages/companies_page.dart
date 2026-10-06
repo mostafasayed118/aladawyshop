@@ -165,11 +165,24 @@ class _CompanyArt extends StatelessWidget {
     if (asset == null) {
       return Icon(Icons.domain_rounded, size: 56, color: scheme.secondary);
     }
-    return Image.asset(
-      asset,
-      fit: BoxFit.contain,
-      errorBuilder: (_, _, _) =>
-          Icon(Icons.domain_rounded, size: 56, color: scheme.secondary),
+    return LayoutBuilder(
+      builder: (context, constraints) => Image.asset(
+        asset,
+        fit: BoxFit.contain,
+        // Decode at display size (cell width × DPR) — the bundled 600×600
+        // webp masters decode full-size otherwise (PERF1 P-2).
+        cacheWidth: _cacheWidth(context, constraints.maxWidth),
+        errorBuilder: (_, _, _) =>
+            Icon(Icons.domain_rounded, size: 56, color: scheme.secondary),
+      ),
     );
+  }
+
+  /// Decode budget: layout width × DPR, clamped to the bundled masters'
+  /// native 600px (house pattern — catalog product_card.dart).
+  int _cacheWidth(BuildContext context, double width) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    if (!width.isFinite || !dpr.isFinite || dpr <= 0) return 600;
+    return (width * dpr).round().clamp(1, 600);
   }
 }

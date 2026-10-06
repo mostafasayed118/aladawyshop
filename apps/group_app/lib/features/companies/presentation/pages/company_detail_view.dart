@@ -136,6 +136,14 @@ class _DetailBody extends StatelessWidget {
     required this.companyNames,
   });
 
+  /// Decode budget: layout width × DPR, clamped to the bundled masters'
+  /// native 600px (house pattern — catalog product_card.dart).
+  int _cacheWidth(BuildContext context, double width) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    if (!width.isFinite || !dpr.isFinite || dpr <= 0) return 600;
+    return (width * dpr).round().clamp(1, 600);
+  }
+
   @override
   Widget build(BuildContext context) {
     final str = context.str;
@@ -246,12 +254,18 @@ class _DetailBody extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: ClipRRect(
               borderRadius: AppRadius.lgAll,
-              child: Image.asset(
-                company.imageAsset!,
-                height: 180,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              child: LayoutBuilder(
+                builder: (context, constraints) => Image.asset(
+                  company.imageAsset!,
+                  height: 180,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  // Decode at display size (layout width × DPR) — the
+                  // bundled 600×600 webp masters decode full-size
+                  // otherwise (PERF1 P-2).
+                  cacheWidth: _cacheWidth(context, constraints.maxWidth),
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
               ),
             ),
           ),

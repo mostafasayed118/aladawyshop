@@ -113,6 +113,9 @@ class _CompanyBadge extends StatelessWidget {
           width: size,
           height: size,
           fit: BoxFit.cover,
+          // Decode at display size (badge size × DPR) — the bundled 600×600
+          // webp masters decode full-size otherwise (PERF1 P-2).
+          cacheWidth: _cacheWidth(context),
           errorBuilder: (_, _, _) => _fallback(scheme),
         ),
       );
@@ -120,6 +123,14 @@ class _CompanyBadge extends StatelessWidget {
       inner = _fallback(scheme);
     }
     return inner;
+  }
+
+  /// Decode budget: display size × DPR, clamped to the bundled masters'
+  /// native 600px (house pattern — catalog product_card.dart).
+  int _cacheWidth(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    if (!dpr.isFinite || dpr <= 0) return 600;
+    return (size * dpr).round().clamp(1, 600);
   }
 
   Widget _fallback(ColorScheme scheme) => Container(
