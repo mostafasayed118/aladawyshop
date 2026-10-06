@@ -24,15 +24,24 @@ class _DetailSkeleton extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             FractionallySizedBox(
               widthFactor: 0.6,
-              child: Container(height: 18, color: Theme.of(context).colorScheme.surfaceContainerHighest),
+              child: Container(
+                height: 18,
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             FractionallySizedBox(
               widthFactor: 0.4,
-              child: Container(height: 12, color: Theme.of(context).colorScheme.surfaceContainerHighest),
+              child: Container(
+                height: 12,
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Container(height: 120, color: Theme.of(context).colorScheme.surfaceContainerHighest),
+            Container(
+              height: 120,
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            ),
           ],
         ),
       ),
@@ -75,9 +84,7 @@ class _DetailNotFound extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               '#$code',
-              style: tt.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
+              style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.md),
             FilledButton.tonal(
@@ -142,8 +149,11 @@ class _DetailLoaded extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.xl),
           children: [
-            _DetailHeaderCard(p: p, accent: accent, onOpenViewer: onOpenViewer)
-                .animate().fadeIn().slideY(begin: 0.06, end: 0),
+            _DetailHeaderCard(
+              p: p,
+              accent: accent,
+              onOpenViewer: onOpenViewer,
+            ).animate().fadeIn().slideY(begin: 0.06, end: 0),
             const SizedBox(height: AppSpacing.md),
             _DetailPriceCard(p: p, accent: accent, cheaper: cheaper),
             const SizedBox(height: AppSpacing.md),
@@ -249,10 +259,7 @@ class _DetailHeaderCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                ).animate().scale(
-                  duration: 450.ms,
-                  curve: Curves.easeOutBack,
-                ),
+                ).animate().scale(duration: 450.ms, curve: Curves.easeOutBack),
               ),
             ),
           ),
@@ -264,9 +271,7 @@ class _DetailHeaderCard extends StatelessWidget {
           ),
           Text(
             '#${p.code} • ${str.categoryLabel(p.category)} • ${str.unitLabel(p.unit)}',
-            style: tt.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
+            style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
           if (p.bestSeller || p.isNew || p.isWholesaleItem) ...[

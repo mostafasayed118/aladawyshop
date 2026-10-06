@@ -80,7 +80,8 @@ void main() {
   // harness provides it exactly like the real shell does.
   // CATALOG-UX round 5: the cart rides too (re-order CTA), and /home/quote
   // exists as a marker target the CTA can push.
-  Widget wrap(Widget child) => MaterialApp.router(    routerConfig: GoRouter(
+  Widget wrap(Widget child) => MaterialApp.router(
+    routerConfig: GoRouter(
       initialLocation: '/',
       routes: [
         GoRoute(
@@ -148,28 +149,26 @@ void main() {
     ],
   );
 
-  SyncCubit makeSyncCubit({
-    FakePushTransport? pushT,
-    Duration? debounce,
-  }) => SyncCubit(
-    push: SyncEngine(
-      outbox: sl<OutboxService>(),
-      transport: pushT ?? FakePushTransport(),
-    ),
-    pull: PullEngine(
-      outbox: sl<OutboxService>(),
-      transport: FakePullTransport(),
-    ),
-    quotesPull: PullEngine(
-      outbox: sl<OutboxService>(),
-      transport: FakePullTransport(),
-    ),
-    quotesApply: (_) async {},
-    outbox: sl<OutboxService>(),
-    connectivity: ManualConnectivity(),
-    productsApply: (_) async {},
-    writeDebounce: debounce ?? const Duration(milliseconds: 10),
-  );
+  SyncCubit makeSyncCubit({FakePushTransport? pushT, Duration? debounce}) =>
+      SyncCubit(
+        push: SyncEngine(
+          outbox: sl<OutboxService>(),
+          transport: pushT ?? FakePushTransport(),
+        ),
+        pull: PullEngine(
+          outbox: sl<OutboxService>(),
+          transport: FakePullTransport(),
+        ),
+        quotesPull: PullEngine(
+          outbox: sl<OutboxService>(),
+          transport: FakePullTransport(),
+        ),
+        quotesApply: (_) async {},
+        outbox: sl<OutboxService>(),
+        connectivity: ManualConnectivity(),
+        productsApply: (_) async {},
+        writeDebounce: debounce ?? const Duration(milliseconds: 10),
+      );
 
   setUp(() async {
     await sl.reset();
@@ -250,8 +249,9 @@ void main() {
     },
   );
 
-  testWidgets('CATALOG-UX round 6: history row re-order icon lands the items',
-      (t) async {
+  testWidgets('CATALOG-UX round 6: history row re-order icon lands the items', (
+    t,
+  ) async {
     final id = await submit(code: '229', qty: 24);
     // Tall viewport: all rows + icons build without drag loops.
     t.view.physicalSize = const Size(1170, 6300);
@@ -274,8 +274,9 @@ void main() {
     expect(id, isNotEmpty);
   });
 
-  testWidgets('CATALOG-UX round 5: re-order pushes past items into the cart',
-      (t) async {
+  testWidgets('CATALOG-UX round 5: re-order pushes past items into the cart', (
+    t,
+  ) async {
     final id = await submit(code: '229', qty: 24);
     // Tall viewport: the CTA sits below the items/totals cards (lazy
     // ListView child) — no drag loop needed at this surface.
@@ -299,8 +300,9 @@ void main() {
     expect(find.text(str.reorderAdded(1)), findsOneWidget);
   });
 
-  testWidgets('CATALOG-UX round 6: status chips filter the history rows',
-      (t) async {
+  testWidgets('CATALOG-UX round 6: status chips filter the history rows', (
+    t,
+  ) async {
     final id = await submit(code: '229', qty: 24);
     // Tall viewport: chips + rows all build without drag loops.
     t.view.physicalSize = const Size(1170, 6300);
@@ -313,15 +315,15 @@ void main() {
     // and the failure snackbar is assertable.
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      (call) async => null,
-    );
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (call) async => null,
+        );
     addTearDown(() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
-        const MethodChannel('plugins.flutter.io/path_provider'),
-        null,
-      );
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            null,
+          );
     });
     await t.pumpWidget(wrap(const QuotesHistoryPage()));
     await t.pumpAndSettle();
@@ -341,9 +343,11 @@ void main() {
     // flutter_test's escape hatch (quote_page share-test precedent) —
     // BOUNDED real-time poll (≤2s + settles), never a fixed delay: a fixed
     // 500ms wait flaked once under full-suite load.
-    for (var i = 0;
-        i < 40 && find.text(str.pdfShareFail).evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 40 && find.text(str.pdfShareFail).evaluate().isEmpty;
+      i++
+    ) {
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
@@ -376,8 +380,9 @@ void main() {
     expect(find.text(id), findsOneWidget);
   });
 
-  testWidgets('CATALOG-UX round 8: wholesale rows carry the tier badge',
-      (t) async {
+  testWidgets('CATALOG-UX round 8: wholesale rows carry the tier badge', (
+    t,
+  ) async {
     final id = await submit(code: '229', qty: 24, wholesale: true);
     t.view.physicalSize = const Size(1170, 6300);
     t.view.devicePixelRatio = 3.0;
@@ -401,12 +406,8 @@ void main() {
       // leave TODAY but stay inside THIS WEEK.
       final db = sl<AppDatabase>();
       final threeDaysAgo = DateTime.now().subtract(const Duration(days: 3));
-      await (db.update(
-        db.quotes,
-      )..where((tbl) => tbl.id.equals(oldId))).write(
-        QuotesCompanion(
-          createdAt: Value(threeDaysAgo.millisecondsSinceEpoch),
-        ),
+      await (db.update(db.quotes)..where((tbl) => tbl.id.equals(oldId))).write(
+        QuotesCompanion(createdAt: Value(threeDaysAgo.millisecondsSinceEpoch)),
       );
 
       t.view.physicalSize = const Size(1170, 6300);
@@ -420,10 +421,7 @@ void main() {
       expect(find.text(oldId), findsOneWidget);
 
       // TODAY: only the fresh one.
-      final todayChip = find.text(
-        str.historyToday,
-        skipOffstage: false,
-      );
+      final todayChip = find.text(str.historyToday, skipOffstage: false);
       await t.ensureVisible(todayChip);
       await t.pumpAndSettle();
       await t.tap(todayChip);
@@ -447,8 +445,9 @@ void main() {
     },
   );
 
-  testWidgets('CATALOG-UX round 9: receipt shows the id, copy and tier pill',
-      (t) async {
+  testWidgets('CATALOG-UX round 9: receipt shows the id, copy and tier pill', (
+    t,
+  ) async {
     final id = await submit(code: '229', qty: 24, wholesale: true);
     await t.pumpWidget(wrap(QuoteReceiptPage(quoteId: id)));
     await t.pumpAndSettle();
@@ -463,7 +462,8 @@ void main() {
     expect(find.text(str.quoteIdCopied), findsOneWidget);
   });
 
-  testWidgets('acknowledged outbox row flips the badge to synced', (t) async {    final id = await submit(code: '229', qty: 24);
+  testWidgets('acknowledged outbox row flips the badge to synced', (t) async {
+    final id = await submit(code: '229', qty: 24);
     final outbox = sl<OutboxService>();
     final batch = await outbox.nextBatch(10);
     expect(batch, hasLength(1));
@@ -476,47 +476,50 @@ void main() {
     expect(find.text(str.shopQuoteReceiptQueued), findsNothing);
   });
 
-  testWidgets('B11-6: synced sent receipt offers the edit sheet — save enqueues update_quote', (t) async {
-    final id = await submit(code: '229', qty: 24);
-    final outbox = sl<OutboxService>();
-    await outbox.markAcked((await outbox.nextBatch(10)).single.id);
-    final sync = makeSyncCubit();
+  testWidgets(
+    'B11-6: synced sent receipt offers the edit sheet — save enqueues update_quote',
+    (t) async {
+      final id = await submit(code: '229', qty: 24);
+      final outbox = sl<OutboxService>();
+      await outbox.markAcked((await outbox.nextBatch(10)).single.id);
+      final sync = makeSyncCubit();
 
-    await t.pumpWidget(wrapWithSync(sync, QuoteReceiptPage(quoteId: id)));
-    await t.pumpAndSettle();
+      await t.pumpWidget(wrapWithSync(sync, QuoteReceiptPage(quoteId: id)));
+      await t.pumpAndSettle();
 
-    // The edit CTA exists ONLY for a synced, still-'sent' quote.
-    await t.ensureVisible(find.byKey(const Key('quote_receipt_edit')));
-    await t.pump();
-    await t.tap(find.byKey(const Key('quote_receipt_edit')));
-    await t.pumpAndSettle();
+      // The edit CTA exists ONLY for a synced, still-'sent' quote.
+      await t.ensureVisible(find.byKey(const Key('quote_receipt_edit')));
+      await t.pump();
+      await t.tap(find.byKey(const Key('quote_receipt_edit')));
+      await t.pumpAndSettle();
 
-    // Prefilled from the stored row (empty here) — type a name, save.
-    await t.enterText(find.byKey(const Key('quote_edit_name')), 'محمود');
-    // The sheet may overflow on the small test surface — G5 pattern.
-    await t.ensureVisible(find.byKey(const Key('quote_edit_save')));
-    await t.pump();
-    await t.tap(find.byKey(const Key('quote_edit_save')));
-    await t.pumpAndSettle();
+      // Prefilled from the stored row (empty here) — type a name, save.
+      await t.enterText(find.byKey(const Key('quote_edit_name')), 'محمود');
+      // The sheet may overflow on the small test surface — G5 pattern.
+      await t.ensureVisible(find.byKey(const Key('quote_edit_save')));
+      await t.pump();
+      await t.tap(find.byKey(const Key('quote_edit_save')));
+      await t.pumpAndSettle();
 
-    expect(find.text(str.quoteEditQueued), findsOneWidget);
+      expect(find.text(str.quoteEditQueued), findsOneWidget);
 
-    // Optimistic local write + one update outbox row (newest wins badge).
-    final q = await sl<QuoteRepository>().byId(id);
-    expect(q!.customerName, 'محمود');
-    final rows = await (db.select(
-      db.syncOutbox,
-    )..where((tbl) => tbl.entityId.equals(id))).get();
-    expect(rows, hasLength(2));
-    final upd = rows.firstWhere((r) => r.operation == SyncOperation.update);
-    final payload = jsonDecode(upd.payloadJson) as Map<String, dynamic>;
-    expect(payload['type'], 'update_quote');
-    expect(payload['customer_name'], 'محمود');
+      // Optimistic local write + one update outbox row (newest wins badge).
+      final q = await sl<QuoteRepository>().byId(id);
+      expect(q!.customerName, 'محمود');
+      final rows = await (db.select(
+        db.syncOutbox,
+      )..where((tbl) => tbl.entityId.equals(id))).get();
+      expect(rows, hasLength(2));
+      final upd = rows.firstWhere((r) => r.operation == SyncOperation.update);
+      final payload = jsonDecode(upd.payloadJson) as Map<String, dynamic>;
+      expect(payload['type'], 'update_quote');
+      expect(payload['customer_name'], 'محمود');
 
-    // Manual close + flush (wrapWithSync contract — see its doc).
-    await sync.close();
-    await t.pump(const Duration(milliseconds: 200));
-  });
+      // Manual close + flush (wrapWithSync contract — see its doc).
+      await sync.close();
+      await t.pump(const Duration(milliseconds: 200));
+    },
+  );
 
   testWidgets('B11-6: queued receipt shows NO edit CTA', (t) async {
     final id = await submit(code: '229', qty: 24);
@@ -537,7 +540,10 @@ void main() {
       // behavior, not a shrunk stand-in. Payload capture rides the real
       // engine path (pushBatch -> transport.push).
       final pushT = FakePushTransport();
-      final sync = makeSyncCubit(pushT: pushT, debounce: const Duration(seconds: 2));
+      final sync = makeSyncCubit(
+        pushT: pushT,
+        debounce: const Duration(seconds: 2),
+      );
 
       // TALL viewport: the receipt is a lazy ListView — build it all.
       t.view.physicalSize = const Size(1170, 6300);
@@ -874,42 +880,34 @@ void main() {
     expect(find.byKey(const Key('quote_receipt_retry')), findsNothing);
   });
 
-  testWidgets(
-    'CATALOG-UX round 10 (B10-2): month headers group the history',
-    (t) async {
-      await submit(code: '229', qty: 24);
-      final oldId = await submit(code: '136', qty: 3);
-      // Backdate one row ~2 months (61 days crosses at least one month
-      // boundary from ANY anchor day) — two calendar groups must render.
-      final db = sl<AppDatabase>();
-      final twoMonthsAgo = DateTime.now().subtract(const Duration(days: 61));
-      await (db.update(
-        db.quotes,
-      )..where((tbl) => tbl.id.equals(oldId))).write(
-        QuotesCompanion(
-          createdAt: Value(twoMonthsAgo.millisecondsSinceEpoch),
-        ),
-      );
+  testWidgets('CATALOG-UX round 10 (B10-2): month headers group the history', (
+    t,
+  ) async {
+    await submit(code: '229', qty: 24);
+    final oldId = await submit(code: '136', qty: 3);
+    // Backdate one row ~2 months (61 days crosses at least one month
+    // boundary from ANY anchor day) — two calendar groups must render.
+    final db = sl<AppDatabase>();
+    final twoMonthsAgo = DateTime.now().subtract(const Duration(days: 61));
+    await (db.update(db.quotes)..where((tbl) => tbl.id.equals(oldId))).write(
+      QuotesCompanion(createdAt: Value(twoMonthsAgo.millisecondsSinceEpoch)),
+    );
 
-      t.view.physicalSize = const Size(1170, 6300);
-      t.view.devicePixelRatio = 3.0;
-      addTearDown(t.view.reset);
-      await t.pumpWidget(wrap(const QuotesHistoryPage()));
-      await t.pumpAndSettle();
+    t.view.physicalSize = const Size(1170, 6300);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(wrap(const QuotesHistoryPage()));
+    await t.pumpAndSettle();
 
-      final now = DateTime.now();
-      expect(
-        find.text(str.monthHeader(now.year, now.month)),
-        findsOneWidget,
-      );
-      expect(
-        find.text(str.monthHeader(twoMonthsAgo.year, twoMonthsAgo.month)),
-        findsOneWidget,
-      );
-      // Both rows still render under their headers.
-      expect(find.text(oldId), findsOneWidget);
-    },
-  );
+    final now = DateTime.now();
+    expect(find.text(str.monthHeader(now.year, now.month)), findsOneWidget);
+    expect(
+      find.text(str.monthHeader(twoMonthsAgo.year, twoMonthsAgo.month)),
+      findsOneWidget,
+    );
+    // Both rows still render under their headers.
+    expect(find.text(oldId), findsOneWidget);
+  });
 
   testWidgets(
     'CATALOG-UX round 10 (B10-1): customer identity rides the payload, '
@@ -917,7 +915,10 @@ void main() {
     (t) async {
       final id = await sl<QuoteService>().submitQuote(
         lines: [
-          CartLine(product: (await sl<ProductRepository>().byCode('229'))!, qty: 24),
+          CartLine(
+            product: (await sl<ProductRepository>().byCode('229'))!,
+            qty: 24,
+          ),
         ],
         wholesale: false,
         customerName: ' محمود سيد ',
@@ -964,44 +965,45 @@ void main() {
     },
   );
 
-  testWidgets(
-    'CATALOG-UX round 10 (B10-5): the export action shares the CSV '
-    '(path_provider mocked — round-8 lesson) and surfaces the failure',
-    (t) async {
-      await submit(code: '229', qty: 24);
+  testWidgets('CATALOG-UX round 10 (B10-5): the export action shares the CSV '
+      '(path_provider mocked — round-8 lesson) and surfaces the failure', (
+    t,
+  ) async {
+    await submit(code: '229', qty: 24);
 
-      // The share helper hits getTemporaryDirectory() — unmocked, the
-      // FakeAsync channel NEVER completes (silent stall). Mock it to a
-      // null reply → the helper catches → false → snackbar is assertable.
-      const channel = MethodChannel('plugins.flutter.io/path_provider');
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, (call) async {
-        return null;
-      });
-      addTearDown(
-        () => TestDefaultBinaryMessengerBinding
-            .instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(channel, null),
-      );
+    // The share helper hits getTemporaryDirectory() — unmocked, the
+    // FakeAsync channel NEVER completes (silent stall). Mock it to a
+    // null reply → the helper catches → false → snackbar is assertable.
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
 
-      t.view.physicalSize = const Size(1170, 6300);
-      t.view.devicePixelRatio = 3.0;
-      addTearDown(t.view.reset);
-      await t.pumpWidget(wrap(const QuotesHistoryPage()));
-      await t.pumpAndSettle();
+    t.view.physicalSize = const Size(1170, 6300);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(wrap(const QuotesHistoryPage()));
+    await t.pumpAndSettle();
 
-      await t.tap(find.byTooltip(str.exportCsv));
-      await t.pumpAndSettle();
-      expect(find.text(str.exportCsvFail), findsOneWidget);
-    },
-  );
+    await t.tap(find.byTooltip(str.exportCsv));
+    await t.pumpAndSettle();
+    expect(find.text(str.exportCsvFail), findsOneWidget);
+  });
 
   testWidgets(
     'CATALOG-UX round 10 (B10-1): history search matches the customer name',
     (t) async {
       final id = await sl<QuoteService>().submitQuote(
         lines: [
-          CartLine(product: (await sl<ProductRepository>().byCode('229'))!, qty: 24),
+          CartLine(
+            product: (await sl<ProductRepository>().byCode('229'))!,
+            qty: 24,
+          ),
         ],
         wholesale: false,
         customerName: 'محمود سيد',

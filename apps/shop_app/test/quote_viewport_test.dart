@@ -113,10 +113,7 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  Future<void> sweepSizes(
-    WidgetTester t,
-    Widget Function() page,
-  ) async {
+  Future<void> sweepSizes(WidgetTester t, Widget Function() page) async {
     for (final size in sweepViewports) {
       await t.binding.setSurfaceSize(size);
       addTearDown(() => t.binding.setSurfaceSize(null));
@@ -166,7 +163,10 @@ void main() {
     final p229 = (await sl<ProductRepository>().byCode('229'))!;
     final p59 = (await sl<ProductRepository>().byCode('59'))!;
     final id = await sl<QuoteService>().submitQuote(
-      lines: [CartLine(product: p229, qty: 24), CartLine(product: p59, qty: 20)],
+      lines: [
+        CartLine(product: p229, qty: 24),
+        CartLine(product: p59, qty: 20),
+      ],
       wholesale: false,
     );
 

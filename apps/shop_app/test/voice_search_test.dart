@@ -84,13 +84,19 @@ void main() {
 
       // Idle strip is invisible — layout identical to the pre-voice page.
       expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
-      expect(find.text(const AppStrings('ar').voiceSearchListening), findsNothing);
+      expect(
+        find.text(const AppStrings('ar').voiceSearchListening),
+        findsNothing,
+      );
 
       await t.tap(find.byIcon(Icons.mic_none_rounded));
       await t.pump();
       await t.pump();
       // Listening: tinted mic + live strip; the session picked the AR locale.
-      expect(find.text(const AppStrings('ar').voiceSearchListening), findsOneWidget);
+      expect(
+        find.text(const AppStrings('ar').voiceSearchListening),
+        findsOneWidget,
+      );
       expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
       expect(mic.listenLocaleId, 'ar_EG');
 
@@ -132,8 +138,14 @@ void main() {
       await t.tap(find.byIcon(Icons.mic_none_rounded));
       await t.pump();
       await t.pump();
-      expect(find.text(const AppStrings('ar').voiceSearchDenied), findsOneWidget);
-      expect(find.text(const AppStrings('ar').voiceSearchOpenSettings), findsOneWidget);
+      expect(
+        find.text(const AppStrings('ar').voiceSearchDenied),
+        findsOneWidget,
+      );
+      expect(
+        find.text(const AppStrings('ar').voiceSearchOpenSettings),
+        findsOneWidget,
+      );
       // Nothing leaked into the search path.
       expect(cubit.state.query, isEmpty);
       expect(find.text('كيس زيبر مكسرات'), findsOneWidget);
@@ -144,7 +156,9 @@ void main() {
     },
   );
 
-  testWidgets('T3: recognition error keeps the typed text and the live query', (t) async {
+  testWidgets('T3: recognition error keeps the typed text and the live query', (
+    t,
+  ) async {
     final mic = _FakeRecognizer();
     final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
     await t.pumpWidget(harness(cubit, mic));
@@ -170,29 +184,35 @@ void main() {
     await t.pump(const Duration(milliseconds: 200));
   });
 
-  test('T3 locale ladder: EN fallback, then device default, then locales() throw', () async {
-    Future<String?> listenLocaleFor(List<String> ids) async {
-      final mic = _FakeRecognizer(localeIds: ids);
+  test(
+    'T3 locale ladder: EN fallback, then device default, then locales() throw',
+    () async {
+      Future<String?> listenLocaleFor(List<String> ids) async {
+        final mic = _FakeRecognizer(localeIds: ids);
+        final c = VoiceSearchCubit(recognizer: () => mic);
+        await c.toggle();
+        await c.close();
+        return mic.listenLocaleId;
+      }
+
+      expect(await listenLocaleFor(const ['en_US', 'fr_FR']), 'en_US');
+      expect(await listenLocaleFor(const ['fr_FR', 'de_DE']), isNull);
+      expect(await listenLocaleFor(const []), isNull);
+    },
+  );
+
+  test(
+    'T3: permission-shaped error → denied (settings hop), not generic error',
+    () async {
+      final mic = _FakeRecognizer();
       final c = VoiceSearchCubit(recognizer: () => mic);
       await c.toggle();
+      mic.onError!(const VoiceRecognitionError('error_no_permission'));
+      expect(c.state.status, VoiceSearchStatus.denied);
       await c.close();
-      return mic.listenLocaleId;
-    }
-
-    expect(await listenLocaleFor(const ['en_US', 'fr_FR']), 'en_US');
-    expect(await listenLocaleFor(const ['fr_FR', 'de_DE']), isNull);
-    expect(await listenLocaleFor(const []), isNull);
-  });
-
-  test('T3: permission-shaped error → denied (settings hop), not generic error', () async {
-    final mic = _FakeRecognizer();
-    final c = VoiceSearchCubit(recognizer: () => mic);
-    await c.toggle();
-    mic.onError!(const VoiceRecognitionError('error_no_permission'));
-    expect(c.state.status, VoiceSearchStatus.denied);
-    await c.close();
-    expect(mic.stopped, isTrue);
-  });
+      expect(mic.stopped, isTrue);
+    },
+  );
 }
 
 /// Minimal in-memory recognizer fake — the ONLY thing a widget test needs;

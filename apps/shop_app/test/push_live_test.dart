@@ -43,7 +43,8 @@ void main() {
     expect(
       url.isNotEmpty,
       isTrue,
-      reason: 'pass --dart-define=SUPABASE_URL=... (or --dart-define-from-file=.env)',
+      reason:
+          'pass --dart-define=SUPABASE_URL=... (or --dart-define-from-file=.env)',
     );
     expect(
       anonKey.isNotEmpty,
@@ -213,6 +214,10 @@ void main() {
     final doomedVerdict = doomedOutcome.rows.single;
     expect(doomedVerdict.ok, isFalse);
     expect(doomedVerdict.error, 'quote_not_editable');
-    expect(doomedVerdict.retryable, isFalse, reason: 'quote_not_editable is FINAL');
+    expect(
+      doomedVerdict.retryable,
+      isFalse,
+      reason: 'quote_not_editable is FINAL',
+    );
   });
 }

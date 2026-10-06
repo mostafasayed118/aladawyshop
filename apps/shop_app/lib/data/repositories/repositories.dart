@@ -68,13 +68,14 @@ class QuoteRepository implements QuoteRepositoryContract {
   QuoteRepository({required this.db, required this.company});
 
   @override
-  Future<List<Quote>> all() => (db.select(
-    db.quotes,
-    // B11-7: newest first — the recent-customer autocomplete ranks by recency.
-  )..where((t) => t.companyId.equals(company.companyId))
-        ..orderBy([
-          (t) => OrderingTerm.desc(t.createdAt),
-        ])).get();
+  Future<List<Quote>> all() =>
+      (db.select(
+              db.quotes,
+              // B11-7: newest first — the recent-customer autocomplete ranks by recency.
+            )
+            ..where((t) => t.companyId.equals(company.companyId))
+            ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+          .get();
 
   @override
   Future<Quote?> byId(String id) =>
@@ -100,9 +101,9 @@ class QuoteRepository implements QuoteRepositoryContract {
           ..where(
             (t) => hasCursor
                 ? t.companyId.equals(company.companyId) &
-                    (t.createdAt.isSmallerThanValue(beforeCreatedAtMs) |
-                        (t.createdAt.equals(beforeCreatedAtMs) &
-                            t.id.isSmallerThanValue(beforeId)))
+                      (t.createdAt.isSmallerThanValue(beforeCreatedAtMs) |
+                          (t.createdAt.equals(beforeCreatedAtMs) &
+                              t.id.isSmallerThanValue(beforeId)))
                 : t.companyId.equals(company.companyId),
           )
           ..orderBy([
@@ -138,8 +139,7 @@ class QuoteRepository implements QuoteRepositoryContract {
     await db.transaction(() async {
       for (final e in statuses.entries) {
         await (db.update(db.quotes)..where(
-              (t) =>
-                  t.companyId.equals(company.companyId) & t.id.equals(e.key),
+              (t) => t.companyId.equals(company.companyId) & t.id.equals(e.key),
             ))
             .write(QuotesCompanion(status: Value(e.value)));
       }
@@ -202,12 +202,9 @@ class QuoteItemRepository implements QuoteItemRepositoryContract {
   @override
   Future<List<QuoteItem>> byQuotes(List<String> quoteIds) {
     if (quoteIds.isEmpty) return Future.value(const []);
-    return (db.select(
-      db.quoteItems,
-    )..where(
+    return (db.select(db.quoteItems)..where(
           (t) =>
-              t.companyId.equals(company.companyId) &
-              t.quoteId.isIn(quoteIds),
+              t.companyId.equals(company.companyId) & t.quoteId.isIn(quoteIds),
         ))
         .get();
   }

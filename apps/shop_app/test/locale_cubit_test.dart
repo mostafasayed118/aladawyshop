@@ -13,8 +13,9 @@ void main() {
     t.element(find.byType(Scaffold).first),
   ).languageCode;
 
-  testWidgets('toggle flips the active MaterialApp locale + persists',
-      (t) async {
+  testWidgets('toggle flips the active MaterialApp locale + persists', (
+    t,
+  ) async {
     final store = _FakeLocaleStore();
     final cubit = LocaleCubit(store: store);
     expect(store.written, isNull);
@@ -60,20 +61,22 @@ void main() {
     expect(store.written, 'ar');
   });
 
-  test('boot seed restores the persisted EN; garbage values fail closed',
-      () async {
-    final en = LocaleCubit(store: _FakeLocaleStore('en'))..seed();
-    await Future<void>.delayed(Duration.zero);
-    expect(en.state.languageCode, 'en');
+  test(
+    'boot seed restores the persisted EN; garbage values fail closed',
+    () async {
+      final en = LocaleCubit(store: _FakeLocaleStore('en'))..seed();
+      await Future<void>.delayed(Duration.zero);
+      expect(en.state.languageCode, 'en');
 
-    final garbage = LocaleCubit(store: _FakeLocaleStore('fr'))..seed();
-    await Future<void>.delayed(Duration.zero);
-    expect(garbage.state.languageCode, 'ar');
+      final garbage = LocaleCubit(store: _FakeLocaleStore('fr'))..seed();
+      await Future<void>.delayed(Duration.zero);
+      expect(garbage.state.languageCode, 'ar');
 
-    final none = LocaleCubit(store: _FakeLocaleStore(null))..seed();
-    await Future<void>.delayed(Duration.zero);
-    expect(none.state.languageCode, 'ar');
-  });
+      final none = LocaleCubit(store: _FakeLocaleStore(null))..seed();
+      await Future<void>.delayed(Duration.zero);
+      expect(none.state.languageCode, 'ar');
+    },
+  );
 }
 
 class _FakeLocaleStore implements LocaleStore {

@@ -67,31 +67,25 @@ class _HistoryContent extends StatelessWidget {
         // grows; the failed/syncing slices are one tap away. Chip
         // labels share the badge copy (quoteSyncLabel) so the two
         // never diverge.
-        _HistoryStatusChips(
-          selected: statusFilter,
-          onSelect: onStatusFilter,
-        ),
+        _HistoryStatusChips(selected: statusFilter, onSelect: onStatusFilter),
         // CATALOG-UX round 9: date-window chips — the history only
         // grows; today's/this-week's orders become one tap away.
         // Distinct copy (historyAnytime) so no label collision with
         // the status row's historyAll.
-        _HistoryWindowChips(
-          selected: window,
-          onSelect: onWindow,
-        ),
+        _HistoryWindowChips(selected: window, onSelect: onWindow),
         Expanded(
           child: groups.isEmpty
-            ? AdawyEmptyState(
-                title: str.shopNoResults,
-                icon: Icons.search_off_rounded,
-              )
-            : _HistoryScrollView(
-                groups: groups,
-                onRefresh: onRefresh,
-                onScrollEnd: onScrollEnd,
-                onReorder: onReorder,
-                onSharePdf: onSharePdf,
-              ),
+              ? AdawyEmptyState(
+                  title: str.shopNoResults,
+                  icon: Icons.search_off_rounded,
+                )
+              : _HistoryScrollView(
+                  groups: groups,
+                  onRefresh: onRefresh,
+                  onScrollEnd: onScrollEnd,
+                  onReorder: onReorder,
+                  onSharePdf: onSharePdf,
+                ),
         ),
       ],
     );
@@ -227,9 +221,7 @@ class _HistoryScrollView extends StatelessWidget {
             ),
             for (final (:month, :rows) in groups) ...[
               SliverPadding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xl,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
                 sliver: SliverPersistentHeader(
                   pinned: true,
                   delegate: _MonthHeaderDelegate(

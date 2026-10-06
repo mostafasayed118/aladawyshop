@@ -25,7 +25,8 @@ String buildQuotesCsv({
     'id,date,customer_name,customer_phone,tier,status,items,total\n',
   );
   // Newest first — same order the history list shows.
-  final sorted = [...quotes]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  final sorted = [...quotes]
+    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   for (final q in sorted) {
     final quoteItems = itemsByQuote[q.id] ?? const <QuoteItem>[];
     final snapshotSum = quoteItems.fold<double>(

@@ -23,8 +23,7 @@ class SharedPrefsRecentSearchesStore implements RecentSearchesStore {
   static final _prefs = SharedPrefsStore.ofStringList(_key);
 
   @override
-  Future<List<String>> read() async =>
-      await _prefs.read() ?? const [];
+  Future<List<String>> read() async => await _prefs.read() ?? const [];
 
   @override
   Future<void> record(String query) async {

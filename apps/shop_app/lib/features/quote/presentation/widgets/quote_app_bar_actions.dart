@@ -35,23 +35,17 @@ class _QuoteAppBarActions extends StatelessWidget {
             IconButton(
               tooltip: str.cartClearAll,
               icon: const Icon(Icons.delete_sweep_outlined),
-              onPressed: cart.lines.isEmpty
-                  ? null
-                  : () => onClearAll(cubit),
+              onPressed: cart.lines.isEmpty ? null : () => onClearAll(cubit),
             ),
             IconButton(
               tooltip: str.pdfPreview,
               icon: const Icon(Icons.picture_as_pdf_outlined),
-              onPressed: disabled
-                  ? null
-                  : () => onPreviewPdf(cubit, wholesale),
+              onPressed: disabled ? null : () => onPreviewPdf(cubit, wholesale),
             ),
             IconButton(
               tooltip: str.pdfShare,
               icon: const Icon(Icons.share_outlined),
-              onPressed: disabled
-                  ? null
-                  : () => onSharePdf(cubit, wholesale),
+              onPressed: disabled ? null : () => onSharePdf(cubit, wholesale),
             ),
           ],
         );

@@ -80,8 +80,9 @@ class CouponEngine {
   }) {
     ensureValid(def, now: now);
     if (subtotal <= 0) return 0;
-    var amount =
-        def.kind == CouponKind.percent ? subtotal * def.value / 100 : def.value;
+    var amount = def.kind == CouponKind.percent
+        ? subtotal * def.value / 100
+        : def.value;
     final cap = def.maxDiscount;
     if (cap != null && amount > cap) amount = cap;
     if (amount > subtotal) amount = subtotal;

@@ -80,7 +80,10 @@ class DioQuoteLifecycleTransport implements QuoteLifecycleTransport {
         if (row is! Map) continue;
         final id = row['id'];
         final status = row['status'];
-        if (id is String && id.isNotEmpty && status is String && status.isNotEmpty) {
+        if (id is String &&
+            id.isNotEmpty &&
+            status is String &&
+            status.isNotEmpty) {
           out[id] = status;
         }
       }

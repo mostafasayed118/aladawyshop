@@ -166,8 +166,9 @@ class QuoteService {
     final softDeleted = <String>[];
     final floors = <QuoteFloorViolation>[];
     final fresh = <_FreshLine>[];
-    final rows = await products
-        .byCodes([for (final l in lines) l.product.code]);
+    final rows = await products.byCodes([
+      for (final l in lines) l.product.code,
+    ]);
     final byCode = {for (final p in rows) p.code: p};
     for (final l in lines) {
       final row = byCode[l.product.code];
@@ -213,8 +214,7 @@ class QuoteService {
     if (tooLong.isNotEmpty) throw QuoteDeliveryException(tooLong);
     // B10-1: mirror the server's 280-char customer caps — same guard
     // family (blocks the whole submit, zero writes).
-    final custName = customerName?.trim(),
-        custPhone = customerPhone?.trim();
+    final custName = customerName?.trim(), custPhone = customerPhone?.trim();
     if ((custName?.length ?? 0) > maxDeliveryFieldLength ||
         (custPhone?.length ?? 0) > maxDeliveryFieldLength) {
       throw ArgumentError('customer field exceeds 280 chars');
@@ -333,8 +333,7 @@ class QuoteService {
     String? deliveryAddress,
     String? deliverySlot,
   }) async {
-    final custName = customerName?.trim(),
-        custPhone = customerPhone?.trim();
+    final custName = customerName?.trim(), custPhone = customerPhone?.trim();
     // Mirror the server's 280-char caps — zero writes when violated.
     if ((custName?.length ?? 0) > maxDeliveryFieldLength ||
         (custPhone?.length ?? 0) > maxDeliveryFieldLength ||
@@ -359,20 +358,17 @@ class QuoteService {
     });
 
     await quotes.db.transaction(() async {
-      await (quotes.db.update(
-        quotes.db.quotes,
-      )..where(
-            (t) =>
-                t.id.equals(quoteId) &
-                t.companyId.equals(company.companyId),
-          )).write(
-        QuotesCompanion(
-          customerName: Value(custName),
-          customerPhone: Value(custPhone),
-          deliveryAddress: Value(deliveryAddress),
-          deliverySlot: Value(deliverySlot),
-        ),
-      );
+      await (quotes.db.update(quotes.db.quotes)..where(
+            (t) => t.id.equals(quoteId) & t.companyId.equals(company.companyId),
+          ))
+          .write(
+            QuotesCompanion(
+              customerName: Value(custName),
+              customerPhone: Value(custPhone),
+              deliveryAddress: Value(deliveryAddress),
+              deliverySlot: Value(deliverySlot),
+            ),
+          );
       await outbox.enqueue(
         entityType: 'quote',
         entityId: quoteId,

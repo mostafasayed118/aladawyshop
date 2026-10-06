@@ -67,27 +67,26 @@ void main() {
     SyncCubit sync, {
     CoachMarkStore? coachStore,
     RecentSearchesStore? recentStore,
-  }) =>
-      MaterialApp(
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: MultiBlocProvider(
-          providers: [
-            BlocProvider.value(value: cart),
-            BlocProvider.value(value: cubit),
-            BlocProvider.value(value: sync),
-          ],
-          child: ShopCatalogPage(
-            coachMarkStore: coachStore,
-            recentSearchesStore: recentStore,
-          ),
-        ),
-      );
+  }) => MaterialApp(
+    locale: const Locale('ar'),
+    supportedLocales: const [Locale('ar'), Locale('en')],
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: cart),
+        BlocProvider.value(value: cubit),
+        BlocProvider.value(value: sync),
+      ],
+      child: ShopCatalogPage(
+        coachMarkStore: coachStore,
+        recentSearchesStore: recentStore,
+      ),
+    ),
+  );
 
   test('storefront title carries no hardcoded item count (AR+EN)', () {
     // The shelf size is data (seed 48, real site 53) — the title must not
@@ -106,8 +105,14 @@ void main() {
     const en = AppStrings('en');
     expect(ar.wholesalePriceHint('242 ج.م'), 'سعر الجملة: 242 ج.م');
     expect(en.wholesalePriceHint('242 EGP'), 'Wholesale: 242 EGP');
-    expect(ar.productSemanticLabel('كوب', '12 ج.م / باكو'), 'كوب، 12 ج.م / باكو');
-    expect(en.productSemanticLabel('cup', '12 EGP / pack'), 'cup, 12 EGP / pack');
+    expect(
+      ar.productSemanticLabel('كوب', '12 ج.م / باكو'),
+      'كوب، 12 ج.م / باكو',
+    );
+    expect(
+      en.productSemanticLabel('cup', '12 EGP / pack'),
+      'cup, 12 EGP / pack',
+    );
   });
 
   testWidgets('grid renders, chip + search filter, switch reprices', (t) async {
@@ -205,8 +210,9 @@ void main() {
     await t.pump(const Duration(milliseconds: 200));
   });
 
-  testWidgets('CATALOG-UX round 8: scroll survives a detail round-trip',
-      (t) async {
+  testWidgets('CATALOG-UX round 8: scroll survives a detail round-trip', (
+    t,
+  ) async {
     await t.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => t.binding.setSurfaceSize(null));
     final cart = CartCubit();
@@ -254,13 +260,15 @@ void main() {
     // rows inside its slivers add more — never use .last/single here.
     ScrollableState gridScrollable() =>
         (find
-                .descendant(
-                  of: find.byType(CustomScrollView),
-                  matching: find.byType(Scrollable),
-                )
-                .evaluate()
-                .first as StatefulElement)
-            .state as ScrollableState;
+                        .descendant(
+                          of: find.byType(CustomScrollView),
+                          matching: find.byType(Scrollable),
+                        )
+                        .evaluate()
+                        .first
+                    as StatefulElement)
+                .state
+            as ScrollableState;
 
     // Scroll to a below-the-fold card, then note the offset.
     await t.ensureVisible(find.text('كيس زيبر مكسرات'));
@@ -284,8 +292,9 @@ void main() {
     await t.pump(const Duration(milliseconds: 200));
   });
 
-  testWidgets('CATALOG-UX round 7: search header stays pinned mid-scroll',
-      (t) async {
+  testWidgets('CATALOG-UX round 7: search header stays pinned mid-scroll', (
+    t,
+  ) async {
     final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
     await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
     await t.pumpAndSettle();
@@ -302,8 +311,9 @@ void main() {
     await t.pump(const Duration(milliseconds: 200));
   });
 
-  testWidgets('CATALOG-UX round 7: committed searches persist as chips',
-      (t) async {
+  testWidgets('CATALOG-UX round 7: committed searches persist as chips', (
+    t,
+  ) async {
     final store = _FakeRecentSearchesStore();
     final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
     await t.pumpWidget(
@@ -357,7 +367,11 @@ void main() {
 
       // Scroll to the bottom repeatedly until every page is pulled. Each
       // scroll-end at extentAfter==0 reveals the next 20.
-      for (var i = 0; i < 12 && cubit.state.shownCount < demoSeedProductCount; i++) {
+      for (
+        var i = 0;
+        i < 12 && cubit.state.shownCount < demoSeedProductCount;
+        i++
+      ) {
         await t.drag(find.byType(CustomScrollView), const Offset(0, -3000));
         await t.pumpAndSettle();
       }
@@ -434,7 +448,10 @@ void main() {
     expect(find.byType(Hero), findsWidgets);
     // CATALOG-UX: the DB description + B2B order floor render on detail
     // (زيبر: min order 3 كيلو, no multiple → no multiples suffix).
-    expect(find.textContaining('أكياس زيبر قابلة لإعادة الغلق'), findsOneWidget);
+    expect(
+      find.textContaining('أكياس زيبر قابلة لإعادة الغلق'),
+      findsOneWidget,
+    );
     expect(find.text('أقل أوردر: 3 كيلو'), findsOneWidget);
     expect(find.textContaining('بمضاعفات'), findsNothing);
     expect(find.text(const AppStrings('ar').savePercent(1)), findsOneWidget);
@@ -478,9 +495,12 @@ void main() {
     // a hop deeper without a new search. Round 3: the stepper/CTA left the
     // content, so the related row is the lazy tail — drag until it builds
     // (ensureVisible can't find unbuilt slivers).
-    for (var i = 0;
-        i < 4 && find.text(const AppStrings('ar').relatedTitle).evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 4 &&
+          find.text(const AppStrings('ar').relatedTitle).evaluate().isEmpty;
+      i++
+    ) {
       await t.dragFrom(const Offset(195, 600), const Offset(0, -600));
       await t.pumpAndSettle();
     }
@@ -622,8 +642,9 @@ void main() {
       // condition can exit mid-list (each reveal grows the content again),
       // and the footer sliver is only BUILT inside the lazy viewport —
       // keep dragging until the end line actually materializes.
-      final footer = find
-          .text(const AppStrings('ar').shelfEnd(cubit.state.visible.length));
+      final footer = find.text(
+        const AppStrings('ar').shelfEnd(cubit.state.visible.length),
+      );
       for (var i = 0; i < 40 && footer.evaluate().isEmpty; i++) {
         await t.drag(find.byType(CustomScrollView), const Offset(0, -3000));
         await t.pumpAndSettle();
@@ -831,84 +852,84 @@ void main() {
     },
   );
 
-  testWidgets(
-    'CATALOG-UX round 10 (B10-4): most-ordered strip mines the quote '
-    'history and hides while searching',
-    (t) async {
-      // Seed history DIRECTLY (no outbox round-trip): two quotes — 229
-      // carried 34 units total (24 + 10), 136 carried 3.
-      sl.registerSingleton<QuoteItemRepository>(
-        QuoteItemRepository(db: db, company: supplies),
-      );
-      // B11-4: the strip now filters cancelled/old quotes — it reads them.
-      sl.registerSingleton<QuoteRepository>(
-        QuoteRepository(db: db, company: supplies),
-      );
-      // SHOP-PERF P4: the strip's orchestration reads through the query
-      // service seam, not the repositories directly.
-      sl.registerSingleton<MostOrderedQuery>(
-        MostOrderedQuery(quotes: sl(), items: sl()),
-      );
-      final p229 = (await sl<ProductRepository>().byCode('229'))!;
-      final p136 = (await sl<ProductRepository>().byCode('136'))!;
-      await db.into(db.quotes).insert(
-            QuotesCompanion.insert(
-              id: '11111111-1111-1111-1111-111111111111',
+  testWidgets('CATALOG-UX round 10 (B10-4): most-ordered strip mines the quote '
+      'history and hides while searching', (t) async {
+    // Seed history DIRECTLY (no outbox round-trip): two quotes — 229
+    // carried 34 units total (24 + 10), 136 carried 3.
+    sl.registerSingleton<QuoteItemRepository>(
+      QuoteItemRepository(db: db, company: supplies),
+    );
+    // B11-4: the strip now filters cancelled/old quotes — it reads them.
+    sl.registerSingleton<QuoteRepository>(
+      QuoteRepository(db: db, company: supplies),
+    );
+    // SHOP-PERF P4: the strip's orchestration reads through the query
+    // service seam, not the repositories directly.
+    sl.registerSingleton<MostOrderedQuery>(
+      MostOrderedQuery(quotes: sl(), items: sl()),
+    );
+    final p229 = (await sl<ProductRepository>().byCode('229'))!;
+    final p136 = (await sl<ProductRepository>().byCode('136'))!;
+    await db
+        .into(db.quotes)
+        .insert(
+          QuotesCompanion.insert(
+            id: '11111111-1111-1111-1111-111111111111',
+            companyId: supplies.companyId,
+            status: const Value('sent'),
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+    await db
+        .into(db.quotes)
+        .insert(
+          QuotesCompanion.insert(
+            id: '22222222-2222-2222-2222-222222222222',
+            companyId: supplies.companyId,
+            status: const Value('sent'),
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+    for (final (qid, p, qty) in [
+      ('11111111-1111-1111-1111-111111111111', p229, 24),
+      ('11111111-1111-1111-1111-111111111111', p136, 3),
+      ('22222222-2222-2222-2222-222222222222', p229, 10),
+    ]) {
+      await db
+          .into(db.quoteItems)
+          .insert(
+            QuoteItemsCompanion.insert(
+              id: '${p.code}-$qty',
               companyId: supplies.companyId,
-              status: const Value('sent'),
-              createdAt: DateTime.now().millisecondsSinceEpoch,
+              quoteId: qid,
+              productId: p.id,
+              priceSnapshot: p.retailPrice,
+              qty: Value(qty),
             ),
           );
-      await db.into(db.quotes).insert(
-            QuotesCompanion.insert(
-              id: '22222222-2222-2222-2222-222222222222',
-              companyId: supplies.companyId,
-              status: const Value('sent'),
-              createdAt: DateTime.now().millisecondsSinceEpoch,
-            ),
-          );
-      for (final (qid, p, qty) in [
-        ('11111111-1111-1111-1111-111111111111', p229, 24),
-        ('11111111-1111-1111-1111-111111111111', p136, 3),
-        ('22222222-2222-2222-2222-222222222222', p229, 10),
-      ]) {
-        await db.into(db.quoteItems).insert(
-              QuoteItemsCompanion.insert(
-                id: '${p.code}-$qty',
-                companyId: supplies.companyId,
-                quoteId: qid,
-                productId: p.id,
-                priceSnapshot: p.retailPrice,
-                qty: Value(qty),
-              ),
-            );
-      }
+    }
 
-      final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
-      await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
-      await t.pumpAndSettle();
+    final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
+    await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
+    await t.pumpAndSettle();
 
-      // The strip renders: header + per-product totals ('×34' = 24 + 10).
-      expect(find.text(const AppStrings('ar').mostOrdered), findsOneWidget);
-      expect(find.text('×34'), findsOneWidget);
-      expect(find.text('×3'), findsOneWidget);
+    // The strip renders: header + per-product totals ('×34' = 24 + 10).
+    expect(find.text(const AppStrings('ar').mostOrdered), findsOneWidget);
+    expect(find.text('×34'), findsOneWidget);
+    expect(find.text('×3'), findsOneWidget);
 
-      // A query hides the strip — the shelf answers the search, not the
-      // history mining.
-      await t.enterText(find.byType(TextField), 'زيبر');
-      await t.pump(const Duration(milliseconds: 300));
-      await t.pumpAndSettle();
-      expect(
-        find.text(const AppStrings('ar').mostOrdered),
-        findsNothing,
-      );
-      expect(find.text('×34'), findsNothing);
+    // A query hides the strip — the shelf answers the search, not the
+    // history mining.
+    await t.enterText(find.byType(TextField), 'زيبر');
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pumpAndSettle();
+    expect(find.text(const AppStrings('ar').mostOrdered), findsNothing);
+    expect(find.text('×34'), findsNothing);
 
-      // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
-      await t.pumpWidget(const SizedBox());
-      await t.pump(const Duration(milliseconds: 200));
-    },
-  );
+    // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(milliseconds: 200));
+  });
 
   testWidgets(
     'UX2: tablet hosts the filters in the endDrawer behind the tune button',
@@ -948,8 +969,7 @@ class _FakeCoachStore implements CoachMarkStore {
   bool isDismissedSync(String markId) => _dismissed.contains(markId);
 
   @override
-  Future<bool> isDismissed(String markId) async =>
-      _dismissed.contains(markId);
+  Future<bool> isDismissed(String markId) async => _dismissed.contains(markId);
 
   @override
   Future<void> dismiss(String markId) async => _dismissed.add(markId);

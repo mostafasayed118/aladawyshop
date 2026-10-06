@@ -122,57 +122,63 @@ void main() {
 
     setUp(() => repo = QuoteRepository(db: db, company: supplies));
 
-    test('200 partial response updates ONLY the returned ids (R1/R2)', () async {
-      await insertQuote('q-1');
-      await insertQuote('q-2');
-      await insertQuote('q-3');
-      final fake = FakeQuoteLifecycleTransport(
-        onFetch: (_) async => {
-          'q-1': 'confirmed',
-          'q-2': 'ordered',
-          'q-9': 'cancelled', // not a local id — the write matches 0 rows
-        },
-      );
-      final svc = QuoteLifecycleService(
-        quotes: repo,
-        transport: fake,
-        resolveToken: () async => 'jwt-token',
-      );
+    test(
+      '200 partial response updates ONLY the returned ids (R1/R2)',
+      () async {
+        await insertQuote('q-1');
+        await insertQuote('q-2');
+        await insertQuote('q-3');
+        final fake = FakeQuoteLifecycleTransport(
+          onFetch: (_) async => {
+            'q-1': 'confirmed',
+            'q-2': 'ordered',
+            'q-9': 'cancelled', // not a local id — the write matches 0 rows
+          },
+        );
+        final svc = QuoteLifecycleService(
+          quotes: repo,
+          transport: fake,
+          resolveToken: () async => 'jwt-token',
+        );
 
-      await svc.refreshStatuses();
+        await svc.refreshStatuses();
 
-      final s = await statuses();
-      expect(s['q-1'], 'confirmed');
-      expect(s['q-2'], 'ordered');
-      // Not returned by the server — untouched (R2).
-      expect(s['q-3'], 'sent');
-      // One request per refresh; every local id goes out; the member JWT
-      // rides along (R1).
-      expect(fake.calls, 1);
-      expect(fake.lastIds, containsAll(['q-1', 'q-2', 'q-3']));
-      expect(fake.lastToken, 'jwt-token');
-      // R2: the outbox table is never written.
-      expect(await db.select(db.syncOutbox).get(), isEmpty);
-    });
+        final s = await statuses();
+        expect(s['q-1'], 'confirmed');
+        expect(s['q-2'], 'ordered');
+        // Not returned by the server — untouched (R2).
+        expect(s['q-3'], 'sent');
+        // One request per refresh; every local id goes out; the member JWT
+        // rides along (R1).
+        expect(fake.calls, 1);
+        expect(fake.lastIds, containsAll(['q-1', 'q-2', 'q-3']));
+        expect(fake.lastToken, 'jwt-token');
+        // R2: the outbox table is never written.
+        expect(await db.select(db.syncOutbox).get(), isEmpty);
+      },
+    );
 
-    test('unknown status strings are ignored — the row stays local (R2)', () async {
-      await insertQuote('q-1');
-      await insertQuote('q-2');
-      final fake = FakeQuoteLifecycleTransport(
-        onFetch: (_) async => {'q-1': 'confirmed', 'q-2': 'mystery_state'},
-      );
-      final svc = QuoteLifecycleService(
-        quotes: repo,
-        transport: fake,
-        resolveToken: () async => 'jwt-token',
-      );
+    test(
+      'unknown status strings are ignored — the row stays local (R2)',
+      () async {
+        await insertQuote('q-1');
+        await insertQuote('q-2');
+        final fake = FakeQuoteLifecycleTransport(
+          onFetch: (_) async => {'q-1': 'confirmed', 'q-2': 'mystery_state'},
+        );
+        final svc = QuoteLifecycleService(
+          quotes: repo,
+          transport: fake,
+          resolveToken: () async => 'jwt-token',
+        );
 
-      await svc.refreshStatuses();
+        await svc.refreshStatuses();
 
-      final s = await statuses();
-      expect(s['q-1'], 'confirmed');
-      expect(s['q-2'], 'sent');
-    });
+        final s = await statuses();
+        expect(s['q-1'], 'confirmed');
+        expect(s['q-2'], 'sent');
+      },
+    );
 
     test('transport error → silent no-op, nothing written (R3)', () async {
       await insertQuote('q-1');
@@ -208,18 +214,21 @@ void main() {
       expect((await statuses())['q-1'], 'sent');
     });
 
-    test('no local quotes → skips before the transport (empty in.())', () async {
-      final fake = FakeQuoteLifecycleTransport();
-      final svc = QuoteLifecycleService(
-        quotes: repo,
-        transport: fake,
-        resolveToken: () async => 'jwt-token',
-      );
+    test(
+      'no local quotes → skips before the transport (empty in.())',
+      () async {
+        final fake = FakeQuoteLifecycleTransport();
+        final svc = QuoteLifecycleService(
+          quotes: repo,
+          transport: fake,
+          resolveToken: () async => 'jwt-token',
+        );
 
-      await svc.refreshStatuses();
+        await svc.refreshStatuses();
 
-      expect(fake.calls, 0);
-    });
+        expect(fake.calls, 0);
+      },
+    );
   });
 
   group('QuotesHistoryPage (read-back trigger, R3/R7b)', () {

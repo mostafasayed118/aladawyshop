@@ -79,7 +79,10 @@ class SyncBanner extends StatelessWidget {
         Container(
           width: 8,
           height: 8,
-          decoration: BoxDecoration(color: scheme.primary, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: scheme.primary,
+            shape: BoxShape.circle,
+          ),
         ),
         if (label != null) ...[
           const SizedBox(width: 6),
@@ -108,7 +111,10 @@ class SyncBanner extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
               onTap: s.syncing ? null : cubit.syncNow,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 3,
+                ),
                 decoration: BoxDecoration(
                   color: scheme.secondaryContainer,
                   borderRadius: BorderRadius.circular(999),
@@ -131,10 +137,7 @@ class SyncBanner extends StatelessWidget {
         // Tests are unaffected: the flutter test VM runs in debug mode.
         if (kDebugMode) ...[
           const SizedBox(width: 8),
-          Switch(
-            value: s.online,
-            onChanged: (v) => _connectivity.setOnline(v),
-          ),
+          Switch(value: s.online, onChanged: (v) => _connectivity.setOnline(v)),
         ],
       ],
     );
@@ -162,9 +165,7 @@ class SyncBanner extends StatelessWidget {
               children: [
                 Text(
                   s.online ? str.online : str.offline,
-                  style: tt.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 Text(
                   s.pending == 0 && s.lastSuccess != null

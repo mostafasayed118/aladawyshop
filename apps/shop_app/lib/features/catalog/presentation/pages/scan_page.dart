@@ -208,34 +208,33 @@ class _ScanPageState extends State<ScanPage> {
           // camera view below stays live — scanning continues immediately).
           AnimatedSize(
             duration: const Duration(milliseconds: 180),
-            child:
-                _strip == null
-                    ? const SizedBox.shrink()
-                    : ColoredBox(
-                      color: _strip!.ok
-                          ? scheme.primaryContainer
-                          : scheme.errorContainer,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.lg,
-                                vertical: AppSpacing.sm,
-                              ),
-                              child: Text(
-                                _strip!.text,
-                                style: tt.labelLarge?.copyWith(
-                                  color: _strip!.ok
-                                      ? scheme.onPrimaryContainer
-                                      : scheme.onErrorContainer,
-                                ),
+            child: _strip == null
+                ? const SizedBox.shrink()
+                : ColoredBox(
+                    color: _strip!.ok
+                        ? scheme.primaryContainer
+                        : scheme.errorContainer,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
+                              vertical: AppSpacing.sm,
+                            ),
+                            child: Text(
+                              _strip!.text,
+                              style: tt.labelLarge?.copyWith(
+                                color: _strip!.ok
+                                    ? scheme.onPrimaryContainer
+                                    : scheme.onErrorContainer,
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
+                  ),
           ),
           Expanded(
             child:

@@ -29,59 +29,58 @@ void main() {
   Widget harness({
     Widget Function(void Function(String))? scanner,
     CoachMarkStore? coachMarkStore,
-  }) =>
-      MaterialApp.router(
-        routerConfig: GoRouter(
-          initialLocation: '/scan',
-          routes: [
-            GoRoute(
-              path: '/scan',
-              builder: (_, _) => MultiBlocProvider(
-                providers: [
-                  BlocProvider(
-                    create: (_) =>
-                        CatalogCubit(repo: sl<ProductRepository>())..load(),
+  }) => MaterialApp.router(
+    routerConfig: GoRouter(
+      initialLocation: '/scan',
+      routes: [
+        GoRoute(
+          path: '/scan',
+          builder: (_, _) => MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) =>
+                    CatalogCubit(repo: sl<ProductRepository>())..load(),
+              ),
+              BlocProvider(
+                create: (_) => CartCubit(products: sl<ProductRepository>()),
+              ),
+            ],
+            child: ScanPage(
+              scannerBuilder: (onCode) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FilledButton(
+                    onPressed: () => onCode('229'),
+                    child: const Text('FAKE-DECODE-KNOWN'),
                   ),
-                  BlocProvider(
-                    create: (_) => CartCubit(products: sl<ProductRepository>()),
+                  FilledButton(
+                    onPressed: () => onCode('59'),
+                    child: const Text('FAKE-DECODE-SECOND'),
+                  ),
+                  FilledButton(
+                    onPressed: () => onCode('99999'),
+                    child: const Text('FAKE-DECODE-UNKNOWN'),
                   ),
                 ],
-                child: ScanPage(
-                  scannerBuilder: (onCode) => Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FilledButton(
-                        onPressed: () => onCode('229'),
-                        child: const Text('FAKE-DECODE-KNOWN'),
-                      ),
-                      FilledButton(
-                        onPressed: () => onCode('59'),
-                        child: const Text('FAKE-DECODE-SECOND'),
-                      ),
-                      FilledButton(
-                        onPressed: () => onCode('99999'),
-                        child: const Text('FAKE-DECODE-UNKNOWN'),
-                      ),
-                    ],
-                  ),
-                  coachMarkStore: coachMarkStore,
-                ),
               ),
+              coachMarkStore: coachMarkStore,
             ),
-            GoRoute(
-              path: '/home/quote',
-              builder: (_, _) => const Scaffold(body: Text('QUOTE-TARGET')),
-            ),
-          ],
+          ),
         ),
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-      );
+        GoRoute(
+          path: '/home/quote',
+          builder: (_, _) => const Scaffold(body: Text('QUOTE-TARGET')),
+        ),
+      ],
+    ),
+    locale: const Locale('ar'),
+    supportedLocales: const [Locale('ar'), Locale('en')],
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+  );
 
   setUp(() async {
     await sl.reset();
@@ -99,15 +98,19 @@ void main() {
     await sl.reset();
     await db.close();
   });
-  testWidgets('a known code lands in the cart at the item floor + strip',
-      (t) async {
+  testWidgets('a known code lands in the cart at the item floor + strip', (
+    t,
+  ) async {
     await t.pumpWidget(harness());
     await t.pumpAndSettle();
 
     // 229 (بكرة لاصق كريستال ١٥٠ متر) has minQty 24 — one decode adds that.
     await t.tap(find.text('FAKE-DECODE-KNOWN'));
     await t.pumpAndSettle();
-    expect(find.text(str.scanAdded('بكرة لاصق كريستال ١٥٠ متر', 24)), findsOneWidget);
+    expect(
+      find.text(str.scanAdded('بكرة لاصق كريستال ١٥٠ متر', 24)),
+      findsOneWidget,
+    );
     expect(find.text('QUOTE-TARGET'), findsNothing); // still scanning
 
     // CATALOG-UX round 5: the quote CTA carries the distinct-item count.
@@ -118,9 +121,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text(str.scanOpenQuoteN(2)), findsOneWidget);
 
-    final cart = BlocProvider.of<CartCubit>(
-      t.element(find.byType(ScanPage)),
-    );
+    final cart = BlocProvider.of<CartCubit>(t.element(find.byType(ScanPage)));
     expect(cart.state.lines, hasLength(2));
     expect(cart.state.lines[0].product.code, '229');
     expect(cart.state.lines[0].qty, 24);
@@ -135,14 +136,13 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text(str.scanUnknown), findsOneWidget);
 
-    final cart = BlocProvider.of<CartCubit>(
-      t.element(find.byType(ScanPage)),
-    );
+    final cart = BlocProvider.of<CartCubit>(t.element(find.byType(ScanPage)));
     expect(cart.state.lines, isEmpty);
   });
 
-  testWidgets('CATALOG-UX round 7: manual entry feeds the same _onCode path',
-      (t) async {
+  testWidgets('CATALOG-UX round 7: manual entry feeds the same _onCode path', (
+    t,
+  ) async {
     await t.pumpWidget(harness());
     await t.pumpAndSettle();
 
@@ -159,9 +159,7 @@ void main() {
       find.text(str.scanAdded('بكرة لاصق كريستال ١٥٠ متر', 24)),
       findsOneWidget,
     );
-    final cart = BlocProvider.of<CartCubit>(
-      t.element(find.byType(ScanPage)),
-    );
+    final cart = BlocProvider.of<CartCubit>(t.element(find.byType(ScanPage)));
     expect(cart.state.lines.single.qty, 24);
 
     // Empty submit = silent no-op (dialog reopens not; strip untouched).
@@ -239,7 +237,8 @@ class _FakeCoachMarkStore implements CoachMarkStore {
   final dismissedIds = <String>{};
 
   @override
-  Future<bool> isDismissed(String markId) async => dismissedIds.contains(markId);
+  Future<bool> isDismissed(String markId) async =>
+      dismissedIds.contains(markId);
 
   @override
   Future<void> dismiss(String markId) async => dismissedIds.add(markId);

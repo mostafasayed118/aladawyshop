@@ -24,7 +24,9 @@ List<MostOrderedEntry> mostOrderedProducts({
   DateTime? now,
 }) {
   final clock = now ?? DateTime.now();
-  final windowStart = clock.subtract(const Duration(days: 30)).millisecondsSinceEpoch;
+  final windowStart = clock
+      .subtract(const Duration(days: 30))
+      .millisecondsSinceEpoch;
   final eligibleIds = {
     for (final q in quotes)
       if (q.status != 'cancelled' && q.createdAt >= windowStart) q.id,
@@ -38,6 +40,7 @@ List<MostOrderedEntry> mostOrderedProducts({
     ..sort((a, b) => b.value.compareTo(a.value));
   return [
     for (final e in ranked)
-      if (shelf[e.key] != null) MostOrderedEntry(product: shelf[e.key]!, totalQty: e.value),
+      if (shelf[e.key] != null)
+        MostOrderedEntry(product: shelf[e.key]!, totalQty: e.value),
   ].take(limit).toList();
 }

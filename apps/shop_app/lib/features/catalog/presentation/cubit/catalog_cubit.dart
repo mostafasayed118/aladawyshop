@@ -94,10 +94,9 @@ class CatalogCubit extends Cubit<CatalogState> {
       // CATALOG-UX round 2: the FIRST load seeds the saved sort (per
       // device); an in-session choice always wins over it.
       final saved = await sortStore?.read();
-      final order =
-          prev.sort != CatalogSort.defaultOrder || saved == null
-              ? prev.sort
-              : CatalogSort.values[saved.clamp(0, CatalogSort.values.length - 1)];
+      final order = prev.sort != CatalogSort.defaultOrder || saved == null
+          ? prev.sort
+          : CatalogSort.values[saved.clamp(0, CatalogSort.values.length - 1)];
       // CATALOG-UX round 4: the persisted tier seeds the FIRST load only —
       // an in-session toggle always wins.
       final savedTier = _tierTouched ? null : await tierStore?.read();
@@ -131,11 +130,7 @@ class CatalogCubit extends Cubit<CatalogState> {
       emit(
         CatalogState(
           status: CatalogStatus.ready,
-          visible: _sorted(
-            visible,
-            order,
-            tier,
-          ),
+          visible: _sorted(visible, order, tier),
           categories: cats,
           category: category,
           wholesale: tier,
@@ -194,7 +189,12 @@ class CatalogCubit extends Cubit<CatalogState> {
     unawaited(sortStore?.write(s.index));
   }
 
-  void _apply({String? category, bool? wholesale, String? query, CatalogSort? sort}) {
+  void _apply({
+    String? category,
+    bool? wholesale,
+    String? query,
+    CatalogSort? sort,
+  }) {
     final cat = category ?? state.category;
     final tier = wholesale ?? state.wholesale;
     final text = (query ?? state.query).trim();
@@ -232,8 +232,9 @@ class CatalogCubit extends Cubit<CatalogState> {
     final int Function(Product, Product) cmp = switch (sort) {
       CatalogSort.priceAsc => (a, b) => price(a).compareTo(price(b)),
       CatalogSort.priceDesc => (a, b) => price(b).compareTo(price(a)),
-      CatalogSort.bestSellers => (a, b) =>
-          (b.bestSeller ? 1 : 0).compareTo(a.bestSeller ? 1 : 0),
+      CatalogSort.bestSellers => (a, b) => (b.bestSeller ? 1 : 0).compareTo(
+        a.bestSeller ? 1 : 0,
+      ),
       CatalogSort.defaultOrder => (_, _) => 0,
     };
     final indexed = [for (var i = 0; i < rows.length; i++) (i, rows[i])];

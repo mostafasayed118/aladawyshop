@@ -30,10 +30,7 @@ class _ReceiptBody extends StatelessWidget {
   /// [reorderQuoteLines] helper (the history rows reuse it — round 6).
   void _reorder(BuildContext context) {
     final cart = context.read<CartCubit>();
-    final lines = reorderQuoteLines(
-      items: data.items,
-      shelf: data.products,
-    );
+    final lines = reorderQuoteLines(items: data.items, shelf: data.products);
     for (final l in lines) {
       cart.addQty(l.product, l.qty);
     }
@@ -140,10 +137,7 @@ class _ReceiptBody extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '${str.pdfCustomer}: '
-                    '${[
-                      ?quote.customerName,
-                      ?quote.customerPhone,
-                    ].join(' • ')}',
+                    '${[?quote.customerName, ?quote.customerPhone].join(' • ')}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: tt.labelSmall?.copyWith(
@@ -164,10 +158,7 @@ class _ReceiptBody extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '${str.deliveryAddress}: '
-                    '${[
-                      ?quote.deliveryAddress,
-                      ?quote.deliverySlot,
-                    ].join(' • ')}',
+                    '${[?quote.deliveryAddress, ?quote.deliverySlot].join(' • ')}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: tt.labelSmall?.copyWith(

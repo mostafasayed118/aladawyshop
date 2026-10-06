@@ -79,24 +79,21 @@ Future<Uint8List> buildQuotePdf({
   String? customerPhone,
   bool compress = true,
 }) {
-  return compute(
-    _buildQuotePdfJob,
-    (
-      fontBytes: fontBytes,
-      str: str,
-      lines: lines,
-      wholesale: wholesale,
-      issuedAt: issuedAt,
-      couponCode: couponCode,
-      discount: discount,
-      deliveryAddress: deliveryAddress,
-      deliverySlotNote: deliverySlotNote,
-      deliveryFee: deliveryFee,
-      customerName: customerName,
-      customerPhone: customerPhone,
-      compress: compress,
-    ),
-  );
+  return compute(_buildQuotePdfJob, (
+    fontBytes: fontBytes,
+    str: str,
+    lines: lines,
+    wholesale: wholesale,
+    issuedAt: issuedAt,
+    couponCode: couponCode,
+    discount: discount,
+    deliveryAddress: deliveryAddress,
+    deliverySlotNote: deliverySlotNote,
+    deliveryFee: deliveryFee,
+    customerName: customerName,
+    customerPhone: customerPhone,
+    compress: compress,
+  ));
 }
 
 /// The isolate job: MUST stay top-level (compute() requires a top-level /

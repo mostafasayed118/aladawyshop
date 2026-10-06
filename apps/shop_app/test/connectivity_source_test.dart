@@ -36,7 +36,10 @@ void main() {
     final sub = conn.stream.listen(events.add);
     await pumpEventQueue();
     expect(conn.isOnline, isFalse);
-    expect(events, isEmpty); // no invented "online" claim before the plugin speaks
+    expect(
+      events,
+      isEmpty,
+    ); // no invented "online" claim before the plugin speaks
     await sub.cancel();
   });
 
@@ -56,43 +59,47 @@ void main() {
     await sub.cancel();
   });
 
-  test('every interface kind counts as up (mobile, ethernet, satellite, vpn)',
-      () async {
-    for (final kind in const [
-      ConnectivityResult.mobile,
-      ConnectivityResult.ethernet,
-      ConnectivityResult.satellite,
-      ConnectivityResult.vpn,
-      ConnectivityResult.bluetooth,
-    ]) {
+  test(
+    'every interface kind counts as up (mobile, ethernet, satellite, vpn)',
+    () async {
+      for (final kind in const [
+        ConnectivityResult.mobile,
+        ConnectivityResult.ethernet,
+        ConnectivityResult.satellite,
+        ConnectivityResult.vpn,
+        ConnectivityResult.bluetooth,
+      ]) {
+        final events = <bool>[];
+        final sub = conn.stream.listen(events.add);
+        source.add([kind]);
+        await pumpEventQueue();
+        expect(conn.isOnline, isTrue, reason: '$kind must map to online');
+        expect(events, [true], reason: '$kind must emit the up transition');
+        await sub.cancel();
+        // Reset to none before the next probe.
+        source.add(const [ConnectivityResult.none]);
+        await pumpEventQueue();
+      }
+    },
+  );
+
+  test(
+    'repeated same-state events never re-emit (no spurious re-triggers)',
+    () async {
       final events = <bool>[];
       final sub = conn.stream.listen(events.add);
-      source.add([kind]);
+
+      source.add(const [ConnectivityResult.wifi]);
       await pumpEventQueue();
-      expect(conn.isOnline, isTrue, reason: '$kind must map to online');
-      expect(events, [true], reason: '$kind must emit the up transition');
+      source.add(const [ConnectivityResult.wifi]); // same state
+      source.add(const [ConnectivityResult.mobile]); // up -> up, still "online"
+      await pumpEventQueue();
+
+      expect(events, [true]);
+      expect(conn.isOnline, isTrue);
       await sub.cancel();
-      // Reset to none before the next probe.
-      source.add(const [ConnectivityResult.none]);
-      await pumpEventQueue();
-    }
-  });
-
-  test('repeated same-state events never re-emit (no spurious re-triggers)',
-      () async {
-    final events = <bool>[];
-    final sub = conn.stream.listen(events.add);
-
-    source.add(const [ConnectivityResult.wifi]);
-    await pumpEventQueue();
-    source.add(const [ConnectivityResult.wifi]); // same state
-    source.add(const [ConnectivityResult.mobile]); // up -> up, still "online"
-    await pumpEventQueue();
-
-    expect(events, [true]);
-    expect(conn.isOnline, isTrue);
-    await sub.cancel();
-  });
+    },
+  );
 
   test('interface lost -> false again (full down-up cycle)', () async {
     final events = <bool>[];

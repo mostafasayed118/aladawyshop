@@ -62,22 +62,24 @@ void main() {
     );
   }
 
-  test('wire shape: GET with member JWT + apikey + the three filters',
-      () async {
-    final adapter = StubAdapter(200, '[]');
-    await catalogFor(adapter).fetch();
+  test(
+    'wire shape: GET with member JWT + apikey + the three filters',
+    () async {
+      final adapter = StubAdapter(200, '[]');
+      await catalogFor(adapter).fetch();
 
-    final seen = adapter.seen!;
-    expect(seen.method, 'GET');
-    expect(seen.path, '/rest/v1/coupons');
-    expect(seen.queryParameters, {
-      'company_id': 'eq.supplies',
-      'deleted_at': 'is.null',
-      'select': 'code,amount,expires_at',
-    });
-    expect(seen.headers['Authorization'], 'Bearer jwt-member');
-    expect(seen.headers['apikey'], 'anon-test-key');
-  });
+      final seen = adapter.seen!;
+      expect(seen.method, 'GET');
+      expect(seen.path, '/rest/v1/coupons');
+      expect(seen.queryParameters, {
+        'company_id': 'eq.supplies',
+        'deleted_at': 'is.null',
+        'select': 'code,amount,expires_at',
+      });
+      expect(seen.headers['Authorization'], 'Bearer jwt-member');
+      expect(seen.headers['apikey'], 'anon-test-key');
+    },
+  );
 
   test('rows map to amount-only (fixed) definitions; expiry parsed', () async {
     final adapter = StubAdapter(
@@ -126,18 +128,22 @@ void main() {
     expect(adapter.seen, isNull, reason: 'demo/offline gate never dials');
   });
 
-  test('silent-empty on HTTP errors, network failure, and a bad body',
-      () async {
-    for (final status in [401, 404, 500]) {
-      final coupons = await catalogFor(StubAdapter(status, '{"x":1}')).fetch();
-      expect(coupons, isEmpty, reason: 'HTTP $status');
-    }
-    expect(
-      await catalogFor(ThrowingAdapter()).fetch(),
-      isEmpty,
-      reason: 'offline',
-    );
-    // Non-list body (contract drift) degrades to empty too.
-    expect(await catalogFor(StubAdapter(200, '{"x":1}')).fetch(), isEmpty);
-  });
+  test(
+    'silent-empty on HTTP errors, network failure, and a bad body',
+    () async {
+      for (final status in [401, 404, 500]) {
+        final coupons = await catalogFor(
+          StubAdapter(status, '{"x":1}'),
+        ).fetch();
+        expect(coupons, isEmpty, reason: 'HTTP $status');
+      }
+      expect(
+        await catalogFor(ThrowingAdapter()).fetch(),
+        isEmpty,
+        reason: 'offline',
+      );
+      // Non-list body (contract drift) degrades to empty too.
+      expect(await catalogFor(StubAdapter(200, '{"x":1}')).fetch(), isEmpty);
+    },
+  );
 }

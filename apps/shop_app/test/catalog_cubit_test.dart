@@ -112,114 +112,128 @@ void main() {
     expect(counts['لواصق'], 4);
   });
 
-  test('CATALOG-UX round 2: saved sort seeds the first load; writes persist',
-      () async {
-    final store = _FakeSortStore(2); // 2 = priceDesc
-    final seeded = CatalogCubit(
-      repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
-      sortStore: store,
-    );
-    await seeded.load();
-    expect(seeded.state.sort, CatalogSort.priceDesc);
-    // The saved order actually orders the shelf (desc = max first).
-    final prices = seeded.state.visible.map((p) => p.retailPrice).toList();
-    expect(prices, equals([...prices]..sort((a, b) => b.compareTo(a))));
+  test(
+    'CATALOG-UX round 2: saved sort seeds the first load; writes persist',
+    () async {
+      final store = _FakeSortStore(2); // 2 = priceDesc
+      final seeded = CatalogCubit(
+        repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
+        sortStore: store,
+      );
+      await seeded.load();
+      expect(seeded.state.sort, CatalogSort.priceDesc);
+      // The saved order actually orders the shelf (desc = max first).
+      final prices = seeded.state.visible.map((p) => p.retailPrice).toList();
+      expect(prices, equals([...prices]..sort((a, b) => b.compareTo(a))));
 
-    // An in-session pick persists through the store (fire-and-forget write).
-    seeded.setSort(CatalogSort.bestSellers);
-    expect(seeded.state.sort, CatalogSort.bestSellers);
-    expect(store.written, CatalogSort.bestSellers.index);
-    await seeded.close();
-  });
+      // An in-session pick persists through the store (fire-and-forget write).
+      seeded.setSort(CatalogSort.bestSellers);
+      expect(seeded.state.sort, CatalogSort.bestSellers);
+      expect(store.written, CatalogSort.bestSellers.index);
+      await seeded.close();
+    },
+  );
 
-  test('CATALOG-UX round 2: in-session sort wins over a stale saved one',
-      () async {
-    final store = _FakeSortStore(0); // 0 = defaultOrder
-    final seeded = CatalogCubit(
-      repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
-      sortStore: store,
-    );
-    seeded.setSort(CatalogSort.priceAsc); // chosen BEFORE any load
-    await seeded.load();
-    expect(seeded.state.sort, CatalogSort.priceAsc);
-    await seeded.close();
-  });
+  test(
+    'CATALOG-UX round 2: in-session sort wins over a stale saved one',
+    () async {
+      final store = _FakeSortStore(0); // 0 = defaultOrder
+      final seeded = CatalogCubit(
+        repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
+        sortStore: store,
+      );
+      seeded.setSort(CatalogSort.priceAsc); // chosen BEFORE any load
+      await seeded.load();
+      expect(seeded.state.sort, CatalogSort.priceAsc);
+      await seeded.close();
+    },
+  );
 
-  test('CATALOG-UX round 4: saved tier seeds the first load; writes persist',
-      () async {
-    final store = _FakeTierStore(true);
-    final seeded = CatalogCubit(
-      repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
-      tierStore: store,
-    );
-    await seeded.load();
-    expect(seeded.state.wholesale, isTrue);
-    expect(seeded.state.strategy, isA<WholesaleStrategy>());
+  test(
+    'CATALOG-UX round 4: saved tier seeds the first load; writes persist',
+    () async {
+      final store = _FakeTierStore(true);
+      final seeded = CatalogCubit(
+        repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
+        tierStore: store,
+      );
+      await seeded.load();
+      expect(seeded.state.wholesale, isTrue);
+      expect(seeded.state.strategy, isA<WholesaleStrategy>());
 
-    // An in-session toggle persists through the store (fire-and-forget).
-    seeded.toggleWholesale(false);
-    expect(seeded.state.wholesale, isFalse);
-    expect(store.written, isFalse);
-    await seeded.close();
-  });
+      // An in-session toggle persists through the store (fire-and-forget).
+      seeded.toggleWholesale(false);
+      expect(seeded.state.wholesale, isFalse);
+      expect(store.written, isFalse);
+      await seeded.close();
+    },
+  );
 
-  test('CATALOG-UX round 8: saved category seeds the first load; writes persist',
-      () async {
-    final store = _FakeCategoryStore('لواصق');
-    final seeded = CatalogCubit(
-      repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
-      categoryStore: store,
-    );
-    await seeded.load();
-    expect(seeded.state.category, 'لواصق');
-    expect(seeded.state.visible, everyElement((p) => p.category == 'لواصق'));
+  test(
+    'CATALOG-UX round 8: saved category seeds the first load; writes persist',
+    () async {
+      final store = _FakeCategoryStore('لواصق');
+      final seeded = CatalogCubit(
+        repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
+        categoryStore: store,
+      );
+      await seeded.load();
+      expect(seeded.state.category, 'لواصق');
+      expect(seeded.state.visible, everyElement((p) => p.category == 'لواصق'));
 
-    // An in-session pick persists through the store (fire-and-forget).
-    seeded.pickCategory('');
-    expect(seeded.state.category, isEmpty);
-    expect(store.written, isEmpty);
-    await seeded.close();
-  });
+      // An in-session pick persists through the store (fire-and-forget).
+      seeded.pickCategory('');
+      expect(seeded.state.category, isEmpty);
+      expect(store.written, isEmpty);
+      await seeded.close();
+    },
+  );
 
-  test('CATALOG-UX round 8: a stale saved category never blanks the shelf',
-      () async {
-    final store = _FakeCategoryStore('فئة مش موجودة في السييد');
-    final seeded = CatalogCubit(
-      repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
-      categoryStore: store,
-    );
-    await seeded.load();
-    // Unknown key ignored → the FULL shelf, not an empty one.
-    expect(seeded.state.category, isEmpty);
-    expect(seeded.state.visible.length, demoSeedProductCount);
-    await seeded.close();
-  });
+  test(
+    'CATALOG-UX round 8: a stale saved category never blanks the shelf',
+    () async {
+      final store = _FakeCategoryStore('فئة مش موجودة في السييد');
+      final seeded = CatalogCubit(
+        repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
+        categoryStore: store,
+      );
+      await seeded.load();
+      // Unknown key ignored → the FULL shelf, not an empty one.
+      expect(seeded.state.category, isEmpty);
+      expect(seeded.state.visible.length, demoSeedProductCount);
+      await seeded.close();
+    },
+  );
 
-  test('CATALOG-UX round 8: in-session category wins over a stale saved one',
-      () async {
-    final store = _FakeCategoryStore('لواصق');
-    final seeded = CatalogCubit(
-      repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
-      categoryStore: store,
-    );
-    seeded.pickCategory('أكياس'); // chosen BEFORE any load
-    await seeded.load();
-    expect(seeded.state.category, 'أكياس');
-    await seeded.close();
-  });
+  test(
+    'CATALOG-UX round 8: in-session category wins over a stale saved one',
+    () async {
+      final store = _FakeCategoryStore('لواصق');
+      final seeded = CatalogCubit(
+        repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
+        categoryStore: store,
+      );
+      seeded.pickCategory('أكياس'); // chosen BEFORE any load
+      await seeded.load();
+      expect(seeded.state.category, 'أكياس');
+      await seeded.close();
+    },
+  );
 
-  test('CATALOG-UX round 4: in-session tier wins over a stale saved one',
-      () async {
-    final store = _FakeTierStore(true);
-    final seeded = CatalogCubit(
-      repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
-      tierStore: store,
-    );
-    seeded.toggleWholesale(false); // chosen BEFORE any load
-    await seeded.load();
-    expect(seeded.state.wholesale, isFalse);
-    await seeded.close();
-  });
+  test(
+    'CATALOG-UX round 4: in-session tier wins over a stale saved one',
+    () async {
+      final store = _FakeTierStore(true);
+      final seeded = CatalogCubit(
+        repo: ProductRepository(db: db, company: CompanyConfig('supplies')),
+        tierStore: store,
+      );
+      seeded.toggleWholesale(false); // chosen BEFORE any load
+      await seeded.load();
+      expect(seeded.state.wholesale, isFalse);
+      await seeded.close();
+    },
+  );
 
   test('helper: matchRange folds hamza/diacritics and maps raw indices', () {
     expect(matchRange('أكياس زيبر', 'اكياس'), isNotNull);

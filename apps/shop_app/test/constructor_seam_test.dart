@@ -272,8 +272,9 @@ void main() {
 
       await t.pumpWidget(
         pageHarness(
-          catalog:
-              CatalogCubit(repo: ProductRepository(db: db, company: supplies)),
+          catalog: CatalogCubit(
+            repo: ProductRepository(db: db, company: supplies),
+          ),
           cart: CartCubit(),
           child: QuotesHistoryPage(
             quoteRepository: quoteRepo,
@@ -321,8 +322,9 @@ void main() {
 
       await t.pumpWidget(
         pageHarness(
-          catalog:
-              CatalogCubit(repo: ProductRepository(db: db, company: supplies)),
+          catalog: CatalogCubit(
+            repo: ProductRepository(db: db, company: supplies),
+          ),
           cart: CartCubit(),
           child: QuoteReceiptPage(
             quoteId: 'Q-SEAM-2',
@@ -367,8 +369,9 @@ void main() {
 
       await t.pumpWidget(
         pageHarness(
-          catalog:
-              CatalogCubit(repo: ProductRepository(db: db, company: supplies)),
+          catalog: CatalogCubit(
+            repo: ProductRepository(db: db, company: supplies),
+          ),
           cart: cart,
           sync: sync,
           child: QuotePage(quoteRepository: quoteRepo),
@@ -442,66 +445,63 @@ void main() {
     },
   );
 
-  testWidgets(
-    'B4b-5: the catalog most-ordered strip routes through the '
-    'GetIt-registered MostOrderedQuery fake (private widget getter edge)',
-    (t) async {
-      final db = AppDatabase(NativeDatabase.memory());
-      addTearDown(db.close);
-      final supplies = CompanyConfig('supplies');
-      await seedSupplies(db, supplies);
+  testWidgets('B4b-5: the catalog most-ordered strip routes through the '
+      'GetIt-registered MostOrderedQuery fake (private widget getter edge)', (
+    t,
+  ) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final supplies = CompanyConfig('supplies');
+    await seedSupplies(db, supplies);
 
-      // _MostOrderedRow is PRIVATE (part file) — its constructor is
-      // unreachable from tests. The seam is exercised through the PUBLIC
-      // catalog page: a GetIt-registered fake answers the strip's
-      // sl<MostOrderedQuery>() getter edge (registerSingleton +
-      // sl.reset() teardown — the suite's GetIt reset pattern).
-      // The db carries ZERO quotes, so the real query would render
-      // nothing (SizedBox.shrink) — the fake's data proves the edge.
-      final p229 = (await ProductRepository(
-        db: db,
-        company: supplies,
-      ).byCode('229'))!;
-      sl.registerSingleton<MostOrderedQuery>(
-        _FakeMostOrderedQuery([
-          MostOrderedEntry(product: p229, totalQty: 7),
-        ]),
-      );
+    // _MostOrderedRow is PRIVATE (part file) — its constructor is
+    // unreachable from tests. The seam is exercised through the PUBLIC
+    // catalog page: a GetIt-registered fake answers the strip's
+    // sl<MostOrderedQuery>() getter edge (registerSingleton +
+    // sl.reset() teardown — the suite's GetIt reset pattern).
+    // The db carries ZERO quotes, so the real query would render
+    // nothing (SizedBox.shrink) — the fake's data proves the edge.
+    final p229 = (await ProductRepository(
+      db: db,
+      company: supplies,
+    ).byCode('229'))!;
+    sl.registerSingleton<MostOrderedQuery>(
+      _FakeMostOrderedQuery([MostOrderedEntry(product: p229, totalQty: 7)]),
+    );
 
-      final sync = makeSync(db, supplies);
-      await t.pumpWidget(
-        MaterialApp(
-          locale: const Locale('ar'),
-          supportedLocales: const [Locale('ar'), Locale('en')],
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+    final sync = makeSync(db, supplies);
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: CartCubit()),
+            BlocProvider.value(
+              value: CatalogCubit(
+                repo: ProductRepository(db: db, company: supplies),
+              )..load(),
+            ),
+            BlocProvider.value(value: sync),
           ],
-          home: MultiBlocProvider(
-            providers: [
-              BlocProvider.value(value: CartCubit()),
-              BlocProvider.value(
-                value: CatalogCubit(
-                  repo: ProductRepository(db: db, company: supplies),
-                )..load(),
-              ),
-              BlocProvider.value(value: sync),
-            ],
-            child: ShopCatalogPage(),
-          ),
+          child: ShopCatalogPage(),
         ),
-      );
-      await t.pumpAndSettle();
+      ),
+    );
+    await t.pumpAndSettle();
 
-      // The strip renders the FAKE's entry: header + '×7' (no real history
-      // exists to mine — the total can only come from the fake).
-      expect(find.text(const AppStrings('ar').mostOrdered), findsOneWidget);
-      expect(find.text('×7'), findsOneWidget);
+    // The strip renders the FAKE's entry: header + '×7' (no real history
+    // exists to mine — the total can only come from the fake).
+    expect(find.text(const AppStrings('ar').mostOrdered), findsOneWidget);
+    expect(find.text('×7'), findsOneWidget);
 
-      await sync.close();
-      await t.pump(const Duration(milliseconds: 200));
-      await unmount(t);
-    },
-  );
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
+    await unmount(t);
+  });
 }

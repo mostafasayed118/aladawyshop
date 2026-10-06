@@ -111,31 +111,38 @@ void main() {
       );
     });
 
-    test('noted line renders: valid single-page PDF (Amiri, widget cell)',
-        () async {
-      final raw = String.fromCharCodes(
-        (await buildQuotePdf(
-          fontBytes: await fontBytes(),
-          str: const AppStrings('ar'),
-          lines: const [
-            QuotePdfLine(
-              code: 'CRY-48',
-              name: 'لاصق كريستال',
-              qty: 2,
-              unitPrice: 48,
-              note: 'تسليم الأحد - Gate 12',
-            ),
-            QuotePdfLine(code: 'FOIL-10', name: 'رول فويل 10م', qty: 1, unitPrice: 120),
-          ],
-          wholesale: false,
-          issuedAt: DateTime(2026, 9, 29),
-          compress: false,
-        )).take(5),
-      );
-      expect(raw, '%PDF-');
-      // The noted line goes through the Widget-cell branch of fromTextArray;
-      // the note-less sibling stays a plain string cell. Structure holds.
-    });
+    test(
+      'noted line renders: valid single-page PDF (Amiri, widget cell)',
+      () async {
+        final raw = String.fromCharCodes(
+          (await buildQuotePdf(
+            fontBytes: await fontBytes(),
+            str: const AppStrings('ar'),
+            lines: const [
+              QuotePdfLine(
+                code: 'CRY-48',
+                name: 'لاصق كريستال',
+                qty: 2,
+                unitPrice: 48,
+                note: 'تسليم الأحد - Gate 12',
+              ),
+              QuotePdfLine(
+                code: 'FOIL-10',
+                name: 'رول فويل 10م',
+                qty: 1,
+                unitPrice: 120,
+              ),
+            ],
+            wholesale: false,
+            issuedAt: DateTime(2026, 9, 29),
+            compress: false,
+          )).take(5),
+        );
+        expect(raw, '%PDF-');
+        // The noted line goes through the Widget-cell branch of fromTextArray;
+        // the note-less sibling stays a plain string cell. Structure holds.
+      },
+    );
 
     test('all-noted table still lays out on one page', () async {
       final bytes = await buildQuotePdf(
@@ -198,18 +205,21 @@ void main() {
       expect(pageCount(raw), 1);
     });
 
-    test('defaults (no coupon, no delivery) keep the legacy single page', () async {
-      final bytes = await buildQuotePdf(
-        fontBytes: await fontBytes(),
-        str: const AppStrings('ar'),
-        lines: lines,
-        wholesale: false,
-        issuedAt: DateTime(2026, 9, 29),
-        compress: false,
-      );
-      final raw = String.fromCharCodes(bytes);
-      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-      expect(pageCount(raw), 1);
-    });
+    test(
+      'defaults (no coupon, no delivery) keep the legacy single page',
+      () async {
+        final bytes = await buildQuotePdf(
+          fontBytes: await fontBytes(),
+          str: const AppStrings('ar'),
+          lines: lines,
+          wholesale: false,
+          issuedAt: DateTime(2026, 9, 29),
+          compress: false,
+        );
+        final raw = String.fromCharCodes(bytes);
+        expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+        expect(pageCount(raw), 1);
+      },
+    );
   });
 }

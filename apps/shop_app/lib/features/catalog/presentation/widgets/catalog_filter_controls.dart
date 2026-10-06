@@ -67,10 +67,7 @@ class _CategoryChips extends StatelessWidget {
     }
     return SizedBox(
       height: 48,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        children: chips,
-      ),
+      child: ListView(scrollDirection: Axis.horizontal, children: chips),
     );
   }
 
@@ -80,9 +77,7 @@ class _CategoryChips extends StatelessWidget {
     return Padding(
       // UX2: the panel's Wrap spaces the chips itself — the inline row's
       // physical trailing pad would double the gap there.
-      padding: inPanel
-          ? EdgeInsets.zero
-          : const EdgeInsets.only(right: 8),
+      padding: inPanel ? EdgeInsets.zero : const EdgeInsets.only(right: 8),
       child: ChoiceChip(
         label: Text(label),
         selected: sel,
@@ -97,6 +92,7 @@ class _CategoryChips extends StatelessWidget {
     );
   }
 }
+
 /// CATALOG-UX: the shelf sort — a compact menu anchored to the current
 /// choice (check marks it). Picking recomputes locally via [onPick] and
 /// resets paging; the menu closes on selection.

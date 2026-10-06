@@ -40,36 +40,40 @@ void main() {
       expect(prefs.getBool('adawy_catalog.wholesale'), isFalse);
     });
 
-    test('catalog category: key + string type + legacy value survives',
-        () async {
-      SharedPreferences.setMockInitialValues({
-        'adawy_catalog.category': 'أكياس',
-      });
-      final store = const SharedPrefsCatalogCategoryStore();
-      expect(await store.read(), 'أكياس');
+    test(
+      'catalog category: key + string type + legacy value survives',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'adawy_catalog.category': 'أكياس',
+        });
+        final store = const SharedPrefsCatalogCategoryStore();
+        expect(await store.read(), 'أكياس');
 
-      SharedPreferences.setMockInitialValues({});
-      await store.write('');
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.get('adawy_catalog.category'), isA<String>());
-      expect(prefs.getString('adawy_catalog.category'), '');
-    });
+        SharedPreferences.setMockInitialValues({});
+        await store.write('');
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.get('adawy_catalog.category'), isA<String>());
+        expect(prefs.getString('adawy_catalog.category'), '');
+      },
+    );
 
-    test('recent searches: key + stringList type + legacy value survives',
-        () async {
-      SharedPreferences.setMockInitialValues({
-        'adawy_catalog.recent_searches': <String>['قفازات', 'أكياس'],
-      });
-      final store = const SharedPrefsRecentSearchesStore();
-      expect(await store.read(), ['قفازات', 'أكياس']);
+    test(
+      'recent searches: key + stringList type + legacy value survives',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'adawy_catalog.recent_searches': <String>['قفازات', 'أكياس'],
+        });
+        final store = const SharedPrefsRecentSearchesStore();
+        expect(await store.read(), ['قفازات', 'أكياس']);
 
-      SharedPreferences.setMockInitialValues({});
-      await store.record('شرائط');
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.get('adawy_catalog.recent_searches');
-      expect(raw, isA<List<String>>());
-      expect(prefs.getStringList('adawy_catalog.recent_searches'), ['شرائط']);
-    });
+        SharedPreferences.setMockInitialValues({});
+        await store.record('شرائط');
+        final prefs = await SharedPreferences.getInstance();
+        final raw = prefs.get('adawy_catalog.recent_searches');
+        expect(raw, isA<List<String>>());
+        expect(prefs.getStringList('adawy_catalog.recent_searches'), ['شرائط']);
+      },
+    );
 
     test('recent searches: dedup moves hit to front', () async {
       SharedPreferences.setMockInitialValues({

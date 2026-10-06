@@ -44,8 +44,9 @@ void main() {
     await db.close();
   });
 
-  testWidgets('hero flight: card tag == detail tag == shop-product-<code>',
-      (t) async {
+  testWidgets('hero flight: card tag == detail tag == shop-product-<code>', (
+    t,
+  ) async {
     await t.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => t.binding.setSurfaceSize(null));
     final cart = CartCubit();
@@ -96,8 +97,12 @@ void main() {
       matching: find.byType(ProductCard),
     );
     final startTag =
-        t.widget<Hero>(find.descendant(of: card, matching: find.byType(Hero)))
-            .tag as String;
+        t
+                .widget<Hero>(
+                  find.descendant(of: card, matching: find.byType(Hero)),
+                )
+                .tag
+            as String;
     expect(startTag, 'shop-product-136');
 
     await t.tap(find.text('كيس زيبر مكسرات').first);
@@ -105,12 +110,16 @@ void main() {
     expect(find.byType(ProductDetailPage), findsOneWidget);
 
     // FLIGHT END: the detail page's image hero carries the SAME tag.
-    final endTag = t.widget<Hero>(
-      find.descendant(
-        of: find.byType(ProductDetailPage),
-        matching: find.byType(Hero),
-      ),
-    ).tag as String;
+    final endTag =
+        t
+                .widget<Hero>(
+                  find.descendant(
+                    of: find.byType(ProductDetailPage),
+                    matching: find.byType(Hero),
+                  ),
+                )
+                .tag
+            as String;
     expect(endTag, 'shop-product-136');
     expect(endTag, startTag);
 

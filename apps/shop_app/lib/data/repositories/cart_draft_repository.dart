@@ -35,14 +35,13 @@ abstract class CartDraftStore {
 
 /// B11-1: quote-level draft snapshot. Coupon rides as its CODE (restore
 /// re-resolves against the server catalog — the server owns coupon truth).
-typedef QuoteLevelDraft =
-    ({
-      String? couponCode,
-      String? deliveryAddress,
-      String? deliverySlotNote,
-      String? customerName,
-      String? customerPhone,
-    });
+typedef QuoteLevelDraft = ({
+  String? couponCode,
+  String? deliveryAddress,
+  String? deliverySlotNote,
+  String? customerName,
+  String? customerPhone,
+});
 
 class DriftCartDraftStore implements CartDraftStore {
   final AppDatabase db;
@@ -51,9 +50,7 @@ class DriftCartDraftStore implements CartDraftStore {
   @override
   Future<List<({String code, int qty, String? note})>> load() async {
     final rows = await db.select(db.cartDraft).get();
-    return [
-      for (final r in rows) (code: r.code, qty: r.qty, note: r.note),
-    ];
+    return [for (final r in rows) (code: r.code, qty: r.qty, note: r.note)];
   }
 
   @override
@@ -82,8 +79,7 @@ class DriftCartDraftStore implements CartDraftStore {
 
   @override
   Future<QuoteLevelDraft?> loadQuote() async {
-    final query = db.select(db.quoteDraft)
-      ..where((t) => t.id.equals(1));
+    final query = db.select(db.quoteDraft)..where((t) => t.id.equals(1));
     final row = await query.getSingleOrNull();
     if (row == null) return null;
     return (
@@ -97,15 +93,17 @@ class DriftCartDraftStore implements CartDraftStore {
 
   @override
   Future<void> saveQuote(QuoteLevelDraft data) {
-    return db.into(db.quoteDraft).insertOnConflictUpdate(
-      QuoteDraftCompanion.insert(
-        id: const Value(1),
-        couponCode: Value(data.couponCode),
-        deliveryAddress: Value(data.deliveryAddress),
-        deliverySlotNote: Value(data.deliverySlotNote),
-        customerName: Value(data.customerName),
-        customerPhone: Value(data.customerPhone),
-      ),
-    );
+    return db
+        .into(db.quoteDraft)
+        .insertOnConflictUpdate(
+          QuoteDraftCompanion.insert(
+            id: const Value(1),
+            couponCode: Value(data.couponCode),
+            deliveryAddress: Value(data.deliveryAddress),
+            deliverySlotNote: Value(data.deliverySlotNote),
+            customerName: Value(data.customerName),
+            customerPhone: Value(data.customerPhone),
+          ),
+        );
   }
 }

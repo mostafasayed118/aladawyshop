@@ -35,23 +35,23 @@ void main() {
 
   Product byCode(String code) => shelf.firstWhere((p) => p.code == code);
 
-/// HYGIENE-F2: fixed `Future.delayed` waits race the (10ms) debounced save on
-/// slow machines. Poll until [done] is satisfied, deadline-bounded — if the
-/// deadline passes, the LAST snapshot is returned and the caller's expect
-/// fails naturally (a slow machine slows the test; it never silently passes).
-Future<T> pollFor<T>(
-  Future<T> Function() probe,
-  bool Function(T) done, {
-  Duration timeout = const Duration(seconds: 2),
-}) async {
-  final deadline = DateTime.now().add(timeout);
-  var value = await probe();
-  while (!done(value) && DateTime.now().isBefore(deadline)) {
-    await Future<void>.delayed(const Duration(milliseconds: 10));
-    value = await probe();
+  /// HYGIENE-F2: fixed `Future.delayed` waits race the (10ms) debounced save on
+  /// slow machines. Poll until [done] is satisfied, deadline-bounded — if the
+  /// deadline passes, the LAST snapshot is returned and the caller's expect
+  /// fails naturally (a slow machine slows the test; it never silently passes).
+  Future<T> pollFor<T>(
+    Future<T> Function() probe,
+    bool Function(T) done, {
+    Duration timeout = const Duration(seconds: 2),
+  }) async {
+    final deadline = DateTime.now().add(timeout);
+    var value = await probe();
+    while (!done(value) && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      value = await probe();
+    }
+    return value;
   }
-  return value;
-}
 
   group('restart persistence (FILE db in systemTemp + close/reopen)', () {
     late Directory tempDir;
@@ -90,7 +90,10 @@ Future<T> pollFor<T>(
         );
         cart1.add(byCode('229'));
         cart1.add(byCode('229'));
-        final persisted = await pollFor(store1.load, (lines) => lines.isNotEmpty);
+        final persisted = await pollFor(
+          store1.load,
+          (lines) => lines.isNotEmpty,
+        );
         expect(persisted, hasLength(1));
         expect(persisted.single.code, '229');
         expect(persisted.single.qty, 2);
@@ -140,13 +143,19 @@ Future<T> pollFor<T>(
       );
       await db1.customStatement('ALTER TABLE quote_items DROP COLUMN note');
       await db1.customStatement('ALTER TABLE quotes DROP COLUMN customer_name');
-      await db1.customStatement('ALTER TABLE quotes DROP COLUMN customer_phone');
+      await db1.customStatement(
+        'ALTER TABLE quotes DROP COLUMN customer_phone',
+      );
       // B11-6 (v10): delivery texts join the rewind (same duplicate-column
       // guard rule as every addColumn migration).
-      await db1.customStatement('ALTER TABLE quotes DROP COLUMN delivery_address');
+      await db1.customStatement(
+        'ALTER TABLE quotes DROP COLUMN delivery_address',
+      );
       await db1.customStatement('ALTER TABLE quotes DROP COLUMN delivery_slot');
       // TINT-CODE (v12): category_code joins the rewind (same rule).
-      await db1.customStatement('ALTER TABLE products DROP COLUMN category_code');
+      await db1.customStatement(
+        'ALTER TABLE products DROP COLUMN category_code',
+      );
       await db1.customStatement('PRAGMA user_version = 4');
       await db1.close();
 
@@ -190,35 +199,41 @@ Future<T> pollFor<T>(
       await db1.close();
     });
 
-    test('T2b: note persists with the line and survives close/reopen', () async {
-      final db1 = AppDatabase(NativeDatabase(File(dbPath)));
-      await seedSupplies(db1, company);
-      final store1 = DriftCartDraftStore(db1);
-      final cart1 = CartCubit(
-        drafts: store1,
-        products: ProductRepository(db: db1, company: company),
-        saveDebounce: const Duration(milliseconds: 10),
-      );
-      cart1.add(byCode('229'));
-      cart1.setNote('229', 'تسليم الأحد');
-      final persisted = await pollFor(store1.load, (lines) => lines.isNotEmpty);
-      expect(persisted.single.code, '229');
-      expect(persisted.single.qty, 1);
-      expect(persisted.single.note, 'تسليم الأحد');
-      await cart1.close();
-      await db1.close(); // process death
+    test(
+      'T2b: note persists with the line and survives close/reopen',
+      () async {
+        final db1 = AppDatabase(NativeDatabase(File(dbPath)));
+        await seedSupplies(db1, company);
+        final store1 = DriftCartDraftStore(db1);
+        final cart1 = CartCubit(
+          drafts: store1,
+          products: ProductRepository(db: db1, company: company),
+          saveDebounce: const Duration(milliseconds: 10),
+        );
+        cart1.add(byCode('229'));
+        cart1.setNote('229', 'تسليم الأحد');
+        final persisted = await pollFor(
+          store1.load,
+          (lines) => lines.isNotEmpty,
+        );
+        expect(persisted.single.code, '229');
+        expect(persisted.single.qty, 1);
+        expect(persisted.single.note, 'تسليم الأحد');
+        await cart1.close();
+        await db1.close(); // process death
 
-      final db2 = AppDatabase(NativeDatabase(File(dbPath)));
-      final cart2 = CartCubit(
-        drafts: DriftCartDraftStore(db2),
-        products: ProductRepository(db: db2, company: company),
-      );
-      await cart2.restore();
-      expect(cart2.state.lines.single.qty, 1);
-      expect(cart2.state.lines.single.note, 'تسليم الأحد');
-      await cart2.close();
-      await db2.close();
-    });
+        final db2 = AppDatabase(NativeDatabase(File(dbPath)));
+        final cart2 = CartCubit(
+          drafts: DriftCartDraftStore(db2),
+          products: ProductRepository(db: db2, company: company),
+        );
+        await cart2.restore();
+        expect(cart2.state.lines.single.qty, 1);
+        expect(cart2.state.lines.single.note, 'تسليم الأحد');
+        await cart2.close();
+        await db2.close();
+      },
+    );
 
     test(
       'T2b: v6 → v11 upgrade adds cart_draft.note additively; old rows load',
@@ -234,13 +249,23 @@ Future<T> pollFor<T>(
           db1,
         ).replaceAll([(code: '229', qty: 2, note: null)]);
         await db1.customStatement('ALTER TABLE cart_draft DROP COLUMN note');
-        await db1.customStatement('ALTER TABLE quotes DROP COLUMN customer_name');
-        await db1.customStatement('ALTER TABLE quotes DROP COLUMN customer_phone');
-        await db1.customStatement('ALTER TABLE quotes DROP COLUMN delivery_address');
-        await db1.customStatement('ALTER TABLE quotes DROP COLUMN delivery_slot');
+        await db1.customStatement(
+          'ALTER TABLE quotes DROP COLUMN customer_name',
+        );
+        await db1.customStatement(
+          'ALTER TABLE quotes DROP COLUMN customer_phone',
+        );
+        await db1.customStatement(
+          'ALTER TABLE quotes DROP COLUMN delivery_address',
+        );
+        await db1.customStatement(
+          'ALTER TABLE quotes DROP COLUMN delivery_slot',
+        );
         await db1.customStatement('DROP TABLE quote_draft');
         // TINT-CODE (v12): category_code joins the rewind (same rule).
-        await db1.customStatement('ALTER TABLE products DROP COLUMN category_code');
+        await db1.customStatement(
+          'ALTER TABLE products DROP COLUMN category_code',
+        );
         await db1.customStatement('PRAGMA user_version = 6');
         await db1.close();
 
@@ -456,7 +481,9 @@ class CountingDraftStore implements CartDraftStore {
   Future<List<({String code, int qty, String? note})>> load() async => last;
 
   @override
-  Future<void> replaceAll(List<({String code, int qty, String? note})> rows) async {
+  Future<void> replaceAll(
+    List<({String code, int qty, String? note})> rows,
+  ) async {
     saves++;
     last = rows;
   }

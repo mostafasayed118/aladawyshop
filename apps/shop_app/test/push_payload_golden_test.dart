@@ -102,23 +102,20 @@ void main() {
 
       // EXACT key set — no extra, no missing (order is irrelevant on the
       // wire; the SET is the contract).
-      expect(
-        payload.keys.toSet(),
-        const {
-          'type',
-          'quote_id',
-          'company_id',
-          'user_id',
-          'tier',
-          'total',
-          'coupon',
-          'delivery_address',
-          'delivery_slot',
-          'customer_name',
-          'customer_phone',
-          'lines',
-        },
-      );
+      expect(payload.keys.toSet(), const {
+        'type',
+        'quote_id',
+        'company_id',
+        'user_id',
+        'tier',
+        'total',
+        'coupon',
+        'delivery_address',
+        'delivery_slot',
+        'customer_name',
+        'customer_phone',
+        'lines',
+      });
 
       // snake_case names — every key on the wire.
       for (final k in payload.keys) {
@@ -130,24 +127,36 @@ void main() {
       }
 
       // Value TYPES (jsonDecode: int/double/String/bool/null/List/Map).
-      expect(payload['type'], isA<String>().having((v) => v, 'value',
-          'create_quote'));
+      expect(
+        payload['type'],
+        isA<String>().having((v) => v, 'value', 'create_quote'),
+      );
       expect(payload['quote_id'], isA<String>());
-      expect(payload['company_id'], isA<String>().having((v) => v, 'value',
-          'supplies'));
-      expect(payload['user_id'], isA<String>().having((v) => v, 'value',
-          'uid-golden-1'));
-      expect(payload['tier'], isA<String>().having((v) => v, 'value',
-          'wholesale'));
+      expect(
+        payload['company_id'],
+        isA<String>().having((v) => v, 'value', 'supplies'),
+      );
+      expect(
+        payload['user_id'],
+        isA<String>().having((v) => v, 'value', 'uid-golden-1'),
+      );
+      expect(
+        payload['tier'],
+        isA<String>().having((v) => v, 'value', 'wholesale'),
+      );
       expect(payload['total'], isA<num>().having((v) => v, 'value', 1638.0));
-      expect(payload['coupon'], isA<String>().having((v) => v, 'value',
-          'SAVE25'));
+      expect(
+        payload['coupon'],
+        isA<String>().having((v) => v, 'value', 'SAVE25'),
+      );
       expect(payload['delivery_address'], isA<String>());
       expect(payload['delivery_slot'], isA<String>());
       expect(payload['customer_name'], isA<String>());
       expect(payload['customer_phone'], isA<String>());
-      expect(payload['lines'], isA<List<dynamic>>().having((v) => v.length,
-          'length', 2));
+      expect(
+        payload['lines'],
+        isA<List<dynamic>>().having((v) => v.length, 'length', 2),
+      );
 
       // ONE-TOTAL convention (AGENTS.md known deviation): exactly one total
       // key — the CHOSEN tier's total. No total_retail/total_wholesale pair
@@ -183,8 +192,10 @@ void main() {
       final l136 = ls.firstWhere((l) => (l as Map)['code'] == '136') as Map;
       expect(l229['qty'], 24);
       expect(l229['price'], 38.0);
-      expect(l229['note'], isA<String>().having((v) => v, 'value',
-          'تسليم الأحد - Gate 12'));
+      expect(
+        l229['note'],
+        isA<String>().having((v) => v, 'value', 'تسليم الأحد - Gate 12'),
+      );
       expect(l136['qty'], 3);
       expect(l136['price'], 242.0);
       expect(l136.containsKey('note'), isTrue);
@@ -199,7 +210,10 @@ void main() {
     });
 
     test('quote_id in the payload == the quotes-row id (dedupe key)', () async {
-      final id = await service.submitQuote(lines: await lines(), wholesale: false);
+      final id = await service.submitQuote(
+        lines: await lines(),
+        wholesale: false,
+      );
       final payload = await newestPayload();
       expect(payload['quote_id'], id);
       expect((await quotes.byId(id))!.id, id);
@@ -216,7 +230,10 @@ void main() {
         company: supplies,
         resolveUid: () async => 'uid-golden-2',
       );
-      final id = await populated.submitQuote(lines: await lines(), wholesale: false);
+      final id = await populated.submitQuote(
+        lines: await lines(),
+        wholesale: false,
+      );
       await populated.updateQuote(
         quoteId: id,
         customerName: 'محمود',
@@ -228,19 +245,16 @@ void main() {
       final payload = await newestPayload();
 
       // v16 key set: quote-level text fields ONLY.
-      expect(
-        payload.keys.toSet(),
-        const {
-          'type',
-          'quote_id',
-          'company_id',
-          'user_id',
-          'customer_name',
-          'customer_phone',
-          'delivery_address',
-          'delivery_slot',
-        },
-      );
+      expect(payload.keys.toSet(), const {
+        'type',
+        'quote_id',
+        'company_id',
+        'user_id',
+        'customer_name',
+        'customer_phone',
+        'delivery_address',
+        'delivery_slot',
+      });
 
       for (final k in payload.keys) {
         expect(
@@ -248,8 +262,11 @@ void main() {
           isTrue,
           reason: 'payload key "$k" is not snake_case',
         );
-        expect(payload[k], isA<String>(),
-            reason: 'update_quote value for "$k" must be a String');
+        expect(
+          payload[k],
+          isA<String>(),
+          reason: 'update_quote value for "$k" must be a String',
+        );
       }
 
       expect(payload['type'], 'update_quote');
@@ -261,15 +278,21 @@ void main() {
       // never carries them (the money is frozen; line edits go through the
       // reorder flow).
       expect(
-        payload.keys.toSet().intersection(
-              const {'tier', 'total', 'lines', 'coupon'},
-            ),
+        payload.keys.toSet().intersection(const {
+          'tier',
+          'total',
+          'lines',
+          'coupon',
+        }),
         isEmpty,
       );
     });
 
     test('null-cleared fields keep the key with a JSON null value', () async {
-      final id = await service.submitQuote(lines: await lines(), wholesale: false);
+      final id = await service.submitQuote(
+        lines: await lines(),
+        wholesale: false,
+      );
       await service.updateQuote(quoteId: id);
       final payload = await newestPayload();
       for (final k in const [

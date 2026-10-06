@@ -35,7 +35,11 @@ void main() {
 
     // 281 = one over — rejected BEFORE any submit path.
     expect(
-      () => CartLine(product: p(), qty: 1, note: 'a' * (CartLine.maxNoteLength + 1)),
+      () => CartLine(
+        product: p(),
+        qty: 1,
+        note: 'a' * (CartLine.maxNoteLength + 1),
+      ),
       throwsArgumentError,
     );
 

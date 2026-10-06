@@ -53,10 +53,9 @@ Future<void> applyProductRecords(
     }
   }
   if (codes.isNotEmpty) {
-    final query = db.select(db.products)
-      ..where(
-        (t) => t.companyId.equals(company.companyId) & t.code.isIn(codes),
-      );
+    final query = db.select(
+      db.products,
+    )..where((t) => t.companyId.equals(company.companyId) & t.code.isIn(codes));
     for (final row in await query.get()) {
       if (byCode.containsKey(row.code)) {
         throw StateError(

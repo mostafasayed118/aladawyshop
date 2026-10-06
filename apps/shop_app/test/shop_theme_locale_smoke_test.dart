@@ -93,7 +93,8 @@ void main() {
                 create: (_) => CartCubit(products: sl<ProductRepository>()),
               ),
               BlocProvider(
-                create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load(),
+                create: (_) =>
+                    CatalogCubit(repo: sl<ProductRepository>())..load(),
               ),
             ],
             child: child,
@@ -122,10 +123,7 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  Future<void> sweepSizes(
-    WidgetTester t,
-    Widget Function() page,
-  ) async {
+  Future<void> sweepSizes(WidgetTester t, Widget Function() page) async {
     for (final size in sweepViewports) {
       await t.binding.setSurfaceSize(size);
       addTearDown(() => t.binding.setSurfaceSize(null));
@@ -139,8 +137,14 @@ void main() {
 
   testWidgets('EN + dark: catalog page renders clean', (t) async {
     final sync = SyncCubit(
-      push: SyncEngine(outbox: sl<OutboxService>(), transport: FakePushTransport()),
-      pull: PullEngine(outbox: sl<OutboxService>(), transport: FakePullTransport()),
+      push: SyncEngine(
+        outbox: sl<OutboxService>(),
+        transport: FakePushTransport(),
+      ),
+      pull: PullEngine(
+        outbox: sl<OutboxService>(),
+        transport: FakePullTransport(),
+      ),
       quotesPull: PullEngine(
         outbox: sl<OutboxService>(),
         transport: FakePullTransport(),
@@ -156,7 +160,9 @@ void main() {
       t,
       () => MultiBlocProvider(
         providers: [
-          BlocProvider(create: (_) => CartCubit(products: sl<ProductRepository>())),
+          BlocProvider(
+            create: (_) => CartCubit(products: sl<ProductRepository>()),
+          ),
           BlocProvider.value(value: sync),
         ],
         child: const ShopCatalogPage(),
@@ -208,7 +214,10 @@ void main() {
     final p229 = (await sl<ProductRepository>().byCode('229'))!;
     final p59 = (await sl<ProductRepository>().byCode('59'))!;
     await sl<QuoteService>().submitQuote(
-      lines: [CartLine(product: p229, qty: 24), CartLine(product: p59, qty: 20)],
+      lines: [
+        CartLine(product: p229, qty: 24),
+        CartLine(product: p59, qty: 20),
+      ],
       wholesale: false,
     );
 

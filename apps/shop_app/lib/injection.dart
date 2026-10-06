@@ -183,9 +183,7 @@ Future<void> initDI({
   );
   // SHOP-PERF P4: the most-ordered strip's orchestration — quote-history
   // reads rank in quote/services, never in the catalog widget.
-  sl.registerLazySingleton(
-    () => MostOrderedQuery(quotes: sl(), items: sl()),
-  );
+  sl.registerLazySingleton(() => MostOrderedQuery(quotes: sl(), items: sl()));
   sl.registerLazySingleton(
     () => QuoteService(
       quotes: sl(),

@@ -409,10 +409,12 @@ void main() {
       // Every line carries EXACTLY the contract keys (no more, no less).
       // T2a: `note` is part of the lock — ALWAYS present (null when empty).
       for (final line in payload['lines'] as List) {
-        expect(
-          (line as Map).keys.toSet(),
-          const {'code', 'qty', 'price', 'note'},
-        );
+        expect((line as Map).keys.toSet(), const {
+          'code',
+          'qty',
+          'price',
+          'note',
+        });
       }
 
       // Routing discriminator VALUE (beyond the key-set): push_outbox_batch
@@ -495,11 +497,9 @@ void main() {
           deliveryAddress: 'a' * (maxDeliveryFieldLength + 1),
         ),
         throwsA(
-          isA<QuoteDeliveryException>().having(
-            (e) => e.fields,
-            'fields',
-            [QuoteDeliveryField.address],
-          ),
+          isA<QuoteDeliveryException>().having((e) => e.fields, 'fields', [
+            QuoteDeliveryField.address,
+          ]),
         ),
       );
       expect(await quotes.all(), isEmpty);
@@ -514,11 +514,9 @@ void main() {
           deliverySlot: 'a' * (maxDeliveryFieldLength + 1),
         ),
         throwsA(
-          isA<QuoteDeliveryException>().having(
-            (e) => e.fields,
-            'fields',
-            [QuoteDeliveryField.slot],
-          ),
+          isA<QuoteDeliveryException>().having((e) => e.fields, 'fields', [
+            QuoteDeliveryField.slot,
+          ]),
         ),
       );
       expect(await quotes.all(), isEmpty);
@@ -534,11 +532,10 @@ void main() {
           deliverySlot: 'a' * (maxDeliveryFieldLength + 1),
         ),
         throwsA(
-          isA<QuoteDeliveryException>().having(
-            (e) => e.fields,
-            'fields',
-            [QuoteDeliveryField.address, QuoteDeliveryField.slot],
-          ),
+          isA<QuoteDeliveryException>().having((e) => e.fields, 'fields', [
+            QuoteDeliveryField.address,
+            QuoteDeliveryField.slot,
+          ]),
         ),
       );
       expect(await outboxCount(), 0);
@@ -581,27 +578,32 @@ void main() {
       final payload =
           jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
       final ls = (payload['lines'] as List).map((e) => e as Map).toList();
-      expect(ls.firstWhere((l) => l['code'] == '229')['note'],
-          'تسليم الأحد - Gate 12');
+      expect(
+        ls.firstWhere((l) => l['code'] == '229')['note'],
+        'تسليم الأحد - Gate 12',
+      );
       // The note-less sibling keeps null — never an empty string.
       expect(ls.firstWhere((l) => l['code'] == '136')['note'], isNull);
     });
 
-    test('note persists on the local quote_items row (receipt source)', () async {
-      final all = await products.all();
-      final id = await service.submitQuote(
-        lines: [
-          CartLine(
-            product: all.firstWhere((p) => p.code == '136'),
-            qty: 3,
-            note: 'اتصل قبل التسليم',
-          ),
-        ],
-        wholesale: false,
-      );
-      final stored = await items.byQuote(id);
-      expect(stored.single.note, 'اتصل قبل التسليم');
-    });
+    test(
+      'note persists on the local quote_items row (receipt source)',
+      () async {
+        final all = await products.all();
+        final id = await service.submitQuote(
+          lines: [
+            CartLine(
+              product: all.firstWhere((p) => p.code == '136'),
+              qty: 3,
+              note: 'اتصل قبل التسليم',
+            ),
+          ],
+          wholesale: false,
+        );
+        final stored = await items.byQuote(id);
+        expect(stored.single.note, 'اتصل قبل التسليم');
+      },
+    );
 
     test('280-char note passes (boundary)', () async {
       final all = await products.all();
@@ -619,31 +621,36 @@ void main() {
       expect(stored.single.note, 'a' * CartLine.maxNoteLength);
     });
 
-    test('281-char note cannot be constructed — cap enforced at the model',
-        () async {
-      // The cap lives in CartLine's constructor (release-safe ArgumentError,
-      // not an assert) — an oversized note can never reach the service, so
-      // zero writes is guaranteed upstream of submitQuote.
-      final all = await products.all();
-      expect(
-        () => CartLine(
-          product: all.firstWhere((p) => p.code == '229'),
-          qty: 24,
-          note: 'a' * (CartLine.maxNoteLength + 1),
-        ),
-        throwsArgumentError,
-      );
-      expect(await quotes.all(), isEmpty);
-      expect(await items.all(), isEmpty);
-      expect(await outboxCount(), 0);
-    });
+    test(
+      '281-char note cannot be constructed — cap enforced at the model',
+      () async {
+        // The cap lives in CartLine's constructor (release-safe ArgumentError,
+        // not an assert) — an oversized note can never reach the service, so
+        // zero writes is guaranteed upstream of submitQuote.
+        final all = await products.all();
+        expect(
+          () => CartLine(
+            product: all.firstWhere((p) => p.code == '229'),
+            qty: 24,
+            note: 'a' * (CartLine.maxNoteLength + 1),
+          ),
+          throwsArgumentError,
+        );
+        expect(await quotes.all(), isEmpty);
+        expect(await items.all(), isEmpty);
+        expect(await outboxCount(), 0);
+      },
+    );
   });
 
   group('B11-6: updateQuote (quote-level edit)', () {
     test(
       'writes the 4 text keys optimistically + one update outbox row; money untouched',
       () async {
-        final id = await service.submitQuote(lines: await lines(), wholesale: false);
+        final id = await service.submitQuote(
+          lines: await lines(),
+          wholesale: false,
+        );
 
         await service.updateQuote(
           quoteId: id,
@@ -676,7 +683,10 @@ void main() {
         expect(payload['quote_id'], id);
         expect(payload['customer_name'], 'محمود');
         expect(payload['delivery_slot'], 'بكرة الصبح');
-        expect(payload.keys, containsAll(['customer_phone', 'delivery_address']));
+        expect(
+          payload.keys,
+          containsAll(['customer_phone', 'delivery_address']),
+        );
       },
     );
 
@@ -692,13 +702,15 @@ void main() {
       final rows = await (db.select(
         db.syncOutbox,
       )..where((t) => t.companyId.equals('supplies'))).get();
-      final payload =
-          jsonDecode(rows.last.payloadJson) as Map<String, dynamic>;
+      final payload = jsonDecode(rows.last.payloadJson) as Map<String, dynamic>;
       expect(payload['customer_name'], isNull);
     });
 
     test('281-char field → ArgumentError, zero writes', () async {
-      final id = await service.submitQuote(lines: await lines(), wholesale: false);
+      final id = await service.submitQuote(
+        lines: await lines(),
+        wholesale: false,
+      );
       expect(
         () => service.updateQuote(
           quoteId: id,

@@ -30,10 +30,7 @@ void main() {
 
     test("client-written 'sent' / unknown / null fall back to the outbox", () {
       expect(
-        quoteSyncStateForQuote(
-          status: 'sent',
-          sync: QuoteSyncState.synced,
-        ),
+        quoteSyncStateForQuote(status: 'sent', sync: QuoteSyncState.synced),
         QuoteSyncState.synced,
       );
       expect(
@@ -51,9 +48,7 @@ void main() {
     Widget wrap(Locale locale, Set<QuoteSyncState> states) => MaterialApp(
       home: Scaffold(
         body: Column(
-          children: [
-            for (final s in states) QuoteSyncBadge(state: s),
-          ],
+          children: [for (final s in states) QuoteSyncBadge(state: s)],
         ),
       ),
       locale: locale,
@@ -65,37 +60,39 @@ void main() {
       ],
     );
 
-    testWidgets('confirmed/ordered/cancelled render their dedicated copy (AR)', (
-      t,
-    ) async {
-      final str = AppStrings('ar');
-      await t.pumpWidget(
-        wrap(const Locale('ar'), {
-          QuoteSyncState.confirmed,
-          QuoteSyncState.ordered,
-          QuoteSyncState.cancelled,
-        }),
-      );
-      expect(find.text(str.orderConfirmed), findsOneWidget);
-      expect(find.text(str.orderOrdered), findsOneWidget);
-      expect(find.text(str.orderCancelled), findsOneWidget);
-    });
+    testWidgets(
+      'confirmed/ordered/cancelled render their dedicated copy (AR)',
+      (t) async {
+        final str = AppStrings('ar');
+        await t.pumpWidget(
+          wrap(const Locale('ar'), {
+            QuoteSyncState.confirmed,
+            QuoteSyncState.ordered,
+            QuoteSyncState.cancelled,
+          }),
+        );
+        expect(find.text(str.orderConfirmed), findsOneWidget);
+        expect(find.text(str.orderOrdered), findsOneWidget);
+        expect(find.text(str.orderCancelled), findsOneWidget);
+      },
+    );
 
-    testWidgets('confirmed/ordered/cancelled render their dedicated copy (EN)', (
-      t,
-    ) async {
-      final str = AppStrings('en');
-      await t.pumpWidget(
-        wrap(const Locale('en'), {
-          QuoteSyncState.confirmed,
-          QuoteSyncState.ordered,
-          QuoteSyncState.cancelled,
-        }),
-      );
-      expect(find.text(str.orderConfirmed), findsOneWidget);
-      expect(find.text(str.orderOrdered), findsOneWidget);
-      expect(find.text(str.orderCancelled), findsOneWidget);
-    });
+    testWidgets(
+      'confirmed/ordered/cancelled render their dedicated copy (EN)',
+      (t) async {
+        final str = AppStrings('en');
+        await t.pumpWidget(
+          wrap(const Locale('en'), {
+            QuoteSyncState.confirmed,
+            QuoteSyncState.ordered,
+            QuoteSyncState.cancelled,
+          }),
+        );
+        expect(find.text(str.orderConfirmed), findsOneWidget);
+        expect(find.text(str.orderOrdered), findsOneWidget);
+        expect(find.text(str.orderCancelled), findsOneWidget);
+      },
+    );
 
     testWidgets('the three outbox badge labels are unchanged', (t) async {
       final str = AppStrings('ar');
