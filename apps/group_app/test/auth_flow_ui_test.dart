@@ -10,7 +10,10 @@ import 'package:group_app/features/auth/data/chat_auth_gateway.dart';
 import 'package:group_app/features/auth/data/staff_directory_repository.dart';
 import 'package:group_app/features/auth/presentation/cubit/chat_auth_cubit.dart';
 import 'package:group_app/features/auth/presentation/cubit/staff_directory_cubit.dart';
+import 'package:group_app/features/chat/data/chat_cache.dart';
+import 'package:group_app/features/chat/data/chat_database.dart';
 import 'package:group_app/injection.dart';
+import 'fakes/fake_unread_chat_cache.dart';
 import 'test_supabase_config.dart';
 
 /// G4a scope 3 UI gate: the chat tab's account flow end-to-end with fakes in
@@ -72,6 +75,8 @@ void main() {
           (call) async => null,
         );
     await initDI(supabaseOverride: testSupabase);
+    if (sl.isRegistered<ChatCache>()) sl.unregister<ChatCache>();
+    sl.registerLazySingleton<ChatCache>(() => FakeUnreadChatCache(sl<ChatDatabase>()));
   });
 
   void installFakes({

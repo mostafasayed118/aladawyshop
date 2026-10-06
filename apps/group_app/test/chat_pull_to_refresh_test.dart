@@ -16,6 +16,7 @@ import 'package:group_app/features/chat/data/chat_database.dart';
 import 'package:group_app/features/chat/data/chat_models.dart';
 import 'package:group_app/features/chat/presentation/widgets/conversation_tile.dart';
 import 'package:group_app/injection.dart';
+import 'fakes/fake_unread_chat_cache.dart';
 import 'test_supabase_config.dart';
 
 /// R1 pull-to-refresh on the remote-backed chat lists (inbox + staff queue
@@ -92,6 +93,8 @@ void main() {
           (call) async => null,
         );
     await initDI(supabaseOverride: testSupabase);
+    if (sl.isRegistered<ChatCache>()) sl.unregister<ChatCache>();
+    sl.registerLazySingleton<ChatCache>(() => FakeUnreadChatCache(sl<ChatDatabase>()));
     // The file DB (restart-survival) is the production registration; this
     // suite needs an isolated in-memory cache — override BEFORE anything
     // resolves ChatDatabase.
