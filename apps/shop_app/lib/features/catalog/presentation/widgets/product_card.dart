@@ -198,25 +198,38 @@ class _ProductCardState extends State<ProductCard> {
                                 borderRadius: BorderRadius.circular(
                                   AppRadius.md,
                                 ),
-                                child: AdawyProductImage(
-                                  imageUrl: p.imagePath,
-                                  fit: BoxFit.cover,
-                                  cacheWidth: 300,
-                                  errorWidget: (_, _, _) => Container(
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: tint,
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
+                                // CARD-UX polish: a light neutral "paper"
+                                // behind the photo (dark mode only) — the
+                                // white product-photo background reads as an
+                                // intentional product tile (Amazon/Salla
+                                // pattern), not a light cutout. Light mode
+                                // stays pixel-identical (no paper).
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: dark
+                                        ? scheme.surfaceContainerHighest
+                                        : null,
+                                  ),
+                                  child: AdawyProductImage(
+                                    imageUrl: p.imagePath,
+                                    fit: BoxFit.cover,
+                                    cacheWidth: 300,
+                                    errorWidget: (_, _, _) => Container(
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: tint,
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ),
                                       ),
-                                    ),
-                                    child: Icon(
-                                      Icons.inventory_2_rounded,
-                                      // SHOP-CLIENT micro-fix: token, not Colors.white
-                                      // (hard rule 2) — the gradient is scheme roles.
-                                      color: scheme.onPrimary,
-                                      size: 40,
+                                      child: Icon(
+                                        Icons.inventory_2_rounded,
+                                        // SHOP-CLIENT micro-fix: token, not Colors.white
+                                        // (hard rule 2) — the gradient is scheme roles.
+                                        color: scheme.onPrimary,
+                                        size: 40,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -244,8 +257,10 @@ class _ProductCardState extends State<ProductCard> {
                             ),
                           if (p.bestSeller || p.isNew)
                             Positioned(
-                              top: AppSpacing.xs,
-                              left: AppSpacing.xs,
+                              // CARD-UX polish: fixed 8px inset — the badges
+                              // no longer stick to the image corner.
+                              top: AppSpacing.sm,
+                              left: AppSpacing.sm,
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -275,8 +290,10 @@ class _ProductCardState extends State<ProductCard> {
                           // The price-row trending icon was removed — one signal.
                           if (p.isWholesaleItem)
                             Positioned(
-                              bottom: AppSpacing.xs,
-                              right: AppSpacing.xs,
+                              // CARD-UX polish: same 8px inset as the top
+                              // badges — one consistent frame.
+                              bottom: AppSpacing.sm,
+                              right: AppSpacing.sm,
                               child: AdawyPill(
                                 label: str.wholesaleItem,
                                 color: accent,
@@ -325,9 +342,11 @@ class _ProductCardState extends State<ProductCard> {
                 // never paint on top of each other on devices with large
                 // accessibility font scales, whatever the resolved leading is.
                 const SizedBox(height: 2),
-                // CARD-UX: code only — the unit already rides the price line.
+                // CARD-UX polish: the identity code gets a labeled form —
+                // 'الكود 198' / 'Code 198' via the EXISTING pdfCode getter
+                // (no new l10n; the # prefix alone read as debug noise).
                 Text(
-                  '#${p.code}',
+                  '${str.pdfCode} ${p.code}',
                   style: tt.labelSmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -338,24 +357,41 @@ class _ProductCardState extends State<ProductCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // CARD-UX polish: the money block re-leveled —
+                          // the tier price is the PROMINENT first line
+                          // (titleMedium/w600), the wholesale hint below
+                          // is the quieter second line with a small tinted
+                          // 'جملة' tag (existing str.wholesale getter).
                           Text(
                             priceLine,
-                            style: tt.titleSmall?.copyWith(
+                            style: tt.titleMedium?.copyWith(
                               color: accent,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           // CARD-UX: retail-mode B2B hint — this item's real
                           // wholesale price, no detail-page hop needed. In
                           // wholesale mode the main price IS the hint.
+                          // Wrap, not Row: the tinted tag rides the hint's
+                          // line when both fit, and the hint wraps under
+                          // pressure (narrow cells / test AHEM fonts) —
+                          // a Row would hard-overflow on the unflexed tag.
                           if (!widget.wholesaleTier && p.isWholesaleItem)
-                            Text(
-                              str.wholesalePriceHint(
-                                currency.format(p.wholesalePrice!),
-                              ),
-                              style: tt.labelSmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
+                            Wrap(
+                              spacing: AppSpacing.xs,
+                              runSpacing: 2,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                AdawyPill(label: str.wholesale, color: accent),
+                                Text(
+                                  str.wholesalePriceHint(
+                                    currency.format(p.wholesalePrice!),
+                                  ),
+                                  style: tt.labelSmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
                             ),
                           // CATALOG-UX round 2: wholesale mode speaks in
                           // SAVINGS — the tier fold as a rounded percent,
