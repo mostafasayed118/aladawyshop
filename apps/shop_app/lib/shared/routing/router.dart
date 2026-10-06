@@ -12,11 +12,14 @@ import 'package:shop_app/injection.dart';
 import 'package:shop_app/shared/data/catalog_category_store.dart';
 import 'package:shop_app/shared/data/catalog_sort_store.dart';
 import 'package:shop_app/shared/data/catalog_tier_store.dart';
+import 'package:shop_app/shared/routing/shop_shell.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/account/presentation/pages/account_page.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/pages/catalog_page.dart';
 import 'package:shop_app/features/catalog/presentation/pages/product_detail_page.dart';
 import 'package:shop_app/features/catalog/presentation/pages/scan_page.dart';
+import 'package:shop_app/features/quote/presentation/pages/cart_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.dart';
@@ -27,8 +30,12 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 /// the terminal biometric layer `go`es home, clearing the auth stack.
 /// Prefill + hint values flow from the injected [AuthConfig] (DEMO-ONLY).
 ///
-/// The [ShellRoute] below is the shop scope: [CatalogCubit] (filter + tier,
-/// single source) and [CartCubit] shared by catalog, detail and quote pages.
+/// The [StatefulShellRoute.indexedStack] below is the shop scope (NAV N3 —
+/// the shop's FIRST bottom nav, via [ShopShell]): [CatalogCubit] (filter +
+/// tier, single source) and [CartCubit] shared by every branch. Branches:
+/// 0 = the catalog scope (/home…, paths unchanged), 1 = /cart, 2 = /invoices,
+/// 3 = /account. Boot draft-restore still fires EXACTLY once from the
+/// shell's [CartCubit] provider (same unawaited flow as the old ShellRoute).
 ///
 /// TASK 34-S8: unknown routes land on [shopErrorPage] — localized guidance
 /// with a way home, replacing the old bare hardcoded '404'.
@@ -109,8 +116,8 @@ GoRouter buildShopRouter() => GoRouter(
       builder: (ctx, _) =>
           BiometricPage(onAuthenticated: () => ctx.go('/home')),
     ),
-    ShellRoute(
-      builder: (_, _, child) => MultiBlocProvider(
+    StatefulShellRoute.indexedStack(
+      builder: (_, _, shell) => MultiBlocProvider(
         providers: [
           BlocProvider(
             create: (_) {
@@ -122,6 +129,8 @@ GoRouter buildShopRouter() => GoRouter(
               // CATALOG-UX round 3: a non-zero restore confirms with one
               // snackbar via the ROOT messenger (no page context exists yet);
               // 0 stays silent (first launch / pruned-only drafts).
+              // NAV N3: the indexedStack shell is built once and kept alive,
+              // so this still fires EXACTLY once per app run.
               unawaited(
                 cart.restore().then((restored) {
                   if (restored <= 0) return;
@@ -157,28 +166,57 @@ GoRouter buildShopRouter() => GoRouter(
           ),
           BlocProvider(create: (_) => sl<SyncCubit>()),
         ],
-        child: SyncBootstrap(child: child),
+        child: SyncBootstrap(child: ShopShell(shell: shell)),
       ),
-      routes: [
-        GoRoute(path: '/home', builder: (_, _) => const ShopCatalogPage()),
-        GoRoute(path: '/home/quote', builder: (_, _) => const QuotePage()),
-        // CATALOG-UX round 3: barcode scan — pops back with the code string,
-        // which the catalog search field adopts as its text.
-        GoRoute(path: '/home/scan', builder: (_, _) => const ScanPage()),
-        GoRoute(
-          path: '/home/product/:code',
-          builder: (_, s) => ProductDetailPage(code: s.pathParameters['code']!),
+      branches: [
+        // Branch 0 — the catalog scope: the old shell's routes VERBATIM
+        // (paths unchanged for deep links).
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/home', builder: (_, _) => const ShopCatalogPage()),
+            GoRoute(path: '/home/quote', builder: (_, _) => const QuotePage()),
+            // CATALOG-UX round 3: barcode scan — pops back with the code string,
+            // which the catalog search field adopts as its text.
+            GoRoute(path: '/home/scan', builder: (_, _) => const ScanPage()),
+            GoRoute(
+              path: '/home/product/:code',
+              builder: (_, s) =>
+                  ProductDetailPage(code: s.pathParameters['code']!),
+            ),
+            // TASK SHOP-RECEIPT: local quote history + per-quote receipt. Both
+            // read ONLY the locally persisted rows (audit option B) — no server
+            // surface. The receipt is the submit-snackbar action target.
+            GoRoute(
+              path: '/home/quotes',
+              builder: (_, _) => const QuotesHistoryPage(),
+            ),
+            GoRoute(
+              path: '/home/quotes/:id',
+              builder: (_, s) =>
+                  QuoteReceiptPage(quoteId: s.pathParameters['id']!),
+            ),
+          ],
         ),
-        // TASK SHOP-RECEIPT: local quote history + per-quote receipt. Both
-        // read ONLY the locally persisted rows (audit option B) — no server
-        // surface. The receipt is the submit-snackbar action target.
-        GoRoute(
-          path: '/home/quotes',
-          builder: (_, _) => const QuotesHistoryPage(),
+        // Branch 1 — the cart tab: minimal bag page; the send flow itself
+        // stays at /home/quote (CartPage's CTA pushes it).
+        StatefulShellBranch(
+          routes: [GoRoute(path: '/cart', builder: (_, _) => const CartPage())],
         ),
-        GoRoute(
-          path: '/home/quotes/:id',
-          builder: (_, s) => QuoteReceiptPage(quoteId: s.pathParameters['id']!),
+        // Branch 2 — the invoices tab: the SAME history page as /home/quotes
+        // (rows push the receipt at /home/quotes/:id in branch 0).
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/invoices',
+              builder: (_, _) => const QuotesHistoryPage(),
+            ),
+          ],
+        ),
+        // Branch 3 — the account tab: minimal identity / login CTA.
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/account', builder: (_, _) => const AccountPage()),
+          ],
         ),
       ],
     ),

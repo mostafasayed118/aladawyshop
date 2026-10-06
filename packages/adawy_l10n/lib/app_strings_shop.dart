@@ -446,4 +446,13 @@ extension ShopStrings on AppStrings {
   String deliveryTooLong(String field) => isAr
       ? '$field أطول من الحد المسموح (٢٨٠ حرفًا)'
       : '$field is too long (280 characters max)';
+
+  // ── NAV N3 (2026-10-06): the shop bottom-nav destination labels ──
+  // shopNavHome stays pinned ('الرئيسية'/'Home') for the error-page +
+  // receipt go-home CTAs; the home TAB label is its own getter (PM ruling,
+  // option C — append-only, zero existing copy changed).
+  String get shopNavStore => isAr ? 'المتجر' : 'Store';
+  String get shopNavCart => isAr ? 'السلة' : 'Cart';
+  String get shopNavInvoices => isAr ? 'الفواتير' : 'Invoices';
+  String get shopNavAccount => isAr ? 'حسابي' : 'Account';
 }
