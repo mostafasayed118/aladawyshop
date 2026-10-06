@@ -90,8 +90,12 @@ class _FakeBackend extends SupabaseAuthClient {
 /// EMPTY config = what a stock build carries when the app injects nothing.
 const emptyConfig = AuthConfig(demoEmail: '', demoPassword: '', demoOtp: '');
 
-AuthRepository _repo({SupabaseAuthClient? backend}) =>
-    AuthRepository(SecureStorageService(_Memory()), emptyConfig, _Bio(), backend);
+AuthRepository _repo({SupabaseAuthClient? backend}) => AuthRepository(
+  SecureStorageService(_Memory()),
+  emptyConfig,
+  _Bio(),
+  backend,
+);
 
 void main() {
   group('empty config — login fails closed', () {
@@ -104,8 +108,7 @@ void main() {
       );
     });
 
-    test('no input pair ever yields otp_required on an empty config',
-        () async {
+    test('no input pair ever yields otp_required on an empty config', () async {
       const pairs = [
         ('', ''),
         ('someone@else.com', 'nope'),
@@ -115,15 +118,17 @@ void main() {
       for (final (email, pass) in pairs) {
         final r = await _repo().login(email, pass);
         r.fold(
-          (f) => expect(f.code, AuthErrorCode.invalidCredentials,
-              reason: 'pair ($email, …)'),
+          (f) => expect(
+            f.code,
+            AuthErrorCode.invalidCredentials,
+            reason: 'pair ($email, …)',
+          ),
           (v) => fail('pair ($email, …) returned "$v" — demo gate leaked'),
         );
       }
     });
 
-    test('backendTrouble semantics preserved: 503 → networkFallback',
-        () async {
+    test('backendTrouble semantics preserved: 503 → networkFallback', () async {
       final r = await _repo(
         backend: _FakeBackend(
           const SupabaseAuthException('server exploded', 503),

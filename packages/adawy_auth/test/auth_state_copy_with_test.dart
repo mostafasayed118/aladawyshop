@@ -73,11 +73,8 @@ const _config = AuthConfig(
   demoOtp: '654321',
 );
 
-AuthRepository makeRepo() => AuthRepository(
-  SecureStorageService(_Memory()),
-  _config,
-  _Bio(),
-);
+AuthRepository makeRepo() =>
+    AuthRepository(SecureStorageService(_Memory()), _config, _Bio());
 
 SecureStorageService makeStore() => SecureStorageService(_Memory());
 
@@ -159,8 +156,7 @@ void main() {
       await cubit.close();
     });
 
-    test('verifyOtp success → pattern states clear a previous error',
-        () async {
+    test('verifyOtp success → pattern states clear a previous error', () async {
       final cubit = AuthCubit(makeRepo(), makeStore());
       await cubit.login('test@adawy.test', 'Test#1234');
       await cubit.verifyOtp('000000'); // error
@@ -185,17 +181,19 @@ void main() {
       await cubit.close();
     });
 
-    test('verifyPattern success clears a previous wrong-pattern error',
-        () async {
-      final cubit = await enrolledCubit();
-      await cubit.verifyPattern([8, 4, 1, 0]); // wrong
-      expect(cubit.state.status, AuthStatus.patternRequired);
-      await cubit.verifyPattern([0, 1, 4, 8]); // correct
-      expect(cubit.state.status, AuthStatus.biometricRequired);
-      expect(cubit.state.message, isNull);
-      expect(cubit.state.code, isNull);
-      await cubit.close();
-    });
+    test(
+      'verifyPattern success clears a previous wrong-pattern error',
+      () async {
+        final cubit = await enrolledCubit();
+        await cubit.verifyPattern([8, 4, 1, 0]); // wrong
+        expect(cubit.state.status, AuthStatus.patternRequired);
+        await cubit.verifyPattern([0, 1, 4, 8]); // correct
+        expect(cubit.state.status, AuthStatus.biometricRequired);
+        expect(cubit.state.message, isNull);
+        expect(cubit.state.code, isNull);
+        await cubit.close();
+      },
+    );
 
     test('skipBiometrics → authenticated clears diagnostics', () async {
       final cubit = await enrolledCubit();
@@ -209,16 +207,18 @@ void main() {
   });
 
   group('call-site intent — incidental wipes are now PRESERVES', () {
-    test('verifyPattern re-arm (error → patternRequired) RETAINS code',
-        () async {
-      final cubit = await enrolledCubit();
-      await cubit.verifyPattern([8, 4, 1, 0]);
-      // The re-arm emit follows the error emit in the same call — the old
-      // bare copyWith wiped the code as a side effect. Now preserved.
-      expect(cubit.state.status, AuthStatus.patternRequired);
-      expect(cubit.state.code, AuthErrorCode.patternWrong);
-      expect(cubit.state.message, 'auth.pattern_wrong');
-      await cubit.close();
-    });
+    test(
+      'verifyPattern re-arm (error → patternRequired) RETAINS code',
+      () async {
+        final cubit = await enrolledCubit();
+        await cubit.verifyPattern([8, 4, 1, 0]);
+        // The re-arm emit follows the error emit in the same call — the old
+        // bare copyWith wiped the code as a side effect. Now preserved.
+        expect(cubit.state.status, AuthStatus.patternRequired);
+        expect(cubit.state.code, AuthErrorCode.patternWrong);
+        expect(cubit.state.message, 'auth.pattern_wrong');
+        await cubit.close();
+      },
+    );
   });
 }
