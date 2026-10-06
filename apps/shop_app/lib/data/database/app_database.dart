@@ -33,7 +33,7 @@ const Map<String, String> productCategoryCodeByName = {
 /// SyncSchemaDb` (core's narrow sync contract — see its doc for why plain
 /// `extends SyncDb` is impossible). The sync table implementations are
 /// core's own (`$SyncOutboxTable(this)`), so DDL stays single-sourced.
-@DriftDatabase(tables: [Products, Quotes, QuoteItems, CartDraft, QuoteDraft])
+@DriftDatabase(tables: [Products, Quotes, QuoteItems, CartDraft, QuoteDraft, Notifications])
 class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
   AppDatabase(super.executor);
 
@@ -64,11 +64,14 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
   ///      stable non-text tint key. Backfilled from the seeded Arabic names
   ///      via the single [productCategoryCodeByName] map (shared with the
   ///      fresh-install seed); unknown names stay NULL.
-  /// v13 (audit 2026-10-05): NO schema change — three additive composite
-  ///      pull indexes (company+serverId on products/quotes,
-  ///      company+createdAt on quotes) for the batched pull lookups.
-  @override
-  int get schemaVersion => 13;
+/// v13 (audit 2026-10-05): NO schema change — three additive composite
+///      pull indexes (company+serverId on products/quotes,
+///      company+createdAt on quotes) for the batched pull lookups.
+/// v14 (NOTIF N-DATA): additive `notifications` cache table (mirror of
+///      public.notifications) + its (user_id, created_at) index — pure
+///      addition, no rewrites.
+@override
+int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -85,6 +88,10 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
       await m.createTable(quoteItems);
       await m.createTable(cartDraft);
       await m.createTable(quoteDraft);
+      // NOTIF N-DATA (v14): the notifications cache mirror + its index (same
+      // createTable gap as every @TableIndex above).
+      await m.createTable(notifications);
+      await m.createIndex(notificationsUserCreatedIdx);
       // SHOP-DBINDEX (GROUP-HARDEN G2): the migrator's createTable does NOT
       // create @TableIndex-declared indexes (verified in drift's
       // migration.dart) — fresh installs silently lacked ALL of them. Every
@@ -211,6 +218,14 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
         await _createIndexIfAbsent(m, productsCompanyServerIdx);
         await _createIndexIfAbsent(m, quotesCompanyServerIdx);
         await _createIndexIfAbsent(m, quotesCompanyCreatedIdx);
+      }
+      // NOTIF N-DATA (v14): the notifications cache table — pure addition
+      // (like cartDraft at v5 / quoteDraft at v9); every pre-existing row
+      // survives byte-identical. The user+created index rides along (same
+      // createTable gap as onCreate).
+      if (from < 14) {
+        await m.createTable(notifications);
+        await m.createIndex(notificationsUserCreatedIdx);
       }
     },
   );

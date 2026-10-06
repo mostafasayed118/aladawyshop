@@ -20,6 +20,12 @@ import 'data/repositories/quote_pull_applier.dart';
 import 'data/database/seed.dart';
 import 'features/quote/presentation/cubit/cart_cubit.dart';
 import 'features/quote/services/coupon_catalog.dart';
+import 'features/notifications/data/notifications_cache.dart';
+import 'features/notifications/data/notifications_realtime_service.dart';
+import 'features/notifications/data/notifications_repository.dart';
+import 'features/notifications/data/notifications_transport.dart';
+import 'features/notifications/data/realtime/notifications_realtime_socket.dart';
+import 'features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'features/sync/services/connectivity.dart';
 import 'features/sync/services/connectivity_plus_source.dart';
 import 'features/sync/services/quotes_pull_transport.dart';
@@ -234,6 +240,48 @@ Future<void> initDI({
       products: sl<ProductRepository>(),
       quotes: sl<QuoteService>(),
       couponCatalog: sl<DioCouponCatalog>().fetch,
+    ),
+  );
+  // NOTIF N-DATA: the notifications data layer — PostgREST sync + RPC read
+  // receipt + Drift cache mirror + realtime feed (live badge without
+  // polling). Socket/config from the SAME SupabaseConfig every other
+  // transport reads; auth rides the ShopAuthUid tear-offs (functions, not
+  // the storage object).
+  sl.registerLazySingleton<NotificationsRealtimeSocket>(
+    () => SupabaseNotificationsSocket(
+      supabaseUrl: sl<SupabaseConfig>().url,
+      anonKey: sl<SupabaseConfig>().anonKey,
+    ),
+  );
+  sl.registerLazySingleton(() => NotificationsCache(sl<AppDatabase>()));
+  sl.registerLazySingleton<NotificationsTransport>(
+    () => DioNotificationsTransport(
+      dio: sl<Dio>(),
+      endpoint: sl<ShopEndpoints>().notificationsPath,
+      rpcEndpoint: sl<ShopEndpoints>().notificationsMarkReadPath,
+      anonKey: sl<SupabaseConfig>().anonKey,
+    ),
+  );
+  sl.registerLazySingleton(
+    () => NotificationsRepository(
+      transport: sl<NotificationsTransport>(),
+      cache: sl<NotificationsCache>(),
+      resolveToken: sl<ShopAuthUid>().memberJwt,
+      resolveUid: sl<ShopAuthUid>().uid,
+    ),
+  );
+  sl.registerLazySingleton(
+    () => NotificationsRealtimeService(
+      socket: sl<NotificationsRealtimeSocket>(),
+      cache: sl<NotificationsCache>(),
+    ),
+  );
+  sl.registerFactory(
+    () => NotificationsCubit(
+      repository: sl<NotificationsRepository>(),
+      realtime: sl<NotificationsRealtimeService>(),
+      resolveUid: sl<ShopAuthUid>().uid,
+      resolveToken: sl<ShopAuthUid>().memberJwt,
     ),
   );
   // Sync UI stack (§8 + §3 triggers). SYNC-LIVE-HARDEN: release builds get

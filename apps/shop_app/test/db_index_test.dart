@@ -128,6 +128,9 @@ void main() {
       await db1.customStatement(
         'ALTER TABLE products DROP COLUMN category_code',
       );
+      // NOTIF N-DATA (v14): the notifications cache table joins the rewind
+      // (same duplicate-table guard rule as every createTable migration).
+      await db1.customStatement('DROP TABLE notifications');
       await db1.customStatement('PRAGMA user_version = 10');
       await db1.close(); // Windows file lock: close before reopen
 
@@ -202,6 +205,9 @@ void main() {
       await db1.customStatement(
         'ALTER TABLE products DROP COLUMN category_code',
       );
+      // NOTIF N-DATA (v14): the notifications cache table joins the rewind
+      // (same duplicate-table guard rule as every createTable migration).
+      await db1.customStatement('DROP TABLE notifications');
       await db1.customStatement('PRAGMA user_version = 11');
       await db1.close(); // Windows file lock: close before reopen
 

@@ -24,6 +24,16 @@ class ShopEndpoints {
   /// member-JWT RLS reads; `DioCouponCatalog` is the only consumer).
   final String couponsPath;
 
+  /// PostgREST table path for the notifications cache sync (NOTIF N-DATA —
+  /// RLS `user_id = auth.uid()` is the gate; `DioNotificationsTransport` is
+  /// the only consumer).
+  final String notificationsPath;
+
+  /// PostgREST RPC path for the notifications read receipt (NOTIF N-DATA —
+  /// `mark_notifications_read(p_ids uuid[])`, authenticated execute,
+  /// user_id hard-pinned inside).
+  final String notificationsMarkReadPath;
+
   const ShopEndpoints({
     required this.baseUrl,
     required this.pushPath,
@@ -31,6 +41,9 @@ class ShopEndpoints {
     this.rpcPath = '/rest/v1/rpc/get_products_for_company',
     this.quotesPath = '/rest/v1/quotes',
     this.couponsPath = '/rest/v1/coupons',
+    this.notificationsPath = '/rest/v1/notifications',
+    this.notificationsMarkReadPath =
+        '/rest/v1/rpc/mark_notifications_read',
   });
 
   /// Live Supabase endpoints for the given project base URL. The anon key

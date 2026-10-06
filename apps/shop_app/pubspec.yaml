@@ -40,6 +40,11 @@ dependencies:
   # pub.dev latest at task time; Android needs AGP>=8.12.1/Gradle>=8.13/
   # Kotlin>=2.2 — shop ships AGP 9.0.1/Gradle 9.1.0/Kotlin 2.3.20, no conflict).
   connectivity_plus: ^7.3.2
+  # NOTIF N-DATA (PM grant 2026-10-06, recorded verbatim in the session
+  # report): the notifications realtime feed rides the standalone client —
+  # the exact package/version group_app's chat socket already uses
+  # (deliberately NOT supabase_flutter; the monorepo carries none anywhere).
+  realtime_client: ^2.13.0
 
 dev_dependencies:
   flutter_test:

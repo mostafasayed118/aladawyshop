@@ -191,3 +191,42 @@ class QuoteItems extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// NOTIF N-DATA (schema v14): mirror of public.notifications — a CACHE only
+/// (the server is the source of truth; RLS `user_id = auth.uid()` gates every
+/// read). Column shapes mirror the server exactly: epoch-ms bigint stamps as
+/// local ints, jsonb `payload` rides as its TEXT encoding, and `company_id`
+/// is nullable exactly like the server column (RLS keys on user_id alone).
+/// Writers: the sync transport (server fetch) and the realtime feed — the
+/// only local-to-server write is the read receipt via the
+/// `mark_notifications_read` RPC, never a direct table write.
+@DataClassName('NotificationRow')
+@TableIndex(
+  name: 'notifications_user_created_idx',
+  columns: {#userId, #createdAt},
+)
+class Notifications extends Table {
+  /// Server uuid PK.
+  TextColumn get id => text()();
+
+  TextColumn get companyId => text().nullable()();
+
+  TextColumn get userId => text()();
+
+  /// 'quote_submitted' today — the string is the UI discriminator; no enum
+  /// yet (mirrors the server's free-form type column).
+  TextColumn get type => text()();
+
+  /// jsonb mirrored as TEXT (its JSON encoding; the server default '{}'
+  /// rides along). The consumer decodes per [NotificationRow.payload].
+  TextColumn get payload => text().withDefault(const Constant('{}'))();
+
+  /// Epoch-ms read receipt; NULL = unread (server bigint NULL).
+  IntColumn get readAt => integer().nullable()();
+
+  /// Epoch-ms creation stamp (server bigint).
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
