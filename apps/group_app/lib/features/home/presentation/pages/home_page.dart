@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../../../shared/content/group_content_models.dart';
 import '../../../../shared/widgets/async_status_view.dart';
+import '../../../notifications/presentation/widgets/notifications_bell.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/companies_strip.dart';
 import '../widgets/contact_footer.dart';
@@ -53,7 +54,10 @@ class _HomeViewState extends State<_HomeView> {
   Widget build(BuildContext context) {
     final str = context.str;
     return Scaffold(
-      appBar: AdawyAppBar(title: str.groupAppName),
+      appBar: AdawyAppBar(
+        title: str.groupAppName,
+        actions: const [NotificationsBell()],
+      ),
       body: BlocBuilder<HomeCubit, HomeState>(
         builder: (context, state) {
           return AsyncStatusView(

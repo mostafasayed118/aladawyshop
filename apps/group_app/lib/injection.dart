@@ -20,6 +20,12 @@ import 'features/chat/presentation/cubit/chat_session_controller.dart';
 import 'features/chat/presentation/cubit/thread_actions_cubit.dart';
 import 'features/companies/presentation/cubit/companies_cubit.dart';
 import 'features/home/presentation/cubit/home_cubit.dart';
+import 'features/notifications/data/notifications_cache.dart';
+import 'features/notifications/data/notifications_realtime_service.dart';
+import 'features/notifications/data/notifications_repository.dart';
+import 'features/notifications/data/notifications_transport.dart';
+import 'features/notifications/data/realtime/notifications_realtime_socket.dart';
+import 'features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'features/search/presentation/cubit/search_cubit.dart';
 import 'shared/config/app_config.dart';
 import 'shared/content/catalog_repository.dart';
@@ -136,6 +142,48 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
       dio: sl(),
       anonKey: sl<SupabaseConfig>().anonKey,
       authBoundary: sl<ChatAuthBoundary>(),
+    ),
+  );
+  // NOTIF 2B-1: the group notifications data layer — PostgREST sync + RPC
+  // read receipt + Drift cache mirror + realtime feed (live badge without
+  // polling). Socket/config from the SAME SupabaseConfig every other
+  // transport reads; auth rides the ChatAuthBoundary tear-offs (functions,
+  // not the storage object).
+  sl.registerLazySingleton<NotificationsRealtimeSocket>(
+    () => SupabaseNotificationsSocket(
+      supabaseUrl: sl<SupabaseConfig>().url,
+      anonKey: sl<SupabaseConfig>().anonKey,
+    ),
+  );
+  sl.registerLazySingleton(() => NotificationsCache(sl<ChatDatabase>()));
+  sl.registerLazySingleton<NotificationsTransport>(
+    () => DioNotificationsTransport(
+      dio: sl<Dio>(),
+      anonKey: sl<SupabaseConfig>().anonKey,
+    ),
+  );
+  sl.registerLazySingleton(
+    () => NotificationsRepository(
+      transport: sl<NotificationsTransport>(),
+      cache: sl<NotificationsCache>(),
+      resolveToken: sl<ChatAuthBoundary>().accessToken,
+      resolveUid: () async =>
+          (await sl<ChatAuthBoundary>().identity())?.userId,
+    ),
+  );
+  sl.registerLazySingleton(
+    () => NotificationsRealtimeService(
+      socket: sl<NotificationsRealtimeSocket>(),
+      cache: sl<NotificationsCache>(),
+    ),
+  );
+  sl.registerFactory(
+    () => NotificationsCubit(
+      repository: sl<NotificationsRepository>(),
+      realtime: sl<NotificationsRealtimeService>(),
+      resolveUid: () async =>
+          (await sl<ChatAuthBoundary>().identity())?.userId,
+      resolveToken: sl<ChatAuthBoundary>().accessToken,
     ),
   );
 }

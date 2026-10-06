@@ -9,6 +9,8 @@ import 'package:group_app/features/catalog/presentation/pages/shop_item_detail_p
 import 'package:group_app/features/catalog/presentation/widgets/product_card.dart';
 import 'package:group_app/features/search/presentation/pages/search_page.dart';
 import 'package:group_app/injection.dart';
+import 'package:group_app/features/notifications/data/notifications_cache.dart';
+
 import 'fakes/fake_unread_chat_cache.dart';
 import 'test_supabase_config.dart';
 
@@ -21,6 +23,8 @@ void main() {
     await initDI(supabaseOverride: testSupabase);
     if (sl.isRegistered<ChatCache>()) sl.unregister<ChatCache>();
     sl.registerLazySingleton<ChatCache>(() => FakeUnreadChatCache(sl<ChatDatabase>()));
+    if (sl.isRegistered<NotificationsCache>()) sl.unregister<NotificationsCache>();
+    sl.registerLazySingleton<NotificationsCache>(() => FakeUnreadNotificationsCache(sl<ChatDatabase>()));
   });
 
   Future<void> pumpHomeEn(WidgetTester tester) async {

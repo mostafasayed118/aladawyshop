@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../shared/content/group_content_models.dart';
 import '../../../../shared/widgets/async_status_view.dart';
+import '../../../notifications/presentation/widgets/notifications_bell.dart';
 import '../cubit/companies_cubit.dart';
 
 /// Companies tab — the published ecosystem directory. Structural cap =
@@ -32,7 +33,10 @@ class _CompaniesView extends StatelessWidget {
   Widget build(BuildContext context) {
     final str = context.str;
     return Scaffold(
-      appBar: AdawyAppBar(title: str.groupNavCompanies),
+      appBar: AdawyAppBar(
+        title: str.groupNavCompanies,
+        actions: const [NotificationsBell()],
+      ),
       body: BlocBuilder<CompaniesCubit, CompaniesState>(
         builder: (context, state) {
           final companies = state.status == CompaniesStatus.ready

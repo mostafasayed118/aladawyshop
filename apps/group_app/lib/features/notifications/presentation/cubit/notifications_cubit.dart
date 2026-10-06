@@ -1,0 +1,90 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../chat/data/chat_database.dart';
+import '../../data/notifications_realtime_service.dart';
+import '../../data/notifications_repository.dart';
+import 'notifications_state.dart';
+
+export 'notifications_state.dart';
+
+/// NOTIF 2B-1: notifications presentation state. Cache-driven — the
+/// constructor subscribes the cache watches (items + unread count tick LIVE
+/// as the sync/realtime feed writes the cache), [load] runs the server sync
+/// and starts the realtime feed, [markRead] is the pessimistic receipt.
+class NotificationsCubit extends Cubit<NotificationsState> {
+  final NotificationsRepository repository;
+  final NotificationsRealtimeService realtime;
+
+  /// The ChatAuthBoundary tear-offs — the realtime feed needs BOTH the uid
+  /// (client filter) and the member JWT (socket auth).
+  final Future<String?> Function() resolveUid;
+  final Future<String?> Function() resolveToken;
+
+  StreamSubscription<List<NotificationRow>>? _itemsSub;
+  StreamSubscription<int>? _unreadSub;
+
+  NotificationsCubit({
+    required this.repository,
+    required this.realtime,
+    required this.resolveUid,
+    required this.resolveToken,
+  }) : super(const NotificationsState()) {
+    _itemsSub = repository.watchItems().listen((items) {
+      if (!isClosed) emit(state.copyWith(items: items));
+    });
+    _unreadSub = repository.watchUnreadCount().listen((n) {
+      if (!isClosed) emit(state.copyWith(unreadCount: n));
+    });
+  }
+
+  /// Boot load: the watches above already emitted whatever the cache holds;
+  /// this syncs the server and starts the realtime feed (idempotent per
+  /// user). Failures are silent — the cache keeps its rows, the next
+  /// refresh retries.
+  Future<void> load() async {
+    emit(state.copyWith(status: NotificationsStatus.loading));
+    await repository.syncFromServer();
+    if (isClosed) return;
+    emit(state.copyWith(status: NotificationsStatus.ready));
+    await _ensureRealtime();
+  }
+
+  /// Re-sync from the server (e.g. a pull-to-refresh path); keeps/repairs
+  /// the ready status.
+  Future<void> refresh() async {
+    await repository.syncFromServer();
+    if (!isClosed) emit(state.copyWith(status: NotificationsStatus.ready));
+  }
+
+  Future<void> _ensureRealtime() async {
+    try {
+      final uid = await resolveUid();
+      final token = await resolveToken();
+      if (isClosed) return;
+      if (uid == null || uid.isEmpty || token == null || token.isEmpty) {
+        return; // signed out: fetch-driven only
+      }
+      await realtime.start(userId: uid, accessToken: token);
+    } catch (_) {
+      // realtime is best-effort — the badge stays sync-driven when the
+      // socket cannot start (offline, auth hiccup).
+    }
+  }
+
+  /// PESSIMISTIC receipt (PM decision): the RPC runs first; the cache —
+  /// and thus this cubit's watches — updates only on success. A failure is
+  /// silent (rows stay unread; the next refresh retries). No optimistic UI.
+  Future<void> markRead(List<String> ids) async {
+    await repository.markRead(ids);
+  }
+
+  @override
+  Future<void> close() async {
+    await _itemsSub?.cancel();
+    await _unreadSub?.cancel();
+    await realtime.stop();
+    await super.close();
+  }
+}

@@ -16,6 +16,7 @@ import '../../features/chat/presentation/pages/chat_thread_page.dart';
 import '../../features/companies/presentation/pages/companies_page.dart';
 import '../../features/companies/presentation/pages/company_detail_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/notifications/presentation/pages/notifications_page.dart';
 import '../../features/search/presentation/pages/search_page.dart';
 import '../../injection.dart';
 import '../widgets/auth_gate_sheet.dart';
@@ -86,6 +87,15 @@ GoRouter buildGroupRouter() => GoRouter(
         state,
         ChatThreadPage(conversationId: state.pathParameters['id']!),
       ),
+    ),
+    // NOTIF 2B-1: the notification center — a TOP-LEVEL pushed route
+    // (full-screen: the bottom nav stays behind; back returns to the tab
+    // it was opened from) reading the app-level NotificationsCubit
+    // provided above the router (app.dart).
+    GoRoute(
+      path: '/notifications',
+      pageBuilder: (_, state) =>
+          pushTransition(state, const NotificationsPage()),
     ),
     // G4a customer auth — pushed full-screen on top of the shell.
     GoRoute(
