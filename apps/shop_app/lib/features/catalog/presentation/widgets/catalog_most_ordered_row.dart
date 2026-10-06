@@ -85,6 +85,16 @@ class _MostOrderedRowState extends State<_MostOrderedRow> {
                                 borderRadius: BorderRadius.circular(12),
                                 child: AdawyProductImage(
                                   imageUrl: e.product.imagePath,
+                                  // Decode at display size (72 thumb × DPR,
+                                  // capped at the 600px master) — DPR-derived
+                                  // beats a fixed 144 on dpr-3 screens.
+                                  cacheWidth:
+                                      (72 *
+                                              MediaQuery.devicePixelRatioOf(
+                                                context,
+                                              ))
+                                          .round()
+                                          .clamp(1, 600),
                                 ),
                               ),
                             ),
