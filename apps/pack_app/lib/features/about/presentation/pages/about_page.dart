@@ -70,7 +70,7 @@ class AboutPage extends StatelessWidget {
                 childAspectRatio: 2.0,
                 children: [
                   for (final (code, label) in str.packCerts)
-                    GlassCard(
+                    _SolidCard(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 8,
@@ -111,23 +111,30 @@ class AboutPage extends StatelessWidget {
                 count: str.packUsps.length,
               ),
               const SizedBox(height: 10),
-              for (var i = 0; i < str.packUsps.length; i++)
-                _UspCard(
-                  index: i + 1,
-                  title: str.packUsps[i].$1,
-                  body: str.packUsps[i].$2,
-                ),
-              const SizedBox(height: 24),
-
-              SectionHeader(title: str.packLeadershipSection),
-              const SizedBox(height: 10),
-              for (final person in leadership)
-                _PersonCard(person: person, locale: locale),
-              const SizedBox(height: 16),
-              SectionHeader(title: str.packManagementSection),
-              const SizedBox(height: 10),
-              for (final person in management)
-                _PersonCard(person: person, locale: locale),
+              // PERF2: ONE blur for the whole USP + persons area — the
+              // per-card glass moved to this section wrapper; the cards
+              // inside are solid (_SolidCard). Glass identity stays on
+              // this wrapper + the story card + the nav blur.
+              _UspSectionGlass(
+                children: [
+                  for (var i = 0; i < str.packUsps.length; i++)
+                    _UspCard(
+                      index: i + 1,
+                      title: str.packUsps[i].$1,
+                      body: str.packUsps[i].$2,
+                    ),
+                  const SizedBox(height: 16),
+                  SectionHeader(title: str.packLeadershipSection),
+                  const SizedBox(height: 10),
+                  for (final person in leadership)
+                    _PersonCard(person: person, locale: locale),
+                  const SizedBox(height: 16),
+                  SectionHeader(title: str.packManagementSection),
+                  const SizedBox(height: 10),
+                  for (final person in management)
+                    _PersonCard(person: person, locale: locale),
+                ],
+              ),
               const SizedBox(height: 24),
 
               SectionHeader(title: str.packPlantsSection),
@@ -135,7 +142,7 @@ class AboutPage extends StatelessWidget {
               for (final (name, sub) in str.packPlants)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: GlassCard(
+                  child: _SolidCard(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 12,
@@ -180,7 +187,7 @@ class AboutPage extends StatelessWidget {
               // Direct contact (data from the site footer)
               SectionHeader(title: str.packContactSection),
               const SizedBox(height: 10),
-              GlassCard(
+              _SolidCard(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 12,

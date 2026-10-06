@@ -1,5 +1,51 @@
 part of 'about_page.dart';
 
+/// PERF2: ONE blur for the whole USP + persons area — the glass
+/// identity lives on this section wrapper; the cards inside are
+/// solid [_SolidCard]s (no per-card BackdropFilter).
+class _UspSectionGlass extends StatelessWidget {
+  final List<Widget> children;
+  const _UspSectionGlass({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+  }
+}
+
+/// PERF2: solid replacement for per-card [GlassCard] on the about page —
+/// surface (surfaceContainerHighest in dark for contrast) + 1px
+/// outlineVariant border + the same [AppRadius.lgAll] radius, so the
+/// layout does not shift while the dark-mode blur budget drops.
+class _SolidCard extends StatelessWidget {
+  final EdgeInsetsGeometry padding;
+  final Widget child;
+  const _SolidCard({
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: dark ? scheme.surfaceContainerHighest : scheme.surface,
+        borderRadius: AppRadius.lgAll,
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: child,
+    );
+  }
+}
+
 class _UspCard extends StatelessWidget {
   final int index;
   final String title;
@@ -16,7 +62,7 @@ class _UspCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: GlassCard(
+      child: _SolidCard(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -62,7 +108,7 @@ class _PersonCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: GlassCard(
+      child: _SolidCard(
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
