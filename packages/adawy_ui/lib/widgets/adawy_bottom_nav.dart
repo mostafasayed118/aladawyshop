@@ -65,24 +65,33 @@ class AdawyBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return RepaintBoundary(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
-          decoration: BoxDecoration(
-            color: scheme.surface.withValues(alpha: 0.85),
-            border: Border(
-              top: BorderSide(color: scheme.outlineVariant, width: 1),
+      // BUGFIX (owner-reported, device screenshot): the BackdropFilter was
+      // UNCLIPPED — blur bled over the WHOLE screen (GlassCard clips via
+      // ClipRRect; a full-width bar has no rounded corners to clip, so the
+      // cheap ClipRect bounds the filter to the bar itself).
+      child: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
+            decoration: BoxDecoration(
+              color: scheme.surface.withValues(alpha: 0.85),
+              border: Border(
+                top: BorderSide(color: scheme.outlineVariant, width: 1),
+              ),
             ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-              child: Row(
-                children: [
-                  for (var i = 0; i < destinations.length; i++)
-                    _destination(context, destinations[i], i),
-                ],
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 10,
+                ),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < destinations.length; i++)
+                      _destination(context, destinations[i], i),
+                  ],
+                ),
               ),
             ),
           ),
