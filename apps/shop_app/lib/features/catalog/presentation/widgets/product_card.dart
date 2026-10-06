@@ -358,40 +358,35 @@ class _ProductCardState extends State<ProductCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // CARD-UX polish: the money block re-leveled —
-                          // the tier price is the PROMINENT first line
-                          // (titleMedium/w600), the wholesale hint below
-                          // is the quieter second line with a small tinted
-                          // 'جملة' tag (existing str.wholesale getter).
+                          // the tier price is the PROMINENT first line,
+                          // the wholesale hint below is ONE quiet gray
+                          // line (no pill: a pill + text Wrap in a ~140px
+                          // cell wrapped chaotically — the simple labeled
+                          // line reads cleaner and can never zig-zag).
                           Text(
                             priceLine,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: tt.titleMedium?.copyWith(
                               color: accent,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          // CARD-UX: retail-mode B2B hint — this item's real
-                          // wholesale price, no detail-page hop needed. In
-                          // wholesale mode the main price IS the hint.
-                          // Wrap, not Row: the tinted tag rides the hint's
-                          // line when both fit, and the hint wraps under
-                          // pressure (narrow cells / test AHEM fonts) —
-                          // a Row would hard-overflow on the unflexed tag.
+                          // CARD-UX: retail-mode B2B hint — ONE flat line:
+                          // 'الجملة: ٥,٧٥ ج.م'. maxLines 1 + ellipsis
+                          // (AHEM-safe; the number is the payload — it
+                          // never gets cut without the user seeing the
+                          // full value on the detail page).
                           if (!widget.wholesaleTier && p.isWholesaleItem)
-                            Wrap(
-                              spacing: AppSpacing.xs,
-                              runSpacing: 2,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                AdawyPill(label: str.wholesale, color: accent),
-                                Text(
-                                  str.wholesalePriceHint(
-                                    currency.format(p.wholesalePrice!),
-                                  ),
-                                  style: tt.labelSmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
+                            Text(
+                              str.wholesalePriceHint(
+                                currency.format(p.wholesalePrice!),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tt.labelSmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
                             ),
                           // CATALOG-UX round 2: wholesale mode speaks in
                           // SAVINGS — the tier fold as a rounded percent,
