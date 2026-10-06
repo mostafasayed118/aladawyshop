@@ -23,22 +23,30 @@ import 'package:print_app/features/catalog/presentation/widgets/product_card.dar
 /// fraction of a pixel; real Cairo fits. Flagged to PM (PRINT-WIZARD).
 void main() {
   // Never pumpAndSettle — fixed-duration pumps only (house lesson).
-  Future<void> sweepAllTabs(WidgetTester tester, AppStrings str) async {
-    for (final nav in [
-      str.printNavHome,
-      str.printNavCatalog,
-      str.printNavBuilder,
-      str.printNavAbout,
-      str.printNavHome,
+  // AdawyBottomNav renders the label only on the ACTIVE capsule — tap by
+  // the destination's icon (either state) instead.
+  Future<void> sweepAllTabs(WidgetTester tester) async {
+    for (final tab in [
+      (Icons.home_rounded, Icons.home_outlined),
+      (Icons.print_rounded, Icons.print_outlined),
+      (Icons.tune_rounded, Icons.tune_outlined),
+      (Icons.info_rounded, Icons.info_outline_rounded),
+      (Icons.home_rounded, Icons.home_outlined),
     ]) {
-      await tester.tap(find.text(nav).last);
+      await tester.tap(
+        find
+            .byWidgetPredicate(
+              (w) => w is Icon && (w.icon == tab.$1 || w.icon == tab.$2),
+            )
+            .last,
+      );
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
 
   Future<void> openFirstProduct(WidgetTester tester, AppStrings str) async {
-    await tester.tap(find.text(str.printNavCatalog).last);
+    await tester.tap(find.byIcon(Icons.print_outlined).last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byType(ProductCard).at(1)); // letterheads
@@ -58,13 +66,13 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const PrintApp());
     await tester.pump(const Duration(milliseconds: 500));
-    await sweepAllTabs(tester, str);
+    await sweepAllTabs(tester);
     await openFirstProduct(tester, str);
     // Back to the tabs for any structural asserts in the caller.
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text(str.printNavBuilder).last);
+    await tester.tap(find.byIcon(Icons.tune_outlined).last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
   }
@@ -127,7 +135,7 @@ void main() {
     await tester.tap(find.text('EN'));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 100));
-    await sweepAllTabs(tester, str);
+    await sweepAllTabs(tester);
     await openFirstProduct(tester, str);
     expect(find.textContaining('مطبوعات'), findsNothing);
   });

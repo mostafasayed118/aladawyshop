@@ -230,7 +230,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(const PrintApp());
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(find.text(str.printNavCatalog));
+      await tester.tap(find.byIcon(Icons.print_outlined).last);
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.tap(find.byType(ProductCard).first);

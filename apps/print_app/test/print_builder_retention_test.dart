@@ -71,7 +71,7 @@ void main() {
         expect(find.text('02'), findsOneWidget);
 
         // Catalog -> product detail -> "get a quote like this" CTA.
-        await tester.tap(find.text(str.printNavCatalog));
+        await tester.tap(find.byIcon(Icons.print_outlined).last);
         await tester.pump(const Duration(milliseconds: 300));
         await tester.pump(const Duration(milliseconds: 100));
         await tester.tap(find.byType(ProductCard).first);

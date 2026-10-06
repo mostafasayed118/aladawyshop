@@ -16,7 +16,7 @@ import '../../features/catalog/presentation/pages/product_detail_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../injection.dart';
 
-/// App shell: bottom NavigationBar over an IndexedStack (tab state kept).
+/// App shell: [AdawyBottomNav] over an IndexedStack (tab state kept).
 /// Tabs: home, catalog, builder, about. Product detail joins as a pushed
 /// route under /catalog; unknown slugs render the localized not-found view.
 ///
@@ -109,29 +109,29 @@ class _PrintShell extends StatelessWidget {
     final str = context.str;
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (i) =>
+      bottomNavigationBar: AdawyBottomNav(
+        currentIndex: shell.currentIndex,
+        onTap: (i) =>
             shell.goBranch(i, initialLocation: i == shell.currentIndex),
         destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home_rounded),
+          AdawyNavDestination(
+            icon: Icons.home_outlined,
+            selectedIcon: Icons.home_rounded,
             label: str.printNavHome,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.print_outlined),
-            selectedIcon: const Icon(Icons.print_rounded),
+          AdawyNavDestination(
+            icon: Icons.print_outlined,
+            selectedIcon: Icons.print_rounded,
             label: str.printNavCatalog,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.tune_outlined),
-            selectedIcon: const Icon(Icons.tune_rounded),
+          AdawyNavDestination(
+            icon: Icons.tune_outlined,
+            selectedIcon: Icons.tune_rounded,
             label: str.printNavBuilder,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.info_outline_rounded),
-            selectedIcon: const Icon(Icons.info_rounded),
+          AdawyNavDestination(
+            icon: Icons.info_outline_rounded,
+            selectedIcon: Icons.info_rounded,
             label: str.printNavAbout,
           ),
         ],

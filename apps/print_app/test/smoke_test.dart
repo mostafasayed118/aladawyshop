@@ -1,4 +1,5 @@
 import 'package:adawy_l10n/app_strings.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:print_app/app.dart';
@@ -15,12 +16,12 @@ void main() {
 
     expect(find.text(str.printHomeHeroTitle), findsOneWidget);
 
-    await tester.tap(find.text(str.printNavCatalog));
+    await tester.tap(find.byIcon(Icons.print_outlined).last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text(str.printSearchHint), findsOneWidget);
 
-    await tester.tap(find.text(str.printNavBuilder));
+    await tester.tap(find.byIcon(Icons.tune_outlined).last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
     // PRINT-WIZARD: the wizard is live — step one shows, not the old
@@ -28,7 +29,7 @@ void main() {
     expect(find.text(str.printStepPaper), findsOneWidget);
     expect(find.text('01'), findsOneWidget);
 
-    await tester.tap(find.text(str.printNavAbout));
+    await tester.tap(find.byIcon(Icons.info_outline_rounded).last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text(str.printAboutStoryTitle), findsOneWidget);
@@ -59,8 +60,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 200));
 
-    // Still alive in dark + EN: the shell navigation bar is intact.
-    expect(find.text(en.printNavHome), findsOneWidget);
-    expect(find.text(en.printNavAbout), findsOneWidget);
+    // Still alive in dark + EN: the shell navigation bar is intact
+    // (labels only render on the ACTIVE capsule — assert the bar itself).
+    expect(find.byType(AdawyBottomNav), findsOneWidget);
   });
 }

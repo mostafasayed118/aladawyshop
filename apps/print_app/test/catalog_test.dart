@@ -72,7 +72,7 @@ void main() {
       useTallView(tester);
       await tester.pumpWidget(const PrintApp());
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(find.text(AppStrings('ar').printNavCatalog));
+      await tester.tap(find.byIcon(Icons.print_outlined).last);
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
     }
