@@ -255,57 +255,59 @@ class _ProductCardState extends State<ProductCard> {
                                 ),
                               ),
                             ),
-                          if (p.bestSeller || p.isNew)
-                            Positioned(
-                              // CARD-UX polish: fixed 8px inset — the badges
-                              // no longer stick to the image corner.
-                              top: AppSpacing.sm,
-                              left: AppSpacing.sm,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  // CARD-UX: the two badges get DIFFERENT
-                                  // weights — bestSeller is the commercial
-                                  // hook (solid fill), newItem stays bordered.
-                                  if (p.bestSeller)
-                                    AdawyPill(
-                                      label: str.bestSeller,
-                                      color: accent,
-                                      onColor: onAccent,
-                                    ),
-                                  if (p.bestSeller && p.isNew)
-                                    const SizedBox(width: AppSpacing.xs),
-                                  if (p.isNew)
-                                    AdawyPill(
-                                      label: str.newItem,
-                                      color: accent,
-                                      bordered: true,
-                                    ),
-                                ],
-                              ),
-                            ),
-                          // Wholesale badge rides bottom-right; with the photo now
-                          // a full cell-width square, opposite corners are far
-                          // enough apart that it never touches the top-left pills.
-                          // The price-row trending icon was removed — one signal.
-                          if (p.isWholesaleItem)
-                            Positioned(
-                              // CARD-UX polish: same 8px inset as the top
-                              // badges — one consistent frame.
-                              bottom: AppSpacing.sm,
-                              right: AppSpacing.sm,
-                              child: AdawyPill(
-                                label: str.wholesaleItem,
-                                color: accent,
-                                bordered: true,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
+                         ],
+                       ),
+                     ),
+                   ),
+                 ),
+                 // CARD-UX A (owner pick 2026-10-06): the badges LIVE UNDER
+                 // THE PHOTO — overlays covered the product and read as
+                 // slabs on dark. The slot is a FIXED-HEIGHT reserve on
+                 // EVERY card (empty when badge-less) so the photo's
+                 // Expanded space stays identical across all cards — the
+                 // uniform-photo contract holds.
+                 SizedBox(
+                   height: 26,
+                   // FittedBox(scaleDown), not a bare Row: AHEM test fonts
+                   // render the pills ~3x wide (they hard-overflowed 64px
+                   // in a Row) — scaleDown shrinks them to fit; on real
+                   // devices they fit at 1:1 = identical rendering.
+                   child: (p.bestSeller || p.isNew || p.isWholesaleItem)
+                       ? FittedBox(
+                           fit: BoxFit.scaleDown,
+                           alignment: AlignmentDirectional.centerStart,
+                           child: Row(
+                           crossAxisAlignment: CrossAxisAlignment.center,
+                           children: [
+                             if (p.bestSeller)
+                               AdawyPill(
+                                 label: str.bestSeller,
+                                 color: accent,
+                                 onColor: onAccent,
+                               ),
+                             if (p.bestSeller && p.isNew)
+                               const SizedBox(width: AppSpacing.xs),
+                             if (p.isNew)
+                               AdawyPill(
+                                 label: str.newItem,
+                                 color: accent,
+                                 bordered: true,
+                               ),
+                             if ((p.bestSeller || p.isNew) &&
+                                 p.isWholesaleItem)
+                               const SizedBox(width: AppSpacing.xs),
+                             if (p.isWholesaleItem)
+                               AdawyPill(
+                                 label: str.wholesaleItem,
+                                 color: accent,
+                                 bordered: true,
+                               ),
+                           ],
+                         ),
+                       )
+                       : null,
+                 ),
+                 const SizedBox(height: AppSpacing.sm),
                 // CATALOG-UX round 2: the query highlights INSIDE the name
                 // (normalized match, raw string preserved); plain Text when
                 // there is no hit so tests/semantics keep the simple path.

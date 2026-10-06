@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/features/notifications/presentation/widgets/notifications_bell.dart';
+import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
 import 'package:shop_app/injection.dart';
 
 /// Session reader result: whether a REAL Supabase session is stored and the
@@ -98,36 +99,50 @@ class _AccountPageState extends State<AccountPage> {
         title: str.shopNavAccount,
         actions: const [NotificationsBell()],
       ),
-      body: Center(
-        child: _loading
-            ? const CircularProgressIndicator()
-            : _supabase
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
+      body: _loading
+          ? const CircularProgressIndicator()
+          // SYNC-RELOCATED (owner ruling 2026-10-06): the sync
+          // status/toggle lives here now — device-level control belongs
+          // in the account page, not the catalog's vertical budget.
+          : SingleChildScrollView(
+              child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 32,
-                    backgroundColor: scheme.primaryContainer,
-                    foregroundColor: scheme.onPrimaryContainer,
-                    child: const Icon(Icons.person_rounded, size: 32),
-                  ),
-                  if (_email != null) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      _email!,
-                      style: Theme.of(context).textTheme.titleMedium,
-                      textAlign: TextAlign.center,
+                  const SizedBox(height: AppSpacing.xl),
+                  if (_supabase)
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircleAvatar(
+                          radius: 32,
+                          backgroundColor: scheme.primaryContainer,
+                          foregroundColor: scheme.onPrimaryContainer,
+                          child: const Icon(Icons.person_rounded, size: 32),
+                        ),
+                        if (_email != null) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            _email!,
+                            style: Theme.of(context).textTheme.titleMedium,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ],
+                    )
+                  else
+                    AdawyEmptyState(
+                      icon: Icons.person_outline_rounded,
+                      title: str.loginTitle,
+                      actionLabel: str.loginCta,
+                      onAction: () => context.push('/login'),
                     ),
-                  ],
+                  const SizedBox(height: AppSpacing.xl),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    child: SyncBanner(),
+                  ),
                 ],
-              )
-            : AdawyEmptyState(
-                icon: Icons.person_outline_rounded,
-                title: str.loginTitle,
-                actionLabel: str.loginCta,
-                onAction: () => context.push('/login'),
               ),
-      ),
+            ),
     );
   }
 }

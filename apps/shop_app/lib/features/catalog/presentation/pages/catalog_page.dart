@@ -18,7 +18,7 @@ import 'package:shop_app/features/quote/services/most_ordered.dart';
 import 'package:shop_app/features/quote/services/most_ordered_query.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
-import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
+
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/shared/data/recent_searches_store.dart';
@@ -271,12 +271,9 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                 child: CustomScrollView(
                   controller: _scrollController,
                   slivers: [
-                    const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-                        child: SyncBanner(),
-                      ),
-                    ),
+                    // SYNC-RELOCATED (owner ruling 2026-10-06): the sync
+                    // status/toggle row moved to the Account page — the
+                    // catalog's vertical budget belongs to the shelf.
                     // CATALOG-UX round 6: the search field stays PINNED
                     // under the app bar — with a shelf that only grows,
                     // losing the filter entry mid-scroll is the #1

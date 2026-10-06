@@ -17,24 +17,26 @@ class _TierSwitchCard extends StatelessWidget {
         ? scheme.primary
         : scheme.secondary;
     return GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      // SYNC-RELOCATED slimming (owner ruling): the tier switch gets the
+      // smallest footprint that keeps its 48dp switch comfortable.
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: wholesale
                   ? accent.withValues(alpha: 0.14)
                   : scheme.surfaceContainerHighest.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               Icons.sell_rounded,
-              size: 20,
+              size: 18,
               color: wholesale ? accent : scheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(child: Text(str.wholesale, style: tt.titleSmall)),
           Switch(value: wholesale, onChanged: onToggle),
         ],

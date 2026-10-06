@@ -1,3 +1,4 @@
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/adawy_l10n.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:drift/native.dart';
@@ -14,6 +15,12 @@ import 'package:shop_app/features/notifications/data/notifications_repository.da
 import 'package:shop_app/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:shop_app/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:shop_app/features/notifications/presentation/widgets/notifications_bell.dart';
+import 'package:shop_app/data/repositories/product_pull_mapper.dart';
+import 'package:shop_app/data/repositories/quote_pull_applier.dart';
+import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
+import 'package:shop_app/features/sync/services/connectivity.dart';
+
+import 'fakes.dart' show FakePushTransport, FakePullTransport;
 
 import 'notifications_cubit_test.dart' show FakeRealtimeSocket;
 import 'notifications_repository_test.dart' show FakeNotificationsTransport;
@@ -95,6 +102,27 @@ NotificationsCubit silentCubitWithOwnDb() {
     await cubit.close();
     await db.close();
   });
+  return cubit;
+}
+
+/// SYNC-RELOCATED harness support: the Account page's SyncBanner needs a
+/// SyncCubit provider in harnesses that pump [ShopShell] directly. A REAL
+/// cubit over the caller's memory db + fakes — its state sources are the
+/// same singleton-stream shapes production listens to; silent (no timers
+/// beyond the outbox watches; connectivity starts online).
+SyncCubit silentSyncCubit(AppDatabase db, CompanyConfig company) {
+  final outbox = OutboxService(db: db, company: company);
+  final cubit = SyncCubit(
+    push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
+    pull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+    quotesPull: PullEngine(outbox: outbox, transport: FakePullTransport()),
+    quotesApply: (records) =>
+        applyQuoteRecords(db, company, outbox, records),
+    outbox: outbox,
+    connectivity: ManualConnectivity(),
+    productsApply: (records) => applyProductRecords(db, company, records),
+  );
+  addTearDown(cubit.close);
   return cubit;
 }
 

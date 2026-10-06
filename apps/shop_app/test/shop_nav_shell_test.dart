@@ -30,11 +30,12 @@ void main() {
   late AppDatabase db;
   late ProductRepository products;
   late CartCubit cart;
+  late CompanyConfig supplies;
 
   setUp(() async {
     await sl.reset();
     db = AppDatabase(NativeDatabase.memory());
-    final supplies = CompanyConfig('supplies');
+    supplies = CompanyConfig('supplies');
     await seedSupplies(db, supplies);
     sl.registerSingleton<AppDatabase>(db);
     sl.registerSingleton<CompanyConfig>(supplies);
@@ -66,6 +67,10 @@ void main() {
               // NOTIF N-UI harness patch (disclosed): the tab pages'
               // AppBar bell needs the NotificationsCubit provider.
               BlocProvider.value(value: silentCubitWithOwnDb()),
+              // SYNC-RELOCATED harness patch (disclosed, same pattern):
+              // the Account page's SyncBanner needs the SyncCubit
+              // provider (shares the singleton-stream state sources).
+              BlocProvider.value(value: silentSyncCubit(db, supplies)),
             ],
             child: ShopShell(shell: shell),
           ),
