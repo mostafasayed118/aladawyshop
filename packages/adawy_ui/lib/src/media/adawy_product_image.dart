@@ -66,12 +66,19 @@ class AdawyProductImage extends StatelessWidget {
   }
 
   /// ImageProvider variant (CircleAvatar backgrounds and friends).
+  /// Optional [cacheWidth] = decode-at-size budget for the asset leg
+  /// (PERF1 P-9); null keeps the full-res decode (current behavior).
   static ImageProvider providerFor(
     String url, [
     Map<String, String> prefixes = const {},
+    int? cacheWidth,
   ]) {
     final asset = url.startsWith('http') ? assetPathFor(url, prefixes) : url;
-    return asset != null ? AssetImage(asset) : NetworkImage(url);
+    return asset != null
+        ? (cacheWidth == null
+              ? AssetImage(asset)
+              : ResizeImage(AssetImage(asset), width: cacheWidth))
+        : NetworkImage(url);
   }
 
   Widget _fail(BuildContext context, Object? cause) {
