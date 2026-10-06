@@ -342,4 +342,13 @@ extension PackStrings on AppStrings {
 
   // ── Pack: builder spec summary (audit 2026-10-04 l10n hygiene) ──
   String get packSpecSeparator => isAr ? '، ' : ', ';
+
+  // ── NOTIF 2B-0 (2026-10-06): notification center — mirrors the shop
+  // wording (pack-admin voice). AppBar title + empty state + mark-all CTA;
+  // the quote_submitted row title is pack's producer type.
+  String get packNotifications => isAr ? 'الإشعارات' : 'Notifications';
+  String get packNotificationsEmpty =>
+      isAr ? 'مفيش إشعارات لسه' : 'No notifications yet';
+  String get packMarkAllRead => isAr ? 'تحديد الكل كمقروء' : 'Mark all read';
+  String get packNotifSubmitted => isAr ? 'عرض جديد' : 'New quote';
 }

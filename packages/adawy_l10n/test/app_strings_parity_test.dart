@@ -166,10 +166,14 @@ const _pinnedGroupGetters = <String>{
   'groupLoadError',
   'groupLocationHq',
   'groupLocationPlant',
+  'groupMarkAllRead',
   'groupNavChat',
   'groupNavCompanies',
   'groupNavHome',
   'groupNotFound',
+  'groupNotifChatMessage',
+  'groupNotifications',
+  'groupNotificationsEmpty',
   'groupOpenMaps',
   'groupOrderShop',
   'groupOurWorkSection',
@@ -278,6 +282,7 @@ const _pinnedPackGetters = <String>{
   'packLaminateTitle',
   'packLeadershipSection',
   'packManagementSection',
+  'packMarkAllRead',
   'packNavAbout',
   'packNavBuilder',
   'packNavCatalog',
@@ -285,6 +290,9 @@ const _pinnedPackGetters = <String>{
   'packNavHome',
   'packNext',
   'packNoResults',
+  'packNotifSubmitted',
+  'packNotifications',
+  'packNotificationsEmpty',
   'packPartnersSection',
   'packPartnersSub',
   'packPlantsSection',
@@ -385,12 +393,16 @@ const _pinnedPrintGetters = <String>{
   'printFooterTagline',
   'printHomeHeroSub',
   'printHomeHeroTitle',
+  'printMarkAllRead',
   'printNavAbout',
   'printNavBuilder',
   'printNavCatalog',
   'printNavHome',
   'printNext',
   'printNoResults',
+  'printNotifSubmitted',
+  'printNotifications',
+  'printNotificationsEmpty',
   'printProductsSection',
   'printSearchHint',
   'printSpecColors',
@@ -503,6 +515,7 @@ const _pinnedShopGetters = <String>{
   'shopNavInvoices',
   'shopNavStore',
   'shopNoResults',
+  'shopNotifQuoteStatus',
   'shopNotifQuoteSubmitted',
   'shopNotifYesterday',
   'shopNotifications',
@@ -546,10 +559,10 @@ const _pinnedShopListGetters = <String>{'aiChips', 'qcChecks'};
 
 /// Pinned totals (drift detector — append-only means these only grow).
 const _pinnedCountAppStrings = 60;
-const _pinnedCountGroup = 84;
-const _pinnedCountPack = 137;
-const _pinnedCountPrint = 85;
-const _pinnedCountShop = 103;
+const _pinnedCountGroup = 88;
+const _pinnedCountPack = 141;
+const _pinnedCountPrint = 89;
+const _pinnedCountShop = 104;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -689,6 +702,30 @@ const _knownDuplicatePairs = <String, Set<String>>{
     'pdfCustomer',
     'packAdminColName',
     'printAdminColName',
+  },
+  // ── NOTIF 2B-0 (2026-10-06): notification copy shared across apps ──
+  'الإشعارات\u0000Notifications': {
+    'shopNotifications',
+    'groupNotifications',
+    'packNotifications',
+    'printNotifications',
+  },
+  'مفيش إشعارات لسه\u0000No notifications yet': {
+    'shopNotificationsEmpty',
+    'groupNotificationsEmpty',
+    'packNotificationsEmpty',
+    'printNotificationsEmpty',
+  },
+  'تحديد الكل كمقروء\u0000Mark all read': {
+    'shopMarkAllRead',
+    'groupMarkAllRead',
+    'packMarkAllRead',
+    'printMarkAllRead',
+  },
+  'عرض جديد\u0000New quote': {
+    'shopNotifQuoteSubmitted',
+    'packNotifSubmitted',
+    'printNotifSubmitted',
   },
 };
 
@@ -918,6 +955,8 @@ String _invoke(AppStrings s, String name) {
       return s.groupLocationHq;
     case 'groupLocationPlant':
       return s.groupLocationPlant;
+    case 'groupMarkAllRead':
+      return s.groupMarkAllRead;
     case 'groupNavChat':
       return s.groupNavChat;
     case 'groupNavCompanies':
@@ -926,6 +965,12 @@ String _invoke(AppStrings s, String name) {
       return s.groupNavHome;
     case 'groupNotFound':
       return s.groupNotFound;
+    case 'groupNotifChatMessage':
+      return s.groupNotifChatMessage;
+    case 'groupNotifications':
+      return s.groupNotifications;
+    case 'groupNotificationsEmpty':
+      return s.groupNotificationsEmpty;
     case 'groupOpenMaps':
       return s.groupOpenMaps;
     case 'groupOrderShop':
@@ -1180,6 +1225,8 @@ String _invoke(AppStrings s, String name) {
       return s.packLeadershipSection;
     case 'packManagementSection':
       return s.packManagementSection;
+    case 'packMarkAllRead':
+      return s.packMarkAllRead;
     case 'packNavAbout':
       return s.packNavAbout;
     case 'packNavBuilder':
@@ -1194,6 +1241,12 @@ String _invoke(AppStrings s, String name) {
       return s.packNext;
     case 'packNoResults':
       return s.packNoResults;
+    case 'packNotifSubmitted':
+      return s.packNotifSubmitted;
+    case 'packNotifications':
+      return s.packNotifications;
+    case 'packNotificationsEmpty':
+      return s.packNotificationsEmpty;
     case 'packPartnersSection':
       return s.packPartnersSection;
     case 'packPartnersSub':
@@ -1414,6 +1467,8 @@ String _invoke(AppStrings s, String name) {
       return s.printHomeHeroSub;
     case 'printHomeHeroTitle':
       return s.printHomeHeroTitle;
+    case 'printMarkAllRead':
+      return s.printMarkAllRead;
     case 'printNavAbout':
       return s.printNavAbout;
     case 'printNavBuilder':
@@ -1426,6 +1481,12 @@ String _invoke(AppStrings s, String name) {
       return s.printNext;
     case 'printNoResults':
       return s.printNoResults;
+    case 'printNotifSubmitted':
+      return s.printNotifSubmitted;
+    case 'printNotifications':
+      return s.printNotifications;
+    case 'printNotificationsEmpty':
+      return s.printNotificationsEmpty;
     case 'printProductsSection':
       return s.printProductsSection;
     case 'printSearchHint':
@@ -1582,6 +1643,8 @@ String _invoke(AppStrings s, String name) {
       return s.shopNavStore;
     case 'shopNoResults':
       return s.shopNoResults;
+    case 'shopNotifQuoteStatus':
+      return s.shopNotifQuoteStatus;
     case 'shopNotifQuoteSubmitted':
       return s.shopNotifQuoteSubmitted;
     case 'shopNotifYesterday':

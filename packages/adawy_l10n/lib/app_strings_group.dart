@@ -162,4 +162,13 @@ extension GroupStrings on AppStrings {
   String get groupChatStatusClosed => isAr ? 'مغلقة' : 'Closed';
   String get groupChatModeAi => isAr ? 'آلي' : 'AI';
   String get groupChatModeHuman => isAr ? 'بشري' : 'Human';
+
+  // ── NOTIF 2B-0 (2026-10-06): notification center — mirrors the shop
+  // wording (group voice). AppBar title + empty state + mark-all CTA;
+  // the chat_message row title is group's own producer type.
+  String get groupNotifications => isAr ? 'الإشعارات' : 'Notifications';
+  String get groupNotificationsEmpty =>
+      isAr ? 'مفيش إشعارات لسه' : 'No notifications yet';
+  String get groupMarkAllRead => isAr ? 'تحديد الكل كمقروء' : 'Mark all read';
+  String get groupNotifChatMessage => isAr ? 'رد جديد' : 'New reply';
 }

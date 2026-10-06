@@ -162,4 +162,13 @@ extension PrintStrings on AppStrings {
   String get printAdminCopied => isAr ? 'تم النسخ' : 'Copied';
   String get printAdminNoProduct =>
       isAr ? 'بدون منتج محدد' : 'No product linked';
+
+  // ── NOTIF 2B-0 (2026-10-06): notification center — mirrors the shop
+  // wording (print-admin voice). AppBar title + empty state + mark-all CTA;
+  // the quote_submitted row title is print's producer type.
+  String get printNotifications => isAr ? 'الإشعارات' : 'Notifications';
+  String get printNotificationsEmpty =>
+      isAr ? 'مفيش إشعارات لسه' : 'No notifications yet';
+  String get printMarkAllRead => isAr ? 'تحديد الكل كمقروء' : 'Mark all read';
+  String get printNotifSubmitted => isAr ? 'عرض جديد' : 'New quote';
 }

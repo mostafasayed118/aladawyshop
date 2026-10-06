@@ -463,6 +463,8 @@ extension ShopStrings on AppStrings {
       isAr ? 'مفيش إشعارات لسه' : 'No notifications yet';
   // Center AppBar TextButton (visible only while unreadCount > 0).
   String get shopMarkAllRead => isAr ? 'تحديد الكل كمقروء' : 'Mark all read';
+  // The quote_status row title (2B: status-change push notifications).
+  String get shopNotifQuoteStatus => isAr ? 'تحديث عرض' : 'Quote update';
   // The quote_submitted row title (phase 1's only producer type).
   String get shopNotifQuoteSubmitted => isAr ? 'عرض جديد' : 'New quote';
   // Day-group header — today reuses historyToday and older groups reuse
