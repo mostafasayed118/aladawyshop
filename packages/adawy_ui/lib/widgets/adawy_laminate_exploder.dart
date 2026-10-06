@@ -98,7 +98,10 @@ class _AdawyLaminateExploderState extends State<AdawyLaminateExploder> {
                   // "PET/12" must read LTR even under an AR locale.
                   Directionality(
                     textDirection: TextDirection.ltr,
-                    child: AdawyPill(label: layer.code, color: scheme.secondary),
+                    child: AdawyPill(
+                      label: layer.code,
+                      color: scheme.secondary,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

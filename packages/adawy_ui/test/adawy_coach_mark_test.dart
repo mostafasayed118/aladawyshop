@@ -8,10 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// again" persists through the faked [CoachMarkStore], the second build stays stays
 /// hidden, the ✕ hides without persisting, and store failures fail closed.
 void main() {
-  const anchor = SizedBox(
-    height: 44,
-    child: Center(child: Text('ANCHOR ROW')),
-  );
+  const anchor = SizedBox(height: 44, child: Center(child: Text('ANCHOR ROW')));
 
   Widget harness(Widget child, {ThemeData? theme, Locale? locale}) =>
       MaterialApp(
@@ -64,11 +61,11 @@ void main() {
   ) async {
     final store = _FakeStore();
     Widget mark() => AdawyCoachMark(
-          markId: 'test.mark',
-          message: 'Hint text',
-          store: store,
-          child: anchor,
-        );
+      markId: 'test.mark',
+      message: 'Hint text',
+      store: store,
+      child: anchor,
+    );
     await t.pumpWidget(harness(mark()));
     await t.pump();
     expect(find.text('Hint text'), findsOneWidget);
@@ -89,11 +86,11 @@ void main() {
   ) async {
     final store = _FakeStore();
     Widget mark() => AdawyCoachMark(
-          markId: 'test.mark',
-          message: 'Hint text',
-          store: store,
-          child: anchor,
-        );
+      markId: 'test.mark',
+      message: 'Hint text',
+      store: store,
+      child: anchor,
+    );
     await t.pumpWidget(harness(mark()));
     await t.pump();
 
@@ -161,10 +158,15 @@ void main() {
 
     // Surface comes from colorScheme (inverseSurface), never hardcoded.
     final material = t.widget<Material>(
-      find.ancestor(of: find.text('تلميح'), matching: find.byType(Material)).first,
+      find
+          .ancestor(of: find.text('تلميح'), matching: find.byType(Material))
+          .first,
     );
     expect(material.color, dark.colorScheme.inverseSurface);
-    expect(find.text(const AppStrings('ar').coachDontShowAgain), findsOneWidget);
+    expect(
+      find.text(const AppStrings('ar').coachDontShowAgain),
+      findsOneWidget,
+    );
     expect(find.byTooltip(const AppStrings('ar').coachDismiss), findsOneWidget);
   });
 }
@@ -177,8 +179,7 @@ class _FakeStore implements CoachMarkStore {
   bool isDismissedSync(String markId) => _dismissed.contains(markId);
 
   @override
-  Future<bool> isDismissed(String markId) async =>
-      _dismissed.contains(markId);
+  Future<bool> isDismissed(String markId) async => _dismissed.contains(markId);
 
   @override
   Future<void> dismiss(String markId) async => _dismissed.add(markId);

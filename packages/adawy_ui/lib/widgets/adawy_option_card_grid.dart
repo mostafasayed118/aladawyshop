@@ -10,11 +10,7 @@ class AdawyOptionCardData {
   final String label;
   final String? hint;
 
-  const AdawyOptionCardData({
-    required this.id,
-    required this.label,
-    this.hint,
-  });
+  const AdawyOptionCardData({required this.id, required this.label, this.hint});
 }
 
 /// Single/multi-select grid of option cards (WIZARD-GRID extraction, 2026-10-04):

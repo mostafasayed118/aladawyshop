@@ -12,11 +12,7 @@ void main() {
   const en = AppStrings('en');
   const ar = AppStrings('ar');
 
-  Widget harness(
-    Widget child, {
-    ThemeData? theme,
-    Locale? locale,
-  }) =>
+  Widget harness(Widget child, {ThemeData? theme, Locale? locale}) =>
       MaterialApp(
         theme: theme,
         locale: locale,
@@ -37,13 +33,12 @@ void main() {
     TextEditingController controller, {
     CouponFieldStatus status = CouponFieldStatus.none,
     bool enabled = true,
-  }) =>
-      AdawyCouponField(
-        controller: controller,
-        onSubmitted: (code) => codes.add(code),
-        status: status,
-        enabled: enabled,
-      );
+  }) => AdawyCouponField(
+    controller: controller,
+    onSubmitted: (code) => codes.add(code),
+    status: status,
+    enabled: enabled,
+  );
 
   setUp(codes.clear);
 
@@ -84,10 +79,12 @@ void main() {
 
   testWidgets('invalid status shows couponInvalid in scheme.error', (t) async {
     final scheme = ThemeData.light().colorScheme;
-    await t.pumpWidget(harness(
-      field(TextEditingController(), status: CouponFieldStatus.invalid),
-      theme: ThemeData.light(),
-    ));
+    await t.pumpWidget(
+      harness(
+        field(TextEditingController(), status: CouponFieldStatus.invalid),
+        theme: ThemeData.light(),
+      ),
+    );
 
     expect(find.text(en.couponInvalid), findsOneWidget);
     expect(find.text(en.couponApplied), findsNothing);
@@ -95,12 +92,16 @@ void main() {
     expect(line.style?.color, scheme.error);
   });
 
-  testWidgets('applied status shows couponApplied in scheme.primary', (t) async {
+  testWidgets('applied status shows couponApplied in scheme.primary', (
+    t,
+  ) async {
     final scheme = ThemeData.light().colorScheme;
-    await t.pumpWidget(harness(
-      field(TextEditingController(), status: CouponFieldStatus.applied),
-      theme: ThemeData.light(),
-    ));
+    await t.pumpWidget(
+      harness(
+        field(TextEditingController(), status: CouponFieldStatus.applied),
+        theme: ThemeData.light(),
+      ),
+    );
 
     expect(find.text(en.couponApplied), findsOneWidget);
     expect(find.text(en.couponInvalid), findsNothing);
@@ -126,13 +127,12 @@ void main() {
   });
 
   testWidgets('AR locale renders the AR strings', (t) async {
-    await t.pumpWidget(harness(
-      field(
-        TextEditingController(),
-        status: CouponFieldStatus.applied,
+    await t.pumpWidget(
+      harness(
+        field(TextEditingController(), status: CouponFieldStatus.applied),
+        locale: const Locale('ar'),
       ),
-      locale: const Locale('ar'),
-    ));
+    );
 
     expect(find.text(ar.couponCode), findsOneWidget);
     expect(find.text(ar.couponApplied), findsOneWidget);

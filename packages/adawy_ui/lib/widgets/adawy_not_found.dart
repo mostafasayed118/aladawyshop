@@ -66,9 +66,7 @@ class AdawyNotFoundView extends StatelessWidget {
                       onAction!();
                     },
               // 48x48 minimum hit target (R3 touch-target audit).
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(48, 48),
-              ),
+              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
               child: Text(
                 actionLabel!,
                 maxLines: 1,

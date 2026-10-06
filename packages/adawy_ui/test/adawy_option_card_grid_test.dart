@@ -43,9 +43,9 @@ void main() {
       ),
     );
     // The selected card carries the secondary-container surface...
-    final containers = t.widgetList<AnimatedContainer>(
-      find.byType(AnimatedContainer),
-    ).toList();
+    final containers = t
+        .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
+        .toList();
     expect(containers, hasLength(3));
     final selected = containers.first.decoration! as BoxDecoration;
     final unselected = containers.last.decoration! as BoxDecoration;
@@ -100,6 +100,9 @@ void main() {
     );
     // All three cards render; the grid itself owns the 2-col Wrap layout.
     expect(find.byType(AdawyOptionCardGrid), findsOneWidget);
-    expect(t.widgetList<Text>(find.byType(Text)).length, greaterThanOrEqualTo(3));
+    expect(
+      t.widgetList<Text>(find.byType(Text)).length,
+      greaterThanOrEqualTo(3),
+    );
   });
 }

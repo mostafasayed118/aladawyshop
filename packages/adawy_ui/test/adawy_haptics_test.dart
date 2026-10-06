@@ -18,11 +18,11 @@ void main() {
       // ARGUMENT — the exact type is the contract under test.
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method.startsWith('HapticFeedback')) {
-          calls.add((call.method, call.arguments));
-        }
-        return null;
-      });
+            if (call.method.startsWith('HapticFeedback')) {
+              calls.add((call.method, call.arguments));
+            }
+            return null;
+          });
     });
 
     tearDown(() {
@@ -30,41 +30,41 @@ void main() {
           .setMockMethodCallHandler(SystemChannels.platform, null);
     });
 
-    testWidgets('success fires HapticFeedbackType.mediumImpact',
-        (tester) async {
+    testWidgets('success fires HapticFeedbackType.mediumImpact', (
+      tester,
+    ) async {
       AdawyHaptics.success();
       await tester.pump();
-      expect(
-        calls,
-        [('HapticFeedback.vibrate', 'HapticFeedbackType.mediumImpact')],
-      );
+      expect(calls, [
+        ('HapticFeedback.vibrate', 'HapticFeedbackType.mediumImpact'),
+      ]);
     });
 
     testWidgets('light fires HapticFeedbackType.lightImpact', (tester) async {
       AdawyHaptics.light();
       await tester.pump();
-      expect(
-        calls,
-        [('HapticFeedback.vibrate', 'HapticFeedbackType.lightImpact')],
-      );
+      expect(calls, [
+        ('HapticFeedback.vibrate', 'HapticFeedbackType.lightImpact'),
+      ]);
     });
 
-    testWidgets('selection fires HapticFeedbackType.selectionClick',
-        (tester) async {
+    testWidgets('selection fires HapticFeedbackType.selectionClick', (
+      tester,
+    ) async {
       AdawyHaptics.selection();
       await tester.pump();
-      expect(
-        calls,
-        [('HapticFeedback.vibrate', 'HapticFeedbackType.selectionClick')],
-      );
+      expect(calls, [
+        ('HapticFeedback.vibrate', 'HapticFeedbackType.selectionClick'),
+      ]);
     });
 
-    testWidgets('a channel error is swallowed (never crashes a UI path)',
-        (tester) async {
+    testWidgets('a channel error is swallowed (never crashes a UI path)', (
+      tester,
+    ) async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        throw PlatformException(code: 'no-haptics');
-      });
+            throw PlatformException(code: 'no-haptics');
+          });
       AdawyHaptics.success();
       await tester.pump();
       expect(tester.takeException(), isNull);

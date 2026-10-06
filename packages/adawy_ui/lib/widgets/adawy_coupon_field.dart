@@ -79,8 +79,7 @@ class AdawyCouponField extends StatelessWidget {
             prefixIcon: const Icon(Icons.local_offer_outlined),
             suffixIcon: IconButton(
               tooltip: str.couponCode,
-              onPressed:
-                  enabled ? () => _submit(context) : null,
+              onPressed: enabled ? () => _submit(context) : null,
               icon: const Icon(Icons.check_rounded),
             ),
           ),

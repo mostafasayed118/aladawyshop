@@ -12,15 +12,17 @@ void main() {
     );
   });
 
-  Widget host(Widget child) =>
-      MaterialApp(home: Scaffold(body: Center(child: child)));
+  Widget host(Widget child) => MaterialApp(
+    home: Scaffold(body: Center(child: child)),
+  );
 
   tearDown(() {
     AdawyErrorRetryRow.showDiagnosticCodes = true; // kDebugMode default
   });
 
-  testWidgets('renders icon + message + retry button; tap fires onRetry',
-      (tester) async {
+  testWidgets('renders icon + message + retry button; tap fires onRetry', (
+    tester,
+  ) async {
     var taps = 0;
     await tester.pumpWidget(
       host(
@@ -41,8 +43,9 @@ void main() {
     expect(taps, 1);
   });
 
-  testWidgets('no actionLabel renders no button and no diagnostic code',
-      (tester) async {
+  testWidgets('no actionLabel renders no button and no diagnostic code', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       host(const AdawyErrorRetryRow(message: 'Sync failed')),
     );
@@ -51,8 +54,9 @@ void main() {
     expect(find.text('Sync failed'), findsOneWidget);
   });
 
-  testWidgets('release build (static seam off) hides the diagnostic code',
-      (tester) async {
+  testWidgets('release build (static seam off) hides the diagnostic code', (
+    tester,
+  ) async {
     AdawyErrorRetryRow.showDiagnosticCodes = false;
     await tester.pumpWidget(
       host(
@@ -66,8 +70,9 @@ void main() {
     expect(find.textContaining('networkFallback'), findsNothing);
   });
 
-  testWidgets('narrow surface does not overflow (AHEM wrap-starvation)',
-      (tester) async {
+  testWidgets('narrow surface does not overflow (AHEM wrap-starvation)', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 120);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -93,7 +98,9 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(home: Scaffold(body: Center(child: child))),
+        MaterialApp(
+          home: Scaffold(body: Center(child: child)),
+        ),
       );
     }
 

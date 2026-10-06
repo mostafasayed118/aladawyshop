@@ -5,8 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   Widget host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
-  testWidgets('AdawySpecCard renders every row with a divider between them',
-      (tester) async {
+  testWidgets('AdawySpecCard renders every row with a divider between them', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       host(
         const AdawySpecCard(
@@ -24,8 +25,9 @@ void main() {
     expect(find.byType(Divider), findsNWidgets(2));
   });
 
-  testWidgets('AdawySpecCard with an empty map renders the bare card',
-      (tester) async {
+  testWidgets('AdawySpecCard with an empty map renders the bare card', (
+    tester,
+  ) async {
     await tester.pumpWidget(host(const AdawySpecCard(specs: {})));
     expect(find.byType(AdawySpecCard), findsOneWidget);
     expect(find.byType(Divider), findsNothing);
@@ -33,15 +35,14 @@ void main() {
   });
 
   testWidgets('AdawySpecCard value run is LTR', (tester) async {
-    await tester.pumpWidget(
-      host(const AdawySpecCard(specs: {'Key': '12'})),
-    );
+    await tester.pumpWidget(host(const AdawySpecCard(specs: {'Key': '12'})));
     final value = tester.widget<Text>(find.text('12'));
     expect(value.textDirection, TextDirection.ltr);
   });
 
-  testWidgets('AdawySpecCard long value does not overflow a narrow surface',
-      (tester) async {
+  testWidgets('AdawySpecCard long value does not overflow a narrow surface', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(375, 667);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

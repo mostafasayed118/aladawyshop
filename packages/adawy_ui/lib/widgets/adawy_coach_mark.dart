@@ -29,8 +29,7 @@ class SharedPreferencesCoachMarkStore implements CoachMarkStore {
 
   @override
   Future<bool> isDismissed(String markId) async =>
-      (await SharedPreferences.getInstance()).getBool(keyFor(markId)) ??
-      false;
+      (await SharedPreferences.getInstance()).getBool(keyFor(markId)) ?? false;
 
   @override
   Future<void> dismiss(String markId) async {

@@ -39,12 +39,13 @@ void main() {
   }
 
   group('large-text goldens (textScale 2.0, no overflow)', () {
-    testWidgets('AdawyPill long label truncates inside a narrow slot',
-        (tester) async {
+    testWidgets('AdawyPill long label truncates inside a narrow slot', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         host(
-        tester,
-        SizedBox(
+          tester,
+          SizedBox(
             width: 160,
             child: AdawyPill(
               label: 'Best seller this week only',
@@ -62,14 +63,14 @@ void main() {
       );
     });
 
-    testWidgets('AdawyErrorRetryRow message + clamped button survive 2.0',
-        (tester) async {
+    testWidgets('AdawyErrorRetryRow message + clamped button survive 2.0', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         host(
-        tester,
-        const AdawyErrorRetryRow(
-            message:
-                'No server connection — check your internet and try again',
+          tester,
+          const AdawyErrorRetryRow(
+            message: 'No server connection — check your internet and try again',
             actionLabel: 'Retry',
             diagnosticCode: 'networkFallback',
           ),
@@ -83,12 +84,13 @@ void main() {
       );
     });
 
-    testWidgets('AdawyNotFoundView message + code + CTA survive 2.0',
-        (tester) async {
+    testWidgets('AdawyNotFoundView message + code + CTA survive 2.0', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         host(
-        tester,
-        const AdawyNotFoundView(
+          tester,
+          const AdawyNotFoundView(
             message: 'No product matches this code on the whole shelf',
             code: 'SHOP-NOPE-1',
             actionLabel: 'Go home',
@@ -106,8 +108,8 @@ void main() {
     testWidgets('AdawyEmptyState title + CTA survive 2.0', (tester) async {
       await tester.pumpWidget(
         host(
-        tester,
-        const AdawyEmptyState(
+          tester,
+          const AdawyEmptyState(
             title: 'Nothing queued yet — start your first order below',
             actionLabel: 'Browse catalogue',
             onAction: _noop,
@@ -131,8 +133,8 @@ void main() {
     testWidgets('retry-row button keeps a 48x48 floor', (tester) async {
       await tester.pumpWidget(
         host(
-        tester,
-        const AdawyErrorRetryRow(
+          tester,
+          const AdawyErrorRetryRow(
             message: 'Something went wrong',
             actionLabel: 'Retry',
             onRetry: _noop,
@@ -148,8 +150,8 @@ void main() {
     testWidgets('not-found CTA keeps a 48x48 floor', (tester) async {
       await tester.pumpWidget(
         host(
-        tester,
-        const AdawyNotFoundView(
+          tester,
+          const AdawyNotFoundView(
             message: 'Nothing here',
             actionLabel: 'Go home',
             onAction: _noop,
@@ -164,8 +166,8 @@ void main() {
     testWidgets('empty-state CTA keeps a 48x48 floor', (tester) async {
       await tester.pumpWidget(
         host(
-        tester,
-        const AdawyEmptyState(
+          tester,
+          const AdawyEmptyState(
             title: 'Nothing here',
             actionLabel: 'Browse',
             onAction: _noop,
@@ -177,12 +179,13 @@ void main() {
       expect(size.height, greaterThanOrEqualTo(48));
     });
 
-    testWidgets('section-header action keeps a 48dp height floor',
-        (tester) async {
+    testWidgets('section-header action keeps a 48dp height floor', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         host(
-        tester,
-        const SectionHeader(
+          tester,
+          const SectionHeader(
             title: 'Catalogue',
             action: 'See all',
             onAction: _noop,

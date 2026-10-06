@@ -46,11 +46,7 @@ class SubmitSuccessView extends StatelessWidget {
             children: [
               Icon(icon, size: 64, color: scheme.secondary),
               const SizedBox(height: 16),
-              Text(
-                title,
-                style: tt.headlineSmall,
-                textAlign: TextAlign.center,
-              ),
+              Text(title, style: tt.headlineSmall, textAlign: TextAlign.center),
               const SizedBox(height: 8),
               Text(
                 body,
