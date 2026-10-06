@@ -28,8 +28,9 @@ void main() {
     );
   }
 
-  testWidgets('SubmitSuccessView renders icon, copy and reference card',
-      (tester) async {
+  testWidgets('SubmitSuccessView renders icon, copy and reference card', (
+    tester,
+  ) async {
     await pumpView(tester);
     expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
     expect(find.text('Sent!'), findsOneWidget);

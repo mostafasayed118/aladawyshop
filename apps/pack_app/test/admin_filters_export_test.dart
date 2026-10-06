@@ -164,9 +164,7 @@ void main() {
 
     test('a one-day range keeps only that day\'s quotes', () async {
       await cubit.boot();
-      final day = DateTime.fromMillisecondsSinceEpoch(
-        1790700000000,
-      );
+      final day = DateTime.fromMillisecondsSinceEpoch(1790700000000);
       cubit.setDateFilter(
         from: DateTime(day.year, day.month, day.day),
         to: DateTime(day.year, day.month, day.day),
@@ -177,9 +175,7 @@ void main() {
     test('from-only filter behaves as "since"', () async {
       await cubit.boot();
       final day = DateTime.fromMillisecondsSinceEpoch(_quoteBMs);
-      cubit.setDateFilter(
-        from: DateTime(day.year, day.month, day.day),
-      );
+      cubit.setDateFilter(from: DateTime(day.year, day.month, day.day));
       expect(cubit.state.filteredQuotes.single.reference, 'PK-2026-10002');
     });
 
@@ -224,17 +220,19 @@ void main() {
       },
     );
 
-    test('exportQuotes generation failure → null + localized error flag',
-        () async {
-      await cubit.boot();
-      final bytes = await cubit.exportQuotes(
-        useCase: _FakeQuotesExport(fail: true),
-        headers: _qHeaders,
-      );
-      expect(bytes, isNull);
-      expect(cubit.state.exporting, isFalse);
-      expect(cubit.state.networkError, isTrue);
-    });
+    test(
+      'exportQuotes generation failure → null + localized error flag',
+      () async {
+        await cubit.boot();
+        final bytes = await cubit.exportQuotes(
+          useCase: _FakeQuotesExport(fail: true),
+          headers: _qHeaders,
+        );
+        expect(bytes, isNull);
+        expect(cubit.state.exporting, isFalse);
+        expect(cubit.state.networkError, isTrue);
+      },
+    );
 
     test('exportQuotes unauthorized signs out (fetch-401 contract)', () async {
       await cubit.boot();
@@ -269,15 +267,18 @@ void main() {
         channel,
         writeSucceeds
             ? (call) async => switch (call.method) {
-                'getTemporaryDirectory' => Directory.systemTemp
-                    .createTempSync('pack_export_test')
-                    .path,
+                'getTemporaryDirectory' =>
+                  Directory.systemTemp.createTempSync('pack_export_test').path,
                 _ => null,
               }
             : (call) async => throw PlatformException(code: 'unavailable'),
       );
-      addTearDown(() => tester.binding.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, null));
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
     }
 
     Future<void> pumpAdmin(
@@ -300,14 +301,13 @@ void main() {
         routes: [
           GoRoute(
             path: '/admin',
-            builder:
-                (_, _) => AdminQuotesScreen(
-                  repo: repo,
-                  auth: auth,
-                  contactRepo: contactRepo,
-                  quotesExport: quotesExport,
-                  contactExport: contactExport,
-                ),
+            builder: (_, _) => AdminQuotesScreen(
+              repo: repo,
+              auth: auth,
+              contactRepo: contactRepo,
+              quotesExport: quotesExport,
+              contactExport: contactExport,
+            ),
           ),
         ],
       );
@@ -330,10 +330,7 @@ void main() {
     testWidgets('export action calls the quotes use case (share sheet '
         'absence is a silent no-op in tests)', (tester) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet(
-        '/pack_quotes',
-        (server) => server.reply(200, [_quoteA]),
-      );
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, [_quoteA]));
       final export = _FakeQuotesExport();
       await pumpAdmin(
         tester,
@@ -350,13 +347,11 @@ void main() {
       expect(find.byIcon(Icons.ios_share), findsOneWidget);
     });
 
-    testWidgets('export failure surfaces the localized load-error snackbar',
-        (tester) async {
+    testWidgets('export failure surfaces the localized load-error snackbar', (
+      tester,
+    ) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet(
-        '/pack_quotes',
-        (server) => server.reply(200, [_quoteA]),
-      );
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, [_quoteA]));
       await pumpAdmin(
         tester,
         repo: _repo(dio),
@@ -372,10 +367,7 @@ void main() {
     testWidgets('FILE-WRITE failure surfaces the localized error too — '
         'never a silent success (PACK-GROUP-VERIFY)', (tester) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet(
-        '/pack_quotes',
-        (server) => server.reply(200, [_quoteA]),
-      );
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, [_quoteA]));
       await pumpAdmin(
         tester,
         repo: _repo(dio),
@@ -397,13 +389,11 @@ void main() {
       expect(button.onPressed, isNotNull);
     });
 
-    testWidgets('messages tab export routes to the contact use case',
-        (tester) async {
+    testWidgets('messages tab export routes to the contact use case', (
+      tester,
+    ) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet(
-        '/pack_quotes',
-        (server) => server.reply(200, [_quoteA]),
-      );
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, [_quoteA]));
       adapter.onGet(
         '/pack_contact_messages',
         (server) => server.reply(200, []),
@@ -435,13 +425,11 @@ void main() {
       expect(contactExport.calls, 1);
     });
 
-    testWidgets('date filter icon opens the Material range picker',
-        (tester) async {
+    testWidgets('date filter icon opens the Material range picker', (
+      tester,
+    ) async {
       final (dio, adapter) = _mockedHttp();
-      adapter.onGet(
-        '/pack_quotes',
-        (server) => server.reply(200, [_quoteA]),
-      );
+      adapter.onGet('/pack_quotes', (server) => server.reply(200, [_quoteA]));
       await pumpAdmin(
         tester,
         repo: _repo(dio),

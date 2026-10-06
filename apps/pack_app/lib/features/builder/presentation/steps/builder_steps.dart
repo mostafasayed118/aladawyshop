@@ -73,8 +73,7 @@ class AboutStep extends StatelessWidget {
     final str = context.str;
     // Validators mirror the cubit's canProceed for step 7 exactly — the
     // inline error and the Next gate can never disagree.
-    String? required(String v) =>
-        v.trim().isEmpty ? str.packErrRequired : null;
+    String? required(String v) => v.trim().isEmpty ? str.packErrRequired : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -135,8 +134,7 @@ class ContactStep extends StatelessWidget {
           value: spec.phone,
           keyboardType: TextInputType.phone,
           textDirection: TextDirection.ltr,
-          validator: (v) =>
-              v.trim().length >= 6 ? null : str.packErrPhone,
+          validator: (v) => v.trim().length >= 6 ? null : str.packErrPhone,
           onChanged: (v) => onChanged(spec.copyWith(phone: v)),
         ),
         const SizedBox(height: 12),

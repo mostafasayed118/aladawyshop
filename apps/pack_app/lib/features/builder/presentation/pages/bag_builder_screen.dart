@@ -114,4 +114,3 @@ class _BagBuilderScreenState extends State<BagBuilderScreen> {
     );
   }
 }
-

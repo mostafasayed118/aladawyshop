@@ -41,8 +41,9 @@ ContactAdminRepository _contactRepo(Dio dio) =>
 
 String _sheet(Uint8List bytes) {
   final archive = ZipDecoder().decodeBytes(bytes);
-  return utf8.decode(archive.findFile('xl/worksheets/sheet1.xml')!.content
-      as List<int>);
+  return utf8.decode(
+    archive.findFile('xl/worksheets/sheet1.xml')!.content as List<int>,
+  );
 }
 
 void main() {
@@ -58,10 +59,8 @@ void main() {
       expect(bytes[0], 0x50);
       expect(bytes[1], 0x4B);
       final workbook = utf8.decode(
-        ZipDecoder()
-            .decodeBytes(bytes)
-            .findFile('xl/workbook.xml')!
-            .content as List<int>,
+        ZipDecoder().decodeBytes(bytes).findFile('xl/workbook.xml')!.content
+            as List<int>,
       );
       expect(workbook, contains('الرسايل'));
       final sheet = _sheet(bytes);

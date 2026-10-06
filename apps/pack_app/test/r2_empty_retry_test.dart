@@ -237,14 +237,8 @@ void main() {
     tester,
   ) async {
     final (dio, adapter) = _mockedHttp();
-    adapter.onGet(
-      '/pack_quotes',
-      (server) => server.reply(200, [_quoteSeed]),
-    );
-    adapter.onGet(
-      '/pack_contact_messages',
-      (server) => server.reply(200, []),
-    );
+    adapter.onGet('/pack_quotes', (server) => server.reply(200, [_quoteSeed]));
+    adapter.onGet('/pack_contact_messages', (server) => server.reply(200, []));
     await pumpAdmin(
       tester,
       repo: PackAdminRepository(dio: dio, tokenProvider: () async => 't'),

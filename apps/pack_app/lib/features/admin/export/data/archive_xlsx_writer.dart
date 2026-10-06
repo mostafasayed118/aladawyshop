@@ -54,10 +54,7 @@ class ArchiveXlsxWriter implements XlsxWriter {
       ..add(ArchiveFile.string('[Content_Types].xml', _contentTypes))
       ..add(ArchiveFile.string('_rels/.rels', _rootRels))
       ..add(
-        ArchiveFile.string(
-          'xl/workbook.xml',
-          _workbook(_escape(sheetName)),
-        ),
+        ArchiveFile.string('xl/workbook.xml', _workbook(_escape(sheetName))),
       )
       ..add(ArchiveFile.string('xl/_rels/workbook.xml.rels', _workbookRels))
       ..add(ArchiveFile.string('xl/worksheets/sheet1.xml', sheet.toString()));

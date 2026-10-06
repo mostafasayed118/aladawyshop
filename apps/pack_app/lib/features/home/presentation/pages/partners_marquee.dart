@@ -9,11 +9,7 @@ class PartnersMarquee extends StatefulWidget {
   /// this strip is scrolled fully out of view and resumes on re-entry.
   /// Null = always runs (back-compat).
   final ScrollController? pageScroll;
-  const PartnersMarquee({
-    super.key,
-    required this.partners,
-    this.pageScroll,
-  });
+  const PartnersMarquee({super.key, required this.partners, this.pageScroll});
 
   @override
   State<PartnersMarquee> createState() => _PartnersMarqueeState();

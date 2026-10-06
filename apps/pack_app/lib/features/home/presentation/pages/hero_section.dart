@@ -44,7 +44,10 @@ class HeroSection extends StatelessWidget {
                     const SizedBox(width: 24),
                     Expanded(
                       flex: 2,
-                      child: NumbersGrid(numbers: siteNumbers, aspectRatio: 1.4),
+                      child: NumbersGrid(
+                        numbers: siteNumbers,
+                        aspectRatio: 1.4,
+                      ),
                     ),
                   ],
                 ),

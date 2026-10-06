@@ -278,117 +278,124 @@ void main() {
       expect(next.onPressed, isNotNull); // 'طبقتان' survived the jump
     });
 
-    testWidgets('validate on leave: empty required field errors, typing clears', (
-      tester,
-    ) async {
-      await pumpBuilder(tester);
-      await walkOptionSteps(tester); // -> step 8 (about you)
+    testWidgets(
+      'validate on leave: empty required field errors, typing clears',
+      (tester) async {
+        await pumpBuilder(tester);
+        await walkOptionSteps(tester); // -> step 8 (about you)
 
-      final aboutFields = find.descendant(
-        of: find.byType(AboutStep),
-        matching: find.byType(TextFormField),
-      );
-      // Focus first name, then LEAVE it (untouched + required -> error).
-      await tester.tap(aboutFields.at(0));
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(aboutFields.at(1));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text(str.packErrRequired), findsOneWidget);
-
-      // While the error is showing, typing re-validates live: typing into
-      // first name clears ITS error, but moves focus — so the now-left
-      // empty last name takes over the single error slot (count stays 1).
-      await tester.enterText(aboutFields.at(0), 'أحمد');
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text(str.packErrRequired), findsOneWidget);
-      // Filling last name clears it too — both fields valid, no errors.
-      await tester.enterText(aboutFields.at(1), 'سيد');
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text(str.packErrRequired), findsNothing);
-    });
-
-    testWidgets('validate on leave: bad email and short phone surface their own errors', (
-      tester,
-    ) async {
-      await pumpBuilder(tester);
-      await walkOptionSteps(tester);
-      await tester.enterText(
-        find.descendant(
+        final aboutFields = find.descendant(
           of: find.byType(AboutStep),
           matching: find.byType(TextFormField),
-        ).at(0),
-        'أحمد',
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.enterText(
-        find.descendant(
-          of: find.byType(AboutStep),
+        );
+        // Focus first name, then LEAVE it (untouched + required -> error).
+        await tester.tap(aboutFields.at(0));
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.tap(aboutFields.at(1));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text(str.packErrRequired), findsOneWidget);
+
+        // While the error is showing, typing re-validates live: typing into
+        // first name clears ITS error, but moves focus — so the now-left
+        // empty last name takes over the single error slot (count stays 1).
+        await tester.enterText(aboutFields.at(0), 'أحمد');
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text(str.packErrRequired), findsOneWidget);
+        // Filling last name clears it too — both fields valid, no errors.
+        await tester.enterText(aboutFields.at(1), 'سيد');
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text(str.packErrRequired), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'validate on leave: bad email and short phone surface their own errors',
+      (tester) async {
+        await pumpBuilder(tester);
+        await walkOptionSteps(tester);
+        await tester.enterText(
+          find
+              .descendant(
+                of: find.byType(AboutStep),
+                matching: find.byType(TextFormField),
+              )
+              .at(0),
+          'أحمد',
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.enterText(
+          find
+              .descendant(
+                of: find.byType(AboutStep),
+                matching: find.byType(TextFormField),
+              )
+              .at(1),
+          'سيد',
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        await nextOnly(tester); // -> step 9 (contact)
+
+        final contactFields = find.descendant(
+          of: find.byType(ContactStep),
           matching: find.byType(TextFormField),
-        ).at(1),
-        'سيد',
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-      await nextOnly(tester); // -> step 9 (contact)
+        );
+        // Email without '@': leaving the field surfaces packErrEmail.
+        await tester.enterText(contactFields.at(0), 'not-an-email');
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.enterText(contactFields.at(1), '123'); // leave email
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text(str.packErrEmail), findsOneWidget);
+        expect(find.text(str.packErrRequired), findsNothing); // own message
 
-      final contactFields = find.descendant(
-        of: find.byType(ContactStep),
-        matching: find.byType(TextFormField),
-      );
-      // Email without '@': leaving the field surfaces packErrEmail.
-      await tester.enterText(contactFields.at(0), 'not-an-email');
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.enterText(contactFields.at(1), '123'); // leave email
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text(str.packErrEmail), findsOneWidget);
-      expect(find.text(str.packErrRequired), findsNothing); // own message
+        // Leaving the too-short phone surfaces packErrPhone.
+        await tester.enterText(contactFields.at(2), ''); // leave phone
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text(str.packErrPhone), findsOneWidget);
+        // Email error STAYS until the value is fixed...
+        expect(find.text(str.packErrEmail), findsOneWidget);
+        // ...and clears live once it is.
+        await tester.enterText(contactFields.at(0), 'a@b.com');
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text(str.packErrEmail), findsNothing);
+      },
+    );
 
-      // Leaving the too-short phone surfaces packErrPhone.
-      await tester.enterText(contactFields.at(2), ''); // leave phone
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text(str.packErrPhone), findsOneWidget);
-      // Email error STAYS until the value is fixed...
-      expect(find.text(str.packErrEmail), findsOneWidget);
-      // ...and clears live once it is.
-      await tester.enterText(contactFields.at(0), 'a@b.com');
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text(str.packErrEmail), findsNothing);
-    });
+    testWidgets(
+      'state retention: tab round-trip keeps step, gate and selection',
+      (tester) async {
+        // INVESTIGATION (PACK-R1 commit 3): the builder branch lives in a
+        // StatefulShellRoute.indexedStack — branch Navigators stay mounted
+        // (offstage) across tab switches, the route's BlocProvider creates
+        // the cubit once per branch, and the shell holds the GoRouter in a
+        // late final (locale/theme rebuilds never recreate it). Retention is
+        // therefore structural, not incidental — this test pins it.
+        await pumpBuilder(tester);
+        await pickAndNext(tester, 'طبقتان');
+        expect(find.text('02'), findsOneWidget);
 
-    testWidgets('state retention: tab round-trip keeps step, gate and selection', (
-      tester,
-    ) async {
-      // INVESTIGATION (PACK-R1 commit 3): the builder branch lives in a
-      // StatefulShellRoute.indexedStack — branch Navigators stay mounted
-      // (offstage) across tab switches, the route's BlocProvider creates
-      // the cubit once per branch, and the shell holds the GoRouter in a
-      // late final (locale/theme rebuilds never recreate it). Retention is
-      // therefore structural, not incidental — this test pins it.
-      await pumpBuilder(tester);
-      await pickAndNext(tester, 'طبقتان');
-      expect(find.text('02'), findsOneWidget);
+        // Leave the builder tab and come back via the nav bar.
+        await tester.tap(find.byIcon(Icons.home_outlined));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.tap(find.byIcon(Icons.tune_outlined));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 100));
 
-      // Leave the builder tab and come back via the nav bar.
-      await tester.tap(find.byIcon(Icons.home_outlined));
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(find.byIcon(Icons.tune_outlined));
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump(const Duration(milliseconds: 100));
-
-      // Draft survived: same step, same title — and stepping BACK shows
-      // the gate still open (the layers pick is intact; on the shape step
-      // itself Next is correctly disabled until a shape is chosen).
-      expect(find.text('02'), findsOneWidget);
-      expect(find.text(str.packStepShape), findsOneWidget);
-      await tester.tap(find.widgetWithText(OutlinedButton, str.packBack));
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('01'), findsOneWidget);
-      final next = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, str.packNext),
-      );
-      expect(next.onPressed, isNotNull);
-    });
+        // Draft survived: same step, same title — and stepping BACK shows
+        // the gate still open (the layers pick is intact; on the shape step
+        // itself Next is correctly disabled until a shape is chosen).
+        expect(find.text('02'), findsOneWidget);
+        expect(find.text(str.packStepShape), findsOneWidget);
+        await tester.tap(find.widgetWithText(OutlinedButton, str.packBack));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('01'), findsOneWidget);
+        final next = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, str.packNext),
+        );
+        expect(next.onPressed, isNotNull);
+      },
+    );
 
     testWidgets('summary sheet: empty then reflects selections', (
       tester,

@@ -89,7 +89,9 @@ void main() {
         (server) => server.reply(201, {'reference': 'PK-2026-7'}),
         data: Matchers.any,
       );
-      final repo = RemotePackRepository(PackApiClient(dio: dio, config: testSupabase));
+      final repo = RemotePackRepository(
+        PackApiClient(dio: dio, config: testSupabase),
+      );
       final result = await repo.submitQuote(_spec);
       expect(result, isA<QuoteSuccess>());
       expect((result as QuoteSuccess).reference, 'PK-2026-7');
@@ -102,7 +104,9 @@ void main() {
         (server) => server.reply(500, {'error': 'insert_failed'}),
         data: Matchers.any,
       );
-      final repo = RemotePackRepository(PackApiClient(dio: dio, config: testSupabase));
+      final repo = RemotePackRepository(
+        PackApiClient(dio: dio, config: testSupabase),
+      );
       final result = await repo.submitQuote(_spec);
       expect(result, isA<QuoteFailure>());
       // CQ-07: generic message only — backend internals never leak out.
@@ -136,7 +140,9 @@ void main() {
           'notes': 'ملاحظات',
         },
       );
-      final repo = RemotePackRepository(PackApiClient(dio: dio, config: testSupabase));
+      final repo = RemotePackRepository(
+        PackApiClient(dio: dio, config: testSupabase),
+      );
       expect(await repo.submitQuote(_spec), isA<QuoteSuccess>());
     });
   });

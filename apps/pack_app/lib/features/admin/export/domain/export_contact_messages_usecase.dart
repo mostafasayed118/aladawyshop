@@ -31,14 +31,7 @@ class ContactExportHeaders {
     required this.date,
   });
 
-  List<String> get columns => [
-    reference,
-    name,
-    email,
-    phone,
-    message,
-    date,
-  ];
+  List<String> get columns => [reference, name, email, phone, message, date];
 }
 
 /// One flattened contact-message row — pure Dart, mirrors
@@ -66,14 +59,7 @@ class ExportContactRow {
     isUtc: true,
   ).toIso8601String();
 
-  List<String> get cells => [
-    reference,
-    name,
-    email,
-    phone,
-    message,
-    dateIso,
-  ];
+  List<String> get cells => [reference, name, email, phone, message, dateIso];
 }
 
 /// Exports ALL incoming contact messages (no filters — MVP, mirrors

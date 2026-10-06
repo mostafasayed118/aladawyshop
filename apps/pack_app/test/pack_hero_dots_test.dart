@@ -36,16 +36,17 @@ void main() {
         matching: find.byType(ProductCard),
       );
       final startTag =
-          t.widget<Hero>(find.descendant(of: card, matching: find.byType(Hero)))
-              .tag as String;
+          t
+                  .widget<Hero>(
+                    find.descendant(of: card, matching: find.byType(Hero)),
+                  )
+                  .tag
+              as String;
       expect(startTag, 'pack-product-${products.first.slug}');
 
       await t.tap(
         find
-            .descendant(
-              of: card,
-              matching: find.text(products.first.nameAr),
-            )
+            .descendant(of: card, matching: find.text(products.first.nameAr))
             .first,
       );
       await t.pump(const Duration(milliseconds: 300));
@@ -53,12 +54,16 @@ void main() {
       expect(find.byType(ProductDetailPage), findsOneWidget);
 
       // FLIGHT END: the detail page's image hero carries the SAME tag.
-      final endTag = t.widget<Hero>(
-        find.descendant(
-          of: find.byType(ProductDetailPage),
-          matching: find.byType(Hero),
-        ),
-      ).tag as String;
+      final endTag =
+          t
+                  .widget<Hero>(
+                    find.descendant(
+                      of: find.byType(ProductDetailPage),
+                      matching: find.byType(Hero),
+                    ),
+                  )
+                  .tag
+              as String;
       expect(endTag, 'pack-product-${products.first.slug}');
       expect(endTag, startTag);
     });
@@ -78,8 +83,9 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
 
-    testWidgets('completed dot is a labeled button; upcoming dots are not',
-        (t) async {
+    testWidgets('completed dot is a labeled button; upcoming dots are not', (
+      t,
+    ) async {
       await pumpBuilder(t);
 
       // Step 0: EVERY dot is inert (i < current is false for all)…
