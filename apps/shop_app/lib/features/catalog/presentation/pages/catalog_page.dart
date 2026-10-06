@@ -94,7 +94,8 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
       () async {
         final cubit = context.read<CatalogCubit>();
         final store =
-            widget.recentSearchesStore ?? const SharedPrefsRecentSearchesStore();
+            widget.recentSearchesStore ??
+            const SharedPrefsRecentSearchesStore();
         cubit.search(q);
         if (q.trim().isEmpty) return;
         await store.record(q);
@@ -160,35 +161,21 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
       create: (_) => VoiceSearchCubit(
         recognizer: widget.voiceRecognizer ?? SpeechToTextRecognizer.new,
       ),
-      // UX2: drawer-vs-sidebar is a WINDOW decision — resolved from the
-      // LAYOUT surface via LayoutBuilder (the grid re-resolves its columns
-      // from the same constraints inside the slivers; MediaQuery lags the
-      // actual surface in widget tests).
+      // UX2: the drawer/sidebar PLACEMENT itself moved into the shared
+      // AdawyCatalogShell (C-CATALOG-DEDUP) — the shell resolves the
+      // WINDOW decision (tablet drawer + tune, desktop 280px sidebar);
+      // the LayoutBuilder stays as the LAYOUT surface for the shelf's
+      // mobile-only inline chips (the shell contract: filters render in
+      // the sidebar/drawer only; mobile embeds them inline in its
+      // content slivers).
       child: LayoutBuilder(
         builder: (context, constraints) {
           final window = AppBreakpoints.windowOf(constraints.maxWidth);
-          final drawer = window == WindowSize.tablet;
-          final sidebar = window == WindowSize.desktop;
-          return Scaffold(
+          return AdawyCatalogShell(
             appBar: AdawyAppBar(
               title: str.shopTitle,
               showBack: false,
               actions: [
-                // UX2: tablet hosts the category filters in the endDrawer —
-                // the tune button is the only affordance (mobile keeps the
-                // inline chips; desktop gets the 280px sidebar instead).
-                if (drawer)
-                  Builder(
-                    builder: (drawerContext) => IconButton(
-                      tooltip: str.shopFilters,
-                      onPressed: () =>
-                          Scaffold.of(drawerContext).openEndDrawer(),
-                      icon: Icon(
-                        Icons.tune_rounded,
-                        semanticLabel: str.shopFilters,
-                      ),
-                    ),
-                  ),
                 // CATALOG-UX round 4: AR/EN switch — flips MaterialApp's
                 // locale (every context.str + the RTL direction rebuild),
                 // persists.
@@ -205,32 +192,9 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                 const _CartAppBarAction(),
               ],
             ),
-            // UX2: tablet's filter placement — the SAME chips widget the
-            // mobile shelf renders inline, hosted in the endDrawer (pack
-            // precedent).
-            endDrawer: drawer
-                ? Drawer(
-                    child: SafeArea(child: _CatalogFilterPanel(inPanel: true)),
-                  )
-                : null,
-            // UX2: desktop's filter placement — a permanent 280px sidebar
-            // next to the shelf (grid keeps its local 4-column resolution).
-            body: sidebar
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(
-                        width: 280,
-                        child: _CatalogFilterPanel(inPanel: true),
-                      ),
-                      VerticalDivider(
-                        width: 1,
-                        color: Theme.of(context).colorScheme.outlineVariant,
-                      ),
-                      Expanded(child: _shelf(window)),
-                    ],
-                  )
-                : _shelf(window),
+            tuneTooltip: str.shopFilters,
+            filters: (_) => const _CatalogFilterPanel(inPanel: true),
+            content: _shelf(window),
           );
         },
       ),
@@ -245,240 +209,237 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
   Widget _shelf(WindowSize window) {
     final str = context.str;
     return BlocListener<VoiceSearchCubit, VoiceSearchState>(
-          listenWhen: (a, b) => a.words != b.words,
-          listener: (context, vs) {
-            if (vs.words.isEmpty) return;
-            _searchController.text = vs.words;
-            _searchController.selection = TextSelection.collapsed(
-              offset: vs.words.length,
-            );
-            _onSearchChanged(vs.words);
-          },
-          // CATALOG-UX round 3: any filter change (category/sort/query)
-          // resets the scroll to the head — the new shelf is read from its
-          // start, never from a stale offset. jumpTo (not animate) so the
-          // reset is instant and paging can't fire mid-flight.
-          child: BlocListener<CatalogCubit, CatalogState>(
-            listenWhen: (a, b) =>
-                a.category != b.category ||
-                a.sort != b.sort ||
-                a.query != b.query,
-            listener: (context, s) {
-              if (_scrollController.hasClients) {
-                _scrollController.jumpTo(0);
-              }
-            },
-            child: BlocBuilder<CatalogCubit, CatalogState>(
-              builder: (context, s) {
-                final cubit = context.read<CatalogCubit>();
-                final tt = Theme.of(context).textTheme;
-                if (s.status == CatalogStatus.loading ||
-                    s.status == CatalogStatus.initial) {
-                  // TASK 1 pilot: skeleton grid mirroring the real 2/3/4 layout
-                  // instead of a bare spinner.
-                  return const _CatalogSkeletonGrid();
-                }
-                if (s.status == CatalogStatus.failure) {
-                  return Center(
-                    child: FilledButton.tonal(
-                      onPressed: cubit.load,
-                      child: Text(str.retry),
+      listenWhen: (a, b) => a.words != b.words,
+      listener: (context, vs) {
+        if (vs.words.isEmpty) return;
+        _searchController.text = vs.words;
+        _searchController.selection = TextSelection.collapsed(
+          offset: vs.words.length,
+        );
+        _onSearchChanged(vs.words);
+      },
+      // CATALOG-UX round 3: any filter change (category/sort/query)
+      // resets the scroll to the head — the new shelf is read from its
+      // start, never from a stale offset. jumpTo (not animate) so the
+      // reset is instant and paging can't fire mid-flight.
+      child: BlocListener<CatalogCubit, CatalogState>(
+        listenWhen: (a, b) =>
+            a.category != b.category || a.sort != b.sort || a.query != b.query,
+        listener: (context, s) {
+          if (_scrollController.hasClients) {
+            _scrollController.jumpTo(0);
+          }
+        },
+        child: BlocBuilder<CatalogCubit, CatalogState>(
+          builder: (context, s) {
+            final cubit = context.read<CatalogCubit>();
+            final tt = Theme.of(context).textTheme;
+            if (s.status == CatalogStatus.loading ||
+                s.status == CatalogStatus.initial) {
+              // TASK 1 pilot: skeleton grid mirroring the real 2/3/4 layout
+              // instead of a bare spinner.
+              return const _CatalogSkeletonGrid();
+            }
+            if (s.status == CatalogStatus.failure) {
+              return Center(
+                child: FilledButton.tonal(
+                  onPressed: cubit.load,
+                  child: Text(str.retry),
+                ),
+              );
+            }
+            return RefreshIndicator(
+              onRefresh: () => context.read<SyncCubit>().pullCatalog(
+                onPulled: context.read<CatalogCubit>().load,
+              ),
+              child: NotificationListener<ScrollEndNotification>(
+                // PAGING (2026-10-06): reaching the bottom reveals the next
+                // 20. extentAfter>0 makes mid-list scroll-ends no-ops, and
+                // at the end loadMore itself is a no-op — so a last page
+                // shorter than the viewport can retrigger harmlessly.
+                onNotification: (n) {
+                  if (n.metrics.extentAfter == 0 &&
+                      s.shownCount < s.visible.length) {
+                    cubit.loadMore();
+                  }
+                  return false;
+                },
+                child: CustomScrollView(
+                  controller: _scrollController,
+                  slivers: [
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: SyncBanner(),
+                      ),
                     ),
-                  );
-                }
-                return RefreshIndicator(
-                  onRefresh: () => context.read<SyncCubit>().pullCatalog(
-                    onPulled: context.read<CatalogCubit>().load,
-                  ),
-                  child: NotificationListener<ScrollEndNotification>(
-                    // PAGING (2026-10-06): reaching the bottom reveals the next
-                    // 20. extentAfter>0 makes mid-list scroll-ends no-ops, and
-                    // at the end loadMore itself is a no-op — so a last page
-                    // shorter than the viewport can retrigger harmlessly.
-                    onNotification: (n) {
-                      if (n.metrics.extentAfter == 0 &&
-                          s.shownCount < s.visible.length) {
-                        cubit.loadMore();
-                      }
-                      return false;
-                    },
-                    child: CustomScrollView(
-                      controller: _scrollController,
-                      slivers: [
-                        const SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-                            child: SyncBanner(),
-                          ),
-                        ),
-                        // CATALOG-UX round 6: the search field stays PINNED
-                        // under the app bar — with a shelf that only grows,
-                        // losing the filter entry mid-scroll is the #1
-                        // friction. Opaque scheme.surface so the list never
-                        // ghosts through; tier/chips/sort keep scrolling.
-                        SliverPersistentHeader(
-                          pinned: true,
-                          delegate: _SearchHeaderDelegate(
-                            controller: _searchController,
-                            onChanged: _onSearchChanged,
-                            onClear: _clearSearch,
-                            onScan: _scanCode,
-                          ),
-                        ),
-                        // CATALOG-UX round 7: recent searches — visible only
-                        // while the field is empty; a tap replays the SAME
-                        // debounced path (chip re-records to the front).
-                        ValueListenableBuilder<TextEditingValue>(
-                          valueListenable: _searchController,
-                          builder: (context, value, _) {
-                            final scheme = Theme.of(context).colorScheme;
-                            final tt = Theme.of(context).textTheme;
-                            return SliverToBoxAdapter(
-                              child: value.text.isEmpty && _recent.isNotEmpty
-                                ? SizedBox(
-                                    height: 40,
-                                    child: ListView(
-                                      scrollDirection: Axis.horizontal,
-                                      padding:
-                                          const EdgeInsets.symmetric(
-                                        horizontal: AppSpacing.lg,
-                                        vertical: AppSpacing.xs,
-                                      ),
-                                      children: [
-                                        Center(
-                                          child: Text(
-                                            str.recentSearches,
-                                            style: tt.labelSmall?.copyWith(
-                                              color: scheme.onSurfaceVariant,
-                                            ),
+                    // CATALOG-UX round 6: the search field stays PINNED
+                    // under the app bar — with a shelf that only grows,
+                    // losing the filter entry mid-scroll is the #1
+                    // friction. Opaque scheme.surface so the list never
+                    // ghosts through; tier/chips/sort keep scrolling.
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: _SearchHeaderDelegate(
+                        controller: _searchController,
+                        onChanged: _onSearchChanged,
+                        onClear: _clearSearch,
+                        onScan: _scanCode,
+                      ),
+                    ),
+                    // CATALOG-UX round 7: recent searches — visible only
+                    // while the field is empty; a tap replays the SAME
+                    // debounced path (chip re-records to the front).
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _searchController,
+                      builder: (context, value, _) {
+                        final scheme = Theme.of(context).colorScheme;
+                        final tt = Theme.of(context).textTheme;
+                        return SliverToBoxAdapter(
+                          child: value.text.isEmpty && _recent.isNotEmpty
+                              ? SizedBox(
+                                  height: 40,
+                                  child: ListView(
+                                    scrollDirection: Axis.horizontal,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.lg,
+                                      vertical: AppSpacing.xs,
+                                    ),
+                                    children: [
+                                      Center(
+                                        child: Text(
+                                          str.recentSearches,
+                                          style: tt.labelSmall?.copyWith(
+                                            color: scheme.onSurfaceVariant,
                                           ),
                                         ),
-                                        const SizedBox(width: AppSpacing.sm),
-                                        for (final q in _recent)
-                                          Padding(
-                                            padding:
-                                                const EdgeInsetsDirectional.only(
-                                              end: AppSpacing.sm,
-                                            ),
-                                            child: ActionChip(
-                                              label: Text(q, maxLines: 1),
-                                              onPressed: () => _useRecent(q),
-                                            ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      for (final q in _recent)
+                                        Padding(
+                                          padding:
+                                              const EdgeInsetsDirectional.only(
+                                                end: AppSpacing.sm,
+                                              ),
+                                          child: ActionChip(
+                                            label: Text(q, maxLines: 1),
+                                            onPressed: () => _useRecent(q),
                                           ),
-                                      ],
-                                    ),
-                                  )
-                                : const SizedBox.shrink(),
-                            );
+                                        ),
+                                    ],
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                        );
+                      },
+                    ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                        child: Column(
+                          children: [
+                            _TierSwitchCard(
+                              wholesale: s.wholesale,
+                              onToggle: cubit.toggleWholesale,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            // T3: live session feedback — listening / denied
+                            // (rationale + open-settings) / error. Shrinks
+                            // away in idle so the layout is byte-identical to
+                            // before.
+                            const _VoiceSearchStrip(),
+                            const SizedBox(height: AppSpacing.sm),
+                            // T1: shows-once hint pointing at the category row.
+                            // UX2: the inline chips are the MOBILE
+                            // placement only — tablet hosts them in the
+                            // endDrawer, desktop in the 280px sidebar.
+                            if (window == WindowSize.mobile) ...[
+                              AdawyCoachMark(
+                                markId: _kCategorySwitcherMarkId,
+                                message: str.shopCoachCategorySwitcher,
+                                store: widget.coachMarkStore,
+                                child: _CategoryChips(
+                                  categories: s.categories,
+                                  selected: s.category,
+                                  // CATALOG-UX round 2: per-category counts
+                                  // (data) ride the chip labels.
+                                  counts: cubit.categoryCounts,
+                                  onPick: cubit.pickCategory,
+                                ),
+                              ),
+                              // CATALOG-UX: the sort entry rides under the
+                              // chips — a local recompute, never a reload.
+                              const SizedBox(height: AppSpacing.xs),
+                            ],
+                            _SortBar(sort: s.sort, onPick: cubit.setSort),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // CATALOG-UX round 10 (B10-4): most-ordered —
+                    // mined from the quote history, one tap from the
+                    // shelf top. Hidden while a search is active so
+                    // results stay clean; hidden entirely when the
+                    // worker has no history yet.
+                    if (s.query.isEmpty)
+                      SliverToBoxAdapter(
+                        child: _MostOrderedRow(
+                          onOpen: (p) =>
+                              context.push('/home/product/${p.code}'),
+                        ),
+                      ),
+                    // TASK 33-S1: zero search hits (or an empty shelf) must be
+                    // guided, not a blank void under live chips.
+                    // CATALOG-UX round 7: the query echoes back — the
+                    // worker sees WHAT found nothing.
+                    if (s.visible.isEmpty)
+                      SliverToBoxAdapter(
+                        child: _EmptyResults(
+                          query: s.query,
+                          onClearFilters: () {
+                            _clearSearch();
+                            cubit.pickCategory('');
                           },
                         ),
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                            child: Column(
-                              children: [
-                                _TierSwitchCard(
-                                  wholesale: s.wholesale,
-                                  onToggle: cubit.toggleWholesale,
-                                ),
-                                const SizedBox(height: AppSpacing.md),
-                                // T3: live session feedback — listening / denied
-                                // (rationale + open-settings) / error. Shrinks
-                                // away in idle so the layout is byte-identical to
-                                // before.
-                                const _VoiceSearchStrip(),
-                                const SizedBox(height: AppSpacing.sm),
-                                // T1: shows-once hint pointing at the category row.
-                                // UX2: the inline chips are the MOBILE
-                                // placement only — tablet hosts them in the
-                                // endDrawer, desktop in the 280px sidebar.
-                                if (window == WindowSize.mobile) ...[
-                                  AdawyCoachMark(
-                                    markId: _kCategorySwitcherMarkId,
-                                    message: str.shopCoachCategorySwitcher,
-                                    store: widget.coachMarkStore,
-                                    child: _CategoryChips(
-                                      categories: s.categories,
-                                      selected: s.category,
-                                      // CATALOG-UX round 2: per-category counts
-                                      // (data) ride the chip labels.
-                                      counts: cubit.categoryCounts,
-                                      onPick: cubit.pickCategory,
-                                    ),
-                                  ),
-                                  // CATALOG-UX: the sort entry rides under the
-                                  // chips — a local recompute, never a reload.
-                                  const SizedBox(height: AppSpacing.xs),
-                                ],
-                                _SortBar(sort: s.sort, onPick: cubit.setSort),
-                                const SizedBox(height: AppSpacing.sm),
-                              ],
-                            ),
-                          ),
-                        ),
-                        // CATALOG-UX round 10 (B10-4): most-ordered —
-                        // mined from the quote history, one tap from the
-                        // shelf top. Hidden while a search is active so
-                        // results stay clean; hidden entirely when the
-                        // worker has no history yet.
-                        if (s.query.isEmpty)
-                          SliverToBoxAdapter(
-                            child: _MostOrderedRow(
-                              onOpen: (p) =>
-                                  context.push('/home/product/${p.code}'),
-                            ),
-                          ),
-                        // TASK 33-S1: zero search hits (or an empty shelf) must be
-                        // guided, not a blank void under live chips.
-                        // CATALOG-UX round 7: the query echoes back — the
-                        // worker sees WHAT found nothing.
-                        if (s.visible.isEmpty)
-                          SliverToBoxAdapter(
-                            child: _EmptyResults(
-                              query: s.query,
-                              onClearFilters: () {
-                                _clearSearch();
-                                cubit.pickCategory('');
-                              },
-                            ),
-                          ),
-                        // PAGING: the grid draws the revealed prefix of the
-                        // filtered list, not the whole shelf.
-                        _ProductGrid(
-                          products: s.visible.take(s.shownCount).toList(),
-                          strategy: s.strategy,
-                          wholesaleTier: s.wholesale,
-                          // CATALOG-UX round 2: the query rides to the card
-                          // for the in-name highlight.
-                          query: s.query,
-                        ),
-                        // CATALOG-UX: the whole filtered shelf is on screen —
-                        // close the infinite scroll with an honest end line
-                        // (count is data; empty state handled above).
-                        if (s.visible.isNotEmpty &&
-                            s.shownCount >= s.visible.length)
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                              child: Center(
-                                child: Text(
-                                  str.shelfEnd(s.visible.length),
-                                  style: tt.labelSmall?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
+                      ),
+                    // PAGING: the grid draws the revealed prefix of the
+                    // filtered list, not the whole shelf.
+                    _ProductGrid(
+                      products: s.visible.take(s.shownCount).toList(),
+                      strategy: s.strategy,
+                      wholesaleTier: s.wholesale,
+                      // CATALOG-UX round 2: the query rides to the card
+                      // for the in-name highlight.
+                      query: s.query,
+                    ),
+                    // CATALOG-UX: the whole filtered shelf is on screen —
+                    // close the infinite scroll with an honest end line
+                    // (count is data; empty state handled above).
+                    if (s.visible.isNotEmpty &&
+                        s.shownCount >= s.visible.length)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                          child: Center(
+                            child: Text(
+                              str.shelfEnd(s.visible.length),
+                              style: tt.labelSmall?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        );
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 }
