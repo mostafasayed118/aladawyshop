@@ -125,10 +125,7 @@ void main() {
         PrintApiClient(dio: dio, config: testSupabase),
       );
       final result = await repo.submitQuote(_spec);
-      expect(
-        (result as PrintQuoteFailure).code,
-        EdgeSubmitErrorCode.rejected,
-      );
+      expect((result as PrintQuoteFailure).code, EdgeSubmitErrorCode.rejected);
     });
 
     test('429 maps to the rateLimited code', () async {

@@ -8,8 +8,9 @@ import 'package:print_app/app.dart';
 /// large-type users get partial scaling without the card column
 /// overflowing. This pins both halves of that contract at a 2.0 user scale.
 void main() {
-  testWidgets('home preview strip: no overflow at textScale 2.0 (clamp 1.4)',
-      (t) async {
+  testWidgets('home preview strip: no overflow at textScale 2.0 (clamp 1.4)', (
+    t,
+  ) async {
     t.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await t.pumpWidget(const PrintApp());

@@ -15,9 +15,7 @@ class ProductDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final product = printProducts
-        .where((p) => p.slug == slug)
-        .firstOrNull;
+    final product = printProducts.where((p) => p.slug == slug).firstOrNull;
     if (product == null) {
       final str = context.str;
       return Scaffold(
@@ -50,7 +48,8 @@ class _DetailBody extends StatelessWidget {
       if (product.sizes != null) str.printSpecSizes: product.sizes!,
       if (product.colors != null) str.printSpecColors: product.colors!,
       if (product.finish != null) str.printSpecFinish: product.finish!,
-      if (product.turnaround != null) str.printSpecTurnaround: product.turnaround!,
+      if (product.turnaround != null)
+        str.printSpecTurnaround: product.turnaround!,
     };
     final catLabel = switch (product.category) {
       PrintCategory.offset => str.printCatOffset,
@@ -58,9 +57,9 @@ class _DetailBody extends StatelessWidget {
       PrintCategory.signage => str.printCatSignage,
     };
     return Scaffold(
-      appBar: AdawyAppBar(title: product.name(
-        Localizations.localeOf(context).languageCode,
-      )),
+      appBar: AdawyAppBar(
+        title: product.name(Localizations.localeOf(context).languageCode),
+      ),
       // Sticky CTA on every window class — AdawyContentWidth caps it on
       // ultra-wide so the button never stretches across the screen.
       bottomNavigationBar: SafeArea(
@@ -116,9 +115,7 @@ class _DetailBody extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  product.desc(
-                    Localizations.localeOf(context).languageCode,
-                  ),
+                  product.desc(Localizations.localeOf(context).languageCode),
                   style: tt.bodyLarge,
                 ),
                 const SizedBox(height: 20),

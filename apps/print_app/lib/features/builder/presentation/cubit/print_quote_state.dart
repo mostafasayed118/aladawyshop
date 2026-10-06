@@ -35,9 +35,8 @@ class PrintQuoteState extends Equatable {
 
   /// Id of the step at [step] — the contact step trails the data-driven
   /// groups.
-  static String stepIdAt(int step) => step < printOptionGroups.length
-      ? printOptionGroups[step].id
-      : 'contact';
+  static String stepIdAt(int step) =>
+      step < printOptionGroups.length ? printOptionGroups[step].id : 'contact';
 
   String get _stepId => stepIdAt(step);
 
@@ -65,10 +64,11 @@ class PrintQuoteState extends Equatable {
     'size' => spec.size != null && customSizeTextValid,
     'finish' => spec.finish != null,
     'quantity' => spec.quantity != null,
-    _ => contactFieldValid('firstName') &&
-        contactFieldValid('lastName') &&
-        contactFieldValid('email') &&
-        contactFieldValid('phone'),
+    _ =>
+      contactFieldValid('firstName') &&
+          contactFieldValid('lastName') &&
+          contactFieldValid('email') &&
+          contactFieldValid('phone'),
   };
 
   PrintQuoteState copyWith({

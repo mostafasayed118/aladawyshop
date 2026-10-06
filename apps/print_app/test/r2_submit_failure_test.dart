@@ -81,24 +81,28 @@ void main() {
       expect(find.text(str.printSubmitError), findsOneWidget);
     }
 
-    testWidgets('submit failure renders the retry button; retry re-fires submit', (
-      tester,
-    ) async {
-      await pumpBuilder(tester);
-      await submitUntilFailure(tester);
+    testWidgets(
+      'submit failure renders the retry button; retry re-fires submit',
+      (tester) async {
+        await pumpBuilder(tester);
+        await submitUntilFailure(tester);
 
-      // R2: the contact step's failure surface carries the explicit retry.
-      expect(find.widgetWithText(TextButton, str.commonRetry), findsOneWidget);
+        // R2: the contact step's failure surface carries the explicit retry.
+        expect(
+          find.widgetWithText(TextButton, str.commonRetry),
+          findsOneWidget,
+        );
 
-      await tester.tap(find.widgetWithText(TextButton, str.commonRetry));
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pump(const Duration(milliseconds: 100));
+        await tester.tap(find.widgetWithText(TextButton, str.commonRetry));
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 100));
 
-      // The scripted repo succeeds on call 2 — the retry landed the quote.
-      expect(find.text(str.printSuccessTitle), findsOneWidget);
-      expect(find.textContaining('PT-'), findsOneWidget);
-      expect((sl<PrintQuoteRepository>() as _ScriptedPrintRepo).calls, 2);
-    });
+        // The scripted repo succeeds on call 2 — the retry landed the quote.
+        expect(find.text(str.printSuccessTitle), findsOneWidget);
+        expect(find.textContaining('PT-'), findsOneWidget);
+        expect((sl<PrintQuoteRepository>() as _ScriptedPrintRepo).calls, 2);
+      },
+    );
 
     testWidgets('failure text persists on earlier steps; next() clears it', (
       tester,

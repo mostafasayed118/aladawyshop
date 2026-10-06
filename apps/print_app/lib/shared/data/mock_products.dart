@@ -12,7 +12,8 @@ final printProducts = <PrintProduct>[
     nameAr: 'كروت شخصي',
     nameEn: 'Business cards',
     descAr: 'كروت 300جم كوشيه، تقطيع دقيق وتشطيب مات أو لامع.',
-    descEn: '300gsm coated cards, precision cutting with a matte or gloss finish.',
+    descEn:
+        '300gsm coated cards, precision cutting with a matte or gloss finish.',
     category: PrintCategory.offset,
     paper: '300gsm coated',
     sizes: '9×5cm',
@@ -25,7 +26,8 @@ final printProducts = <PrintProduct>[
     nameAr: 'ورق رسمي',
     nameEn: 'Letterheads',
     descAr: 'ورق رسمي بأوفست — حبر ثابت وشكل موحد في كل ورقة.',
-    descEn: 'Offset letterheads — steady ink and one identical look on every sheet.',
+    descEn:
+        'Offset letterheads — steady ink and one identical look on every sheet.',
     category: PrintCategory.offset,
     paper: '100gsm offset',
     sizes: 'A4',
@@ -49,7 +51,8 @@ final printProducts = <PrintProduct>[
     nameAr: 'منيو مطاعم',
     nameEn: 'Restaurant menus',
     descAr: 'منيو بتغليف حراري مقاوم للمياه — يتحمل اللمس والدس في الترابيزة.',
-    descEn: 'Heat-sealed laminated menus that survive spills and table service.',
+    descEn:
+        'Heat-sealed laminated menus that survive spills and table service.',
     category: PrintCategory.offset,
     paper: '350gsm + laminate',
     sizes: 'A4 · A5 · DL',
@@ -62,7 +65,8 @@ final printProducts = <PrintProduct>[
     nameAr: 'فلايرز إعلانية',
     nameEn: 'Promo flyers',
     descAr: 'طبعات ديجيتال سريعة بأي كمية — من 50 نسخة للأفراح والعروض.',
-    descEn: 'Fast digital runs at any quantity — from 50 copies for promos and events.',
+    descEn:
+        'Fast digital runs at any quantity — from 50 copies for promos and events.',
     category: PrintCategory.digital,
     paper: '150gsm coated',
     sizes: 'A6 · A5 · A4',
@@ -99,7 +103,8 @@ final printProducts = <PrintProduct>[
     nameAr: 'كتيبات قصيرة',
     nameEn: 'Short-run booklets',
     descAr: 'بوكليت ديجيتال بتجليد سلك أو كعب — مثالي للكتالوجات الصغيرة.',
-    descEn: 'Digital booklets saddle-stitched or wire-bound — ideal for small catalogs.',
+    descEn:
+        'Digital booklets saddle-stitched or wire-bound — ideal for small catalogs.',
     category: PrintCategory.digital,
     paper: '150gsm text · 250gsm cover',
     sizes: 'A5 · A4',

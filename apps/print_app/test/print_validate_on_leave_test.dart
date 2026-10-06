@@ -135,7 +135,10 @@ void main() {
       await pickAndNext(tester, 'كوشيه 300جم');
       await tester.tap(find.text('مقاس مخصوص'));
       await tester.pump(const Duration(milliseconds: 100));
-      final field = find.widgetWithText(TextFormField, str.printCustomSizeLabel);
+      final field = find.widgetWithText(
+        TextFormField,
+        str.printCustomSizeLabel,
+      );
 
       // Type then clear — the field was visited and left empty.
       await tester.enterText(field, '30');

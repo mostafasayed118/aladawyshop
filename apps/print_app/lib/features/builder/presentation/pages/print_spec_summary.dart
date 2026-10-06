@@ -85,10 +85,7 @@ class _PrintSummaryRows extends StatelessWidget {
             : (sizeValue ?? ''),
       ),
       (str.printStepFinish, labelOf(spec.finish, finish.options) ?? ''),
-      (
-        str.printStepQuantity,
-        labelOf(spec.quantity, quantity.options) ?? '',
-      ),
+      (str.printStepQuantity, labelOf(spec.quantity, quantity.options) ?? ''),
       (
         str.printStepContact,
         [

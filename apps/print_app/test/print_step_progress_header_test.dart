@@ -68,8 +68,9 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(harness(2, 5));
-      final scheme = Theme.of(tester.element(find.byType(Scaffold)))
-          .colorScheme;
+      final scheme = Theme.of(
+        tester.element(find.byType(Scaffold)),
+      ).colorScheme;
       expect(segmentFill(tester, 0), scheme.secondary);
       expect(segmentFill(tester, 1), scheme.secondary);
       expect(segmentFill(tester, 2), scheme.secondary);
@@ -79,8 +80,9 @@ void main() {
 
     testWidgets('last step: every segment is filled', (tester) async {
       await tester.pumpWidget(harness(4, 5));
-      final scheme = Theme.of(tester.element(find.byType(Scaffold)))
-          .colorScheme;
+      final scheme = Theme.of(
+        tester.element(find.byType(Scaffold)),
+      ).colorScheme;
       for (var i = 0; i < 5; i++) {
         expect(segmentFill(tester, i), scheme.secondary);
       }

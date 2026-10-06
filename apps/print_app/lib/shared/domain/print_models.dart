@@ -45,7 +45,13 @@ class PrintOption {
   final String labelEn;
   final String? hintAr;
   final String? hintEn;
-  const PrintOption(this.id, this.labelAr, this.labelEn, [this.hintAr, this.hintEn]);
+  const PrintOption(
+    this.id,
+    this.labelAr,
+    this.labelEn, [
+    this.hintAr,
+    this.hintEn,
+  ]);
   String label(String locale) => locale.startsWith('ar') ? labelAr : labelEn;
   String? hint(String locale) => locale.startsWith('ar') ? hintAr : hintEn;
 }

@@ -7,10 +7,34 @@ import '../domain/print_models.dart';
 /// The four wizard option groups, in step order.
 final printOptionGroups = <PrintOptionGroup>[
   const PrintOptionGroup('paper', 'الورقة', 'Paper', [
-    PrintOption('coated300', 'كوشيه 300جم', 'Coated 300gsm', 'كروت وغلاف', 'Cards & covers'),
-    PrintOption('offset120', 'أوفست 120جم', 'Offset 120gsm', 'ورق رسمي وفلايرز', 'Letterheads & flyers'),
-    PrintOption('ncr', 'NCR كربون بلاستيك', 'Carbonless NCR', 'دفاتر مرقمة', 'Numbered books'),
-    PrintOption('vinyl', 'فينيل', 'Vinyl', 'ستيكرز وواجهات', 'Stickers & signage'),
+    PrintOption(
+      'coated300',
+      'كوشيه 300جم',
+      'Coated 300gsm',
+      'كروت وغلاف',
+      'Cards & covers',
+    ),
+    PrintOption(
+      'offset120',
+      'أوفست 120جم',
+      'Offset 120gsm',
+      'ورق رسمي وفلايرز',
+      'Letterheads & flyers',
+    ),
+    PrintOption(
+      'ncr',
+      'NCR كربون بلاستيك',
+      'Carbonless NCR',
+      'دفاتر مرقمة',
+      'Numbered books',
+    ),
+    PrintOption(
+      'vinyl',
+      'فينيل',
+      'Vinyl',
+      'ستيكرز وواجهات',
+      'Stickers & signage',
+    ),
   ]),
   const PrintOptionGroup('size', 'المقاس', 'Size', [
     PrintOption('a6', 'A6', 'A6'),

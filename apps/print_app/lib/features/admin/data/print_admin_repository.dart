@@ -97,9 +97,7 @@ class PrintAdminRepository {
   PrintAdminRepository({
     Dio? dio,
     required Future<String?> Function() tokenProvider,
-  }) : _dio =
-           dio ??
-           _defaultDio(),
+  }) : _dio = dio ?? _defaultDio(),
        _tokenProvider = tokenProvider;
 
   /// Explicit-arg composition (APP-CONFIG-MIGRATE M2): callers pass [dio]

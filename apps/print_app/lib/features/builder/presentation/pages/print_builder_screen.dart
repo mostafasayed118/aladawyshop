@@ -105,7 +105,10 @@ class _PrintBuilderScreenState extends State<PrintBuilderScreen> {
                     child: _PrintWizard(state: state, controller: _controller),
                   ),
                   const VerticalDivider(width: 1),
-                  SizedBox(width: 320, child: PrintBuilderSpecPanel(state: state)),
+                  SizedBox(
+                    width: 320,
+                    child: PrintBuilderSpecPanel(state: state),
+                  ),
                 ],
               )
             : _PrintWizard(state: state, controller: _controller),
@@ -113,4 +116,3 @@ class _PrintBuilderScreenState extends State<PrintBuilderScreen> {
     );
   }
 }
-

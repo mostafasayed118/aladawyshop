@@ -53,7 +53,9 @@ class PrintQuoteCubit extends Cubit<PrintQuoteState> {
   }
 
   void back() => emit(
-    state.copyWith(step: (state.step - 1).clamp(0, PrintQuoteState.stepCount - 1)),
+    state.copyWith(
+      step: (state.step - 1).clamp(0, PrintQuoteState.stepCount - 1),
+    ),
   );
 
   /// Jumps without validation (progress dots / summary edit).

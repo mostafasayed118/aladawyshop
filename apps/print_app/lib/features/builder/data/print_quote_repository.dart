@@ -27,7 +27,10 @@ class PrintQuoteFailure extends PrintQuoteResult {
   /// Generic bilingual message (via appErrorMessage) — safe for the UI.
   /// The original cause goes to the log, never here.
   final String? detail;
-  const PrintQuoteFailure([this.detail, this.code = EdgeSubmitErrorCode.server]);
+  const PrintQuoteFailure([
+    this.detail,
+    this.code = EdgeSubmitErrorCode.server,
+  ]);
 }
 
 /// Data source for the print quote wizard. The composition root picks the

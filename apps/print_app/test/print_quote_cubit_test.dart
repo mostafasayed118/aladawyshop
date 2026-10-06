@@ -65,18 +65,21 @@ void main() {
       expect(cubit.state.step, 3);
     });
 
-    test('gate-per-step — quantity group blocks until a quantity is picked', () {
-      final cubit = PrintQuoteCubit();
-      cubit.goTo(3);
-      expect(cubit.state.canProceed, isFalse);
-      cubit.next();
-      expect(cubit.state.step, 3); // blocked
-      cubit.select('q1000');
-      expect(cubit.state.canProceed, isTrue);
-      cubit.next();
-      expect(cubit.state.step, 4);
-      expect(PrintQuoteState.stepIdAt(4), 'contact');
-    });
+    test(
+      'gate-per-step — quantity group blocks until a quantity is picked',
+      () {
+        final cubit = PrintQuoteCubit();
+        cubit.goTo(3);
+        expect(cubit.state.canProceed, isFalse);
+        cubit.next();
+        expect(cubit.state.step, 3); // blocked
+        cubit.select('q1000');
+        expect(cubit.state.canProceed, isTrue);
+        cubit.next();
+        expect(cubit.state.step, 4);
+        expect(PrintQuoteState.stepIdAt(4), 'contact');
+      },
+    );
 
     test('custom size: follow-up text is REQUIRED before the gate opens', () {
       final cubit = PrintQuoteCubit();
@@ -148,7 +151,9 @@ void main() {
     });
 
     test('submit success stores the reference', () async {
-      final cubit = PrintQuoteCubit(repo: FakeRepo(const PrintQuoteSuccess('PT-T-1')));
+      final cubit = PrintQuoteCubit(
+        repo: FakeRepo(const PrintQuoteSuccess('PT-T-1')),
+      );
       cubit.goTo(4);
       cubit.updateSpec(
         cubit.state.spec.copyWith(
@@ -166,14 +171,18 @@ void main() {
     });
 
     test('submit is a no-op while the step is invalid', () async {
-      final cubit = PrintQuoteCubit(repo: FakeRepo(const PrintQuoteSuccess('PT-T-1')));
+      final cubit = PrintQuoteCubit(
+        repo: FakeRepo(const PrintQuoteSuccess('PT-T-1')),
+      );
       await cubit.submit();
       expect(cubit.state.isDone, isFalse);
       expect(cubit.state.isSubmitting, isFalse);
     });
 
     test('submit failure surfaces the typed failure (single state)', () async {
-      final cubit = PrintQuoteCubit(repo: FakeRepo(const PrintQuoteFailure('boom')));
+      final cubit = PrintQuoteCubit(
+        repo: FakeRepo(const PrintQuoteFailure('boom')),
+      );
       cubit.goTo(4);
       cubit.updateSpec(
         cubit.state.spec.copyWith(
@@ -190,7 +199,9 @@ void main() {
     });
 
     test('startNewQuote resets everything', () async {
-      final cubit = PrintQuoteCubit(repo: FakeRepo(const PrintQuoteSuccess('PT-T-1')));
+      final cubit = PrintQuoteCubit(
+        repo: FakeRepo(const PrintQuoteSuccess('PT-T-1')),
+      );
       fillOptionSteps(cubit);
       cubit.updateSpec(
         cubit.state.spec.copyWith(
