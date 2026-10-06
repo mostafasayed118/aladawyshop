@@ -35,44 +35,25 @@ class _CatalogView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final scheme = Theme.of(context).colorScheme;
     // Structural decision (drawer vs sidebar) is a WINDOW decision — the
-    // grid itself re-resolves from its local width below.
+    // grid itself re-resolves from its local width below. The shell owns
+    // the sidebar/drawer placements; the inline filters ride the content
+    // on every non-desktop window (this file is the lift source — the
+    // rendered tree is identical to the pre-shell hand-rolled structure).
     final window = AppBreakpoints.windowOf(MediaQuery.sizeOf(context).width);
-    final sidebar = window == WindowSize.desktop;
-    final drawer = window == WindowSize.tablet;
-    return Scaffold(
-      appBar: AdawyAppBar(
-        title: str.packNavCatalog,
-        actions: [
-          if (drawer)
-            Builder(
-              builder: (drawerContext) => IconButton(
-                tooltip: str.packFilters,
-                icon: const Icon(Icons.tune_rounded),
-                onPressed: () => Scaffold.of(drawerContext).openEndDrawer(),
-              ),
-            ),
-        ],
-      ),
-      endDrawer: drawer
-          ? Drawer(child: SafeArea(child: _FiltersPanel(inPanel: true)))
-          : null,
-      body: sidebar
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(width: 280, child: _FiltersPanel(inPanel: true)),
-                VerticalDivider(width: 1, color: scheme.outlineVariant),
-                const Expanded(child: _ResultsGrid()),
-              ],
-            )
+    final desktop = window == WindowSize.desktop;
+    return AdawyCatalogShell(
+      appBar: AdawyAppBar(title: str.packNavCatalog),
+      filters: (_) => const _FiltersPanel(inPanel: true),
+      content: desktop
+          ? const _ResultsGrid()
           : const Column(
               children: [
                 _FiltersPanel(inPanel: false),
                 Expanded(child: _ResultsGrid()),
               ],
             ),
+      tuneTooltip: str.packFilters,
     );
   }
 }
