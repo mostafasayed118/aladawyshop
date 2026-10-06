@@ -21,6 +21,7 @@ export 'theme/app_theme.dart';
 export 'theme/app_tokens.dart';
 export 'widgets/adawy_admin_detail_row.dart';
 export 'widgets/adawy_app_shell.dart';
+export 'widgets/adawy_catalog_shell.dart';
 export 'widgets/adawy_coach_mark.dart';
 export 'widgets/adawy_coupon_field.dart';
 export 'widgets/adawy_count_up_grid.dart';
