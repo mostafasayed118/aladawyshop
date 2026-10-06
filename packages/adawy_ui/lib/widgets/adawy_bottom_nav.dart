@@ -154,12 +154,16 @@ class AdawyBottomNav extends StatelessWidget {
                 children: [
                   _icon(context, destination, active),
                   const SizedBox(width: 4),
-                  Text(
-                    destination.label,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: scheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 11,
+                  Flexible(
+                    child: Text(
+                      destination.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: scheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 11,
+                      ),
                     ),
                   ),
                 ],
