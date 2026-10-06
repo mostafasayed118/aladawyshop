@@ -97,38 +97,33 @@ void main() {
     ],
   );
 
-  testWidgets(
-    'inbox failure renders ErrorRetryRow with the diagnostic code; '
-    'retry re-enters load()',
-    (t) async {
-      final flaky = _FlakyChatCache(db);
-      await flaky.upsertConversation(conversation());
-      sl.unregister<ChatCache>();
-      sl.registerSingleton<ChatCache>(flaky);
+  testWidgets('inbox failure renders ErrorRetryRow with the diagnostic code; '
+      'retry re-enters load()', (t) async {
+    final flaky = _FlakyChatCache(db);
+    await flaky.upsertConversation(conversation());
+    sl.unregister<ChatCache>();
+    sl.registerSingleton<ChatCache>(flaky);
 
-      await t.pumpWidget(wrap(const GroupChatPage()));
-      await t.pump(const Duration(milliseconds: 100));
-      await t.pump(const Duration(milliseconds: 100));
-      await t.pump(const Duration(milliseconds: 100));
+    await t.pumpWidget(wrap(const GroupChatPage()));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump(const Duration(milliseconds: 100));
 
-      final row = t.widget<AdawyErrorRetryRow>(
-        find.byType(AdawyErrorRetryRow),
-      );
-      expect(row.message, str.groupLoadError);
-      expect(row.actionLabel, str.commonRetry);
-      expect(row.diagnosticCode, 'chat.inbox_load_failed');
-      // Debug builds render the code for field reports.
-      expect(find.text('[chat.inbox_load_failed]'), findsOneWidget);
+    final row = t.widget<AdawyErrorRetryRow>(find.byType(AdawyErrorRetryRow));
+    expect(row.message, str.groupLoadError);
+    expect(row.actionLabel, str.commonRetry);
+    expect(row.diagnosticCode, 'chat.inbox_load_failed');
+    // Debug builds render the code for field reports.
+    expect(find.text('[chat.inbox_load_failed]'), findsOneWidget);
 
-      await t.tap(find.text(str.commonRetry));
-      await t.pump(const Duration(milliseconds: 100));
-      await t.pump(const Duration(milliseconds: 200));
+    await t.tap(find.text(str.commonRetry));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump(const Duration(milliseconds: 200));
 
-      expect(flaky.conversationCalls, 2);
-      expect(find.byType(AdawyErrorRetryRow), findsNothing);
-      expect(find.byType(ConversationTile), findsOneWidget);
-    },
-  );
+    expect(flaky.conversationCalls, 2);
+    expect(find.byType(AdawyErrorRetryRow), findsNothing);
+    expect(find.byType(ConversationTile), findsOneWidget);
+  });
 
   testWidgets('empty inbox renders EmptyState; CTA routes the home tab', (
     t,

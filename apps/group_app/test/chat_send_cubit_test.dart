@@ -75,7 +75,10 @@ void main() {
       await cubit.send(conversationId: 'c1', text: 'hello');
       await _drain();
 
-      expect(statuses, [ComposerSendStatus.sending, ComposerSendStatus.failure]);
+      expect(statuses, [
+        ComposerSendStatus.sending,
+        ComposerSendStatus.failure,
+      ]);
       await sub.cancel();
       await cubit.close();
     });
@@ -88,7 +91,10 @@ void main() {
       await cubit.send(conversationId: 'c1', text: 'hello');
       await _drain();
 
-      expect(statuses, [ComposerSendStatus.sending, ComposerSendStatus.failure]);
+      expect(statuses, [
+        ComposerSendStatus.sending,
+        ComposerSendStatus.failure,
+      ]);
       await sub.cancel();
       await cubit.close();
     });

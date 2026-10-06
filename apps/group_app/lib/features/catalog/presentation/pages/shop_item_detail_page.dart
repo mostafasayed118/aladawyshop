@@ -132,7 +132,10 @@ class _DetailBody extends StatelessWidget {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            AdawyPill(label: str.categoryLabel(item.category), color: scheme.secondary),
+            AdawyPill(
+              label: str.categoryLabel(item.category),
+              color: scheme.secondary,
+            ),
             if (item.bestSeller)
               AdawyPill(label: str.bestSeller, color: scheme.primary),
           ],

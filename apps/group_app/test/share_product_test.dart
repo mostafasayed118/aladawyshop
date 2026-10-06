@@ -12,43 +12,40 @@ void main() {
   final captured = <MethodCall>[];
 
   setUp(() {
-    TestDefaultBinaryMessengerBinding
-        .instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      channel,
-      (call) async {
-        captured.add(call);
-        return 'dev.fluttercommunity.plus/share/dismiss';
-      },
-    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          captured.add(call);
+          return 'dev.fluttercommunity.plus/share/dismiss';
+        });
   });
 
   tearDown(() {
-    TestDefaultBinaryMessengerBinding
-        .instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      channel,
-      null,
-    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null);
     captured.clear();
   });
 
-  test('shop item: name + price + availability + deep link, in order', () async {
-    await shareProduct(
-      'supplies',
-      'seromicron-750',
-      'Seromicron 750ml',
-      price: '45 EGP',
-      availability: 'Available at aladawygroup.com',
-    );
-    expect(captured, hasLength(1));
-    final text = captured.single.arguments['text'] as String;
-    expect(
-      text,
-      'Seromicron 750ml\n'
-      '45 EGP\n'
-      'Available at aladawygroup.com\n'
-      'adawy://app/product/supplies/seromicron-750',
-    );
-  });
+  test(
+    'shop item: name + price + availability + deep link, in order',
+    () async {
+      await shareProduct(
+        'supplies',
+        'seromicron-750',
+        'Seromicron 750ml',
+        price: '45 EGP',
+        availability: 'Available at aladawygroup.com',
+      );
+      expect(captured, hasLength(1));
+      final text = captured.single.arguments['text'] as String;
+      expect(
+        text,
+        'Seromicron 750ml\n'
+        '45 EGP\n'
+        'Available at aladawygroup.com\n'
+        'adawy://app/product/supplies/seromicron-750',
+      );
+    },
+  );
 
   test('pack format (no price): price line omitted, link stays', () async {
     await shareProduct(

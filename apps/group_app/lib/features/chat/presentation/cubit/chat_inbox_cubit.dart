@@ -65,12 +65,7 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
         context: 'group.chat_inbox_cubit',
       );
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          status: ChatInboxStatus.failure,
-          previews: const {},
-        ),
-      );
+      emit(state.copyWith(status: ChatInboxStatus.failure, previews: const {}));
     }
   }
 

@@ -74,15 +74,13 @@ void main() {
           ..options.headers['apikey'] = serviceKey
           ..options.headers['Authorization'] = 'Bearer $serviceKey';
 
-    final anon =
-        Dio(
-            BaseOptions(
-              baseUrl: url,
-              connectTimeout: const Duration(seconds: 15),
-              receiveTimeout: const Duration(seconds: 30),
-            ),
-          )
-          ..options.headers['apikey'] = anonKey;
+    final anon = Dio(
+      BaseOptions(
+        baseUrl: url,
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 30),
+      ),
+    )..options.headers['apikey'] = anonKey;
 
     // ── Seed: three throwaway users + memberships + threads ────────────────
     final stamp = DateTime.now().millisecondsSinceEpoch;

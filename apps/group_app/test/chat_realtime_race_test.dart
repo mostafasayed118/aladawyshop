@@ -64,10 +64,7 @@ void main() {
     final router = GoRouter(
       initialLocation: '/chat',
       routes: [
-        GoRoute(
-          path: '/chat',
-          builder: (_, _) => const GroupChatPage(),
-        ),
+        GoRoute(path: '/chat', builder: (_, _) => const GroupChatPage()),
       ],
     );
     addTearDown(router.dispose);
@@ -128,10 +125,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(
-      socket.subscribedTopics.where((t) => t.contains('staff')),
-      isEmpty,
-    );
+    expect(socket.subscribedTopics.where((t) => t.contains('staff')), isEmpty);
     expect(socket.subscribedTopics, isEmpty);
     expect(socket.authTokens, isNot(contains('stale-jwt')));
   });

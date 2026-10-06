@@ -108,9 +108,8 @@ class SearchCubit extends Cubit<SearchState> {
 
   static bool _matches(CatalogHit hit, String q) {
     if (q.isEmpty) return true;
-      return hit.name.ar.toLowerCase().contains(q) ||
-          hit.name.en.toLowerCase().contains(q) ||
-          hit.categoryKey.toLowerCase().contains(q);
+    return hit.name.ar.toLowerCase().contains(q) ||
+        hit.name.en.toLowerCase().contains(q) ||
+        hit.categoryKey.toLowerCase().contains(q);
   }
 }
-

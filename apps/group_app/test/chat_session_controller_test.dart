@@ -92,7 +92,11 @@ class _FakeSubscription implements ChatRealtimeSubscription {
 class _RecordingService extends ChatRealtimeService {
   final List<String> calls = [];
 
-  _RecordingService() : super(socket: _NoopSocket(), cache: ChatCache(ChatDatabase(NativeDatabase.memory())));
+  _RecordingService()
+    : super(
+        socket: _NoopSocket(),
+        cache: ChatCache(ChatDatabase(NativeDatabase.memory())),
+      );
 
   @override
   Future<void> startForCustomer({
@@ -187,31 +191,37 @@ void main() {
     await controller.close();
   });
 
-  test('1:1 delegation: every intent maps to exactly one service call', () async {
-    final service = _RecordingService();
-    final auth = await _signedInAuth(_identity);
-    final staff = StaffDirectoryCubit(_FakeStaffRepo(role: GroupRole.admin));
-    await staff.load();
-    final controller = ChatSessionController(
-      service: service,
-      boundary: _TokenBoundary('jwt-1'),
-      auth: auth,
-      staffDirectory: staff,
-    );
+  test(
+    '1:1 delegation: every intent maps to exactly one service call',
+    () async {
+      final service = _RecordingService();
+      final auth = await _signedInAuth(_identity);
+      final staff = StaffDirectoryCubit(_FakeStaffRepo(role: GroupRole.admin));
+      await staff.load();
+      final controller = ChatSessionController(
+        service: service,
+        boundary: _TokenBoundary('jwt-1'),
+        auth: auth,
+        staffDirectory: staff,
+      );
 
-    await controller.startForCustomer(_identity);
-    await controller.startForStaff();
-    await controller.startForStaff(); // staff directory re-emitted readiness
+      await controller.startForCustomer(_identity);
+      await controller.startForStaff();
+      await controller.startForStaff(); // staff directory re-emitted readiness
 
-    // The controller never duplicates a call WITHIN one intent (a leaked
-    // timer/listener double-fire would show up here); repeated intents
-    // delegate 1:1 exactly as the pre-extraction page emissions did.
-    expect(service.calls.where((c) => c.startsWith('customer:')), hasLength(1));
-    expect(service.calls.where((c) => c.startsWith('staff:')), hasLength(2));
-    expect(controller.state.customerFeedActive, isTrue);
-    expect(controller.state.staffFeedActive, isTrue);
-    await controller.close();
-  });
+      // The controller never duplicates a call WITHIN one intent (a leaked
+      // timer/listener double-fire would show up here); repeated intents
+      // delegate 1:1 exactly as the pre-extraction page emissions did.
+      expect(
+        service.calls.where((c) => c.startsWith('customer:')),
+        hasLength(1),
+      );
+      expect(service.calls.where((c) => c.startsWith('staff:')), hasLength(2));
+      expect(controller.state.customerFeedActive, isTrue);
+      expect(controller.state.staffFeedActive, isTrue);
+      await controller.close();
+    },
+  );
 
   test(
     'start-once at the REAL service level: repeated intents never re-subscribe',
@@ -234,7 +244,10 @@ void main() {
       await controller.startForStaff();
       await controller.startForStaff(); // idempotent readiness emission
 
-      expect(socket.subscribedTopics, ['conversations:cust-1', 'conversations:staff']);
+      expect(socket.subscribedTopics, [
+        'conversations:cust-1',
+        'conversations:staff',
+      ]);
 
       await controller.stop();
       expect(socket.authTokens.last, isNull); // teardown unauths the socket
@@ -242,57 +255,68 @@ void main() {
     },
   );
 
-  test('stop intent tears the session down exactly once and resets state', () async {
-    final service = _RecordingService();
-    final auth = await _signedInAuth(_identity);
-    final controller = ChatSessionController(
-      service: service,
-      boundary: _TokenBoundary('jwt-1'),
-      auth: auth,
-      staffDirectory: StaffDirectoryCubit(_FakeStaffRepo()),
-    );
-    await controller.startForCustomer(_identity);
+  test(
+    'stop intent tears the session down exactly once and resets state',
+    () async {
+      final service = _RecordingService();
+      final auth = await _signedInAuth(_identity);
+      final controller = ChatSessionController(
+        service: service,
+        boundary: _TokenBoundary('jwt-1'),
+        auth: auth,
+        staffDirectory: StaffDirectoryCubit(_FakeStaffRepo()),
+      );
+      await controller.startForCustomer(_identity);
 
-    await controller.stop();
+      await controller.stop();
 
-    expect(service.calls, ['customer:cust-1:jwt-1', 'stop']);
-    expect(controller.state.customerFeedActive, isFalse);
-    expect(controller.state.staffFeedActive, isFalse);
-    await controller.close();
-  });
+      expect(service.calls, ['customer:cust-1:jwt-1', 'stop']);
+      expect(controller.state.customerFeedActive, isFalse);
+      expect(controller.state.staffFeedActive, isFalse);
+      await controller.close();
+    },
+  );
 
-  test('RACE GUARD: signed-out at guard time → no start on a stale JWT', () async {
-    final service = _RecordingService();
-    final auth = await _signedInAuth(null); // signedOut
-    final controller = ChatSessionController(
-      service: service,
-      boundary: _TokenBoundary('stale-jwt'),
-      auth: auth,
-      staffDirectory: StaffDirectoryCubit(_FakeStaffRepo()),
-    );
+  test(
+    'RACE GUARD: signed-out at guard time → no start on a stale JWT',
+    () async {
+      final service = _RecordingService();
+      final auth = await _signedInAuth(null); // signedOut
+      final controller = ChatSessionController(
+        service: service,
+        boundary: _TokenBoundary('stale-jwt'),
+        auth: auth,
+        staffDirectory: StaffDirectoryCubit(_FakeStaffRepo()),
+      );
 
-    await controller.startForCustomer(_identity);
-    await controller.startForStaff();
+      await controller.startForCustomer(_identity);
+      await controller.startForStaff();
 
-    expect(service.calls, isEmpty);
-    await controller.close();
-  });
+      expect(service.calls, isEmpty);
+      await controller.close();
+    },
+  );
 
-  test('staff intent without a confirmed role never starts the staff feed', () async {
-    final service = _RecordingService();
-    final auth = await _signedInAuth(_identity);
-    final controller = ChatSessionController(
-      service: service,
-      boundary: _TokenBoundary('jwt-1'),
-      auth: auth,
-      staffDirectory: StaffDirectoryCubit(_FakeStaffRepo(role: GroupRole.viewer)),
-    );
+  test(
+    'staff intent without a confirmed role never starts the staff feed',
+    () async {
+      final service = _RecordingService();
+      final auth = await _signedInAuth(_identity);
+      final controller = ChatSessionController(
+        service: service,
+        boundary: _TokenBoundary('jwt-1'),
+        auth: auth,
+        staffDirectory: StaffDirectoryCubit(
+          _FakeStaffRepo(role: GroupRole.viewer),
+        ),
+      );
 
-    await controller.startForStaff();
+      await controller.startForStaff();
 
-    expect(service.calls, isEmpty);
-    await controller.close();
-  });
+      expect(service.calls, isEmpty);
+      await controller.close();
+    },
+  );
 
   test('empty token → no start (service never sees an empty JWT)', () async {
     final service = _RecordingService();
@@ -301,7 +325,9 @@ void main() {
       service: service,
       boundary: _TokenBoundary(''),
       auth: auth,
-      staffDirectory: StaffDirectoryCubit(_FakeStaffRepo(role: GroupRole.admin)),
+      staffDirectory: StaffDirectoryCubit(
+        _FakeStaffRepo(role: GroupRole.admin),
+      ),
     );
 
     await controller.startForCustomer(_identity);

@@ -7,15 +7,20 @@ class ChatSessionState extends Equatable {
   final bool customerFeedActive;
   final bool staffFeedActive;
 
-  const ChatSessionState({this.customerFeedActive = false, this.staffFeedActive = false});
+  const ChatSessionState({
+    this.customerFeedActive = false,
+    this.staffFeedActive = false,
+  });
 
   const ChatSessionState.initial() : this();
 
-  ChatSessionState copyWith({bool? customerFeedActive, bool? staffFeedActive}) =>
-      ChatSessionState(
-        customerFeedActive: customerFeedActive ?? this.customerFeedActive,
-        staffFeedActive: staffFeedActive ?? this.staffFeedActive,
-      );
+  ChatSessionState copyWith({
+    bool? customerFeedActive,
+    bool? staffFeedActive,
+  }) => ChatSessionState(
+    customerFeedActive: customerFeedActive ?? this.customerFeedActive,
+    staffFeedActive: staffFeedActive ?? this.staffFeedActive,
+  );
 
   @override
   List<Object?> get props => [customerFeedActive, staffFeedActive];

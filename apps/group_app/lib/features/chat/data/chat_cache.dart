@@ -80,15 +80,14 @@ class ChatCache {
   /// schema change. Feeds the inbox previews — an empty result simply means
   /// no conversation carries messages yet (tiles render the fallback).
   Future<List<ChatMessage>> latestMessages() async {
-    final rows =
-        await db
-            .customSelect(
-              'SELECT * FROM chat_messages m WHERE m.id = ('
-              'SELECT id FROM chat_messages WHERE conversation_id = '
-              'm.conversation_id ORDER BY created_at DESC, id DESC LIMIT 1)',
-              readsFrom: {db.chatMessages},
-            )
-            .get();
+    final rows = await db
+        .customSelect(
+          'SELECT * FROM chat_messages m WHERE m.id = ('
+          'SELECT id FROM chat_messages WHERE conversation_id = '
+          'm.conversation_id ORDER BY created_at DESC, id DESC LIMIT 1)',
+          readsFrom: {db.chatMessages},
+        )
+        .get();
     return [
       for (final row in rows)
         ChatMessage(
@@ -154,17 +153,12 @@ class ChatCache {
     String? beforeId,
   }) {
     final countExp = db.chatMessages.id.count();
-    final query =
-        db.chatMessages.selectOnly()
-          ..addColumns([countExp])
-          ..where(
-            db.chatMessages.conversationId.equals(conversationId) &
-                _beforeCursor(
-                  db.chatMessages,
-                  beforeCreatedAtMs,
-                  beforeId,
-                ),
-          );
+    final query = db.chatMessages.selectOnly()
+      ..addColumns([countExp])
+      ..where(
+        db.chatMessages.conversationId.equals(conversationId) &
+            _beforeCursor(db.chatMessages, beforeCreatedAtMs, beforeId),
+      );
     return query.getSingle().then((r) => r.read(countExp) ?? 0);
   }
 

@@ -13,11 +13,6 @@ Future<void> shareProduct(
   String? availability,
 }) async {
   final link = 'adawy://app/product/$companyId/$slug';
-  final text = [
-    name,
-    ?price,
-    ?availability,
-    link,
-  ].join('\n');
+  final text = [name, ?price, ?availability, link].join('\n');
   await SharePlus.instance.share(ShareParams(text: text));
 }

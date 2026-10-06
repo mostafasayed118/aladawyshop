@@ -103,9 +103,9 @@ void main() {
         ChatAuthCubit(_FakeGateway(restoreResult: _identity)),
       )
       ..unregister<StaffDirectoryCubit>()
-      ..registerSingleton<StaffDirectoryCubit>(StaffDirectoryCubit(
-        _FakeStaffRepo(),
-      ));
+      ..registerSingleton<StaffDirectoryCubit>(
+        StaffDirectoryCubit(_FakeStaffRepo()),
+      );
   });
 
   tearDownAll(() => db.close());
@@ -127,7 +127,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       await tester.tap(
-        find.descendant(of: find.byType(NavigationBar), matching: find.text('Chat')),
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Chat'),
+        ),
       );
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 200));

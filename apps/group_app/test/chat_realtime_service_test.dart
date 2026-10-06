@@ -293,10 +293,7 @@ void main() {
   });
 
   test('staff + customer feeds coexist; stop tears BOTH down', () async {
-    await service.startForCustomer(
-      customerId: 'cust-1',
-      accessToken: 'jwt-a',
-    );
+    await service.startForCustomer(customerId: 'cust-1', accessToken: 'jwt-a');
     await service.startForStaff(accessToken: 'jwt-a');
     expect(socket.subscribedTopics, [
       'conversations:cust-1',

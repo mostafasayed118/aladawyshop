@@ -8,26 +8,23 @@ import 'package:group_app/features/chat/presentation/widgets/conversation_tile.d
 /// chevron), so the affordance never points "backwards" for Arabic users.
 void main() {
   ChatConversation conversation({String id = 'c1'}) => ChatConversation(
-        id: id,
-        companyId: 'group',
-        customerId: 'cust-1',
-        status: 'queued',
-        mode: 'ai',
-        createdAt: 1000,
-        updatedAt: 1000,
-      );
+    id: id,
+    companyId: 'group',
+    customerId: 'cust-1',
+    status: 'queued',
+    mode: 'ai',
+    createdAt: 1000,
+    updatedAt: 1000,
+  );
 
   Widget host(TextDirection direction) => MaterialApp(
-        home: Directionality(
-          textDirection: direction,
-          child: Scaffold(
-            body: ConversationTile(
-              conversation: conversation(),
-              onTap: () {},
-            ),
-          ),
-        ),
-      );
+    home: Directionality(
+      textDirection: direction,
+      child: Scaffold(
+        body: ConversationTile(conversation: conversation(), onTap: () {}),
+      ),
+    ),
+  );
 
   testWidgets('LTR: chevron points right (forward)', (t) async {
     await t.pumpWidget(host(TextDirection.ltr));

@@ -111,39 +111,39 @@ void main() {
 
       final latest = await cache.latestMessages();
       expect(latest, hasLength(2));
-      final byConversation = {
-        for (final m in latest) m.conversationId: m,
-      };
+      final byConversation = {for (final m in latest) m.conversationId: m};
       expect(byConversation['c1']!.id, 'm-new');
       expect(byConversation['c2']!.id, 'm-new2');
     });
 
-    test('same-created_at tie is broken by id DESC, not insertion order',
-        () async {
-      // c-tie-a: higher id ('zz') inserted LAST.
-      await cache.upsertConversation(_conversationEntity(id: 'c-tie-a'));
-      await cache.upsertMessage(
-        _message(id: 'aa', conversationId: 'c-tie-a', createdAt: 5000),
-      );
-      await cache.upsertMessage(
-        _message(id: 'zz', conversationId: 'c-tie-a', createdAt: 5000),
-      );
-      // c-tie-b: higher id ('zz2') inserted FIRST — a naive
-      // last-inserted-wins read would pick 'aa2' here; id DESC picks 'zz2'.
-      await cache.upsertConversation(_conversationEntity(id: 'c-tie-b'));
-      await cache.upsertMessage(
-        _message(id: 'zz2', conversationId: 'c-tie-b', createdAt: 5000),
-      );
-      await cache.upsertMessage(
-        _message(id: 'aa2', conversationId: 'c-tie-b', createdAt: 5000),
-      );
+    test(
+      'same-created_at tie is broken by id DESC, not insertion order',
+      () async {
+        // c-tie-a: higher id ('zz') inserted LAST.
+        await cache.upsertConversation(_conversationEntity(id: 'c-tie-a'));
+        await cache.upsertMessage(
+          _message(id: 'aa', conversationId: 'c-tie-a', createdAt: 5000),
+        );
+        await cache.upsertMessage(
+          _message(id: 'zz', conversationId: 'c-tie-a', createdAt: 5000),
+        );
+        // c-tie-b: higher id ('zz2') inserted FIRST — a naive
+        // last-inserted-wins read would pick 'aa2' here; id DESC picks 'zz2'.
+        await cache.upsertConversation(_conversationEntity(id: 'c-tie-b'));
+        await cache.upsertMessage(
+          _message(id: 'zz2', conversationId: 'c-tie-b', createdAt: 5000),
+        );
+        await cache.upsertMessage(
+          _message(id: 'aa2', conversationId: 'c-tie-b', createdAt: 5000),
+        );
 
-      final byConversation = {
-        for (final m in await cache.latestMessages()) m.conversationId: m,
-      };
-      expect(byConversation['c-tie-a']!.id, 'zz');
-      expect(byConversation['c-tie-b']!.id, 'zz2');
-    });
+        final byConversation = {
+          for (final m in await cache.latestMessages()) m.conversationId: m,
+        };
+        expect(byConversation['c-tie-a']!.id, 'zz');
+        expect(byConversation['c-tie-b']!.id, 'zz2');
+      },
+    );
 
     test('zero-message conversation is absent from the result', () async {
       await cache.upsertConversation(_conversationEntity(id: 'c-with-msgs'));
@@ -170,10 +170,7 @@ void main() {
       await _pumpTile(
         tester,
         conversation: _conversation(status: 'open', mode: 'ai'),
-        preview: ChatInboxPreview(
-          senderName: 'فاطمة السيد',
-          body: longBody,
-        ),
+        preview: ChatInboxPreview(senderName: 'فاطمة السيد', body: longBody),
       );
 
       // Title = the sender name (not the UUID, not the untitled fallback).
@@ -202,8 +199,9 @@ void main() {
       expect(find.textContaining(uuid), findsNothing);
     });
 
-    testWidgets('unknown status/mode tokens echo verbatim, no crash',
-        (tester) async {
+    testWidgets('unknown status/mode tokens echo verbatim, no crash', (
+      tester,
+    ) async {
       // Out-of-constraint tokens (schema: status ∈ open|queued|active|
       // closed, mode ∈ ai|human) — injected straight into the db, bypassing
       // any entity helper, then read back and rendered.

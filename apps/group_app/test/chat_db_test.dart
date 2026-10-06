@@ -37,8 +37,10 @@ MessageEntity _message({
 /// HYGIENE-F3: the unbounded `messages()` is deleted — full-list reads in
 /// these tests go through the paged path with a limit larger than any
 /// fixture (identical rows, identical ascending order).
-Future<List<ChatMessage>> _allMessages(ChatCache cache, String conversationId) =>
-    cache.messagesPage(conversationId, limit: 1000);
+Future<List<ChatMessage>> _allMessages(
+  ChatCache cache,
+  String conversationId,
+) => cache.messagesPage(conversationId, limit: 1000);
 
 void main() {
   late Directory tempDir;

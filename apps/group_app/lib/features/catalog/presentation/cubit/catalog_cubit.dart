@@ -25,4 +25,3 @@ class CatalogCubit extends Cubit<CatalogState> {
     }
   }
 }
-

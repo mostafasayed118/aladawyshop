@@ -30,23 +30,28 @@ void main() {
   tearDown(() => db.close());
 
   group('ChatCache.messagesPage / messageCount', () {
-    test('returns the NEWEST page, ascending (cache order preserved)',
-        () async {
-      for (var i = 0; i < 120; i++) {
-        await cache.upsertMessage(_msg(i));
-      }
-      final page = await cache.messagesPage('c1');
-      expect(page, hasLength(ChatCache.messagePageSize));
-      expect(page.first.createdAt, 71000); // 120 - 50 -> m70's stamp (71*1000)
-      expect(page.last.createdAt, 120000);
-      for (var i = 1; i < page.length; i++) {
+    test(
+      'returns the NEWEST page, ascending (cache order preserved)',
+      () async {
+        for (var i = 0; i < 120; i++) {
+          await cache.upsertMessage(_msg(i));
+        }
+        final page = await cache.messagesPage('c1');
+        expect(page, hasLength(ChatCache.messagePageSize));
         expect(
-          page[i].createdAt,
-          greaterThan(page[i - 1].createdAt),
-          reason: 'the thread renders ascending',
-        );
-      }
-    });
+          page.first.createdAt,
+          71000,
+        ); // 120 - 50 -> m70's stamp (71*1000)
+        expect(page.last.createdAt, 120000);
+        for (var i = 1; i < page.length; i++) {
+          expect(
+            page[i].createdAt,
+            greaterThan(page[i - 1].createdAt),
+            reason: 'the thread renders ascending',
+          );
+        }
+      },
+    );
 
     test('beforeCreatedAtMs walks back one page, no overlap', () async {
       for (var i = 0; i < 120; i++) {
@@ -121,7 +126,10 @@ void main() {
       );
       // The five tied rows walk in — none skipped, none duplicated.
       expect(earlier.map((m) => m.id), ['m0', 'm1', 'm2', 'm3', 'm4']);
-      expect(await cache.messageCount('c1', beforeCreatedAtMs: 5000, beforeId: 'm5'), 5);
+      expect(
+        await cache.messageCount('c1', beforeCreatedAtMs: 5000, beforeId: 'm5'),
+        5,
+      );
       expect(
         await cache.messageCount('c1'),
         55,
@@ -146,26 +154,28 @@ void main() {
       expect(cubit.state.messages.first.body, 'body 70');
     });
 
-    test('loadEarlierMessages prepends pages until the head is loaded',
-        () async {
-      for (var i = 0; i < 120; i++) {
-        await cache.upsertMessage(_msg(i));
-      }
-      await cubit.select('c1');
-      await cubit.loadEarlierMessages();
-      expect(cubit.state.messages, hasLength(100));
-      expect(cubit.state.messages.first.body, 'body 20');
-      expect(cubit.state.hasEarlierMessages, isTrue);
+    test(
+      'loadEarlierMessages prepends pages until the head is loaded',
+      () async {
+        for (var i = 0; i < 120; i++) {
+          await cache.upsertMessage(_msg(i));
+        }
+        await cubit.select('c1');
+        await cubit.loadEarlierMessages();
+        expect(cubit.state.messages, hasLength(100));
+        expect(cubit.state.messages.first.body, 'body 20');
+        expect(cubit.state.hasEarlierMessages, isTrue);
 
-      await cubit.loadEarlierMessages();
-      expect(cubit.state.messages, hasLength(120));
-      expect(cubit.state.messages.first.body, 'body 0');
-      expect(cubit.state.hasEarlierMessages, isFalse);
+        await cubit.loadEarlierMessages();
+        expect(cubit.state.messages, hasLength(120));
+        expect(cubit.state.messages.first.body, 'body 0');
+        expect(cubit.state.hasEarlierMessages, isFalse);
 
-      // Head reached: further calls are a no-op.
-      await cubit.loadEarlierMessages();
-      expect(cubit.state.messages, hasLength(120));
-    });
+        // Head reached: further calls are a no-op.
+        await cubit.loadEarlierMessages();
+        expect(cubit.state.messages, hasLength(120));
+      },
+    );
 
     test('a short thread never offers load-more', () async {
       for (var i = 0; i < 3; i++) {
@@ -254,40 +264,42 @@ void main() {
       }
     });
 
-    test('select race: a slow open never overwrites a newer selection',
-        () async {
-      for (var i = 0; i < 3; i++) {
-        await cache.upsertMessage(
-          MessageEntity(
-            id: 'a$i',
-            conversationId: 'c1',
-            companyId: 'group',
-            senderId: 'cust-1',
-            senderRole: 'customer',
-            senderName: 'Mustafa',
-            body: 'slow $i',
-            createdAt: (i + 1) * 1000,
-          ),
+    test(
+      'select race: a slow open never overwrites a newer selection',
+      () async {
+        for (var i = 0; i < 3; i++) {
+          await cache.upsertMessage(
+            MessageEntity(
+              id: 'a$i',
+              conversationId: 'c1',
+              companyId: 'group',
+              senderId: 'cust-1',
+              senderRole: 'customer',
+              senderName: 'Mustafa',
+              body: 'slow $i',
+              createdAt: (i + 1) * 1000,
+            ),
+          );
+        }
+        final gatedCache = _GatedPageCache(db, cache, gateSelect: true);
+        final cubit2 = ChatInboxCubit(gatedCache);
+        addTearDown(cubit2.close);
+
+        final slow = cubit2.select('c1'); // parks on the gate
+        await Future<void>.delayed(Duration.zero);
+        await cubit2.select('c2'); // fast open of an empty thread
+        expect(cubit2.state.selectedId, 'c2');
+
+        gatedCache.release('c1'); // the stale page resolves NOW
+        await slow;
+        expect(cubit2.state.selectedId, 'c2');
+        expect(
+          cubit2.state.messages,
+          isEmpty,
+          reason: 'thread B must never render thread A\'s messages',
         );
-      }
-      final gatedCache = _GatedPageCache(db, cache, gateSelect: true);
-      final cubit2 = ChatInboxCubit(gatedCache);
-      addTearDown(cubit2.close);
-
-      final slow = cubit2.select('c1'); // parks on the gate
-      await Future<void>.delayed(Duration.zero);
-      await cubit2.select('c2'); // fast open of an empty thread
-      expect(cubit2.state.selectedId, 'c2');
-
-      gatedCache.release('c1'); // the stale page resolves NOW
-      await slow;
-      expect(cubit2.state.selectedId, 'c2');
-      expect(
-        cubit2.state.messages,
-        isEmpty,
-        reason: 'thread B must never render thread A\'s messages',
-      );
-    });
+      },
+    );
 
     test('loadEarlier race: a slow earlier page never lands in another '
         'thread', () async {
@@ -347,8 +359,7 @@ class _GatedPageCache extends ChatCache {
     String? beforeId,
   }) async {
     final parked =
-        conversationId == 'c1' &&
-        (beforeCreatedAtMs != null || gateSelect);
+        conversationId == 'c1' && (beforeCreatedAtMs != null || gateSelect);
     if (parked) {
       await _gates.putIfAbsent(conversationId, Completer.new).future;
     }

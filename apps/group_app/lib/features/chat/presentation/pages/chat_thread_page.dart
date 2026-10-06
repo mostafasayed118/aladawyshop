@@ -96,16 +96,14 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
                                   icon: const Icon(
                                     Icons.keyboard_double_arrow_up_rounded,
                                   ),
-                                  onPressed: () =>
-                                      context
-                                          .read<ChatInboxCubit>()
-                                          .loadEarlierMessages(),
+                                  onPressed: () => context
+                                      .read<ChatInboxCubit>()
+                                      .loadEarlierMessages(),
                                 ),
                         );
                       }
-                      final m = state.messages[state.hasEarlierMessages
-                          ? i - 1
-                          : i];
+                      final m =
+                          state.messages[state.hasEarlierMessages ? i - 1 : i];
                       return MessageBubble(message: m);
                     },
                   );

@@ -80,34 +80,34 @@ void main() {
       expect(cubit.state.identity, _identity);
     });
 
-    test('signIn failure → failure carries the failure CODE (no text)', () async {
-      final cubit = ChatAuthCubit(
-        _FakeGateway(
-          loginHandler: () => const Left(
-            AuthFailure(
-              'auth.invalid_credentials',
-              code: AuthErrorCode.invalidCredentials,
-            ),
-          ),
-        ),
-      );
-      await cubit.signIn('c@test.dev', 'bad');
-      expect(cubit.state.status, ChatAuthStatus.failure);
-      expect(cubit.state.code, AuthErrorCode.invalidCredentials);
-      expect(cubit.state.identity, isNull);
-    });
-
     test(
-      'signIn demo-fallback null identity → networkFallback code',
+      'signIn failure → failure carries the failure CODE (no text)',
       () async {
         final cubit = ChatAuthCubit(
-          _FakeGateway(loginHandler: () => const Right(null)),
+          _FakeGateway(
+            loginHandler: () => const Left(
+              AuthFailure(
+                'auth.invalid_credentials',
+                code: AuthErrorCode.invalidCredentials,
+              ),
+            ),
+          ),
         );
-        await cubit.signIn('x@y.z', 'pw');
+        await cubit.signIn('c@test.dev', 'bad');
         expect(cubit.state.status, ChatAuthStatus.failure);
-        expect(cubit.state.code, AuthErrorCode.networkFallback);
+        expect(cubit.state.code, AuthErrorCode.invalidCredentials);
+        expect(cubit.state.identity, isNull);
       },
     );
+
+    test('signIn demo-fallback null identity → networkFallback code', () async {
+      final cubit = ChatAuthCubit(
+        _FakeGateway(loginHandler: () => const Right(null)),
+      );
+      await cubit.signIn('x@y.z', 'pw');
+      expect(cubit.state.status, ChatAuthStatus.failure);
+      expect(cubit.state.code, AuthErrorCode.networkFallback);
+    });
 
     test(
       'signUp needing confirmation → verifyEmail with pending email',
@@ -183,10 +183,7 @@ void main() {
           ),
           sessionBoundary: _FakeBoundary(null),
         );
-        final result = await gateway.login(
-          email: 'c@test.dev',
-          password: 'pw',
-        );
+        final result = await gateway.login(email: 'c@test.dev', password: 'pw');
         expect(
           result.fold((f) => f.code, (_) => null),
           AuthErrorCode.networkFallback,
@@ -272,30 +269,36 @@ void main() {
 
       tearDown(() => AdawyLog.sink = const DeveloperLogSink());
 
-      test('networkFallback failure → warning logged + UNREWRAPPED pass-through', () async {
-        final gateway = AuthRepositoryChatAuthGateway(
-          sharedRepository: _FakeAuthRepository(
-            loginResult: const Left(
-              AuthFailure(
-                'auth.network_fallback',
-                code: AuthErrorCode.networkFallback,
+      test(
+        'networkFallback failure → warning logged + UNREWRAPPED pass-through',
+        () async {
+          final gateway = AuthRepositoryChatAuthGateway(
+            sharedRepository: _FakeAuthRepository(
+              loginResult: const Left(
+                AuthFailure(
+                  'auth.network_fallback',
+                  code: AuthErrorCode.networkFallback,
+                ),
               ),
             ),
-          ),
-          sessionBoundary: _FakeBoundary(null),
-        );
-        final result = await gateway.login(email: 'c@test.dev', password: 'pw');
-        expect(
-          result.fold((f) => f.message, (_) => ''),
-          'auth.network_fallback',
-        );
-        expect(captured.single.level, AdawyLogLevel.warning);
-        expect(captured.single.context, 'group.chat_auth_gateway');
-        expect(
-          captured.single.message,
-          contains('code=${AuthErrorCode.networkFallback.name}'),
-        );
-      });
+            sessionBoundary: _FakeBoundary(null),
+          );
+          final result = await gateway.login(
+            email: 'c@test.dev',
+            password: 'pw',
+          );
+          expect(
+            result.fold((f) => f.message, (_) => ''),
+            'auth.network_fallback',
+          );
+          expect(captured.single.level, AdawyLogLevel.warning);
+          expect(captured.single.context, 'group.chat_auth_gateway');
+          expect(
+            captured.single.message,
+            contains('code=${AuthErrorCode.networkFallback.name}'),
+          );
+        },
+      );
 
       test('demo-gate branch (no real session) → warning logged', () async {
         final gateway = AuthRepositoryChatAuthGateway(
