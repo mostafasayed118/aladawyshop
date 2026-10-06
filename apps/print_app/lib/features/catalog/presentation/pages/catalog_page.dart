@@ -35,44 +35,24 @@ class _CatalogView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final scheme = Theme.of(context).colorScheme;
     // Structural decision (drawer vs sidebar) is a WINDOW decision — the
-    // grid itself re-resolves from its local width below.
+    // grid itself re-resolves from its local width below. The shell owns
+    // the sidebar/drawer placements; the inline filters ride the content
+    // on every non-desktop window (pack lift, tree-identical).
     final window = AppBreakpoints.windowOf(MediaQuery.sizeOf(context).width);
-    final sidebar = window == WindowSize.desktop;
-    final drawer = window == WindowSize.tablet;
-    return Scaffold(
-      appBar: AdawyAppBar(
-        title: str.printNavCatalog,
-        actions: [
-          if (drawer)
-            Builder(
-              builder: (drawerContext) => IconButton(
-                tooltip: str.printFilters,
-                icon: const Icon(Icons.tune_rounded),
-                onPressed: () => Scaffold.of(drawerContext).openEndDrawer(),
-              ),
-            ),
-        ],
-      ),
-      endDrawer: drawer
-          ? Drawer(child: SafeArea(child: _FiltersPanel(inPanel: true)))
-          : null,
-      body: sidebar
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(width: 280, child: _FiltersPanel(inPanel: true)),
-                VerticalDivider(width: 1, color: scheme.outlineVariant),
-                const Expanded(child: _ResultsGrid()),
-              ],
-            )
+    final desktop = window == WindowSize.desktop;
+    return AdawyCatalogShell(
+      appBar: AdawyAppBar(title: str.printNavCatalog),
+      filters: (_) => const _FiltersPanel(inPanel: true),
+      content: desktop
+          ? const _ResultsGrid()
           : const Column(
               children: [
                 _FiltersPanel(inPanel: false),
                 Expanded(child: _ResultsGrid()),
               ],
             ),
+      tuneTooltip: str.printFilters,
     );
   }
 }
@@ -170,7 +150,15 @@ class _ResultsGrid extends StatelessWidget {
     return BlocBuilder<PrintCatalogCubit, PrintCatalogState>(
       builder: (context, state) {
         if (state.results.isEmpty) {
-          return AdawyNotFoundView(message: context.str.printNoResults);
+          // R2 empty state: shared-kit adoption mirroring pack — the
+          // noResults copy stays caller-owned (print getter); the CTA
+          // clears the active search/category filters.
+          return AdawyEmptyState(
+            title: context.str.printNoResults,
+            icon: Icons.search_off_rounded,
+            actionLabel: context.str.commonEmptyCta,
+            onAction: () => context.read<PrintCatalogCubit>().reset(),
+          );
         }
         return LayoutBuilder(
           builder: (context, constraints) => GridView.builder(
