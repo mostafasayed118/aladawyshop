@@ -73,6 +73,30 @@ class ChatCache {
   Future<List<ChatConversation>> conversations() =>
       db.select(db.chatConversations).get();
 
+  /// GROUP-BADGE: live unread counts per conversation — conversation id →
+  /// count of customer messages newer than the conversation's
+  /// staff_last_read_at (epoch-ms; a NULL stamp counts every customer
+  /// message). ONE watch query, readsFrom covers both chat tables so any
+  /// message insert or conversation read-stamp update re-emits. Conversations
+  /// with zero unread are ABSENT from the map (not zero-valued) — the nav
+  /// badge sums the map and hides itself on an empty/zero sum.
+  Stream<Map<String, int>> watchUnreadCounts() {
+    final query = db.customSelect(
+      'SELECT m.conversation_id AS cid, COUNT(*) AS unread '
+      'FROM chat_messages m '
+      'JOIN chat_conversations c ON c.id = m.conversation_id '
+      "WHERE m.sender_role = 'customer' AND "
+      '(c.staff_last_read_at IS NULL OR m.created_at > c.staff_last_read_at) '
+      'GROUP BY m.conversation_id',
+      readsFrom: {db.chatMessages, db.chatConversations},
+    );
+    return query.watch().map(
+      (rows) => {
+        for (final row in rows) row.read<String>('cid'): row.read<int>('unread'),
+      },
+    );
+  }
+
   /// UX3b: the latest message per conversation — ONE query. Each row is
   /// pinned to its conversation's newest (created_at, id) by the correlated
   /// subquery (the same composite total order [messagesPage] uses; the

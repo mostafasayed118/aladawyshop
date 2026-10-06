@@ -10,6 +10,7 @@ import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/catalog/presentation/pages/pack_product_detail_page.dart';
 import '../../features/catalog/presentation/pages/shop_item_detail_page.dart';
+import '../../features/chat/data/chat_cache.dart';
 import '../../features/chat/presentation/pages/chat_page.dart';
 import '../../features/chat/presentation/pages/chat_thread_page.dart';
 import '../../features/companies/presentation/pages/companies_page.dart';
@@ -164,26 +165,43 @@ class _GroupShell extends StatelessWidget {
     final str = context.str;
     return Scaffold(
       body: shell,
-      bottomNavigationBar: AdawyBottomNav(
-        currentIndex: shell.currentIndex,
-        onTap: (i) => _onDestinationSelected(context, i),
-        destinations: [
-          AdawyNavDestination(
-            icon: Icons.home_outlined,
-            selectedIcon: Icons.home_rounded,
-            label: str.groupNavHome,
-          ),
-          AdawyNavDestination(
-            icon: Icons.apartment_outlined,
-            selectedIcon: Icons.apartment_rounded,
-            label: str.groupNavCompanies,
-          ),
-          AdawyNavDestination(
-            icon: Icons.chat_bubble_outline_rounded,
-            selectedIcon: Icons.chat_bubble_rounded,
-            label: str.groupNavChat,
-          ),
-        ],
+      // GROUP-BADGE: StreamBuilder scopes the unread rebuild to the nav bar
+      // ONLY — the shell body (IndexedStack branches) never rebuilds on
+      // unread changes. Signed-out state yields an empty map from the cache
+      // (per-device, cleared on sign-out) so the badge is simply absent.
+      bottomNavigationBar: StreamBuilder<Map<String, int>>(
+        stream: sl<ChatCache>().watchUnreadCounts(),
+        initialData: const {},
+        builder: (context, snapshot) {
+          final total = snapshot.data?.values.fold<int>(
+            0,
+            (sum, n) => sum + n,
+          );
+          return AdawyBottomNav(
+            currentIndex: shell.currentIndex,
+            onTap: (i) => _onDestinationSelected(context, i),
+            destinations: [
+              AdawyNavDestination(
+                icon: Icons.home_outlined,
+                selectedIcon: Icons.home_rounded,
+                label: str.groupNavHome,
+              ),
+              AdawyNavDestination(
+                icon: Icons.apartment_outlined,
+                selectedIcon: Icons.apartment_rounded,
+                label: str.groupNavCompanies,
+              ),
+              AdawyNavDestination(
+                icon: Icons.chat_bubble_outline_rounded,
+                selectedIcon: Icons.chat_bubble_rounded,
+                label: str.groupNavChat,
+                // null when 0 — AdawyNavDestination renders the badge only
+                // when != null && > 0; pass null, never 0.
+                badge: total != null && total > 0 ? total : null,
+              ),
+            ],
+          );
+        },
       ),
     );
   }
