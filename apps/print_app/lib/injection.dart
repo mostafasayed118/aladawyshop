@@ -6,6 +6,8 @@ import 'features/admin/data/print_admin_auth.dart';
 import 'features/admin/data/print_admin_repository.dart';
 import 'features/builder/data/print_api_client.dart';
 import 'features/builder/data/print_quote_repository.dart';
+import 'features/notifications/data/print_notifications_repository.dart';
+import 'features/notifications/presentation/cubit/print_notifications_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -63,5 +65,25 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
       ),
       tokenProvider: () => sl<PrintAdminAuth>().accessToken(),
     ),
+  );
+  // NOTIF 2B-3: the live-read admin notification inbox — ONE repository
+  // (house PostgREST shape, own /rest/v1 Dio mirroring the admin repo
+  // above) + ONE cubit lazily shared by the About bell and the pushed
+  // /notifications center via BlocProvider.value (a get_it lazySingleton
+  // is the single instance). Token rides the SAME PrintAdminAuth
+  // accessToken tear-off as the admin repo (line-64 pattern).
+  sl.registerLazySingleton<PrintNotificationsRepository>(
+    () => PrintNotificationsRepository(
+      dio: DioFactory.create(
+        company: sl<CompanyConfig>(),
+        secureStorage: sl<SecureStorageService>(),
+        baseUrl: '${sl<SupabaseConfig>().url}/rest/v1',
+        apiKey: sl<SupabaseConfig>().anonKey,
+      ),
+      tokenProvider: () => sl<PrintAdminAuth>().accessToken(),
+    ),
+  );
+  sl.registerLazySingleton<PrintNotificationsCubit>(
+    () => PrintNotificationsCubit(repository: sl<PrintNotificationsRepository>()),
   );
 }

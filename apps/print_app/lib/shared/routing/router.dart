@@ -14,6 +14,8 @@ import '../../features/builder/presentation/pages/print_builder_screen.dart';
 import '../../features/catalog/presentation/pages/catalog_page.dart';
 import '../../features/catalog/presentation/pages/product_detail_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/notifications/presentation/cubit/print_notifications_cubit.dart';
+import '../../features/notifications/presentation/pages/print_notifications_page.dart';
 import '../../injection.dart';
 
 /// App shell: [AdawyBottomNav] over an IndexedStack (tab state kept).
@@ -81,6 +83,20 @@ GoRouter buildPrintRouter() => GoRouter(
         PrintAdminQuotesScreen(
           repo: sl<PrintAdminRepository>(),
           auth: sl<PrintAdminAuth>(),
+        ),
+      ),
+    ),
+    // NOTIF 2B-3: the admin notification center — pushed TOP-LEVEL too
+    // (the /admin precedent, not a shell branch), riding the SAME app-level
+    // cubit singleton the About bell shares (BlocProvider.value over the
+    // get_it lazySingleton).
+    GoRoute(
+      path: '/notifications',
+      pageBuilder: (_, s) => pushTransition(
+        s,
+        BlocProvider.value(
+          value: sl<PrintNotificationsCubit>(),
+          child: const PrintNotificationsPage(),
         ),
       ),
     ),
