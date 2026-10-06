@@ -32,8 +32,7 @@ void main() {
   test('resolves with obviously-fake define values (no secrets in tests)', () {
     const c = SupabaseConfig(
       url: 'https://fake.example',
-      anonKey:
-          'fake-anon-key-not-a-real-jwt-0123456789abcdef-0123456789abcdef',
+      anonKey: 'fake-anon-key-not-a-real-jwt-0123456789abcdef-0123456789abcdef',
     );
     expect(c.url, 'https://fake.example');
     expect(c.anonKey, isNot(contains('supabase.co')));

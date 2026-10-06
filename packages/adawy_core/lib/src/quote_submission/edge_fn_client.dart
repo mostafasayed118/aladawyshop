@@ -34,16 +34,20 @@ class EdgeFnClient {
     config: config ?? SupabaseConfig.resolve(),
   );
 
-  EdgeFnClient._(this.path, {required CompanyConfig company, Dio? dio, required SupabaseConfig config})
-    : _dio =
-          dio ??
-          DioFactory.create(
-            company: company,
-            secureStorage: SecureStorageService(),
-            baseUrl: '${config.url}/functions/v1',
-            apiKey: config.anonKey,
-          ),
-      _config = config;
+  EdgeFnClient._(
+    this.path, {
+    required CompanyConfig company,
+    Dio? dio,
+    required SupabaseConfig config,
+  }) : _dio =
+           dio ??
+           DioFactory.create(
+             company: company,
+             secureStorage: SecureStorageService(),
+             baseUrl: '${config.url}/functions/v1',
+             apiKey: config.anonKey,
+           ),
+       _config = config;
 
   /// Function route with the leading slash, e.g. `/pack-quote`.
   final String path;

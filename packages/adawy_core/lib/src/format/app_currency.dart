@@ -22,7 +22,16 @@ class AppCurrency {
   static const AppCurrency en = AppCurrency(AppCurrencyLocale.en);
 
   static const List<String> _arDigits = [
-    '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩',
+    '٠',
+    '١',
+    '٢',
+    '٣',
+    '٤',
+    '٥',
+    '٦',
+    '٧',
+    '٨',
+    '٩',
   ];
 
   /// Formats [v] as localized EGP money.

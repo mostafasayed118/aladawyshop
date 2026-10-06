@@ -9,10 +9,7 @@ void main() {
   test('boot without defines and without override throws (fail-closed)', () {
     // Stock `flutter test` compiles WITHOUT defines — exactly what a bare
     // build sees: initCoreDI MUST throw instead of composing an empty config.
-    expect(
-      () => initCoreDI('print'),
-      throwsStateError,
-    );
+    expect(() => initCoreDI('print'), throwsStateError);
   });
 
   test('override seam wires the injected config', () async {
@@ -28,14 +25,8 @@ void main() {
   });
 
   test('non-slug companyId throws at startup (typo fails fast)', () {
-    expect(
-      () => initCoreDI('Print'),
-      throwsArgumentError,
-    );
-    expect(
-      () => initCoreDI(''),
-      throwsArgumentError,
-    );
+    expect(() => initCoreDI('Print'), throwsArgumentError);
+    expect(() => initCoreDI(''), throwsArgumentError);
   });
 
   test('dio carries the Edge Functions base URL from the config', () async {

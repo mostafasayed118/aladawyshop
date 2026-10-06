@@ -26,12 +26,20 @@ void main() {
     });
 
     test('valid coupon before its expiry instant -> Right', () {
-      final r = resolveCoupon('SUMMER25', book: book, now: DateTime.utc(2026, 9, 30));
+      final r = resolveCoupon(
+        'SUMMER25',
+        book: book,
+        now: DateTime.utc(2026, 9, 30),
+      );
       expect(r.isRight(), isTrue);
     });
 
     test('coupon at its expiry instant -> expired (boundary inclusive)', () {
-      final r = resolveCoupon('SUMMER25', book: book, now: DateTime.utc(2026, 10, 1));
+      final r = resolveCoupon(
+        'SUMMER25',
+        book: book,
+        now: DateTime.utc(2026, 10, 1),
+      );
       expect(leftValue(r), CouponRejection.expired);
     });
 
@@ -61,7 +69,9 @@ void main() {
     });
 
     test('64-char code passes the length cap', () {
-      final ok = <String, CouponOffer>{'A' * 64: const CouponOffer(amountOff: 1)};
+      final ok = <String, CouponOffer>{
+        'A' * 64: const CouponOffer(amountOff: 1),
+      };
       expect(resolveCoupon('A' * 64, book: ok, now: now).isRight(), isTrue);
     });
 
@@ -86,7 +96,9 @@ void main() {
     });
 
     test('registered offer with non-positive amount -> malformed data', () {
-      final bad = <String, CouponOffer>{'FREE': const CouponOffer(amountOff: 0)};
+      final bad = <String, CouponOffer>{
+        'FREE': const CouponOffer(amountOff: 0),
+      };
       expect(
         leftValue(resolveCoupon('FREE', book: bad, now: now)),
         CouponRejection.malformed,
@@ -118,14 +130,17 @@ void main() {
       expect(t.total, 105);
     });
 
-    test('coupon larger than the gross caps at the gross — total 0, never negative', () {
-      final t = computeTotals(
-        subtotal: 30,
-        coupon: const Coupon(code: 'FIFTY', amountOff: 50),
-      );
-      expect(t.discount, 30);
-      expect(t.total, 0);
-    });
+    test(
+      'coupon larger than the gross caps at the gross — total 0, never negative',
+      () {
+        final t = computeTotals(
+          subtotal: 30,
+          coupon: const Coupon(code: 'FIFTY', amountOff: 50),
+        );
+        expect(t.discount, 30);
+        expect(t.total, 0);
+      },
+    );
 
     test('cap covers the fee too — discount never inverts the net', () {
       final t = computeTotals(

@@ -9,16 +9,17 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   RequestOptions ro(String path) => RequestOptions(path: path);
 
-  DioException dioEx({
-    required DioExceptionType type,
-    int? statusCode,
-  }) => DioException(
-    requestOptions: ro('/print-quote'),
-    type: type,
-    response: statusCode == null
-        ? null
-        : Response<void>(requestOptions: ro('/print-quote'), statusCode: statusCode),
-  );
+  DioException dioEx({required DioExceptionType type, int? statusCode}) =>
+      DioException(
+        requestOptions: ro('/print-quote'),
+        type: type,
+        response: statusCode == null
+            ? null
+            : Response<void>(
+                requestOptions: ro('/print-quote'),
+                statusCode: statusCode,
+              ),
+      );
 
   group('edgeSubmitErrorCode', () {
     test('422 → rejected (validation/honeypot)', () {
@@ -41,41 +42,38 @@ void main() {
 
     test('connectionError with NO response → network', () {
       expect(
-        edgeSubmitErrorCode(
-          dioEx(type: DioExceptionType.connectionError),
-        ),
+        edgeSubmitErrorCode(dioEx(type: DioExceptionType.connectionError)),
         EdgeSubmitErrorCode.network,
       );
     });
 
     test('connectionTimeout with NO response → network', () {
       expect(
-        edgeSubmitErrorCode(
-          dioEx(type: DioExceptionType.connectionTimeout),
-        ),
+        edgeSubmitErrorCode(dioEx(type: DioExceptionType.connectionTimeout)),
         EdgeSubmitErrorCode.network,
       );
     });
 
     test('receiveTimeout → network', () {
       expect(
-        edgeSubmitErrorCode(
-          dioEx(type: DioExceptionType.receiveTimeout),
-        ),
+        edgeSubmitErrorCode(dioEx(type: DioExceptionType.receiveTimeout)),
         EdgeSubmitErrorCode.network,
       );
     });
 
-    test('status codes win over the exception type (429 via cancel-ish type)', () {
-      // A limiter 429 may arrive wrapped in a non-badResponse type — the
-      // explicit status check must fire first.
-      expect(
-        edgeSubmitErrorCode(
-          dioEx(type: DioExceptionType.unknown, statusCode: 429),
-        ),
-        EdgeSubmitErrorCode.rateLimited,
-      );
-    });
+    test(
+      'status codes win over the exception type (429 via cancel-ish type)',
+      () {
+        // A limiter 429 may arrive wrapped in a non-badResponse type — the
+        // explicit status check must fire first.
+        expect(
+          edgeSubmitErrorCode(
+            dioEx(type: DioExceptionType.unknown, statusCode: 429),
+          ),
+          EdgeSubmitErrorCode.rateLimited,
+        );
+      },
+    );
 
     test('400 badResponse (response present, not 422/429) → server', () {
       expect(

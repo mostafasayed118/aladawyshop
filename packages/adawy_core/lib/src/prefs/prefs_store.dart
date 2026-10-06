@@ -82,8 +82,7 @@ class _StringAccess extends _PrefsAccess<String> {
   const _StringAccess();
 
   @override
-  String? read(SharedPreferences prefs, String key) =>
-      prefs.getString(key);
+  String? read(SharedPreferences prefs, String key) => prefs.getString(key);
 
   @override
   Future<void> write(SharedPreferences prefs, String key, String value) =>
@@ -131,9 +130,6 @@ class _StringListAccess extends _PrefsAccess<List<String>> {
       prefs.getStringList(key);
 
   @override
-  Future<void> write(
-    SharedPreferences prefs,
-    String key,
-    List<String> value,
-  ) => prefs.setStringList(key, value);
+  Future<void> write(SharedPreferences prefs, String key, List<String> value) =>
+      prefs.setStringList(key, value);
 }
