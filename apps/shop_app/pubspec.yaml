@@ -45,6 +45,11 @@ dependencies:
   # the exact package/version group_app's chat socket already uses
   # (deliberately NOT supabase_flutter; the monorepo carries none anywhere).
   realtime_client: ^2.13.0
+  # 2C-2 (owner grant 2026-10-07, shop_app ONLY): FCM device registration —
+  # the app becomes KNOWN to the server (register/unregister token RPCs);
+  # NO message sending here (2C-3). Newest resolvable at task time.
+  firebase_core: ^4.15.0
+  firebase_messaging: ^16.7.0
 
 dev_dependencies:
   flutter_test:

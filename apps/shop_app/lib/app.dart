@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -5,9 +7,40 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'injection.dart';
+import 'features/notifications/data/fcm_registration_service.dart';
 import 'features/notifications/presentation/cubit/notifications_cubit.dart';
+import 'shared/auth/shop_auth_uid.dart';
 import 'shared/locale/locale_cubit.dart';
 import 'shared/routing/router.dart';
+
+/// 2C-2 session-triggered start — resolves the FCM service ONLY behind a
+/// real Supabase session: false (demo gate / signed out) and a THROWN
+/// storage read (flutter tests have no platform channels) both return
+/// before `sl<FcmRegistrationService>()` is ever resolved — the service is
+/// never constructed, so no firebase channel is touched there.
+Future<void> startFcmRegistration() async {
+  try {
+    if (!await sl<ShopAuthUid>().hasSupabaseSession()) return;
+  } catch (_) {
+    return; // storage unavailable = signed-out posture (tests / desktop)
+  }
+  try {
+    await sl<FcmRegistrationService>().start();
+  } catch (_) {
+    // start() catches internally; this belt-and-braces keeps a registration
+    // hiccup from ever crashing the boot path.
+  }
+}
+
+/// 2C-2 sign-out trigger — best-effort unregister; on a never-started
+/// service this is a no-op (stop() checks `_active` before anything).
+Future<void> stopFcmRegistration() async {
+  try {
+    await sl<FcmRegistrationService>().stop();
+  } catch (_) {
+    // Teardown must never crash the app either.
+  }
+}
 
 /// CQ-08: the T13 demo-controls flag never landed (no DemoControlsScope in
 /// the tree) — dead `_ar` + stale ignore deleted.
@@ -21,35 +54,53 @@ class ShopApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<AuthCubit>(),
-      // NOTIF N-UI: the notifications cubit lives ABOVE the router — the
-      // pushed /notifications center is OUTSIDE the shell subtree, so a
-      // shell-level provider could not serve it; one app-run instance
-      // serves both the tab bells and the center (BlocProvider closes it on
-      // dispose). load() on create: cache-first, silent no-op while signed
-      // out (no token → zero fetch, realtime never starts — the N-DATA
-      // gate); the center's on-open load() is the post-login catch-up.
-      child: BlocProvider(
-        create: (_) => sl<NotificationsCubit>()..load(),
+      // 2C-2: session acquire → (re)register the device token; sign-out
+      // (the ONLY transition back to `initial`) → unregister. Boot itself
+      // is handled once inside the notifications provider's create below.
+      child: BlocListener<AuthCubit, AuthState>(
+        listener: (context, state) {
+          if (state.status == AuthStatus.authenticated) {
+            unawaited(startFcmRegistration());
+          } else if (state.status == AuthStatus.initial) {
+            unawaited(stopFcmRegistration());
+          }
+        },
+        // NOTIF N-UI: the notifications cubit lives ABOVE the router — the
+        // pushed /notifications center is OUTSIDE the shell subtree, so a
+        // shell-level provider could not serve it; one app-run instance
+        // serves both the tab bells and the center (BlocProvider closes it on
+        // dispose). load() on create: cache-first, silent no-op while signed
+        // out (no token → zero fetch, realtime never starts — the N-DATA
+        // gate); the center's on-open load() is the post-login catch-up.
+        // 2C-2 boot start rides this same create: ONE time at boot —
+        // registers when a session already exists (warm restart); a
+        // signed-out/demo boot (and every widget test) resolves nothing.
         child: BlocProvider(
-          create: (_) => sl<LocaleCubit>()..seed(),
-          child: BlocBuilder<LocaleCubit, Locale>(
-            builder: (context, locale) => MaterialApp.router(
-              title: 'AlAdawy Shop',
-              debugShowCheckedModeBanner: false,
-              // CATALOG-UX round 3: the boot draft-restore snackbar shows
-              // through this root scope — it fires from the router before any
-              // page mounts.
-              scaffoldMessengerKey: rootScaffoldMessengerKey,
-              theme: AppTheme.light(),
-              darkTheme: AppTheme.dark(),
-              locale: locale,
-              supportedLocales: const [Locale('ar'), Locale('en')],
-              localizationsDelegates: const [
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              routerConfig: buildShopRouter(),
+          create: (_) {
+            unawaited(startFcmRegistration());
+            return sl<NotificationsCubit>()..load();
+          },
+          child: BlocProvider(
+            create: (_) => sl<LocaleCubit>()..seed(),
+            child: BlocBuilder<LocaleCubit, Locale>(
+              builder: (context, locale) => MaterialApp.router(
+                title: 'AlAdawy Shop',
+                debugShowCheckedModeBanner: false,
+                // CATALOG-UX round 3: the boot draft-restore snackbar shows
+                // through this root scope — it fires from the router before any
+                // page mounts.
+                scaffoldMessengerKey: rootScaffoldMessengerKey,
+                theme: AppTheme.light(),
+                darkTheme: AppTheme.dark(),
+                locale: locale,
+                supportedLocales: const [Locale('ar'), Locale('en')],
+                localizationsDelegates: const [
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                routerConfig: buildShopRouter(),
+              ),
             ),
           ),
         ),

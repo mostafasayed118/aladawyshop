@@ -20,6 +20,8 @@ import 'data/repositories/quote_pull_applier.dart';
 import 'data/database/seed.dart';
 import 'features/quote/presentation/cubit/cart_cubit.dart';
 import 'features/quote/services/coupon_catalog.dart';
+import 'features/notifications/data/fcm_registration_service.dart';
+import 'features/notifications/data/fcm_token_transport.dart';
 import 'features/notifications/data/notifications_cache.dart';
 import 'features/notifications/data/notifications_realtime_service.dart';
 import 'features/notifications/data/notifications_repository.dart';
@@ -282,6 +284,28 @@ Future<void> initDI({
       realtime: sl<NotificationsRealtimeService>(),
       resolveUid: sl<ShopAuthUid>().uid,
       resolveToken: sl<ShopAuthUid>().memberJwt,
+    ),
+  );
+  // 2C-2: FCM device registration — the transport rides the SAME shared Dio
+  // (PostgREST RPCs from the 2C-1 migration); the service rides the SAME
+  // ShopAuthUid tear-offs as every other feature. Lazy in BOTH senses:
+  // get_it lazy AND the boot trigger (app.dart) resolves the service only
+  // behind a REAL session — signed-out/demo (and every widget test, where
+  // the storage read throws) never construct it, so no firebase channel is
+  // touched there. The RPC paths live on the transport (FcmRpcPaths) —
+  // ShopEndpoints is outside 2C-2's ownership scope.
+  sl.registerLazySingleton<FcmTokenTransport>(
+    () => DioFcmTokenTransport(
+      dio: sl<Dio>(),
+      anonKey: sl<SupabaseConfig>().anonKey,
+    ),
+  );
+  sl.registerLazySingleton(
+    () => FcmRegistrationService(
+      transport: sl<FcmTokenTransport>(),
+      hasSupabaseSession: sl<ShopAuthUid>().hasSupabaseSession,
+      resolveToken: sl<ShopAuthUid>().memberJwt,
+      companyId: sl<CompanyConfig>().companyId,
     ),
   );
   // Sync UI stack (§8 + §3 triggers). SYNC-LIVE-HARDEN: release builds get

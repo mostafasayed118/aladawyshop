@@ -1,5 +1,8 @@
 plugins {
     id("com.android.application")
+    // 2C-2: FCM device registration — consumes android/app/google-services.json
+    // (never committed; see the root .gitignore).
+    id("com.google.gms.google-services")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
