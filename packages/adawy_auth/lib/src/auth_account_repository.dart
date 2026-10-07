@@ -21,11 +21,8 @@ extension AccountRepository on AuthRepository {
     final backend = auth;
     final accessToken = backend == null ? null : await store.token();
     if (backend == null || accessToken == null || accessToken.isEmpty) {
-      return const Left(
-        AuthFailure(
-          'auth.passkey_no_session',
-          code: AuthErrorCode.accountUpdateFailed,
-        ),
+      return Left(
+        AuthFailure('auth.passkey_no_session', code: failCode),
       );
     }
     try {
@@ -114,20 +111,19 @@ extension AccountRepository on AuthRepository {
   );
 
   /// Best-effort SERVER-side revoke of the real session (POST
-  /// /auth/v1/logout inside the client). AuthCubit.logout fires this
-  /// fire-and-forget BEFORE store.clear(): the local sign-out (clear +
-  /// initial emit) must never be blocked or delayed by the network, while
-  /// the revoke still reads a LIVE token from storage. NEVER THROWS —
-  /// storage/backend surprises collapse to a no-op.
-  Future<void> signOutServer() async {
+  /// /auth/v1/logout inside the client). TOKEN-IN-HAND contract: the caller
+  /// (AuthCubit.logout) reads the live token BEFORE its store.clear() and
+  /// hands it over — this method NEVER touches storage, so the racing wipe
+  /// can no longer starve the revoke. A null/empty token (nothing to
+  /// revoke), the demo-gate `demo_jwt_` prefix (not a JWT), or a null
+  /// backend (demo build) = a silent no-op. NEVER THROWS — backend
+  /// surprises collapse to a no-op.
+  Future<void> signOutServer({String? token}) async {
     try {
       final backend = auth;
-      // A REAL session only: the demo-gate token is not a JWT and there is
-      // nothing server-side to revoke for it.
-      if (backend == null || !await store.isSupabaseSession()) return;
-      final accessToken = await store.token();
-      if (accessToken == null || accessToken.isEmpty) return;
-      await backend.signOut(accessToken: accessToken);
+      if (backend == null || token == null || token.isEmpty) return;
+      if (token.startsWith('demo_jwt_')) return;
+      await backend.signOut(accessToken: token);
     } catch (_) {
       // Best-effort by contract — the local logout proceeds regardless.
     }

@@ -164,8 +164,8 @@ AuthFailure _leftOf(Either<AuthFailure, Object?> r) =>
 void main() {
   group('account wrappers — no-session guard (fail closed)', () {
     test(
-      'store.token() null → every mutation wrapper Left(passkey_no_session, '
-      'accountUpdateFailed); backend never called',
+      'store.token() null → every wrapper Left(passkey_no_session) with its '
+      'OWN failCode (fix: guard honors failCode); backend never called',
       () async {
         final store = SecureStorageService(_Memory());
         final (_, backend, gotrue) = await _backend({
@@ -174,8 +174,8 @@ void main() {
         addTearDown(gotrue.close);
         final repo = _repo(store, backend: backend);
 
+        // Default failCode (accountUpdateFailed): the mutation wrappers.
         for (final r in [
-          await repo.getUserAccount(),
           await repo.updateDisplayName('name'),
           await repo.updatePassword('password'),
           await repo.renamePasskey('pk-1', 'name'),
@@ -185,6 +185,10 @@ void main() {
           expect(f.message, 'auth.passkey_no_session');
           expect(f.code, AuthErrorCode.accountUpdateFailed);
         }
+        // Load-flavored wrappers carry their own failCode in the guard.
+        final lf = _leftOf(await repo.getUserAccount());
+        expect(lf.message, 'auth.passkey_no_session');
+        expect(lf.code, AuthErrorCode.accountLoadFailed);
         expect(gotrue.requests, isEmpty);
       },
     );
@@ -199,11 +203,9 @@ void main() {
         addTearDown(gotrue.close);
         final f = _leftOf(await _repo(store, backend: backend).listPasskeys());
         expect(f.message, 'auth.passkey_no_session');
-        // DISCLOSED (Task D report): the brief expected accountLoadFailed
-        // here, but _accountCall's guard branch hardcodes
-        // accountUpdateFailed — its failCode param is only honored in the
-        // catch branch. Pinned as implemented; PM to rule.
-        expect(f.code, AuthErrorCode.accountUpdateFailed);
+        // FIX (logout-revoke session): _accountCall's no-session guard now
+        // honors its failCode param — listPasskeys carries accountLoadFailed.
+        expect(f.code, AuthErrorCode.accountLoadFailed);
         expect(gotrue.requests, isEmpty);
       },
     );
@@ -212,7 +214,8 @@ void main() {
       final store = SecureStorageService(_Memory());
       final f = _leftOf(await _repo(store).getUserAccount());
       expect(f.message, 'auth.passkey_no_session');
-      expect(f.code, AuthErrorCode.accountUpdateFailed);
+      // Fix: the guard honors failCode — getUserAccount is load-flavored.
+      expect(f.code, AuthErrorCode.accountLoadFailed);
     });
   });
 
@@ -414,16 +417,17 @@ void main() {
     });
   });
 
-  group('signOutServer — best-effort server revoke', () {
+  group('signOutServer — best-effort token-in-hand server revoke', () {
     test(
-      'real session → POST /auth/v1/logout carries the stored Bearer token',
+      'real token → POST /auth/v1/logout carries the handed Bearer token '
+      '(storage never touched)',
       () async {
-        final store = await _sessionStore('jwt-live');
+        final store = SecureStorageService(_Memory());
         final (_, backend, gotrue) = await _backend({
           'POST /auth/v1/logout': [(200, <String, Object?>{})],
         });
         addTearDown(gotrue.close);
-        await _repo(store, backend: backend).signOutServer();
+        await _repo(store, backend: backend).signOutServer(token: 'jwt-live');
         final req = gotrue.requests.single;
         expect(req.method, 'POST');
         expect(req.path, '/auth/v1/logout');
@@ -431,45 +435,48 @@ void main() {
       },
     );
 
-    test('demo session (not supabase) → no revoke request', () async {
+    test('demo_jwt_ token (not a JWT) → no revoke request', () async {
       final store = SecureStorageService(_Memory());
-      await store.saveSession('demo_jwt_123');
       final (_, backend, gotrue) = await _backend({});
       addTearDown(gotrue.close);
-      await _repo(store, backend: backend).signOutServer();
+      await _repo(
+        store,
+        backend: backend,
+      ).signOutServer(token: 'demo_jwt_123');
       expect(gotrue.requests, isEmpty);
     });
 
-    test('no session at all → no revoke request', () async {
+    test('null / empty token → no revoke request', () async {
       final store = SecureStorageService(_Memory());
       final (_, backend, gotrue) = await _backend({});
       addTearDown(gotrue.close);
       await _repo(store, backend: backend).signOutServer();
+      await _repo(store, backend: backend).signOutServer(token: '');
       expect(gotrue.requests, isEmpty);
     });
 
     test('backend null (demo build) → completes without throwing', () async {
       final store = SecureStorageService(_Memory());
-      await _repo(store).signOutServer();
+      await _repo(store).signOutServer(token: 'jwt-live');
     });
 
     test('revoke request fails (500) → swallowed (best-effort by contract)', () async {
-      final store = await _sessionStore('jwt-live');
+      final store = SecureStorageService(_Memory());
       final (_, backend, gotrue) = await _backend({
         'POST /auth/v1/logout': [
           (500, <String, Object?>{'msg': _marker}),
         ],
       });
       addTearDown(gotrue.close);
-      await _repo(store, backend: backend).signOutServer();
+      await _repo(store, backend: backend).signOutServer(token: 'jwt-live');
       expect(gotrue.requests, hasLength(1));
     });
   });
 
   group('AuthCubit.logout integration (ACCOUNT-FULL)', () {
     test(
-      'logout: store cleared + state == initial + no revoke crash '
-      '(fire-and-forget flush)',
+      'logout: token read BEFORE the wipe → POST /auth/v1/logout with '
+      'Bearer jwt-logout; store cleared + state == initial (flush)',
       () async {
         final store = await _sessionStore('jwt-logout');
         final (_, backend, gotrue) = await _backend({
@@ -481,17 +488,16 @@ void main() {
         // Fire-and-forget flush proof: anything the revoke chain had to do
         // completes within the settled event queue.
         await pumpEventQueue();
-        // DISCLOSED (Task D report): the SERVER-side revoke is deliberately
-        // NOT asserted here — it FAILS as specified. logout() fires
-        // signOutServer() unawaited BEFORE store.clear(), but the revoke
-        // reads the token only after an await boundary (isSupabaseSession),
-        // so the read lands after the wipe → no token → the revoke is
-        // silently skipped (dead code). Reported verbatim as an
-        // implementation bug; this test pins the surviving LOCAL contract.
+        // FULL CONTRACT (fixed): the token was read BEFORE the clear and
+        // handed to the revoke — the server-side revoke now actually fires.
+        final req = gotrue.requests.single;
+        expect(req.method, 'POST');
+        expect(req.path, '/auth/v1/logout');
+        expect(req.authorization, 'Bearer jwt-logout');
+        // Local wipe still byte-identical.
         expect(await store.token(), isNull);
         expect(await store.isSupabaseSession(), isFalse);
         expect(cubit.state, const AuthState());
-        expect(gotrue.requests, isEmpty);
         await cubit.close();
       },
     );
