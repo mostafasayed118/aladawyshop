@@ -7,6 +7,11 @@ import 'package:dio/dio.dart';
 /// re-asserted SERVER-SIDE inside both — the client can never touch
 /// someone else's row.
 ///
+/// 2C-4: register carries an OPTIONAL `locale` (default 'en') — the
+/// per-device tray-title language read by send-push (5-arg canonical RPC,
+/// 20261007000008). Optional so callers unaware of the column keep
+/// compiling; the server's own default is 'en' either way.
+///
 /// Same seam posture as `DioNotificationsTransport`: the member JWT + anon
 /// key ride the headers, the shared Dio factory carries the base URL, and
 /// the RPC paths are injected by the composition root. The paths live HERE
@@ -15,13 +20,15 @@ import 'package:dio/dio.dart';
 abstract class FcmTokenTransport {
   /// `register_fcm_token` — void RPC; any 2xx is success (204 expected).
   /// Throws [FcmTokenTransportException] on failure — the service's
-  /// register is best-effort, never fatal to the session.
+  /// register is best-effort, never fatal to the session. [locale] is
+  /// OPTIONAL (default 'en') — the 2C-4 per-device tray-title language.
   Future<void> register({
     required String token,
     required String jwt,
     required String companyId,
     required String platform,
     required String app,
+    String locale = 'en',
   });
 
   /// `unregister_fcm_token` — own-row delete. Best-effort on sign-out.
@@ -64,6 +71,7 @@ class DioFcmTokenTransport implements FcmTokenTransport {
     required String companyId,
     required String platform,
     required String app,
+    String locale = 'en',
   }) async {
     try {
       await dio.post<Object>(
@@ -73,6 +81,7 @@ class DioFcmTokenTransport implements FcmTokenTransport {
           'p_company_id': companyId,
           'p_platform': platform,
           'p_app': app,
+          'locale': locale,
         },
         options: Options(
           headers: <String, Object?>{

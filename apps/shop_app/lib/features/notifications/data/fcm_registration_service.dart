@@ -178,6 +178,10 @@ class FcmRegistrationService {
       return;
     }
     _registeredJwt = jwt;
+    // 2C-4 per-device tray-title language: device locale decides — any
+    // 'ar*' system locale registers 'ar', everything else 'en'.
+    final deviceLocale =
+        Platform.localeName.toLowerCase().startsWith('ar') ? 'ar' : 'en';
     try {
       await transport.register(
         token: token,
@@ -185,6 +189,7 @@ class FcmRegistrationService {
         companyId: companyId,
         platform: Platform.operatingSystem, // 'android' (the guard above)
         app: app,
+        locale: deviceLocale,
       );
     } catch (e) {
       AdawyLog.warning(

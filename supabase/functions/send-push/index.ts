@@ -49,11 +49,14 @@ import { corsHeaders, guardPost, json, serviceRoleClient } from "../_shared/http
 //   5. Self-healing registry: token responses of 404 / 410 / error.status
 //      UNREGISTERED|NOT_FOUND → the fcm_tokens row is DELETED.
 //
-// Copy: push titles are ENGLISH STATIC per type (device-tray system
-// surface, not in-app copy — acceptable without l10n for v1, disclosed;
-// owner may localize later). Body is deliberately omitted (title-only
-// tray entry — avoids leaking payload PII, e.g. contact emails, onto
-// lock screens). Unmapped types fall back to the app name.
+// Copy: push titles are a PER-LOCALE static map (device-tray system
+// surface, not in-app copy — server-side TS hardcoding the AR/EN map is
+// the ratified 2C-4 design, not a l10n violation). The locale comes from
+// fcm_tokens.locale (registry column, 20261007000008) and is selected
+// PER TOKEN — an ar-locale device gets the ar title, en/null/unknown
+// gets en. Body is deliberately omitted (title-only tray entry — avoids
+// leaking payload PII, e.g. contact emails, onto lock screens).
+// Unmapped types fall back to the app name.
 //
 // Config guard: the FIREBASE_* secrets are checked BEFORE claiming — a
 // misconfigured project answers 500 fcm_not_configured WITHOUT burning
@@ -74,14 +77,24 @@ const TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
 const CLAIM_LIMIT = 100;
 const MAX_ATTEMPTS = 5;
 
-// English static titles per notification type (device-tray system
-// surface; l10n deferred — disclosed in the header).
-const TITLES: Record<string, string> = {
-  quote_submitted: "New quote",
-  pack_quote_submitted: "New quote",
-  print_quote_submitted: "New quote",
-  quote_status: "Quote update",
-  chat_message: "New reply",
+// Per-locale static titles per notification type (device-tray system
+// surface; AR/EN map hardcodes server-side — ratified 2C-4 design).
+// en keeps the 2C-3 strings verbatim; ar is the mirrored tray copy.
+const TITLES: Record<string, Record<string, string>> = {
+  en: {
+    quote_submitted: "New quote",
+    pack_quote_submitted: "New quote",
+    print_quote_submitted: "New quote",
+    quote_status: "Quote update",
+    chat_message: "New reply",
+  },
+  ar: {
+    quote_submitted: "عرض سعر جديد",
+    pack_quote_submitted: "عرض سعر جديد",
+    print_quote_submitted: "عرض سعر جديد",
+    quote_status: "تحديث عرض السعر",
+    chat_message: "رد جديد",
+  },
 };
 const FALLBACK_TITLE = "Adawy";
 
@@ -103,6 +116,7 @@ interface TokenRow {
   token: string;
   user_id: string;
   company_id: string;
+  locale: string | null;
 }
 
 // The gateway (verify_jwt=true) verified the signature — decode the
@@ -276,7 +290,7 @@ Deno.serve(async (req: Request) => {
   if (userIds.length > 0) {
     const { data: tokenData, error: tokenErr } = await supabase
       .from("fcm_tokens")
-      .select("token, user_id, company_id")
+      .select("token, user_id, company_id, locale")
       .in("user_id", userIds);
     if (tokenErr) {
       console.error("token lookup failed:", tokenErr.message);
@@ -284,10 +298,10 @@ Deno.serve(async (req: Request) => {
     }
     tokens = (tokenData ?? []) as TokenRow[];
   }
-  const tokensFor = (n: NotifRow): string[] =>
-    tokens
-      .filter((t) => t.user_id === n.user_id && t.company_id === n.company_id)
-      .map((t) => t.token);
+  const tokensFor = (n: NotifRow): TokenRow[] =>
+    tokens.filter(
+      (t) => t.user_id === n.user_id && t.company_id === n.company_id,
+    );
 
   // 4. Send — one FCM call per (notification × token).
   const accessToken = await getFcmAccessToken();
@@ -306,12 +320,17 @@ Deno.serve(async (req: Request) => {
       sentOutboxIds.push(row.outbox_id);
       continue;
     }
-    const title = TITLES[n.type] ?? FALLBACK_TITLE;
     let okCount = 0;
     let hardFail = 0;
-    for (const token of recipients) {
+    for (const recipient of recipients) {
+      // Title is selected PER TOKEN: the device's own locale picks the
+      // map (null/unknown → en), the type picks the string (unmapped →
+      // the brand fallback).
+      const title =
+        TITLES[recipient.locale === "ar" ? "ar" : "en"]?.[n.type] ??
+        FALLBACK_TITLE;
       const result = await sendToFcm(accessToken, projectId, {
-        token,
+        token: recipient.token,
         notification: { title },
         data: {
           notification_id: String(row.notification_id),
@@ -322,7 +341,7 @@ Deno.serve(async (req: Request) => {
       if (result.ok) {
         okCount++;
       } else if (result.dead) {
-        deadTokens.add(token); // self-healing registry
+        deadTokens.add(recipient.token); // self-healing registry
       } else {
         hardFail++;
       }
