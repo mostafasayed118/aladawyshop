@@ -23,6 +23,8 @@ import 'package:shop_app/features/quote/presentation/pages/cart_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.dart';
+import 'package:shop_app/features/account/presentation/cubit/passkeys_cubit.dart';
+import 'package:shop_app/features/account/presentation/pages/passkeys_page.dart';
 import 'package:shop_app/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:shop_app/features/sync/presentation/widgets/sync_bootstrap.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
@@ -123,6 +125,17 @@ GoRouter buildShopRouter() => GoRouter(
     GoRoute(
       path: '/notifications',
       builder: (_, _) => const NotificationsPage(),
+    ),
+    // ACCOUNT-FULL: passkey management — a TOP-LEVEL pushed route
+    // (full-screen like /notifications; the shop router carries no
+    // _pushTransition helper). The PasskeysCubit is PAGE-SCOPED (house
+    // §4.9): created per push, loading once on entry, closed with the page.
+    GoRoute(
+      path: '/account/passkeys',
+      builder: (_, _) => BlocProvider(
+        create: (_) => PasskeysCubit(repo: sl<AuthRepository>())..load(),
+        child: const PasskeysPage(),
+      ),
     ),
     StatefulShellRoute.indexedStack(
       builder: (_, _, shell) => MultiBlocProvider(

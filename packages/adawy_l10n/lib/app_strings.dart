@@ -163,6 +163,10 @@ class AppStrings {
   String get accountLoadFailed =>
       isAr ? 'مش قادر نحمّل بيانات الحساب' : 'Could not load account data';
 
+  // ACCOUNT-FULL Task C (2026-10-07, owner-granted single-getter bump):
+  // the shared dialog-cancel label (sign-out / passkey confirm dialogs).
+  String get cancel => isAr ? 'إلغاء' : 'Cancel';
+
   // ── Onboarding ──
   List<(String, String)> get onboarding => isAr
       ? const [

@@ -71,6 +71,7 @@ const _pinnedAppStringGetters = <String>{
   'bioTitle',
   'brandName',
   'brandTagline',
+  'cancel',
   'changePassword',
   'changePasswordSave',
   'changePasswordSuccess',
@@ -599,7 +600,9 @@ const _pinnedShopListGetters = <String>{'aiChips', 'qcChecks'};
 /// (sign-out confirm, passkey management, password + profile editing,
 /// accountUpdateFailed/accountLoadFailed), owner-granted append-only pin
 /// bump (ACCOUNT-FULL Task B).
-const _pinnedCountAppStrings = 93;
+/// ACCOUNT-FULL Task C (2026-10-07): 93 -> 94 — `cancel` joined (the shared
+/// dialog-cancel label), owner-granted single-getter pin bump.
+const _pinnedCountAppStrings = 94;
 const _pinnedCountGroup = 88;
 const _pinnedCountPack = 141;
 const _pinnedCountPrint = 89;
@@ -851,6 +854,8 @@ String _invoke(AppStrings s, String name) {
       return s.brandName;
     case 'brandTagline':
       return s.brandTagline;
+    case 'cancel':
+      return s.cancel;
     case 'changePassword':
       return s.changePassword;
     case 'changePasswordSave':
