@@ -36,3 +36,29 @@ verify_jwt = true
 [functions.send-push]
 enabled = true
 verify_jwt = true
+
+# PASSKEY-AUTH (2026-10-07, owner-ratified): WebAuthn passkey sign-in for
+# the shop app. RP ID = adawygroup.com — IRREVERSIBLE choice: passkeys are
+# cryptographically bound to it; changing it invalidates every enrolled
+# passkey (spec docs/superpowers/specs/2026-10-07-passkey-auth-design.md).
+# rp_origins: Android-first (iOS entitlements deferred, 2C-2 precedent) —
+# android:apk-key-hash = base64url SHA-256 of the DEBUG signing cert
+# (E2E builds); the RELEASE cert hash gets appended before play deploy.
+# The domain must also serve /.well-known/assetlinks.json with the SAME
+# SHA-256 (Task 5 of the plan).
+#
+# APPLY TOMBSTONE: these two sections were applied to the LIVE project via
+# Management API PATCH /v1/projects/{ref}/config/auth on 2026-10-07 — CLI
+# 2.109.1 SILENTLY IGNORES [auth.passkey]/[auth.webauthn] on `config push`
+# (verified: push reported auth=updated while the probe returned
+# passkey_disabled). DRIFT HAZARD: until the CLI supports these sections,
+# any `supabase config push` may reset passkeys — ALWAYS re-probe
+# POST /auth/v1/passkeys/authentication/options (expect 200 + challenge_id)
+# after any config push, and re-PATCH if it ever answers passkey_disabled.
+[auth.passkey]
+enabled = true
+
+[auth.webauthn]
+rp_display_name = "Adawy"
+rp_id = "adawygroup.com"
+rp_origins = ["android:apk-key-hash:uZUj2l7gDIt9Dk9uuDvr7aKXO1ktnozpSgpbNGb1lwM"]
