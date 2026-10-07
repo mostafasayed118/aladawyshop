@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
@@ -40,6 +41,11 @@ class _AccountPageState extends State<AccountPage> {
   bool _supabase = false;
   String? _email;
 
+  /// PASSKEY-AUTH: the device seam reported support (probed ONCE per mount
+  /// in [_load]). False = the register tile never renders — test harnesses
+  /// register no [AuthRepository], desktop builds and fake seams fail closed.
+  bool _passkeySupported = false;
+
   @override
   void initState() {
     super.initState();
@@ -59,6 +65,25 @@ class _AccountPageState extends State<AccountPage> {
       // Storage failure = signed-out posture (fail closed, CTA stays).
       if (!mounted) return;
       setState(() => _loading = false);
+    }
+    // Guarded SEPARATELY from the session read: several harnesses register
+    // no AuthRepository at all, so a bare sl<> lookup throwing into the
+    // catch above would corrupt the signed-in posture. Every failure path
+    // here (lookup throw, null seam, probe throw) collapses to false.
+    final supported = await _passkeySupport();
+    if (!mounted) return;
+    setState(() => _passkeySupported = supported);
+  }
+
+  /// PASSKEY-AUTH support probe — the same expression the cubit reads, on
+  /// the SAME sl-registered repository the login gate uses. Never throws,
+  /// never hangs off Android/iOS (the real seam short-circuits to false).
+  Future<bool> _passkeySupport() async {
+    try {
+      return await (sl<AuthRepository>().passkeys?.isSupported() ??
+          Future.value(false));
+    } catch (_) {
+      return false;
     }
   }
 
@@ -87,6 +112,39 @@ class _AccountPageState extends State<AccountPage> {
     } catch (_) {
       return null;
     }
+  }
+
+  /// PASSKEY-AUTH registration (signed-in surface). Plain await + snackbar
+  /// — the page outlives the ceremony, so no controller/lifecycle concern.
+  /// A user-cancelled ceremony is a SILENT bail-out by design (the user
+  /// backed out — no confirmation, no error); every other failure speaks its
+  /// stable code via the shared authError mapping.
+  Future<void> _registerPasskey() async {
+    final str = context.str;
+    final scheme = Theme.of(context).colorScheme;
+    final r = await sl<AuthRepository>().registerPasskey();
+    if (!mounted) return;
+    r.fold(
+      (f) {
+        if (f.code == AuthErrorCode.passkeyCancelled) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              str.authError(f.code ?? AuthErrorCode.passkeyFailed),
+            ),
+          ),
+        );
+      },
+      (_) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: scheme.surface,
+          content: Text(
+            str.accountPasskeyAdded,
+            style: TextStyle(color: scheme.onSurface),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -126,6 +184,19 @@ class _AccountPageState extends State<AccountPage> {
                             textAlign: TextAlign.center,
                           ),
                         ],
+                        // PASSKEY-AUTH: register the device credential for
+                        // THIS session (GoTrue rejects demo/anon tokens —
+                        // a session-less tap speaks passkeyFailed). Hidden
+                        // entirely when the seam is absent/unsupported.
+                        if (_passkeySupported)
+                          ListTile(
+                            leading: Icon(
+                              Icons.fingerprint_rounded,
+                              color: scheme.primary,
+                            ),
+                            title: Text(str.accountAddPasskey),
+                            onTap: _registerPasskey,
+                          ),
                       ],
                     )
                   else

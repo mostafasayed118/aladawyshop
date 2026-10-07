@@ -191,4 +191,46 @@ class AuthCubit extends Cubit<AuthState> {
     await store.clear();
     emit(const AuthState());
   }
+
+  /// PASSKEY-AUTH: probes the device seam ONCE (LoginPage initState). The
+  /// seam is optional-injected, so the support read wraps the same null-safe
+  /// expression the repository surface would — no seam (test/demo
+  /// compositions) or a failed probe = unsupported, and the login page's
+  /// passkey entry never renders (frozen harnesses see no new button).
+  Future<void> checkPasskeySupport() async {
+    final supported =
+        await (repo.passkeys?.isSupported() ?? Future.value(false));
+    emit(state.copyWith(passkeySupported: supported));
+  }
+
+  /// PASSKEY-AUTH sign-in: the repository runs the full ceremony and lands
+  /// the session DIRECTLY (`saveSupabaseSession` + `setOtpVerified(true)` —
+  /// the owner-ratified gate bypass: the WebAuthn ceremony performs the user
+  /// verification), so success maps straight to [AuthStatus.authenticated]
+  /// with the intended wipe. A failure — including a user-cancelled
+  /// ceremony, deliberately mapped to [AuthErrorCode.passkeyCancelled] —
+  /// is the existing error-state shape, localized by the page's authError
+  /// mapping. Never a crash. [passkeyInFlight] gates the button in BOTH ends.
+  Future<void> signInWithPasskey() async {
+    emit(state.copyWith(passkeyInFlight: true));
+    final r = await repo.signInWithPasskey();
+    r.fold(
+      (f) => emit(
+        state.copyWith(
+          status: AuthStatus.error,
+          message: f.message,
+          code: f.code,
+          passkeyInFlight: false,
+        ),
+      ),
+      (_) => emit(
+        state.copyWith(
+          status: AuthStatus.authenticated,
+          message: null,
+          code: null,
+          passkeyInFlight: false,
+        ),
+      ),
+    );
+  }
 }

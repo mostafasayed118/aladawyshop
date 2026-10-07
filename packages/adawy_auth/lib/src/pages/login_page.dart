@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +30,16 @@ class _LoginPageState extends State<LoginPage> {
   late final _email = TextEditingController(text: widget.initialEmail);
   late final _pass = TextEditingController(text: widget.initialPassword);
   bool _obscure = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // PASSKEY-AUTH: probe device support ONCE per mount — fire-and-forget
+    // (the result lands as a state field, never a build dependency). A fake
+    // seam (tests) and desktop builds report false, so the frozen harnesses
+    // never see the passkey entry.
+    unawaited(context.read<AuthCubit>().checkPasskeySupport());
+  }
 
   @override
   void dispose() {
@@ -138,6 +150,28 @@ class _LoginPageState extends State<LoginPage> {
                             )
                           : Text(str.loginCta),
                     ),
+                  ),
+                  // PASSKEY-AUTH: the ADDITIONAL (owner-ratified) sign-in
+                  // grant under the password CTA. Rendered ONLY when the
+                  // device seam reported support (initState probe); a
+                  // running ceremony disables it — double-tap cannot start
+                  // a second WebAuthn ceremony. The padding lives INSIDE the
+                  // conditional so the unsupported case changes nothing.
+                  BlocBuilder<AuthCubit, AuthState>(
+                    builder: (_, s) => s.passkeySupported
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.md),
+                            child: OutlinedButton.icon(
+                              onPressed: s.passkeyInFlight
+                                  ? null
+                                  : () => context
+                                        .read<AuthCubit>()
+                                        .signInWithPasskey(),
+                              icon: const Icon(Icons.fingerprint_rounded),
+                              label: Text(str.authPasskeySignIn),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
                   ),
                 ],
               ),

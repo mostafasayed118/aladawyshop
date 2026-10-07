@@ -70,12 +70,20 @@ Future<void> initDI({
     demoOtp: String.fromEnvironment('SHOP_DEMO_OTP'),
   );
   sl.registerSingleton<AuthConfig>(authConfig);
+  // PASSKEY-AUTH: the WebAuthn ceremony seam — the REAL plugin impl in
+  // production; tests inject a fake at the repository/cubit level instead
+  // (zero platform channels there). The plugin impl fails safe on
+  // non-Android/iOS platforms (isSupported() = false, no channel touched).
+  sl.registerLazySingleton<PasskeyAuthenticator>(
+    () => PluginPasskeyAuthenticator(),
+  );
   sl.registerLazySingleton(
     () => AuthRepository(
       sl<SecureStorageService>(),
       sl<AuthConfig>(),
       null, // LocalAuthentication default
       sl<SupabaseAuthClient>(), // real sign-in; demo gate is the fallback
+      sl<PasskeyAuthenticator>(), // passkey ceremony seam (positional-last)
     ),
   );
   sl.registerFactory(
