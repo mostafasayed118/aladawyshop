@@ -197,6 +197,11 @@ adawy_monorepo/
    Detail/secondary screens navigate with `context.push` (never `go`); tab switches use `go`.
 4. **Security:** secrets only in `flutter_secure_storage`; `.env` files are never committed
    (see `.gitignore`). Pattern = non-reversible hash; 4-layer gate order is fixed.
+   **P3 truth note (2026-10-07):** layers 2–4 of the gate (OTP / pattern /
+   biometric) are **device-privacy / screen-lock layers, not server-side
+   authentication** — the server authenticates the password grant only.
+   Genuine 2FA for privileged accounts requires **Supabase MFA (TOTP)** —
+   flagged as a FOLLOW-UP needing a backend decision.
 5. **Packages:** newest resolvable versions (`flutter pub outdated` is the judge, not memory).
    Never re-add `workmanager` (Windows Kotlin-cache build crash).
 

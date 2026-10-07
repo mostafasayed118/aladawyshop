@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adawy_auth/src/auth_repository.dart';
 import 'package:adawy_core/adawy_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -126,6 +128,9 @@ class AuthCubit extends Cubit<AuthState> {
     final can = await repo.canUseBiometrics();
     if (!can) {
       await store.setBio(false);
+      // P3: the whole gate passed — persist the held session BEFORE the
+      // authenticated emit (token on disk before the UI/sync layer moves).
+      await repo.commitPendingSession();
       // Success transition: explicit clear (intended wipe).
       emit(
         state.copyWith(
@@ -149,6 +154,9 @@ class AuthCubit extends Cubit<AuthState> {
       ),
       (_) async {
         await store.setBio(true);
+        // P3: the whole gate passed — persist the held session BEFORE the
+        // authenticated emit.
+        await repo.commitPendingSession();
         // Success transition: explicit clear (intended wipe).
         emit(
           state.copyWith(
@@ -161,12 +169,25 @@ class AuthCubit extends Cubit<AuthState> {
     );
   }
 
-  void skipBiometrics() => emit(
-    // Success transition: explicit clear (intended wipe).
-    state.copyWith(status: AuthStatus.authenticated, message: null, code: null),
-  );
+  void skipBiometrics() {
+    emit(
+      // Success transition: explicit clear (intended wipe).
+      state.copyWith(
+        status: AuthStatus.authenticated,
+        message: null,
+        code: null,
+      ),
+    );
+    // P3: the whole gate passed — persist the held session. Fire-and-forget
+    // keeps skipBiometrics synchronous (frozen tests assert the emit
+    // synchronously); the write completes within microtasks.
+    unawaited(repo.commitPendingSession());
+  }
 
   Future<void> logout() async {
+    // P3: an abandoned gate leaves NO token on disk — drop the held session
+    // with everything else.
+    repo.discardPendingSession();
     await store.clear();
     emit(const AuthState());
   }

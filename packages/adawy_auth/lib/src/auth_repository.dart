@@ -27,6 +27,7 @@ enum AuthErrorCode {
   signupFailed,
   networkFallback,
   otpWrong,
+  otpLocked,
   patternTooShort,
   patternWrong,
   biometricFailed,
@@ -60,6 +61,29 @@ class AuthRepository {
 
   /// Real backend, when available. Null = demo-only build.
   final SupabaseAuthClient? auth;
+
+  /// P3: the real session is held in MEMORY while the local gate (OTP ->
+  /// pattern -> biometric) is still open — never on disk, so a phished
+  /// password cannot mint a stored token that bypasses the gate.
+  /// [commitPendingSession] persists it only when the whole gate passes;
+  /// [discardPendingSession] drops it (logout). The demo gate persists its
+  /// deliberately-anonymous token at login, by design.
+  ({String accessToken, String refreshToken})? _pendingSupabaseSession;
+
+  /// Persists the held session once the whole local gate has passed.
+  /// No-op when nothing is pending.
+  Future<void> commitPendingSession() async {
+    final pending = _pendingSupabaseSession;
+    if (pending == null) return;
+    _pendingSupabaseSession = null;
+    await store.saveSupabaseSession(
+      accessToken: pending.accessToken,
+      refreshToken: pending.refreshToken,
+    );
+  }
+
+  /// Drops the held session without persisting it (logout / gate abandoned).
+  void discardPendingSession() => _pendingSupabaseSession = null;
 
   AuthRepository(this.store, this.config, [LocalAuthentication? b, this.auth])
     : bio = b ?? LocalAuthentication();
@@ -124,7 +148,9 @@ class AuthRepository {
           email: email,
           password: pass,
         );
-        await store.saveSupabaseSession(
+        // P3: hold in memory ONLY — the token reaches disk when the whole
+        // local gate passes (commitPendingSession), never before.
+        _pendingSupabaseSession = (
           accessToken: session.accessToken,
           refreshToken: session.refreshToken,
         );
@@ -184,14 +210,39 @@ class AuthRepository {
     );
   }
 
+  /// P3 attempt limit: after this many consecutive wrong OTP codes the layer
+  /// locks for [_otpLockout] (per-install counter in secure storage).
+  static const _otpMaxAttempts = 5;
+  static const _otpLockout = Duration(minutes: 5);
+
   Future<Either<AuthFailure, bool>> verifyOtp(String code) async {
+    // P3 attempt limit — fail closed: a live lock refuses every attempt
+    // regardless of the code. An elapsed cooldown resets the guard so the
+    // next window starts fresh.
+    final lockedUntil = await store.otpLockedUntil();
+    if (lockedUntil != null) {
+      if (DateTime.now().isBefore(lockedUntil)) {
+        return const Left(
+          AuthFailure('auth.otp_locked', code: AuthErrorCode.otpLocked),
+        );
+      }
+      await store.resetOtpGuard();
+    }
     await Future.delayed(const Duration(milliseconds: 500));
     // Fail closed: an empty injected demoOtp must NEVER verify — an
     // empty-vs-empty match would pass the gate on a stock build.
     if (config.demoOtp.isNotEmpty &&
         _constantTimeEquals(code, config.demoOtp)) {
+      await store.resetOtpGuard();
       await store.setOtpVerified(true);
       return const Right(true);
+    }
+    final fails = await store.incrementOtpFailCount();
+    if (fails >= _otpMaxAttempts) {
+      await store.setOtpLockedUntil(DateTime.now().add(_otpLockout));
+      return const Left(
+        AuthFailure('auth.otp_locked', code: AuthErrorCode.otpLocked),
+      );
     }
     return const Left(
       AuthFailure('auth.otp_wrong', code: AuthErrorCode.otpWrong),

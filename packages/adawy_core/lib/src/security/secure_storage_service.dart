@@ -85,6 +85,39 @@ class SecureStorageService {
   Future<bool> isOtpVerified() async =>
       (await _s.read(key: _otpVerified)) == '1';
 
+  // --- OTP attempt guard (P3, 2026-10-07) ---
+  //
+  // Per-install wrong-code counter + lockout timestamp for the OTP layer.
+  // Storage only — the policy (5 consecutive failures -> cooldown) lives in
+  // adawy_auth's AuthRepository. Reset on success.
+  static const _otpFailCount = 'adawy_otp_fail_count';
+  static const _otpLockedUntil = 'adawy_otp_locked_until';
+
+  /// Increments the consecutive-wrong-OTP counter and returns the new value.
+  Future<int> incrementOtpFailCount() async {
+    final n = (int.tryParse(await _s.read(key: _otpFailCount) ?? '') ?? 0) + 1;
+    await _s.write(key: _otpFailCount, value: '$n');
+    return n;
+  }
+
+  /// Lockout deadline written when the attempt limit trips; null = unlocked.
+  Future<DateTime?> otpLockedUntil() async {
+    final ms = int.tryParse(await _s.read(key: _otpLockedUntil) ?? '');
+    if (ms == null) return null;
+    return DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  Future<void> setOtpLockedUntil(DateTime until) =>
+      _s.write(key: _otpLockedUntil, value: '${until.millisecondsSinceEpoch}');
+
+  /// Success (or elapsed cooldown): counter back to zero, lock removed.
+  /// `write(value: null)` deletes the key (flutter_secure_storage contract,
+  /// mirrored by the in-memory test fakes).
+  Future<void> resetOtpGuard() async {
+    await _s.write(key: _otpFailCount, value: '0');
+    await _s.write(key: _otpLockedUntil, value: null);
+  }
+
   // Salted PBKDF2-HMAC-SHA256 (non-reversible, rainbow-table resistant):
   // every enrollment generates a FRESH 16-byte Random.secure() salt, so two
   // enrollments of the same pattern never share a stored value.

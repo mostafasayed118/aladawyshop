@@ -14,6 +14,7 @@ extension AuthErrorL10n on AppStrings {
     AuthErrorCode.signupFailed => authSignupFailed,
     AuthErrorCode.networkFallback => authNetworkFallback,
     AuthErrorCode.otpWrong => authOtpWrong,
+    AuthErrorCode.otpLocked => authOtpLocked,
     AuthErrorCode.patternTooShort => authPatternTooShort,
     AuthErrorCode.patternWrong => authPatternWrong,
     AuthErrorCode.biometricFailed => authBiometricFailed,

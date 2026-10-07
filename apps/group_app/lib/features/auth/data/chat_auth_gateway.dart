@@ -74,6 +74,13 @@ class AuthRepositoryChatAuthGateway implements ChatAuthGateway {
         return Left(f);
       },
       (_) async {
+        // P3 (PM-granted seam edit, 2026-10-07): the shared repository now
+        // holds the session in MEMORY until the local gate passes. group_app
+        // is deliberately gate-less (customers do NOT pass the 4-layer gate
+        // — G5), so THIS seam is where its gate completes: commit the
+        // pending session before the disk check, keeping the password-only
+        // sign-in contract byte-identical to pre-P3 behavior.
+        await _repository.commitPendingSession();
         if (!await _repository.hasRealSession()) {
           AdawyLog.warning(
             'code=${AuthErrorCode.networkFallback.name} — login returned OK '

@@ -49,6 +49,7 @@ const _pinnedAppStringGetters = <String>{
   'authBiometricUnsupported',
   'authInvalidCredentials',
   'authNetworkFallback',
+  'authOtpLocked',
   'authOtpWrong',
   'authPatternTooShort',
   'authPatternWrong',
@@ -558,7 +559,8 @@ const _pinnedPackListGetters = <String>{
 const _pinnedShopListGetters = <String>{'aiChips', 'qcChecks'};
 
 /// Pinned totals (drift detector — append-only means these only grow).
-const _pinnedCountAppStrings = 60;
+/// P3 (2026-10-07): 60 -> 61 — authOtpLocked joined (OTP attempt-limit lockout).
+const _pinnedCountAppStrings = 61;
 const _pinnedCountGroup = 88;
 const _pinnedCountPack = 141;
 const _pinnedCountPrint = 89;
@@ -765,6 +767,8 @@ String _invoke(AppStrings s, String name) {
       return s.authInvalidCredentials;
     case 'authNetworkFallback':
       return s.authNetworkFallback;
+    case 'authOtpLocked':
+      return s.authOtpLocked;
     case 'authOtpWrong':
       return s.authOtpWrong;
     case 'authPatternTooShort':

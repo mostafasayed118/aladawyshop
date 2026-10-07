@@ -92,6 +92,9 @@ class AppStrings {
       ? 'مفيش اتصال بالسيرفر — اتأكد من الإنترنت وحاول تاني'
       : 'No server connection — check your internet and try again';
   String get authOtpWrong => isAr ? 'كود OTP غلط' : 'Wrong OTP code';
+  String get authOtpLocked => isAr
+      ? 'كود OTP مقفول مؤقتاً بسبب المحاولات الخاطئة — حاول بعد شوية'
+      : 'Too many wrong attempts — OTP locked temporarily. Try again shortly';
   String get authPatternTooShort =>
       isAr ? 'ارسم ٤ نقط على الأقل' : 'Draw at least 4 dots';
   String get authPatternWrong => isAr ? 'النمط غلط' : 'Wrong pattern';
