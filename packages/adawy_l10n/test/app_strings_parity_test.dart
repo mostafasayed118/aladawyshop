@@ -45,7 +45,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// Pinned string getters in lib/app_strings.dart (source-scanned name set).
 const _pinnedAppStringGetters = <String>{
   'accountAddPasskey',
+  'accountLoadFailed',
   'accountPasskeyAdded',
+  'accountUpdateFailed',
   'all',
   'authBiometricFailed',
   'authBiometricUnsupported',
@@ -69,6 +71,9 @@ const _pinnedAppStringGetters = <String>{
   'bioTitle',
   'brandName',
   'brandTagline',
+  'changePassword',
+  'changePasswordSave',
+  'changePasswordSuccess',
   'coachDismiss',
   'coachDontShowAgain',
   'commonDiagnosticCode',
@@ -76,24 +81,41 @@ const _pinnedAppStringGetters = <String>{
   'commonEmptyTitle',
   'commonErrorTitle',
   'commonRetry',
+  'confirmPassword',
   'couponApplied',
   'couponCode',
   'couponInvalid',
   'deliveryAddress',
   'deliverySlot',
+  'displayName',
   'egp',
+  'editName',
   'email',
   'exportCsv',
   'exportCsvFail',
   'languageLabel',
   'loginCta',
   'loginTitle',
+  'memberSince',
+  'myPasskeys',
+  'nameSaved',
   'newItem',
+  'newPassword',
   'otpResend',
   'otpSecureNote',
   'otpSubtitle',
   'otpTitle',
   'password',
+  'passkeyDelete',
+  'passkeyDeleteConfirmBody',
+  'passkeyDeleteConfirmTitle',
+  'passkeyDeleted',
+  'passkeyLastUsed',
+  'passkeyLastWarning',
+  'passkeyNeverUsed',
+  'passkeyRename',
+  'passkeyRenamed',
+  'passkeyRenameSave',
   'patternDots',
   'patternLockHint',
   'patternLockTitle',
@@ -103,6 +125,10 @@ const _pinnedAppStringGetters = <String>{
   'retail',
   'retry',
   'search',
+  'signOut',
+  'signOutConfirmAction',
+  'signOutConfirmBody',
+  'signOutConfirmTitle',
   'themeDark',
   'themeLabel',
   'themeLight',
@@ -569,7 +595,11 @@ const _pinnedShopListGetters = <String>{'aiChips', 'qcChecks'};
 /// PASSKEY-AUTH (2026-10-07): 61 -> 67 — 6 passkey getters joined
 /// (authPasskeySignIn/Unsupported/Cancelled/Failed + accountAddPasskey/
 /// accountPasskeyAdded), owner-granted append-only pin bump.
-const _pinnedCountAppStrings = 67;
+/// ACCOUNT-FULL (2026-10-07): 67 -> 93 — 26 account getters joined
+/// (sign-out confirm, passkey management, password + profile editing,
+/// accountUpdateFailed/accountLoadFailed), owner-granted append-only pin
+/// bump (ACCOUNT-FULL Task B).
+const _pinnedCountAppStrings = 93;
 const _pinnedCountGroup = 88;
 const _pinnedCountPack = 141;
 const _pinnedCountPrint = 89;
@@ -677,6 +707,7 @@ const _knownDuplicatePairs = <String, Set<String>>{
     'packAdminSignOut',
     'printAdminSignOut',
     'groupAuthSignOut',
+    'signOut', // ACCOUNT-FULL (2026-10-07): shared label, granted pin bump
   },
   // ── print admin console (PRINT-ADMIN): byte-identical pack clone ──
   'لوحة الإدارة\u0000Admin console': {'packAdminEntry', 'printAdminEntry'},
@@ -764,8 +795,12 @@ String _invoke(AppStrings s, String name) {
   switch (name) {
     case 'accountAddPasskey':
       return s.accountAddPasskey;
+    case 'accountLoadFailed':
+      return s.accountLoadFailed;
     case 'accountPasskeyAdded':
       return s.accountPasskeyAdded;
+    case 'accountUpdateFailed':
+      return s.accountUpdateFailed;
     case 'addToQuote':
       return s.addToQuote;
     case 'aiChips':
@@ -816,6 +851,12 @@ String _invoke(AppStrings s, String name) {
       return s.brandName;
     case 'brandTagline':
       return s.brandTagline;
+    case 'changePassword':
+      return s.changePassword;
+    case 'changePasswordSave':
+      return s.changePasswordSave;
+    case 'changePasswordSuccess':
+      return s.changePasswordSuccess;
     case 'cartAddNote':
       return s.cartAddNote;
     case 'cartClearAll':
@@ -842,6 +883,8 @@ String _invoke(AppStrings s, String name) {
       return s.commonErrorTitle;
     case 'commonRetry':
       return s.commonRetry;
+    case 'confirmPassword':
+      return s.confirmPassword;
     case 'copyQuoteId':
       return s.copyQuoteId;
     case 'couponApplied':
@@ -856,10 +899,14 @@ String _invoke(AppStrings s, String name) {
       return s.deliveryFee;
     case 'deliverySlot':
       return s.deliverySlot;
+    case 'displayName':
+      return s.displayName;
     case 'descriptionTitle':
       return s.descriptionTitle;
     case 'draftClear':
       return s.draftClear;
+    case 'editName':
+      return s.editName;
     case 'egp':
       return s.egp;
     case 'email':
@@ -1060,10 +1107,18 @@ String _invoke(AppStrings s, String name) {
       return s.loginCta;
     case 'loginTitle':
       return s.loginTitle;
+    case 'memberSince':
+      return s.memberSince;
     case 'mostOrdered':
       return s.mostOrdered;
+    case 'myPasskeys':
+      return s.myPasskeys;
+    case 'nameSaved':
+      return s.nameSaved;
     case 'newItem':
       return s.newItem;
+    case 'newPassword':
+      return s.newPassword;
     case 'noResults':
       return s.noResults;
     case 'offline':
@@ -1370,6 +1425,26 @@ String _invoke(AppStrings s, String name) {
       return s.packWebWidth;
     case 'password':
       return s.password;
+    case 'passkeyDelete':
+      return s.passkeyDelete;
+    case 'passkeyDeleteConfirmBody':
+      return s.passkeyDeleteConfirmBody;
+    case 'passkeyDeleteConfirmTitle':
+      return s.passkeyDeleteConfirmTitle;
+    case 'passkeyDeleted':
+      return s.passkeyDeleted;
+    case 'passkeyLastUsed':
+      return s.passkeyLastUsed;
+    case 'passkeyLastWarning':
+      return s.passkeyLastWarning;
+    case 'passkeyNeverUsed':
+      return s.passkeyNeverUsed;
+    case 'passkeyRename':
+      return s.passkeyRename;
+    case 'passkeyRenamed':
+      return s.passkeyRenamed;
+    case 'passkeyRenameSave':
+      return s.passkeyRenameSave;
     case 'patternDots':
       return s.patternDots;
     case 'patternLockHint':
@@ -1696,6 +1771,14 @@ String _invoke(AppStrings s, String name) {
       return s.shopSyncJustNow;
     case 'shopTitle':
       return s.shopTitle;
+    case 'signOut':
+      return s.signOut;
+    case 'signOutConfirmAction':
+      return s.signOutConfirmAction;
+    case 'signOutConfirmBody':
+      return s.signOutConfirmBody;
+    case 'signOutConfirmTitle':
+      return s.signOutConfirmTitle;
     case 'sortBestSellers':
       return s.sortBestSellers;
     case 'sortDefault':

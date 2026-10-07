@@ -1,5 +1,10 @@
 import 'package:dio/dio.dart';
 
+// ACCOUNT-FULL (2026-10-07): the user/passkey-management surface lives in a
+// part of this library so the extension there keeps the private helpers —
+// see supabase_auth_account.dart (500-line cap, house rule §8).
+part 'supabase_auth_account.dart';
+
 /// Outcome of a password sign-in.
 ///
 /// Holds the access token (sent as `Authorization: Bearer …`) and the refresh

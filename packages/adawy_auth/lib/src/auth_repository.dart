@@ -4,6 +4,11 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:local_auth/local_auth.dart';
 
+// ACCOUNT-FULL (2026-10-07): the account wrappers live in a part of this
+// library (extension on AuthRepository) so the 500-line cap (house rule §8)
+// stays honest — see auth_account_repository.dart.
+part 'auth_account_repository.dart';
+
 /// Result of a shared-repo sign-up: the project auto-confirms emails, so
 /// either a session landed in secure storage already (`needsEmailConfirmation
 /// == false`) or the user must check their inbox first.
@@ -38,6 +43,10 @@ enum AuthErrorCode {
   passkeyUnsupported,
   passkeyCancelled,
   passkeyFailed,
+  // ACCOUNT-FULL (2026-10-07) — APPEND-ONLY (stable codes cross package /
+  // app boundaries): account/profile + passkey-management failures.
+  accountUpdateFailed,
+  accountLoadFailed,
 }
 
 /// Typed auth error. [code] is the stable machine code the UI localizes;

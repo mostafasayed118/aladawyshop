@@ -120,6 +120,49 @@ class AppStrings {
   String get accountPasskeyAdded =>
       isAr ? 'تمت إضافة الـ Passkey' : 'Passkey added';
 
+  // ── Account (ACCOUNT-FULL, 2026-10-07, append-only) ──
+  // Sign-out + passkey management + password/profile editing. The error
+  // getters (accountUpdateFailed/accountLoadFailed) are routed through
+  // auth_error_l10n's authError(AuthErrorCode) switch, like the auth* set.
+  String get signOut => isAr ? 'تسجيل الخروج' : 'Sign out';
+  String get signOutConfirmTitle => isAr ? 'تسجيل الخروج؟' : 'Sign out?';
+  String get signOutConfirmBody => isAr
+      ? 'هتخرج من الحساب على الجهاز ده. السلة المحفوظة هتفضل زي ما هي.'
+      : 'You will sign out on this device. Your saved cart stays as is.';
+  String get signOutConfirmAction => isAr ? 'خروج' : 'Sign out';
+  String get myPasskeys => isAr ? 'بصماتي المسجلة' : 'My passkeys';
+  String get passkeyLastUsed => isAr ? 'آخر استخدام' : 'Last used';
+  String get passkeyNeverUsed => isAr ? 'لم تُستخدم بعد' : 'Never used';
+  String get passkeyRename => isAr ? 'إعادة تسمية' : 'Rename';
+  String get passkeyRenameSave => isAr ? 'حفظ' : 'Save';
+  String get passkeyDelete => isAr ? 'حذف' : 'Delete';
+  String get passkeyDeleteConfirmTitle =>
+      isAr ? 'حذف البصمة؟' : 'Delete this passkey?';
+  String get passkeyDeleteConfirmBody => isAr
+      ? 'مش هتقدر تدخل بالبصمة دي تاني.'
+      : 'You will not be able to sign in with this passkey again.';
+  String get passkeyLastWarning => isAr
+      ? 'دي آخر بصمة مسجلة — حذفها يقفل الدخول بالبصمة لحد ما تضيف واحدة جديدة.'
+      : 'This is your last passkey — deleting it disables passkey sign-in until you add a new one.';
+  String get passkeyDeleted => isAr ? 'اتحذفت البصمة' : 'Passkey deleted';
+  String get passkeyRenamed => isAr ? 'اتغير الاسم' : 'Passkey renamed';
+  String get changePassword =>
+      isAr ? 'تغيير كلمة المرور' : 'Change password';
+  String get newPassword => isAr ? 'كلمة المرور الجديدة' : 'New password';
+  String get confirmPassword =>
+      isAr ? 'تأكيد كلمة المرور' : 'Confirm password';
+  String get changePasswordSave => isAr ? 'تغيير' : 'Change';
+  String get changePasswordSuccess =>
+      isAr ? 'اتغيرت كلمة المرور' : 'Password changed';
+  String get editName => isAr ? 'تعديل الاسم' : 'Edit name';
+  String get displayName => isAr ? 'الاسم' : 'Name';
+  String get nameSaved => isAr ? 'اتحفظ الاسم' : 'Name saved';
+  String get memberSince => isAr ? 'عضو منذ' : 'Member since';
+  String get accountUpdateFailed =>
+      isAr ? 'حصل خطأ — حاول تاني' : 'Something went wrong — try again';
+  String get accountLoadFailed =>
+      isAr ? 'مش قادر نحمّل بيانات الحساب' : 'Could not load account data';
+
   // ── Onboarding ──
   List<(String, String)> get onboarding => isAr
       ? const [

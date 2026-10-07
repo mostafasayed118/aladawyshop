@@ -22,5 +22,7 @@ extension AuthErrorL10n on AppStrings {
     AuthErrorCode.passkeyUnsupported => authPasskeyUnsupported,
     AuthErrorCode.passkeyCancelled => authPasskeyCancelled,
     AuthErrorCode.passkeyFailed => authPasskeyFailed,
+    AuthErrorCode.accountUpdateFailed => accountUpdateFailed,
+    AuthErrorCode.accountLoadFailed => accountLoadFailed,
   };
 }

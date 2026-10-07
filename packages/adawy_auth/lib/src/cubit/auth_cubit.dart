@@ -188,6 +188,12 @@ class AuthCubit extends Cubit<AuthState> {
     // P3: an abandoned gate leaves NO token on disk — drop the held session
     // with everything else.
     repo.discardPendingSession();
+    // ACCOUNT-FULL: best-effort SERVER-side revoke, fired BEFORE the local
+    // wipe and fire-and-forget — the clear + emit(const AuthState())
+    // semantics below stay byte-identical to the pre-account logout and can
+    // never be blocked or delayed by the network. Ordering matters: the
+    // revoke reads the token from storage, so it must start before clear().
+    unawaited(repo.signOutServer());
     await store.clear();
     emit(const AuthState());
   }
