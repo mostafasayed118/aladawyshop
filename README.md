@@ -6,7 +6,7 @@ Flutter monorepo (pub workspace + Melos) — one codebase for the Aladawy group 
 |---|---|---|
 | `apps/shop_app` | aladawyshop.com (B2C supplies catalog) | `'supplies'` |
 | `apps/pack_app` | aladawypack.com (B2B packaging catalog + quote builder) | `'pack'` |
-| `apps/print_app` | print business line (mock-only shell phase) | `'print'` |
+| `apps/print_app` | print business line (quote builder; remote submit via `print-quote`, `PRINT_USE_REMOTE_API=true`) | `'print'` |
 | `apps/group_app` | adawygroup.com (corporate portfolio + chat) | `'group'` |
 
 Shared packages: `adawy_core` (Dio, Drift + sync outbox), `adawy_ui` (AppTheme,
@@ -37,9 +37,9 @@ melos run analyze   # must end: No issues found!
 melos run test      # all package + app tests green
 ```
 
-Current test ledger (audit 2026-10-05): `adawy_core` 133, `shop_app` 293,
-`pack_app` 187, `print_app` 92, `group_app` 209, `adawy_auth` 41,
-`adawy_ui` 81, `adawy_l10n` 4 — all green. (Total 1040.)
+Current test ledger (audit 2026-10-07): `adawy_core` 133, `shop_app` 323,
+`pack_app` 187, `print_app` 92, `group_app` 216, `adawy_auth` 41,
+`adawy_ui` 88, `adawy_l10n` 4 — all green. (Total 1084.)
 
 ## DEMO-MODE INVARIANT (production/release gate)
 
@@ -112,7 +112,7 @@ Outputs in `build\app\outputs\flutter-apk\`:
   Function is RETIRED (deleted, `ADMIN_PIN` secret unset, retired URL → 404).
 - **STATUS 2026-09-30:** live-verified — admin JWT sees the row, anon sees
   0, non-admin authed user sees 0 (test row submitted + deleted, table left
-  clean). `pack_app` tests: 176 green.
+  clean). `pack_app` tests: 187 green.
 
 ## Known divergences from the frozen demo (`../adawy_super_app`, read-only)
 

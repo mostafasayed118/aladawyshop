@@ -268,9 +268,11 @@ adawy_monorepo/
     Dart file targets **<= 500 lines** — the DCM `avoid-long-files`
     default (the only published Dart-community number; Effective Dart
     and the SDK linter set none). Applies to NEW code and growth; as
-    of SHOP-TRIM-2 every lib file is at/under the cap except the sole
-    documented exception `quote_page.dart` (632 — irreducible
-    `_QuotePageState`; build decomposition banned by zero-behavior).
+    of SHOP-TRIM-2 every lib file is at/under the cap except the two
+    documented exceptions `quote_page.dart` (652 — irreducible
+    `_QuotePageState`) and `quotes_history_page.dart` (519 — irreducible
+    `_QuotesHistoryPageState`; build decomposition banned by
+    zero-behavior).
     Part files (`part of`) + pure data files (theme/seed) count toward
     their parent library's readability, not as standalone violations —
     split them only when they grow their own internal complexity.

@@ -38,7 +38,7 @@ updated_at INTEGER NOT NULL
 ممنوع: مزامنة في الخلفية، timers دورية، `workmanager`.
 
 ## 4. Push (محلي → سيرفر)
-1. اختر أقدم N صف `pending/failed` (مثلاً 20) مرتبة بـ `created_at`.
+1. اختر أقدم N صف `pending` فقط (مثلاً 20) مرتبة بـ `created_at` — `failed` لا يُختار أبداً (نهائي حتى الـ retry اليدوي، §7).
 2. علّمها `syncing` محلياً.
 3. ابعتها واحدة واحدة عبر Dio مع هيدر `Idempotency-Key: <key>` + `X-Company-ID: <company_id>`.
 4. السيرفر يخزن ويرجع `server_id + server_updated_at` — علّم الصف `acked` واحفظ الربط في جدول السجل.
