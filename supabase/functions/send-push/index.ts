@@ -231,7 +231,13 @@ async function sendToFcm(
 
 Deno.serve(async (req: Request) => {
   const guarded = await guardPost(req, {
-    namespace: "send-push", limit: 30, windowMs: 60 * 60_000,
+    // 120/hour (2C-4 live-window fix): the per-minute cron invoker burns
+    // 60/hour from ONE stable egress IP — the old 30/hour cap 429'd every
+    // invocation after the first ~30 minutes of each hour, silently
+    // breaking the <=60s push-latency guarantee. 120 = cron 60 + probes +
+    // the future client bridge, with headroom; junk IPs still capped (the
+    // fn answers 401/403 to anything without a service_role JWT anyway).
+    namespace: "send-push", limit: 120, windowMs: 60 * 60_000,
     allowHeaders: ALLOW_HEADERS, allowMethods: ALLOW_METHODS,
   });
   if (guarded !== null) return guarded;
