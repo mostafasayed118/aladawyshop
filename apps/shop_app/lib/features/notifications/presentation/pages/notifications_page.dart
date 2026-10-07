@@ -223,10 +223,16 @@ class _NotificationTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final unread = n.readAt == null;
-    // Phase 1's only producer type; an unknown server token echoes
-    // verbatim (fail-soft, no invented copy — ConversationTile posture).
-    final isQuote = n.type == 'quote_submitted';
-    final title = isQuote ? str.shopNotifQuoteSubmitted : n.type;
+    // Two quote producer types (quote_submitted, quote_status); an
+    // unknown server token echoes verbatim (fail-soft, no invented
+    // copy — ConversationTile posture).
+    final isQuote =
+        n.type == 'quote_submitted' || n.type == 'quote_status';
+    final title = switch (n.type) {
+      'quote_submitted' => str.shopNotifQuoteSubmitted,
+      'quote_status' => str.shopNotifQuoteStatus,
+      _ => n.type,
+    };
     final payload = _payloadOf(n.payload);
     final currency = AppCurrency(
       Localizations.localeOf(context).languageCode == 'ar'
