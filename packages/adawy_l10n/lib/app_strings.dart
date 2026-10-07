@@ -103,6 +103,22 @@ class AppStrings {
   String get authBiometricUnsupported => isAr
       ? 'الجهاز لا يدعم البصمة'
       : 'This device does not support biometrics';
+  // PASSKEY-AUTH (2026-10-07): sign-in method + settings entry + failure
+  // states. The passkey grant lands a full session (ratified gate bypass) —
+  // copy stays outcome-focused, never echoes backend/device text.
+  String get authPasskeySignIn =>
+      isAr ? 'الدخول ببصمة الجهاز' : 'Sign in with a passkey';
+  String get authPasskeyUnsupported => isAr
+      ? 'الجهاز لا يدعم الـ Passkey'
+      : 'This device does not support passkeys';
+  String get authPasskeyCancelled =>
+      isAr ? 'تم إلغاء عملية الـ Passkey' : 'The passkey flow was cancelled';
+  String get authPasskeyFailed => isAr
+      ? 'تعذر إتمام عملية الـ Passkey — حاول تاني'
+      : "Couldn't complete the passkey flow — try again";
+  String get accountAddPasskey => isAr ? 'إضافة Passkey' : 'Add a passkey';
+  String get accountPasskeyAdded =>
+      isAr ? 'تمت إضافة الـ Passkey' : 'Passkey added';
 
   // ── Onboarding ──
   List<(String, String)> get onboarding => isAr

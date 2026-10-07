@@ -19,6 +19,12 @@ dependencies:
   flutter_animate: 4.5.2
   flutter_bloc: ^9.1.1
   local_auth: 3.0.2
+  # PASSKEY-AUTH (owner-granted dep, 2026-10-07): WebAuthn ceremonies on
+  # Android+iOS for the GoTrue experimental passkeys two-step REST API.
+  # The ceremony itself performs user verification, so the repository's
+  # passkey sign-in lands a FULL session (ratified gate bypass). Wrapped
+  # behind PasskeyAuthenticator — tests never touch these channels.
+  passkeys: ^2.23.1
   # REVERTED 7.0.0 -> 6.0.2 (2026-10-03, live E2E): pinput 7.0.0 pulls the
   # `material_ui` FORK of Flutter's material library and its debug
   # `debugCheckHasMaterial` looks for the FORK's Material class — which can

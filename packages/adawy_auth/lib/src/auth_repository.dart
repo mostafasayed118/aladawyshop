@@ -1,4 +1,5 @@
 import 'package:adawy_auth/src/auth_config.dart';
+import 'package:adawy_auth/src/passkey/passkey_authenticator.dart';
 import 'package:adawy_core/adawy_core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:local_auth/local_auth.dart';
@@ -32,6 +33,11 @@ enum AuthErrorCode {
   patternWrong,
   biometricFailed,
   biometricUnsupported,
+  // PASSKEY-AUTH (2026-10-07) — APPEND-ONLY: never reorder existing values
+  // (they cross package/app boundaries as stable codes).
+  passkeyUnsupported,
+  passkeyCancelled,
+  passkeyFailed,
 }
 
 /// Typed auth error. [code] is the stable machine code the UI localizes;
@@ -62,6 +68,12 @@ class AuthRepository {
   /// Real backend, when available. Null = demo-only build.
   final SupabaseAuthClient? auth;
 
+  /// WebAuthn ceremony seam (PASSKEY-AUTH). Null = the passkey feature is
+  /// absent from this build — [signInWithPasskey]/[registerPasskey] fail
+  /// closed with `auth.passkey_unavailable` instead of touching channels.
+  /// Optional + named so every pre-existing call site compiles unchanged.
+  final PasskeyAuthenticator? passkeys;
+
   /// P3: the real session is held in MEMORY while the local gate (OTP ->
   /// pattern -> biometric) is still open — never on disk, so a phished
   /// password cannot mint a stored token that bypasses the gate.
@@ -85,8 +97,17 @@ class AuthRepository {
   /// Drops the held session without persisting it (logout / gate abandoned).
   void discardPendingSession() => _pendingSupabaseSession = null;
 
-  AuthRepository(this.store, this.config, [LocalAuthentication? b, this.auth])
-    : bio = b ?? LocalAuthentication();
+  // Dart forbids named params after an optional-positional group, so the
+  // seam lands POSITIONAL-LAST (the plan's interface block grants exactly
+  // this: "positional-last or named"). Appending at the end keeps every
+  // existing call site compiling unchanged.
+  AuthRepository(
+    this.store,
+    this.config, [
+    LocalAuthentication? b,
+    this.auth,
+    this.passkeys,
+  ]) : bio = b ?? LocalAuthentication();
 
   /// True when the last successful login produced a real Supabase session.
   /// The demo gate leaves this false; the UI/sync layer can use it to explain
@@ -137,6 +158,105 @@ class AuthRepository {
         AuthFailure('auth.signup_failed', code: AuthErrorCode.signupFailed),
       );
     }
+  }
+
+  /// PASSKEY-AUTH sign-in: options → device ceremony → verify → FULL
+  /// session. The WebAuthn ceremony performs the user verification (device
+  /// biometric/PIN) and GoTrue verifies the signature, so the session is
+  /// persisted DIRECTLY with `setOtpVerified(true)` — the local gate
+  /// (OTP/pattern/biometric) is intentionally skipped for this grant
+  /// (owner-ratified bypass, P3 semantics apply to the password grant only).
+  Future<Either<AuthFailure, SupabaseSession>> signInWithPasskey() async {
+    final backend = auth;
+    final ceremony = passkeys;
+    if (backend == null || ceremony == null) {
+      return const Left(
+        AuthFailure(
+          'auth.passkey_unavailable',
+          code: AuthErrorCode.passkeyFailed,
+        ),
+      );
+    }
+    try {
+      final options = await backend.passkeyAuthenticationOptions();
+      final assertion = await ceremony.authenticate(options);
+      final session = await backend.passkeyVerifyAuthentication(
+        challengeId: options.challengeId,
+        credential: assertion.credential,
+      );
+      await store.saveSupabaseSession(
+        accessToken: session.accessToken,
+        refreshToken: session.refreshToken,
+      );
+      await store.setOtpVerified(true);
+      return Right(session);
+    } catch (e) {
+      return Left(_passkeyFailureFor(e));
+    }
+  }
+
+  /// Registers a passkey for the CURRENT real session (settings surface).
+  /// Reads the persisted access token; a demo/absent session fails closed
+  /// (the GoTrue registration endpoints reject anything but a real JWT —
+  /// anon/demo gets 401).
+  Future<Either<AuthFailure, void>> registerPasskey() async {
+    final backend = auth;
+    final ceremony = passkeys;
+    if (backend == null || ceremony == null) {
+      return const Left(
+        AuthFailure(
+          'auth.passkey_unavailable',
+          code: AuthErrorCode.passkeyFailed,
+        ),
+      );
+    }
+    final accessToken = await store.token();
+    if (accessToken == null || accessToken.isEmpty) {
+      return const Left(
+        AuthFailure(
+          'auth.passkey_no_session',
+          code: AuthErrorCode.passkeyFailed,
+        ),
+      );
+    }
+    try {
+      final options = await backend.passkeyRegistrationOptions(
+        accessToken: accessToken,
+      );
+      final registration = await ceremony.register(options);
+      await backend.passkeyVerifyRegistration(
+        accessToken: accessToken,
+        challengeId: options.challengeId,
+        credential: registration.credential,
+      );
+      return const Right(null);
+    } catch (e) {
+      return Left(_passkeyFailureFor(e));
+    }
+  }
+
+  /// Maps seam/backend failures of both passkey flows to stable codes —
+  /// same discipline as the password grant: no backend/device text ever
+  /// reaches the UI, tokens are for logs/diagnostics only.
+  AuthFailure _passkeyFailureFor(Object e) {
+    if (e is PasskeyCeremonyCancelled) {
+      return const AuthFailure(
+        'auth.passkey_cancelled',
+        code: AuthErrorCode.passkeyCancelled,
+      );
+    }
+    if (e is PasskeyUnavailable) {
+      return const AuthFailure(
+        'auth.passkey_unsupported',
+        code: AuthErrorCode.passkeyUnsupported,
+      );
+    }
+    // PasskeyCeremonyFailure + SupabaseAuthException (the GoTrue passkey
+    // code stays in the exception's diagnostic message).
+    return const AuthFailure(
+      'auth.passkey_failed',
+      code: AuthErrorCode.passkeyFailed,
+    );
   }
 
   Future<Either<AuthFailure, String>> login(String email, String pass) async {

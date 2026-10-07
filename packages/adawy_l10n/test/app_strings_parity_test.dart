@@ -44,6 +44,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Pinned string getters in lib/app_strings.dart (source-scanned name set).
 const _pinnedAppStringGetters = <String>{
+  'accountAddPasskey',
+  'accountPasskeyAdded',
   'all',
   'authBiometricFailed',
   'authBiometricUnsupported',
@@ -51,6 +53,10 @@ const _pinnedAppStringGetters = <String>{
   'authNetworkFallback',
   'authOtpLocked',
   'authOtpWrong',
+  'authPasskeyCancelled',
+  'authPasskeyFailed',
+  'authPasskeySignIn',
+  'authPasskeyUnsupported',
   'authPatternTooShort',
   'authPatternWrong',
   'authSignupFailed',
@@ -560,7 +566,10 @@ const _pinnedShopListGetters = <String>{'aiChips', 'qcChecks'};
 
 /// Pinned totals (drift detector — append-only means these only grow).
 /// P3 (2026-10-07): 60 -> 61 — authOtpLocked joined (OTP attempt-limit lockout).
-const _pinnedCountAppStrings = 61;
+/// PASSKEY-AUTH (2026-10-07): 61 -> 67 — 6 passkey getters joined
+/// (authPasskeySignIn/Unsupported/Cancelled/Failed + accountAddPasskey/
+/// accountPasskeyAdded), owner-granted append-only pin bump.
+const _pinnedCountAppStrings = 67;
 const _pinnedCountGroup = 88;
 const _pinnedCountPack = 141;
 const _pinnedCountPrint = 89;
@@ -753,6 +762,10 @@ final listRe = RegExp(r'\bList<(.*?)>\s+get\s+(\w+)\s*=>');
 /// A scanned-but-unwired name throws; a deleted pinned name fails to compile.
 String _invoke(AppStrings s, String name) {
   switch (name) {
+    case 'accountAddPasskey':
+      return s.accountAddPasskey;
+    case 'accountPasskeyAdded':
+      return s.accountPasskeyAdded;
     case 'addToQuote':
       return s.addToQuote;
     case 'aiChips':
@@ -771,6 +784,14 @@ String _invoke(AppStrings s, String name) {
       return s.authOtpLocked;
     case 'authOtpWrong':
       return s.authOtpWrong;
+    case 'authPasskeyCancelled':
+      return s.authPasskeyCancelled;
+    case 'authPasskeyFailed':
+      return s.authPasskeyFailed;
+    case 'authPasskeySignIn':
+      return s.authPasskeySignIn;
+    case 'authPasskeyUnsupported':
+      return s.authPasskeyUnsupported;
     case 'authPatternTooShort':
       return s.authPatternTooShort;
     case 'authPatternWrong':

@@ -16,3 +16,5 @@ export 'src/pages/login_page.dart';
 export 'src/pages/otp_page.dart';
 export 'src/pages/pattern_lock.dart';
 export 'src/pages/pattern_pages.dart';
+export 'src/passkey/passkey_authenticator.dart';
+export 'src/passkey/plugin_passkey_authenticator.dart';

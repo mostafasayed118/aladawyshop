@@ -43,6 +43,22 @@ class SupabaseSignUpResult {
   });
 }
 
+/// WebAuthn ceremony inputs for one passkey step (GoTrue experimental
+/// passkeys). [challengeId] ties the client ceremony to the server-side
+/// challenge — it must be echoed back in the matching verify call. [options]
+/// is the raw `PublicKeyCredentialCreationOptions` /
+/// `PublicKeyCredentialRequestOptions` JSON (base64url fields, `rp`/`user`/
+/// `challenge`…), passed through verbatim to the platform authenticator.
+class SupabasePasskeyOptions {
+  final String challengeId;
+  final Map<String, Object?> options;
+
+  const SupabasePasskeyOptions({
+    required this.challengeId,
+    required this.options,
+  });
+}
+
 /// Typed failure wrapping a GoTrue/Dio error (mirrors `AuthFailure` in
 /// adawy_auth).
 ///
@@ -175,6 +191,147 @@ class SupabaseAuthClient {
     } on DioException {
       // Ignored on purpose (offline sign-out still clears local state).
     }
+  }
+
+  /// ── Passkeys (GoTrue experimental two-step REST API) ──
+  ///
+  /// Four endpoints, LIVE-VERIFIED 2026-10-07 (Task 1 probe):
+  /// `registration/options` + `registration/verify` require a real user JWT
+  /// (anon → 401); `authentication/options` accepts the apikey header only;
+  /// `authentication/verify` returns the same session JSON as the password
+  /// grant. The ceremony itself runs on-device via the injected
+  /// `PasskeyAuthenticator` seam (adawy_auth) — this client only ships
+  /// options/credential JSON.
+
+  /// `POST /auth/v1/passkeys/registration/options` — creation options for
+  /// the signed-in user ([accessToken] from secure storage, never a demo
+  /// token: anon gets 401).
+  Future<SupabasePasskeyOptions> passkeyRegistrationOptions({
+    required String accessToken,
+  }) async {
+    final res = await _postPasskey(
+      'registration/options',
+      headers: {..._headers, 'Authorization': 'Bearer $accessToken'},
+    );
+    return _passkeyOptionsFrom(res);
+  }
+
+  /// `POST /auth/v1/passkeys/registration/verify` — hands the attestation
+  /// produced by the device ceremony back to GoTrue, which stores the new
+  /// credential. [credential] is the WebAuthn
+  /// `PublicKeyCredential` JSON ({id, rawId, response:{…}, type}).
+  Future<void> passkeyVerifyRegistration({
+    required String accessToken,
+    required String challengeId,
+    required Map<String, Object?> credential,
+  }) async {
+    await _postPasskey(
+      'registration/verify',
+      headers: {..._headers, 'Authorization': 'Bearer $accessToken'},
+      body: {'challenge_id': challengeId, 'credential': credential},
+    );
+  }
+
+  /// `POST /auth/v1/passkeys/authentication/options` — request options for
+  /// an anonymous sign-in; apikey header ONLY (no Bearer — LIVE-VERIFIED
+  /// 200 with `challenge_id` + `options.rpId`).
+  Future<SupabasePasskeyOptions> passkeyAuthenticationOptions() async {
+    final res = await _postPasskey('authentication/options', headers: _headers);
+    return _passkeyOptionsFrom(res);
+  }
+
+  /// `POST /auth/v1/passkeys/authentication/verify` — exchanges the
+  /// device's assertion for a FULL session (access + refresh token). This is
+  /// the passkey grant: the WebAuthn ceremony carried the user verification,
+  /// so the caller persists the session directly (no pending-gate semantics).
+  Future<SupabaseSession> passkeyVerifyAuthentication({
+    required String challengeId,
+    required Map<String, Object?> credential,
+  }) async {
+    final res = await _postPasskey(
+      'authentication/verify',
+      headers: _headers,
+      body: {'challenge_id': challengeId, 'credential': credential},
+    );
+    return _sessionFrom(res);
+  }
+
+  /// Shared POST for the four passkey endpoints. Errors map through
+  /// [_passkeyMessageFor] — the same DioException → SupabaseAuthException
+  /// pattern as the token grants, with passkey-shaped GoTrue bodies
+  /// producing `auth.gotrue_passkey_<code>` tokens.
+  Future<Response<Object>> _postPasskey(
+    String path, {
+    required Map<String, String> headers,
+    Map<String, Object?>? body,
+  }) async {
+    try {
+      return await dio.post<Object>(
+        '$supabaseUrl/auth/v1/passkeys/$path',
+        data: body,
+        options: Options(headers: headers),
+      );
+    } on DioException catch (e) {
+      throw SupabaseAuthException(
+        _passkeyMessageFor(e),
+        e.response?.statusCode,
+      );
+    }
+  }
+
+  SupabasePasskeyOptions _passkeyOptionsFrom(Response<Object> res) {
+    final data = res.data;
+    if (data is! Map) {
+      throw const SupabaseAuthException('unexpected passkey options shape');
+    }
+    final challengeId = data['challenge_id'] as String?;
+    final options = data['options'];
+    if (challengeId == null ||
+        challengeId.isEmpty ||
+        options is! Map ||
+        options.isEmpty) {
+      throw const SupabaseAuthException('unexpected passkey options shape');
+    }
+    return SupabasePasskeyOptions(
+      challengeId: challengeId,
+      options: _jsonReadyMap(options),
+    );
+  }
+
+  /// GoTrue passkey error bodies carry a machine `error_code`/`code`
+  /// (`passkey_disabled`, `webauthn_challenge_expired`,
+  /// `webauthn_verification_failed`, …). The body TEXT is untrusted, so only
+  /// a snake_case machine token is echoed forward as
+  /// `auth.gotrue_passkey_<code>`; anything else falls back to the generic
+  /// status-code mapping. Never rendered — logs/diagnostics only.
+  static final RegExp _passkeyCodePattern = RegExp(r'^[a-z0-9_]{1,64}$');
+
+  String _passkeyMessageFor(DioException e) {
+    final status = e.response?.statusCode;
+    if (status == 400 || status == 401) {
+      final data = e.response?.data;
+      if (data is Map) {
+        final code = (data['error_code'] ?? data['code']) as String?;
+        if (code != null && _passkeyCodePattern.hasMatch(code)) {
+          return 'auth.gotrue_passkey_$code';
+        }
+      }
+    }
+    return _messageFor(e);
+  }
+
+  /// Normalizes a decoded JSON value so nested containers are plain
+  /// `Map<String, Object?>` / `List<Object?>` — Dio's decoder usually
+  /// produces that shape already, but the platform-authenticator factories
+  /// hard-cast `rp`/`user` to `Map<String, dynamic>`, so a custom transport
+  /// transformer must not be able to break that contract.
+  static Map<String, Object?> _jsonReadyMap(Map<dynamic, dynamic> m) =>
+      m.map((k, v) => MapEntry(k.toString(), _jsonReady(v)));
+
+  static Object? _jsonReady(Object? v) {
+    if (v is Map) return _jsonReadyMap(v);
+    if (v is List) return v.map(_jsonReady).toList();
+    return v;
   }
 
   Future<Response<Object>> _postToken(

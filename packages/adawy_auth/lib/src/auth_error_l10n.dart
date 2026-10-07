@@ -19,5 +19,8 @@ extension AuthErrorL10n on AppStrings {
     AuthErrorCode.patternWrong => authPatternWrong,
     AuthErrorCode.biometricFailed => authBiometricFailed,
     AuthErrorCode.biometricUnsupported => authBiometricUnsupported,
+    AuthErrorCode.passkeyUnsupported => authPasskeyUnsupported,
+    AuthErrorCode.passkeyCancelled => authPasskeyCancelled,
+    AuthErrorCode.passkeyFailed => authPasskeyFailed,
   };
 }
