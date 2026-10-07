@@ -10,9 +10,9 @@ import 'package:shop_app/shared/data/pricing.dart';
 /// and submit re-resolves fresh money (CART-SUBMIT), so a line held open
 /// across a pull may briefly show a stale price (accepted, display-only).
 ///
-/// SHOP-DIP (S1): moved verbatim from the presentation cubit — the value
-/// type lives in the domain layer so data/services code never imports
-/// presentation/. The cubit re-exports it for existing call sites.
+/// SHOP-DIP (S1): moved verbatim from the presentation cubit into
+/// services/ (P5 — out of domain/, it imports the Drift row). The
+/// cubit re-exports it for existing call sites.
 class CartLine extends Equatable {
   /// Per-line free-text note cap (T2a). The server answers 422 FINAL for a
   /// longer note (push_outbox_batch `invalid_lines`), so the client enforces

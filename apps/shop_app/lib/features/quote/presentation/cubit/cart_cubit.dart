@@ -11,10 +11,12 @@ import 'package:shop_app/features/quote/services/quote_service.dart';
 
 import 'cart_state.dart';
 
-/// SHOP-DIP (S1): the cart-line VALUE TYPE lives in the domain layer now
-/// (`features/quote/domain/cart_line.dart`); the cubit keeps all cart
-/// state/logic. Re-exported so the 13 existing call sites (quote_page +
-/// 12 test files) keep resolving it from this import.
+/// SHOP-DIP (S1): the cart-line VALUE TYPE lives in
+/// `features/quote/services/cart_line.dart` (moved out of domain/ by
+/// P5 — it is data-flavored: it imports the Drift Product row);
+/// the cubit keeps all cart state/logic. Re-exported so the 13
+/// existing call sites (quote_page + 12 test files) keep resolving
+/// it from this import.
 export 'package:shop_app/features/quote/services/cart_line.dart';
 
 export 'cart_state.dart';
