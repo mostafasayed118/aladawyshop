@@ -41,6 +41,15 @@
 -- cancellation does NOT restore usage. Mirrors (20261006000008).
 -- (20261006000008). Re-capture verbatim from live in the PM window after
 -- the migration applies.
+-- TIER-BRIDGE (2026-10-07): re-captured VERBATIM from live after
+-- 20261007000007_quotes_tier.sql applied (PM live window, dump-first
+-- SHA256 5DF3D46388A98FAC9E1F9144340BEAEAF926FAD85CF7EFDA894A4819FF4B089A):
+-- + quotes.tier (nullable text check in ('retail','wholesale')) written
+-- on the fresh-insert path from the already-computed v_is_wholesale —
+-- notify_quote_event (20261007000007) then reports the EXACT chosen-tier
+-- total in the notification payload (greatest() fallback stays for
+-- tier-NULL legacy rows). Payload contract UNCHANGED (no new verdicts;
+-- 'tier' other than 'wholesale' still = retail).
 -- TASK B10-1 (2026-10-06): + customer identity — quotes.customer_name/
 -- customer_phone (20261006000010, supersedes 20261006000008): SAME
 -- note/delivery contract (string ≤280 else `invalid_customer`, FINAL;
@@ -168,7 +177,8 @@ begin
 
   insert into quotes (id, company_id, user_id, status, total_retail, total_wholesale,
                       discount_code, discount_amount, delivery_address, delivery_slot,
-                      customer_name, customer_phone)
+                      customer_name, customer_phone,
+                      tier)
   values (
     (p_payload->>'quote_id')::uuid,
     p_company_id,
@@ -181,7 +191,8 @@ begin
     p_payload->>'delivery_address',
     p_payload->>'delivery_slot',
     p_payload->>'customer_name',
-    p_payload->>'customer_phone'
+    p_payload->>'customer_phone',
+    case when v_is_wholesale then 'wholesale' else 'retail' end
   )
   on conflict (id) do nothing
   returning * into v_quote;
@@ -260,3 +271,6 @@ $function$
 -- INVARIANT: invalid_customer
 -- INVARIANT: customer_name
 -- INVARIANT: customer_phone
+-- TIER-BRIDGE (2026-10-07) — the chosen tier must stay persisted on the
+-- fresh-insert path (the notification's exact-total source):
+-- INVARIANT: case when v_is_wholesale then 'wholesale' else 'retail' end
