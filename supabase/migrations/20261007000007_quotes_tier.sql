@@ -284,13 +284,13 @@ $$;
 revoke all on function public.notify_quote_event()
   from public, anon, authenticated;
 
-create trigger quotes_notify_submitted
+create or replace trigger quotes_notify_submitted
   after insert on public.quotes
   for each row
   when (new.status <> 'draft')
   execute function public.notify_quote_event();
 
-create trigger quotes_notify_status
+create or replace trigger quotes_notify_status
   after update of status on public.quotes
   for each row
   when (old.status is distinct from new.status)

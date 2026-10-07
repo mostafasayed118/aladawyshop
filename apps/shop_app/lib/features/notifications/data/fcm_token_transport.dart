@@ -81,7 +81,7 @@ class DioFcmTokenTransport implements FcmTokenTransport {
           'p_company_id': companyId,
           'p_platform': platform,
           'p_app': app,
-          'locale': locale,
+          'p_locale': locale,
         },
         options: Options(
           headers: <String, Object?>{
