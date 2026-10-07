@@ -1,4 +1,4 @@
-# PASSKEY-AUTH — Passkey sign-in for shop_app (design spec)
+﻿# PASSKEY-AUTH — Passkey sign-in for shop_app (design spec)
 
 Date: 2026-10-07 | Owner-approved in chat (4 decisions + design + dep grant)
 Status: APPROVED — implementation via the campaign flow (PM prompt → executor → PM gates)
@@ -17,7 +17,7 @@ Status: APPROVED — implementation via the campaign flow (PM prompt → executo
 3. **Scope**: shop_app ONLY for the first increment. The implementation
    lives in `packages/adawy_auth` (shared, serves ≥2 apps rule satisfied —
    pack/print/group adopt later with a one-line wiring each).
-4. **RP ID = `adawygroup.com`** — IRREVERSIBLE: passkeys are cryptographically
+4. **RP ID = `aladawyshop.com`** — IRREVERSIBLE: passkeys are cryptographically
    bound to it; changing it later invalidates every enrolled passkey. The
    domain must serve the platform attestation files over HTTPS (§7).
 
@@ -32,7 +32,7 @@ Status: APPROVED — implementation via the campaign flow (PM prompt → executo
 
   [auth.webauthn]
   rp_display_name = "Adawy"
-  rp_id = "adawygroup.com"
+  rp_id = "aladawyshop.com"
   rp_origins = ["android:apk-key-hash:<base64url SHA-256 of the shop signing cert>"]
   ```
   (Android first — iOS origin/entitlements deferred, 2C-2 precedent.)
@@ -81,7 +81,7 @@ Status: APPROVED — implementation via the campaign flow (PM prompt → executo
 3. **PHASE 3 — shop wiring**: login button + settings entry + shop
    injection of the real authenticator.
 4. **PHASE 4 — domain + E2E**: owner uploads `.well-known/assetlinks.json`
-   to adawygroup.com (PM provides exact content from the signing cert
+   to aladawyshop.com (PM provides exact content from the signing cert
    SHA-256); real-device E2E: register → sign-out → passkey sign-in →
    session lands → sync works (RLS-real token).
 

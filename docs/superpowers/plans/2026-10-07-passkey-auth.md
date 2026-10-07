@@ -1,4 +1,4 @@
-# PASSKEY-AUTH Implementation Plan
+﻿# PASSKEY-AUTH Implementation Plan
 
 > **For agentic workers:** executed via the adawy campaign flow — the PM
 > dispatches delegated executor sessions (English prompts built FROM this
@@ -16,7 +16,7 @@ DI seam in `adawy_auth` wrapping the `passkeys` plugin (owner-granted dep)
 + UI wiring in shop (login button, account-page entry).
 
 **Tech Stack:** Flutter 3.47.5 / Dart 3.13.4, melos 8.9.0 workspace,
-Supabase GoTrue experimental passkeys (RP ID `adawygroup.com`),
+Supabase GoTrue experimental passkeys (RP ID `aladawyshop.com`),
 `passkeys` package (Corbado, Android+iOS), house secure-storage session.
 
 **Spec:** `docs/superpowers/specs/2026-10-07-passkey-auth-design.md`
@@ -67,7 +67,7 @@ Supabase GoTrue experimental passkeys (RP ID `adawygroup.com`),
       authed-only posture).
 - [ ] Record the observed endpoint paths in the plan + remediation ledger
       (the four exact URLs are the contract Task 2 builds against).
-- [ ] Commit: `feat(auth): enable webauthn passkeys (rp adawygroup.com)`
+- [ ] Commit: `feat(auth): enable webauthn passkeys (rp aladawyshop.com)`
       — config.toml only, explicit pathspec.
 
 ### Task 2: Package layer — core client + adawy_auth seam/repository (executor)
@@ -213,7 +213,7 @@ Future<Either<AuthFailure, void>> registerPasskey({String? friendlyName}); // re
       cert SHA-256 used by the E2E APK (debug cert for the device test —
       the file must later carry the PLAY/release cert too, comma-separated
       SHA list).
-- [ ] Owner: host the file at `https://adawygroup.com/.well-known/assetlinks.json`
+- [ ] Owner: host the file at `https://aladawyshop.com/.well-known/assetlinks.json`
       (HTTPS, content-type application/json).
 - [ ] Device E2E (the only true proof): install → password sign-in →
       account → add passkey (biometric ceremony) → sign-out → login page →
