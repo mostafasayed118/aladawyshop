@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 
-import 'package:shop_app/features/quote/domain/cart_line.dart';
+import 'package:shop_app/features/quote/services/cart_line.dart';
 import 'package:shop_app/features/quote/services/coupon_engine.dart';
-import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/data/pricing.dart';
 
 /// SHOP-CLOSE-LOOP: `coupon` is the applied coupon definition — its CODE
 /// rides the submit payload (registry-validated server-side; the discount is

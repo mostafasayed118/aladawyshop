@@ -16,7 +16,7 @@ import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart'
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
 import 'package:shop_app/features/quote/services/coupon_engine.dart';
-import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/data/pricing.dart';
 import 'demo_coupons.dart';
 
 /// SHOP-CLIENT tasks 1+3 + SHOP-CLOSE-LOOP: the pure coupon engine

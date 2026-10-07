@@ -6,7 +6,7 @@ import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
-import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/shared/utils/search_highlight.dart';
 
 /// SHOP-CLIENT micro-fix: the old tint ladder was a hardcoded AR switch —

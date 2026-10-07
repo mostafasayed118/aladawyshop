@@ -8,7 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
-import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';

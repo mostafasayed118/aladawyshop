@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
-import 'package:shop_app/features/quote/domain/cart_line.dart';
+import 'package:shop_app/features/quote/services/cart_line.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 
 /// CONTRACT push_outbox_batch v16 — cross-reference

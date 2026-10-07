@@ -8,7 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/notifications/presentation/widgets/notifications_bell.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
-import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/data/pricing.dart';
 
 /// NAV N3 branch 1: the minimal cart tab — the bag lines + qty steppers +
 /// the tier total, with ONE CTA into the existing quote flow (/home/quote)

@@ -1,5 +1,5 @@
 import 'package:shop_app/data/database/app_database.dart';
-import 'package:shop_app/features/quote/domain/cart_line.dart';
+import 'package:shop_app/features/quote/services/cart_line.dart';
 
 /// CATALOG-UX round 5/6: shared re-order math — a past quote's lines go
 /// back into the cart against the CURRENT shelf (fresh prices at submit;

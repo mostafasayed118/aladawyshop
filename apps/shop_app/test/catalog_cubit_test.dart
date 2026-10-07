@@ -9,7 +9,7 @@ import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart'
 import 'package:shop_app/shared/data/catalog_category_store.dart';
 import 'package:shop_app/shared/data/catalog_sort_store.dart';
 import 'package:shop_app/shared/data/catalog_tier_store.dart';
-import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/shared/utils/search_highlight.dart';
 
 /// T8 gate: one load, local filter/search/tier-switch (no repo reload).

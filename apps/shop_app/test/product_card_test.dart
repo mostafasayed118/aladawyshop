@@ -9,7 +9,7 @@ import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
-import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/data/pricing.dart';
 
 /// D1/Path-A gate: the card carries the real bundled photo (correct asset
 /// path, downscaled decode) and degrades to the gradient-icon fallback when

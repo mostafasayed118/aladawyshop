@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/cart_draft_repository.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
-import 'package:shop_app/features/quote/domain/cart_line.dart';
+import 'package:shop_app/features/quote/services/cart_line.dart';
 import 'package:shop_app/features/quote/services/coupon_engine.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 
@@ -15,7 +15,7 @@ import 'cart_state.dart';
 /// (`features/quote/domain/cart_line.dart`); the cubit keeps all cart
 /// state/logic. Re-exported so the 13 existing call sites (quote_page +
 /// 12 test files) keep resolving it from this import.
-export 'package:shop_app/features/quote/domain/cart_line.dart';
+export 'package:shop_app/features/quote/services/cart_line.dart';
 
 export 'cart_state.dart';
 

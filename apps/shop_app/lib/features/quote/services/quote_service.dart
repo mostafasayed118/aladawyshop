@@ -6,8 +6,8 @@ import 'package:uuid/uuid.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
-import 'package:shop_app/features/quote/domain/cart_line.dart';
-import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/features/quote/services/cart_line.dart';
+import 'package:shop_app/shared/data/pricing.dart';
 
 /// Soft-deleted rows block the whole submit — the cart is retained and the
 /// page names [codes] via `str.quoteBlockedDeleted`.

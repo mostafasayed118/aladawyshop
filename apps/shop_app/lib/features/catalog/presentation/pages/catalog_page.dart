@@ -20,7 +20,7 @@ import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
 import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
-import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/shared/data/recent_searches_store.dart';
 import 'package:shop_app/shared/locale/locale_cubit.dart';
 

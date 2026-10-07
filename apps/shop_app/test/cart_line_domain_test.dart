@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
-import 'package:shop_app/features/quote/domain/cart_line.dart';
+import 'package:shop_app/features/quote/services/cart_line.dart';
 
 /// SHOP-DIP (S1): pins that the CartLine construction rules — the 280-note
 /// cap enforced at CONSTRUCTION (release-safe ArgumentError, not an assert)

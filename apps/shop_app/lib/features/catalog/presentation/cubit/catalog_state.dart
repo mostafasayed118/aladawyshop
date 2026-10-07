@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
-import 'package:shop_app/shared/domain/pricing.dart';
+import 'package:shop_app/shared/data/pricing.dart';
 
 enum CatalogStatus { initial, loading, ready, failure }
 
