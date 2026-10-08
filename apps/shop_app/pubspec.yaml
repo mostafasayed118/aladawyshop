@@ -57,6 +57,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: 2.35.1
   build_runner: 2.16.1
+  # TEST-ONLY (Task D): the auth-cycle widget tests fake SecureStorageService
+  # over in-memory FlutterSecureStorage. Zero app-code usage.
+  flutter_secure_storage: ^11.2.0
 
 resolution: workspace
 

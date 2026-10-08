@@ -111,35 +111,40 @@ class GoRouterRefreshStream extends ChangeNotifier {
 /// so every emit re-evaluates the gate. The redirect reads STATE, never
 /// storage (the 8a90898 boot-race lesson; `restoring` exists precisely so no
 /// emit is lost during boot).
+///
+/// The decision itself lives in the pure [gateRedirect] below (unit-tested
+/// in auth_gate_test.dart without pumping a single widget); the closure only
+/// adapts the GoRouter signature.
+String? gateRedirect(AuthState state, String location) {
+  // Boot restore in flight — render wherever we are, no redirect.
+  if (state.restoring) return null;
+  // PUBLIC (reachable while NOT authenticated): /login + every demo-gate
+  // layer + the two self-service flows. The gate's internal statuses
+  // (otpRequired / patternSetup / patternRequired / biometricRequired) are
+  // NOT authenticated — the layer routes MUST stay reachable through them.
+  const public = {
+    '/login',
+    '/otp',
+    '/pattern-setup',
+    '/pattern-lock',
+    '/biometric',
+    '/forgot-password',
+    '/sign-up',
+  };
+  // Authenticated: the auth flows are behind us — anything left open
+  // (a deep link to /login, the abandoned gate stack) lands home.
+  if (state.status == AuthStatus.authenticated) {
+    return public.contains(location) ? '/home' : null;
+  }
+  // Signed out (or mid-gate): anything outside the public set → /login.
+  return public.contains(location) ? null : '/login';
+}
+
 GoRouter buildShopRouter(AuthCubit auth) => GoRouter(
   initialLocation: '/login',
   refreshListenable: GoRouterRefreshStream(auth.stream),
-  redirect: (context, state) {
-    final s = auth.state;
-    // Boot restore in flight — render wherever we are, no redirect.
-    if (s.restoring) return null;
-    final location = state.matchedLocation;
-    // PUBLIC (reachable while NOT authenticated): /login + every demo-gate
-    // layer + the two self-service flows. The gate's internal statuses
-    // (otpRequired / patternSetup / patternRequired / biometricRequired) are
-    // NOT authenticated — the layer routes MUST stay reachable through them.
-    const public = {
-      '/login',
-      '/otp',
-      '/pattern-setup',
-      '/pattern-lock',
-      '/biometric',
-      '/forgot-password',
-      '/sign-up',
-    };
-    // Authenticated: the auth flows are behind us — anything left open
-    // (a deep link to /login, the abandoned gate stack) lands home.
-    if (s.status == AuthStatus.authenticated) {
-      return public.contains(location) ? '/home' : null;
-    }
-    // Signed out (or mid-gate): anything outside the public set → /login.
-    return public.contains(location) ? null : '/login';
-  },
+  redirect: (context, state) =>
+      gateRedirect(auth.state, state.matchedLocation),
   routes: [
     GoRoute(
       path: '/login',
