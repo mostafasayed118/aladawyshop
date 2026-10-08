@@ -25,6 +25,9 @@ class _HistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final str = context.str;
     final tt = Theme.of(context).textTheme;
+    // SHOP-W4B5: identity branch first — flag OFF falls through to today's
+    // GlassCard row untouched (byte-identical rendering).
+    if (_shopIdentity) return _buildIdentity(context, str);
     return GlassCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -276,6 +279,9 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    // SHOP-W4B5: identity branch first — flag OFF renders today's
+    // choice-chip look untouched (byte-identical).
+    if (_shopIdentity) return _buildIdentity(context);
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
       child: InkWell(
@@ -296,6 +302,279 @@ class _StatusChip extends StatelessWidget {
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
               color: selected ? scheme.onPrimary : scheme.onSurface,
               fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── SHOP-W4B5: website-identity history row (SHOP_IDENTITY=true only) ──────
+// Mirror of the handoff §8 spec list + §9-16 phone rows on the ShopSurface
+// tokens: each datum is a stacked row — label (13, inkMuted) over value —
+// 12 px padding, 1 px bottom rule per row (§8 "1 px bottom lines"). The id
+// is mono 13, the total mono 14/500 via W2's formatMoney (LATIN digits —
+// §3.1/§12.3), the tier and sync state ride §8 tags (mono 10, UPPERCASE in
+// EN; ACTIVE states = solid ink block with surface text).
+//
+// Behavior is UNTOUCHED — pixels only: the same InkWell tap (push receipt) +
+// long-press copy (same fire-and-forget clipboard + snackbar) + reorder/PDF
+// callbacks; the date renders the house formatQuoteDate string verbatim (no
+// new date logic); the same QuoteSyncState value feeds the shared
+// quoteSyncLabel copy (NO status MAPPING changes).
+//
+// MISSING LABELS (frozen l10n): the item-names row has no "Items" getter —
+// it renders value-only (no label, nothing hardcoded).
+Widget _identityLabelRow(
+  BuildContext context,
+  ShopSurfaceColors c, {
+  required Widget value,
+  String? label,
+}) => Container(
+  width: double.infinity,
+  padding: const EdgeInsets.all(12),
+  decoration: BoxDecoration(
+    border: Border(bottom: BorderSide(color: c.line)),
+  ),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (label != null) ...[
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _identityText(context, c, 13, color: c.inkMuted),
+        ),
+        const SizedBox(height: 2),
+      ],
+      value,
+    ],
+  ),
+);
+
+/// SHOP-W4B5 identity text styles — verbatim twin of W4B3's quote-page
+/// helper (private to that library — part files cannot import it), plus the
+/// bodyArabic fallback on mono so Arabic inside a mono row renders.
+TextStyle _identityText(
+  BuildContext context,
+  ShopSurfaceColors c,
+  double size, {
+  bool mono = false,
+  FontWeight weight = FontWeight.w400,
+  Color? color,
+  double? height,
+}) => TextStyle(
+  fontFamily: mono
+      ? ShopFonts.mono
+      : Directionality.of(context) == TextDirection.rtl
+      ? ShopFonts.bodyArabic
+      : ShopFonts.bodyLatin,
+  fontFamilyFallback: mono ? const [ShopFonts.bodyArabic] : null,
+  fontSize: size,
+  fontWeight: weight,
+  height: height,
+  fontFeatures: mono ? const [FontFeature.tabularFigures()] : null,
+  color: color ?? c.ink,
+);
+
+/// §8 tag (mono 10, 8×4 padding, 1 px line border) — verbatim twin of
+/// W4B3's tag helper. `solidInk` = the §8 Bestseller tag (solid ink block,
+/// surface text — the brief's ACTIVE state); `danger` = 1 px destructive
+/// border + destructive ink. Arabic never uppercases.
+Widget _identityTag(
+  BuildContext context,
+  String label, {
+  bool solidInk = false,
+  bool danger = false,
+}) {
+  final c = ShopSurface.of(context);
+  final isAr = Directionality.of(context) == TextDirection.rtl;
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      color: solidInk ? c.ink : c.surface,
+      border: Border.all(
+        color: solidInk ? c.ink : (danger ? c.destructive : c.line),
+      ),
+    ),
+    child: Text(
+      isAr ? label : label.toUpperCase(),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: ShopFonts.mono,
+        fontFamilyFallback: const [ShopFonts.bodyArabic],
+        fontSize: 10,
+        height: 1.5,
+        letterSpacing: isAr ? 0 : 0.5,
+        color: solidInk ? c.surface : (danger ? c.destructive : c.inkMuted),
+      ),
+    ),
+  );
+}
+
+/// The row's sync state as an identity chip — the SAME QuoteSyncState →
+/// copy mapping (quoteSyncLabel); pixels only: active states (synced/
+/// confirmed/ordered) = solid ink block, queued = 1 px line tag, failed/
+/// cancelled = destructive outline.
+Widget _identitySyncChip(BuildContext context, QuoteSyncState state) {
+  final active =
+      state == QuoteSyncState.synced ||
+      state == QuoteSyncState.confirmed ||
+      state == QuoteSyncState.ordered;
+  final danger =
+      state == QuoteSyncState.failed || state == QuoteSyncState.cancelled;
+  return _identityTag(
+    context,
+    quoteSyncLabel(state, context.str),
+    solidInk: active,
+    danger: danger,
+  );
+}
+
+extension on _HistoryCard {
+  // ── SHOP-W4B5: the identity row body (SHOP_IDENTITY=true only) ───────────
+  // Stacked label/value rows, newest-quote data UNCHANGED (same fields, same
+  // conditions, same joins as the flag-off column).
+  Widget _buildIdentity(BuildContext context, AppStrings str) {
+    final c = ShopSurface.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.zero,
+      onTap: () => context.push('/home/quotes/${r.quote.id}'),
+      // CATALOG-UX round 9: long-press copies the reference id — the exact
+      // flag-off handler (fire-and-forget clipboard + snackbar).
+      onLongPress: () {
+        unawaited(Clipboard.setData(ClipboardData(text: r.quote.id)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(str.quoteIdCopied)));
+      },
+      child: Column(
+        children: [
+          // Date — the house formatQuoteDate string verbatim (it carries its
+          // own label; a stacked label would duplicate it), value-only row.
+          _identityLabelRow(
+            context,
+            c,
+            value: Text(
+              formatQuoteDate(str.pdfDate, r.quote.createdAt),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _identityText(context, c, 13, weight: FontWeight.w600),
+            ),
+          ),
+          _identityLabelRow(
+            context,
+            c,
+            label: str.pdfCode,
+            value: Text(
+              r.quote.id,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _identityText(context, c, 13, mono: true),
+            ),
+          ),
+          if (r.names.isNotEmpty)
+            _identityLabelRow(
+              context,
+              c,
+              value: Text(
+                r.names.join(' • '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _identityText(context, c, 13, color: c.inkMuted),
+              ),
+            ),
+          if (r.quote.customerName != null || r.quote.customerPhone != null)
+            _identityLabelRow(
+              context,
+              c,
+              label: str.pdfCustomer,
+              value: Text(
+                [?r.quote.customerName, ?r.quote.customerPhone].join(' • '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _identityText(context, c, 13),
+              ),
+            ),
+          if (r.wholesale)
+            _identityLabelRow(
+              context,
+              c,
+              value: _identityTag(context, str.wholesale),
+            ),
+          // §9-16 row total — mono 14/500 LATIN via W2's formatMoney.
+          _identityLabelRow(
+            context,
+            c,
+            label: str.total,
+            value: Text(
+              '${formatMoney(r.total)} ${str.egp}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _identityText(
+                context,
+                c,
+                14,
+                mono: true,
+                weight: FontWeight.w500,
+              ),
+            ),
+          ),
+          // Status chip + the SAME actions (tooltips/callbacks untouched).
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                _identitySyncChip(context, r.syncState),
+                const Spacer(),
+                _reorderButton(str),
+                _sharePdfButton(str),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+extension on _StatusChip {
+  // ── SHOP-W4B5: identity filter chip (SHOP_IDENTITY=true only) ────────────
+  // §8 chip/tag hybrid per the brief: mono 10 UPPERCASE (EN), inactive = 1 px
+  // line border + inkMuted, ACTIVE = solid ink block with surface text.
+  // Same 48dp-class tap target (B9-5) and the same onTap.
+  Widget _buildIdentity(BuildContext context) {
+    final c = ShopSurface.of(context);
+    final isAr = Directionality.of(context) == TextDirection.rtl;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+      child: InkWell(
+        borderRadius: BorderRadius.zero,
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(
+            color: selected ? c.ink : c.surface,
+            border: Border.all(color: selected ? c.ink : c.line),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            isAr ? label : label.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: ShopFonts.mono,
+              fontFamilyFallback: const [ShopFonts.bodyArabic],
+              fontSize: 10,
+              height: 1.5,
+              letterSpacing: isAr ? 0 : 0.5,
+              fontWeight: FontWeight.w500,
+              color: selected ? c.surface : c.inkMuted,
             ),
           ),
         ),

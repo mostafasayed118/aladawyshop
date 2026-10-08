@@ -46,22 +46,26 @@ class _HistoryContent extends StatelessWidget {
             AppSpacing.xl,
             0,
           ),
-          child: TextField(
-            controller: searchController,
-            onChanged: onSearchChanged,
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: str.searchQuotes,
-              prefixIcon: const Icon(Icons.search_rounded),
-              suffixIcon: queryEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: str.clearFilters,
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: onClearSearch,
-                    ),
-            ),
-          ),
+          // SHOP-W4B5: identity branch first — flag OFF renders today's
+          // ambient TextField untouched (byte-identical).
+          child: _shopIdentity
+              ? _identitySearchField(context, str)
+              : TextField(
+                  controller: searchController,
+                  onChanged: onSearchChanged,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: str.searchQuotes,
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: queryEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: str.clearFilters,
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: onClearSearch,
+                          ),
+                  ),
+                ),
         ),
         // CATALOG-UX round 6: status filter chips — the history only
         // grows; the failed/syncing slices are one tap away. Chip
@@ -256,6 +260,75 @@ class _HistoryScrollView extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ── SHOP-W4B5: website-identity search field (SHOP_IDENTITY=true only) ─────
+// Mirror of W4B4's toolbar field recipe on the §8 theme contract: square,
+// transparent fill, 1 px lineControl border (focused = 2 px ink), 40×40 icon
+// slots. EVERY controller/callback/tooltip/icon is the flag-off one —
+// pixels only; the page-owned debounce/filter logic is untouched.
+extension on _HistoryContent {
+  Widget _identitySearchField(BuildContext context, AppStrings str) {
+    final c = ShopSurface.of(context);
+    final isAr = Directionality.of(context) == TextDirection.rtl;
+    final bodyFamily = isAr ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
+    OutlineInputBorder edge(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.zero,
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return TextField(
+      controller: searchController,
+      onChanged: onSearchChanged,
+      textInputAction: TextInputAction.search,
+      cursorColor: c.ink,
+      style: TextStyle(fontFamily: bodyFamily, fontSize: 14, color: c.ink),
+      decoration: InputDecoration(
+        isDense: true,
+        filled: false,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
+        hintText: str.searchQuotes,
+        hintStyle: TextStyle(
+          fontFamily: bodyFamily,
+          fontSize: 14,
+          color: c.inkFaint,
+        ),
+        prefixIcon: const Icon(Icons.search_rounded, size: ShopSize.icon),
+        prefixIconConstraints: const BoxConstraints(
+          minWidth: 40,
+          minHeight: 40,
+        ),
+        suffixIconConstraints: const BoxConstraints(
+          minWidth: 40,
+          minHeight: 40,
+        ),
+        // Same structure as the flag-off suffix: clear-when-text — same
+        // tooltip, same callback.
+        suffixIcon: queryEmpty
+            ? null
+            : IconButton(
+                tooltip: str.clearFilters,
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 40,
+                ),
+                padding: EdgeInsets.zero,
+                icon: Icon(
+                  Icons.close_rounded,
+                  size: ShopSize.iconHeader,
+                  color: c.inkMuted,
+                ),
+                onPressed: onClearSearch,
+              ),
+        border: edge(c.lineControl),
+        enabledBorder: edge(c.lineControl),
+        focusedBorder: edge(c.ink, 2),
       ),
     );
   }
