@@ -570,6 +570,47 @@ const _pinnedShopGetters = <String>{
   'historyAnytime',
   'historyToday',
   'historyWeek',
+  // SHOP-F3 MARKETING HOME (2026-10-08): 37 home-page getters joined,
+  // owner-granted append-only pin bump (141 -> 178, see _pinnedCountShop).
+  // The page's homeCategoriesEyebrow(int) is a parameterized METHOD — the
+  // net's documented blind spot, like checkoutLinesCount(int).
+  'homeBrowseCta',
+  'homeCategoriesHeadline',
+  'homeCategoriesLead',
+  'homeCtaBody',
+  'homeCtaButton',
+  'homeCtaHeadline',
+  'homeEyebrow',
+  'homeHeadline',
+  'homeLead',
+  'homePricingCta',
+  'homePricingHeadline',
+  'homePricingLead',
+  'homeRailEyebrow',
+  'homeRailHeadline',
+  'homeScroll',
+  'homeStep1Body',
+  'homeStep1Title',
+  'homeStep2Body',
+  'homeStep2Title',
+  'homeStep3Body',
+  'homeStep3Title',
+  'homeStep4Body',
+  'homeStep4Title',
+  'homeStat24h',
+  'homeStatCategories',
+  'homeStatLines',
+  'homeStatSameDay',
+  'homeTrust1Body',
+  'homeTrust1Title',
+  'homeTrust2Body',
+  'homeTrust2Title',
+  'homeTrust3Body',
+  'homeTrust3Title',
+  'homeTrustEyebrow',
+  'homeTrustHeadline',
+  'homeTrustLead',
+  'homeViewAll',
   'langToggle',
   'mostOrdered',
   'noResults',
@@ -704,7 +745,9 @@ const _pinnedCountPrint = 89;
 // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
 // SHOP-F2 THANK YOU + ABOUT (2026-10-08): 117 -> 141 — 24 thank-you/about
 // getters joined, owner-granted append-only pin bump (see _pinnedShopGetters).
-const _pinnedCountShop = 141;
+// SHOP-F3 MARKETING HOME (2026-10-08): 141 -> 178 — 37 home-page getters
+// joined, owner-granted append-only pin bump (see _pinnedShopGetters).
+const _pinnedCountShop = 178;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -728,6 +771,12 @@ const _knownDuplicatePairs = <String, Set<String>>{
     'printSuccessHome',
     'groupNavHome',
     'groupGoHome',
+  },
+  // SHOP-F3 (2026-10-08): homeCtaButton repeats the about closing-CTA pair
+  // byte-identically (handoff json entry 6 — the hero of both bands).
+  'افتح الكتالوج\u0000Open the catalogue': {
+    'aboutCtaButton',
+    'homeCtaButton',
   },
   'رجوع\u0000Back': {'back', 'packBack', 'printBack'},
   'إعادة المحاولة\u0000Retry': {'retry', 'syncRetry', 'commonRetry'},
@@ -1280,6 +1329,81 @@ String _invoke(AppStrings s, String name) {
       return s.historyToday;
     case 'historyWeek':
       return s.historyWeek;
+    // SHOP-F3 MARKETING HOME (2026-10-08): 37 home-page getters joined.
+    case 'homeBrowseCta':
+      return s.homeBrowseCta;
+    case 'homeCategoriesHeadline':
+      return s.homeCategoriesHeadline;
+    case 'homeCategoriesLead':
+      return s.homeCategoriesLead;
+    case 'homeCtaBody':
+      return s.homeCtaBody;
+    case 'homeCtaButton':
+      return s.homeCtaButton;
+    case 'homeCtaHeadline':
+      return s.homeCtaHeadline;
+    case 'homeEyebrow':
+      return s.homeEyebrow;
+    case 'homeHeadline':
+      return s.homeHeadline;
+    case 'homeLead':
+      return s.homeLead;
+    case 'homePricingCta':
+      return s.homePricingCta;
+    case 'homePricingHeadline':
+      return s.homePricingHeadline;
+    case 'homePricingLead':
+      return s.homePricingLead;
+    case 'homeRailEyebrow':
+      return s.homeRailEyebrow;
+    case 'homeRailHeadline':
+      return s.homeRailHeadline;
+    case 'homeScroll':
+      return s.homeScroll;
+    case 'homeStep1Body':
+      return s.homeStep1Body;
+    case 'homeStep1Title':
+      return s.homeStep1Title;
+    case 'homeStep2Body':
+      return s.homeStep2Body;
+    case 'homeStep2Title':
+      return s.homeStep2Title;
+    case 'homeStep3Body':
+      return s.homeStep3Body;
+    case 'homeStep3Title':
+      return s.homeStep3Title;
+    case 'homeStep4Body':
+      return s.homeStep4Body;
+    case 'homeStep4Title':
+      return s.homeStep4Title;
+    case 'homeStat24h':
+      return s.homeStat24h;
+    case 'homeStatCategories':
+      return s.homeStatCategories;
+    case 'homeStatLines':
+      return s.homeStatLines;
+    case 'homeStatSameDay':
+      return s.homeStatSameDay;
+    case 'homeTrust1Body':
+      return s.homeTrust1Body;
+    case 'homeTrust1Title':
+      return s.homeTrust1Title;
+    case 'homeTrust2Body':
+      return s.homeTrust2Body;
+    case 'homeTrust2Title':
+      return s.homeTrust2Title;
+    case 'homeTrust3Body':
+      return s.homeTrust3Body;
+    case 'homeTrust3Title':
+      return s.homeTrust3Title;
+    case 'homeTrustEyebrow':
+      return s.homeTrustEyebrow;
+    case 'homeTrustHeadline':
+      return s.homeTrustHeadline;
+    case 'homeTrustLead':
+      return s.homeTrustLead;
+    case 'homeViewAll':
+      return s.homeViewAll;
     case 'langToggle':
       return s.langToggle;
     case 'languageLabel':

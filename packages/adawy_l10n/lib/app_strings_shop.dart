@@ -599,4 +599,125 @@ extension ShopStrings on AppStrings {
       : 'Build a quote from the catalogue, or call the counter and read out '
           'the codes.';
   String get aboutCtaButton => isAr ? 'افتح الكتالوج' : 'Open the catalogue';
+
+  // ── SHOP-F3 MARKETING HOME (append-only, handoff README §9-01 + §8) ──
+  // Copy mined verbatim from the handoff l10n/strings-en-ar.json (entries
+  // 6/24/33-38/40-42/43-54/55-63/91-95). The page is identity-native (no
+  // flag-off design exists) and is reachable ONLY behind SHOP_IDENTITY;
+  // homeCategoriesEyebrow(int) is a parameterized METHOD — the parity net's
+  // documented blind spot (checkoutLinesCount precedent); its count is DATA
+  // (seed: 6 categories), never a frozen number. homeCtaButton repeats the
+  // handoff's entry-6 pair byte-identically (see the duplicate allow-list).
+  String get homeEyebrow =>
+      isAr ? 'تغليف · مستلزمات · أدوات مطابخ' : 'Packaging · Disposables · Kitchen supply';
+  String get homeHeadline =>
+      isAr ? 'توريد يخلّي المطبخ شغّال.' : 'Supply that keeps the kitchen moving.';
+  String get homeLead => isAr
+      ? 'العدوي شوب يوفّر أصناف التغليف والمطابخ التي تعيد أنشطة الأغذية في مصر '
+          'طلبها كل أسبوع. قل لنا الكمية — ونؤكد ونرد في نفس يوم العمل.'
+      : 'Aladawy Shop stocks the packaging and kitchen lines Egyptian food '
+          'businesses reorder every week. Tell us the quantity — we confirm '
+          'and reply the same working day.';
+  String get homeBrowseCta =>
+      isAr ? 'تصفّح الكتالوج' : 'Browse the catalogue';
+  String get homePricingCta =>
+      isAr ? 'كيف نحسب السعر' : 'How pricing works';
+  String get homeScroll => isAr ? 'انزل' : 'Scroll';
+
+  String get homeStatLines =>
+      isAr ? 'صنف في الكتالوج' : 'Catalogue lines';
+  String get homeStatCategories => isAr ? 'الأقسام' : 'Categories';
+  String get homeStat24h => isAr ? '24 س' : '24h';
+  String get homeStatSameDay =>
+      isAr ? 'عرض سعر في يومه' : 'Same-day quotes';
+
+  /// Categories-section eyebrow: the count is DATA (passed in).
+  String homeCategoriesEyebrow(int n) =>
+      isAr ? '$n أقسام' : '$n categories';
+  String get homeCategoriesHeadline =>
+      isAr ? 'كل ما يحمله المحل.' : 'Everything the counter carries.';
+  String get homeCategoriesLead => isAr
+      ? 'من أطباق الفويل وأكواب الورق إلى اللاصق المسلح المُباع بالكيلو.'
+      : 'From foil plates and paper cups to reinforced tape sold by the kilo.';
+  String get homeViewAll => isAr ? 'عرض الكل' : 'View all';
+
+  String get homePricingHeadline =>
+      isAr ? 'سعران. قطاعي وجملة.' : 'Two prices. Retail and wholesale.';
+  String get homePricingLead => isAr
+      ? 'كل صنف يحمل الرقم المكتوب في قائمة المحل، بالجنيه للوحدة. حيث يكون '
+          'سعر الجملة أقل نعرض الاثنين وتختار. وحيث لا يكون، السعر واحد '
+          'ونقولها — نفضّل ذلك على تقديم رقم واحد في صورة اختيار.'
+      : 'Every line carries the figure printed on the counter list, in EGP '
+          'per unit. Where wholesale is lower, both are shown and you pick. '
+          'Where it is not, there is one price and we say so — we would '
+          'rather state that than dress one number up as a choice.';
+  String get homeStep1Title => isAr ? 'اختر الصنف' : 'Pick the line';
+  String get homeStep1Body => isAr
+      ? 'صفِّ حسب القسم أو السعر أو طريقة البيع حتى تجده. كل صنف يعرض كوده — '
+          'نفس الكود المطبوع في قائمة أسعار المحل.'
+      : 'Filter by category, price or how it is sold until you find it. Every '
+          'line shows its code — the same one printed on the counter price '
+          'list.';
+  String get homeStep2Title => isAr ? 'راجع السعر' : 'Check the price';
+  String get homeStep2Body => isAr
+      ? 'قطاعي، وجملة حيث تكون أقل، محسوبة بالقطعة أو الباكو أو الرول أو '
+          'الكيلو أو الطقم. بعض الأصناف لها سعر واحد للاثنين.'
+      : 'Retail, and wholesale where it is lower, quoted per piece, pack, '
+          'roll, kilo or set. Some lines quote one price for both.';
+  String get homeStep3Title => isAr ? 'حدد الكمية' : 'Set a quantity';
+  String get homeStep3Body => isAr
+      ? 'لكل صنف حد أدنى للطلب ومضاعفات. الإجمالي يتحدث معك أولًا بأول، '
+          'بالأسعار المعروضة.'
+      : 'Each line has a minimum order and a step. Your running total updates '
+          'as you go, at the prices shown.';
+  String get homeStep4Title => isAr ? 'أرسل الطلب' : 'Send the request';
+  String get homeStep4Body => isAr
+      ? 'نؤكد التوفر ونرد في نفس يوم العمل. بدون حساب.'
+      : 'We confirm stock and reply the same working day. No account needed.';
+
+  String get homeRailEyebrow =>
+      isAr ? 'الأكثر إعادة طلب' : 'Reordered most';
+  String get homeRailHeadline =>
+      isAr ? 'ما يتحرك كل أسبوع.' : 'What moves every week.';
+
+  String get homeTrustEyebrow => isAr ? 'لماذا العدوي' : 'Why the counter';
+  String get homeTrustHeadline =>
+      isAr ? 'بضاعة تقدر تجيبها فعلًا.' : 'Stock you can actually get.';
+  String get homeTrustLead => isAr
+      ? 'السعر لا ينفع إلا إذا كانت البضاعة وراءه. نحتفظ بعمق في الأصناف التي '
+          'تتحرك، ونقول لك بصراحة لما يكون صنف ناقصًا.'
+      : 'A price is only useful if the goods are behind it. We hold depth on '
+          'the lines that move and we tell you plainly when something is '
+          'short.';
+  String get homeTrust1Title =>
+      isAr ? 'عمق في الأصناف السريعة' : 'Depth on the fast lines';
+  String get homeTrust1Body => isAr
+      ? 'أطباق الفويل وأكواب الورق واللاصق الكريستال والأعواد متوفرة بكميات '
+          'طول السنة، وبكثافة أكبر قبل رمضان.'
+      : 'Foil plates, paper cups, crystal tape and skewers are held in volume '
+          'year-round, and heavier before Ramadan.';
+  String get homeTrust2Title =>
+      isAr ? 'أسعار معلنة' : 'Priced in the open';
+  String get homeTrust2Body => isAr
+      ? 'الأسعار هنا هي أسعار قائمة المحل، وليست نقطة بداية للتفاوض. وحيث يكون '
+          'سعر الجملة مثل القطاعي نقولها، بدل أن نخترع خصمًا.'
+      : 'The prices here are the ones on the counter list, not a starting '
+          'position. Where wholesale is the same as retail we say so rather '
+          'than invent a discount.';
+  String get homeTrust3Title =>
+      isAr ? 'جملة وقطاعي' : 'Wholesale and single';
+  String get homeTrust3Body => isAr
+      ? 'الحدود الدنيا منخفضة. بقالة تطلب عشرة باكوات تُخدم بنفس شروط مطبخ '
+          'يطلب عشرة كيلو.'
+      : 'Minimums are low. A grocery ordering ten packs is served on the same '
+          'terms as a kitchen ordering ten kilos.';
+
+  String get homeCtaHeadline => isAr ? 'ابنِ طلب سعر.' : 'Build a quote.';
+  String get homeCtaBody => isAr
+      ? 'أضف الأصناف التي تحتاجها، حدد الكميات، وأرسلها. بدون حساب، بدون دفع، '
+          'وبدون انتظار مكالمة.'
+      : 'Add the lines you need, set your quantities, and send it over. No '
+          'account, no payment, no waiting on a callback.';
+  String get homeCtaButton =>
+      isAr ? 'افتح الكتالوج' : 'Open the catalogue';
 }
