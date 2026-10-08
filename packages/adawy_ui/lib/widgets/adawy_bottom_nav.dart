@@ -113,15 +113,19 @@ class AdawyBottomNav extends StatelessWidget {
         selected: active,
         child: Tooltip(
           message: destination.label,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          child: _PressableDestination(
+            active: active,
             onTap: () {
               AdawyHaptics.selection();
               onTap(index);
             },
-            child: SizedBox(
+            // Hover tint is computed inside from the hover flag so the
+            // icon rebuilds with the pointer state.
+            content: (hovered) => SizedBox(
               height: 48,
-              child: Center(child: _capsule(context, destination, active)),
+              child: Center(
+                child: _capsule(context, destination, active, hovered),
+              ),
             ),
           ),
         ),
@@ -133,10 +137,14 @@ class AdawyBottomNav extends StatelessWidget {
     BuildContext context,
     AdawyNavDestination destination,
     bool active,
+    bool hovered,
   ) {
     final scheme = Theme.of(context).colorScheme;
+    // R4-MOTION (reduced motion): instant swap, no positional motion.
+    final reduce = MediaQuery.of(context).disableAnimations;
+    final morph = reduce ? Duration.zero : const Duration(milliseconds: 200);
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
+      duration: morph,
       curve: Curves.easeOutCubic,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -144,13 +152,13 @@ class AdawyBottomNav extends StatelessWidget {
         color: active ? scheme.primaryContainer : null,
       ),
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 250),
+        duration: morph,
         switchInCurve: Curves.easeOutCubic,
         switchOutCurve: Curves.easeOutCubic,
         transitionBuilder: (child, animation) => FadeTransition(
           opacity: animation,
           child: ScaleTransition(
-            scale: Tween<double>(begin: 0.85, end: 1).animate(
+            scale: Tween<double>(begin: 0.9, end: 1).animate(
               CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
             ),
             child: child,
@@ -161,7 +169,7 @@ class AdawyBottomNav extends StatelessWidget {
                 key: ValueKey('active-${destination.label}'),
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _icon(context, destination, active),
+                  _icon(context, destination, active, hovered),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
@@ -177,19 +185,21 @@ class AdawyBottomNav extends StatelessWidget {
                   ),
                 ],
               )
-            : _icon(context, destination, active),
+            : _icon(context, destination, active, hovered),
       ),
     );
   }
 
   /// The destination icon with an optional badge overhang. The badge lives
   /// in a Stack with [Positioned] (direction-aware `end`), so its presence
-  /// never shifts the icon itself.
+  /// never shifts the icon itself. A hovered INACTIVE destination renders
+  /// full-strength (desktop affordance); the idle 0.55 alpha stays otherwise.
   Widget _icon(
     BuildContext context,
     AdawyNavDestination destination,
-    bool active,
-  ) {
+    bool active, [
+    bool hovered = false,
+  ]) {
     final scheme = Theme.of(context).colorScheme;
     final icon = Icon(
       active
@@ -197,7 +207,9 @@ class AdawyBottomNav extends StatelessWidget {
           : destination.icon,
       color: active
           ? scheme.onPrimaryContainer
-          : scheme.onSurfaceVariant.withValues(alpha: 0.55),
+          : scheme.onSurfaceVariant.withValues(
+              alpha: hovered ? 1.0 : 0.55,
+            ),
       size: 22,
     );
     final count = destination.badge;
@@ -229,6 +241,62 @@ class AdawyBottomNav extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// R4-MOTION press + hover affordance for one nav destination.
+///
+/// Keeps the house contract the frozen tests pin: exactly ONE opaque
+/// [GestureDetector] per destination (tap area unchanged). Adds:
+/// - press scale 0.96 / 140ms easeOut on tap-down (released on up/cancel);
+/// - [MouseRegion] hover flag, forwarded to [content] for the inactive tint.
+/// Under [MediaQuery.disableAnimations] the scale is forced to 1.0 (hover
+/// tint is a color change, not motion, and stays).
+class _PressableDestination extends StatefulWidget {
+  final bool active;
+  final VoidCallback onTap;
+  final Widget Function(bool hovered) content;
+
+  const _PressableDestination({
+    required this.active,
+    required this.onTap,
+    required this.content,
+  });
+
+  @override
+  State<_PressableDestination> createState() => _PressableDestinationState();
+}
+
+class _PressableDestinationState extends State<_PressableDestination> {
+  bool _pressed = false;
+  bool _hovered = false;
+
+  void _setPressed(bool value) {
+    if (_pressed != value && mounted) setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.of(context).disableAnimations;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => _setPressed(true),
+      onTapUp: (_) => _setPressed(false),
+      onTapCancel: () => _setPressed(false),
+      onTap: widget.onTap,
+      child: MouseRegion(
+        onEnter: (_) => mounted ? setState(() => _hovered = true) : null,
+        onExit: (_) => mounted ? setState(() => _hovered = false) : null,
+        child: AnimatedScale(
+          scale: _pressed && !reduce ? 0.96 : 1.0,
+          duration: reduce
+              ? Duration.zero
+              : const Duration(milliseconds: 140),
+          curve: Curves.easeOut,
+          child: widget.content(_hovered),
+        ),
+      ),
     );
   }
 }

@@ -46,9 +46,25 @@ class _PartnersMarqueeState extends State<PartnersMarquee>
     }
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Runtime accessibility toggle: stopping/starting here (not just in
+    // initState) honors a mid-session reduced-motion switch.
+    _updateDriver();
+  }
+
   /// Pauses the driver when this strip is fully outside the page viewport
   /// and restarts it when it scrolls back in. No-op while on-screen.
+  ///
+  /// R4-MOTION (reduced motion): a continuously running strip is a classic
+  /// motion-sickness trigger — the driver stays stopped and the strip is
+  /// plain manual scroll (it IS a ListView; nothing else changes).
   void _updateDriver() {
+    if (MediaQuery.of(context).disableAnimations) {
+      if (_driver.isAnimating) _driver.stop();
+      return;
+    }
     final pageScroll = widget.pageScroll;
     final box = context.findRenderObject();
     if (pageScroll == null ||

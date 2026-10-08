@@ -424,8 +424,27 @@ class _ProductCardState extends State<ProductCard> {
                         // CARD-UX: the tap is CONFIRMED — + flips to a check
                         // for ~0.9s (reverts above) so a silent tap never
                         // reads as "did it work?".
+                        // R4-MOTION (house voice): the default AnimatedSwitcher
+                        // transition is linear-fade-only — every surface was
+                        // moving to its own rhythm. Same cadence as the nav
+                        // capsule: fade + 0.9→1 scale, easeOutCubic, 180ms.
                         icon: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 200),
+                          duration: const Duration(milliseconds: 180),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeOutCubic,
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(
+                            opacity: animation,
+                            child: ScaleTransition(
+                              scale: Tween<double>(begin: 0.9, end: 1).animate(
+                                CurvedAnimation(
+                                  parent: animation,
+                                  curve: Curves.easeOutCubic,
+                                ),
+                              ),
+                              child: child,
+                            ),
+                          ),
                           child: Icon(
                             _added
                                 ? Icons.check_circle_rounded
