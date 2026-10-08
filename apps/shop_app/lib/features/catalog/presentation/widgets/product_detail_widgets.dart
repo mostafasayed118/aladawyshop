@@ -350,114 +350,150 @@ class _DetailHeaderCard extends StatelessWidget {
   }
 }
 
-/// SHOP-W4B2: one §8 price-tier box (handoff README:362-366 mirrored on the
-/// ShopSurface tokens — never imported): 16 padding, round 16 px radio dot,
-/// 14/600 label, mono price at the end with "EGP / unit" micro. Selected =
-/// red border + surfaceRaised + red dot with white check. [.single] = the
-/// one-price box for pricingShape single/retailOnly (its website sentence =
-/// MISSING LABEL — price data only). The boxes carry NO description copy:
-/// the retail one has no frozen getter (MISSING LABEL) and the cheaper
-/// lines live under the page's price (finder-visibility — see _header).
-class _IdentityTierBox extends StatelessWidget {
+// ── SHOP-W4B2: identity pinned add bar (SHOP_IDENTITY=true only) ──────────
+
+/// The §8 QUANTITY step, PINNED: 56 px stepper (hairline box, mono 18
+/// number ≥80 wide, circle-outline icons — test pins catalog_page_test
+/// :490-495) + MOQ hint + add CTA. Floors ride the page State callbacks
+/// (same math as the flag-off bar); the CTA must stay hittable while
+/// scrolled to the shelf (catalog_page_test:520). Save is DISABLED on
+/// purpose: no favorites store exists yet (W4B1 note).
+class _IdentityBottomBar extends StatelessWidget {
   final Product p;
-  final bool wholesaleBox;
-  final bool selected;
-  final VoidCallback? onTap;
+  final int qty;
+  final bool canDecrement;
+  final VoidCallback onDecrement;
+  final VoidCallback onIncrement;
+  final VoidCallback onAddToCart;
 
-  const _IdentityTierBox({
+  const _IdentityBottomBar({
     required this.p,
-    this.wholesaleBox = false,
-    this.selected = false,
-    required this.onTap,
+    required this.qty,
+    required this.canDecrement,
+    required this.onDecrement,
+    required this.onIncrement,
+    required this.onAddToCart,
   });
-
-  const _IdentityTierBox.single({required this.p})
-    : wholesaleBox = false,
-      selected = false,
-      onTap = null;
 
   @override
   Widget build(BuildContext context) {
+    final str = context.str;
     final c = ShopSurface.of(context);
     final isAr = Directionality.of(context) == TextDirection.rtl;
-    final bodyFamily = isAr ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
-    final str = context.str;
-    final label = wholesaleBox ? str.wholesale : str.retail;
-    final price = wholesaleBox
-        ? (p.wholesalePrice ?? p.retailPrice)
-        : p.retailPrice;
-    Widget priceWrap() => Wrap(
-      crossAxisAlignment: WrapCrossAlignment.end,
-      spacing: 6,
-      children: [
-        Text(
-          formatMoney(price),
-          style: TextStyle(
-            fontFamily: ShopFonts.mono,
-            fontSize: onTap == null ? 20 : 15,
-            fontWeight: FontWeight.w500,
-            fontFeatures: const [FontFeature.tabularFigures()],
-            color: c.ink,
-          ),
-        ),
-        Text(
-          '${str.egp} / ${str.unitLabel(p.unit)}',
-          style: TextStyle(
-            fontFamily: bodyFamily,
-            fontSize: 11,
-            height: 1.5,
-            color: c.inkMuted,
-          ),
-        ),
-      ],
-    );
-    return InkWell(
-      onTap: onTap,
+    // The flag-off in-cart hint (same cubit read, identity styling) — watch
+    // keeps the bar rebuilding on cart changes like the flag-off BlocBuilder.
+    final inCart = context
+        .watch<CartCubit>()
+        .state
+        .lines
+        .where((l) => l.product.id == p.id)
+        .fold(0, (n, l) => n + l.qty);
+    return SafeArea(
+      top: false,
       child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: selected ? c.surfaceRaised : c.surface,
-          border: Border.all(color: selected ? c.signal : c.line),
+          color: c.surface,
+          border: Border(top: BorderSide(color: c.line)),
         ),
-        child: onTap == null
-            ? priceWrap()
-            : Row(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (inCart > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  str.cartHasItem(inCart),
+                  style: _identityText(
+                    context,
+                    c,
+                    12,
+                    weight: FontWeight.w700,
+                    color: c.signal,
+                  ),
+                ),
+              ),
+            Container(
+              height: 56,
+              decoration: BoxDecoration(border: Border.all(color: c.line)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
+                  _stepBtn(
+                    Icons.remove_circle_outline_rounded,
+                    canDecrement ? onDecrement : null,
+                    str.qtyDecrease,
+                  ),
                   Container(
-                    width: 16,
-                    height: 16,
+                    constraints: const BoxConstraints(minWidth: 80),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: selected ? c.signal : null,
-                      border: selected
-                          ? null
-                          : Border.all(color: c.lineControl),
-                    ),
-                    child: selected
-                        ? Icon(Icons.check, size: 11, color: c.signalInk)
-                        : null,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: bodyFamily,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: c.ink,
+                      border: BorderDirectional(
+                        start: BorderSide(color: c.line),
+                        end: BorderSide(color: c.line),
                       ),
                     ),
+                    child: Text(
+                      '$qty',
+                      style: _identityText(context, c, 18, mono: true),
+                    ),
                   ),
-                  const SizedBox(width: 8),
-                  priceWrap(),
+                  _stepBtn(
+                    Icons.add_circle_outline_rounded,
+                    onIncrement,
+                    str.qtyIncrease,
+                  ),
                 ],
               ),
+            ),
+            // MOQ hint — the EXACT flag-off expression, exactly once.
+            if (p.minQty > 1 || p.qtyMultiple > 1)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  '${str.minOrder('${p.minQty}', str.unitLabel(p.unit))}'
+                  '${p.qtyMultiple > 1 ? ' • ${str.qtyMultipleOf('${p.qtyMultiple}')}' : ''}',
+                  style: _identityText(context, c, 12, color: c.inkMuted),
+                ),
+              ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    // §8: arrow CTA, mirrored for RTL — arrow_forward always
+                    // (a literal back-arrow here would collide with the
+                    // app-bar back icon in byIcon finders).
+                    icon: Transform.flip(
+                      flipX: isAr,
+                      child: const Icon(Icons.arrow_forward_rounded),
+                    ),
+                    label: Text(str.addToQuote),
+                    onPressed: onAddToCart,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  onPressed: null,
+                  child: Text(str.passkeyRenameSave),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
+
+  Widget _stepBtn(IconData icon, VoidCallback? onPressed, String tooltip) =>
+      SizedBox.square(
+        dimension: 56,
+        child: IconButton(
+          tooltip: tooltip,
+          icon: Icon(icon),
+          onPressed: onPressed,
+          padding: EdgeInsets.zero,
+        ),
+      );
 }

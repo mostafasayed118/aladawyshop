@@ -170,23 +170,21 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 // ── SHOP-W4B2: website-identity product page (SHOP_IDENTITY=true only) ─────
 //
 // Mirror of the handoff README §8 anatomy on the ShopSurface tokens (the
-// handoff PriceText/QuantityStepper/pricingShape are MIRRORED, never
-// imported): bordered square image → title + mono meta → muted 16 summary →
-// mono 20 price + unit micro + cheaper lines → tier selector (choice) /
-// one-price box → option chips → (rule → live TOTAL → spec rows, commit 2)
-// → today's related shelf; the stepper + MOQ hint + add CTA live in the
-// PINNED bar (test pins: ONE Hero, circle-outline stepper icons, ONE qty
-// text, CTA hittable while scrolled to the shelf; every flag-off string
-// exactly once INSIDE the first paint range — below-fold lazy children are
-// finder-offstage).
-//
-// MISSING LABELS (frozen l10n — skipped, never hardcoded): the one-price box
-// sentence, the TOTAL note, the retail tier description, an options heading,
-// and the Category/Unit/Min-order spec labels.
+// handoff components are MIRRORED, never imported): bordered square image →
+// title + mono meta → muted 16 summary → price (shared _identityPriceWrap)
+// + cheaper lines → tier selector (choice) / one-price box → option chips →
+// rule → live TOTAL → code spec row → today's related shelf; stepper + MOQ
+// hint + add/save CTAs live in the PINNED bar. Test pins (flag-ON runs):
+// ONE Hero, circle-outline stepper icons, ONE qty text, CTA hittable while
+// scrolled to the shelf, each flag-off string once INSIDE the first paint
+// range (below-fold lazy children are finder-offstage). MISSING LABELS
+// (frozen l10n — skipped, never hardcoded): the one-price box sentence, the
+// TOTAL note, the retail tier description, an options heading, the
+// Category/Unit/Min-order spec labels.
 
-/// W3-DATA options_json (canonical [{key, ar, en}] TEXT) → display pairs for
-/// the identity chips. Defensive type-guards, never hard casts: any
-/// malformed payload → null (chips skipped; the page keeps working).
+/// W3-DATA options_json (canonical [{key, ar, en}] TEXT) → display pairs
+/// for the identity chips. Type-guards, never hard casts: any malformed
+/// payload → null (chips skipped; the page keeps working).
 List<({String key, String label})>? _identityOptions(String? raw, bool isAr) {
   if (raw == null || raw.isEmpty) return null;
   try {
@@ -207,10 +205,8 @@ List<({String key, String label})>? _identityOptions(String? raw, bool isAr) {
   }
 }
 
-/// §8 option chips (colour/size/scent — W3-DATA options_json): bordered
-/// boxes, 16×12 touch padding, 14 px muted label; selected = solid red with
-/// white text. Selection is PAGE-LOCAL visual state (no cart/quote wiring —
-/// later wave). An options heading would need a new getter (MISSING LABELS).
+/// §8 option chips (options_json data): bordered, 16×12 touch padding,
+/// 14 px muted; selected = solid red/white. PAGE-LOCAL selection only.
 class _IdentityOptionChips extends StatelessWidget {
   final List<({String key, String label})> options;
   final String? selected;
@@ -225,8 +221,6 @@ class _IdentityOptionChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ShopSurface.of(context);
-    final isAr = Directionality.of(context) == TextDirection.rtl;
-    final bodyFamily = isAr ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -244,9 +238,10 @@ class _IdentityOptionChips extends StatelessWidget {
               ),
               child: Text(
                 o.label,
-                style: TextStyle(
-                  fontFamily: bodyFamily,
-                  fontSize: 14,
+                style: _identityText(
+                  context,
+                  c,
+                  14,
                   height: 1.43,
                   color: selected == o.key ? c.signalInk : c.inkMuted,
                 ),
@@ -298,10 +293,8 @@ class _IdentityPageState extends State<_IdentityPage> {
     final p = widget.p;
     final c = ShopSurface.of(context);
     final isAr = Directionality.of(context) == TextDirection.rtl;
-    final type = ShopType(
-      isArabic: isAr,
-      screenWidth: MediaQuery.sizeOf(context).width,
-    );
+    final mq = MediaQuery.sizeOf(context);
+    final type = ShopType(isArabic: isAr, screenWidth: mq.width);
     final shape = pricingShape(p.retailPrice, p.wholesalePrice);
     // The live unit price follows the tier selection (retail default).
     final unitPrice = _wholesale && shape == PricingShape.choice
@@ -321,14 +314,11 @@ class _IdentityPageState extends State<_IdentityPage> {
       ),
       body: AdawyContentWidth(
         child: ListView(
-          padding: EdgeInsets.all(
-            ShopSpace.gutter(MediaQuery.sizeOf(context).width),
-          ),
+          padding: EdgeInsets.all(ShopSpace.gutter(mq.width)),
           children: [
             _header(context, c, type, isAr, unitPrice),
             const SizedBox(height: 16),
-            // §8 PRICE step: the tier selector ONLY when the item really
-            // has a fold; single/retailOnly → the one-price box.
+            // §8 PRICE step: tier selector only on a real fold; else the box.
             if (shape == PricingShape.choice) ...[
               _IdentityTierBox(
                 p: p,
@@ -343,7 +333,7 @@ class _IdentityPageState extends State<_IdentityPage> {
                 onTap: () => setState(() => _wholesale = true),
               ),
             ] else
-              _IdentityTierBox.single(p: p),
+              _IdentityTierBox(p: p),
             if (options != null) ...[
               const SizedBox(height: 16),
               _IdentityOptionChips(
@@ -352,10 +342,11 @@ class _IdentityPageState extends State<_IdentityPage> {
                 onSelected: (k) => setState(() => _option = k),
               ),
             ],
+            const SizedBox(height: 16),
+            _identityTotalSpec(context, p, unitPrice, widget.qty),
             const SizedBox(height: 24),
-            // "Also in category" — logic untouched; cells stay today's
-            // (identity cells would add per-cell Heroes → breaks the
-            // one-hero pin at flag-ON).
+            // "Also in category" — logic + cells untouched (identity cells
+            // would add per-cell Heroes → breaks the one-hero pin).
             _RelatedShelf(related: widget.related, accent: c.signal),
           ],
         ),
@@ -371,9 +362,8 @@ class _IdentityPageState extends State<_IdentityPage> {
     );
   }
 
-  /// §8 header: bordered square image (the flag-off gesture nesting stays —
-  /// one Hero, image-only), title, the EXACT flag-off meta line, muted 16
-  /// summary, then the mono 20 price + "EGP / unit" micro.
+  /// §8 header: bordered square image, title, the EXACT flag-off meta line,
+  /// muted 16 summary, then the mono 20 price + "EGP / unit" micro.
   Widget _header(
     BuildContext context,
     ShopSurfaceColors c,
@@ -384,43 +374,39 @@ class _IdentityPageState extends State<_IdentityPage> {
     final str = context.str;
     final p = widget.p;
     final bodyFamily = isAr ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
+    final cheapLine = TextStyle(
+      fontFamily: bodyFamily,
+      fontSize: 13,
+      height: 1.625,
+      fontWeight: FontWeight.w600,
+      color: c.signal,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: Container(
-                padding: const EdgeInsets.all(1),
-                decoration: BoxDecoration(border: Border.all(color: c.line)),
-                child: GestureDetector(
-                  onTap: widget.onOpenViewer,
-                  child: InteractiveViewer(
-                    panEnabled: false,
-                    minScale: 1,
-                    maxScale: 3,
-                    child: Hero(
-                      tag: ProductCard.heroTag(p.code),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.zero,
-                        child: ColoredBox(
-                          color: c.surfaceRaised,
-                          child: AdawyProductImage(
-                            imageUrl: p.imagePath,
-                            fit: BoxFit.cover,
-                            errorWidget: (_, _, _) => Container(
-                              alignment: Alignment.center,
-                              color: c.surfaceRaised,
-                              child: Icon(
-                                Icons.inventory_2_rounded,
-                                color: c.inkMuted,
-                                size: 40,
-                              ),
-                            ),
-                          ),
-                        ),
+        // §8 square image: 1 px line border on the raised backdrop; the
+        // flag-off gesture nesting stays (ONE Hero, image-only flight,
+        // viewer tap, 3x pinch). Kit errorWidget fallback covers errors.
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: Container(
+              padding: const EdgeInsets.all(1),
+              decoration: BoxDecoration(border: Border.all(color: c.line)),
+              child: GestureDetector(
+                onTap: widget.onOpenViewer,
+                child: InteractiveViewer(
+                  panEnabled: false,
+                  minScale: 1,
+                  maxScale: 3,
+                  child: Hero(
+                    tag: ProductCard.heroTag(p.code),
+                    child: ColoredBox(
+                      color: c.surfaceRaised,
+                      child: AdawyProductImage(
+                        imageUrl: p.imagePath,
+                        fit: BoxFit.cover,
                       ),
                     ),
                   ),
@@ -445,54 +431,54 @@ class _IdentityPageState extends State<_IdentityPage> {
           Text(p.description!, style: type.body.copyWith(color: c.inkMuted)),
         ],
         const SizedBox(height: 12),
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.end,
-          spacing: 6,
-          children: [
-            Text(
-              formatMoney(unitPrice),
-              style: type.priceProduct.copyWith(color: c.ink),
-            ),
-            Text(
-              '${str.egp} / ${str.unitLabel(p.unit)}',
-              style: TextStyle(
-                fontFamily: bodyFamily,
-                fontSize: 11,
-                height: 1.5,
-                color: c.inkMuted,
-              ),
-            ),
-          ],
+        _identityPriceWrap(
+          context,
+          unitPrice,
+          str.unitLabel(p.unit),
+          str.egp,
+          size: 20,
         ),
-        // The flag-off cheaper lines (test-pinned) render under the price —
-        // they must stay INSIDE the first paint range: finders treat
-        // below-fold lazy children as offstage
-        // (SliverMultiBoxAdaptorElement.debugVisitOnstageChildren).
+        // Test-pinned cheaper lines: stay INSIDE the first paint range.
         if (p.isWholesaleItem) ...[
           const SizedBox(height: 4),
-          Text(
-            str.wholesaleCheaper,
-            style: TextStyle(
-              fontFamily: bodyFamily,
-              fontSize: 13,
-              height: 1.625,
-              fontWeight: FontWeight.w600,
-              color: c.signal,
-            ),
-          ),
+          Text(str.wholesaleCheaper, style: cheapLine),
           if (p.savingsPercent >= 1)
-            Text(
-              str.savePercent(p.savingsPercent),
-              style: TextStyle(
-                fontFamily: bodyFamily,
-                fontSize: 13,
-                height: 1.625,
-                fontWeight: FontWeight.w600,
-                color: c.signal,
-              ),
-            ),
+            Text(str.savePercent(p.savingsPercent), style: cheapLine),
         ],
       ],
     );
   }
+}
+
+/// §8 tail: the live TOTAL row (top rule, mono 30 = unit price × qty at
+/// the tier) + the code spec row (bottom rule; only the code label has a
+/// frozen getter — Category/Unit/Min-order labels = MISSING LABELS). The
+/// TOTAL note = MISSING LABEL — skipped.
+Widget _identityTotalSpec(BuildContext context, Product p, num price, int qty) {
+  final str = context.str;
+  final c = ShopSurface.of(context);
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _identityRow(
+        context,
+        label: str.total,
+        labelStyle: _identityText(context, c, 14, weight: FontWeight.w600),
+        value: _identityPriceWrap(
+          context,
+          price * qty,
+          str.unitLabel(p.unit),
+          str.egp,
+          size: 30,
+        ),
+        topRule: true,
+      ),
+      _identityRow(
+        context,
+        label: str.pdfCode,
+        labelStyle: _identityText(context, c, 13, color: c.inkMuted),
+        value: Text(p.code, style: _identityText(context, c, 13, mono: true)),
+      ),
+    ],
+  );
 }

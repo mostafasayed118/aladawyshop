@@ -342,157 +342,158 @@ class _DetailBottomBar extends StatelessWidget {
 }
 
 // ── SHOP-W4B2: identity builder pieces (SHOP_IDENTITY=true only) ──────────
-// (the one-price box lives on _IdentityTierBox.single, the option chips on
-// the page root — widgets-part file-length caps, AGENTS.md §4 rule 8)
 
-/// SHOP-W4B2: identity pinned add bar — the §8 QUANTITY step. 56 px stepper
-/// (hairline box, mono 18 number ≥80 wide) + MOQ hint + add CTA. The
-/// circle-outline glyphs + the pinned placement are test contracts
-/// (catalog_page_test:490-495/520) — the website's in-flow stepper would
-/// leave them unhittable mid-scroll under the flag-ON run. Floors ride the
-/// page State callbacks (same math as the flag-off bar).
-class _IdentityBottomBar extends StatelessWidget {
+/// SHOP-W4B2 identity text styles (mono = tabular LATIN digits; the body
+/// family swaps with the language) — all reading the surface ink roles.
+TextStyle _identityText(
+  BuildContext context,
+  ShopSurfaceColors c,
+  double size, {
+  bool mono = false,
+  FontWeight weight = FontWeight.w400,
+  Color? color,
+  double? height,
+}) => TextStyle(
+  fontFamily: mono
+      ? ShopFonts.mono
+      : Directionality.of(context) == TextDirection.rtl
+      ? ShopFonts.bodyArabic
+      : ShopFonts.bodyLatin,
+  fontSize: size,
+  fontWeight: weight,
+  height: height,
+  fontFeatures: mono ? const [FontFeature.tabularFigures()] : null,
+  color: color ?? c.ink,
+);
+
+/// The §8 price line — mono figure + "EGP / unit" micro; shared: header,
+/// tier boxes, TOTAL row.
+Widget _identityPriceWrap(
+  BuildContext context,
+  num price,
+  String unit,
+  String currency, {
+  double size = 15,
+}) {
+  final c = ShopSurface.of(context);
+  final figure = _identityText(context, c, size, mono: true);
+  return Wrap(
+    crossAxisAlignment: WrapCrossAlignment.end,
+    spacing: 6,
+    children: [
+      Text(formatMoney(price), style: figure),
+      Text(
+        '$currency / $unit',
+        style: _identityText(context, c, 11, height: 1.5, color: c.inkMuted),
+      ),
+    ],
+  );
+}
+
+/// One §8 rule row: 12 px vertical padding, 1 px rule (top or bottom),
+/// label start / value end (Wrap — overflow-safe). TOTAL row + code row.
+Widget _identityRow(
+  BuildContext context, {
+  required String label,
+  required TextStyle labelStyle,
+  required Widget value,
+  bool topRule = false,
+}) {
+  final line = BorderSide(color: ShopSurface.of(context).line);
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    decoration: BoxDecoration(
+      border: Border(
+        top: topRule ? line : BorderSide.none,
+        bottom: topRule ? BorderSide.none : line,
+      ),
+    ),
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(label, style: labelStyle),
+        value,
+      ],
+    ),
+  );
+}
+
+/// One §8 price-tier box (handoff README:362-366 on ShopSurface tokens):
+/// 16 padding, 16 px radio dot, 14/600 label, mono price + micro. Selected
+/// = red border + surfaceRaised + red disc w/ knockout check. onTap == null
+/// (the one-price box for single/retailOnly) renders the price alone (its
+/// sentence = MISSING LABEL; the retail description and the cheaper lines =
+/// MISSING LABEL / live under the page's price).
+class _IdentityTierBox extends StatelessWidget {
   final Product p;
-  final int qty;
-  final bool canDecrement;
-  final VoidCallback onDecrement;
-  final VoidCallback onIncrement;
-  final VoidCallback onAddToCart;
+  final bool wholesaleBox;
+  final bool selected;
+  final VoidCallback? onTap;
 
-  const _IdentityBottomBar({
+  const _IdentityTierBox({
     required this.p,
-    required this.qty,
-    required this.canDecrement,
-    required this.onDecrement,
-    required this.onIncrement,
-    required this.onAddToCart,
+    this.wholesaleBox = false,
+    this.selected = false,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final str = context.str;
     final c = ShopSurface.of(context);
-    final isAr = Directionality.of(context) == TextDirection.rtl;
-    final bodyFamily = isAr ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
-    // The flag-off in-cart hint (same cubit read, identity styling) — watch
-    // keeps the bar rebuilding on cart changes like the flag-off BlocBuilder.
-    final inCart = context
-        .watch<CartCubit>()
-        .state
-        .lines
-        .where((l) => l.product.id == p.id)
-        .fold(0, (n, l) => n + l.qty);
-    return SafeArea(
-      top: false,
+    final str = context.str;
+    final price = wholesaleBox
+        ? (p.wholesalePrice ?? p.retailPrice)
+        : p.retailPrice;
+    return InkWell(
+      onTap: onTap,
       child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: c.surface,
-          border: Border(top: BorderSide(color: c.line)),
+          color: selected ? c.surfaceRaised : c.surface,
+          border: Border.all(color: selected ? c.signal : c.line),
         ),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (inCart > 0)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  str.cartHasItem(inCart),
-                  style: TextStyle(
-                    fontFamily: bodyFamily,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: c.signal,
-                  ),
-                ),
-              ),
-            Container(
-              height: 56,
-              decoration: BoxDecoration(border: Border.all(color: c.line)),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+        child: onTap == null
+            ? _identityPriceWrap(
+                context,
+                price,
+                str.unitLabel(p.unit),
+                str.egp,
+                size: 20,
+              )
+            : Row(
                 children: [
-                  _stepBtn(
-                    Icons.remove_circle_outline_rounded,
-                    canDecrement ? onDecrement : null,
-                    str.qtyDecrease,
-                    c,
+                  Icon(
+                    selected ? Icons.check_circle : Icons.radio_button_off,
+                    size: 16,
+                    color: selected ? c.signal : c.lineControl,
                   ),
-                  Container(
-                    constraints: const BoxConstraints(minWidth: 80),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      border: BorderDirectional(
-                        start: BorderSide(color: c.line),
-                        end: BorderSide(color: c.line),
-                      ),
-                    ),
+                  const SizedBox(width: 10),
+                  Expanded(
                     child: Text(
-                      '$qty',
-                      style: TextStyle(
-                        fontFamily: ShopFonts.mono,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                        color: c.ink,
+                      wholesaleBox ? str.wholesale : str.retail,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _identityText(
+                        context,
+                        c,
+                        14,
+                        weight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  _stepBtn(
-                    Icons.add_circle_outline_rounded,
-                    onIncrement,
-                    str.qtyIncrease,
-                    c,
+                  const SizedBox(width: 8),
+                  _identityPriceWrap(
+                    context,
+                    price,
+                    str.unitLabel(p.unit),
+                    str.egp,
                   ),
                 ],
               ),
-            ),
-            // MOQ hint — the EXACT flag-off expression, exactly once (the
-            // identity body renders no second copy).
-            if (p.minQty > 1 || p.qtyMultiple > 1)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '${str.minOrder('${p.minQty}', str.unitLabel(p.unit))}'
-                  '${p.qtyMultiple > 1 ? ' • ${str.qtyMultipleOf('${p.qtyMultiple}')}' : ''}',
-                  style: TextStyle(
-                    fontFamily: bodyFamily,
-                    fontSize: 12,
-                    color: c.inkMuted,
-                  ),
-                ),
-              ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    icon: const Icon(Icons.add_shopping_cart_rounded),
-                    label: Text(str.addToQuote),
-                    onPressed: onAddToCart,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }
-
-  Widget _stepBtn(
-    IconData icon,
-    VoidCallback? onPressed,
-    String tooltip,
-    ShopSurfaceColors c,
-  ) => SizedBox.square(
-    dimension: 56,
-    child: IconButton(
-      tooltip: tooltip,
-      icon: Icon(icon, color: c.ink),
-      onPressed: onPressed,
-      padding: EdgeInsets.zero,
-    ),
-  );
 }
