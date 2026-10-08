@@ -13,7 +13,14 @@ import 'app_database.dart';
 /// (SEED-JSON): store code, both prices, unit, Arabic description, order
 /// floor (min_qty + multiples), bundled webp path, provenance source_url
 /// and the stable category_code. Shelf flags: 6 bestSellers, 7 جديد, 19
-/// with a TRUE wholesale tier. Parity: test/shop_db_test.dart.
+/// with a TRUE wholesale tier and 10 retail-only (`wholesale: null` —
+/// website shape, pricingShape → retailOnly; never silently re-priced to
+/// retail). Website-parity mappings ride as CODE maps next to
+/// [productCategoryCodeByName] (app_database.dart): category_code →
+/// website slug + Arabic unit → website key — loader-validated below.
+/// `options` (colour/size/scent, price-independent) is carried in the JSON
+/// since the same parity round; storage/wiring lands with schema v15.
+/// Parity: test/shop_db_test.dart.
 const demoSeedProductCount = 53;
 
 const demoSeedCategories = <String>[
@@ -33,7 +40,10 @@ typedef _SeedRow = ({
   String category,
   String categoryCode,
   double retail,
-  double wholesale,
+
+  /// NULL = retail-only shape (website: "wholesale price on request") —
+  /// must flow to [pricingShape] as retailOnly, never re-priced to retail.
+  double? wholesale,
   String unit,
   String description,
   int minQty,
@@ -61,7 +71,13 @@ _SeedRow _parseRow(Map<String, dynamic> j) {
     category: req<String>('category'),
     categoryCode: req<String>('category_code'),
     retail: req<num>('retail').toDouble(),
-    wholesale: req<num>('wholesale').toDouble(),
+
+    // W3-DATA: nullable on purpose — the website's retail-only products
+    // carry NO wholesale tier (absent/null stays null; a present value must
+    // still be a number, strict as ever).
+    wholesale: j['wholesale'] == null
+        ? null
+        : req<num>('wholesale').toDouble(),
     unit: req<String>('unit'),
     description: req<String>('description'),
     minQty: req<num>('min_qty').toInt(),
@@ -110,6 +126,19 @@ Future<List<_SeedRow>> _loadSeedProducts() async {
       throw StateError(
         'seed row ${p.code}: category_code "${p.categoryCode}" != '
         'productCategoryCodeByName["$expected"]',
+      );
+    }
+    // W3-DATA: the website-parity maps must resolve for EVERY seeded row —
+    // an unmapped category/unit is a parity drift, not a silent gap.
+    if (!websiteCategorySlugByAppCode.containsKey(p.categoryCode)) {
+      throw StateError(
+        'seed row ${p.code}: no website slug for category_code '
+        '"${p.categoryCode}"',
+      );
+    }
+    if (!websiteUnitKeyByArabicUnit.containsKey(p.unit)) {
+      throw StateError(
+        'seed row ${p.code}: no website unit key for "${p.unit}"',
       );
     }
   }

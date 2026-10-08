@@ -34,7 +34,8 @@
       "best_seller": true,
       "is_new": false,
       "image_path": "assets/products/136.webp",
-      "source_url": "https://aladawyshop.com/product/zipper-nut-bags/"
+      "source_url": "https://aladawyshop.com/product/zipper-nut-bags/",
+      "options": [{"key":"size-1","ar":"صغير","en":"Small"},{"key":"size-2","ar":"وسط","en":"Medium"},{"key":"size-3","ar":"كبير","en":"Large"}]
     },
     {
       "code": "363",
@@ -43,7 +44,7 @@
       "category": "فويل وورق",
       "category_code": "foil_paper",
       "retail": 60,
-      "wholesale": 60,
+      "wholesale": null,
       "unit": "رول",
       "description": "فويل مطبخ عشرة أمتار. متوفر بكميات طول السنة.",
       "min_qty": 12,
@@ -85,7 +86,8 @@
       "best_seller": true,
       "is_new": false,
       "image_path": "assets/products/198.webp",
-      "source_url": "https://aladawyshop.com/product/skewer-sticks/"
+      "source_url": "https://aladawyshop.com/product/skewer-sticks/",
+      "options": [{"key":"size-1","ar":"٢٠ سم","en":"20 cm"},{"key":"size-2","ar":"٢٥ سم","en":"25 cm"},{"key":"size-3","ar":"٣٠ سم","en":"30 cm"}]
     },
     {
       "code": "445",
@@ -94,7 +96,7 @@
       "category": "العناية بالمنزل",
       "category_code": "home_care",
       "retail": 45,
-      "wholesale": 45,
+      "wholesale": null,
       "unit": "قطعة",
       "description": "جوانتي قطن بكف مانع للانزلاق، لحمل الصواني الساخنة.",
       "min_qty": 12,
@@ -230,7 +232,7 @@
       "category": "مستلزمات المائدة",
       "category_code": "tableware",
       "retail": 80,
-      "wholesale": 80,
+      "wholesale": null,
       "unit": "رول",
       "description": "مفرش سفرة يُستخدم مرة واحدة، يُباع بالكيلو.",
       "min_qty": 5,
@@ -247,7 +249,7 @@
       "category": "مستلزمات المائدة",
       "category_code": "tableware",
       "retail": 40,
-      "wholesale": 40,
+      "wholesale": null,
       "unit": "رول",
       "description": "رول سفرة نصف كيلو بالألوان للمناسبات والتقديم.",
       "min_qty": 5,
@@ -255,7 +257,8 @@
       "best_seller": false,
       "is_new": false,
       "image_path": "assets/products/283.webp",
-      "source_url": "https://aladawyshop.com/product/table-roll-colored/"
+      "source_url": "https://aladawyshop.com/product/table-roll-colored/",
+      "options": [{"key":"color-1","ar":"أحمر","en":"Red"},{"key":"color-2","ar":"أزرق","en":"Blue"},{"key":"color-3","ar":"متنوع","en":"Assorted"}]
     },
     {
       "code": "4",
@@ -272,7 +275,8 @@
       "best_seller": false,
       "is_new": false,
       "image_path": "assets/products/4.webp",
-      "source_url": "https://aladawyshop.com/product/oriented-plain-bags/"
+      "source_url": "https://aladawyshop.com/product/oriented-plain-bags/",
+      "options": [{"key":"size-1","ar":"صغير","en":"Small"},{"key":"size-2","ar":"وسط","en":"Medium"},{"key":"size-3","ar":"كبير","en":"Large"},{"key":"size-4","ar":"كبير جدًا","en":"Extra large"}]
     },
     {
       "code": "354",
@@ -323,7 +327,8 @@
       "best_seller": false,
       "is_new": false,
       "image_path": "assets/products/74.webp",
-      "source_url": "https://aladawyshop.com/product/welcome-bags/"
+      "source_url": "https://aladawyshop.com/product/welcome-bags/",
+      "options": [{"key":"size-1","ar":"صغير","en":"Small"},{"key":"size-2","ar":"وسط","en":"Medium"},{"key":"size-3","ar":"كبير","en":"Large"}]
     },
     {
       "code": "314",
@@ -425,7 +430,8 @@
       "best_seller": false,
       "is_new": false,
       "image_path": "assets/products/242.webp",
-      "source_url": "https://aladawyshop.com/product/colored-tape/"
+      "source_url": "https://aladawyshop.com/product/colored-tape/",
+      "options": [{"key":"color-1","ar":"أحمر","en":"Red"},{"key":"color-2","ar":"أزرق","en":"Blue"},{"key":"color-3","ar":"أصفر","en":"Yellow"},{"key":"color-4","ar":"متنوع","en":"Assorted"}]
     },
     {
       "code": "158",
@@ -502,7 +508,7 @@
       "category": "أدوات المطبخ",
       "category_code": "kitchen_tools",
       "retail": 60,
-      "wholesale": 60,
+      "wholesale": null,
       "unit": "قطعة",
       "description": "مصفاة شبكية كبيرة مفردة.",
       "min_qty": 6,
@@ -519,7 +525,7 @@
       "category": "أدوات المطبخ",
       "category_code": "kitchen_tools",
       "retail": 70,
-      "wholesale": 70,
+      "wholesale": null,
       "unit": "طقم",
       "description": "مصافي استانلس متداخلة بالمقاس الكبير.",
       "min_qty": 4,
@@ -536,7 +542,7 @@
       "category": "أدوات المطبخ",
       "category_code": "kitchen_tools",
       "retail": 55,
-      "wholesale": 55,
+      "wholesale": null,
       "unit": "طقم",
       "description": "مصافي استانلس متداخلة بالمقاس الصغير.",
       "min_qty": 4,
@@ -553,7 +559,7 @@
       "category": "أدوات المطبخ",
       "category_code": "kitchen_tools",
       "retail": 60,
-      "wholesale": 60,
+      "wholesale": null,
       "unit": "طقم",
       "description": "طقم مصافي استانلس مطلي بألوان متنوعة.",
       "min_qty": 4,
@@ -561,7 +567,8 @@
       "best_seller": false,
       "is_new": true,
       "image_path": "assets/products/337.webp",
-      "source_url": "https://aladawyshop.com/product/steel-strainer-set-colored/"
+      "source_url": "https://aladawyshop.com/product/steel-strainer-set-colored/",
+      "options": [{"key":"color-1","ar":"أحمر","en":"Red"},{"key":"color-2","ar":"أزرق","en":"Blue"},{"key":"color-3","ar":"متنوع","en":"Assorted"}]
     },
     {
       "code": "45",
@@ -714,7 +721,8 @@
       "best_seller": false,
       "is_new": false,
       "image_path": "assets/products/263.webp",
-      "source_url": "https://aladawyshop.com/product/kitchen-towels/"
+      "source_url": "https://aladawyshop.com/product/kitchen-towels/",
+      "options": [{"key":"color-1","ar":"أحمر","en":"Red"},{"key":"color-2","ar":"أزرق","en":"Blue"},{"key":"color-3","ar":"متنوع","en":"Assorted"}]
     },
     {
       "code": "272",
@@ -808,7 +816,7 @@
       "category": "العناية بالمنزل",
       "category_code": "home_care",
       "retail": 60,
-      "wholesale": 60,
+      "wholesale": null,
       "unit": "باكو",
       "description": "ليفة سوداء ثقيلة للاحتراق العنيد.",
       "min_qty": 12,
@@ -833,7 +841,8 @@
       "best_seller": false,
       "is_new": true,
       "image_path": "assets/products/448.webp",
-      "source_url": "https://aladawyshop.com/product/moroccan-loofah/"
+      "source_url": "https://aladawyshop.com/product/moroccan-loofah/",
+      "options": [{"key":"color-1","ar":"طبيعي","en":"Natural"},{"key":"color-2","ar":"وردي","en":"Pink"},{"key":"color-3","ar":"متنوع","en":"Assorted"}]
     },
     {
       "code": "335",
@@ -893,7 +902,7 @@
       "category": "العناية بالمنزل",
       "category_code": "home_care",
       "retail": 65,
-      "wholesale": 65,
+      "wholesale": null,
       "unit": "قطعة",
       "description": "معطر جو بخاخ بروائح متنوعة.",
       "min_qty": 12,
@@ -901,7 +910,8 @@
       "best_seller": false,
       "is_new": false,
       "image_path": "assets/products/262.webp",
-      "source_url": "https://aladawyshop.com/product/air-freshener/"
+      "source_url": "https://aladawyshop.com/product/air-freshener/",
+      "options": [{"key":"scent-1","ar":"زهري","en":"Floral"},{"key":"scent-2","ar":"بحري","en":"Ocean"},{"key":"scent-3","ar":"متنوع","en":"Assorted"}]
     }
   ]
 }

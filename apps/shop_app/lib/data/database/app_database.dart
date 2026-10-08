@@ -19,6 +19,34 @@ const Map<String, String> productCategoryCodeByName = {
   'العناية بالمنزل': 'home_care',
 };
 
+/// W3-DATA (website parity): app category_code → aladawyshop.com category
+/// slug (handoff catalog.json `categories[].slug`, same 6 families in the
+/// same order). A code map — NOT per-row slug copies — so the seed stays in
+/// app terms and a future slug rename edits ONE line. Loader-validated:
+/// every seeded row's category_code must resolve (fail-loud on drift).
+const Map<String, String> websiteCategorySlugByAppCode = {
+  'tableware': 'disposables',
+  'bags_wrap': 'bags',
+  'foil_paper': 'foil-paper',
+  'adhesives': 'tapes',
+  'kitchen_tools': 'kitchen',
+  'home_care': 'home-care',
+};
+
+/// W3-DATA (website parity): the seeded Arabic unit → aladawyshop.com unit
+/// key (handoff README §11: piece قطعة · pack باكو · kg كيلو · roll رول ·
+/// metre متر · set طقم). `متر`/metre is listed for completeness — the real
+/// shelf carries none (the unit-distribution test pins 0). Loader-validated
+/// like the category map.
+const Map<String, String> websiteUnitKeyByArabicUnit = {
+  'قطعة': 'piece',
+  'باكو': 'pack',
+  'كيلو': 'kg',
+  'رول': 'roll',
+  'متر': 'metre',
+  'طقم': 'set',
+};
+
 /// CORE-ALIGNMENT: the sync index definition is single-sourced in core now
 /// (adawy_core's standalone `syncOutboxPushIdx` — importable by any
 /// SyncSchemaDb implementor, unlike the codegen's late-final instance). Its

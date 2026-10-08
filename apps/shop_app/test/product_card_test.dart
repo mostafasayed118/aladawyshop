@@ -86,9 +86,10 @@ void main() {
   });
 
   // ── wholesale badge (T1: DERIVED flag, never a stored column) ──
-  // The rule is strictly `<`: fóil is priced 60/60 on the real shelf and has
-  // no wholesale ADVANTAGE, so it must NOT carry the badge. These two tests
-  // pin both halves of that rule so a future "is not null" refactor fails loud.
+  // The rule is strictly `<`: foil 363 carries NO wholesale tier on the
+  // website (handoff catalog.json: retail 60, retail-only — the old "60/60"
+  // transcription was stale site data), so it must NOT carry the badge.
+  // These tests pin that rule so a future "is not null" refactor fails loud.
   group('isWholesaleItem — derived rule', () {
     test('is true only when wholesale is strictly below retail', () {
       final tea = all.firstWhere((p) => p.code == '59'); // 30 / 28 on the shelf
@@ -97,9 +98,12 @@ void main() {
       expect(tea.isWholesaleItem, isTrue);
     });
 
-    test('is false when both tiers are equal (fóil 60/60)', () {
+    test('is false when there is no wholesale tier (foil 363 retail-only)', () {
       final foil = all.firstWhere((p) => p.code == '363');
-      expect(foil.retailPrice, foil.wholesalePrice);
+      // Website source of truth (handoff catalog.json): retail 60, NO
+      // wholesale tier → retail-only shape, never re-priced to retail.
+      expect(foil.retailPrice, 60);
+      expect(foil.wholesalePrice, isNull);
       expect(foil.isWholesaleItem, isFalse);
     });
 

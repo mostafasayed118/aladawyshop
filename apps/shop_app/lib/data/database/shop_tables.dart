@@ -38,10 +38,12 @@ class Products extends Table {
   /// shared by the v12 upgrade arm and the fresh-install seed.
   TextColumn get categoryCode => text().nullable()();
 
-  /// EGP. Wholesale null = no wholesale tier (falls back to retail, T8).
-  /// On the real shelf (D1: aladawyshop.com JSON-LD) 19 of 53 items carry a
-  /// true wholesale tier (1.2–25% below retail); the rest price both tiers
-  /// the same — bestSeller does NOT imply a lower wholesale (fóil 60/60).
+  /// EGP. Wholesale null = no wholesale tier (retail-only shape —
+  /// pricingShape(W2) → retailOnly, never silently re-priced to retail).
+  /// On the real shelf (website handoff, catalog.json) 19 of 53 items carry
+  /// a true wholesale tier (1.2–25% below retail), 24 price both tiers the
+  /// same and 10 carry NO wholesale tier — bestSeller does NOT imply a lower
+  /// wholesale (foil 363 is retail-only).
   RealColumn get retailPrice => real()();
   RealColumn get wholesalePrice => real().nullable()();
 
