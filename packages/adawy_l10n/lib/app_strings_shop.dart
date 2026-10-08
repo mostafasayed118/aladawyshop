@@ -501,4 +501,102 @@ extension ShopStrings on AppStrings {
   /// Summary lines count — the count is DATA (passed in), never a frozen
   /// number (draftRestored precedent).
   String checkoutLinesCount(int n) => isAr ? '$n أصناف' : '$n items';
+
+  // ── SHOP-F2 THANK YOU (append-only, handoff README §9 'Thank you' row) ──
+  // Copy mined verbatim from the handoff l10n/strings-en-ar.json (entries
+  // 198/200/201/202/203). thankYouCounterCall/thankYouShareText are
+  // parameterized METHODS — the parity net's documented blind spot
+  // (checkoutLinesCount precedent), so only the getters join the pins.
+  String get thankYouTitle => isAr ? 'تم إرسال الطلب.' : 'Request sent.';
+  String get thankYouOrderNumber => isAr ? 'رقم الطلب' : 'Order number';
+  String get thankYouWhatsApp => isAr ? 'أرسل على واتساب' : 'Send on WhatsApp';
+  String get thankYouBack =>
+      isAr ? 'العودة إلى الكتالوج' : 'Back to the catalogue';
+  String thankYouCounterCall(String name, String phone) => isAr
+      ? 'استلمنا أصنافك. سيتصل المحل بـ$name على $phone في نفس يوم العمل.'
+      : 'We have your lines. The counter will call $name on $phone '
+          'the same working day.';
+
+  /// Composed here, NOT in the handoff JSON — the website prefills the
+  /// wa.me message from the live quote, but the app's cart is cleared
+  /// post-submit and the page takes args only, so the prefill carries the
+  /// order number (disclosed in the F2 report).
+  String thankYouShareText(String orderNo) => isAr
+      ? 'طلبي من العدوي شوب — رقم الطلب $orderNo'
+      : 'My Aladawy Shop order — order number $orderNo';
+
+  // ── SHOP-F2 ABOUT (append-only, handoff README §9-13) ──
+  // Copy mined verbatim from the handoff l10n/strings-en-ar.json (entries
+  // 6/20/101-118). aboutNav doubles as the account-hub entry label
+  // (flag ON only) and the page eyebrow.
+  String get aboutNav => isAr ? 'من نحن' : 'About';
+  String get aboutHeadline =>
+      isAr ? 'المحل الذي وراء الكتالوج.' : 'The counter behind the catalogue.';
+  String get aboutLead => isAr
+      ? 'العدوي شوب يورّد التغليف والمستلزمات وأدوات المطابخ للمطاعم والمخابز '
+          'والبقالات والبيوت في مصر. ما تراه هنا هو نفس قائمة المخزون التي '
+          'يعمل بها المحل.'
+      : 'Aladawy Shop supplies packaging, disposables and kitchen lines to '
+          'restaurants, bakeries, groceries and households across Egypt. '
+          'What you see here is the same stock list the counter works from.';
+  String get aboutReordersTitle =>
+      isAr ? 'قائم على إعادة الطلب' : 'Built on reorders';
+  String get aboutReordersBody => isAr
+      ? 'تقريبًا لا شيء في هذا الكتالوج يُشترى مرة واحدة. أطباق الفويل '
+          'وأكواب الورق واللاصق والأعواد تخرج كل أسبوع لنفس المطابخ، ومعنى '
+          'ذلك أن الشيء الوحيد المهم فعلًا هو أن تكون البضاعة موجودة وقت '
+          'الطلب. هذا ما نركّز عليه: عمق في الأصناف المتحركة، وتصنيف صادق، '
+          'وعرض سعر يُرد في يومه.'
+      : 'Almost nothing in this catalogue is bought once. Foil plates, paper '
+          'cups, tape and skewers go out every week to the same kitchens, '
+          'which means the only thing that really matters is whether the '
+          'goods are there when the order comes in. That is what we optimise '
+          'for: depth on the lines that move, honest grading, and a quote '
+          'answered the same day.';
+  String get aboutPricesTitle =>
+      isAr ? 'لماذا نعلن السعرين' : 'Why both prices are published';
+  String get aboutPricesBody1 => isAr
+      ? 'السعر الذي تضطر لطلبه سعر لا تستطيع مقارنته. لذلك قائمة المحل موجودة '
+          'على الموقع كما هي: قطاعي، وجملة حيث تكون الجملة أقل فعلًا.'
+      : 'A price you have to ask for is a price you cannot compare. So the '
+          'counter list goes on the site as it is: retail, and wholesale '
+          'where wholesale is genuinely lower.';
+  String get aboutPricesBody2 => isAr
+      ? 'وفي الباقي العمودان متساويان، وقول ذلك بصراحة يهمنا أكثر من تقديم '
+          'رقم واحد في صورة اختيار.'
+      : 'On the rest the two columns agree, and saying so plainly is worth '
+          'more to us than dressing one number up as a choice.';
+  String get aboutServeTitle => isAr ? 'من نخدم' : 'Who we serve';
+  String get aboutServe1Title =>
+      isAr ? 'المطابخ والمطاعم' : 'Kitchens and restaurants';
+  String get aboutServe1Body => isAr
+      ? 'تغليف التيك أواي والفويل والمستلزمات والأدوات الصغيرة التي تضيع كل '
+          'شيفت.'
+      : 'Takeaway packaging, foil, disposables and the small tools that go '
+          'missing every service.';
+  String get aboutServe2Title =>
+      isAr ? 'البقالات والتجزئة' : 'Groceries and retail';
+  String get aboutServe2Body => isAr
+      ? 'باكوات جاهزة للرف من أصناف المنزل — مشابك، سلك، جوانتيات، مناديل — '
+          'بحدود دنيا منخفضة.'
+      : 'Shelf-ready packs of household lines — clothespins, scourers, '
+          'gloves, tissues — in low minimums.';
+  String get aboutServe3Title =>
+      isAr ? 'المخابز والحلواني' : 'Bakeries and confectioners';
+  String get aboutServe3Body => isAr
+      ? 'ورق الكات كيك وقواعد التورت والشنط والأصناف الموسمية التي ترتفع قبل '
+          'رمضان.'
+      : 'Cupcake liners, cake boards, carriers and the seasonal lines that '
+          'spike before Ramadan.';
+  String get aboutServe4Title => isAr ? 'البيوت' : 'Households';
+  String get aboutServe4Body => isAr
+      ? 'نفس المخزون، ونفس التصنيف، وبدون حد أدنى للجملة يصعب الوصول إليه.'
+      : 'The same stock, the same grading, no wholesale minimum you cannot '
+          'meet.';
+  String get aboutCtaTitle => isAr ? 'محتاج رقم؟' : 'Need a figure?';
+  String get aboutCtaBody => isAr
+      ? 'ابنِ طلب سعر من الكتالوج، أو اتصل بالمحل واقرأ الأكواد.'
+      : 'Build a quote from the catalogue, or call the counter and read out '
+          'the codes.';
+  String get aboutCtaButton => isAr ? 'افتح الكتالوج' : 'Open the catalogue';
 }

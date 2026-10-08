@@ -513,6 +513,31 @@ const _pinnedPrintGetters = <String>{
 /// shopAgoHours, shopAgoDays) are NOT getters — they stay in the net's
 /// documented parameterized-method blind spot.
 const _pinnedShopGetters = <String>{
+  // SHOP-F2 THANK YOU + ABOUT (2026-10-08): 24 getters joined, owner-granted
+  // append-only pin bump (117 -> 141, see _pinnedCountShop). The pages'
+  // thankYouCounterCall(String,String)/thankYouShareText(String) are
+  // parameterized METHODS — the net's documented blind spot, like
+  // checkoutLinesCount(int).
+  'aboutCtaBody',
+  'aboutCtaButton',
+  'aboutCtaTitle',
+  'aboutHeadline',
+  'aboutLead',
+  'aboutNav',
+  'aboutPricesBody1',
+  'aboutPricesBody2',
+  'aboutPricesTitle',
+  'aboutReordersBody',
+  'aboutReordersTitle',
+  'aboutServe1Body',
+  'aboutServe1Title',
+  'aboutServe2Body',
+  'aboutServe2Title',
+  'aboutServe3Body',
+  'aboutServe3Title',
+  'aboutServe4Body',
+  'aboutServe4Title',
+  'aboutServeTitle',
   'addToQuote',
   'cartAddNote',
   'cartClearAll',
@@ -624,6 +649,10 @@ const _pinnedShopGetters = <String>{
   'syncFailed',
   'syncNow',
   'syncRetry',
+  'thankYouBack',
+  'thankYouOrderNumber',
+  'thankYouTitle',
+  'thankYouWhatsApp',
   'undo',
   'voiceSearchDenied',
   'voiceSearchError',
@@ -673,7 +702,9 @@ const _pinnedCountPack = 141;
 const _pinnedCountPrint = 89;
 // SHOP-F1 CHECKOUT (2026-10-08): 104 -> 117 — 13 checkout-page getters
 // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
-const _pinnedCountShop = 117;
+// SHOP-F2 THANK YOU + ABOUT (2026-10-08): 117 -> 141 — 24 thank-you/about
+// getters joined, owner-granted append-only pin bump (see _pinnedShopGetters).
+const _pinnedCountShop = 141;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -711,7 +742,7 @@ const _knownDuplicatePairs = <String, Set<String>>{
     'packSpecColors',
     'printSpecColors',
   },
-  'من نحن\u0000About': {'packNavAbout', 'printNavAbout'},
+  'من نحن\u0000About': {'packNavAbout', 'printNavAbout', 'aboutNav'},
   'دوّر على منتج…\u0000Search products…': {'packSearchHint', 'printSearchHint'},
   'الفلاتر\u0000Filters': {'packFilters', 'printFilters', 'shopFilters'},
   'التشطيب\u0000Finish': {
@@ -871,6 +902,48 @@ String _invoke(AppStrings s, String name) {
       return s.accountPasskeyAdded;
     case 'accountUpdateFailed':
       return s.accountUpdateFailed;
+    // SHOP-F2 THANK YOU + ABOUT (2026-10-08): the 24 joined getters below,
+    // owner-granted append-only pin bump.
+    case 'aboutCtaBody':
+      return s.aboutCtaBody;
+    case 'aboutCtaButton':
+      return s.aboutCtaButton;
+    case 'aboutCtaTitle':
+      return s.aboutCtaTitle;
+    case 'aboutHeadline':
+      return s.aboutHeadline;
+    case 'aboutLead':
+      return s.aboutLead;
+    case 'aboutNav':
+      return s.aboutNav;
+    case 'aboutPricesBody1':
+      return s.aboutPricesBody1;
+    case 'aboutPricesBody2':
+      return s.aboutPricesBody2;
+    case 'aboutPricesTitle':
+      return s.aboutPricesTitle;
+    case 'aboutReordersBody':
+      return s.aboutReordersBody;
+    case 'aboutReordersTitle':
+      return s.aboutReordersTitle;
+    case 'aboutServe1Body':
+      return s.aboutServe1Body;
+    case 'aboutServe1Title':
+      return s.aboutServe1Title;
+    case 'aboutServe2Body':
+      return s.aboutServe2Body;
+    case 'aboutServe2Title':
+      return s.aboutServe2Title;
+    case 'aboutServe3Body':
+      return s.aboutServe3Body;
+    case 'aboutServe3Title':
+      return s.aboutServe3Title;
+    case 'aboutServe4Body':
+      return s.aboutServe4Body;
+    case 'aboutServe4Title':
+      return s.aboutServe4Title;
+    case 'aboutServeTitle':
+      return s.aboutServeTitle;
     case 'addToQuote':
       return s.addToQuote;
     case 'aiChips':
@@ -1927,6 +2000,14 @@ String _invoke(AppStrings s, String name) {
       return s.syncRetry;
     case 'tabs':
       return s.tabs.join('\u0001');
+    case 'thankYouBack':
+      return s.thankYouBack;
+    case 'thankYouOrderNumber':
+      return s.thankYouOrderNumber;
+    case 'thankYouTitle':
+      return s.thankYouTitle;
+    case 'thankYouWhatsApp':
+      return s.thankYouWhatsApp;
     case 'themeDark':
       return s.themeDark;
     case 'themeLabel':
