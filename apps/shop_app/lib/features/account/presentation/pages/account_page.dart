@@ -51,6 +51,12 @@ class _AccountPageState extends State<AccountPage> {
   /// fail closed.
   bool _passkeySupported = false;
 
+  /// REVIEW-FIX (F8): the repository resolved ONCE per load — false when
+  /// no [AuthRepository] is registered (degradation compositions), so the
+  /// repo-dependent tiles (edit name / change password) hide instead of
+  /// rendering tiles that can only ever fail.
+  bool _hasRepo = false;
+
   /// ACCOUNT-FULL: the best-effort profile (null until a successful
   /// getUserAccount — email-only identity until then).
   GoTrueUser? _user;
@@ -83,6 +89,9 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   Future<void> _load() async {
+    // REVIEW-FIX (F8): repo presence is a synchronous sl lookup — capture
+    // it once, before the async session read, for the tile gates below.
+    _hasRepo = _tryRepo((r) => true) ?? false;
     try {
       final session = await (widget.sessionReader ?? _readSession)();
       if (!mounted) return;
@@ -129,11 +138,18 @@ class _AccountPageState extends State<AccountPage> {
   /// the SAME sl-registered repository the login gate uses. Never throws,
   /// never hangs off Android/iOS (the real seam short-circuits to false).
   Future<bool> _passkeySupport() async {
-    final probe = _tryRepo(
-      (repo) => repo.passkeys?.isSupported() ?? Future.value(false),
-    );
-    if (probe == null) return false;
-    return probe;
+    try {
+      final probe = _tryRepo(
+        (repo) => repo.passkeys?.isSupported() ?? Future.value(false),
+      );
+      if (probe == null) return false;
+      // REVIEW-FIX (F5): the AWAIT is inside the guard too — a seam that
+      // throws asynchronously (not just the lookup) collapses to false,
+      // making this "never throws" comment literally true.
+      return await probe;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// PASSKEY-AUTH registration (signed-in surface). Plain await + snackbar
@@ -321,14 +337,19 @@ class _AccountPageState extends State<AccountPage> {
                           child: const Icon(Icons.person_rounded, size: 32),
                         ),
                         ..._identityLines(str),
-                        ListTile(
-                          leading: Icon(
-                            Icons.edit_rounded,
-                            color: scheme.primary,
+                        // REVIEW-FIX (F8): repo-dependent tiles hide when
+                        // no AuthRepository is registered (degradation
+                        // compositions) — a repo-less hub shows neither
+                        // instead of tiles that always fail.
+                        if (_supabase && _hasRepo)
+                          ListTile(
+                            leading: Icon(
+                              Icons.edit_rounded,
+                              color: scheme.primary,
+                            ),
+                            title: Text(str.editName),
+                            onTap: _editName,
                           ),
-                          title: Text(str.editName),
-                          onTap: _editName,
-                        ),
                         // PASSKEY-AUTH: register the device credential for
                         // THIS session (GoTrue rejects demo/anon tokens —
                         // a session-less tap speaks passkeyFailed). Hidden
@@ -353,14 +374,16 @@ class _AccountPageState extends State<AccountPage> {
                             title: Text(str.myPasskeys),
                             onTap: () => context.push('/account/passkeys'),
                           ),
-                        ListTile(
-                          leading: Icon(
-                            Icons.lock_outline_rounded,
-                            color: scheme.primary,
+                        // REVIEW-FIX (F8): same repo gate as edit-name.
+                        if (_supabase && _hasRepo)
+                          ListTile(
+                            leading: Icon(
+                              Icons.lock_outline_rounded,
+                              color: scheme.primary,
+                            ),
+                            title: Text(str.changePassword),
+                            onTap: _changePassword,
                           ),
-                          title: Text(str.changePassword),
-                          onTap: _changePassword,
-                        ),
                       ],
                     )
                   else

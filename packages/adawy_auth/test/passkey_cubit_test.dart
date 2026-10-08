@@ -96,7 +96,7 @@ class _FakeBackend extends SupabaseAuthClient {
     if (error != null) throw error;
     return const SupabasePasskeyOptions(
       challengeId: 'challenge-1',
-      options: {'rpId': 'adawygroup.com'},
+      options: {'rpId': 'aladawyshop.com'},
     );
   }
 

@@ -125,7 +125,10 @@ class PasskeysPage extends StatelessWidget {
     PasskeysState state,
   ) {
     final str = context.str;
-    final busy = state.inFlightId == passkey.id;
+    // REVIEW-FIX (F3): the gate is PAGE-WIDE — while ANY action is in
+    // flight every tile's menu is disabled (a second rename/delete racing
+    // the first would interleave list re-reads), the per-tile inFlightId
+    // still keys which tile shows as busy.
     final name = passkey.friendlyName;
     final title = name != null && name.isNotEmpty
         ? name
@@ -144,9 +147,10 @@ class PasskeysPage extends StatelessWidget {
             : '${str.passkeyLastUsed} '
                 '${lastUsed.day}/${lastUsed.month}/${lastUsed.year}',
       ),
-      // actionInFlight disables ONLY the in-flight tile's menu.
+      // REVIEW-FIX (F3): disabled while ANY action is in flight (was:
+      // only the in-flight tile's own menu).
       trailing: PopupMenuButton<String>(
-        enabled: !busy,
+        enabled: state.inFlightId == null,
         onSelected: (value) {
           if (value == 'rename') {
             unawaited(_rename(context, passkey));

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:local_auth/local_auth.dart';
 
 /// PASSKEY-AUTH (Task 4): login-page surface for the passkey entry —
@@ -92,7 +93,7 @@ class _FakeBackend extends SupabaseAuthClient {
   Future<SupabasePasskeyOptions> passkeyAuthenticationOptions() async =>
       const SupabasePasskeyOptions(
         challengeId: 'challenge-1',
-        options: {'rpId': 'adawygroup.com'},
+        options: {'rpId': 'aladawyshop.com'},
       );
 
   @override
@@ -111,7 +112,11 @@ class _FakeBackend extends SupabaseAuthClient {
 class _FakePasskeys extends PasskeyAuthenticator {
   final bool supported;
 
-  _FakePasskeys({required this.supported});
+  /// REVIEW-FIX (F1): the cancelled-ceremony path — mirrors
+  /// passkey_cubit_test.dart's fake.
+  final Object? authenticateThrows;
+
+  _FakePasskeys({required this.supported, this.authenticateThrows});
 
   @override
   Future<bool> isSupported() async => supported;
@@ -119,16 +124,20 @@ class _FakePasskeys extends PasskeyAuthenticator {
   @override
   Future<PasskeyAssertionResult> authenticate(
     SupabasePasskeyOptions options,
-  ) async => const PasskeyAssertionResult(credential: <String, Object?>{
-    'id': 'cred-1',
-    'rawId': 'cred-1',
-    'type': 'public-key',
-    'response': <String, Object?>{
-      'clientDataJSON': 'cdj',
-      'authenticatorData': 'ad',
-      'signature': 'sig',
-    },
-  });
+  ) async {
+    final error = authenticateThrows;
+    if (error != null) throw error;
+    return const PasskeyAssertionResult(credential: <String, Object?>{
+      'id': 'cred-1',
+      'rawId': 'cred-1',
+      'type': 'public-key',
+      'response': <String, Object?>{
+        'clientDataJSON': 'cdj',
+        'authenticatorData': 'ad',
+        'signature': 'sig',
+      },
+    });
+  }
 
   @override
   Future<PasskeyRegistrationResult> register(
@@ -141,7 +150,10 @@ class _FakePasskeys extends PasskeyAuthenticator {
   });
 }
 
-(AuthCubit, SecureStorageService) _cubit({required bool supported}) {
+(AuthCubit, SecureStorageService) _cubit({
+  required bool supported,
+  Object? authenticateThrows,
+}) {
   final store = SecureStorageService(_Memory());
   final cubit = AuthCubit(
     AuthRepository(
@@ -149,7 +161,7 @@ class _FakePasskeys extends PasskeyAuthenticator {
       _testConfig,
       _FakeBio(),
       _FakeBackend(),
-      _FakePasskeys(supported: supported),
+      _FakePasskeys(supported: supported, authenticateThrows: authenticateThrows),
     ),
     store,
   );
@@ -197,4 +209,62 @@ void main() {
     expect(find.byIcon(Icons.fingerprint_rounded), findsNothing);
     await cubit.close();
   });
+
+  testWidgets(
+    'REVIEW-FIX (F1): authenticated after the passkey flow → '
+    'onAuthenticated navigates the REAL GoRouter to the app route',
+    (t) async {
+      final (cubit, _) = _cubit(supported: true);
+      final router = GoRouter(
+        initialLocation: '/login',
+        routes: [
+          GoRoute(
+            path: '/login',
+            builder: (ctx, _) => BlocProvider.value(
+              value: cubit,
+              child: LoginPage(
+                onOtpRequired: () {},
+                onAuthenticated: () => ctx.go('/home'),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/home',
+            builder: (_, _) => const Scaffold(body: Text('HOME-MARKER')),
+          ),
+        ],
+      );
+      await t.pumpWidget(MaterialApp.router(routerConfig: router));
+      await t.pumpAndSettle();
+
+      expect(find.byIcon(Icons.fingerprint_rounded), findsOneWidget);
+      await t.tap(find.byIcon(Icons.fingerprint_rounded));
+      await t.pumpAndSettle();
+
+      expect(find.text('HOME-MARKER'), findsOneWidget);
+      expect(router.routeInformationProvider.value.uri.path, '/home');
+      await cubit.close();
+    },
+  );
+
+  testWidgets(
+    'REVIEW-FIX (F6): cancelled passkey ceremony → error state carries '
+    'passkeyCancelled but NO snackbar renders (silent bail-out)',
+    (t) async {
+      final (cubit, _) = _cubit(
+        supported: true,
+        authenticateThrows: const PasskeyCeremonyCancelled(),
+      );
+      await _pump(t, cubit);
+      await t.pumpAndSettle();
+
+      await t.tap(find.byIcon(Icons.fingerprint_rounded));
+      await t.pumpAndSettle();
+
+      expect(cubit.state.status, AuthStatus.error);
+      expect(cubit.state.code, AuthErrorCode.passkeyCancelled);
+      expect(find.byType(SnackBar), findsNothing);
+      await cubit.close();
+    },
+  );
 }

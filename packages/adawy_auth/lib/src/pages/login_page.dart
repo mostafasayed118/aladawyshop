@@ -16,11 +16,18 @@ class LoginPage extends StatefulWidget {
   final VoidCallback onOtpRequired;
   final String initialEmail;
   final String initialPassword;
+
+  /// REVIEW-FIX (F1): app-owned navigation out on passkey success — the
+  /// passkey grant lands a FULL session with no intermediate layer, so the
+  /// router must `go` home itself (mirrors BiometricPage.onAuthenticated).
+  /// Null (group/legacy callers) = no navigation on success, zero break.
+  final void Function()? onAuthenticated;
   const LoginPage({
     super.key,
     required this.onOtpRequired,
     this.initialEmail = '',
     this.initialPassword = '',
+    this.onAuthenticated,
   });
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -58,7 +65,16 @@ class _LoginPageState extends State<LoginPage> {
       body: BlocListener<AuthCubit, AuthState>(
         listener: (_, s) {
           if (s.status == AuthStatus.otpRequired) widget.onOtpRequired();
+          // REVIEW-FIX (F1): passkey success bypasses the OTP/pattern/
+          // biometric layers — navigation out is the app's callback here.
+          if (s.status == AuthStatus.authenticated) {
+            widget.onAuthenticated?.call();
+          }
           if (s.status == AuthStatus.error) {
+            // REVIEW-FIX (F6): a user-cancelled ceremony is a SILENT
+            // bail-out (the account page's semantics) — no error snackbar;
+            // every other code keeps the existing feedback.
+            if (s.code == AuthErrorCode.passkeyCancelled) return;
             // TASK T4: code-less error emits (defensive) fall back to the
             // generic code — the SnackBar never dereferences a null code.
             ScaffoldMessenger.of(context).showSnackBar(
@@ -136,7 +152,10 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: AppSpacing.lg),
                   BlocBuilder<AuthCubit, AuthState>(
                     builder: (_, s) => FilledButton(
-                      onPressed: s.status == AuthStatus.loading
+                      // REVIEW-FIX (F7): a running passkey ceremony also
+                      // disables the password CTA (both ends of the gate).
+                      onPressed: s.status == AuthStatus.loading ||
+                              s.passkeyInFlight
                           ? null
                           : () => context.read<AuthCubit>().login(
                               _email.text,

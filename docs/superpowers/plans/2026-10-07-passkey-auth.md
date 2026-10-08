@@ -151,6 +151,7 @@ Future<Either<AuthFailure, void>> registerPasskey({String? friendlyName}); // re
       `melos run check:sql` untouched-not-required.
 - [ ] Commit: `feat(auth): passkey two-step client + seam + repository`
       — every file above, explicit pathspec.
+- DISCLOSURE (2026-10-08, review repair): `registerPasskey()` landed WITHOUT `friendlyName` (brief-verbatim win over the sketch above — naming goes through the PATCH rename flow).
 
 ### Task 3: shop wiring (executor)
 

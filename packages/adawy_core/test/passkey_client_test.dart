@@ -96,9 +96,9 @@ const _sessionJson = <String, Object?>{
 };
 
 const _creationOptions = <String, Object?>{
-  'rpId': 'adawygroup.com',
+  'rpId': 'aladawyshop.com',
   'challenge': 'b64-challenge',
-  'rp': {'id': 'adawygroup.com', 'name': 'Adawy'},
+  'rp': {'id': 'aladawyshop.com', 'name': 'Adawy'},
   'user': {'id': 'b64-user'},
 };
 
@@ -126,12 +126,12 @@ void main() {
         );
         final options = await client.passkeyAuthenticationOptions();
         expect(options.challengeId, 'challenge-1');
-        expect(options.options['rpId'], 'adawygroup.com');
+        expect(options.options['rpId'], 'aladawyshop.com');
         // _jsonReadyMap contract: the platform-authenticator factories
         // hard-cast nested `rp`/`user` to Map<String, dynamic> — a custom
         // transport must not be able to break that.
         final rp = options.options['rp']! as Map<String, Object?>;
-        expect(rp['id'], 'adawygroup.com');
+        expect(rp['id'], 'aladawyshop.com');
         expect(adapter.requests, hasLength(1));
         final req = adapter.requests.single;
         expect(req.method, 'POST');
@@ -244,6 +244,49 @@ void main() {
       expect(e.message, 'auth.gotrue_passkey_webauthn_verification_failed');
       expect(e.statusCode, 400);
       expect(e.toString(), isNot(contains(_marker)));
+    });
+  });
+
+  group('account parsing contract (REVIEW-FIX F4)', () {
+    test(
+      'passkeyList: ill-typed (42) + missing friendly_name → null name, '
+      'no throw',
+      () async {
+        final (_, client) = _client(
+          status: 200,
+          body: <Object?>[
+            <String, Object?>{
+              'id': 'pk-1',
+              'friendly_name': 42,
+              'created_at': '2026-01-02T03:04:05Z',
+            },
+            <String, Object?>{
+              'id': 'pk-2',
+              'created_at': '2026-01-02T03:04:05Z',
+            },
+          ],
+        );
+        final list = await client.passkeyList(accessToken: 'jwt');
+        expect(list, hasLength(2));
+        expect(list[0].id, 'pk-1');
+        expect(list[0].friendlyName, isNull);
+        expect(list[1].id, 'pk-2');
+        expect(list[1].friendlyName, isNull);
+      },
+    );
+
+    test('getUser: ill-typed display_name → null, no throw', () async {
+      final (_, client) = _client(
+        status: 200,
+        body: <String, Object?>{
+          'id': 'user-1',
+          'email': 'u@adawy.test',
+          'user_metadata': <String, Object?>{'display_name': 42},
+        },
+      );
+      final user = await client.getUser(accessToken: 'jwt');
+      expect(user.id, 'user-1');
+      expect(user.displayName, isNull);
     });
   });
 }

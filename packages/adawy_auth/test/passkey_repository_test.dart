@@ -104,11 +104,11 @@ class _FakeBackend extends SupabaseAuthClient {
 
   static const _authOptions = SupabasePasskeyOptions(
     challengeId: 'auth-challenge',
-    options: {'rpId': 'adawygroup.com'},
+    options: {'rpId': 'aladawyshop.com'},
   );
   static const _regOptions = SupabasePasskeyOptions(
     challengeId: 'reg-challenge',
-    options: {'rpId': 'adawygroup.com'},
+    options: {'rpId': 'aladawyshop.com'},
   );
   static const _session = SupabaseSession(
     accessToken: 'passkey-access',

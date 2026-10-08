@@ -40,3 +40,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_secure_storage: ^11.2.0
+  # REVIEW-FIX (F1, 2026-10-08): the mandated navigation test pumps the
+  # LoginPage inside a REAL GoRouter. Test-only; house-pinned exact (§4.2).
+  go_router: 18.0.2

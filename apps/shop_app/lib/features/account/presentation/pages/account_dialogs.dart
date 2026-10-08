@@ -54,8 +54,10 @@ Future<void> _finishSave(
   AuthFailure? failure, {
   required String successText,
 }) async {
-  final str = context.str;
+  // REVIEW-FIX (F9): the mounted guard comes FIRST — context.str reads a
+  // defunct Element's dependencies when the dialog unmounted mid-save.
   if (!context.mounted) return;
+  final str = context.str;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: Text(

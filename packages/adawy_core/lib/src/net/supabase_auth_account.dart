@@ -222,12 +222,13 @@ extension SupabaseAccountApi on SupabaseAuthClient {
   GoTrueUser _userFrom(Map<dynamic, dynamic> data) {
     final metadata = data['user_metadata'];
     final createdAtRaw = data['created_at'];
+    // REVIEW-FIX (F4): the same `is String` guard shape as id/email — an
+    // ill-typed field degrades to null, never a hard-cast throw.
+    final displayNameRaw = metadata is Map ? metadata['display_name'] : null;
     return GoTrueUser(
       id: data['id'] is String ? data['id'] as String : '',
       email: data['email'] is String ? data['email'] as String : '',
-      displayName: metadata is Map
-          ? (metadata['display_name'] as String?)
-          : null,
+      displayName: displayNameRaw is String ? displayNameRaw : null,
       createdAt: createdAtRaw is String
           ? DateTime.tryParse(createdAtRaw)
           : null,
@@ -237,9 +238,12 @@ extension SupabaseAccountApi on SupabaseAuthClient {
   PasskeyInfo _passkeyInfoFrom(Map<dynamic, dynamic> data) {
     DateTime? parsed(Object? raw) =>
         raw is String ? DateTime.tryParse(raw) : null;
+    // REVIEW-FIX (F4): guard shape, not a cast — ill-typed/absent
+    // friendly_name parses to null (GoTrue omits the key legitimately).
+    final nameRaw = data['friendly_name'];
     return PasskeyInfo(
       id: data['id'] is String ? data['id'] as String : '',
-      friendlyName: data['friendly_name'] as String?,
+      friendlyName: nameRaw is String ? nameRaw : null,
       createdAt: parsed(data['created_at']),
       lastUsedAt: parsed(data['last_used_at']),
     );

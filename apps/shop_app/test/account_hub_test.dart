@@ -277,6 +277,15 @@ void main() {
         expect(find.textContaining(strTest('ar').memberSince), findsNothing);
         expect(find.text(strTest('ar').accountAddPasskey), findsNothing);
         expect(find.text(strTest('ar').myPasskeys), findsNothing);
+        // REVIEW-FIX (F8): the repo-dependent tiles hide too — a repo-less
+        // composition renders neither instead of tiles that always fail.
+        expect(find.text(strTest('ar').editName), findsNothing);
+        expect(find.text(strTest('ar').changePassword), findsNothing);
+        // Sign-out stays VISIBLE (disclosed choice): it needs no repository
+        // — the local sign-out speaks to the app-level AuthCubit (a missing
+        // provider degrades to the page's silent no-op); the server revoke
+        // is best-effort inside the repository itself.
+        expect(find.text(strTest('ar').signOut), findsOneWidget);
       },
     );
   });

@@ -93,6 +93,9 @@ GoRouter buildShopRouter() => GoRouter(
           initialEmail: auth.demoEmail,
           initialPassword: auth.demoPassword,
           onOtpRequired: () => ctx.push('/otp'),
+          // REVIEW-FIX (F1): passkey success lands a FULL session with no
+          // intermediate layer — go home exactly like BiometricPage.
+          onAuthenticated: () => ctx.go('/home'),
         );
       },
     ),

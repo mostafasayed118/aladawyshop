@@ -122,7 +122,7 @@ extension AccountRepository on AuthRepository {
     try {
       final backend = auth;
       if (backend == null || token == null || token.isEmpty) return;
-      if (token.startsWith('demo_jwt_')) return;
+      if (token.startsWith(SecureStorageService.demoTokenPrefix)) return;
       await backend.signOut(accessToken: token);
     } catch (_) {
       // Best-effort by contract — the local logout proceeds regardless.
