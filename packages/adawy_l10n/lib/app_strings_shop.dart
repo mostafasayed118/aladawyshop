@@ -487,7 +487,7 @@ extension ShopStrings on AppStrings {
   String get checkoutNotes => isAr ? 'ملاحظات الطلب' : 'Order notes';
   String get checkoutOrderSummary => isAr ? 'ملخص الطلب' : 'Your order';
   String get checkoutPaymentQuote =>
-      isAr ? 'طلب عرض سعر' : 'Request a quote';
+      isAr ? 'اطلب عرض سعر' : 'Request a quote';
   String get checkoutPaymentCod =>
       isAr ? 'الدفع عند الاستلام' : 'Cash on delivery';
   String get checkoutPlaceOrder => isAr ? 'إتمام الطلب' : 'Place order';

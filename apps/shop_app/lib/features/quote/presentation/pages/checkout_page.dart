@@ -1,0 +1,385 @@
+import 'dart:async';
+
+import 'package:adawy_core/adawy_core.dart';
+import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:shop_app/injection.dart';
+import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/features/quote/services/quote_service.dart';
+import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
+import 'package:shop_app/shared/data/egypt_governorates.dart';
+import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/theme/shop_identity_theme.dart';
+import 'package:shop_app/shared/theme/shop_identity_type.dart';
+import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+
+part 'checkout_sections.dart';
+
+/// SHOP-F1 CHECKOUT — the identity-native order page (handoff README §8
+/// row 12). Reachability is the FLAG GATE and lives at the CALLER (the
+/// quote-page CTA + route launch fire only when SHOP_IDENTITY is ON) —
+/// inside the page there is nothing to flag-gate: no flag-off design
+/// exists for checkout, so the page reads no flag.
+///
+/// Anatomy: single column — name (2–80), Egyptian mobile (W2), governorate
+/// (27 Egypt pairs), address, optional email + business, notes (≤ 2000),
+/// then the summary (lines count + TOTAL via formatMoney — LATIN digits,
+/// read-only cart state), the payment radio pair, and a full-width 44 px
+/// [Place order] (disabled until valid). Labels 14/500 above fields, 20 px
+/// rows, `*` in red.
+///
+/// THE HANDOFF IS THE EXISTING SUBMIT — verbatim: the same
+/// `cart.submitQuote(...)` call the quote page makes, with its `_send`
+/// choreography mirrored (stable id, outbox snapshot, clear, haptics, sync
+/// trigger, queued/sent snackbar + receipt action, typed Quote*Exception
+/// handling). Governorate + address compose the ONE delivery-address
+/// payload home through the SAME `setDelivery` mirror the footer uses;
+/// §8 fields with no payload home (email, business, notes, payment) stay
+/// page-local — a payload extension is a separate contract task
+/// (three-mirror rule), never smuggled in here.
+///
+/// SHOP-TRIM-2 precedent: the §8 anatomy pieces live in the
+/// `checkout_sections.dart` part of THIS library (500L cap, AGENTS §4.8) —
+/// same privates, no public surface.
+class CheckoutPage extends StatefulWidget {
+  /// B4b-3 seam (house ScanPage/QuotePage precedent): production resolves
+  /// via GetIt; tests inject fakes.
+  final OutboxService? outboxService;
+
+  const CheckoutPage({super.key, this.outboxService});
+
+  @override
+  State<CheckoutPage> createState() => _CheckoutPageState();
+}
+
+class _CheckoutPageState extends State<CheckoutPage> {
+  final TextEditingController _nameCtrl = TextEditingController();
+  final TextEditingController _mobileCtrl = TextEditingController();
+  final TextEditingController _addressCtrl = TextEditingController();
+  final TextEditingController _emailCtrl = TextEditingController();
+  final TextEditingController _businessCtrl = TextEditingController();
+  final TextEditingController _notesCtrl = TextEditingController();
+
+  /// Every entry controller — dispose/clear loops iterate this one list.
+  List<TextEditingController> get _ctrls => [
+    _nameCtrl,
+    _mobileCtrl,
+    _addressCtrl,
+    _emailCtrl,
+    _businessCtrl,
+    _notesCtrl,
+  ];
+
+  /// Governorate index into [kEgyptGovernorates] — null = not picked yet.
+  int? _govIndex;
+
+  /// Quote-request is the default (ordering IS a quote).
+  _CheckoutPayment _payment = _CheckoutPayment.quote;
+
+  /// S-15 G7 twin: stable client quote id across user-visible retries until
+  /// success; a fresh id mints only after a successful submit.
+  String? _pendingQuoteId;
+
+  bool _sending = false;
+  String? _error;
+
+  /// B4b-3 seam: a constructor-passed instance ALWAYS wins (test fakes),
+  /// otherwise resolve via GetIt (production).
+  OutboxService get _outbox => widget.outboxService ?? sl<OutboxService>();
+
+  @override
+  void initState() {
+    super.initState();
+    // B11-1 twin: the customer identity hydrates from the cart state
+    // (restore may have resurrected a persisted draft). The ADDRESS stays
+    // unseeded deliberately: checkout composes `<governorate>، <address>`
+    // into the payload's one delivery-address home — seeding it would
+    // double-compose a previous visit's value.
+    final cart = context.read<CartCubit>().state;
+    _nameCtrl.text = cart.customerName ?? '';
+    _mobileCtrl.text = cart.customerPhone ?? '';
+  }
+
+  @override
+  void dispose() {
+    for (final c in _ctrls) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  // ── §8 validation (inline errorText; the CTA is disabled until valid) ──
+
+  /// A typed-but-invalid value shows its inline error at once; an EMPTY
+  /// required field stays quiet (the disabled CTA is the signal).
+  String? get _nameError {
+    final n = _nameCtrl.text.trim();
+    if (n.isEmpty) return null;
+    return (n.length < 2 || n.length > 80)
+        ? context.str.checkoutNameLength
+        : null;
+  }
+
+  String? get _mobileError {
+    final raw = _mobileCtrl.text.trim();
+    if (raw.isEmpty) return null;
+    return _egyptMobileRe.hasMatch(_stripMobileSeparators(raw))
+        ? null
+        : context.str.checkoutInvalidMobile;
+  }
+
+  bool get _formValid {
+    final name = _nameCtrl.text.trim();
+    return name.length >= 2 &&
+        name.length <= 80 &&
+        _egyptMobileRe.hasMatch(
+          _stripMobileSeparators(_mobileCtrl.text.trim()),
+        ) &&
+        _govIndex != null &&
+        _addressCtrl.text.trim().isNotEmpty;
+  }
+
+  /// Governorate + address compose the delivery-address payload home via
+  /// the SAME setDelivery mirror the quote footer uses — slot note + fee
+  /// ride through unchanged (setDelivery replaces the whole draft).
+  void _mirrorDelivery(CartCubit cart) {
+    final isAr = Directionality.of(context) == TextDirection.rtl;
+    final i = _govIndex;
+    final gov = i == null ? null : kEgyptGovernorates[i];
+    final addr = _addressCtrl.text.trim();
+    final composed = addr.isEmpty
+        ? null
+        : gov == null
+        ? addr
+        : '${isAr ? gov.ar : gov.en}${isAr ? '، ' : ', '}$addr';
+    cart.setDelivery(
+      address: composed,
+      slotNote: cart.state.deliverySlotNote,
+      fee: cart.state.deliveryFee,
+    );
+  }
+
+  /// Mounted-safe inline error set (post-await context reads guard here).
+  void _fail(String Function() msg) {
+    if (!mounted) return;
+    setState(() => _error = msg());
+  }
+
+  /// THE EXISTING SUBMIT HANDOFF — verbatim mirror of quote_page `_send`
+  /// (same call, same payload keys, same choreography, same typed errors).
+  Future<void> _placeOrder(CartCubit cart, bool wholesale) async {
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      // TASK 33-S2 twin: snapshot the outbox BEFORE the local write —
+      // queued/sent stay honest (no "sent" promise while queued/offline).
+      final drainedBefore = (await _outbox.pendingCount()) == 0;
+      _pendingQuoteId ??= const Uuid().v4();
+      _mirrorDelivery(cart);
+      final quoteId = await cart.submitQuote(
+        wholesale: wholesale,
+        quoteId: _pendingQuoteId,
+        customerName: _blankNull(_nameCtrl.text),
+        customerPhone: _blankNull(_mobileCtrl.text),
+      );
+      _pendingQuoteId = null;
+      cart.clear();
+      _clearFields();
+      // R3: success beat — fires ONLY on the success path above.
+      AdawyHaptics.success();
+      if (!mounted) return;
+      // Trigger 4 (§3): debounced push 2s after the local write.
+      final sync = context.read<SyncCubit>();
+      sync.syncAfterWrite();
+      if (!mounted) return;
+      final queued = !sync.state.online || !drainedBefore;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            queued ? context.str.quoteSentQueued : context.str.quoteSent,
+          ),
+          // Same success handoff as the quote page — the local quote id
+          // opens the receipt (/home/quotes/:id).
+          action: SnackBarAction(
+            label: context.str.shopQuoteReceiptTitle,
+            onPressed: () => context.push('/home/quotes/$quoteId'),
+          ),
+        ),
+      );
+    } on QuoteVanishedException catch (e) {
+      // S-15 G5 twin: auto-strip vanished codes, NO submit.
+      for (final code in e.codes) {
+        cart.remove(code);
+      }
+      _fail(() => context.str.quoteStrippedVanished(e.codes.join(', ')));
+    } on QuoteSoftDeletedException catch (e) {
+      // S-15 G4 twin: soft-deleted lines block the whole submit.
+      _fail(() => context.str.quoteBlockedDeleted(e.codes.join(', ')));
+    } on QuoteFloorException catch (e) {
+      // S-15 twin: floors block — each line names code + floor.
+      _fail(
+        () => e.violations
+            .map((v) => context.str.quoteFloor(v.code, v.minQty, v.qtyMultiple))
+            .join('\n'),
+      );
+    } on QuoteDeliveryException catch (e) {
+      // SHOP-CLOSE-LOOP twin: the 280 caps are mirrored client-side.
+      _fail(
+        () => e.fields
+            .map(
+              (f) => context.str.deliveryTooLong(
+                f == QuoteDeliveryField.address
+                    ? context.str.deliveryAddress
+                    : context.str.deliverySlot,
+              ),
+            )
+            .join('\n'),
+      );
+    } catch (e, s) {
+      _fail(() => appErrorMessage(e, stack: s));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  /// B11-1 twin: the entry controllers reset WITH the cubit's clear() —
+  /// stale texts must not linger.
+  void _clearFields() {
+    for (final c in _ctrls) {
+      c.clear();
+    }
+    setState(() {
+      _govIndex = null;
+      _payment = _CheckoutPayment.quote;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final wholesale = context.select<CatalogCubit, bool>(
+      (c) => c.state.wholesale,
+    );
+    return Scaffold(
+      appBar: AdawyAppBar(title: str.quoteTitle),
+      body: BlocBuilder<CartCubit, CartState>(
+        builder: (context, cart) {
+          final cubit = context.read<CartCubit>();
+          if (cart.lines.isEmpty) {
+            // Submit-clear twin: after a placed order the cart is empty —
+            // the same localized empty copy as the quote page.
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: Text(str.quoteEmpty, textAlign: TextAlign.center),
+              ),
+            );
+          }
+          final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
+          return AdawyContentWidth(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_error != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: Text(
+                        _error!,
+                        style: tt.bodySmall?.copyWith(color: scheme.error),
+                      ),
+                    ),
+                  _CheckoutFieldRow(
+                    ctrl: _nameCtrl,
+                    label: str.checkoutName,
+                    error: _nameError,
+                    maxLength: 80,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  _CheckoutFieldRow(
+                    ctrl: _mobileCtrl,
+                    label: str.checkoutMobile,
+                    error: _mobileError,
+                    maxLength: 16,
+                    keyboardType: TextInputType.phone,
+                    hint: '01X XXXX XXXX',
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  _CheckoutGovRow(
+                    govIndex: _govIndex,
+                    onChanged: (i) => setState(() => _govIndex = i),
+                  ),
+                  _CheckoutFieldRow(
+                    ctrl: _addressCtrl,
+                    label: str.deliveryAddress,
+                    maxLength: maxDeliveryFieldLength,
+                    maxLines: 2,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  _CheckoutFieldRow(
+                    ctrl: _emailCtrl,
+                    label: str.checkoutEmailOptional,
+                    isRequired: false,
+                    keyboardType: TextInputType.emailAddress,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  _CheckoutFieldRow(
+                    ctrl: _businessCtrl,
+                    label: str.checkoutBusinessOptional,
+                    isRequired: false,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  _CheckoutFieldRow(
+                    ctrl: _notesCtrl,
+                    label: str.checkoutNotes,
+                    isRequired: false,
+                    maxLength: 2000,
+                    maxLines: 3,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 20),
+                  _CheckoutSummary(str: str, cart: cart, strategy: strategy),
+                  const SizedBox(height: 20),
+                  _CheckoutPaymentSection(
+                    payment: _payment,
+                    onPick: (v) => setState(() => _payment = v),
+                  ),
+                  const SizedBox(height: 20),
+                  // §8: full-width 44 px Place order — disabled until valid;
+                  // the same spinner logic as the footer CTA.
+                  SizedBox(
+                    width: double.infinity,
+                    height: ShopSize.touchTarget,
+                    child: FilledButton(
+                      onPressed: (_sending || !_formValid)
+                          ? null
+                          : () => _placeOrder(cubit, wholesale),
+                      child: _sending
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(str.checkoutPlaceOrder),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
