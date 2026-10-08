@@ -5,6 +5,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/shared/theme/shop_identity_theme.dart';
+import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+
+/// SHOP-W4B6 identity gate — per-file read of the SAME dart-define as
+/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
+/// avoids dragging the app/router import graph into every widget).
+const bool _shopIdentity = bool.fromEnvironment(
+  'SHOP_IDENTITY',
+  defaultValue: false,
+);
 
 /// NAV N3: the shop bottom-nav shell — [AdawyBottomNav] over the
 /// [StatefulNavigationShell] (IndexedStack, tab state kept). Mirrors
@@ -24,38 +34,212 @@ class ShopShell extends StatelessWidget {
     return BlocBuilder<CartCubit, CartState>(
       builder: (context, cart) {
         final lineCount = cart.lines.length;
+        // One destination list serves both bars (same icons/labels/badge —
+        // hoisting changes no widget under either flag).
+        final destinations = [
+          AdawyNavDestination(
+            icon: Icons.storefront_outlined,
+            selectedIcon: Icons.storefront_rounded,
+            label: str.shopNavStore,
+          ),
+          AdawyNavDestination(
+            icon: Icons.shopping_bag_outlined,
+            selectedIcon: Icons.shopping_bag_rounded,
+            label: str.shopNavCart,
+            badge: lineCount > 0 ? lineCount : null,
+          ),
+          AdawyNavDestination(
+            icon: Icons.receipt_long_outlined,
+            selectedIcon: Icons.receipt_long_rounded,
+            label: str.shopNavInvoices,
+          ),
+          AdawyNavDestination(
+            icon: Icons.person_outline_rounded,
+            selectedIcon: Icons.person_rounded,
+            label: str.shopNavAccount,
+          ),
+        ];
         return Scaffold(
           body: shell,
-          bottomNavigationBar: AdawyBottomNav(
-            currentIndex: shell.currentIndex,
-            onTap: (i) =>
-                shell.goBranch(i, initialLocation: i == shell.currentIndex),
-            destinations: [
-              AdawyNavDestination(
-                icon: Icons.storefront_outlined,
-                selectedIcon: Icons.storefront_rounded,
-                label: str.shopNavStore,
-              ),
-              AdawyNavDestination(
-                icon: Icons.shopping_bag_outlined,
-                selectedIcon: Icons.shopping_bag_rounded,
-                label: str.shopNavCart,
-                badge: lineCount > 0 ? lineCount : null,
-              ),
-              AdawyNavDestination(
-                icon: Icons.receipt_long_outlined,
-                selectedIcon: Icons.receipt_long_rounded,
-                label: str.shopNavInvoices,
-              ),
-              AdawyNavDestination(
-                icon: Icons.person_outline_rounded,
-                selectedIcon: Icons.person_rounded,
-                label: str.shopNavAccount,
-              ),
-            ],
-          ),
+          bottomNavigationBar: _shopIdentity
+              // SHOP-W4B6: the §8 app bottom-nav note — black field surface
+              // with the same icons and red badges (handoff README §8).
+              ? _IdentityShellBar(
+                  currentIndex: shell.currentIndex,
+                  onTap: (i) =>
+                      shell.goBranch(i, initialLocation: i == shell.currentIndex),
+                  destinations: destinations,
+                )
+              : AdawyBottomNav(
+                  currentIndex: shell.currentIndex,
+                  onTap: (i) =>
+                      shell.goBranch(i, initialLocation: i == shell.currentIndex),
+                  destinations: destinations,
+                ),
         );
       },
+    );
+  }
+}
+
+// ── SHOP-W4B6: website-identity shell bar (SHOP_IDENTITY=true only) ────────
+// The bar IS a field surface: wrapped in [ShopSurface.field] (self-contained
+// black band — paints its background + ink slots, no app-level wrapper
+// needed), so the same widget reads the right slots in production and in
+// non-theme test harnesses alike.
+//
+// Anatomy (handoff §8 header / app bottom-nav note): the brand mark rides
+// the start side (the kit's [AdawyLogo] inside a dark local theme so its
+// dark variant — bronze tile — renders legibly on black); 4 icon-only
+// destinations, 18 px glyphs (§5 header-icon size) on 44 px touch slots;
+// inactive = outlined icon in `inkMuted`, active = filled icon in `ink`
+// over a 1 px underline (the website's active-nav language). The bag badge
+// speaks the §8 CountBadge language — red block, white mono 10, fully
+// round, min 18×18, offset −2 px at the top-end corner (no heart
+// destination exists in this shell, so the ink-tone heart badge has no
+// carrier here).
+//
+// Navigation LOGIC untouched: the SAME [shell.goBranch] closure, the SAME
+// selection haptic, the SAME Semantics/Tooltip labels per destination.
+class _IdentityShellBar extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final List<AdawyNavDestination> destinations;
+
+  /// The kit logo's dark variant (bronze tile) — the legible rendering on a
+  /// black band; hoisted so bar rebuilds (live badge) never re-allocate a
+  /// ThemeData.
+  static final ThemeData _logoTheme = ThemeData.dark();
+
+  const _IdentityShellBar({
+    required this.currentIndex,
+    required this.onTap,
+    required this.destinations,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            color: ShopSurfaceColors.field.line,
+            width: ShopSpace.hairline,
+          ),
+        ),
+      ),
+      child: ShopSurface.field(
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            child: Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                  child: Theme(
+                    data: _logoTheme,
+                    child: const AdawyLogo(size: 20),
+                  ),
+                ),
+                for (var i = 0; i < destinations.length; i++)
+                  Expanded(child: _destination(context, destinations[i], i)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _destination(
+    BuildContext context,
+    AdawyNavDestination destination,
+    int index,
+  ) {
+    final active = index == currentIndex;
+    return Semantics(
+      label: destination.label,
+      button: true,
+      selected: active,
+      child: Tooltip(
+        message: destination.label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            AdawyHaptics.selection();
+            onTap(index);
+          },
+          child: SizedBox(
+            height: 56,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _icon(context, destination, active),
+                const SizedBox(height: 4),
+                // The 1 px active underline (inactive = invisible spacer so
+                // the row height never shifts).
+                Container(
+                  width: 24,
+                  height: ShopSpace.hairline,
+                  color: active
+                      ? ShopSurface.of(context).ink
+                      : Colors.transparent,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The destination icon with the §8 CountBadge overhang (red block, white
+  /// mono 10, fully round, min 18×18, −2 px top-end offset).
+  Widget _icon(
+    BuildContext context,
+    AdawyNavDestination destination,
+    bool active,
+  ) {
+    final c = ShopSurface.of(context);
+    final icon = Icon(
+      active ? (destination.selectedIcon ?? destination.icon) : destination.icon,
+      size: ShopSize.iconHeader,
+      color: active ? c.ink : c.inkMuted,
+    );
+    final count = destination.badge;
+    if (count == null || count <= 0) return icon;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        icon,
+        PositionedDirectional(
+          top: -2,
+          end: -2,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            constraints: const BoxConstraints(
+              minWidth: ShopSize.countBadge,
+              minHeight: ShopSize.countBadge,
+            ),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: c.signal,
+              borderRadius: ShopRadius.pill,
+            ),
+            child: Text(
+              count > 99 ? '99+' : '$count',
+              style: TextStyle(
+                fontFamily: ShopFonts.mono,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                height: 1,
+                color: c.signalInk,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
