@@ -121,7 +121,12 @@ class ShopApp extends StatelessWidget {
                 theme: shopIdentity
                     ? ShopTheme.build(isArabic: locale.languageCode == 'ar')
                     : AppTheme.light(),
-                darkTheme: AppTheme.dark(),
+                // DARK DECISION (SHOP-W4B1): the handoff identity is
+                // LIGHT-ONLY (paper surface; handoff README §2.2/§2.3
+                // specifies no dark identity surface) — under the flag
+                // darkTheme is null, so OS dark mode keeps the identity
+                // light theme. Flag OFF keeps today's AppTheme.dark().
+                darkTheme: shopIdentity ? null : AppTheme.dark(),
                 builder: shopIdentity
                     ? (context, child) => ShopSurface.paper(child: child!)
                     : null,

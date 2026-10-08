@@ -1,5 +1,12 @@
 part of '../pages/catalog_page.dart';
 
+/// SHOP-W4B1 identity gate — per-file read of the SAME dart-define as
+/// app.dart's `shopIdentity` (must mirror its defaultValue).
+const bool _shopIdentity = bool.fromEnvironment(
+  'SHOP_IDENTITY',
+  defaultValue: false,
+);
+
 /// The product grid: 2/3/4 columns stretching with the grid's LOCAL width
 /// (responsive standard), staggered fade capped at 10.
 class _ProductGrid extends StatelessWidget {
@@ -25,36 +32,49 @@ class _ProductGrid extends StatelessWidget {
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       sliver: SliverLayoutBuilder(
-        builder: (_, constraints) => SliverGrid(
-          // 2026-10-06: 0.78 -> 0.70. With Cairo's natural (taller) line
-          // heights, the old 0.78 cells left the photo block squeezed to
-          // nothing and the name/code/price text visually stacked on
-          // themselves; the extra height feeds the Flexible photo first.
-          gridDelegate: adawyGridDelegate(
+        builder: (_, constraints) {
+          // SHOP-W4B1 (identity): the §7.2 hairline grid — NO gaps, cells
+          // touch and share 1 px lines. Every cell (card) draws its end+
+          // bottom hairline; the grid's START rule is carried by the
+          // start-most column's cells (identityStartRule) and the grid's
+          // bottom edge is the last row's own bottom border — interior
+          // lines never double. The aspect drops 0.70 → 0.58 because the
+          // identity card is taller (fixed square photo + 16-padded body);
+          // 0.58 is the AHEM-safe minimum — a tighter cell shrinks the
+          // square via the card's Expanded+Align photo slot, never
+          // overflows. Flag OFF → today's 10/10/0.70, byte-identical.
+          final delegate = adawyGridDelegate(
             constraints.crossAxisExtent,
             mobileColumns: 2,
             tabletColumns: 3,
             desktopColumns: 4,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 0.70,
-          ),
-          delegate: SliverChildBuilderDelegate((ctx, idx) {
-            final p = products[idx];
-            // 6.6: stagger capped at 10 — uncapped (idx*40ms) held the last
-            // card ~2s on 53 rows for no benefit.
-            return ProductCard(
-                  product: p,
-                  strategy: strategy,
-                  wholesaleTier: wholesaleTier,
-                  query: query,
-                  onTap: () => ctx.push('/home/product/${p.code}'),
-                  onAdd: () => ctx.read<CartCubit>().add(p),
-                )
-                .animate(delay: (idx.clamp(0, 10) * 40).ms)
-                .fadeIn(duration: 300.ms);
-          }, childCount: products.length),
-        ),
+            mainAxisSpacing: _shopIdentity ? 0 : 10,
+            crossAxisSpacing: _shopIdentity ? 0 : 10,
+            childAspectRatio: _shopIdentity ? 0.58 : 0.70,
+          );
+          final columns =
+              (delegate as SliverGridDelegateWithFixedCrossAxisCount)
+                  .crossAxisCount;
+          return SliverGrid(
+            gridDelegate: delegate,
+            delegate: SliverChildBuilderDelegate((ctx, idx) {
+              final p = products[idx];
+              // 6.6: stagger capped at 10 — uncapped (idx*40ms) held the last
+              // card ~2s on 53 rows for no benefit.
+              return ProductCard(
+                    product: p,
+                    strategy: strategy,
+                    wholesaleTier: wholesaleTier,
+                    query: query,
+                    identityStartRule: _shopIdentity && idx % columns == 0,
+                    onTap: () => ctx.push('/home/product/${p.code}'),
+                    onAdd: () => ctx.read<CartCubit>().add(p),
+                  )
+                  .animate(delay: (idx.clamp(0, 10) * 40).ms)
+                  .fadeIn(duration: 300.ms);
+            }, childCount: products.length),
+          );
+        },
       ),
     );
   }
