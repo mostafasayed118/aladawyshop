@@ -7,7 +7,17 @@ import 'package:flutter/material.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/theme/shop_identity_theme.dart';
+import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/utils/search_highlight.dart';
+
+/// SHOP-W4B1 identity gate — per-file read of the SAME dart-define as
+/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
+/// avoids dragging the app/router import graph into every widget).
+const bool _shopIdentity = bool.fromEnvironment(
+  'SHOP_IDENTITY',
+  defaultValue: false,
+);
 
 /// SHOP-CLIENT micro-fix: the old tint ladder was a hardcoded AR switch —
 /// the same AR category keys (DB values, mirrored by str.categoryLabel) now
@@ -62,6 +72,13 @@ class ProductCard extends StatefulWidget {
 
   final VoidCallback onTap;
   final VoidCallback? onAdd;
+
+  /// SHOP-W4B1 (identity branch only): §7.2 hairline grid — the GRID's start
+  /// rule is carried by the start-most column's cells (they add the start
+  /// hairline; every cell already draws end+bottom). Ignored when the
+  /// identity flag is off; default false = standalone card use.
+  final bool identityStartRule;
+
   const ProductCard({
     super.key,
     required this.product,
@@ -70,6 +87,7 @@ class ProductCard extends StatefulWidget {
     this.wholesaleTier = false,
     this.query,
     this.onAdd,
+    this.identityStartRule = false,
   });
 
   /// TINT-CODE (v12): [categoryCode] is the product's `category_code` —
@@ -100,6 +118,10 @@ class _ProductCardState extends State<ProductCard> {
   bool _added = false;
   Timer? _addedRevert;
 
+  /// SHOP-W4B1 identity save button: VISUAL toggle only — no favorites
+  /// store exists yet (resets on rebuild; a11y label = MISSING LABELS).
+  bool _saved = false;
+
   @override
   void dispose() {
     _addedRevert?.cancel();
@@ -120,6 +142,9 @@ class _ProductCardState extends State<ProductCard> {
 
   @override
   Widget build(BuildContext context) {
+    // SHOP-W4B1: identity branch first — flag OFF falls through to today's
+    // widget untouched (byte-identical rendering).
+    if (_shopIdentity) return _buildIdentity(context);
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
@@ -458,6 +483,328 @@ class _ProductCardState extends State<ProductCard> {
                   ],
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── SHOP-W4B1: website-identity branch (SHOP_IDENTITY=true only) ─────────
+  //
+  // Mirror of the handoff ProductCard (aladawy-shop-flutter-handoff
+  // aladawy_components.dart:197-293 + README §8) on the ShopSurface tokens:
+  // square photo on surfaceRaised (BoxFit.cover), tags top-start (bestseller
+  // = solid ink block, others translucent + hairline), save button top-end
+  // 32×32, body padding 16, name (cardName 15/600) + bare mono code, price
+  // row = W2 formatMoney (LATIN digits — routes the card through the W4a
+  // digits verdict) + 'ج.م/EGP / unit' micro label, hairline cell borders
+  // (end+bottom per cell; the grid start rule rides [ProductCard
+  // .identityStartRule] — §7.2 "the grid itself draws a start and bottom
+  // border", carried by the start-most column so interior lines never
+  // double).
+  //
+  // Shop-only behaviors the handoff card lacks are PRESERVED (restyle, not
+  // redesign): Hero photo flight (image-only, R3), add-to-quote button
+  // (feedback + haptics + motion unchanged), wholesale hint + savings lines
+  // (test-pinned), one semantics label. DEVIATION: the handoff puts the
+  // WHOLESALE tag at the price-row end — the shop add button shares that
+  // row, so the tag rides the photo tags row to keep the price legible in a
+  // ~170px cell (same handoff tag style). Reduced motion: this pass changes
+  // no motion (W4b contract). Text scale stays clamped (withNoTextScaling —
+  // fixed-aspect cells cannot absorb scaled line stacks, same contract as
+  // the flag-off card).
+  //
+  // File-length note: this branch pushes the file past the 500-line cap —
+  // extraction needs a new file outside this session's ownership; disclosed
+  // to the PM instead of self-granting.
+  Widget _buildIdentity(BuildContext context) {
+    final p = widget.product;
+    final str = context.str;
+    final c = ShopSurface.of(context);
+    final isAr = Directionality.of(context) == TextDirection.rtl;
+    final bodyFamily = isAr ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
+    final name = str.productName(p.nameAr, p.nameEn);
+    final currency = AppCurrency(
+      Localizations.localeOf(context).languageCode == 'ar'
+          ? AppCurrencyLocale.ar
+          : AppCurrencyLocale.en,
+    );
+    final priceLine =
+        '${currency.format(widget.strategy.price(p))} / ${str.unitLabel(p.unit)}';
+
+    Widget chip(String text, {bool strong = false}) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: strong ? c.ink : c.surface.withAlpha(204),
+            border: strong ? null : Border.all(color: c.line),
+          ),
+          child: Text(
+            isAr ? text : text.toUpperCase(),
+            style: TextStyle(
+              fontFamily: ShopFonts.mono,
+              fontFamilyFallback: const [ShopFonts.bodyArabic],
+              fontSize: 10,
+              height: 1.5,
+              letterSpacing: isAr ? 0 : 0.5,
+              color: strong ? c.surface : c.inkMuted,
+            ),
+          ),
+        );
+
+    return Semantics(
+      container: true,
+      label: str.productSemanticLabel(name, priceLine),
+      child: Container(
+        decoration: BoxDecoration(
+          border: BorderDirectional(
+            start: widget.identityStartRule
+                ? BorderSide(color: c.line)
+                : BorderSide.none,
+            end: BorderSide(color: c.line),
+            bottom: BorderSide(color: c.line),
+          ),
+        ),
+        child: Material(
+          color: c.surface,
+          child: InkWell(
+            onTap: widget.onTap,
+            child: MediaQuery.withNoTextScaling(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Square photo (handoff anatomy) in today's proven
+                  // overflow-safe slot: Expanded + Align + AspectRatio — a
+                  // tight cell shrinks the square instead of overflowing.
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Hero(
+                              tag: ProductCard.heroTag(p.code),
+                              child: ColoredBox(
+                                color: c.surfaceRaised,
+                                child: AdawyProductImage(
+                                  imageUrl: p.imagePath,
+                                  fit: BoxFit.cover,
+                                  cacheWidth: 300,
+                                  errorWidget: (_, _, _) => Container(
+                                    alignment: Alignment.center,
+                                    color: c.surfaceRaised,
+                                    child: Icon(
+                                      Icons.inventory_2_rounded,
+                                      color: c.inkMuted,
+                                      size: 40,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            PositionedDirectional(
+                              top: 12,
+                              start: 12,
+                              end: 12,
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Wrap(
+                                      spacing: 6,
+                                      runSpacing: 6,
+                                      children: [
+                                        if (p.bestSeller)
+                                          chip(str.bestSeller, strong: true),
+                                        if (p.isNew) chip(str.newItem),
+                                        if (p.isWholesaleItem)
+                                          chip(str.wholesaleItem),
+                                      ],
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: () =>
+                                        setState(() => _saved = !_saved),
+                                    child: Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: BoxDecoration(
+                                        color: c.surface.withAlpha(217),
+                                        border: Border.all(color: c.line),
+                                      ),
+                                      child: Icon(
+                                        _saved
+                                            ? Icons.favorite
+                                            : Icons.favorite_border,
+                                        size: 16,
+                                        color: _saved ? c.ink : c.inkMuted,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                name,
+                                style: TextStyle(
+                                  fontFamily: bodyFamily,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.375,
+                                  color: c.ink,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              p.code,
+                              style: TextStyle(
+                                fontFamily: ShopFonts.mono,
+                                fontSize: 11,
+                                height: 1.5,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                                color: c.inkFaint,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Wrap(
+                                    spacing: 6,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.end,
+                                    children: [
+                                      Text(
+                                        formatMoney(widget.strategy.price(p)),
+                                        style: TextStyle(
+                                          fontFamily: ShopFonts.mono,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w500,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                          color: c.ink,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${str.egp} / ${str.unitLabel(p.unit)}',
+                                        style: TextStyle(
+                                          fontFamily: bodyFamily,
+                                          fontSize: 11,
+                                          height: 1.5,
+                                          color: c.inkMuted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  if (!widget.wholesaleTier &&
+                                      p.isWholesaleItem)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 2),
+                                      child: Text(
+                                        str.wholesalePriceHint(
+                                          currency.format(p.wholesalePrice!),
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontFamily: bodyFamily,
+                                          fontSize: 11,
+                                          height: 1.5,
+                                          color: c.inkMuted,
+                                        ),
+                                      ),
+                                    ),
+                                  if (widget.wholesaleTier &&
+                                      p.isWholesaleItem &&
+                                      p.savingsPercent >= 1)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 2),
+                                      child: Text(
+                                        str.savePercent(p.savingsPercent),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontFamily: bodyFamily,
+                                          fontSize: 11,
+                                          height: 1.5,
+                                          color: c.signal,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            if (widget.onAdd != null)
+                              IconButton(
+                                tooltip: str.addToQuote,
+                                icon: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 180),
+                                  switchInCurve: Curves.easeOutCubic,
+                                  switchOutCurve: Curves.easeOutCubic,
+                                  transitionBuilder: (child, animation) =>
+                                      FadeTransition(
+                                        opacity: animation,
+                                        child: ScaleTransition(
+                                          scale:
+                                              Tween<double>(
+                                                begin: 0.9,
+                                                end: 1,
+                                              ).animate(
+                                                CurvedAnimation(
+                                                  parent: animation,
+                                                  curve: Curves.easeOutCubic,
+                                                ),
+                                              ),
+                                          child: child,
+                                        ),
+                                      ),
+                                  child: Icon(
+                                    _added
+                                        ? Icons.check_circle_rounded
+                                        : Icons.add_circle_rounded,
+                                    key: ValueKey(_added),
+                                    color: c.signal,
+                                  ),
+                                ),
+                                onPressed: _handleAdd,
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
