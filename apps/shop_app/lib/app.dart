@@ -56,7 +56,16 @@ class ShopApp extends StatelessWidget {
       // AUTH-CYCLE G1: boot session restore — fire-and-forget (the cubit is
       // emitted-to, never awaited; the router gate consumes the result in the
       // next task). ONE call site; group/pack/print get restore later.
-      create: (_) => sl<AuthCubit>()..restore(),
+      // AUTH-CYCLE Task C: the create ALSO points the interceptor's
+      // session-dead callback at THIS cubit — a dead refresh session cleared
+      // storage already, so restore() re-reads the empty store and emits the
+      // final signed-out state; the G1 redirect lands /login and the FCM
+      // listener below stops on the `initial` emit.
+      create: (_) {
+        final cubit = sl<AuthCubit>()..restore();
+        sl<SessionDeadHub>().onSessionDead = () => unawaited(cubit.restore());
+        return cubit;
+      },
       // 2C-2: session acquire → (re)register the device token; sign-out
       // (the ONLY transition back to `initial`) → unregister. Boot itself
       // is handled once inside the notifications provider's create below.
@@ -102,7 +111,7 @@ class ShopApp extends StatelessWidget {
                   GlobalWidgetsLocalizations.delegate,
                   GlobalCupertinoLocalizations.delegate,
                 ],
-                routerConfig: buildShopRouter(),
+                routerConfig: buildShopRouter(context.read<AuthCubit>()),
               ),
             ),
           ),

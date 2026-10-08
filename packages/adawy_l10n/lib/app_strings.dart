@@ -206,6 +206,19 @@ class AppStrings {
   String get passwordTooShort =>
       isAr ? 'كلمة المرور 6 أحرف على الأقل' : 'Password must be at least 6 characters';
   String get invalidEmail => isAr ? 'الإيميل غير صالح' : 'Invalid email';
+  // AUTH-CYCLE Task C (2026-10-08, append-only): the shop pages' remaining
+  // copy — the sign-up check-inbox state, the reset-flow verify CTA and the
+  // required-field validation message. The resend countdown is a
+  // PARAMETERIZED METHOD (outside the parity net's getter scan, same
+  // documented blind spot as demoHint/otpHint), not a getter.
+  String get signUpCheckInbox => isAr
+      ? 'اتعمل الحساب — راجع بريدك لتأكيد الإيميل وسجّل دخولك بعدها'
+      : 'Account created — check your inbox to confirm your email, then sign in';
+  String get verifyCode => isAr ? 'تحقق من الكود' : 'Verify code';
+  String get fieldRequired =>
+      isAr ? 'الحق ده مطلوب' : 'This field is required';
+  String resendIn(int seconds) =>
+      isAr ? 'يمكنك الإعادة بعد $seconds ثانية' : 'You can resend in $seconds s';
 
   // ── Onboarding ──
   List<(String, String)> get onboarding => isAr

@@ -22,12 +22,21 @@ class LoginPage extends StatefulWidget {
   /// router must `go` home itself (mirrors BiometricPage.onAuthenticated).
   /// Null (group/legacy callers) = no navigation on success, zero break.
   final void Function()? onAuthenticated;
+
+  /// AUTH-CYCLE Task C (2026-10-08): app-owned self-service links (forgot
+  /// password / self sign-up). Null (default) = the link never renders —
+  /// every existing composition (group, frozen tests) sees zero change.
+  final VoidCallback? onForgotPassword;
+  final VoidCallback? onSignUp;
+
   const LoginPage({
     super.key,
     required this.onOtpRequired,
     this.initialEmail = '',
     this.initialPassword = '',
     this.onAuthenticated,
+    this.onForgotPassword,
+    this.onSignUp,
   });
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -192,6 +201,30 @@ class _LoginPageState extends State<LoginPage> {
                           )
                         : const SizedBox.shrink(),
                   ),
+                  // AUTH-CYCLE Task C: the secondary flows row — rendered
+                  // only when the app passes the callbacks (padding lives
+                  // INSIDE the conditional, same idiom as the passkey entry
+                  // above, so legacy compositions change nothing).
+                  if (widget.onForgotPassword != null ||
+                      widget.onSignUp != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.md),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          if (widget.onForgotPassword != null)
+                            TextButton(
+                              onPressed: widget.onForgotPassword,
+                              child: Text(str.forgotPassword),
+                            ),
+                          if (widget.onSignUp != null)
+                            TextButton(
+                              onPressed: widget.onSignUp,
+                              child: Text(str.groupAuthCreateAccountCta),
+                            ),
+                        ],
+                      ),
+                    ),
                 ],
               ),
             ).animate().fadeIn(delay: 120.ms).slideY(begin: 0.08, end: 0),

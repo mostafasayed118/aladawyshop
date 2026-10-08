@@ -94,6 +94,9 @@ const _pinnedAppStringGetters = <String>{
   'email',
   'exportCsv',
   'exportCsvFail',
+  // AUTH-CYCLE Task C (2026-10-08): fieldRequired joined (required-field
+  // validation copy on the sign-up form).
+  'fieldRequired',
   // AUTH-CYCLE (2026-10-08): forgot-password + sign-up + otp/session error
   // getters joined — owner-granted append-only pin bump (94 -> 109).
   'forgotPassword',
@@ -152,11 +155,17 @@ const _pinnedAppStringGetters = <String>{
   'signOutConfirmAction',
   'signOutConfirmBody',
   'signOutConfirmTitle',
+  // AUTH-CYCLE Task C (2026-10-08): verifyCode joined (the reset-flow's
+  // code-step CTA).
+  'verifyCode',
   // AUTH-CYCLE (2026-10-08): signUpAction/signUpSuccessNote joined.
   // signUpTitle itself is REUSED (groupAuthCreateAccountCta — byte-identical
   // copy), signUpName/signUpEmail/signUpPassword reused too — see the count
   // comment. Only the genuinely-missing getters joined.
   'signUpAction',
+  // AUTH-CYCLE Task C (2026-10-08): signUpCheckInbox joined (the
+  // needsEmailConfirmation state copy on the sign-up page).
+  'signUpCheckInbox',
   'signUpSuccessNote',
   'themeDark',
   'themeLabel',
@@ -630,13 +639,17 @@ const _pinnedShopListGetters = <String>{'aiChips', 'qcChecks'};
 /// bump (ACCOUNT-FULL Task B).
 /// ACCOUNT-FULL Task C (2026-10-07): 93 -> 94 — `cancel` joined (the shared
 /// dialog-cancel label), owner-granted single-getter pin bump.
-/// AUTH-CYCLE (2026-10-08): 94 -> 109 — 15 auth-cycle getters joined
-/// (forgot-password email-OTP flow, sign-up form validation copy, and the
-/// otpSendFailed/otpInvalid/sessionExpired error copy), owner-granted
-/// append-only pin bump. REUSED instead of added (byte-identical copy):
-/// signUpName→displayName, signUpEmail→email, signUpConfirm→confirmPassword,
-/// signUpTitle→groupAuthCreateAccountCta, signUpPassword→groupAuthPasswordLabel.
-const _pinnedCountAppStrings = 109;
+  /// AUTH-CYCLE (2026-10-08): 94 -> 109 — 15 auth-cycle getters joined
+  /// (forgot-password email-OTP flow, sign-up form validation copy, and the
+  /// otpSendFailed/otpInvalid/sessionExpired error copy), owner-granted
+  /// append-only pin bump. REUSED instead of added (byte-identical copy):
+  /// signUpName→displayName, signUpEmail→email, signUpConfirm→confirmPassword,
+  /// signUpTitle→groupAuthCreateAccountCta, signUpPassword→groupAuthPasswordLabel.
+  /// AUTH-CYCLE Task C (2026-10-08): 109 -> 112 — signUpCheckInbox (the
+  /// needsEmailConfirmation state), verifyCode (reset code-step CTA) and
+  /// fieldRequired (sign-up required-field validation) joined, owner-granted
+  /// append-only pin bump.
+  const _pinnedCountAppStrings = 112;
 const _pinnedCountGroup = 88;
 const _pinnedCountPack = 141;
 const _pinnedCountPrint = 89;
@@ -954,6 +967,8 @@ String _invoke(AppStrings s, String name) {
       return s.exportCsv;
     case 'exportCsvFail':
       return s.exportCsvFail;
+    case 'fieldRequired':
+      return s.fieldRequired;
     case 'forgotPassword':
       return s.forgotPassword;
     case 'forgotPasswordEmailHint':
@@ -1846,6 +1861,8 @@ String _invoke(AppStrings s, String name) {
       return s.signOutConfirmTitle;
     case 'signUpAction':
       return s.signUpAction;
+    case 'signUpCheckInbox':
+      return s.signUpCheckInbox;
     case 'signUpSuccessNote':
       return s.signUpSuccessNote;
     case 'sortBestSellers':
@@ -1876,6 +1893,8 @@ String _invoke(AppStrings s, String name) {
       return s.total;
     case 'undo':
       return s.undo;
+    case 'verifyCode':
+      return s.verifyCode;
     case 'voiceSearchDenied':
       return s.voiceSearchDenied;
     case 'voiceSearchError':

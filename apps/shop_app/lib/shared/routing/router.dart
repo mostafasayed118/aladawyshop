@@ -15,6 +15,8 @@ import 'package:shop_app/shared/data/catalog_tier_store.dart';
 import 'package:shop_app/shared/routing/shop_shell.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/account/presentation/pages/account_page.dart';
+import 'package:shop_app/features/account/presentation/pages/forgot_password_page.dart';
+import 'package:shop_app/features/account/presentation/pages/sign_up_page.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/pages/catalog_page.dart';
 import 'package:shop_app/features/catalog/presentation/pages/product_detail_page.dart';
@@ -79,11 +81,65 @@ Widget shopErrorPage(BuildContext context, GoRouterState state) {
 /// scope guaranteed to exist by the time restore resolves.
 final rootScaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
+/// AUTH-CYCLE G1: the house-standard GoRouterRefreshStream — a ChangeNotifier
+/// translating the [AuthCubit] state stream into router refreshes, so every
+/// auth emit re-runs the redirect. go_router 18 only REMOVES its listener on
+/// dispose (information_provider.dart), never disposes the listenable — so
+/// dispose() here cancels the stream subscription.
+class GoRouterRefreshStream extends ChangeNotifier {
+  GoRouterRefreshStream(Stream<dynamic> stream) {
+    notifyListeners();
+    _subscription = stream.listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<dynamic> _subscription;
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+}
+
 /// Factory function, not a global: each ShopApp owns its own GoRouter so
 /// navigation state never leaks between instances (widget tests included) —
 /// pack/group parity.
-GoRouter buildShopRouter() => GoRouter(
+///
+/// AUTH-CYCLE G1 (2026-10-08): the FIRST house-wide auth gate. [auth] is the
+/// app-level [AuthCubit] (app.dart's BlocProvider instance) — its state
+/// drives the central redirect, and its stream feeds the refreshListenable
+/// so every emit re-evaluates the gate. The redirect reads STATE, never
+/// storage (the 8a90898 boot-race lesson; `restoring` exists precisely so no
+/// emit is lost during boot).
+GoRouter buildShopRouter(AuthCubit auth) => GoRouter(
   initialLocation: '/login',
+  refreshListenable: GoRouterRefreshStream(auth.stream),
+  redirect: (context, state) {
+    final s = auth.state;
+    // Boot restore in flight — render wherever we are, no redirect.
+    if (s.restoring) return null;
+    final location = state.matchedLocation;
+    // PUBLIC (reachable while NOT authenticated): /login + every demo-gate
+    // layer + the two self-service flows. The gate's internal statuses
+    // (otpRequired / patternSetup / patternRequired / biometricRequired) are
+    // NOT authenticated — the layer routes MUST stay reachable through them.
+    const public = {
+      '/login',
+      '/otp',
+      '/pattern-setup',
+      '/pattern-lock',
+      '/biometric',
+      '/forgot-password',
+      '/sign-up',
+    };
+    // Authenticated: the auth flows are behind us — anything left open
+    // (a deep link to /login, the abandoned gate stack) lands home.
+    if (s.status == AuthStatus.authenticated) {
+      return public.contains(location) ? '/home' : null;
+    }
+    // Signed out (or mid-gate): anything outside the public set → /login.
+    return public.contains(location) ? null : '/login';
+  },
   routes: [
     GoRoute(
       path: '/login',
@@ -96,6 +152,10 @@ GoRouter buildShopRouter() => GoRouter(
           // REVIEW-FIX (F1): passkey success lands a FULL session with no
           // intermediate layer — go home exactly like BiometricPage.
           onAuthenticated: () => ctx.go('/home'),
+          // AUTH-CYCLE Task C: the self-service links (secondary screens →
+          // push, HARD RULES §3).
+          onForgotPassword: () => ctx.push('/forgot-password'),
+          onSignUp: () => ctx.push('/sign-up'),
         );
       },
     ),
@@ -122,6 +182,17 @@ GoRouter buildShopRouter() => GoRouter(
       builder: (ctx, _) =>
           BiometricPage(onAuthenticated: () => ctx.go('/home')),
     ),
+    // AUTH-CYCLE G3: forgot password — email → 6-digit code → new password,
+    // ONE page (local step state, no pushed sub-routes). Success re-reads
+    // the persisted session through AuthCubit.restore() and the gate above
+    // redirects home.
+    GoRoute(
+      path: '/forgot-password',
+      builder: (_, _) => const ForgotPasswordPage(),
+    ),
+    // AUTH-CYCLE G4: self sign-up — session lands immediately (auto-confirm
+    // project) or the page swaps to the check-inbox state.
+    GoRoute(path: '/sign-up', builder: (_, _) => const SignUpPage()),
     // NOTIF N-UI: the notification center — a TOP-LEVEL pushed route
     // (full-screen: the bottom nav stays behind) reading the app-level
     // NotificationsCubit provided above the router (app.dart).

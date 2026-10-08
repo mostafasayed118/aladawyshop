@@ -109,9 +109,11 @@ Future<void> initDI({
   // only needs the instance, and the interceptor chain is attached right
   // after) — so the interceptor's single-flight refresh retry re-runs the
   // FULL chain (apikey + company headers re-applied). Registered eagerly as
-  // the SAME instance the interceptor holds. onSessionDead stays unwired
-  // until the router gate lands (next task) — a dead session still clears
-  // storage + surfaces the 401 today.
+  // the SAME instance the interceptor holds. onSessionDead rides the
+  // [SessionDeadHub] below: the cubit does not exist yet (app.dart's
+  // provider creates it after the dio), so the interceptor gets a stable
+  // closure and app.dart points the hub at the live cubit at create time.
+  final sessionDeadHub = SessionDeadHub();
   late final SupabaseAuthClient authClient;
   final dio = DioFactory.create(
     company: company,
@@ -123,9 +125,11 @@ Future<void> initDI({
       supabaseUrl: supabase.url,
       anonKey: supabase.anonKey,
     ),
+    onSessionDead: sessionDeadHub.fire,
   );
   sl.registerSingleton<Dio>(dio);
   sl.registerSingleton<SupabaseAuthClient>(authClient);
+  sl.registerSingleton<SessionDeadHub>(sessionDeadHub);
 
   sl.registerLazySingleton<SyncTransport>(
     () => DioSyncTransport(
@@ -357,4 +361,20 @@ Future<void> initDI({
 Future<File> _dbFile() async {
   final dir = await getApplicationDocumentsDirectory();
   return File('${dir.path}/shop_sync.db');
+}
+
+/// AUTH-CYCLE G2→G1 bridge (2026-10-08): the auth interceptor is constructed
+/// BEFORE the AuthCubit (which app.dart's BlocProvider creates per app), so
+/// the interceptor's `onSessionDead` callback rides this mutable holder —
+/// injection registers the hub and hands the interceptor its [fire] tear-off;
+/// app.dart points [onSessionDead] at the live cubit at create time. When the
+/// refresh grant dies the interceptor clears storage FIRST and then fires —
+/// the callback re-runs AuthCubit.restore(), which reads the now-empty store
+/// and emits the final signed-out state (`const AuthState()`).
+class SessionDeadHub {
+  void Function()? _onSessionDead;
+
+  set onSessionDead(void Function()? callback) => _onSessionDead = callback;
+
+  void fire() => _onSessionDead?.call();
 }
