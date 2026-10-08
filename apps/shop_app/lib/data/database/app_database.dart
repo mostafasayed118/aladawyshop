@@ -98,8 +98,12 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
 /// v14 (NOTIF N-DATA): additive `notifications` cache table (mirror of
 ///      public.notifications) + its (user_id, created_at) index — pure
 ///      addition, no rewrites.
+/// v15 (W3-DATA): additive nullable `products.options_json` — the website
+///      product options (colour/size/scent, price-independent) as JSON
+///      TEXT (mirrors notifications.payload encoding). Pure addition, no
+///      backfill (pre-existing rows stay NULL).
 @override
-int get schemaVersion => 14;
+int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -254,6 +258,14 @@ int get schemaVersion => 14;
       if (from < 14) {
         await m.createTable(notifications);
         await m.createIndex(notificationsUserCreatedIdx);
+      }
+      // W3-DATA (v15): product options as JSON TEXT — additive nullable
+      // column, no backfill (pre-existing rows keep NULL until the server
+      // contract carries options). Guarded `from >= 2`: a v1 device
+      // freshly CREATES products above with the current def (column
+      // included) — same shape as the v6/v8/v10/v12 addColumn arms.
+      if (from >= 2 && from < 15) {
+        await m.addColumn(products, products.optionsJson);
       }
     },
   );

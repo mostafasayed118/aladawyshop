@@ -128,6 +128,10 @@ void main() {
       await db1.customStatement(
         'ALTER TABLE products DROP COLUMN category_code',
       );
+      // W3-DATA (v15): options_json joins the rewind (same rule).
+      await db1.customStatement(
+        'ALTER TABLE products DROP COLUMN options_json',
+      );
       // NOTIF N-DATA (v14): the notifications cache table joins the rewind
       // (same duplicate-table guard rule as every createTable migration).
       await db1.customStatement('DROP TABLE notifications');
@@ -204,6 +208,10 @@ void main() {
 
       await db1.customStatement(
         'ALTER TABLE products DROP COLUMN category_code',
+      );
+      // W3-DATA (v15): options_json joins the rewind (same rule).
+      await db1.customStatement(
+        'ALTER TABLE products DROP COLUMN options_json',
       );
       // NOTIF N-DATA (v14): the notifications cache table joins the rewind
       // (same duplicate-table guard rule as every createTable migration).

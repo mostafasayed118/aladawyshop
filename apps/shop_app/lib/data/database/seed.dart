@@ -52,7 +52,45 @@ typedef _SeedRow = ({
   bool isNew,
   String imagePath,
   String sourceUrl,
+
+  /// Website product options (colour/size/scent — README §12.4,
+  /// price-independent): [{key, ar, en}] straight from the handoff shape.
+  /// NULL = the product carries none (absent/empty `options` in the JSON).
+  /// Storage: encoded to the canonical JSON TEXT of products.options_json
+  /// (schema v15).
+  List<Map<String, String>>? options,
 });
+
+/// W3-DATA: options parse — strict per-entry field checks (every option
+/// needs non-empty key/ar/en strings; duplicate keys are a data bug, fail
+/// loud). Absent or empty list → NULL (no options).
+List<Map<String, String>>? _parseOptions(String code, dynamic raw) {
+  if (raw == null || (raw is List && raw.isEmpty)) return null;
+  if (raw is! List) throw StateError('seed row $code: bad "options"');
+  String field(dynamic entry, String name) {
+    if (entry is! Map) {
+      throw StateError('seed row $code: option is not an object');
+    }
+    final v = entry[name];
+    if (v is! String || v.isEmpty) {
+      throw StateError('seed row $code: bad option "$name"');
+    }
+    return v;
+  }
+
+  final parsed = [
+    for (final entry in raw)
+      {
+        'key': field(entry, 'key'),
+        'ar': field(entry, 'ar'),
+        'en': field(entry, 'en'),
+      },
+  ];
+  if (parsed.map((o) => o['key']).toSet().length != parsed.length) {
+    throw StateError('seed row $code: duplicate option keys');
+  }
+  return parsed;
+}
 
 /// STRICT parse: a missing/empty field throws — never seed half-empty.
 _SeedRow _parseRow(Map<String, dynamic> j) {
@@ -64,8 +102,10 @@ _SeedRow _parseRow(Map<String, dynamic> j) {
     return v;
   }
 
+  final code = req<String>('code');
+
   return (
-    code: req<String>('code'),
+    code: code,
     nameAr: req<String>('name_ar'),
     nameEn: req<String>('name_en'),
     category: req<String>('category'),
@@ -86,6 +126,7 @@ _SeedRow _parseRow(Map<String, dynamic> j) {
     isNew: req<bool>('is_new'),
     imagePath: req<String>('image_path'),
     sourceUrl: req<String>('source_url'),
+    options: _parseOptions(code, j['options']),
   );
 }
 
@@ -181,6 +222,11 @@ Future<int> seedSupplies(AppDatabase db, CompanyConfig company) async {
           qtyMultiple: Value(p.qtyMultiple),
           isNew: Value(p.isNew),
           sourceUrl: Value(p.sourceUrl),
+          // W3-DATA (v15): canonical JSON TEXT of [{key, ar, en}]; NULL
+          // when the product carries no options (absent/empty in the seed).
+          optionsJson: Value(
+            p.options == null ? null : jsonEncode(p.options),
+          ),
         ),
       );
     }

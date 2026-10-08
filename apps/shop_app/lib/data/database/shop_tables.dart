@@ -64,6 +64,15 @@ class Products extends Table {
   /// Product page on aladawyshop.com — provenance reference only.
   TextColumn get sourceUrl => text().nullable()();
 
+  /// W3-DATA (v15): product options from the website (handoff catalog.json
+  /// `options[]`) — colour/size/scent picks, price-independent (README
+  /// §12.4). JSON-array TEXT encoding (mirrors notifications.payload):
+  /// `[{"key":"size-1","ar":"صغير","en":"Small"},…]`. NULL = no options.
+  /// Written by the fresh-install seed only — the pull applier carries no
+  /// options yet (server contract out of scope), so seeded values survive
+  /// pulls untouched.
+  TextColumn get optionsJson => text().nullable()();
+
   // ── sync link (sync-design.md §4 master entity) ──
   TextColumn get serverId => text().nullable()();
   IntColumn get serverUpdatedAt => integer().nullable()();

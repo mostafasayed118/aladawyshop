@@ -192,6 +192,17 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _optionsJsonMeta = const VerificationMeta(
+    'optionsJson',
+  );
+  @override
+  late final GeneratedColumn<String> optionsJson = GeneratedColumn<String>(
+    'options_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _serverIdMeta = const VerificationMeta(
     'serverId',
   );
@@ -256,6 +267,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     qtyMultiple,
     isNew,
     sourceUrl,
+    optionsJson,
     serverId,
     serverUpdatedAt,
     deletedAt,
@@ -403,6 +415,15 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         sourceUrl.isAcceptableOrUnknown(data['source_url']!, _sourceUrlMeta),
       );
     }
+    if (data.containsKey('options_json')) {
+      context.handle(
+        _optionsJsonMeta,
+        optionsJson.isAcceptableOrUnknown(
+          data['options_json']!,
+          _optionsJsonMeta,
+        ),
+      );
+    }
     if (data.containsKey('server_id')) {
       context.handle(
         _serverIdMeta,
@@ -511,6 +532,10 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.string,
         data['${effectivePrefix}source_url'],
       ),
+      optionsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}options_json'],
+      ),
       serverId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}server_id'],
@@ -557,10 +582,12 @@ class Product extends DataClass implements Insertable<Product> {
   /// shared by the v12 upgrade arm and the fresh-install seed.
   final String? categoryCode;
 
-  /// EGP. Wholesale null = no wholesale tier (falls back to retail, T8).
-  /// On the real shelf (D1: aladawyshop.com JSON-LD) 19 of 53 items carry a
-  /// true wholesale tier (1.2–25% below retail); the rest price both tiers
-  /// the same — bestSeller does NOT imply a lower wholesale (fóil 60/60).
+  /// EGP. Wholesale null = no wholesale tier (retail-only shape —
+  /// pricingShape(W2) → retailOnly, never silently re-priced to retail).
+  /// On the real shelf (website handoff, catalog.json) 19 of 53 items carry
+  /// a true wholesale tier (1.2–25% below retail), 24 price both tiers the
+  /// same and 10 carry NO wholesale tier — bestSeller does NOT imply a lower
+  /// wholesale (foil 363 is retail-only).
   final double retailPrice;
   final double? wholesalePrice;
   final String unit;
@@ -579,6 +606,15 @@ class Product extends DataClass implements Insertable<Product> {
 
   /// Product page on aladawyshop.com — provenance reference only.
   final String? sourceUrl;
+
+  /// W3-DATA (v15): product options from the website (handoff catalog.json
+  /// `options[]`) — colour/size/scent picks, price-independent (README
+  /// §12.4). JSON-array TEXT encoding (mirrors notifications.payload):
+  /// `[{"key":"size-1","ar":"صغير","en":"Small"},…]`. NULL = no options.
+  /// Written by the fresh-install seed only — the pull applier carries no
+  /// options yet (server contract out of scope), so seeded values survive
+  /// pulls untouched.
+  final String? optionsJson;
   final String? serverId;
   final int? serverUpdatedAt;
   final int? deletedAt;
@@ -603,6 +639,7 @@ class Product extends DataClass implements Insertable<Product> {
     required this.qtyMultiple,
     required this.isNew,
     this.sourceUrl,
+    this.optionsJson,
     this.serverId,
     this.serverUpdatedAt,
     this.deletedAt,
@@ -635,6 +672,9 @@ class Product extends DataClass implements Insertable<Product> {
     map['is_new'] = Variable<bool>(isNew);
     if (!nullToAbsent || sourceUrl != null) {
       map['source_url'] = Variable<String>(sourceUrl);
+    }
+    if (!nullToAbsent || optionsJson != null) {
+      map['options_json'] = Variable<String>(optionsJson);
     }
     if (!nullToAbsent || serverId != null) {
       map['server_id'] = Variable<String>(serverId);
@@ -676,6 +716,9 @@ class Product extends DataClass implements Insertable<Product> {
       sourceUrl: sourceUrl == null && nullToAbsent
           ? const Value.absent()
           : Value(sourceUrl),
+      optionsJson: optionsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(optionsJson),
       serverId: serverId == null && nullToAbsent
           ? const Value.absent()
           : Value(serverId),
@@ -712,6 +755,7 @@ class Product extends DataClass implements Insertable<Product> {
       qtyMultiple: serializer.fromJson<int>(json['qtyMultiple']),
       isNew: serializer.fromJson<bool>(json['isNew']),
       sourceUrl: serializer.fromJson<String?>(json['sourceUrl']),
+      optionsJson: serializer.fromJson<String?>(json['optionsJson']),
       serverId: serializer.fromJson<String?>(json['serverId']),
       serverUpdatedAt: serializer.fromJson<int?>(json['serverUpdatedAt']),
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
@@ -739,6 +783,7 @@ class Product extends DataClass implements Insertable<Product> {
       'qtyMultiple': serializer.toJson<int>(qtyMultiple),
       'isNew': serializer.toJson<bool>(isNew),
       'sourceUrl': serializer.toJson<String?>(sourceUrl),
+      'optionsJson': serializer.toJson<String?>(optionsJson),
       'serverId': serializer.toJson<String?>(serverId),
       'serverUpdatedAt': serializer.toJson<int?>(serverUpdatedAt),
       'deletedAt': serializer.toJson<int?>(deletedAt),
@@ -764,6 +809,7 @@ class Product extends DataClass implements Insertable<Product> {
     int? qtyMultiple,
     bool? isNew,
     Value<String?> sourceUrl = const Value.absent(),
+    Value<String?> optionsJson = const Value.absent(),
     Value<String?> serverId = const Value.absent(),
     Value<int?> serverUpdatedAt = const Value.absent(),
     Value<int?> deletedAt = const Value.absent(),
@@ -788,6 +834,7 @@ class Product extends DataClass implements Insertable<Product> {
     qtyMultiple: qtyMultiple ?? this.qtyMultiple,
     isNew: isNew ?? this.isNew,
     sourceUrl: sourceUrl.present ? sourceUrl.value : this.sourceUrl,
+    optionsJson: optionsJson.present ? optionsJson.value : this.optionsJson,
     serverId: serverId.present ? serverId.value : this.serverId,
     serverUpdatedAt: serverUpdatedAt.present
         ? serverUpdatedAt.value
@@ -826,6 +873,9 @@ class Product extends DataClass implements Insertable<Product> {
           : this.qtyMultiple,
       isNew: data.isNew.present ? data.isNew.value : this.isNew,
       sourceUrl: data.sourceUrl.present ? data.sourceUrl.value : this.sourceUrl,
+      optionsJson: data.optionsJson.present
+          ? data.optionsJson.value
+          : this.optionsJson,
       serverId: data.serverId.present ? data.serverId.value : this.serverId,
       serverUpdatedAt: data.serverUpdatedAt.present
           ? data.serverUpdatedAt.value
@@ -855,6 +905,7 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('qtyMultiple: $qtyMultiple, ')
           ..write('isNew: $isNew, ')
           ..write('sourceUrl: $sourceUrl, ')
+          ..write('optionsJson: $optionsJson, ')
           ..write('serverId: $serverId, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -882,6 +933,7 @@ class Product extends DataClass implements Insertable<Product> {
     qtyMultiple,
     isNew,
     sourceUrl,
+    optionsJson,
     serverId,
     serverUpdatedAt,
     deletedAt,
@@ -908,6 +960,7 @@ class Product extends DataClass implements Insertable<Product> {
           other.qtyMultiple == this.qtyMultiple &&
           other.isNew == this.isNew &&
           other.sourceUrl == this.sourceUrl &&
+          other.optionsJson == this.optionsJson &&
           other.serverId == this.serverId &&
           other.serverUpdatedAt == this.serverUpdatedAt &&
           other.deletedAt == this.deletedAt &&
@@ -932,6 +985,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<int> qtyMultiple;
   final Value<bool> isNew;
   final Value<String?> sourceUrl;
+  final Value<String?> optionsJson;
   final Value<String?> serverId;
   final Value<int?> serverUpdatedAt;
   final Value<int?> deletedAt;
@@ -955,6 +1009,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.qtyMultiple = const Value.absent(),
     this.isNew = const Value.absent(),
     this.sourceUrl = const Value.absent(),
+    this.optionsJson = const Value.absent(),
     this.serverId = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -979,6 +1034,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.qtyMultiple = const Value.absent(),
     this.isNew = const Value.absent(),
     this.sourceUrl = const Value.absent(),
+    this.optionsJson = const Value.absent(),
     this.serverId = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -1010,6 +1066,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<int>? qtyMultiple,
     Expression<bool>? isNew,
     Expression<String>? sourceUrl,
+    Expression<String>? optionsJson,
     Expression<String>? serverId,
     Expression<int>? serverUpdatedAt,
     Expression<int>? deletedAt,
@@ -1034,6 +1091,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (qtyMultiple != null) 'qty_multiple': qtyMultiple,
       if (isNew != null) 'is_new': isNew,
       if (sourceUrl != null) 'source_url': sourceUrl,
+      if (optionsJson != null) 'options_json': optionsJson,
       if (serverId != null) 'server_id': serverId,
       if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -1060,6 +1118,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<int>? qtyMultiple,
     Value<bool>? isNew,
     Value<String?>? sourceUrl,
+    Value<String?>? optionsJson,
     Value<String?>? serverId,
     Value<int?>? serverUpdatedAt,
     Value<int?>? deletedAt,
@@ -1084,6 +1143,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       qtyMultiple: qtyMultiple ?? this.qtyMultiple,
       isNew: isNew ?? this.isNew,
       sourceUrl: sourceUrl ?? this.sourceUrl,
+      optionsJson: optionsJson ?? this.optionsJson,
       serverId: serverId ?? this.serverId,
       serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -1146,6 +1206,9 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     if (sourceUrl.present) {
       map['source_url'] = Variable<String>(sourceUrl.value);
     }
+    if (optionsJson.present) {
+      map['options_json'] = Variable<String>(optionsJson.value);
+    }
     if (serverId.present) {
       map['server_id'] = Variable<String>(serverId.value);
     }
@@ -1184,6 +1247,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('qtyMultiple: $qtyMultiple, ')
           ..write('isNew: $isNew, ')
           ..write('sourceUrl: $sourceUrl, ')
+          ..write('optionsJson: $optionsJson, ')
           ..write('serverId: $serverId, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -3689,6 +3753,7 @@ typedef $$ProductsTableCreateCompanionBuilder =
       Value<int> qtyMultiple,
       Value<bool> isNew,
       Value<String?> sourceUrl,
+      Value<String?> optionsJson,
       Value<String?> serverId,
       Value<int?> serverUpdatedAt,
       Value<int?> deletedAt,
@@ -3714,6 +3779,7 @@ typedef $$ProductsTableUpdateCompanionBuilder =
       Value<int> qtyMultiple,
       Value<bool> isNew,
       Value<String?> sourceUrl,
+      Value<String?> optionsJson,
       Value<String?> serverId,
       Value<int?> serverUpdatedAt,
       Value<int?> deletedAt,
@@ -3812,6 +3878,11 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<String> get sourceUrl => $composableBuilder(
     column: $table.sourceUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get optionsJson => $composableBuilder(
+    column: $table.optionsJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3930,6 +4001,11 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get optionsJson => $composableBuilder(
+    column: $table.optionsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get serverId => $composableBuilder(
     column: $table.serverId,
     builder: (column) => ColumnOrderings(column),
@@ -4023,6 +4099,11 @@ class $$ProductsTableAnnotationComposer
   GeneratedColumn<String> get sourceUrl =>
       $composableBuilder(column: $table.sourceUrl, builder: (column) => column);
 
+  GeneratedColumn<String> get optionsJson => $composableBuilder(
+    column: $table.optionsJson,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get serverId =>
       $composableBuilder(column: $table.serverId, builder: (column) => column);
 
@@ -4083,6 +4164,7 @@ class $$ProductsTableTableManager
                 Value<int> qtyMultiple = const Value.absent(),
                 Value<bool> isNew = const Value.absent(),
                 Value<String?> sourceUrl = const Value.absent(),
+                Value<String?> optionsJson = const Value.absent(),
                 Value<String?> serverId = const Value.absent(),
                 Value<int?> serverUpdatedAt = const Value.absent(),
                 Value<int?> deletedAt = const Value.absent(),
@@ -4106,6 +4188,7 @@ class $$ProductsTableTableManager
                 qtyMultiple: qtyMultiple,
                 isNew: isNew,
                 sourceUrl: sourceUrl,
+                optionsJson: optionsJson,
                 serverId: serverId,
                 serverUpdatedAt: serverUpdatedAt,
                 deletedAt: deletedAt,
@@ -4131,6 +4214,7 @@ class $$ProductsTableTableManager
                 Value<int> qtyMultiple = const Value.absent(),
                 Value<bool> isNew = const Value.absent(),
                 Value<String?> sourceUrl = const Value.absent(),
+                Value<String?> optionsJson = const Value.absent(),
                 Value<String?> serverId = const Value.absent(),
                 Value<int?> serverUpdatedAt = const Value.absent(),
                 Value<int?> deletedAt = const Value.absent(),
@@ -4154,6 +4238,7 @@ class $$ProductsTableTableManager
                 qtyMultiple: qtyMultiple,
                 isNew: isNew,
                 sourceUrl: sourceUrl,
+                optionsJson: optionsJson,
                 serverId: serverId,
                 serverUpdatedAt: serverUpdatedAt,
                 deletedAt: deletedAt,
