@@ -167,6 +167,46 @@ class AppStrings {
   // the shared dialog-cancel label (sign-out / passkey confirm dialogs).
   String get cancel => isAr ? 'إلغاء' : 'Cancel';
 
+  // ── Auth cycle (AUTH-CYCLE, 2026-10-08, append-only) ──
+  // Forgot-password (email OTP) + self sign-up copy (G3/G4), and the
+  // otpSendFailed/otpInvalid/sessionExpired error copy routed through
+  // auth_error_l10n's authError(AuthErrorCode) switch. Reused (byte-identical
+  // copy already pinned, NOT re-added): signUpName → displayName,
+  // signUpEmail → email, signUpConfirm → confirmPassword,
+  // signUpTitle → groupAuthCreateAccountCta, signUpPassword →
+  // groupAuthPasswordLabel.
+  String get forgotPassword =>
+      isAr ? 'نسيت كلمة المرور؟' : 'Forgot password?';
+  String get forgotPasswordTitle =>
+      isAr ? 'استرجاع كلمة المرور' : 'Reset password';
+  String get forgotPasswordEmailHint => isAr
+      ? 'هنرسللك كود من 6 أرقام على الإيميل'
+      : 'We will email you a 6-digit code';
+  String get sendCode => isAr ? 'إرسال الكود' : 'Send code';
+  String get resendCode => isAr ? 'إعادة الإرسال' : 'Resend';
+  String get resetCodeHint => isAr
+      ? 'اكتب الكود اللي وصلك على الإيميل'
+      : 'Enter the code from your email';
+  String get newPasswordTitle =>
+      isAr ? 'كلمة مرور جديدة' : 'New password';
+  String get otpSendFailed => isAr
+      ? 'مش قادرين نبعت الكود — اتأكد من الإيميل وحاول تاني'
+      : 'Could not send the code — check the email and try again';
+  String get otpInvalid => isAr
+      ? 'الكود غلط أو انتهت صلاحيته'
+      : 'The code is wrong or expired';
+  String get sessionExpired => isAr
+      ? 'انتهت الجلسة — سجل دخول تاني'
+      : 'Session expired — sign in again';
+  String get signUpAction => isAr ? 'إنشاء الحساب' : 'Create account';
+  String get signUpSuccessNote =>
+      isAr ? 'اتعمل الحساب — أهلاً بيك!' : 'Account created — welcome!';
+  String get passwordMismatch =>
+      isAr ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match';
+  String get passwordTooShort =>
+      isAr ? 'كلمة المرور 6 أحرف على الأقل' : 'Password must be at least 6 characters';
+  String get invalidEmail => isAr ? 'الإيميل غير صالح' : 'Invalid email';
+
   // ── Onboarding ──
   List<(String, String)> get onboarding => isAr
       ? const [

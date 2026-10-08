@@ -7,6 +7,7 @@ import 'auth_interceptor.dart';
 import 'company_config.dart';
 import 'company_header_interceptor.dart';
 import 'retry_interceptor.dart';
+import 'supabase_auth_client.dart';
 
 /// Builds the shared Dio client for Adawy apps.
 ///
@@ -32,6 +33,13 @@ class DioFactory {
     required SecureStorageService secureStorage,
     String? baseUrl,
     String? apiKey,
+    // AUTH-CYCLE G2 (2026-10-08): the refresh client must wrap THIS dio (the
+    // retried request re-runs the full chain — apikey/company headers must be
+    // re-applied), and THIS dio does not exist until the factory runs — hence
+    // a builder called inside create, not a pre-built client param. Null =
+    // the interceptor's refresh path stays absent (401 behaves as before).
+    SupabaseAuthClient? Function(Dio dio)? authClientBuilder,
+    void Function()? onSessionDead,
     bool enableLogging = kDebugMode,
     Future<void> Function(Duration) retrySleeper = Future.delayed,
   }) {
@@ -43,9 +51,14 @@ class DioFactory {
         sendTimeout: sendTimeout,
       ),
     );
+    final authClient = authClientBuilder?.call(dio);
     dio.interceptors.addAll([
       if (apiKey != null && apiKey.isNotEmpty) ApiKeyInterceptor(apiKey),
-      AuthInterceptor(secureStorage),
+      AuthInterceptor(
+        secureStorage,
+        authClient: authClient,
+        onSessionDead: onSessionDead,
+      ),
       CompanyHeaderInterceptor(company),
       RetryInterceptor(dio, sleeper: retrySleeper),
       // Debug only. PrettyDioLogger defaults keep request headers/bodies off,

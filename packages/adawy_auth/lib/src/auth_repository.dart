@@ -47,6 +47,12 @@ enum AuthErrorCode {
   // app boundaries): account/profile + passkey-management failures.
   accountUpdateFailed,
   accountLoadFailed,
+  // AUTH-CYCLE G3/G2 (2026-10-08) — APPEND-ONLY: forgot-password (email OTP)
+  // + the interceptor's dead-session UX (sessionExpired; the UI may not use
+  // it yet — adding the code + mapping now is fine).
+  otpSendFailed,
+  otpInvalid,
+  sessionExpired,
 }
 
 /// Typed auth error. [code] is the stable machine code the UI localizes;

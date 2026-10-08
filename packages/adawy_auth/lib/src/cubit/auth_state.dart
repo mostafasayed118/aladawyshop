@@ -29,12 +29,21 @@ class AuthState extends Equatable {
   /// PASSKEY-AUTH: a WebAuthn ceremony is running — disables the passkey
   /// entry so a double-tap cannot start a second ceremony.
   final bool passkeyInFlight;
+
+  /// AUTH-CYCLE G1 (2026-10-08): boot restore in progress — the router (next
+  /// task) holds redirects while true so no emit is lost to the boot race.
+  /// Default FALSE so `const AuthState()` stays the final signed-out state
+  /// (logout emits it); the cubit SEEDS its initial state with
+  /// `AuthState(restoring: true)` and [AuthCubit.restore] flips it false in
+  /// BOTH endings.
+  final bool restoring;
   const AuthState({
     this.status = AuthStatus.initial,
     this.message,
     this.code,
     this.passkeySupported = false,
     this.passkeyInFlight = false,
+    this.restoring = false,
   });
 
   /// Sentinel marker for [copyWith] — house idiom (CartState/SyncState):
@@ -55,12 +64,14 @@ class AuthState extends Equatable {
     Object? code = _unset,
     bool? passkeySupported,
     bool? passkeyInFlight,
+    bool? restoring,
   }) => AuthState(
     status: status ?? this.status,
     message: message == _unset ? this.message : message as String?,
     code: code == _unset ? this.code : code as AuthErrorCode?,
     passkeySupported: passkeySupported ?? this.passkeySupported,
     passkeyInFlight: passkeyInFlight ?? this.passkeyInFlight,
+    restoring: restoring ?? this.restoring,
   );
   @override
   List<Object?> get props => [
@@ -69,5 +80,6 @@ class AuthState extends Equatable {
     code,
     passkeySupported,
     passkeyInFlight,
+    restoring,
   ];
 }

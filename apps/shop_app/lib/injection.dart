@@ -104,23 +104,28 @@ Future<void> initDI({
   sl.registerSingleton<SupabaseConfig>(supabase);
   final endpoints = ShopEndpoints.supabase(supabase.url);
   sl.registerSingleton<ShopEndpoints>(endpoints);
+  // AUTH-CYCLE G2: the auth client wraps THE app dio — built inside
+  // DioFactory.create via the builder (the dio must exist first; the client
+  // only needs the instance, and the interceptor chain is attached right
+  // after) — so the interceptor's single-flight refresh retry re-runs the
+  // FULL chain (apikey + company headers re-applied). Registered eagerly as
+  // the SAME instance the interceptor holds. onSessionDead stays unwired
+  // until the router gate lands (next task) — a dead session still clears
+  // storage + surfaces the 401 today.
+  late final SupabaseAuthClient authClient;
   final dio = DioFactory.create(
     company: company,
     secureStorage: sl<SecureStorageService>(),
     baseUrl: endpoints.baseUrl,
     apiKey: supabase.anonKey,
-  );
-  sl.registerSingleton<Dio>(dio);
-
-  // Real Supabase sign-in. `AuthRepository` (demo gate) stays registered for
-  // the local screens; this client is the one that yields a usable JWT.
-  sl.registerLazySingleton<SupabaseAuthClient>(
-    () => SupabaseAuthClient(
-      dio: sl<Dio>(),
-      supabaseUrl: sl<SupabaseConfig>().url,
-      anonKey: sl<SupabaseConfig>().anonKey,
+    authClientBuilder: (dio) => authClient = SupabaseAuthClient(
+      dio: dio,
+      supabaseUrl: supabase.url,
+      anonKey: supabase.anonKey,
     ),
   );
+  sl.registerSingleton<Dio>(dio);
+  sl.registerSingleton<SupabaseAuthClient>(authClient);
 
   sl.registerLazySingleton<SyncTransport>(
     () => DioSyncTransport(

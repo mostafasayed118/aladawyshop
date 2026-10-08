@@ -94,6 +94,12 @@ const _pinnedAppStringGetters = <String>{
   'email',
   'exportCsv',
   'exportCsvFail',
+  // AUTH-CYCLE (2026-10-08): forgot-password + sign-up + otp/session error
+  // getters joined — owner-granted append-only pin bump (94 -> 109).
+  'forgotPassword',
+  'forgotPasswordEmailHint',
+  'forgotPasswordTitle',
+  'invalidEmail',
   'languageLabel',
   'loginCta',
   'loginTitle',
@@ -102,11 +108,17 @@ const _pinnedAppStringGetters = <String>{
   'nameSaved',
   'newItem',
   'newPassword',
+  // AUTH-CYCLE (2026-10-08): newPasswordTitle joined (distinct from
+  // newPassword's AR copy — see the count-comment bump note).
+  'newPasswordTitle',
   'otpResend',
   'otpSecureNote',
   'otpSubtitle',
   'otpTitle',
   'password',
+  // AUTH-CYCLE (2026-10-08): passwordMismatch/passwordTooShort joined.
+  'passwordMismatch',
+  'passwordTooShort',
   'passkeyDelete',
   'passkeyDeleteConfirmBody',
   'passkeyDeleteConfirmTitle',
@@ -123,13 +135,29 @@ const _pinnedAppStringGetters = <String>{
   'patternSetupHint',
   'patternSetupTitle',
   'remove',
+  // AUTH-CYCLE (2026-10-08): resendCode/resetCodeHint joined.
+  'resendCode',
+  'resetCodeHint',
+  // AUTH-CYCLE (2026-10-08): otpSendFailed/otpInvalid joined (PM completing
+  // the credit-interrupted Task B — the two pinned-name omissions).
+  'otpInvalid',
+  'otpSendFailed',
   'retail',
   'retry',
   'search',
+  // AUTH-CYCLE (2026-10-08): sendCode/sessionExpired joined.
+  'sendCode',
+  'sessionExpired',
   'signOut',
   'signOutConfirmAction',
   'signOutConfirmBody',
   'signOutConfirmTitle',
+  // AUTH-CYCLE (2026-10-08): signUpAction/signUpSuccessNote joined.
+  // signUpTitle itself is REUSED (groupAuthCreateAccountCta — byte-identical
+  // copy), signUpName/signUpEmail/signUpPassword reused too — see the count
+  // comment. Only the genuinely-missing getters joined.
+  'signUpAction',
+  'signUpSuccessNote',
   'themeDark',
   'themeLabel',
   'themeLight',
@@ -602,7 +630,13 @@ const _pinnedShopListGetters = <String>{'aiChips', 'qcChecks'};
 /// bump (ACCOUNT-FULL Task B).
 /// ACCOUNT-FULL Task C (2026-10-07): 93 -> 94 — `cancel` joined (the shared
 /// dialog-cancel label), owner-granted single-getter pin bump.
-const _pinnedCountAppStrings = 94;
+/// AUTH-CYCLE (2026-10-08): 94 -> 109 — 15 auth-cycle getters joined
+/// (forgot-password email-OTP flow, sign-up form validation copy, and the
+/// otpSendFailed/otpInvalid/sessionExpired error copy), owner-granted
+/// append-only pin bump. REUSED instead of added (byte-identical copy):
+/// signUpName→displayName, signUpEmail→email, signUpConfirm→confirmPassword,
+/// signUpTitle→groupAuthCreateAccountCta, signUpPassword→groupAuthPasswordLabel.
+const _pinnedCountAppStrings = 109;
 const _pinnedCountGroup = 88;
 const _pinnedCountPack = 141;
 const _pinnedCountPrint = 89;
@@ -920,6 +954,14 @@ String _invoke(AppStrings s, String name) {
       return s.exportCsv;
     case 'exportCsvFail':
       return s.exportCsvFail;
+    case 'forgotPassword':
+      return s.forgotPassword;
+    case 'forgotPasswordEmailHint':
+      return s.forgotPasswordEmailHint;
+    case 'forgotPasswordTitle':
+      return s.forgotPasswordTitle;
+    case 'invalidEmail':
+      return s.invalidEmail;
     case 'groupAppName':
       return s.groupAppName;
     case 'groupAuthCreateAccountCta':
@@ -1124,6 +1166,8 @@ String _invoke(AppStrings s, String name) {
       return s.newItem;
     case 'newPassword':
       return s.newPassword;
+    case 'newPasswordTitle':
+      return s.newPasswordTitle;
     case 'noResults':
       return s.noResults;
     case 'offline':
@@ -1138,10 +1182,14 @@ String _invoke(AppStrings s, String name) {
       return s.orderConfirmed;
     case 'orderOrdered':
       return s.orderOrdered;
+    case 'otpInvalid':
+      return s.otpInvalid;
     case 'otpResend':
       return s.otpResend;
     case 'otpSecureNote':
       return s.otpSecureNote;
+    case 'otpSendFailed':
+      return s.otpSendFailed;
     case 'otpSubtitle':
       return s.otpSubtitle;
     case 'otpTitle':
@@ -1430,6 +1478,10 @@ String _invoke(AppStrings s, String name) {
       return s.packWebWidth;
     case 'password':
       return s.password;
+    case 'passwordMismatch':
+      return s.passwordMismatch;
+    case 'passwordTooShort':
+      return s.passwordTooShort;
     case 'passkeyDelete':
       return s.passkeyDelete;
     case 'passkeyDeleteConfirmBody':
@@ -1704,6 +1756,10 @@ String _invoke(AppStrings s, String name) {
       return s.reorder;
     case 'reorderMissing':
       return s.reorderMissing;
+    case 'resendCode':
+      return s.resendCode;
+    case 'resetCodeHint':
+      return s.resetCodeHint;
     case 'retail':
       return s.retail;
     case 'retry':
@@ -1730,6 +1786,10 @@ String _invoke(AppStrings s, String name) {
       return s.search;
     case 'searchQuotes':
       return s.searchQuotes;
+    case 'sendCode':
+      return s.sendCode;
+    case 'sessionExpired':
+      return s.sessionExpired;
     case 'shopCoachCategorySwitcher':
       return s.shopCoachCategorySwitcher;
     case 'shopFilters':
@@ -1784,6 +1844,10 @@ String _invoke(AppStrings s, String name) {
       return s.signOutConfirmBody;
     case 'signOutConfirmTitle':
       return s.signOutConfirmTitle;
+    case 'signUpAction':
+      return s.signUpAction;
+    case 'signUpSuccessNote':
+      return s.signUpSuccessNote;
     case 'sortBestSellers':
       return s.sortBestSellers;
     case 'sortDefault':

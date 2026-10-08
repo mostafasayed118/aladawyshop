@@ -14,7 +14,41 @@ export 'auth_state.dart';
 class AuthCubit extends Cubit<AuthState> {
   final AuthRepository repo;
   final SecureStorageService store;
-  AuthCubit(this.repo, this.store) : super(const AuthState());
+
+  /// AUTH-CYCLE G1: the boot seed is `restoring: true` — the router (next
+  /// task) holds redirects until [restore] decides. `const AuthState()`
+  /// (restoring: false) stays the FINAL signed-out state: logout emits it.
+  AuthCubit(this.repo, this.store) : super(const AuthState(restoring: true));
+
+  /// AUTH-CYCLE G1 boot restore: called ONCE at app boot (fire-and-forget —
+  /// the cubit is emitted-to, not awaited). ONLY a real Supabase session
+  /// (`isSupabaseSession` + a non-empty token) emits `authenticated` with the
+  /// SAME shape the passkey success emits (message/code null) — demo-gate
+  /// sessions are per-boot flows, never restored. Anything else — including
+  /// a THROWN storage read (tests / no platform channels) — emits the
+  /// signed-out initial state: fail closed. `restoring` flips false in BOTH
+  /// endings, and the binding lesson (8a90898) holds: every read here is
+  /// awaited into a local BEFORE the emit — no re-read races a mutation.
+  Future<void> restore() async {
+    try {
+      final isReal = await store.isSupabaseSession();
+      final token = isReal ? await store.token() : null;
+      if (isReal && token != null && token.isNotEmpty) {
+        emit(
+          state.copyWith(
+            status: AuthStatus.authenticated,
+            message: null,
+            code: null,
+            restoring: false,
+          ),
+        );
+      } else {
+        emit(const AuthState());
+      }
+    } catch (_) {
+      emit(const AuthState());
+    }
+  }
 
   Future<void> login(String email, String pass) async {
     // Loading RETAINS stale diagnostics by design — pages render them only

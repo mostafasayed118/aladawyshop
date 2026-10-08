@@ -53,7 +53,10 @@ class ShopApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<AuthCubit>(),
+      // AUTH-CYCLE G1: boot session restore — fire-and-forget (the cubit is
+      // emitted-to, never awaited; the router gate consumes the result in the
+      // next task). ONE call site; group/pack/print get restore later.
+      create: (_) => sl<AuthCubit>()..restore(),
       // 2C-2: session acquire → (re)register the device token; sign-out
       // (the ONLY transition back to `initial`) → unregister. Boot itself
       // is handled once inside the notifications provider's create below.

@@ -24,5 +24,9 @@ extension AuthErrorL10n on AppStrings {
     AuthErrorCode.passkeyFailed => authPasskeyFailed,
     AuthErrorCode.accountUpdateFailed => accountUpdateFailed,
     AuthErrorCode.accountLoadFailed => accountLoadFailed,
+    // AUTH-CYCLE G3/G2 (2026-10-08) — APPEND-ONLY.
+    AuthErrorCode.otpSendFailed => otpSendFailed,
+    AuthErrorCode.otpInvalid => otpInvalid,
+    AuthErrorCode.sessionExpired => sessionExpired,
   };
 }

@@ -183,6 +183,71 @@ class SupabaseAuthClient {
     return _sessionFrom(res);
   }
 
+  /// `POST /auth/v1/otp` — email magic-OTP send (G3 forgot-password step 1).
+  ///
+  /// PROBE-VERIFIED live (Task A, 2026-10-08): unknown user → 422
+  /// `otp_disabled` (create_user: false — the send NEVER mints accounts);
+  /// invalid domain → 400 `email_address_invalid`; known user → 200 and the
+  /// 6-digit code is emailed.
+  Future<void> sendEmailOtp({required String email}) async {
+    try {
+      await dio.post<Object>(
+        '$supabaseUrl/auth/v1/otp',
+        data: {'email': email.trim(), 'create_user': false},
+        options: Options(headers: _headers),
+      );
+    } on DioException catch (e) {
+      throw SupabaseAuthException(_otpMessageFor(e), e.response?.statusCode);
+    }
+  }
+
+  /// `POST /auth/v1/verify` — email OTP verification (G3 step 2). Returns the
+  /// FULL session JSON (same shape as the password grant): a verified reset
+  /// code IS server auth — the caller persists it directly (the same
+  /// owner-ratified bypass class as the passkey grant).
+  ///
+  /// PROBE-VERIFIED live: wrong/expired code → 403 `otp_expired`.
+  Future<SupabaseSession> verifyEmailOtp({
+    required String email,
+    required String code,
+  }) async {
+    Response<Object> res;
+    try {
+      res = await dio.post<Object>(
+        '$supabaseUrl/auth/v1/verify',
+        data: {'type': 'email', 'email': email.trim(), 'token': code.trim()},
+        options: Options(headers: _headers),
+      );
+    } on DioException catch (e) {
+      throw SupabaseAuthException(_otpMessageFor(e), e.response?.statusCode);
+    }
+    return _sessionFrom(res);
+  }
+
+  /// GoTrue OTP error bodies carry the same machine `error_code` shape as the
+  /// passkey endpoints — mapped to FIXED stable tokens (the body text is
+  /// untrusted; only exact machine codes match, never echoed):
+  /// `otp_disabled` → `auth.gotrue_otp_disabled`,
+  /// `email_address_invalid` → `auth.gotrue_email_invalid`,
+  /// `otp_expired` → `auth.gotrue_otp_invalid` (ONE token for wrong AND
+  /// expired — the UI copy covers both). Anything else falls back to the
+  /// generic status-code mapping. Never rendered — logs/diagnostics only.
+  static const _otpErrorTokens = <String, String>{
+    'otp_disabled': 'auth.gotrue_otp_disabled',
+    'email_address_invalid': 'auth.gotrue_email_invalid',
+    'otp_expired': 'auth.gotrue_otp_invalid',
+  };
+
+  String _otpMessageFor(DioException e) {
+    final data = e.response?.data;
+    if (data is Map) {
+      final code = (data['error_code'] ?? data['code']) as String?;
+      final token = code == null ? null : _otpErrorTokens[code];
+      if (token != null) return token;
+    }
+    return _messageFor(e);
+  }
+
   /// `POST /auth/v1/logout` — revokes the refresh token server-side.
   /// Best effort: a network failure here must never block a local sign-out.
   Future<void> signOut({required String accessToken}) async {

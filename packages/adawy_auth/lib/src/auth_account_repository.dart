@@ -110,6 +110,77 @@ extension AccountRepository on AuthRepository {
     failToken: 'auth.account_update_failed',
   );
 
+  // ── Password reset (AUTH-CYCLE G3, 2026-10-08, email-OTP flow) ──
+  //
+  // NOTE: these run BEFORE login (no session yet) — they deliberately do NOT
+  // use [_accountCall] (which fails closed on a missing token). Same
+  // discipline though: stable-token AuthFailures only, nothing ever thrown
+  // out of the Either contract.
+  //
+  // verifyPasswordResetCode persists the session DIRECTLY
+  // (`saveSupabaseSession` + `setOtpVerified(true)`) — a verified reset code
+  // IS server auth, the same owner-ratified bypass class as the passkey
+  // grant (P3's held-session semantics apply to the password grant only).
+
+  /// G3 step 1: `POST /auth/v1/otp {email, create_user: false}` — the 6-digit
+  /// code is emailed. Trim + non-empty guard; any backend failure collapses
+  /// to ONE stable failure (the probe's otp_disabled/email_address_invalid
+  /// distinction stays in the client's diagnostic token, not the UI).
+  Future<Either<AuthFailure, void>> requestPasswordReset(String email) async {
+    final backend = auth;
+    final trimmed = email.trim();
+    if (backend == null || trimmed.isEmpty) {
+      return const Left(
+        AuthFailure('auth.otp_send_failed', code: AuthErrorCode.otpSendFailed),
+      );
+    }
+    try {
+      await backend.sendEmailOtp(email: trimmed);
+      return const Right(null);
+    } on SupabaseAuthException catch (_) {
+      return const Left(
+        AuthFailure('auth.otp_send_failed', code: AuthErrorCode.otpSendFailed),
+      );
+    }
+  }
+
+  /// G3 step 2: verify the emailed code → FULL session, persisted directly
+  /// (see the section note). Wrong/expired code → otpInvalid (ONE code for
+  /// both — the UI copy covers them together).
+  Future<Either<AuthFailure, SupabaseSession>> verifyPasswordResetCode(
+    String email,
+    String code,
+  ) async {
+    final backend = auth;
+    if (backend == null) {
+      return const Left(
+        AuthFailure('auth.otp_invalid', code: AuthErrorCode.otpInvalid),
+      );
+    }
+    try {
+      final session = await backend.verifyEmailOtp(
+        email: email,
+        code: code,
+      );
+      await store.saveSupabaseSession(
+        accessToken: session.accessToken,
+        refreshToken: session.refreshToken,
+      );
+      await store.setOtpVerified(true);
+      return Right(session);
+    } on SupabaseAuthException catch (_) {
+      return const Left(
+        AuthFailure('auth.otp_invalid', code: AuthErrorCode.otpInvalid),
+      );
+    }
+  }
+
+  /// G3 step 3 alias — the reset flow's final step IS the password change
+  /// (PUT /auth/v1/user {password}); one vocabulary for the forgot-password
+  /// pages, ZERO duplicate logic (delegates to [updatePassword]).
+  Future<Either<AuthFailure, void>> completePasswordReset(String newPassword) =>
+      updatePassword(newPassword);
+
   /// Best-effort SERVER-side revoke of the real session (POST
   /// /auth/v1/logout inside the client). TOKEN-IN-HAND contract: the caller
   /// (AuthCubit.logout) reads the live token BEFORE its store.clear() and
