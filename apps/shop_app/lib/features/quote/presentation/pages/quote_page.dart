@@ -528,7 +528,13 @@ class _QuotePageState extends State<QuotePage> {
                       onApplyCoupon: (code) => _applyCoupon(cubit, code),
                       onSetCustomer: () => _setCustomer(cubit),
                       onSetDelivery: () => _setDelivery(cubit),
-                      onSend: () => _send(cubit, wholesale),
+                      // SHOP-F1: identity ON routes the CTA to the checkout
+                      // page (the submit handoff lives THERE — same
+                      // cart.submitQuote call); flag OFF = today's direct
+                      // _send, byte-identical.
+                      onSend: _shopIdentity
+                          ? () => context.push('/home/checkout')
+                          : () => _send(cubit, wholesale),
                     ),
                   ],
                 ),
@@ -781,7 +787,8 @@ class _QuotePageState extends State<QuotePage> {
                               : str.retail,
                         ),
                         if (options != null)
-                          for (final o in options) _identityTag(context, o.label),
+                          for (final o in options)
+                            _identityTag(context, o.label),
                       ],
                     ),
                     // B9-1: preemptive floor hint — the EXACT flag-off

@@ -22,6 +22,7 @@ import 'package:shop_app/features/catalog/presentation/pages/catalog_page.dart';
 import 'package:shop_app/features/catalog/presentation/pages/product_detail_page.dart';
 import 'package:shop_app/features/catalog/presentation/pages/scan_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/cart_page.dart';
+import 'package:shop_app/features/quote/presentation/pages/checkout_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.dart';
@@ -143,8 +144,7 @@ String? gateRedirect(AuthState state, String location) {
 GoRouter buildShopRouter(AuthCubit auth) => GoRouter(
   initialLocation: '/login',
   refreshListenable: GoRouterRefreshStream(auth.stream),
-  redirect: (context, state) =>
-      gateRedirect(auth.state, state.matchedLocation),
+  redirect: (context, state) => gateRedirect(auth.state, state.matchedLocation),
   routes: [
     GoRoute(
       path: '/login',
@@ -275,6 +275,13 @@ GoRouter buildShopRouter(AuthCubit auth) => GoRouter(
           routes: [
             GoRoute(path: '/home', builder: (_, _) => const ShopCatalogPage()),
             GoRoute(path: '/home/quote', builder: (_, _) => const QuotePage()),
+            // SHOP-F1: the identity-native checkout — the page is launched
+            // by the quote-page CTA ONLY when the SHOP_IDENTITY flag is ON
+            // (the route itself is inert otherwise; nothing links to it).
+            GoRoute(
+              path: '/home/checkout',
+              builder: (_, _) => const CheckoutPage(),
+            ),
             // CATALOG-UX round 3: barcode scan — pops back with the code string,
             // which the catalog search field adopts as its text.
             GoRoute(path: '/home/scan', builder: (_, _) => const ScanPage()),
