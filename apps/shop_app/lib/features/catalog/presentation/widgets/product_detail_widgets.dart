@@ -130,6 +130,22 @@ class _DetailLoaded extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // SHOP-W4B2: identity branch first — flag OFF falls through to today's
+    // scaffold untouched (byte-identical rendering). The identity page owns
+    // its scaffold + the page-local tier/option state (see [_IdentityPage]).
+    if (_shopIdentity) {
+      return _IdentityPage(
+        p: p,
+        qty: qty,
+        related: related,
+        canDecrement: canDecrement,
+        onDecrement: onDecrement,
+        onIncrement: onIncrement,
+        onAddToCart: onAddToCart,
+        onOpenViewer: onOpenViewer,
+        onShare: onShare,
+      );
+    }
     return Scaffold(
       appBar: AdawyAppBar(
         title: context.str.productName(p.nameAr, p.nameEn),
@@ -329,6 +345,118 @@ class _DetailHeaderCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// SHOP-W4B2: one §8 price-tier box (handoff README:362-366 mirrored on the
+/// ShopSurface tokens — never imported): 16 padding, round 16 px radio dot,
+/// 14/600 label, mono price at the end with "EGP / unit" micro. Selected =
+/// red border + surfaceRaised + red dot with white check. [.single] = the
+/// one-price box for pricingShape single/retailOnly (its website sentence =
+/// MISSING LABEL — price data only). The boxes carry NO description copy:
+/// the retail one has no frozen getter (MISSING LABEL) and the cheaper
+/// lines live under the page's price (finder-visibility — see _header).
+class _IdentityTierBox extends StatelessWidget {
+  final Product p;
+  final bool wholesaleBox;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  const _IdentityTierBox({
+    required this.p,
+    this.wholesaleBox = false,
+    this.selected = false,
+    required this.onTap,
+  });
+
+  const _IdentityTierBox.single({required this.p})
+    : wholesaleBox = false,
+      selected = false,
+      onTap = null;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ShopSurface.of(context);
+    final isAr = Directionality.of(context) == TextDirection.rtl;
+    final bodyFamily = isAr ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
+    final str = context.str;
+    final label = wholesaleBox ? str.wholesale : str.retail;
+    final price = wholesaleBox
+        ? (p.wholesalePrice ?? p.retailPrice)
+        : p.retailPrice;
+    Widget priceWrap() => Wrap(
+      crossAxisAlignment: WrapCrossAlignment.end,
+      spacing: 6,
+      children: [
+        Text(
+          formatMoney(price),
+          style: TextStyle(
+            fontFamily: ShopFonts.mono,
+            fontSize: onTap == null ? 20 : 15,
+            fontWeight: FontWeight.w500,
+            fontFeatures: const [FontFeature.tabularFigures()],
+            color: c.ink,
+          ),
+        ),
+        Text(
+          '${str.egp} / ${str.unitLabel(p.unit)}',
+          style: TextStyle(
+            fontFamily: bodyFamily,
+            fontSize: 11,
+            height: 1.5,
+            color: c.inkMuted,
+          ),
+        ),
+      ],
+    );
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: selected ? c.surfaceRaised : c.surface,
+          border: Border.all(color: selected ? c.signal : c.line),
+        ),
+        child: onTap == null
+            ? priceWrap()
+            : Row(
+                children: [
+                  Container(
+                    width: 16,
+                    height: 16,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: selected ? c.signal : null,
+                      border: selected
+                          ? null
+                          : Border.all(color: c.lineControl),
+                    ),
+                    child: selected
+                        ? Icon(Icons.check, size: 11, color: c.signalInk)
+                        : null,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: bodyFamily,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: c.ink,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  priceWrap(),
+                ],
+              ),
       ),
     );
   }

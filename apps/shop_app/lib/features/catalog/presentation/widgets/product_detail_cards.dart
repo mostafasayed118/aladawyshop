@@ -340,3 +340,159 @@ class _DetailBottomBar extends StatelessWidget {
     );
   }
 }
+
+// ── SHOP-W4B2: identity builder pieces (SHOP_IDENTITY=true only) ──────────
+// (the one-price box lives on _IdentityTierBox.single, the option chips on
+// the page root — widgets-part file-length caps, AGENTS.md §4 rule 8)
+
+/// SHOP-W4B2: identity pinned add bar — the §8 QUANTITY step. 56 px stepper
+/// (hairline box, mono 18 number ≥80 wide) + MOQ hint + add CTA. The
+/// circle-outline glyphs + the pinned placement are test contracts
+/// (catalog_page_test:490-495/520) — the website's in-flow stepper would
+/// leave them unhittable mid-scroll under the flag-ON run. Floors ride the
+/// page State callbacks (same math as the flag-off bar).
+class _IdentityBottomBar extends StatelessWidget {
+  final Product p;
+  final int qty;
+  final bool canDecrement;
+  final VoidCallback onDecrement;
+  final VoidCallback onIncrement;
+  final VoidCallback onAddToCart;
+
+  const _IdentityBottomBar({
+    required this.p,
+    required this.qty,
+    required this.canDecrement,
+    required this.onDecrement,
+    required this.onIncrement,
+    required this.onAddToCart,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final c = ShopSurface.of(context);
+    final isAr = Directionality.of(context) == TextDirection.rtl;
+    final bodyFamily = isAr ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
+    // The flag-off in-cart hint (same cubit read, identity styling) — watch
+    // keeps the bar rebuilding on cart changes like the flag-off BlocBuilder.
+    final inCart = context
+        .watch<CartCubit>()
+        .state
+        .lines
+        .where((l) => l.product.id == p.id)
+        .fold(0, (n, l) => n + l.qty);
+    return SafeArea(
+      top: false,
+      child: Container(
+        decoration: BoxDecoration(
+          color: c.surface,
+          border: Border(top: BorderSide(color: c.line)),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (inCart > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  str.cartHasItem(inCart),
+                  style: TextStyle(
+                    fontFamily: bodyFamily,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: c.signal,
+                  ),
+                ),
+              ),
+            Container(
+              height: 56,
+              decoration: BoxDecoration(border: Border.all(color: c.line)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _stepBtn(
+                    Icons.remove_circle_outline_rounded,
+                    canDecrement ? onDecrement : null,
+                    str.qtyDecrease,
+                    c,
+                  ),
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 80),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      border: BorderDirectional(
+                        start: BorderSide(color: c.line),
+                        end: BorderSide(color: c.line),
+                      ),
+                    ),
+                    child: Text(
+                      '$qty',
+                      style: TextStyle(
+                        fontFamily: ShopFonts.mono,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: c.ink,
+                      ),
+                    ),
+                  ),
+                  _stepBtn(
+                    Icons.add_circle_outline_rounded,
+                    onIncrement,
+                    str.qtyIncrease,
+                    c,
+                  ),
+                ],
+              ),
+            ),
+            // MOQ hint — the EXACT flag-off expression, exactly once (the
+            // identity body renders no second copy).
+            if (p.minQty > 1 || p.qtyMultiple > 1)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  '${str.minOrder('${p.minQty}', str.unitLabel(p.unit))}'
+                  '${p.qtyMultiple > 1 ? ' • ${str.qtyMultipleOf('${p.qtyMultiple}')}' : ''}',
+                  style: TextStyle(
+                    fontFamily: bodyFamily,
+                    fontSize: 12,
+                    color: c.inkMuted,
+                  ),
+                ),
+              ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    icon: const Icon(Icons.add_shopping_cart_rounded),
+                    label: Text(str.addToQuote),
+                    onPressed: onAddToCart,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _stepBtn(
+    IconData icon,
+    VoidCallback? onPressed,
+    String tooltip,
+    ShopSurfaceColors c,
+  ) => SizedBox.square(
+    dimension: 56,
+    child: IconButton(
+      tooltip: tooltip,
+      icon: Icon(icon, color: c.ink),
+      onPressed: onPressed,
+      padding: EdgeInsets.zero,
+    ),
+  );
+}
