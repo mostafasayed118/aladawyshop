@@ -2,6 +2,17 @@ import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:flutter/material.dart';
 
+import 'package:shop_app/shared/theme/shop_identity_theme.dart';
+import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+
+/// SHOP-W4B6 identity gate — per-file read of the SAME dart-define as
+/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
+/// avoids dragging the app/router import graph into every widget).
+const bool _shopIdentity = bool.fromEnvironment(
+  'SHOP_IDENTITY',
+  defaultValue: false,
+);
+
 /// ACCOUNT-FULL (2026-10-07): the account hub's dialogs — split out of
 /// account_page.dart for the 500-line cap (house rule §8). The hub owns the
 /// ONE sl-guarded repository seam and hands each dialog a plain [onSave]
@@ -45,6 +56,43 @@ Future<bool> showSignOutConfirmDialog(BuildContext context) async =>
       builder: (_) => const _SignOutConfirmDialog(),
     ) ??
     false;
+
+// ── SHOP-W4B6: identity helpers (SHOP_IDENTITY=true only) ──────────────────
+// §7.4/§8 theme contract restated per-widget so the dialogs keep their
+// identity geometry in non-theme harnesses too: square 44 px fields with the
+// 1 px lineControl border (2 px ink focus) and square 44 px buttons. Flag
+// OFF every helper returns its input untouched (byte-identical).
+InputDecoration _identityFieldDeco(BuildContext context, InputDecoration base) {
+  if (!_shopIdentity) return base;
+  final c = ShopSurface.of(context);
+  OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
+    borderRadius: BorderRadius.zero,
+    borderSide: BorderSide(color: color, width: width),
+  );
+  return base.copyWith(
+    constraints: const BoxConstraints(minHeight: ShopSize.touchTarget),
+    border: edge(c.lineControl, 1),
+    enabledBorder: edge(c.lineControl, 1),
+    focusedBorder: edge(c.ink, 2),
+  );
+}
+
+ButtonStyle? _identityButtonStyle() => _shopIdentity
+    ? FilledButton.styleFrom(
+        minimumSize: const Size(0, ShopSize.touchTarget),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      )
+    : null;
+
+/// §8 theme contract: square dialog with the 1 px lineStrong border.
+/// Flag OFF = null (today's M3 default shape untouched).
+RoundedRectangleBorder? _identityDialogShape(BuildContext context) =>
+    _shopIdentity
+    ? RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: BorderSide(color: ShopSurface.of(context).lineStrong),
+      )
+    : null;
 
 /// Shared result plumbing for the two saving dialogs: shows the outcome
 /// snackbar (success copy, or the localized stable failure) and pops with
@@ -111,10 +159,15 @@ class _EditNameDialogState extends State<_EditNameDialog> {
   Widget build(BuildContext context) {
     final str = context.str;
     return AlertDialog(
+      // SHOP-W4B6: identity branch only — square + 1 px lineStrong border.
+      shape: _identityDialogShape(context),
       title: Text(str.editName),
       content: TextField(
         controller: _nameCtrl,
-        decoration: InputDecoration(labelText: str.displayName),
+        decoration: _identityFieldDeco(
+          context,
+          InputDecoration(labelText: str.displayName),
+        ),
         maxLength: 120,
         enabled: !_saving,
       ),
@@ -126,6 +179,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: _nameCtrl,
           builder: (_, value, _) => FilledButton(
+            style: _identityButtonStyle(),
             // Empty names fail closed client-side (the repo's empty-update
             // guard) — the disabled CTA mirrors that rule in the dialog.
             onPressed: _saving || value.text.trim().isEmpty ? null : _save,
@@ -187,19 +241,27 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
   Widget build(BuildContext context) {
     final str = context.str;
     return AlertDialog(
+      // SHOP-W4B6: identity branch only — square + 1 px lineStrong border.
+      shape: _identityDialogShape(context),
       title: Text(str.changePassword),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
             controller: _newCtrl,
-            decoration: InputDecoration(labelText: str.newPassword),
+            decoration: _identityFieldDeco(
+              context,
+              InputDecoration(labelText: str.newPassword),
+            ),
             obscureText: true,
             enabled: !_saving,
           ),
           TextField(
             controller: _confirmCtrl,
-            decoration: InputDecoration(labelText: str.confirmPassword),
+            decoration: _identityFieldDeco(
+              context,
+              InputDecoration(labelText: str.confirmPassword),
+            ),
             obscureText: true,
             enabled: !_saving,
           ),
@@ -213,6 +275,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
         AnimatedBuilder(
           animation: Listenable.merge([_newCtrl, _confirmCtrl]),
           builder: (_, _) => FilledButton(
+            style: _identityButtonStyle(),
             onPressed: _saving || !_valid ? null : _save,
             child: Text(str.changePasswordSave),
           ),
@@ -230,6 +293,8 @@ class _SignOutConfirmDialog extends StatelessWidget {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     return AlertDialog(
+      // SHOP-W4B6: identity branch only — square + 1 px lineStrong border.
+      shape: _identityDialogShape(context),
       title: Text(str.signOutConfirmTitle),
       content: Text(str.signOutConfirmBody),
       actions: [
@@ -238,10 +303,15 @@ class _SignOutConfirmDialog extends StatelessWidget {
           child: Text(str.cancel),
         ),
         FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: scheme.error,
-            foregroundColor: scheme.onError,
-          ),
+          style: _shopIdentity
+              ? _identityButtonStyle()?.copyWith(
+                  backgroundColor: WidgetStatePropertyAll(scheme.error),
+                  foregroundColor: WidgetStatePropertyAll(scheme.onError),
+                )
+              : FilledButton.styleFrom(
+                  backgroundColor: scheme.error,
+                  foregroundColor: scheme.onError,
+                ),
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(str.signOutConfirmAction),
         ),

@@ -8,6 +8,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/injection.dart';
+import 'package:shop_app/shared/theme/shop_identity_theme.dart';
+import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+
+/// SHOP-W4B6 identity gate — per-file read of the SAME dart-define as
+/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
+/// avoids dragging the app/router import graph into every widget).
+const bool _shopIdentity = bool.fromEnvironment(
+  'SHOP_IDENTITY',
+  defaultValue: false,
+);
 
 /// AUTH-CYCLE G4: self sign-up — name + email + password + confirm-password,
 /// all validation client-side (email shape, >=6 password, match). On success
@@ -134,115 +144,204 @@ class _SignUpPageState extends State<SignUpPage> {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    // SHOP-W4B6: the card sits DIRECTLY on paper (no GlassCard) with the
+    // shell gutter side padding — paper elsewhere per the handoff surfaces
+    // map. Flag OFF = today's GlassCard + xl padding, byte-identical.
+    final card = _needsConfirmation
+        ? _inboxView(str, scheme, tt)
+        : _formView(str, scheme, tt);
     return Scaffold(
       appBar: AdawyAppBar(title: str.signUpAction),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: _shopIdentity
+              ? EdgeInsets.fromLTRB(
+                  ShopSpace.gutter(MediaQuery.sizeOf(context).width),
+                  AppSpacing.xl,
+                  ShopSpace.gutter(MediaQuery.sizeOf(context).width),
+                  AppSpacing.xl,
+                )
+              : const EdgeInsets.all(AppSpacing.xl),
           children: [
-            GlassCard(
-              highlight: true,
-              child: _needsConfirmation
-                  ? _inboxView(str, scheme, tt)
-                  : _formView(str, scheme, tt),
-            ),
+            if (_shopIdentity) card else GlassCard(highlight: true, child: card),
           ],
         ),
       ),
     );
   }
 
-  Widget _inboxView(AppStrings str, ColorScheme scheme, TextTheme tt) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Icon(
-        Icons.mark_email_unread_rounded,
-        size: 56,
-        color: scheme.onSurfaceVariant,
-      ),
-      const SizedBox(height: AppSpacing.md),
-      Text(
-        str.signUpCheckInbox,
-        textAlign: TextAlign.center,
-        style: tt.bodyMedium,
-      ),
-      const SizedBox(height: AppSpacing.lg),
-      // go (not push): /sign-up has nothing to stack on top of — Back must
-      // not return into a dead sign-up form.
-      FilledButton.tonal(
-        onPressed: () => context.go('/login'),
-        child: Text(str.groupAuthLoginCta),
-      ),
-    ],
-  );
+  Widget _inboxView(AppStrings str, ColorScheme scheme, TextTheme tt) {
+    // SHOP-W4B6: identity tints on the inbox icon — flag OFF = today's.
+    final c = ShopSurface.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Icon(
+          Icons.mark_email_unread_rounded,
+          size: 56,
+          color: _shopIdentity ? c.inkMuted : scheme.onSurfaceVariant,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          str.signUpCheckInbox,
+          textAlign: TextAlign.center,
+          style: _shopIdentity
+              ? _identityText(context, c, 14)
+              : tt.bodyMedium,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        // go (not push): /sign-up has nothing to stack on top of — Back must
+        // not return into a dead sign-up form.
+        FilledButton.tonal(
+          onPressed: () => context.go('/login'),
+          style: _identityButtonStyle(),
+          child: Text(str.groupAuthLoginCta),
+        ),
+      ],
+    );
+  }
 
-  Widget _formView(AppStrings str, ColorScheme scheme, TextTheme tt) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(str.signUpAction, style: tt.titleMedium),
-      const SizedBox(height: AppSpacing.lg),
-      TextField(
-        controller: _name,
-        textInputAction: TextInputAction.next,
-        decoration: InputDecoration(
-          labelText: str.displayName,
-          errorText: _nameError,
-          prefixIcon: const Icon(Icons.person_rounded),
+  Widget _formView(AppStrings str, ColorScheme scheme, TextTheme tt) {
+    // SHOP-W4B6: identity tints for the title — flag OFF = today's.
+    final c = ShopSurface.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          str.signUpAction,
+          style: _shopIdentity
+              ? _identityText(context, c, 18, weight: FontWeight.w600)
+              : tt.titleMedium,
         ),
-      ),
-      const SizedBox(height: AppSpacing.md),
-      TextField(
-        controller: _email,
-        keyboardType: TextInputType.emailAddress,
-        textInputAction: TextInputAction.next,
-        decoration: InputDecoration(
-          labelText: str.email,
-          errorText: _emailError,
-          prefixIcon: const Icon(Icons.mail_rounded),
-        ),
-      ),
-      const SizedBox(height: AppSpacing.md),
-      TextField(
-        controller: _pass,
-        obscureText: _obscure,
-        textInputAction: TextInputAction.next,
-        decoration: InputDecoration(
-          labelText: str.groupAuthPasswordLabel,
-          errorText: _passError,
-          prefixIcon: const Icon(Icons.lock_rounded),
-          suffixIcon: IconButton(
-            icon: Icon(
-              _obscure
-                  ? Icons.visibility_rounded
-                  : Icons.visibility_off_rounded,
+        const SizedBox(height: AppSpacing.lg),
+        TextField(
+          controller: _name,
+          textInputAction: TextInputAction.next,
+          decoration: _identityFieldDeco(
+            context,
+            InputDecoration(
+              labelText: str.displayName,
+              errorText: _nameError,
+              prefixIcon: const Icon(Icons.person_rounded),
             ),
-            onPressed: () => setState(() => _obscure = !_obscure),
           ),
         ),
-      ),
-      const SizedBox(height: AppSpacing.md),
-      TextField(
-        controller: _confirm,
-        obscureText: true,
-        textInputAction: TextInputAction.done,
-        onSubmitted: (_) => _submit(),
-        decoration: InputDecoration(
-          labelText: str.confirmPassword,
-          errorText: _confirmError,
-          prefixIcon: const Icon(Icons.lock_rounded),
+        const SizedBox(height: AppSpacing.md),
+        TextField(
+          controller: _email,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          decoration: _identityFieldDeco(
+            context,
+            InputDecoration(
+              labelText: str.email,
+              errorText: _emailError,
+              prefixIcon: const Icon(Icons.mail_rounded),
+            ),
+          ),
         ),
-      ),
-      const SizedBox(height: AppSpacing.lg),
-      FilledButton(
-        onPressed: _busy ? null : _submit,
-        child: _busy
-            ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : Text(str.signUpAction),
-      ),
-    ],
+        const SizedBox(height: AppSpacing.md),
+        TextField(
+          controller: _pass,
+          obscureText: _obscure,
+          textInputAction: TextInputAction.next,
+          decoration: _identityFieldDeco(
+            context,
+            InputDecoration(
+              labelText: str.groupAuthPasswordLabel,
+              errorText: _passError,
+              prefixIcon: const Icon(Icons.lock_rounded),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscure
+                      ? Icons.visibility_rounded
+                      : Icons.visibility_off_rounded,
+                ),
+                onPressed: () => setState(() => _obscure = !_obscure),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        TextField(
+          controller: _confirm,
+          obscureText: true,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _submit(),
+          decoration: _identityFieldDeco(
+            context,
+            InputDecoration(
+              labelText: str.confirmPassword,
+              errorText: _confirmError,
+              prefixIcon: const Icon(Icons.lock_rounded),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          style: _identityButtonStyle(),
+          child: _busy
+              ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(str.signUpAction),
+        ),
+      ],
+    );
+  }
+}
+
+// ── SHOP-W4B6: identity helpers (SHOP_IDENTITY=true only) ──────────────────
+// §7.4/§8 theme contract restated per-widget so the auth form keeps its
+// identity geometry in non-theme harnesses too. Flag OFF every helper
+// returns its input untouched (byte-identical).
+
+/// SHOP-W4B6 identity text style — house twin of the W4B2/W4B3 helper.
+TextStyle _identityText(
+  BuildContext context,
+  ShopSurfaceColors c,
+  double size, {
+  bool mono = false,
+  FontWeight weight = FontWeight.w400,
+  Color? color,
+  double? height,
+}) => TextStyle(
+  fontFamily: mono
+      ? ShopFonts.mono
+      : Directionality.of(context) == TextDirection.rtl
+      ? ShopFonts.bodyArabic
+      : ShopFonts.bodyLatin,
+  fontSize: size,
+  fontWeight: weight,
+  height: height,
+  fontFeatures: mono ? const [FontFeature.tabularFigures()] : null,
+  color: color ?? c.ink,
+);
+
+/// Square 44 px field: 1 px lineControl border, 2 px ink focus.
+InputDecoration _identityFieldDeco(BuildContext context, InputDecoration base) {
+  if (!_shopIdentity) return base;
+  final c = ShopSurface.of(context);
+  OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
+    borderRadius: BorderRadius.zero,
+    borderSide: BorderSide(color: color, width: width),
+  );
+  return base.copyWith(
+    constraints: const BoxConstraints(minHeight: ShopSize.touchTarget),
+    border: edge(c.lineControl, 1),
+    enabledBorder: edge(c.lineControl, 1),
+    focusedBorder: edge(c.ink, 2),
   );
 }
+
+/// Square 44 px button (primary/tonal alike). Flag OFF = null (today's
+/// default style untouched).
+ButtonStyle? _identityButtonStyle() => _shopIdentity
+    ? FilledButton.styleFrom(
+        minimumSize: const Size(0, ShopSize.touchTarget),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      )
+    : null;

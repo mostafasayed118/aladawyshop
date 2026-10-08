@@ -13,6 +13,16 @@ import 'package:shop_app/features/account/presentation/pages/account_dialogs.dar
 import 'package:shop_app/features/notifications/presentation/widgets/notifications_bell.dart';
 import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
 import 'package:shop_app/injection.dart';
+import 'package:shop_app/shared/theme/shop_identity_theme.dart';
+import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+
+/// SHOP-W4B6 identity gate — per-file read of the SAME dart-define as
+/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
+/// avoids dragging the app/router import graph into every widget).
+const bool _shopIdentity = bool.fromEnvironment(
+  'SHOP_IDENTITY',
+  defaultValue: false,
+);
 
 /// Session reader result: whether a REAL Supabase session is stored and the
 /// access token it carries (null for demo-gate / signed-out).
@@ -322,6 +332,10 @@ class _AccountPageState extends State<AccountPage> {
           // SYNC-RELOCATED (owner ruling 2026-10-06): the sync
           // status/toggle lives here now — device-level control belongs
           // in the account page, not the catalog's vertical budget.
+          // SHOP-W4B6: flag ON renders the website-identity hub instead
+          // (same scroll/spacing skeleton, same order, same callbacks).
+          : _shopIdentity
+          ? _identityBody(str)
           : SingleChildScrollView(
               child: Column(
                 children: [
@@ -412,6 +426,303 @@ class _AccountPageState extends State<AccountPage> {
                 ],
               ),
             ),
+    );
+  }
+
+  // ── SHOP-W4B6: website-identity account hub (SHOP_IDENTITY=true only) ────
+  // Handoff §9-16 + §8: a paper dashboard — square 1 px-line avatar tile,
+  // display-family name with the muted email line and the spec-list
+  // member-since row (label 13 muted · value mono 13, 1 px bottom rules),
+  // then full-width 44 px action rows (1 px bottom rule, inkMuted icon,
+  // direction-aware chevron) and the §8 empty-state anatomy for the
+  // signed-out posture (64 px bordered square + 24 px inkFaint icon +
+  // headline + large button). Every callback/condition/visibility gate is
+  // the flag-off one verbatim — pixels only; sign-out stays under the sync
+  // banner (same order).
+  //
+  // MISSING LABELS (frozen l10n): the §8 empty-state "muted sentence" has no
+  // shop-appropriate getter (groupAuthSignedOutBody speaks to the group
+  // chat) — skipped; headline + CTA reuse loginTitle/loginCta.
+  Widget _identityBody(AppStrings str) {
+    final c = ShopSurface.of(context);
+    final gutter = ShopSpace.gutter(MediaQuery.sizeOf(context).width);
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          const SizedBox(height: AppSpacing.xl),
+          if (_supabase)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: gutter),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const _IdentityAvatarTile(),
+                  ..._identityHeader(str, c),
+                  // Same gates/order as the flag-off tiles (REVIEW-FIX F8
+                  // + PASSKEY-AUTH visibility) — pixels only.
+                  if (_supabase && _hasRepo)
+                    _IdentityActionRow(
+                      icon: Icons.edit_rounded,
+                      label: str.editName,
+                      onTap: _editName,
+                    ),
+                  if (_passkeySupported)
+                    _IdentityActionRow(
+                      icon: Icons.fingerprint_rounded,
+                      label: str.accountAddPasskey,
+                      onTap: _registerPasskey,
+                    ),
+                  if (_passkeySupported)
+                    _IdentityActionRow(
+                      icon: Icons.fingerprint_outlined,
+                      label: str.myPasskeys,
+                      onTap: () => context.push('/account/passkeys'),
+                    ),
+                  if (_supabase && _hasRepo)
+                    _IdentityActionRow(
+                      icon: Icons.lock_outline_rounded,
+                      label: str.changePassword,
+                      onTap: _changePassword,
+                    ),
+                ],
+              ),
+            )
+          else
+            _identityEmptyState(str, c),
+          const SizedBox(height: AppSpacing.xl),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: SyncBanner(),
+          ),
+          // Same placement as the flag-off tile: under the banner.
+          if (_supabase)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: gutter),
+              child: _IdentityActionRow(
+                icon: Icons.logout_rounded,
+                label: str.signOut,
+                destructive: true,
+                onTap: _signOut,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Identity header lines — the SAME data conditions as [_identityLines]
+  /// (profile name → email title; email line only under a name title;
+  /// member-since only when the profile read succeeded) in the identity
+  /// pixel language.
+  List<Widget> _identityHeader(AppStrings str, ShopSurfaceColors c) {
+    final name = _user?.displayName;
+    final title = name != null && name.isNotEmpty ? name : _email;
+    final lines = <Widget>[];
+    if (title != null) {
+      lines.add(
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: _identityText(context, c, 20, weight: FontWeight.w700),
+          ),
+        ),
+      );
+    }
+    if (title != _email && _email != null) {
+      lines.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            _email!,
+            textAlign: TextAlign.center,
+            style: _identityText(context, c, 14, color: c.inkMuted),
+          ),
+        ),
+      );
+    }
+    final createdAt = _user?.createdAt;
+    if (createdAt != null) {
+      lines.add(
+        _IdentityDataRow(
+          label: str.memberSince,
+          value: '${createdAt.day}/${createdAt.month}/${createdAt.year}',
+        ),
+      );
+    }
+    return lines;
+  }
+
+  /// §8 empty-state anatomy: centred 64 px bordered square with a 24 px
+  /// inkFaint icon, the headline, then the large (44 px, full-width)
+  /// primary button. The muted sentence is skipped (MISSING LABELS above).
+  Widget _identityEmptyState(AppStrings str, ShopSurfaceColors c) {
+    final gutter = ShopSpace.gutter(MediaQuery.sizeOf(context).width);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: gutter),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const _IdentityAvatarTile(outline: true),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            str.loginTitle,
+            textAlign: TextAlign.center,
+            style: _identityText(context, c, 22, weight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () => context.push('/login'),
+              style: _identityButtonStyle(),
+              child: Text(str.loginCta),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── SHOP-W4B6: identity leaf widgets + text helpers (SHOP_IDENTITY=true
+// only; every colour reads the ambient paper surface tokens). ───────────────
+
+/// SHOP-W4B6 identity text style — house twin of the W4B2/W4B3 helper:
+/// the body family swaps with the language, mono = Geist Mono with tabular
+/// LATIN digits, everything reads the surface ink roles.
+TextStyle _identityText(
+  BuildContext context,
+  ShopSurfaceColors c,
+  double size, {
+  bool mono = false,
+  FontWeight weight = FontWeight.w400,
+  Color? color,
+  double? height,
+}) => TextStyle(
+  fontFamily: mono
+      ? ShopFonts.mono
+      : Directionality.of(context) == TextDirection.rtl
+      ? ShopFonts.bodyArabic
+      : ShopFonts.bodyLatin,
+  fontSize: size,
+  fontWeight: weight,
+  height: height,
+  fontFeatures: mono ? const [FontFeature.tabularFigures()] : null,
+  color: color ?? c.ink,
+);
+
+/// §7.4: 44 px square primary button (the identity theme styles the theme's
+/// buttons too — this keeps the geometry identical in non-theme harnesses).
+/// Flag OFF = null (today's default style untouched).
+ButtonStyle? _identityButtonStyle() => _shopIdentity
+    ? FilledButton.styleFrom(
+        minimumSize: const Size(0, ShopSize.touchTarget),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      )
+    : null;
+
+/// The 64 px square identity tile: the dashboard avatar (person glyph on the
+/// paper surface) and, with [outline] set, the §8 empty-state square (1 px
+/// `line` border, 24 px `inkFaint` icon).
+class _IdentityAvatarTile extends StatelessWidget {
+  final bool outline;
+
+  const _IdentityAvatarTile({this.outline = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ShopSurface.of(context);
+    return Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(border: Border.all(color: c.line)),
+      child: Icon(
+        outline ? Icons.person_outline_rounded : Icons.person_rounded,
+        size: 24,
+        color: c.inkFaint,
+      ),
+    );
+  }
+}
+
+/// §8 spec-list row: label (13, `inkMuted`) with the value (mono 13) at the
+/// end, 12 px vertical padding, 1 px bottom rule.
+class _IdentityDataRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _IdentityDataRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ShopSurface.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: _identityText(context, c, 13, color: c.inkMuted),
+            ),
+          ),
+          Text(value, style: _identityText(context, c, 13, mono: true)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Full-width 44 px action row: 1 px bottom rule, `inkMuted` icon (the
+/// destructive row recolors icon+label to `destructive`), 14/500 label and a
+/// direction-aware chevron in `inkFaint`. The [onTap] closure is always the
+/// caller's flag-off one.
+class _IdentityActionRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool destructive;
+
+  const _IdentityActionRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.destructive = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ShopSurface.of(context);
+    final ink = destructive ? c.destructive : c.ink;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: ShopSize.touchTarget),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+        child: Row(
+          children: [
+            Icon(icon, size: ShopSize.icon, color: destructive ? c.destructive : c.inkMuted),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(
+                label,
+                style: _identityText(context, c, 14, weight: FontWeight.w500, color: ink),
+              ),
+            ),
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? Icons.chevron_left_rounded
+                  : Icons.chevron_right_rounded,
+              size: ShopSize.icon,
+              color: c.inkFaint,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

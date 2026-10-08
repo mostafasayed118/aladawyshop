@@ -7,6 +7,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:shop_app/injection.dart';
+import 'package:shop_app/shared/theme/shop_identity_theme.dart';
+import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+
+/// SHOP-W4B6 identity gate — per-file read of the SAME dart-define as
+/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
+/// avoids dragging the app/router import graph into every widget).
+const bool _shopIdentity = bool.fromEnvironment(
+  'SHOP_IDENTITY',
+  defaultValue: false,
+);
 
 /// AUTH-CYCLE G3: the full forgot-password flow — email → 6-digit code →
 /// new password — as ONE page with local step state (no pushed sub-routes).
@@ -160,23 +170,31 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    // SHOP-W4B6: the steps sit DIRECTLY on paper (no card) with the shell
+    // gutter side padding — paper elsewhere per the handoff surfaces map.
+    // Flag OFF = today's GlassCard + xl padding, byte-identical.
+    final stepCard = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: switch (_step) {
+        0 => _emailStep(str, scheme, tt),
+        1 => _codeStep(str, scheme, tt),
+        _ => _newPasswordStep(str, scheme, tt),
+      },
+    );
     return Scaffold(
       appBar: AdawyAppBar(title: str.forgotPasswordTitle),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: _shopIdentity
+              ? EdgeInsets.fromLTRB(
+                  ShopSpace.gutter(MediaQuery.sizeOf(context).width),
+                  AppSpacing.xl,
+                  ShopSpace.gutter(MediaQuery.sizeOf(context).width),
+                  AppSpacing.xl,
+                )
+              : const EdgeInsets.all(AppSpacing.xl),
           children: [
-            GlassCard(
-              highlight: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: switch (_step) {
-                  0 => _emailStep(str, scheme, tt),
-                  1 => _codeStep(str, scheme, tt),
-                  _ => _newPasswordStep(str, scheme, tt),
-                },
-              ),
-            ),
+            if (_shopIdentity) stepCard else GlassCard(highlight: true, child: stepCard),
           ],
         ),
       ),
@@ -184,11 +202,24 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   List<Widget> _emailStep(AppStrings str, ColorScheme scheme, TextTheme tt) => [
-    Text(str.forgotPasswordTitle, style: tt.titleMedium),
+    Text(
+      str.forgotPasswordTitle,
+      // SHOP-W4B6: identity step title (18/600) — flag OFF = today's style.
+      style: _shopIdentity
+          ? _identityText(context, ShopSurface.of(context), 18, weight: FontWeight.w600)
+          : tt.titleMedium,
+    ),
     const SizedBox(height: AppSpacing.xs),
     Text(
       str.forgotPasswordEmailHint,
-      style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+      style: _shopIdentity
+          ? _identityText(
+              context,
+              ShopSurface.of(context),
+              13,
+              color: ShopSurface.of(context).inkMuted,
+            )
+          : tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
     ),
     const SizedBox(height: AppSpacing.lg),
     TextField(
@@ -196,14 +227,18 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       keyboardType: TextInputType.emailAddress,
       textInputAction: TextInputAction.done,
       onSubmitted: (_) => _sendCode(),
-      decoration: InputDecoration(
-        labelText: str.email,
-        prefixIcon: const Icon(Icons.mail_rounded),
+      decoration: _identityFieldDeco(
+        context,
+        InputDecoration(
+          labelText: str.email,
+          prefixIcon: const Icon(Icons.mail_rounded),
+        ),
       ),
     ),
     const SizedBox(height: AppSpacing.lg),
     FilledButton(
       onPressed: _busy ? null : _sendCode,
+      style: _identityButtonStyle(),
       child: _busy
           ? const SizedBox(
               height: 20,
@@ -215,21 +250,31 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   ];
 
   List<Widget> _codeStep(AppStrings str, ColorScheme scheme, TextTheme tt) => [
-    Text(str.forgotPasswordTitle, style: tt.titleMedium),
+    Text(
+      str.forgotPasswordTitle,
+      // SHOP-W4B6: identity step title (18/600) — flag OFF = today's style.
+      style: _shopIdentity
+          ? _identityText(context, ShopSurface.of(context), 18, weight: FontWeight.w600)
+          : tt.titleMedium,
+    ),
     const SizedBox(height: AppSpacing.lg),
     TextField(
       controller: _code,
       keyboardType: TextInputType.number,
       textInputAction: TextInputAction.done,
       onSubmitted: (_) => _verifyCode(),
-      decoration: InputDecoration(
-        labelText: str.resetCodeHint,
-        prefixIcon: const Icon(Icons.password_rounded),
+      decoration: _identityFieldDeco(
+        context,
+        InputDecoration(
+          labelText: str.resetCodeHint,
+          prefixIcon: const Icon(Icons.password_rounded),
+        ),
       ),
     ),
     const SizedBox(height: AppSpacing.lg),
     FilledButton(
       onPressed: _busy ? null : _verifyCode,
+      style: _identityButtonStyle(),
       child: _busy
           ? const SizedBox(
               height: 20,
@@ -249,15 +294,24 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   ];
 
   List<Widget> _newPasswordStep(AppStrings str, ColorScheme scheme, TextTheme tt) => [
-    Text(str.newPasswordTitle, style: tt.titleMedium),
+    Text(
+      str.newPasswordTitle,
+      // SHOP-W4B6: identity step title (18/600) — flag OFF = today's style.
+      style: _shopIdentity
+          ? _identityText(context, ShopSurface.of(context), 18, weight: FontWeight.w600)
+          : tt.titleMedium,
+    ),
     const SizedBox(height: AppSpacing.lg),
     TextField(
       controller: _pass,
       obscureText: true,
       textInputAction: TextInputAction.next,
-      decoration: InputDecoration(
-        labelText: str.newPassword,
-        prefixIcon: const Icon(Icons.lock_rounded),
+      decoration: _identityFieldDeco(
+        context,
+        InputDecoration(
+          labelText: str.newPassword,
+          prefixIcon: const Icon(Icons.lock_rounded),
+        ),
       ),
     ),
     const SizedBox(height: AppSpacing.md),
@@ -266,14 +320,18 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       obscureText: true,
       textInputAction: TextInputAction.done,
       onSubmitted: (_) => _completeReset(),
-      decoration: InputDecoration(
-        labelText: str.confirmPassword,
-        prefixIcon: const Icon(Icons.lock_rounded),
+      decoration: _identityFieldDeco(
+        context,
+        InputDecoration(
+          labelText: str.confirmPassword,
+          prefixIcon: const Icon(Icons.lock_rounded),
+        ),
       ),
     ),
     const SizedBox(height: AppSpacing.lg),
     FilledButton(
       onPressed: _busy ? null : _completeReset,
+      style: _identityButtonStyle(),
       child: _busy
           ? const SizedBox(
               height: 20,
@@ -284,3 +342,54 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     ),
   ];
 }
+
+// ── SHOP-W4B6: identity helpers (SHOP_IDENTITY=true only) ──────────────────
+// §7.4/§8 theme contract restated per-widget so the auth forms keep their
+// identity geometry in non-theme harnesses too. Flag OFF every helper
+// returns its input untouched (byte-identical).
+
+/// SHOP-W4B6 identity text style — house twin of the W4B2/W4B3 helper.
+TextStyle _identityText(
+  BuildContext context,
+  ShopSurfaceColors c,
+  double size, {
+  bool mono = false,
+  FontWeight weight = FontWeight.w400,
+  Color? color,
+  double? height,
+}) => TextStyle(
+  fontFamily: mono
+      ? ShopFonts.mono
+      : Directionality.of(context) == TextDirection.rtl
+      ? ShopFonts.bodyArabic
+      : ShopFonts.bodyLatin,
+  fontSize: size,
+  fontWeight: weight,
+  height: height,
+  fontFeatures: mono ? const [FontFeature.tabularFigures()] : null,
+  color: color ?? c.ink,
+);
+
+/// Square 44 px field: 1 px lineControl border, 2 px ink focus.
+InputDecoration _identityFieldDeco(BuildContext context, InputDecoration base) {
+  if (!_shopIdentity) return base;
+  final c = ShopSurface.of(context);
+  OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
+    borderRadius: BorderRadius.zero,
+    borderSide: BorderSide(color: color, width: width),
+  );
+  return base.copyWith(
+    constraints: const BoxConstraints(minHeight: ShopSize.touchTarget),
+    border: edge(c.lineControl, 1),
+    enabledBorder: edge(c.lineControl, 1),
+    focusedBorder: edge(c.ink, 2),
+  );
+}
+
+/// Square 44 px primary button. Flag OFF = null (today's default style).
+ButtonStyle? _identityButtonStyle() => _shopIdentity
+    ? FilledButton.styleFrom(
+        minimumSize: const Size(0, ShopSize.touchTarget),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      )
+    : null;
