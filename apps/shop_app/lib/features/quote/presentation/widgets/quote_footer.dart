@@ -48,6 +48,9 @@ class _QuoteFooter extends StatelessWidget {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    // SHOP-W4B3: identity branch first — flag OFF falls through to today's
+    // GlassCard footer untouched (byte-identical rendering).
+    if (_shopIdentity) return _identityFooter(context);
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: GlassCard(
@@ -288,6 +291,274 @@ class _QuoteFooter extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             SizedBox(
               width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: sending ? null : onSend,
+                icon: sending
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.send_rounded),
+                label: Text(str.quoteSend),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── SHOP-W4B3: website-identity footer (SHOP_IDENTITY=true only) ─────────
+  //
+  // Mirror of the handoff README §9 screen 11 on the ShopSurface tokens:
+  // entry fields get square 1 px lineControl borders (focused = ink 2 px —
+  // the identity field contract), TOTAL renders mono 24 via W2's formatMoney
+  // (LATIN digits) with the currency AFTER the number (§11), the tier rides
+  // a bordered §8 tag, and the send CTA is a full-width 44 px primary
+  // (square, red — the identity FilledButton style) with the exact flag-off
+  // icon/spinner/label logic.
+  //
+  // Behavior is UNTOUCHED — pixels only: the same controllers, the same
+  // callbacks (onApplyCoupon/onSetCustomer/onSetDelivery/onSend), the same
+  // composed money strings ('72 ج.م', '-8 ج.م', '+15 ج.م' — number-only
+  // Latin via formatMoney + str.egp after), the same coupon X icon.
+  //
+  // MISSING LABELS (frozen l10n — rows SKIPPED, never hardcoded): the
+  // screen-11 "Send the request" TITLE block (str.quoteSend IS the CTA
+  // label — no separate title getter), the "No account needed…" sentence,
+  // the prices-note sentence, and the "N LINE(S)" eyebrow — no getters.
+  //
+  // AdawyCouponField has no decoration API — it rides the ambient theme
+  // (identity in production via app.dart's builder; default in the bare
+  // test harness). Validators: none exist today (no Form on this page) —
+  // unchanged by design (the W2 mobile-regex wiring is a legitimate skip).
+  Widget _identityFooter(BuildContext context) {
+    final str = context.str;
+    final c = ShopSurface.of(context);
+    OutlineInputBorder fieldBorder(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.zero,
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(border: Border.all(color: c.line)),
+        child: Column(
+          children: [
+            AdawyCouponField(
+              controller: couponCtrl,
+              status: cart.coupon != null
+                  ? CouponFieldStatus.applied
+                  : (couponRejected
+                        ? CouponFieldStatus.invalid
+                        : CouponFieldStatus.none),
+              onSubmitted: (code) => onApplyCoupon(code),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: RawAutocomplete<String>(
+                textEditingController: customerNameCtrl,
+                focusNode: customerNameFocus,
+                optionsBuilder: (v) {
+                  final t = v.text.trim();
+                  return [
+                    for (final n in recentCustomers)
+                      if (t.isEmpty || n.contains(t)) n,
+                  ].take(4);
+                },
+                onSelected: (n) {
+                  customerNameCtrl.text = n;
+                  onSetCustomer();
+                },
+                fieldViewBuilder: (context, ctrl, focus, onFieldSubmitted) =>
+                    TextField(
+                      controller: ctrl,
+                      focusNode: focus,
+                      maxLength: maxDeliveryFieldLength,
+                      textInputAction: TextInputAction.next,
+                      onChanged: (_) => onSetCustomer(),
+                      decoration: InputDecoration(
+                        labelText: str.quoteCustomerName,
+                        isDense: true,
+                        border: fieldBorder(c.lineControl),
+                        enabledBorder: fieldBorder(c.lineControl),
+                        focusedBorder: fieldBorder(c.ink, 2),
+                      ),
+                    ),
+                optionsViewBuilder: (context, onSelected, options) => Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: Material(
+                    elevation: 4,
+                    borderRadius: BorderRadius.zero,
+                    // Docs pattern: bounded box, NOT
+                    // shrinkWrap/IntrinsicWidth — a ListView
+                    // cannot compute intrinsic dimensions.
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: 420,
+                        maxHeight: 220,
+                      ),
+                      child: ListView.builder(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.xs,
+                        ),
+                        itemCount: options.length,
+                        itemBuilder: (_, i) {
+                          final n = options.elementAt(i);
+                          return ListTile(
+                            dense: true,
+                            leading: const Icon(Icons.person_rounded),
+                            title: Text(
+                              n,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            onTap: () => onSelected(n),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            TextField(
+              controller: customerPhoneCtrl,
+              maxLength: maxDeliveryFieldLength,
+              keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => onSetCustomer(),
+              decoration: InputDecoration(
+                labelText: str.quoteCustomerPhone,
+                isDense: true,
+                border: fieldBorder(c.lineControl),
+                enabledBorder: fieldBorder(c.lineControl),
+                focusedBorder: fieldBorder(c.ink, 2),
+              ),
+            ),
+            // SHOP-CLOSE-LOOP: delivery draft entry — address + slot note
+            // ride the payload; both capped at the server's 280. No fee
+            // entry — no fee schedule exists client-side.
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: TextField(
+                controller: addressCtrl,
+                maxLength: maxDeliveryFieldLength,
+                maxLines: 2,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => onSetDelivery(),
+                decoration: InputDecoration(
+                  labelText: str.deliveryAddress,
+                  isDense: true,
+                  border: fieldBorder(c.lineControl),
+                  enabledBorder: fieldBorder(c.lineControl),
+                  focusedBorder: fieldBorder(c.ink, 2),
+                ),
+              ),
+            ),
+            TextField(
+              controller: slotCtrl,
+              maxLength: maxDeliveryFieldLength,
+              maxLines: 2,
+              textInputAction: TextInputAction.done,
+              onChanged: (_) => onSetDelivery(),
+              decoration: InputDecoration(
+                labelText: str.deliverySlot,
+                isDense: true,
+                border: fieldBorder(c.lineControl),
+                enabledBorder: fieldBorder(c.lineControl),
+                focusedBorder: fieldBorder(c.ink, 2),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            // §9 screen 11: TOTAL (mono 24) — same Wrap recipe as the
+            // flag-off footer (spaceBetween, overflow-safe runs); the tier
+            // rides a bordered §8 tag with the SAME wholesale/retail copy.
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  str.total,
+                  style: _identityText(context, c, 14, weight: FontWeight.w600),
+                ),
+                _identityTag(context, wholesale ? str.wholesale : str.retail),
+                Text(
+                  '${formatMoney(cart.payable(strategy))} ${str.egp}',
+                  style: _identityText(
+                    context,
+                    c,
+                    24,
+                    mono: true,
+                    weight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+            // SHOP-CLIENT task 1: the applied coupon row — the CODE is the
+            // label; tapping the X reverts the total (same icon/tooltip).
+            if (cart.coupon != null && cart.discount(strategy) > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        cart.coupon!.code,
+                        style: _identityText(
+                          context,
+                          c,
+                          12,
+                          weight: FontWeight.w700,
+                          color: c.inkMuted,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '-${formatMoney(cart.discount(strategy))} ${str.egp}',
+                      style: _identityText(
+                        context,
+                        c,
+                        14,
+                        mono: true,
+                        weight: FontWeight.w500,
+                        color: c.signal,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: str.remove,
+                      icon: const Icon(Icons.cancel_outlined),
+                      onPressed: () => cubit.clearCoupon(),
+                    ),
+                  ],
+                ),
+              ),
+            // SHOP-CLIENT task 3: the delivery fee row (data-only).
+            if (cart.deliveryFee != null && cart.deliveryFee! > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Row(
+                  children: [
+                    const Spacer(),
+                    Text(
+                      '+${formatMoney(cart.deliveryFee!)} ${str.egp}',
+                      style: _identityText(context, c, 12, color: c.inkMuted),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: AppSpacing.sm),
+            // Full-width 44 px primary CTA (§8/§9 screen 11).
+            SizedBox(
+              width: double.infinity,
+              height: ShopSize.touchTarget,
               child: FilledButton.icon(
                 onPressed: sending ? null : onSend,
                 icon: sending
