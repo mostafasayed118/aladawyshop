@@ -18,6 +18,7 @@ import 'package:shop_app/features/account/presentation/pages/account_page.dart';
 import 'package:shop_app/features/account/presentation/pages/forgot_password_page.dart';
 import 'package:shop_app/features/account/presentation/pages/sign_up_page.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/features/catalog/presentation/pages/about_page.dart';
 import 'package:shop_app/features/catalog/presentation/pages/catalog_page.dart';
 import 'package:shop_app/features/catalog/presentation/pages/product_detail_page.dart';
 import 'package:shop_app/features/catalog/presentation/pages/scan_page.dart';
@@ -26,6 +27,7 @@ import 'package:shop_app/features/quote/presentation/pages/checkout_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.dart';
+import 'package:shop_app/features/quote/presentation/pages/thank_you_page.dart';
 import 'package:shop_app/features/account/presentation/cubit/passkeys_cubit.dart';
 import 'package:shop_app/features/account/presentation/pages/passkeys_page.dart';
 import 'package:shop_app/features/notifications/presentation/pages/notifications_page.dart';
@@ -282,6 +284,21 @@ GoRouter buildShopRouter(AuthCubit auth) => GoRouter(
               path: '/home/checkout',
               builder: (_, _) => const CheckoutPage(),
             ),
+            // SHOP-F2: the identity-native thank-you + about pages — same
+            // inert-route pattern: nothing links to them when the flag is
+            // OFF (thank-you's only navigator is the checkout success
+            // block; about's only entry is the account hub, flag ON).
+            // Args ride the query string (URI-encoded; the receipt uses a
+            // path param, but thank-you carries three optional values).
+            GoRoute(
+              path: '/home/thank-you',
+              builder: (_, s) => ThankYouPage(
+                quoteId: s.uri.queryParameters['id'] ?? '',
+                customerName: s.uri.queryParameters['name'],
+                customerPhone: s.uri.queryParameters['phone'],
+              ),
+            ),
+            GoRoute(path: '/home/about', builder: (_, _) => const AboutPage()),
             // CATALOG-UX round 3: barcode scan — pops back with the code string,
             // which the catalog search field adopts as its text.
             GoRoute(path: '/home/scan', builder: (_, _) => const ScanPage()),

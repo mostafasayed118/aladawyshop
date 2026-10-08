@@ -484,6 +484,14 @@ class _AccountPageState extends State<AccountPage> {
                       label: str.changePassword,
                       onTap: _changePassword,
                     ),
+                  // SHOP-F2: the identity About page — the hub body IS the
+                  // flag-ON branch, so the row needs no flag read of its
+                  // own (flag OFF renders the other body: no entry).
+                  _IdentityActionRow(
+                    icon: Icons.info_outline_rounded,
+                    label: str.aboutNav,
+                    onTap: () => context.push('/home/about'),
+                  ),
                 ],
               ),
             )

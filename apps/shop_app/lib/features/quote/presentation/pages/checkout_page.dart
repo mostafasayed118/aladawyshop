@@ -184,11 +184,16 @@ class _CheckoutPageState extends State<CheckoutPage> {
       final drainedBefore = (await _outbox.pendingCount()) == 0;
       _pendingQuoteId ??= const Uuid().v4();
       _mirrorDelivery(cart);
+      // SHOP-F2: captured BEFORE the submit — _clearFields() wipes the
+      // controllers below, and the thank-you page's counter-call sentence
+      // carries the same values the payload does.
+      final customerName = _blankNull(_nameCtrl.text);
+      final customerPhone = _blankNull(_mobileCtrl.text);
       final quoteId = await cart.submitQuote(
         wholesale: wholesale,
         quoteId: _pendingQuoteId,
-        customerName: _blankNull(_nameCtrl.text),
-        customerPhone: _blankNull(_mobileCtrl.text),
+        customerName: customerName,
+        customerPhone: customerPhone,
       );
       _pendingQuoteId = null;
       cart.clear();
@@ -201,19 +206,34 @@ class _CheckoutPageState extends State<CheckoutPage> {
       sync.syncAfterWrite();
       if (!mounted) return;
       final queued = !sync.state.online || !drainedBefore;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            queued ? context.str.quoteSentQueued : context.str.quoteSent,
+      if (queued) {
+        // QUEUED HONESTY (TASK 33-S2): an offline/undrained submit keeps
+        // today's queued-snackbar landing — the thank-you page promises a
+        // same-working-day call, which a queued submit cannot.
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.str.quoteSentQueued),
+            action: SnackBarAction(
+              label: context.str.shopQuoteReceiptTitle,
+              onPressed: () => context.push('/home/quotes/$quoteId'),
+            ),
           ),
-          // Same success handoff as the quote page — the local quote id
-          // opens the receipt (/home/quotes/:id).
-          action: SnackBarAction(
-            label: context.str.shopQuoteReceiptTitle,
-            onPressed: () => context.push('/home/quotes/$quoteId'),
-          ),
-        ),
-      );
+        );
+      } else {
+        // SHOP-F2: the identity thank-you landing (§9 'Thank you' row).
+        // No flag read here — THIS page is only reachable behind the flag
+        // (F1 caller gate), so flag-OFF submits never run this code.
+        context.push(
+          Uri(
+            path: '/home/thank-you',
+            queryParameters: {
+              'id': quoteId,
+              'name': ?customerName,
+              'phone': ?customerPhone,
+            },
+          ).toString(),
+        );
+      }
     } on QuoteVanishedException catch (e) {
       // S-15 G5 twin: auto-strip vanished codes, NO submit.
       for (final code in e.codes) {
