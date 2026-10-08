@@ -19,11 +19,22 @@ import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'package:shop_app/features/quote/services/quote_share.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/injection.dart';
+import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/theme/shop_identity_theme.dart';
+import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import '../widgets/quote_receipt_models.dart';
 
 export '../widgets/quote_receipt_models.dart';
 
 part '../widgets/quote_receipt_body.dart';
+
+/// SHOP-W4B5 identity gate — per-file read of the SAME dart-define as
+/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
+/// avoids dragging the app/router import graph into every widget).
+const bool _shopIdentity = bool.fromEnvironment(
+  'SHOP_IDENTITY',
+  defaultValue: false,
+);
 
 /// TASK SHOP-RECEIPT (audit option B — client-only): the receipt for one
 /// locally persisted quote. Reads ONLY local rows — quotes via
