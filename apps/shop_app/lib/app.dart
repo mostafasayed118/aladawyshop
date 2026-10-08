@@ -12,6 +12,18 @@ import 'features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'shared/auth/shop_auth_uid.dart';
 import 'shared/locale/locale_cubit.dart';
 import 'shared/routing/router.dart';
+import 'shared/theme/shop_identity_theme.dart';
+
+/// SHOP-W4A identity gate — OPT-IN via --dart-define=SHOP_IDENTITY=true.
+/// Precedent: PACK_USE_REMOTE_API. Swapping MaterialApp's theme restyles
+/// EVERY screen at once — too wide for one gated session with frozen tests —
+/// so the website identity ships as shop-owned code (shared/theme/) that
+/// stock builds never execute: compile-time const, default false → today's
+/// AppTheme path byte-identical. W4b flips screens one by one.
+const bool shopIdentity = bool.fromEnvironment(
+  'SHOP_IDENTITY',
+  defaultValue: false,
+);
 
 /// 2C-2 session-triggered start — resolves the FCM service ONLY behind a
 /// real Supabase session: false (demo gate / signed out) and a THROWN
@@ -102,8 +114,17 @@ class ShopApp extends StatelessWidget {
                 // through this root scope — it fires from the router before any
                 // page mounts.
                 scaffoldMessengerKey: rootScaffoldMessengerKey,
-                theme: AppTheme.light(),
+                // SHOP-W4A: flag ON → the website identity theme (shop-owned
+                // ShopTheme.build, isArabic follows the live locale) wrapped
+                // in ShopSurface.paper — exactly the handoff's usage comment.
+                // Flag OFF (default) → today's AppTheme, byte-identical.
+                theme: shopIdentity
+                    ? ShopTheme.build(isArabic: locale.languageCode == 'ar')
+                    : AppTheme.light(),
                 darkTheme: AppTheme.dark(),
+                builder: shopIdentity
+                    ? (context, child) => ShopSurface.paper(child: child!)
+                    : null,
                 locale: locale,
                 supportedLocales: const [Locale('ar'), Locale('en')],
                 localizationsDelegates: const [
