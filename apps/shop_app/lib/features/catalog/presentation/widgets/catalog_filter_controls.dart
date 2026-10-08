@@ -11,6 +11,8 @@ class _CatalogFilterPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // ── SHOP-W4B4: website-identity panel (SHOP_IDENTITY=true only) ───────
+    if (_shopIdentity) return _buildIdentity(context);
     return BlocBuilder<CatalogCubit, CatalogState>(
       builder: (context, s) {
         final cubit = context.read<CatalogCubit>();
@@ -22,6 +24,60 @@ class _CatalogFilterPanel extends StatelessWidget {
             selected: s.category,
             onPick: cubit.pickCategory,
             inPanel: inPanel,
+          ),
+        );
+      },
+    );
+  }
+
+  // ── SHOP-W4B4: website-identity filter panel (SHOP_IDENTITY=true only) ──
+  // §9-06 sheet anatomy: a rule-label eyebrow (1 px line above, mono 11/600,
+  // inkFaint) heading the category group. Only the PANEL placement carries
+  // it (drawer/sidebar) — the mobile inline row is the page-owned compact
+  // toolbar. Same BlocBuilder/state/callbacks — pixels only.
+  Widget _buildIdentity(BuildContext context) {
+    final c = ShopSurface.of(context);
+    final isAr = Directionality.of(context) == TextDirection.rtl;
+    final str = context.str;
+    return BlocBuilder<CatalogCubit, CatalogState>(
+      builder: (context, s) {
+        final cubit = context.read<CatalogCubit>();
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.only(top: 16),
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: c.line)),
+                ),
+                child: Text(
+                  isAr ? str.shopFilters : str.shopFilters.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: ShopFonts.mono,
+                    fontFamilyFallback: const [ShopFonts.bodyArabic],
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    height: 1,
+                    letterSpacing: isAr ? 0 : 1.98,
+                    color: c.inkFaint,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              _CategoryChips(
+                categories: s.categories,
+                counts: cubit.categoryCounts,
+                selected: s.category,
+                onPick: cubit.pickCategory,
+                inPanel: true,
+              ),
+            ],
           ),
         );
       },
@@ -73,6 +129,8 @@ class _CategoryChips extends StatelessWidget {
 
   Widget _chip(BuildContext context, String key, String label) {
     final scheme = Theme.of(context).colorScheme;
+    // ── SHOP-W4B4: website-identity chip (SHOP_IDENTITY=true only) ─────────
+    if (_shopIdentity) return _identityChip(context, key, label);
     final sel = selected == key;
     return Padding(
       // UX2: the panel's Wrap spaces the chips itself — the inline row's
@@ -86,6 +144,46 @@ class _CategoryChips extends StatelessWidget {
         materialTapTargetSize: MaterialTapTargetSize.padded,
         avatar: sel
             ? Icon(Icons.check_rounded, size: 14, color: scheme.onPrimary)
+            : null,
+        onSelected: (_) => onPick(key),
+      ),
+    );
+  }
+
+  // ── SHOP-W4B4: website-identity chip (SHOP_IDENTITY=true only) ──────────
+  // §8 option chip: square, 1 px line border, 12 px inkMuted label; selected
+  // = solid red (signal) with white (signalInk) text + check. 16×8 label
+  // padding per the handoff box anatomy. Same ChoiceChip type, same
+  // 'name (count)' label and onPick callback — pixels only.
+  Widget _identityChip(BuildContext context, String key, String label) {
+    final c = ShopSurface.of(context);
+    final isAr = Directionality.of(context) == TextDirection.rtl;
+    final bodyFamily = isAr ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
+    final sel = selected == key;
+    return Padding(
+      padding: inPanel ? EdgeInsets.zero : const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontFamily: bodyFamily,
+            fontSize: 12,
+            color: sel ? c.signalInk : c.inkMuted,
+          ),
+        ),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        selected: sel,
+        showCheckmark: false,
+        // R3 a11y: same padded tap target as the flag-off chip.
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        side: BorderSide(color: sel ? c.signal : c.line),
+        backgroundColor: c.surface,
+        selectedColor: c.signal,
+        avatar: sel
+            ? Icon(Icons.check_rounded, size: 14, color: c.signalInk)
             : null,
         onSelected: (_) => onPick(key),
       ),
@@ -106,6 +204,8 @@ class _SortBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final str = context.str;
     final tt = Theme.of(context).textTheme;
+    // ── SHOP-W4B4: website-identity sort (SHOP_IDENTITY=true only) ─────────
+    if (_shopIdentity) return _buildIdentity(context, str);
     String label(CatalogSort s) => switch (s) {
       CatalogSort.defaultOrder => str.sortDefault,
       CatalogSort.priceAsc => str.sortPriceAsc,
@@ -130,6 +230,58 @@ class _SortBar extends StatelessWidget {
           style: TextButton.styleFrom(
             foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
             textStyle: tt.labelLarge,
+          ),
+          icon: const Icon(Icons.sort_rounded, size: 18),
+          label: Text(label(sort)),
+        ),
+      ),
+    );
+  }
+
+  // ── SHOP-W4B4: website-identity sort (SHOP_IDENTITY=true only) ──────────
+  // §9-05 toolbar sort select: muted body 14/500 label + 18 sort icon;
+  // menu items body 14 ink, the picked one check-tinted signal red. Same
+  // MenuAnchor, same items, same onPick — pixels only.
+  Widget _buildIdentity(BuildContext context, AppStrings str) {
+    final c = ShopSurface.of(context);
+    final isAr = Directionality.of(context) == TextDirection.rtl;
+    final bodyFamily = isAr ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
+    String label(CatalogSort s) => switch (s) {
+      CatalogSort.defaultOrder => str.sortDefault,
+      CatalogSort.priceAsc => str.sortPriceAsc,
+      CatalogSort.priceDesc => str.sortPriceDesc,
+      CatalogSort.bestSellers => str.sortBestSellers,
+    };
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: MenuAnchor(
+        menuChildren: [
+          for (final s in CatalogSort.values)
+            MenuItemButton(
+              leadingIcon: s == sort
+                  ? Icon(Icons.check_rounded, size: 18, color: c.signal)
+                  : null,
+              onPressed: () => onPick(s),
+              child: Text(
+                label(s),
+                style: TextStyle(
+                  fontFamily: bodyFamily,
+                  fontSize: 14,
+                  color: c.ink,
+                ),
+              ),
+            ),
+        ],
+        builder: (context, controller, child) => TextButton.icon(
+          onPressed: controller.open,
+          style: TextButton.styleFrom(
+            foregroundColor: c.inkMuted,
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+            textStyle: TextStyle(
+              fontFamily: bodyFamily,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           icon: const Icon(Icons.sort_rounded, size: 18),
           label: Text(label(sort)),
