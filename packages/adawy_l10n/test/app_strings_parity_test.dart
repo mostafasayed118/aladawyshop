@@ -518,6 +518,23 @@ const _pinnedShopGetters = <String>{
   'cartClearAll',
   'cartCleared',
   'cartNoteHint',
+  // SHOP-F1 CHECKOUT (2026-10-08): 13 checkout-page getters joined,
+  // owner-granted append-only pin bump (104 -> 117). The page's
+  // checkoutLinesCount(int) is a parameterized METHOD — the net's
+  // documented blind spot, like draftRestored/quoteFloor.
+  'checkoutBusinessOptional',
+  'checkoutEmailOptional',
+  'checkoutGovernorate',
+  'checkoutInvalidMobile',
+  'checkoutMobile',
+  'checkoutName',
+  'checkoutNameLength',
+  'checkoutNotes',
+  'checkoutOrderSummary',
+  'checkoutPaymentCod',
+  'checkoutPaymentQuote',
+  'checkoutPlaceOrder',
+  'checkoutSelectGovernorate',
   'clearFilters',
   'coachScan',
   'copyQuoteId',
@@ -648,12 +665,15 @@ const _pinnedShopListGetters = <String>{'aiChips', 'qcChecks'};
   /// AUTH-CYCLE Task C (2026-10-08): 109 -> 112 — signUpCheckInbox (the
   /// needsEmailConfirmation state), verifyCode (reset code-step CTA) and
   /// fieldRequired (sign-up required-field validation) joined, owner-granted
-  /// append-only pin bump.
+  /// append-only pin bump. (SHOP-F1's 13 checkout getters belong to the SHOP
+  /// count below — this app count is unchanged by that wave.)
   const _pinnedCountAppStrings = 112;
 const _pinnedCountGroup = 88;
 const _pinnedCountPack = 141;
 const _pinnedCountPrint = 89;
-const _pinnedCountShop = 104;
+// SHOP-F1 CHECKOUT (2026-10-08): 104 -> 117 — 13 checkout-page getters
+// joined, owner-granted append-only pin bump (see _pinnedShopGetters).
+const _pinnedCountShop = 117;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -917,6 +937,32 @@ String _invoke(AppStrings s, String name) {
       return s.cartCleared;
     case 'cartNoteHint':
       return s.cartNoteHint;
+    case 'checkoutBusinessOptional':
+      return s.checkoutBusinessOptional;
+    case 'checkoutEmailOptional':
+      return s.checkoutEmailOptional;
+    case 'checkoutGovernorate':
+      return s.checkoutGovernorate;
+    case 'checkoutInvalidMobile':
+      return s.checkoutInvalidMobile;
+    case 'checkoutMobile':
+      return s.checkoutMobile;
+    case 'checkoutName':
+      return s.checkoutName;
+    case 'checkoutNameLength':
+      return s.checkoutNameLength;
+    case 'checkoutNotes':
+      return s.checkoutNotes;
+    case 'checkoutOrderSummary':
+      return s.checkoutOrderSummary;
+    case 'checkoutPaymentCod':
+      return s.checkoutPaymentCod;
+    case 'checkoutPaymentQuote':
+      return s.checkoutPaymentQuote;
+    case 'checkoutPlaceOrder':
+      return s.checkoutPlaceOrder;
+    case 'checkoutSelectGovernorate':
+      return s.checkoutSelectGovernorate;
     case 'clearFilters':
       return s.clearFilters;
     case 'coachDismiss':

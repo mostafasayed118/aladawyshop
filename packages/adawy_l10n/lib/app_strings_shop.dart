@@ -471,4 +471,34 @@ extension ShopStrings on AppStrings {
   // monthHeader; yesterday is the one date word the grouping needs that
   // no getter carried.
   String get shopNotifYesterday => isAr ? 'أمس' : 'Yesterday';
+
+  // ── SHOP-F1 CHECKOUT (append-only, handoff README §8 row 12) ──
+  // The identity checkout page's labels + validation copy. Reused instead
+  // of added: address label = str.deliveryAddress, total = str.total.
+  String get checkoutName => isAr ? 'اسمك' : 'Your name';
+  String get checkoutMobile => isAr ? 'رقم الموبايل' : 'Mobile number';
+  String get checkoutGovernorate => isAr ? 'المحافظة' : 'Governorate';
+  String get checkoutSelectGovernorate =>
+      isAr ? 'اختر المحافظة' : 'Select a governorate';
+  String get checkoutEmailOptional =>
+      isAr ? 'الإيميل (اختياري)' : 'Email (optional)';
+  String get checkoutBusinessOptional =>
+      isAr ? 'اسم النشاط التجاري (اختياري)' : 'Business name (optional)';
+  String get checkoutNotes => isAr ? 'ملاحظات الطلب' : 'Order notes';
+  String get checkoutOrderSummary => isAr ? 'ملخص الطلب' : 'Your order';
+  String get checkoutPaymentQuote =>
+      isAr ? 'طلب عرض سعر' : 'Request a quote';
+  String get checkoutPaymentCod =>
+      isAr ? 'الدفع عند الاستلام' : 'Cash on delivery';
+  String get checkoutPlaceOrder => isAr ? 'إتمام الطلب' : 'Place order';
+  String get checkoutInvalidMobile => isAr
+      ? 'رقم الموبايل غير صحيح — اكتب رقم مصري زي 01012345678'
+      : 'Invalid Egyptian mobile — e.g. 01012345678';
+  String get checkoutNameLength => isAr
+      ? 'الاسم لازم يكون من ٢ لـ ٨٠ حرفًا'
+      : 'Name must be 2–80 characters';
+
+  /// Summary lines count — the count is DATA (passed in), never a frozen
+  /// number (draftRestored precedent).
+  String checkoutLinesCount(int n) => isAr ? '$n أصناف' : '$n items';
 }
