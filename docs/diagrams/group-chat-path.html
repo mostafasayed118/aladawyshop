@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group Chat Path — Customer Send to Staff Review</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>Group Chat Path — Customer Send to Staff Review</h1>
+<p class="sub">Customer messages ride the designated edge function; staff triage follows the guarded status matrix.</p>
+<div class="howread"><h2>How to read</h2><ol><li>Time flows downward; red notes mark the customer send path.</li><li>Customers hold no direct insert policy, so the function is the only writer.</li><li>Closed is terminal on every client path; reopen needs the service role.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid participants: verified schema, function contract and client cache.</li><li>Red notes: customer send spine.</li><li>No UNCONFIRMED flows in this diagram.</li></ul></div>
+<div class="diagram"><div class="mermaid">sequenceDiagram
+participant Cust as CustomerUI
+participant Fn as ChatSendFn
+participant Msg as MessagesTable
+participant Pub as RealtimePub
+participant Staff as StaffUI
+participant Conv as Conversations
+Note over Cust,Fn: Primary path - customer send via function
+Cust->>Fn: POST body plus optional conversation id plus idempotency key
+Fn->>Fn: verify JWT plus membership plus closed terminal
+Fn->>Msg: service role insert of validated row
+Fn-->>Cust: 200 id plus server clock
+Msg-->>Pub: realtime publication
+Pub-->>Staff: live thread update
+Staff->>Conv: claim queued to active self only
+Staff->>Conv: requeue active to queued or close
+Note over Conv,Staff: closed is terminal reopen service role only
+Staff->>Fn: mode handoff ai human via fn only
+</div></div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>Customer send contract + error shapes</td><td><code>supabase/functions/chat-send/index.ts:1-30</code></td></tr><tr><td>Schema + status transition matrix + RLS</td><td><code>supabase/migrations/20261003000006_group_chat_schema.sql:1-40</code></td></tr><tr><td>Chat client data + cache + realtime dirs</td><td><code>apps/group_app/lib/features/chat/data/chat_cache.dart:1</code></td></tr><tr><td>Realtime client dependency</td><td><code>apps/group_app/pubspec.yaml:27</code></td></tr><tr><td>Gateway verify_jwt posture</td><td><code>supabase/config.toml:32-34</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from eb6990a305435c2e6489fbae7722918b42b46af0a. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print Quote Loop — Builder to Admin Console</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>Print Quote Loop — Builder to Admin Console</h1>
+<p class="sub">Print wizard through the versioned payload contract into the locked capture table and the admin console.</p>
+<div class="howread"><h2>How to read</h2><ol><li>Top-down is the guest submit flow; red marks the remote production path.</li><li>Payload v1 changes touch three places together, never one.</li><li>The capture table has zero direct policies; the function is the only writer.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid: verified pages, contracts, functions and policies.</li><li>Red edges: remote submit spine to the locked table.</li><li>No UNCONFIRMED flows in this diagram.</li></ul></div>
+<div class="diagram"><div class="mermaid">flowchart TD
+steps["Builder choice spec contact steps"]
+payload["Payload v1 contract builder"]
+pflag["Remote vs Mock seam"]
+pmock["MockPrintQuoteRepository"]
+premote["RemotePrintQuoteRepository POST"]
+pfn["print-quote fn client parity plus honeypot"]
+ptab["print_quotes capture PT refs zero policies"]
+plogin["Admin login"]
+prls["print_quotes_admin_select RLS"]
+plist["Admin list plus detail"]
+steps --> payload
+payload --> pflag
+pflag --> pmock
+pflag --> premote
+premote --> pfn
+pfn --> ptab
+ptab --> prls
+plogin --> prls
+prls --> plist
+linkStyle 0 stroke:#C0272D,stroke-width:3px
+linkStyle 1 stroke:#C0272D,stroke-width:3px
+linkStyle 3 stroke:#C0272D,stroke-width:3px
+linkStyle 4 stroke:#C0272D,stroke-width:3px
+linkStyle 5 stroke:#C0272D,stroke-width:3px
+</div></div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>Builder step shells</td><td><code>apps/print_app/lib/features/builder/presentation/steps/print_builder_steps.dart:10-45</code></td></tr><tr><td>Submit cubit</td><td><code>apps/print_app/lib/features/builder/presentation/cubit/print_quote_cubit.dart:10-65</code></td></tr><tr><td>Payload contract v1 builder</td><td><code>apps/print_app/lib/shared/domain/print_quote_payload.dart:17-18</code></td></tr><tr><td>Mock vs remote repositories</td><td><code>apps/print_app/lib/features/builder/data/print_quote_repository.dart:38-62</code></td></tr><tr><td>print-quote fn client-parity validation</td><td><code>supabase/functions/print-quote/index.ts:1-30</code></td></tr><tr><td>Capture posture zero policies + PT refs</td><td><code>supabase/migrations/20261006000012_print_quotes_capture.sql:1-20</code></td></tr><tr><td>Router branches + top-level admin</td><td><code>apps/print_app/lib/shared/routing/router.dart:35-80</code></td></tr><tr><td>Admin repository fetch with user JWT</td><td><code>apps/print_app/lib/features/admin/data/print_admin_repository.dart:89-123</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from eb6990a305435c2e6489fbae7722918b42b46af0a. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>

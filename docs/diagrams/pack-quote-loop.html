@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pack Quote Loop — Builder to Admin Console</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>Pack Quote Loop — Builder to Admin Console</h1>
+<p class="sub">Nine-step bag builder through mock or remote submit into the admin review console, plus the contact loop.</p>
+<div class="howread"><h2>How to read</h2><ol><li>Top-down is the guest submit flow; red marks the remote production path.</li><li>Mock vs remote is a build-time flag, never a runtime branch.</li><li>Admin reads its own company rows with a user JWT, never a shared secret.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid: verified pages, repositories, functions and policies.</li><li>Red edges: remote submit spine to the locked table.</li><li>No UNCONFIRMED flows in this diagram.</li></ul></div>
+<div class="diagram"><div class="mermaid">flowchart TD
+wiz["9 step PageView wizard cubit driven"]
+spec["Spec summary bottom sheet"]
+gate["PACK_USE_REMOTE_API flag"]
+mock["MockPackRepository 600ms PK ref"]
+success["Success view swap inside builder tab"]
+remote["RemotePackRepository POST snake case"]
+fn["pack-quote fn validate plus honeypot plus rate limit"]
+tbl["pack_quotes service_role write PK seq"]
+adminLogin["Admin login SupabaseAuth"]
+rls["pack_quotes_admin_select RLS"]
+list["Admin list plus detail sheet"]
+xlsx["xlsx export archive writer"]
+contact["Contact cubit submit"]
+cfn["pack-contact fn mock parity"]
+ctab["pack_contact_messages locked"]
+cadmin["Contact admin section"]
+wiz --> spec
+spec --> gate
+gate --> mock
+mock --> success
+gate --> remote
+remote --> fn
+fn --> tbl
+tbl --> rls
+adminLogin --> rls
+rls --> list
+list --> xlsx
+contact --> cfn
+cfn --> ctab
+ctab --> cadmin
+linkStyle 0 stroke:#C0272D,stroke-width:3px
+linkStyle 1 stroke:#C0272D,stroke-width:3px
+linkStyle 4 stroke:#C0272D,stroke-width:3px
+linkStyle 5 stroke:#C0272D,stroke-width:3px
+linkStyle 6 stroke:#C0272D,stroke-width:3px
+</div></div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>9 wizard steps + view swap ruling</td><td><code>AGENTS.md:45-55</code></td></tr><tr><td>Wizard pages + step shells</td><td><code>apps/pack_app/lib/features/builder/presentation/pages/bag_builder_wizard.dart:1</code></td></tr><tr><td>Mock vs remote repositories + ref format</td><td><code>apps/pack_app/lib/features/builder/data/pack_repository.dart:31-45</code></td></tr><tr><td>Remote client route + reference key</td><td><code>apps/pack_app/lib/features/builder/data/pack_api_client.dart:10-20</code></td></tr><tr><td>pack-quote validate + rate limit + locked write</td><td><code>supabase/functions/pack-quote/index.ts:1-30</code></td></tr><tr><td>Router factory + branches + top-level admin</td><td><code>apps/pack_app/lib/shared/routing/router.dart:34-102</code></td></tr><tr><td>Admin RLS own-company select</td><td><code>supabase/migrations/20260930150000_pack_admin_rls.sql:1-20</code></td></tr><tr><td>Admin repository fetch with user JWT</td><td><code>apps/pack_app/lib/features/admin/data/pack_admin_repository.dart:105-141</code></td></tr><tr><td>xlsx export writer</td><td><code>apps/pack_app/lib/features/admin/export/data/archive_xlsx_writer.dart:14</code></td></tr><tr><td>Contact submit cubit</td><td><code>apps/pack_app/lib/features/contact/presentation/cubit/contact_cubit.dart:10-33</code></td></tr><tr><td>pack-contact mock-parity fn</td><td><code>supabase/functions/pack-contact/index.ts:1-30</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from eb6990a305435c2e6489fbae7722918b42b46af0a. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>

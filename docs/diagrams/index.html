@@ -42,7 +42,20 @@ th{background:var(--raised);}
 <div class="legend"><h2>Global legend</h2><ul><li><span class="sw" style="background:#C0272D"></span><b>Red</b> = primary path (user quote submit / boot).</li><li><span class="sw" style="background:#1D1D1D"></span><b>Ink boxes</b> = verified components.</li><li><span class="sw" style="background:#fff;border:1px dashed #888"></span><b>Grey dashed</b> = PLANNED or UNCONFIRMED, never built solid.</li><li><span class="sw" style="background:#F4F4F4;border:1px solid #DEDEDE"></span><b>Boundary nodes</b> = external services (Supabase, FCM).</li></ul></div>
 <div style="overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;margin-top:18px;"><div class="mermaid">flowchart LR
 idx[index] --> ws[workspace]
-idx --> ana[app-anatomy]</div></div>
+idx --> ana[app-anatomy]
+idx --> syn[sync-outbox]
+idx --> quo[quote-lifecycle]
+idx --> aut[auth-flow]
+idx --> rou[routing]
+idx --> dbm[database]
+idx --> cip[ci-push]
+idx --> idn[identity-system]
+idx --> ntf[notifications-pipeline]
+idx --> pak[pack-quote-loop]
+idx --> prt[print-quote-loop]
+idx --> cht[group-chat-path]
+idx --> cpn[coupon-verdicts]
+idx --> shf[catalog-shelf]</div></div>
 <div class="grid">
 <div class="card"><h3>1. Workspace</h3><p>Package to app dependency arrows from pubspecs plus Supabase and FCM boundaries.</p><a href="workspace.html">Open workspace.html</a></div>
 <div class="card"><h3>2. App Anatomy</h3><p>Shop app layers: main, app, injection, shared, data, features and packages per layer.</p><a href="app-anatomy.html">Open app-anatomy.html</a></div>
@@ -53,9 +66,15 @@ idx --> ana[app-anatomy]</div></div>
 <div class="card"><h3>7. Database</h3><p>Drift ERD plus Supabase tables and RPCs on one page with migration chain note.</p><a href="database.html">Open database.html</a></div>
 <div class="card"><h3>8. CI and Push</h3><p>Analyze to push gate order with ledger counts, pre-flight, push and ls-remote proof.</p><a href="ci-push.html">Open ci-push.html</a></div>
 <div class="card"><h3>9. Identity System</h3><p>Three surfaces, type scale, motion, flag contract, wave log and flip prerequisites.</p><a href="identity-system.html">Open identity-system.html</a></div>
+<div class="card"><h3>10. Notifications Pipeline</h3><p>Producer fan-out, per-minute send invoker, cache sync, realtime badge and FCM registration.</p><a href="notifications-pipeline.html">Open notifications-pipeline.html</a></div>
+<div class="card"><h3>11. Pack Quote Loop</h3><p>Nine-step builder through mock or remote submit into the admin review console.</p><a href="pack-quote-loop.html">Open pack-quote-loop.html</a></div>
+<div class="card"><h3>12. Print Quote Loop</h3><p>Print wizard through the versioned payload contract into the locked capture table.</p><a href="print-quote-loop.html">Open print-quote-loop.html</a></div>
+<div class="card"><h3>13. Group Chat Path</h3><p>Customer send via edge function and staff triage under the guarded status matrix.</p><a href="group-chat-path.html">Open group-chat-path.html</a></div>
+<div class="card"><h3>14. Coupon and Verdicts</h3><p>Server-owned coupon apply and batch verdict classification across three mirrors.</p><a href="coupon-verdicts.html">Open coupon-verdicts.html</a></div>
+<div class="card"><h3>15. Catalog Shelf</h3><p>Reviewed seed into Drift, pull merges, and the persisted-preference offline-first grid.</p><a href="catalog-shelf.html">Open catalog-shelf.html</a></div>
 </div>
-<details><summary>Source table (this index)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>Workspace members</td><td><code>pubspec.yaml:8-12</code></td></tr><tr><td>Shop deps (Supabase, FCM, realtime)</td><td><code>apps/shop_app/pubspec.yaml:12-52</code></td></tr><tr><td>Router factory + shell branches</td><td><code>apps/shop_app/lib/shared/routing/router.dart:146-346</code></td></tr><tr><td>HEAD pinned</td><td><code>git rev-parse HEAD = 2a23ca218808f9feff36301e1c244ac82aa8b06e</code></td></tr></table></details>
-<footer>Generated 2026-10-09 from 2a23ca218808f9feff36301e1c244ac82aa8b06e. Docs only; zero code changes.</footer>
+<details><summary>Source table (this index)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>Workspace members</td><td><code>pubspec.yaml:8-12</code></td></tr><tr><td>Shop deps (Supabase, FCM, realtime)</td><td><code>apps/shop_app/pubspec.yaml:12-52</code></td></tr><tr><td>Router factory + shell branches</td><td><code>apps/shop_app/lib/shared/routing/router.dart:146-346</code></td></tr><tr><td>HEAD pinned</td><td><code>git rev-parse HEAD = 2a23ca218808f9feff36301e1c244ac82aa8b06e</code></td></tr><tr><td>Notifications producer + send path</td><td><code>supabase/migrations/20261007000009_notify_quote_event_outbox_restore.sql:1-25</code></td></tr><tr><td>Pack remote client + admin console</td><td><code>apps/pack_app/lib/features/builder/data/pack_api_client.dart:10-20</code></td></tr><tr><td>Print payload contract v1</td><td><code>apps/print_app/lib/shared/domain/print_quote_payload.dart:17-18</code></td></tr><tr><td>Group chat status matrix</td><td><code>supabase/migrations/20261003000006_group_chat_schema.sql:1-40</code></td></tr><tr><td>Coupon + verdict three-mirror rule</td><td><code>AGENTS.md:484-496</code></td></tr><tr><td>Catalog seed 53 + applier + load</td><td><code>apps/shop_app/lib/data/database/seed.dart:190</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from eb6990a305435c2e6489fbae7722918b42b46af0a. Docs only; zero code changes.</footer>
 </div>
 </body>
 </html>

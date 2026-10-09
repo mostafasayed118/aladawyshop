@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notifications Pipeline — Sync, Realtime, FCM</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>Notifications Pipeline — Sync, Realtime, FCM</h1>
+<p class="sub">Producer fan-out to push outbox, per-minute send invoker, client cache sync, realtime badge and device registration.</p>
+<div class="howread"><h2>How to read</h2><ol><li>Time flows downward; red notes mark the server producer path.</li><li>The Drift cache is the single read model; the server stays the truth.</li><li>Read receipts are pessimistic: RPC first, cache stamp only on success.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid participants: verified classes, RPCs and functions.</li><li>Red notes: producer path from quote event to outbox row.</li><li>No UNCONFIRMED flows in this diagram.</li></ul></div>
+<div class="diagram"><div class="mermaid">sequenceDiagram
+participant Trig as ProducerTrigger
+participant NTab as NotificationsTable
+participant PBox as PushOutbox
+participant Cron as PgCronInvoker
+participant Send as SendPushFn
+participant FCM as FCMv1
+participant Dev as Device
+participant Cub as NotificationsCubit
+participant Rep as NotificationsRepo
+participant Tr as DioTransport
+participant Cache as DriftCache
+participant Sock as RealtimeSocket
+participant Reg as FcmRegService
+Note over Trig,PBox: Primary path - quote event fans out to push
+Trig->>NTab: insert notification row on quote event
+Trig->>PBox: fan out matching outbox row
+Cron->>Send: per minute POST with vault key
+Send->>PBox: claim pending rows
+Send->>FCM: deliver via HTTP v1
+FCM-->>Dev: push to registered token
+Cub->>Rep: load on boot and on center open
+Rep->>Tr: fetchRows with member JWT
+Tr-->>Rep: newest first rows
+Rep->>Cache: upsertAll mirror
+Sock-->>Cache: live inserts feed badge
+Cub->>Rep: markRead ids
+Rep->>Tr: mark read RPC first
+Tr-->>Rep: receipt ok
+Rep->>Cache: stamp read time on success only
+Reg->>Reg: start behind real session only
+Reg->>Dev: request permission alert badge sound
+Reg->>Tr: register token RPC
+Note over Reg,Dev: unregister on sign out best effort
+</div></div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>Producer fan-out trigger restores outbox write</td><td><code>supabase/migrations/20261007000009_notify_quote_event_outbox_restore.sql:1-25</code></td></tr><tr><td>Push outbox table + claim RPC</td><td><code>supabase/migrations/20261007000005_push_outbox.sql:1-12</code></td></tr><tr><td>Per-minute pg_cron + vault invoker</td><td><code>supabase/migrations/20261007000006_push_invoker_cron.sql:1-12</code></td></tr><tr><td>send-push claim + FCM v1 flow</td><td><code>supabase/functions/send-push/index.ts:1-30</code></td></tr><tr><td>Cubit load + refresh + realtime ensure</td><td><code>apps/shop_app/lib/features/notifications/presentation/cubit/notifications_cubit.dart:16-61</code></td></tr><tr><td>Repository sync + pessimistic receipt</td><td><code>apps/shop_app/lib/features/notifications/data/notifications_repository.dart:14-60</code></td></tr><tr><td>Realtime socket + service start</td><td><code>apps/shop_app/lib/features/notifications/data/realtime/notifications_realtime_socket.dart:9-62</code></td></tr><tr><td>Registration service session gate + start</td><td><code>apps/shop_app/lib/features/notifications/data/fcm_registration_service.dart:34-72</code></td></tr><tr><td>Register + unregister RPC paths</td><td><code>apps/shop_app/lib/features/notifications/data/fcm_token_transport.dart:20-42</code></td></tr><tr><td>DI wiring + boot load + session triggers</td><td><code>apps/shop_app/lib/injection.dart:264-327</code></td></tr><tr><td>Boot + sign-out registration triggers</td><td><code>apps/shop_app/lib/app.dart:33-55</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from eb6990a305435c2e6489fbae7722918b42b46af0a. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>

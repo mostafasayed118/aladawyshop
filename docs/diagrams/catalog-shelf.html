@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog Shelf — Seed to Offline-First Grid</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>Catalog Shelf — Seed to Offline-First Grid</h1>
+<p class="sub">Reviewed seed artifact into Drift, server pull merges, and the persisted-preference shelf experience.</p>
+<div class="howread"><h2>How to read</h2><ol><li>Top-down is data age: seed first, pulls merge later, cubit serves the UI.</li><li>Red marks the seed spine from artifact to rendered grid.</li><li>Prices re-resolve from the current shelf; nothing persists a price snapshot.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid: verified seed, mappers, cubit and widgets.</li><li>Red edges: seed to grid spine.</li><li>No UNCONFIRMED flows in this diagram.</li></ul></div>
+<div class="diagram"><div class="mermaid">flowchart TD
+json["products.json 53 rows reviewed artifact"]
+seed["seedSupplies first launch idempotent"]
+drift["Drift products tenant indexed"]
+pull["Products RPC pull since window"]
+applier["applyProductRecords merge"]
+cubit["CatalogCubit load persisted prefs"]
+filters["Search filter sort tier category voice"]
+grid["Grid plus detail plus most ordered"]
+images["Bundled webp asset per code plus fallback"]
+json --> seed
+seed --> drift
+pull --> applier
+applier --> drift
+drift --> cubit
+cubit --> filters
+filters --> grid
+drift --> images
+images --> grid
+linkStyle 0 stroke:#C0272D,stroke-width:3px
+linkStyle 1 stroke:#C0272D,stroke-width:3px
+linkStyle 4 stroke:#C0272D,stroke-width:3px
+linkStyle 5 stroke:#C0272D,stroke-width:3px
+linkStyle 6 stroke:#C0272D,stroke-width:3px
+</div></div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>53-row reviewed seed artifact + count pin</td><td><code>apps/shop_app/lib/data/database/seed.dart:11-24</code></td></tr><tr><td>seedSupplies idempotent first-launch fill</td><td><code>apps/shop_app/lib/data/database/seed.dart:190</code></td></tr><tr><td>Seed wiring in composition root</td><td><code>apps/shop_app/lib/injection.dart:181-184</code></td></tr><tr><td>Pull merge applier</td><td><code>apps/shop_app/lib/data/repositories/product_pull_mapper.dart:18</code></td></tr><tr><td>Cubit load + persisted pref stores</td><td><code>apps/shop_app/lib/features/catalog/presentation/cubit/catalog_cubit.dart:16-88</code></td></tr><tr><td>Voice search cubit seam</td><td><code>apps/shop_app/lib/features/catalog/presentation/cubit/voice_search_cubit.dart:13</code></td></tr><tr><td>Most-ordered orchestration seam</td><td><code>apps/shop_app/lib/injection.dart:210-211</code></td></tr><tr><td>Products table + shelf columns</td><td><code>apps/shop_app/lib/data/database/shop_tables.dart:13-91</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from eb6990a305435c2e6489fbae7722918b42b46af0a. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>

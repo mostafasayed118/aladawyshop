@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coupon and Verdicts — Apply to Terminal Park</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend,.toks{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>Coupon and Verdicts — Apply to Terminal Park</h1>
+<p class="sub">Server-owned coupon truth on the cart, then batch verdict classification across three mirrored classifiers.</p>
+<div class="howread"><h2>How to read</h2><ol><li>Left to right is the money path; red marks cart apply to batch verdict.</li><li>Any new FINAL token updates all three classifiers in one task.</li><li>FINAL parks terminally; anything else retries with backoff.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid: verified catalog, engine, dispatcher and classifiers.</li><li>Red edges: apply to verdict spine.</li><li>Dashed: token vocabulary feeding the classifiers.</li></ul></div>
+<div class="diagram"><div class="mermaid">flowchart LR
+cat["DioCouponCatalog fetch silent empty"]
+cart["CouponEngine validate apply"]
+submit["submitQuote enqueue"]
+batch["push_create_quote_batch v2 dispatcher"]
+create["create_quote writer frozen"]
+update["update_quote writer money frozen"]
+ts1["TS FINAL_ROW_ERROR regex"]
+ts2["TS CONTRACT_ROW_ERROR regex"]
+dart["Dart finalRowError mirror"]
+park["markFailedFinal terminal park"]
+retry["markFailed backoff retry"]
+toks["FINAL tokens list"]
+cat --> cart
+cart --> submit
+submit --> batch
+batch --> create
+batch --> update
+batch --> ts1
+batch --> ts2
+batch --> dart
+ts1 --> park
+ts2 --> park
+dart --> park
+batch --> retry
+toks -.-> ts1
+linkStyle 0 stroke:#C0272D,stroke-width:3px
+linkStyle 1 stroke:#C0272D,stroke-width:3px
+linkStyle 2 stroke:#C0272D,stroke-width:3px
+linkStyle 8 stroke:#C0272D,stroke-width:3px
+</div></div>
+<div class="toks"><b>FINAL token vocabulary (verified):</b> invalid_lines, unknown_product, invalid_coupon, invalid_delivery, company_mismatch, not_a_member, missing_key, invalid_row, invalid_customer, quote_not_editable, unsupported_type. Anything else is retryable; batch_failed collapses to retryable.</div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>Server coupon catalog fetch</td><td><code>apps/shop_app/lib/features/quote/services/coupon_catalog.dart:29-55</code></td></tr><tr><td>Coupon engine validate + apply</td><td><code>apps/shop_app/lib/features/quote/services/coupon_engine.dart:50</code></td></tr><tr><td>Submit + update_quote enqueue</td><td><code>apps/shop_app/lib/features/quote/services/quote_service.dart:136-372</code></td></tr><tr><td>Dispatcher v2 + v15 v16 verdict comments</td><td><code>supabase/functions/push_outbox_batch/index.ts:80-110</code></td></tr><tr><td>TS FINAL + CONTRACT regexes</td><td><code>supabase/functions/push_outbox_batch/index.ts:198-222</code></td></tr><tr><td>Dart finalRowError mirror + retryable</td><td><code>packages/adawy_core/lib/src/sync/sync_transport.dart:241-242</code></td></tr><tr><td>Three-mirror rule + legacy token set</td><td><code>AGENTS.md:484-496</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from eb6990a305435c2e6489fbae7722918b42b46af0a. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>
