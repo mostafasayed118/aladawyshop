@@ -1,0 +1,742 @@
+import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:shop_app/data/database/app_database.dart';
+import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/theme/shop_identity_theme.dart';
+import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+import 'package:shop_app/shared/theme/shop_identity_type.dart';
+
+part 'home_widgets.dart';
+
+/// §10 marquee tile: 112 px square at 70 % opacity, 1 px separators.
+const double _marqueeTile = 112;
+
+/// Rail cell width — the identity card's proportions at rail size.
+const double _railCellWidth = 200;
+
+/// SHOP-F3 HOME — the identity-native marketing home (handoff README §9-01
+/// + §8 components). No flag-off design exists for the page itself (nothing
+/// inside is flag-gated); its REACHABILITY is the router's job (SHOP-F3
+/// route commit: /home carries this page only when SHOP_IDENTITY is on).
+///
+/// Surface sequence (§2.3): red hero → black stats → white categories →
+/// black pricing-how → white bestseller rail → white trust → red closing
+/// CTA. Copy rides the home* getters (mined verbatim from the handoff l10n
+/// JSON); numbers are DATA (lines/categories counts via the CatalogCubit's
+/// existing allProducts() seam — TASK 34-P5, no new query) except the 24h
+/// stat, which is static copy per the brief.
+///
+/// W4B2 lesson (hero-tag pin): the rail cells are HOME-LOCAL and HEROLESS —
+/// the identity ProductCard embeds an unconditional Hero and lives outside
+/// this session's ownership, so the rail mirrors the card's visual anatomy
+/// without per-cell Heroes (related-shelf precedent, _RelatedShelf).
+class ShopHomePage extends StatefulWidget {
+  const ShopHomePage({super.key});
+
+  @override
+  State<ShopHomePage> createState() => _ShopHomePageState();
+}
+
+class _ShopHomePageState extends State<ShopHomePage> {
+  /// The identity bottom bar's slot (shop_shell.dart: 56 px bar + 1 px top
+  /// hairline) — subtracted so the hero fills full screen minus the header.
+  static const double _barSlot = 57;
+
+  /// TASK 34-P5 seam: the stats, category grid, rail and marquee all read
+  /// the ONE `allProducts()` future through the cubit (pages never touch
+  /// `sl<ProductRepository>` directly). Resolved once per page mount.
+  late final Future<List<Product>> _products =
+      context.read<CatalogCubit>().allProducts();
+
+  /// The hero's [How pricing works] anchor — ensureVisible target.
+  final GlobalKey _pricingKey = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    final isAr = Directionality.of(context) == TextDirection.rtl;
+    final mq = MediaQuery.of(context);
+    final type = ShopType(isArabic: isAr, screenWidth: mq.size.width);
+    return Scaffold(
+      appBar: AdawyAppBar(title: str.shopTitle),
+      body: AdawyContentWidth(
+        child: FutureBuilder<List<Product>>(
+          future: _products,
+          builder: (context, snap) {
+            final products = snap.data ?? const <Product>[];
+            // repo.all() orders bestsellers FIRST — the rail caps at 8 and
+            // the marquee leads with the same merchandising order.
+            final rail = products.where((p) => p.bestSeller).take(8).toList();
+            final marquee = products.take(16).toList();
+            return ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                _hero(context, type, mq, isAr, marquee),
+                _statsBand(context, type, mq, products),
+                _categoriesSection(context, type, mq, products),
+                _pricingBand(context, type, mq),
+                _railSection(context, type, mq, rail),
+                _trustSection(context, type, mq),
+                _closingCta(context, type, mq),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  // ── ① Red hero (§9-01): full screen minus header, watermark, marquee ──
+  Widget _hero(
+    BuildContext context,
+    ShopType type,
+    MediaQueryData mq,
+    bool isAr,
+    List<Product> marqueeProducts,
+  ) {
+    final str = context.str;
+    final c = ShopSurface.of(context);
+    return ShopSurface.brand(
+      // The ListView hands children unbounded height — IntrinsicHeight is
+      // what lets the Spacer resolve: the hero lays out at exactly
+      // max(minHeight, content), so the marquee pins to the band's bottom
+      // edge when the copy is shorter than the viewport.
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: mq.size.height -
+              mq.padding.top -
+              ShopSpace.headerHeight -
+              _barSlot -
+              mq.padding.bottom,
+        ),
+        child: IntrinsicHeight(
+          child: Stack(
+          children: [
+            _watermark(context, mq.size.width),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                ShopSpace.gutter(mq.size.width),
+                ShopSpace.section(mq.size.width),
+                ShopSpace.gutter(mq.size.width),
+                0,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isAr ? str.homeEyebrow : str.homeEyebrow.toUpperCase(),
+                    style: type.eyebrow.copyWith(color: c.inkFaint),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(str.homeHeadline, style: type.display),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(
+                    str.homeLead,
+                    style: type.body.copyWith(color: c.inkMuted),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  // §8: on red the primary inverts — WHITE fill, red label.
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: c.signal,
+                          foregroundColor: c.signalInk,
+                          minimumSize: const Size(0, ShopSize.touchTarget),
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.zero,
+                          ),
+                        ),
+                        onPressed: _openCatalog,
+                        child: _ctaLabel(context, str.homeBrowseCta, isAr),
+                      ),
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: c.ink,
+                          backgroundColor: Colors.transparent,
+                          side: BorderSide(color: c.lineControl),
+                          minimumSize: const Size(0, ShopSize.touchTarget),
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.zero,
+                          ),
+                        ),
+                        onPressed: () {
+                          final box = _pricingKey.currentContext;
+                          if (box == null) return;
+                          Scrollable.ensureVisible(box);
+                        },
+                        child: Text(str.homePricingCta),
+                      ),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.xl,
+                    ),
+                    child: Text(
+                      isAr ? str.homeScroll : str.homeScroll.toUpperCase(),
+                      style: type.eyebrow.copyWith(color: c.inkFaint),
+                    ),
+                  ),
+                  // The spacer pins the marquee to the hero's bottom edge
+                  // while the minHeight holds the full-screen band.
+                  const Spacer(),
+                ],
+              ),
+            ),
+            // The marquee rides the hero's bottom edge, full-bleed width.
+            PositionedDirectional(
+              bottom: 0,
+              start: 0,
+              end: 0,
+              child: _HeroMarquee(products: marqueeProducts),
+            ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The big faint mark bleeding off the inline-end edge (handoff
+  /// MarkWatermark: width*0.7 clamp 448, end −12 %, opacity 0.14). The kit
+  /// [AdawyLogo] is mark-only with no variant param — the shell's dark-theme
+  /// wrap keeps it legible on the red band at watermark opacity.
+  Widget _watermark(BuildContext context, double width) {
+    final size = (width * 0.7).clamp(0.0, 448.0);
+    return PositionedDirectional(
+      end: -size * 0.12,
+      top: 0,
+      bottom: 0,
+      child: IgnorePointer(
+        child: Center(
+          child: Opacity(
+            opacity: 0.14,
+            child: Theme(
+              data: ThemeData.dark(),
+              child: AdawyLogo(size: size),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _ctaLabel(BuildContext context, String label, bool isAr) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label),
+          const SizedBox(width: AppSpacing.sm),
+          Icon(
+            isAr ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
+            size: ShopSize.icon,
+          ),
+        ],
+      );
+
+  // ── ② Black stats band (§7 stats): 53 lines · 6 categories · 24h ──
+  Widget _statsBand(
+    BuildContext context,
+    ShopType type,
+    MediaQueryData mq,
+    List<Product> products,
+  ) {
+    final str = context.str;
+    final lines = products.length;
+    final cats = products.map((p) => p.category).toSet().length;
+    final stats = <(String, String)>[
+      ('$lines', str.homeStatLines),
+      ('$cats', str.homeStatCategories),
+      // 24h is static copy per the brief (the quote SLA, not a data point).
+      (str.homeStat24h, str.homeStatSameDay),
+    ];
+    return ShopSurface.field(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: ShopSpace.gutter(mq.size.width),
+          vertical: ShopSpace.section(mq.size.width),
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= ShopSpace.sm;
+            final blocks = [
+              for (final (value, label) in stats)
+                _statBlock(context, type, value, label),
+            ];
+            if (!wide) {
+              return Column(
+                children: [
+                  for (var i = 0; i < blocks.length; i++) ...[
+                    if (i > 0)
+                      Container(
+                        height: ShopSpace.hairline,
+                        color: ShopSurface.of(context).line,
+                      ),
+                    blocks[i],
+                  ],
+                ],
+              );
+            }
+            return IntrinsicHeight(
+              // stretch needs a BOUNDED height (ListView children are
+              // unbounded) — IntrinsicHeight sizes the row to its tallest
+              // block so the 1 px separators span it.
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < blocks.length; i++) ...[
+                    if (i > 0)
+                      Container(
+                        width: ShopSpace.hairline,
+                        color: ShopSurface.of(context).line,
+                      ),
+                    Expanded(child: blocks[i]),
+                  ],
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _statBlock(
+    BuildContext context,
+    ShopType type,
+    String value,
+    String label,
+  ) {
+    final c = ShopSurface.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(value, style: type.stat.copyWith(color: c.ink)),
+          const SizedBox(height: AppSpacing.sm),
+          Text(label, style: type.bodySm.copyWith(color: c.inkMuted)),
+        ],
+      ),
+    );
+  }
+
+  // ── ③ Categories (white): hairline grid from the loaded rows ──
+  Widget _categoriesSection(
+    BuildContext context,
+    ShopType type,
+    MediaQueryData mq,
+    List<Product> products,
+  ) {
+    final str = context.str;
+    // Distinct categories in the shelf's sorted order (the catalog filter
+    // chips' own order — state.categories sorts the same set), each with
+    // its row count and a representative bundled photo (first row of the
+    // category in repo order — bestsellers lead).
+    final counts = <String, int>{};
+    final image = <String, String>{};
+    for (final p in products) {
+      counts[p.category] = (counts[p.category] ?? 0) + 1;
+      image.putIfAbsent(p.category, () => p.imagePath);
+    }
+    final cats = counts.keys.toList()..sort();
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: ShopSpace.gutter(mq.size.width),
+        vertical: ShopSpace.section(mq.size.width),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            str.homeCategoriesEyebrow(cats.length),
+            style: type.eyebrow.copyWith(
+              color: ShopSurface.of(context).inkFaint,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(str.homeCategoriesHeadline, style: type.headline),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            str.homeCategoriesLead,
+            style: type.body.copyWith(
+              color: ShopSurface.of(context).inkMuted,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          _categoryGrid(context, mq, cats, counts, image),
+        ],
+      ),
+    );
+  }
+
+  /// §7.2 category grid: 1 col phone / 2 from sm / 3 from lg, cells sharing
+  /// 1 px `line` borders (§7.2 signature — every cell draws its end and
+  /// bottom border, the grid's first row draws the top).
+  Widget _categoryGrid(
+    BuildContext context,
+    MediaQueryData mq,
+    List<String> cats,
+    Map<String, int> counts,
+    Map<String, String> image,
+  ) {
+    final columns = mq.size.width >= ShopSpace.lg
+        ? 3
+        : (mq.size.width >= ShopSpace.sm ? 2 : 1);
+    // Cells draw their own end+bottom borders (§7.2) — NO separator
+    // widgets between cells/rows (each would double the line to 2 px).
+    // IntrinsicHeight bounds the row (stretch + unbounded ListView child
+    // would throw); the 4:3 photo makes every cell's intrinsic height
+    // width-driven, so rows stay uniform.
+    Widget row(List<String> cells, {bool top = false}) => IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < cells.length; i++)
+                Expanded(
+                  child: _CategoryCell(
+                    category: cells[i],
+                    count: counts[cells[i]] ?? 0,
+                    imagePath: image[cells[i]] ?? '',
+                    topRule: top,
+                    startRule: i == 0,
+                    onTap: _openCatalog,
+                  ),
+                ),
+            ],
+          ),
+        );
+    final rows = <Widget>[];
+    for (var i = 0; i < cats.length; i += columns) {
+      final chunk = cats.sublist(
+        i,
+        (i + columns) <= cats.length ? i + columns : cats.length,
+      );
+      // A short trailing row simply stretches its cells wider (Expanded) —
+      // never a duplicated cell.
+      rows.add(row(chunk, top: i == 0));
+    }
+    return Column(children: rows);
+  }
+
+  // ── ④ Black pricing-how: 4 mono-numbered steps (§9-01 ④) ──
+  Widget _pricingBand(BuildContext context, ShopType type, MediaQueryData mq) {
+    final str = context.str;
+    final steps = <(String, String)>[
+      (str.homeStep1Title, str.homeStep1Body),
+      (str.homeStep2Title, str.homeStep2Body),
+      (str.homeStep3Title, str.homeStep3Body),
+      (str.homeStep4Title, str.homeStep4Body),
+    ];
+    return ShopSurface.field(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: ShopSpace.gutter(mq.size.width),
+          vertical: ShopSpace.section(mq.size.width),
+        ),
+        child: Column(
+          key: _pricingKey,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(str.homePricingHeadline, style: type.headline),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              str.homePricingLead,
+              style: type.body.copyWith(
+                color: ShopSurface.of(context).inkMuted,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = constraints.maxWidth >= ShopSpace.md;
+                if (!wide) {
+                  return Column(
+                    children: [
+                      for (var i = 0; i < steps.length; i++)
+                        _step(context, type, i + 1, steps[i].$1, steps[i].$2),
+                    ],
+                  );
+                }
+                return Column(
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: _step(context, type, 1, steps[0].$1, steps[0].$2)),
+                        const SizedBox(width: AppSpacing.xl),
+                        Expanded(child: _step(context, type, 2, steps[1].$1, steps[1].$2)),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: _step(context, type, 3, steps[2].$1, steps[2].$2)),
+                        const SizedBox(width: AppSpacing.xl),
+                        Expanded(child: _step(context, type, 4, steps[3].$1, steps[3].$2)),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// One step: 1 px top rule, mono 01–04 (LATIN — the digits decision),
+  /// 18/600 title, 14 muted body (about page's serve-item anatomy).
+  Widget _step(
+    BuildContext context,
+    ShopType type,
+    int n,
+    String title,
+    String body,
+  ) {
+    final c = ShopSurface.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('0$n', style: type.eyebrow.copyWith(color: c.inkFaint)),
+          const SizedBox(height: AppSpacing.sm),
+          Text(title, style: type.stepTitle),
+          const SizedBox(height: AppSpacing.xs),
+          Text(body, style: type.bodySm.copyWith(color: c.inkMuted)),
+        ],
+      ),
+    );
+  }
+
+  // ── ⑤ Bestseller rail (white): ≤8 heroless cards + View all ──
+  Widget _railSection(
+    BuildContext context,
+    ShopType type,
+    MediaQueryData mq,
+    List<Product> rail,
+  ) {
+    final str = context.str;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: ShopSpace.section(mq.size.width)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: ShopSpace.gutter(mq.size.width),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  str.homeRailEyebrow,
+                  style: type.eyebrow.copyWith(
+                    color: ShopSurface.of(context).inkFaint,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(str.homeRailHeadline, style: type.headline),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          if (rail.isNotEmpty)
+            // TEST-ZONE: the marquee aside, this rail is static — but the
+            // identity cells are plain boxes; no ticker here. pumpAndSettle
+            // stays forbidden page-wide while the hero marquee runs.
+            SizedBox(
+              height: 320,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(
+                  horizontal: ShopSpace.gutter(mq.size.width),
+                ),
+                itemCount: rail.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(width: AppSpacing.sm),
+                itemBuilder: (context, i) => _RailCell(
+                  product: rail[i],
+                  width: _railCellWidth,
+                  onTap: () =>
+                      context.push('/home/product/${rail[i].code}'),
+                ),
+              ),
+            ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: ShopSpace.gutter(mq.size.width),
+              vertical: AppSpacing.lg,
+            ),
+            child: TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: ShopSurface.of(context).ink,
+              ),
+              onPressed: _openCatalog,
+              child: _ctaLabel(
+                context,
+                str.homeViewAll,
+                Directionality.of(context) == TextDirection.rtl,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── ⑥ Trust (white): 3 points with top rules ──
+  Widget _trustSection(
+    BuildContext context,
+    ShopType type,
+    MediaQueryData mq,
+  ) {
+    final str = context.str;
+    final points = <(String, String)>[
+      (str.homeTrust1Title, str.homeTrust1Body),
+      (str.homeTrust2Title, str.homeTrust2Body),
+      (str.homeTrust3Title, str.homeTrust3Body),
+    ];
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        ShopSpace.gutter(mq.size.width),
+        0,
+        ShopSpace.gutter(mq.size.width),
+        ShopSpace.section(mq.size.width),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            str.homeTrustEyebrow,
+            style: type.eyebrow.copyWith(
+              color: ShopSurface.of(context).inkFaint,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(str.homeTrustHeadline, style: type.headline),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            str.homeTrustLead,
+            style: type.body.copyWith(
+              color: ShopSurface.of(context).inkMuted,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= ShopSpace.sm;
+              if (!wide) {
+                return Column(
+                  children: [
+                    for (var i = 0; i < points.length; i++)
+                      _trustPoint(context, type, points[i].$1, points[i].$2),
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < points.length; i++) ...[
+                    if (i > 0) const SizedBox(width: AppSpacing.xl),
+                    Expanded(
+                      child: _trustPoint(
+                        context,
+                        type,
+                        points[i].$1,
+                        points[i].$2,
+                      ),
+                    ),
+                  ],
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _trustPoint(
+    BuildContext context,
+    ShopType type,
+    String title,
+    String body,
+  ) {
+    final c = ShopSurface.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: type.stepTitle),
+          const SizedBox(height: AppSpacing.xs),
+          Text(body, style: type.bodySm.copyWith(color: c.inkMuted)),
+        ],
+      ),
+    );
+  }
+
+  // ── ⑦ Red closing CTA (§9-01 ⑦): Build a quote. + [Open the catalogue] ──
+  Widget _closingCta(
+    BuildContext context,
+    ShopType type,
+    MediaQueryData mq,
+  ) {
+    final str = context.str;
+    final isAr = Directionality.of(context) == TextDirection.rtl;
+    final c = ShopSurface.of(context);
+    return ShopSurface.brand(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: ShopSpace.gutter(mq.size.width),
+          vertical: ShopSpace.section(mq.size.width),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(str.homeCtaHeadline, style: type.headline),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              str.homeCtaBody,
+              style: type.body.copyWith(color: c.inkMuted),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                // On red the primary inverts: WHITE fill, red label (§2.2).
+                backgroundColor: c.signal,
+                foregroundColor: c.signalInk,
+                minimumSize: const Size(0, ShopSize.touchTarget),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.zero,
+                ),
+              ),
+              onPressed: _openCatalog,
+              child: _ctaLabel(context, str.homeCtaButton, isAr),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Flag-ON navigation: the catalog lives at /home/catalog when this page
+  /// is reachable (the route exists only behind SHOP_IDENTITY — the page
+  /// itself is never built with the flag off).
+  void _openCatalog() => context.go('/home/catalog');
+}
