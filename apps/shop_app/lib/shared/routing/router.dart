@@ -20,6 +20,7 @@ import 'package:shop_app/features/account/presentation/pages/sign_up_page.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/pages/about_page.dart';
 import 'package:shop_app/features/catalog/presentation/pages/catalog_page.dart';
+import 'package:shop_app/features/catalog/presentation/pages/home_page.dart';
 import 'package:shop_app/features/catalog/presentation/pages/product_detail_page.dart';
 import 'package:shop_app/features/catalog/presentation/pages/scan_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/cart_page.dart';
@@ -33,6 +34,14 @@ import 'package:shop_app/features/account/presentation/pages/passkeys_page.dart'
 import 'package:shop_app/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:shop_app/features/sync/presentation/widgets/sync_bootstrap.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
+
+/// SHOP-F3 route gate — per-file read of the SAME dart-define as app.dart's
+/// `shopIdentity` (must mirror its defaultValue; a per-file const avoids the
+/// app↔router import cycle — shop_shell.dart/product_card.dart precedent).
+const bool _shopIdentity = bool.fromEnvironment(
+  'SHOP_IDENTITY',
+  defaultValue: false,
+);
 
 /// Auth-gated routes. Inter-layer navigation is `push` (Back works);
 /// the terminal biometric layer `go`es home, clearing the auth stack.
@@ -273,9 +282,27 @@ GoRouter buildShopRouter(AuthCubit auth) => GoRouter(
       branches: [
         // Branch 0 — the catalog scope: the old shell's routes VERBATIM
         // (paths unchanged for deep links).
+        //
+        // SHOP-F3: flag ON → /home is the identity MARKETING home and the
+        // catalog moves to /home/catalog. Flag OFF (default) → today's map
+        // VERBATIM: the compile-time const eliminates the other branch
+        // entirely, so the flag-off route list is byte-identical. The store
+        // tab needs no edit in either state — a StatefulShellBranch's
+        // initialLocation is its FIRST route (/home), which is exactly the
+        // marketing home when the flag is on.
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/home', builder: (_, _) => const ShopCatalogPage()),
+            if (_shopIdentity) ...[
+              GoRoute(path: '/home', builder: (_, _) => const ShopHomePage()),
+              GoRoute(
+                path: '/home/catalog',
+                builder: (_, _) => const ShopCatalogPage(),
+              ),
+            ] else
+              GoRoute(
+                path: '/home',
+                builder: (_, _) => const ShopCatalogPage(),
+              ),
             GoRoute(path: '/home/quote', builder: (_, _) => const QuotePage()),
             // SHOP-F1: the identity-native checkout — the page is launched
             // by the quote-page CTA ONLY when the SHOP_IDENTITY flag is ON
