@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace — Packages, Apps, External Services</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>Workspace — Packages vs Apps</h1>
+<p class="sub">Dependency arrows derived from member pubspecs; external services are boundary nodes.</p>
+<div class="howread"><h2>How to read</h2><ol><li>Arrows point from consumer to provider (app depends on package).</li><li>Red path marks the shop app primary dependency spine.</li><li>Boundary nodes are external: Supabase platform and FCM.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid boxes: verified workspace members.</li><li>Dashed boundary: external services, not in repo.</li><li>Red edges: shop_app primary spine.</li></ul></div>
+<div class="diagram"><div class="mermaid">flowchart LR
+subgraph PKG[packages]
+core[adawy_core 0.1.0]
+ui[adawy_ui 0.1.0]
+auth[adawy_auth 0.1.0]
+l10n[adawy_l10n 0.1.0]
+end
+subgraph APPS[apps]
+shop[shop_app 1.0.0]
+pack[pack_app 0.1.0]
+group[group_app 0.1.0]
+print[print_app 0.1.0]
+end
+subgraph EXT[external boundary]
+supa[(Supabase platform)]
+fcm[(FCM push)]
+end
+shop --> core
+shop --> ui
+shop --> auth
+shop --> l10n
+pack --> core
+pack --> ui
+pack --> l10n
+group --> core
+group --> ui
+group --> auth
+group --> l10n
+print --> core
+print --> ui
+print --> l10n
+auth --> core
+auth --> ui
+auth --> l10n
+ui --> l10n
+core -.-> supa
+shop -.-> fcm
+shop -.-> supa
+pack -.-> supa
+linkStyle 0 stroke:#C0272D,stroke-width:3px
+linkStyle 1 stroke:#C0272D,stroke-width:3px
+linkStyle 2 stroke:#C0272D,stroke-width:3px
+linkStyle 3 stroke:#C0272D,stroke-width:3px
+</div></div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>Workspace members glob</td><td><code>pubspec.yaml:8-12</code></td></tr><tr><td>shop_app deps on 4 packages + dio/go_router/drift</td><td><code>apps/shop_app/pubspec.yaml:17-29</code></td></tr><tr><td>shop FCM deps</td><td><code>apps/shop_app/pubspec.yaml:51-52</code></td></tr><tr><td>shop realtime client</td><td><code>apps/shop_app/pubspec.yaml:47</code></td></tr><tr><td>pack_app deps core/ui/l10n, no auth</td><td><code>apps/pack_app/pubspec.yaml:15-24</code></td></tr><tr><td>group_app deps all four packages</td><td><code>apps/group_app/pubspec.yaml:15-31</code></td></tr><tr><td>print_app deps core/ui/l10n, no auth</td><td><code>apps/print_app/pubspec.yaml:15-26</code></td></tr><tr><td>adawy_auth depends on core/ui/l10n</td><td><code>packages/adawy_auth/pubspec.yaml:14-18</code></td></tr><tr><td>adawy_ui depends on l10n</td><td><code>packages/adawy_ui/pubspec.yaml:17</code></td></tr><tr><td>Supabase endpoint wiring via config</td><td><code>apps/shop_app/lib/injection.dart:103-106</code></td></tr><tr><td>FCM service registration behind session</td><td><code>apps/shop_app/lib/injection.dart:320-327</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from 2a23ca218808f9feff36301e1c244ac82aa8b06e. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>

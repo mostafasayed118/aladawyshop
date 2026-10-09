@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database — Drift ERD plus Supabase</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+h2.sec{font-size:18px;margin:26px 0 8px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend,.note{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;margin-bottom:8px;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>Database — Drift ERD plus Supabase</h1>
+<p class="sub">Local Drift schema v15 and the server tables plus RPCs on one page.</p>
+<div class="howread"><h2>How to read</h2><ol><li>First diagram is the device database; second is the server surface.</li><li>Keys shown are the join and sync columns, not every column.</li><li>Migration note states the latest verified versions, read from source.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid relations: verified foreign keys and outbox links.</li><li>Red: primary quote write path (quotes to items to outbox).</li><li>Server diagram is PostgREST plus RPC, not a second Drift DB.</li></ul></div>
+<h2 class="sec">A. Device — Drift AppDatabase schema v15</h2>
+<div class="diagram"><div class="mermaid">erDiagram
+PRODUCTS ||--o{ QUOTE_ITEMS : "productId join by local id"
+QUOTES ||--o{ QUOTE_ITEMS : "quoteId FK"
+QUOTES ||--o{ SYNC_OUTBOX : "one outbox row per quote op"
+PRODUCTS {
+string id PK
+string companyId
+string code
+string category
+string categoryCode
+float retailPrice
+float wholesalePrice
+string imagePath
+string serverId
+int serverUpdatedAt
+string optionsJson
+}
+QUOTES {
+string id PK
+string companyId
+string status
+float totalRetail
+float totalWholesale
+string customerName
+string customerPhone
+string deliveryAddress
+string deliverySlot
+string serverId
+}
+QUOTE_ITEMS {
+string id PK
+string companyId
+string quoteId FK
+string productId
+int qty
+float priceSnapshot
+string note
+}
+CART_DRAFT {
+string code PK
+int qty
+string note
+}
+QUOTE_DRAFT {
+int id PK
+string couponCode
+string deliveryAddress
+string customerName
+string customerPhone
+}
+NOTIFICATIONS {
+string id PK
+string userId
+string type
+string payload
+int readAt
+int createdAt
+}
+SYNC_OUTBOX {
+string id PK
+string companyId
+string status
+string idempotencyKey
+string payload
+int retryCount
+}
+SYNC_META {
+string scope PK
+int lastPullAt
+string lastPullId
+}
+</div></div>
+<h2 class="sec">B. Server — Supabase tables and RPCs</h2>
+<div class="diagram"><div class="mermaid">erDiagram
+SERVER_QUOTES ||--o{ SERVER_QUOTE_ITEMS : "quote company FK"
+SERVER_QUOTES {
+uuid id PK
+text companyId
+text status
+numeric total
+text customerName
+text deliveryAddress
+}
+SERVER_PRODUCTS {
+uuid id PK
+text companyId
+text code
+numeric retailPrice
+}
+PUSH_BATCH_RPC {
+text type_create_quote
+text type_update_quote
+text verdict_per_row
+}
+PULL_RPC {
+text products_pull
+text quotes_postgrest_read
+text lifecycle_status_read
+}
+EDGE_FNS {
+text push_outbox_batch
+text pack_quote
+text pack_contact
+text print_quote
+text chat_send
+text send_push
+}
+SERVER_QUOTES ||--o{ PUSH_BATCH_RPC : "writes via batch dispatcher"
+SERVER_PRODUCTS ||--o{ PULL_RPC : "reads via pull transports"
+</div></div>
+<div class="note"><b>Migration-chain note:</b> Drift <b>schemaVersion 15</b> is latest (v15 adds products.optionsJson, nullable, no backfill). Latest Supabase migration on disk is <b>20261007000009_notify_quote_event_outbox_restore.sql</b> (APPLIED 2026-10-07, restores the push_outbox producer inside notify_quote_event). Versions read from source, never memory.</div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>Products columns + indexes</td><td><code>apps/shop_app/lib/data/database/shop_tables.dart:13-91</code></td></tr><tr><td>Quotes columns incl customer + delivery</td><td><code>apps/shop_app/lib/data/database/shop_tables.dart:99-130</code></td></tr><tr><td>CartDraft device-local codes only</td><td><code>apps/shop_app/lib/data/database/shop_tables.dart:141-153</code></td></tr><tr><td>QuoteDraft single-row quote-level draft</td><td><code>apps/shop_app/lib/data/database/shop_tables.dart:163-179</code></td></tr><tr><td>QuoteItems FK + note</td><td><code>apps/shop_app/lib/data/database/shop_tables.dart:185-204</code></td></tr><tr><td>Notifications cache mirror</td><td><code>apps/shop_app/lib/data/database/shop_tables.dart:219-243</code></td></tr><tr><td>Schema v15 + full version history</td><td><code>apps/shop_app/lib/data/database/app_database.dart:74-106</code></td></tr><tr><td>SyncOutbox idempotency + status</td><td><code>packages/adawy_core/lib/src/sync/sync_db.dart:21-42</code></td></tr><tr><td>SyncMeta composite cursor</td><td><code>packages/adawy_core/lib/src/sync/sync_db.dart:65-72</code></td></tr><tr><td>Status check server vocabulary</td><td><code>supabase/migrations/20261006000007_quotes_delivery_status.sql:34-35</code></td></tr><tr><td>Batch dispatcher create vs update verbs</td><td><code>apps/shop_app/lib/features/quote/services/quote_service.dart:350-372</code></td></tr><tr><td>Edge functions verify_jwt true x6</td><td><code>supabase/config.toml:12-35</code></td></tr><tr><td>Latest migration restores outbox producer</td><td><code>supabase/migrations/20261007000009_notify_quote_event_outbox_restore.sql:1-25</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from 2a23ca218808f9feff36301e1c244ac82aa8b06e. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>

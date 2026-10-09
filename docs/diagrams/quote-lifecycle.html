@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote Lifecycle — States and Transitions</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>Quote Lifecycle — States and Transitions</h1>
+<p class="sub">Local draft to outbox queue to server states, with retry, edit, reorder and read-only history paths.</p>
+<div class="howread"><h2>How to read</h2><ol><li>Red path is draft to queued to sent, the primary submit flow.</li><li>Outbox failed is terminal until the user retries from the receipt.</li><li>Dashed read arrows never mutate rows; they refresh badges only.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid states: verified status strings in code and migrations.</li><li>Red transitions: primary submit path.</li><li>Dashed arrows: read-only refresh (receipt and history).</li></ul></div>
+<div class="diagram"><div class="mermaid">stateDiagram-v2
+[*] --> draft: cart lines collected
+draft --> queued: submitQuote enqueues outbox row
+queued --> sent: batch ack maps server id
+queued --> failed: final verdict parks row
+failed --> queued: receipt retry via manualRetry
+sent --> sent: update_quote edit delivery fields
+sent --> confirmed: server read-back refresh
+confirmed --> ordered: server read-back refresh
+ordered --> cancelled: server read-back refresh
+sent --> cancelled: server read-back refresh
+draft --> draft: reorder rebuilds lines from history
+sent --> draft: reorder copies lines into new cart
+historyRead --> sent: history open refreshStatuses read-only
+receiptRead --> sent: receipt open refreshStatuses read-only
+</div></div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>Local status default draft</td><td><code>apps/shop_app/lib/data/database/shop_tables.dart:104</code></td></tr><tr><td>Server status check set</td><td><code>supabase/migrations/20261006000007_quotes_delivery_status.sql:34-35</code></td></tr><tr><td>Persistable read-back subset</td><td><code>apps/shop_app/lib/features/quote/services/quote_lifecycle_service.dart:1-12</code></td></tr><tr><td>Read-back refresh on history open</td><td><code>apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart:160</code></td></tr><tr><td>Lifecycle transport direct PostgREST GET</td><td><code>apps/shop_app/lib/features/quote/services/quote_lifecycle_transport.dart:1-40</code></td></tr><tr><td>submitQuote enqueue path</td><td><code>apps/shop_app/lib/features/quote/services/quote_service.dart:136-316</code></td></tr><tr><td>update_quote edit verb type field</td><td><code>apps/shop_app/lib/features/quote/services/quote_service.dart:350</code></td></tr><tr><td>Edit sheet only from synced sent receipt</td><td><code>apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart:198-199</code></td></tr><tr><td>Retry delegates to SyncCubit retryFailed</td><td><code>apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart:177-183</code></td></tr><tr><td>Reorder rebuilds lines helper</td><td><code>apps/shop_app/lib/features/quote/services/reorder.dart:16</code></td></tr><tr><td>Failed terminal until manualRetry</td><td><code>packages/adawy_core/lib/src/sync/sync_engine.dart:41</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from 2a23ca218808f9feff36301e1c244ac82aa8b06e. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>

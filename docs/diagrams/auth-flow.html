@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auth Flow — Server Grant plus Device Layers</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+.boundary{border:2px solid var(--accent);border-radius:10px;padding:10px 14px;margin:14px 0;background:#FFF5F5;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>Auth Flow — Server Grant plus Device Layers</h1>
+<p class="sub">Password grant and session restore on the server side; OTP, pattern, biometric and passkeys on the device side.</p>
+<div class="boundary"><b>Auth boundary:</b> everything above the line is <b>server authentication</b> (Supabase password grant + session restore). Everything below is <b>device privacy / screen-lock</b>, not server authentication. Genuine 2FA needs Supabase MFA, flagged as follow-up.</div>
+<div class="howread"><h2>How to read</h2><ol><li>Red path is login to OTP to pattern to biometric to home.</li><li>The boundary box separates server auth from device layers.</li><li>Admin RLS path reads company rows with the member JWT, never a PIN.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid: verified cubit states and pages.</li><li>Red edges: primary gate path.</li><li>Dashed: self-service and recovery branches.</li></ul></div>
+<div class="diagram"><div class="mermaid">flowchart TD
+login[LoginPage - password grant]
+otp[OtpPage - demo code gate]
+pset[PatternSetupPage - first run]
+plock[PatternLockPage - returning]
+bio[BiometricPage - terminal layer]
+home[Home - authenticated]
+restore[Boot restore - Supabase session check]
+passkey[Passkey ceremony - WebAuthn full session]
+forgot[ForgotPasswordPage - self service]
+signup[SignUpPage - self service]
+admin[Admin reads via RLS policy with member JWT]
+restore --> login
+login --> otp
+otp --> pset
+otp --> plock
+pset --> bio
+plock --> bio
+bio --> home
+passkey --> home
+login -.-> forgot
+login -.-> signup
+forgot -.-> login
+home --> admin
+linkStyle 1 stroke:#C0272D,stroke-width:3px
+linkStyle 2 stroke:#C0272D,stroke-width:3px
+linkStyle 4 stroke:#C0272D,stroke-width:3px
+linkStyle 6 stroke:#C0272D,stroke-width:3px
+</div></div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>Gate order password OTP pattern biometric</td><td><code>packages/adawy_auth/lib/src/cubit/auth_cubit.dart:1-120</code></td></tr><tr><td>AuthStatus enum 8 states</td><td><code>packages/adawy_auth/lib/src/cubit/auth_state.dart:1-60</code></td></tr><tr><td>Boot restore Supabase session only</td><td><code>packages/adawy_auth/lib/src/cubit/auth_cubit.dart:24-50</code></td></tr><tr><td>Login page routes + callbacks</td><td><code>apps/shop_app/lib/shared/routing/router.dart:151-168</code></td></tr><tr><td>OTP + pattern + biometric routes</td><td><code>apps/shop_app/lib/shared/routing/router.dart:169-191</code></td></tr><tr><td>Forgot + sign-up top-level routes</td><td><code>apps/shop_app/lib/shared/routing/router.dart:196-202</code></td></tr><tr><td>Device layers are screen-lock truth note</td><td><code>AGENTS.md:198-204</code></td></tr><tr><td>Passkey authenticator seam</td><td><code>packages/adawy_auth/lib/src/passkey/passkey_authenticator.dart:58-70</code></td></tr><tr><td>Passkey registration in injection</td><td><code>apps/shop_app/lib/injection.dart:77-88</code></td></tr><tr><td>Admin RLS select own-company rows</td><td><code>supabase/migrations/20260930150000_pack_admin_rls.sql:1-20</code></td></tr><tr><td>Session-dead hub re-runs restore</td><td><code>apps/shop_app/lib/injection.dart:374-380</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from 2a23ca218808f9feff36301e1c244ac82aa8b06e. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>

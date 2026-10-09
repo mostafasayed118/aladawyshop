@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Anatomy — shop_app Layers</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>App Anatomy — shop_app Layers</h1>
+<p class="sub">Boot order and layer ownership: main, app, injection, shared, data, features, packages.</p>
+<div class="howread"><h2>How to read</h2><ol><li>Top-down is boot order: main calls initDI then runs ShopApp.</li><li>Each layer box names the packages it consumes.</li><li>Red edges mark the primary boot and data path.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid: verified files and registrations.</li><li>Red: primary boot path main to shell.</li><li>No dashed nodes: all layers verified, nothing planned.</li></ul></div>
+<div class="diagram"><div class="mermaid">flowchart TD
+main[main.dart - window setup plus initDI plus runApp]
+app[app.dart ShopApp - providers plus theme switch plus router]
+di[injection.dart initDI - GetIt composition root]
+shared[shared - routing plus config plus auth-uid plus locale plus theme]
+data[data - AppDatabase plus repositories plus mappers]
+feat[features - catalog plus quote plus sync plus account plus notifications]
+pCore[(adawy_core - sync plus net plus storage)]
+pUI[(adawy_ui - theme plus shell plus widgets)]
+pAuth[(adawy_auth - AuthCubit plus pages)]
+pL10n[(adawy_l10n - strings)]
+main --> di
+di --> app
+app --> shared
+di --> data
+di --> feat
+shared --> pUI
+shared --> pL10n
+data --> pCore
+feat --> pCore
+feat --> pAuth
+feat --> pUI
+feat --> pL10n
+app --> pAuth
+app --> pUI
+linkStyle 0 stroke:#C0272D,stroke-width:3px
+linkStyle 1 stroke:#C0272D,stroke-width:3px
+linkStyle 3 stroke:#C0272D,stroke-width:3px
+</div></div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>main boot: initDI then runApp</td><td><code>apps/shop_app/lib/main.dart:10-33</code></td></tr><tr><td>ShopApp providers + theme switch + router</td><td><code>apps/shop_app/lib/app.dart:62-147</code></td></tr><tr><td>shopIdentity flag definition</td><td><code>apps/shop_app/lib/app.dart:23-26</code></td></tr><tr><td>Composition root tenant + registrations</td><td><code>apps/shop_app/lib/injection.dart:53-59</code></td></tr><tr><td>Supabase config resolve + Dio chain</td><td><code>apps/shop_app/lib/injection.dart:103-132</code></td></tr><tr><td>Sync + pull + quote + notification registrations</td><td><code>apps/shop_app/lib/injection.dart:134-327</code></td></tr><tr><td>Router factory + shell providers</td><td><code>apps/shop_app/lib/shared/routing/router.dart:146-272</code></td></tr><tr><td>Bottom nav shell 4 destinations</td><td><code>apps/shop_app/lib/shared/routing/shop_shell.dart:39-61</code></td></tr><tr><td>Database + repositories wiring</td><td><code>apps/shop_app/lib/injection.dart:173-208</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from 2a23ca218808f9feff36301e1c244ac82aa8b06e. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>

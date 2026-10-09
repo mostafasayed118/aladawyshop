@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing — Shell Branches and Route Tree</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>Routing — Shell Branches and Route Tree</h1>
+<p class="sub">Auth gate plus four shell branches; new identity routes are inert unless the flag is on.</p>
+<div class="howread"><h2>How to read</h2><ol><li>gateRedirect runs on every auth emit; restoring holds redirects.</li><li>Solid routes ship in stock builds; dashed routes need SHOP_IDENTITY=ON.</li><li>Inter-layer moves use push; tab switches use goBranch.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid: verified routes in the router factory.</li><li>Red: primary path from login to home catalog.</li><li>Dashed + SHOP_IDENTITY=ON: flag-gated identity routes.</li></ul></div>
+<div class="diagram"><div class="mermaid">flowchart TD
+gate{gateRedirect - restoring holds, public set, else login}
+loginR[/login/]
+otpR[/otp/]
+psetR[/pattern-setup/]
+plockR[/pattern-lock/]
+bioR[/biometric/]
+forgotR[/forgot-password/]
+signupR[/sign-up/]
+notifR[/notifications - top level push/]
+pkeyR[/account/passkeys - top level push/]
+shell[StatefulShell indexedStack]
+b0[Branch0 catalog scope]
+b1[Branch1 - /cart]
+b2[Branch2 - /invoices]
+b3[Branch3 - /account]
+homeR[/home/]
+quoteR[/home/quote/]
+checkoutR[/home/checkout SHOP_IDENTITY ON/]
+thanksR[/home/thank-you SHOP_IDENTITY ON/]
+aboutR[/home/about SHOP_IDENTITY ON/]
+scanR[/home/scan/]
+pdetailR[/home/product/:code/]
+histR[/home/quotes/]
+receiptR[/home/quotes/:id/]
+gate --> loginR
+loginR --> otpR
+otpR --> psetR
+otpR --> plockR
+psetR --> bioR
+plockR --> bioR
+bioR --> shell
+shell --> b0
+shell --> b1
+shell --> b2
+shell --> b3
+b0 --> homeR
+b0 --> quoteR
+b0 -.-> checkoutR
+b0 -.-> thanksR
+b0 -.-> aboutR
+b0 --> scanR
+b0 --> pdetailR
+b0 --> histR
+b0 --> receiptR
+linkStyle 7 stroke:#C0272D,stroke-width:3px
+linkStyle 22 stroke:#C0272D,stroke-width:3px
+</div></div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>gateRedirect pure decision + public set</td><td><code>apps/shop_app/lib/shared/routing/router.dart:121-144</code></td></tr><tr><td>Router factory + refresh on auth stream</td><td><code>apps/shop_app/lib/shared/routing/router.dart:146-150</code></td></tr><tr><td>Auth layer routes login OTP pattern biometric</td><td><code>apps/shop_app/lib/shared/routing/router.dart:151-191</code></td></tr><tr><td>Forgot + sign-up routes</td><td><code>apps/shop_app/lib/shared/routing/router.dart:196-202</code></td></tr><tr><td>Notifications top-level push</td><td><code>apps/shop_app/lib/shared/routing/router.dart:206-209</code></td></tr><tr><td>Passkeys top-level push page-scoped cubit</td><td><code>apps/shop_app/lib/shared/routing/router.dart:214-220</code></td></tr><tr><td>Shell providers cart + catalog + sync</td><td><code>apps/shop_app/lib/shared/routing/router.dart:221-272</code></td></tr><tr><td>Branch0 catalog scope routes</td><td><code>apps/shop_app/lib/shared/routing/router.dart:276-323</code></td></tr><tr><td>Checkout inert route flag ON</td><td><code>apps/shop_app/lib/shared/routing/router.dart:283-286</code></td></tr><tr><td>Thank-you + about inert routes flag ON</td><td><code>apps/shop_app/lib/shared/routing/router.dart:293-301</code></td></tr><tr><td>Scan + product detail + history + receipt</td><td><code>apps/shop_app/lib/shared/routing/router.dart:304-321</code></td></tr><tr><td>Cart + invoices + account branches</td><td><code>apps/shop_app/lib/shared/routing/router.dart:326-344</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from 2a23ca218808f9feff36301e1c244ac82aa8b06e. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>

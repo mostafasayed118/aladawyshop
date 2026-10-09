@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adawy Monorepo — System Design Diagram Gallery</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 20px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:18px 0;}
+.howread h2,.legend h2{font-size:14px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:18px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:18px;}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;}
+.card h3{margin:0 0 6px;font-size:17px;}
+.card p{margin:0 0 12px;color:var(--muted);font-size:14px;}
+.card a{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:600;font-size:14px;}
+.card a:hover{opacity:0.92;}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;}
+footer{margin-top:32px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+details{margin-top:18px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Adawy Monorepo — System Design Diagram Gallery</h1>
+<p class="sub">Source-verified architecture gallery for the Flutter monorepo (4 apps + 4 packages). Every box traces to code.</p>
+<div class="howread"><h2>How to read</h2><ol><li>Start with <b>workspace</b>, then <b>app-anatomy</b> for the shop app composition.</li><li>Solid shapes are verified in source; grey dashed shapes are <b>UNCONFIRMED</b> or <b>PLANNED</b>.</li><li>Each page carries its own source table; this index links all ten diagrams.</li></ol></div>
+<div class="legend"><h2>Global legend</h2><ul><li><span class="sw" style="background:#C0272D"></span><b>Red</b> = primary path (user quote submit / boot).</li><li><span class="sw" style="background:#1D1D1D"></span><b>Ink boxes</b> = verified components.</li><li><span class="sw" style="background:#fff;border:1px dashed #888"></span><b>Grey dashed</b> = PLANNED or UNCONFIRMED, never built solid.</li><li><span class="sw" style="background:#F4F4F4;border:1px solid #DEDEDE"></span><b>Boundary nodes</b> = external services (Supabase, FCM).</li></ul></div>
+<div style="overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;margin-top:18px;"><div class="mermaid">flowchart LR
+idx[index] --> ws[workspace]
+idx --> ana[app-anatomy]</div></div>
+<div class="grid">
+<div class="card"><h3>1. Workspace</h3><p>Package to app dependency arrows from pubspecs plus Supabase and FCM boundaries.</p><a href="workspace.html">Open workspace.html</a></div>
+<div class="card"><h3>2. App Anatomy</h3><p>Shop app layers: main, app, injection, shared, data, features and packages per layer.</p><a href="app-anatomy.html">Open app-anatomy.html</a></div>
+<div class="card"><h3>3. Sync Outbox</h3><p>Push batch and pull window sequence: cubit, outbox, batch RPC, ack, retry, cursor.</p><a href="sync-outbox.html">Open sync-outbox.html</a></div>
+<div class="card"><h3>4. Quote Lifecycle</h3><p>Quote states from draft to server read-back, plus edit, retry and reorder flows.</p><a href="quote-lifecycle.html">Open quote-lifecycle.html</a></div>
+<div class="card"><h3>5. Auth Flow</h3><p>Password grant, session restore, device layers, passkeys, admin RLS with boundary.</p><a href="auth-flow.html">Open auth-flow.html</a></div>
+<div class="card"><h3>6. Routing</h3><p>Shell branches and full route tree including checkout, thank-you, about and flag gates.</p><a href="routing.html">Open routing.html</a></div>
+<div class="card"><h3>7. Database</h3><p>Drift ERD plus Supabase tables and RPCs on one page with migration chain note.</p><a href="database.html">Open database.html</a></div>
+<div class="card"><h3>8. CI and Push</h3><p>Analyze to push gate order with ledger counts, pre-flight, push and ls-remote proof.</p><a href="ci-push.html">Open ci-push.html</a></div>
+<div class="card"><h3>9. Identity System</h3><p>Three surfaces, type scale, motion, flag contract, wave log and flip prerequisites.</p><a href="identity-system.html">Open identity-system.html</a></div>
+</div>
+<details><summary>Source table (this index)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>Workspace members</td><td><code>pubspec.yaml:8-12</code></td></tr><tr><td>Shop deps (Supabase, FCM, realtime)</td><td><code>apps/shop_app/pubspec.yaml:12-52</code></td></tr><tr><td>Router factory + shell branches</td><td><code>apps/shop_app/lib/shared/routing/router.dart:146-346</code></td></tr><tr><td>HEAD pinned</td><td><code>git rev-parse HEAD = 2a23ca218808f9feff36301e1c244ac82aa8b06e</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from 2a23ca218808f9feff36301e1c244ac82aa8b06e. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>

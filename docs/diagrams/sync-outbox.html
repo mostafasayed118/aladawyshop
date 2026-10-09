@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sync Outbox — Push and Pull Sequence</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>Sync Outbox — Push and Pull</h1>
+<p class="sub">Trigger-driven push with idempotency keys and terminal-failed handling, plus since-window pull with composite cursor.</p>
+<div class="howread"><h2>How to read</h2><ol><li>Time flows downward; red notes mark the primary submit path.</li><li>Boxes are participants; arrows are verified method calls.</li><li>Failed is terminal until the user retries; pull pages on since plus sinceId.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid participants: verified classes and functions.</li><li>Red notes: primary path (submit to ack).</li><li>No UNCONFIRMED flows in this diagram.</li></ul></div>
+<div class="diagram"><div class="mermaid">sequenceDiagram
+participant Cart as CartCubit slash QuoteService
+participant Outbox as OutboxService
+participant Engine as SyncEngine runPush
+participant Batch as push_outbox_batch fn
+participant Trans as DioSyncTransport
+participant Pull as PullEngine plus PullTransport
+Note over Cart,Batch: Primary path - submit to ack in red scope
+Cart->>Outbox: submitQuote writes quote + enqueue with idempotency key
+Outbox->>Engine: nextBatch pending only, batchSize 20, 48KB cap
+Engine->>Batch: POST batch body with per-row keys
+Batch-->>Trans: 200 per-row verdicts correlated BY key
+Trans-->>Engine: BatchRowOutcome ok or error plus retryable
+Engine->>Outbox: ack ok rows, markFailed retryable, markFailedFinal final
+Outbox-->>Cart: pending count stream updates badge
+Note over Outbox,Cart: failed is terminal until manualRetry resets to pending
+Cart->>Outbox: user taps retry - SyncCubit retryFailed - manualRetry
+Outbox->>Engine: row back to pending, retry_count zeroed, key unchanged
+Engine->>Batch: resend on next trigger with backoff 2s 8s 30s 5min
+Pull->>Pull: recover once at app open after auth
+Pull->>Pull: pullScope products then quotes with since window offset 0
+Pull->>Outbox: commit cursor updated_at plus id per page
+</div></div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>submitQuote + enqueue with key</td><td><code>apps/shop_app/lib/features/quote/services/quote_service.dart:136-316</code></td></tr><tr><td>update_quote second verb via batch</td><td><code>apps/shop_app/lib/features/quote/services/quote_service.dart:350-372</code></td></tr><tr><td>Engine batchSize 20 + 48KB + backoffs</td><td><code>packages/adawy_core/lib/src/sync/sync_engine.dart:67-93</code></td></tr><tr><td>runPush one batch per trigger + manualRetry</td><td><code>packages/adawy_core/lib/src/sync/sync_engine.dart:102-195</code></td></tr><tr><td>Outbox maxAttempts 10 + enqueue + nextBatch</td><td><code>packages/adawy_core/lib/src/sync/outbox_service.dart:24-166</code></td></tr><tr><td>markFailed vs markFailedFinal + manualRetry</td><td><code>packages/adawy_core/lib/src/sync/outbox_service.dart:207-285</code></td></tr><tr><td>OutboxStatus pending syncing failed acked</td><td><code>packages/adawy_core/lib/src/sync/sync_db.dart:12</code></td></tr><tr><td>Idempotency key unique column</td><td><code>packages/adawy_core/lib/src/sync/sync_db.dart:40</code></td></tr><tr><td>Composite cursor lastPullId</td><td><code>packages/adawy_core/lib/src/sync/sync_db.dart:72</code></td></tr><tr><td>Pull since + sinceId + offset params</td><td><code>packages/adawy_core/lib/src/sync/sync_pull.dart:49-105</code></td></tr><tr><td>Batch contract per-row verdicts by key</td><td><code>supabase/functions/push_outbox_batch/index.ts:1-30</code></td></tr><tr><td>BatchRowOutcome correlation by key</td><td><code>packages/adawy_core/lib/src/sync/sync_transport.dart:38-70</code></td></tr><tr><td>SyncCubit triggers recover + push + pulls</td><td><code>apps/shop_app/lib/features/sync/presentation/cubit/sync_cubit.dart:66-78</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from 2a23ca218808f9feff36301e1c244ac82aa8b06e. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity System — Surfaces, Type, Motion, Flag, Waves</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true});</script>
+<style>
+:root{--paper:#FFFFFF;--ink:#1D1D1D;--muted:#5B5B5B;--line:#DEDEDE;--accent:#C0272D;--raised:#F4F4F4;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-0.02em;}
+.sub{color:var(--muted);margin:0 0 16px;}
+h2.sec{font-size:18px;margin:26px 0 8px;}
+.howread{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.howread h2,.legend h2{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;color:var(--muted);}
+.howread ol{margin:0;padding-left:20px;}
+.legend,.box{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.legend ul{margin:0;padding-left:20px;}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;margin-bottom:8px;}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);font-weight:700;text-decoration:none;}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+summary{cursor:pointer;font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:var(--raised);}
+code{background:var(--raised);padding:1px 6px;border-radius:6px;font-size:13px;}
+footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">Back to gallery</a>
+<h1>Identity System — Surfaces, Type, Motion, Flag, Waves</h1>
+<p class="sub">Website identity behind the SHOP_IDENTITY flag: surfaces, type, motion, contract, wave log and flip gates.</p>
+<div class="howread"><h2>How to read</h2><ol><li>Surfaces are the three slot sets; widgets read the nearest surface.</li><li>Flag OFF keeps the stock theme byte-identical; flag ON swaps theme and shell.</li><li>Wave log lists landed SHAs; flip needs the Latin pin list first.</li></ol></div>
+<div class="legend"><h2>Legend</h2><ul><li>Solid: verified tokens, pages and routes.</li><li>Red: flag contract spine (define to theme to shell).</li><li>Dashed grey: PLANNED flip, not yet executed.</li></ul></div>
+<div class="diagram"><div class="mermaid">flowchart TD
+flag[SHOP_IDENTITY dart-define default false]
+themeB[ShopTheme.build - light only under flag]
+paperS[paper surface - white bg charcoal ink]
+fieldS[field surface - black bg white ink]
+brandS[brand surface - red bg white ink]
+slots[slots - ink muted faint line control strong surface raised signal]
+dispT[display 44 to 136 - hero]
+headT[headline 32 to 68 - sections]
+titleT[title 22 to 34 - product names]
+bodyT[body Cairo Tajawal Montserrat Inter]
+monoT[mono GeistMono Latin digits always]
+motionM[motion - colour 150 sheet 300 header 500 zoom 700 reveal 800]
+catalogW[catalog card grid shell]
+quoteW[quote lines total CTA]
+searchW[search header filter controls]
+histW[history receipt]
+acctW[account shell passkeys]
+checkW[checkout thank-you about]
+flipW[FLIP PLANNED - flip flag plus Latin pins plus full gates plus push]
+flag --> themeB
+themeB --> paperS
+themeB --> fieldS
+themeB --> brandS
+paperS --> slots
+fieldS --> slots
+brandS --> slots
+flag --> catalogW
+flag --> quoteW
+flag --> searchW
+flag --> histW
+flag --> acctW
+flag --> checkW
+checkW -.-> flipW
+linkStyle 0 stroke:#C0272D,stroke-width:3px
+linkStyle 1 stroke:#C0272D,stroke-width:3px
+</div></div>
+<div class="box"><b>Motion table (ShopMotion):</b> colour 150ms, sheet 300ms, header 500ms, imageZoom 700ms, reveal 800ms fade plus rise 18px, toastIn 350ms, toastOut 200ms, toastShort 4500ms, toastWithAction 8000ms, marqueeRun 46s. <b>Type:</b> display 44-136 w800, headline 32-68 w800, title 22-34; Latin Inter plus Montserrat, script Tajawal plus Cairo, codes GeistMono Latin digits; script gets zero letter-spacing. <b>Flag contract:</b> per-file const bool.fromEnvironment SHOP_IDENTITY default false; OFF path byte-identical; ON forces light theme with null darkTheme.</div>
+<div class="box"><b>Wave log (landed SHAs, oldest first):</b> 3271fc0 assets, 15ebe1a theme foundation, 48a4601 product card, ebc05ee catalog grid plus light-force, 21c5a7d product builder, cd9426c product total plus specs, e05c157 quote lines, 4dd037e quote total plus CTA, fb05e0d search header, b81f447 filter controls, ac6fac4 history, d39aaff receipt, 32e954f account, a005d91 shell, 1c3a927 checkout l10n, 64c023a checkout page, 2c1fb43 checkout route, 46d06d2 thank-you plus about l10n, e533d0f thank-you plus about pages, 2a23ca2 routes (HEAD). <b>Flip prerequisites (Latin pins):</b> Latin digits in prices and counts, square zero-radius surfaces, mono codes, light-only theme kept under OS dark mode; known flag-ON classes recorded in W4B1 to W4B5 close-outs stay open until the flip wave.</div>
+<details><summary>Source table (file:line per element group)</summary><table><tr><th>Element group</th><th>Source file:line</th></tr><tr><td>Flag definition default false</td><td><code>apps/shop_app/lib/app.dart:23-26</code></td></tr><tr><td>Theme switch + light-only dark null</td><td><code>apps/shop_app/lib/app.dart:121-132</code></td></tr><tr><td>Brand red constant</td><td><code>apps/shop_app/lib/shared/theme/shop_identity_tokens.dart:23</code></td></tr><tr><td>Surface slots 12 fields</td><td><code>apps/shop_app/lib/shared/theme/shop_identity_tokens.dart:29-80</code></td></tr><tr><td>Paper field brand slot values</td><td><code>apps/shop_app/lib/shared/theme/shop_identity_tokens.dart:81-130</code></td></tr><tr><td>Font families Latin + script + mono</td><td><code>apps/shop_app/lib/shared/theme/shop_identity_tokens.dart:132-140</code></td></tr><tr><td>Motion durations table</td><td><code>apps/shop_app/lib/shared/theme/shop_identity_tokens.dart:190-205</code></td></tr><tr><td>ShopSurface paper field brand</td><td><code>apps/shop_app/lib/shared/theme/shop_identity_theme.dart:20-50</code></td></tr><tr><td>Type scale display headline title</td><td><code>apps/shop_app/lib/shared/theme/shop_identity_type.dart:30-70</code></td></tr><tr><td>Shell identity bar flag read</td><td><code>apps/shop_app/lib/shared/routing/shop_shell.dart:14-17</code></td></tr><tr><td>Checkout + thank-you + about inert routes</td><td><code>apps/shop_app/lib/shared/routing/router.dart:283-301</code></td></tr><tr><td>Wave SHAs W1 to F2</td><td><code>git log --format=%h %s ebc05ee..2a23ca2</code></td></tr></table></details>
+<footer>Generated 2026-10-09 from 2a23ca218808f9feff36301e1c244ac82aa8b06e. Docs only; zero code changes.</footer>
+</div>
+</body>
+</html>
