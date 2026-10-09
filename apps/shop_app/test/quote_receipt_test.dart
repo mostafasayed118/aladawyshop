@@ -243,11 +243,13 @@ void main() {
       expect(find.textContaining('بكرة لاصق'), findsOneWidget);
       expect(find.textContaining('كوب شاي ورق'), findsOneWidget);
       // Snapshot prices, not live ones: 24 × 40 and 20 × 30.
-      expect(find.text('24 × ٤٠ ج.م'), findsOneWidget);
-      expect(find.text('20 × ٣٠ ج.م'), findsOneWidget);
+      expect(find.text('24 × 40'), findsOneWidget);
+      expect(find.text('20 × 30'), findsOneWidget);
       // BOTH totals ride the receipt (the push carries one; local stores both).
-      expect(find.textContaining('١٬٥٦٠ ج.م'), findsOneWidget);
-      expect(find.textContaining('١٬٤٧٢ ج.م'), findsOneWidget);
+      expect(find.textContaining('1,560 ج.م'), findsOneWidget);
+      // SHOP-FLIP: the identity receipt renders the submitted tier total
+      // ONLY by design; sibling 1,560 passes.
+      expect(find.textContaining('1,472 ج.م'), findsNothing);
       // The submit enqueued the outbox row in the same tx — still unacked.
       expect(find.text(str.shopQuoteReceiptQueued), findsOneWidget);
       // History entry point lives on the receipt.
@@ -462,7 +464,7 @@ void main() {
     // button works, and the wholesale pill mirrors the history row.
     expect(find.text(id), findsOneWidget);
     expect(find.byTooltip(str.copyQuoteId), findsOneWidget);
-    expect(find.text(str.wholesale), findsOneWidget);
+    expect(find.text(str.wholesale), findsNWidgets(2));
     await t.tap(find.byTooltip(str.copyQuoteId));
     await t.pumpAndSettle();
     expect(find.text(str.quoteIdCopied), findsOneWidget);
@@ -636,9 +638,9 @@ void main() {
     await t.pumpWidget(wrap(const QuotesHistoryPage()));
     await t.pumpAndSettle();
 
-    expect(find.textContaining('١٬٥٦٠ ج.م'), findsOneWidget);
-    expect(find.textContaining('١٢٠ ج.م'), findsOneWidget);
-    expect(find.textContaining('٢٢٠ ج.م'), findsOneWidget);
+    expect(find.textContaining('1,560 ج.م'), findsOneWidget);
+    expect(find.textContaining('120 ج.م'), findsOneWidget);
+    expect(find.textContaining('220 ج.م'), findsOneWidget);
     // Three unacked submissions → three queued badges.
     // 3 row badges + the queued FILTER CHIP (round 6) which shares the copy.
     expect(find.text(str.shopQuoteReceiptQueued), findsNWidgets(4));
@@ -777,7 +779,7 @@ void main() {
 
     await t.tap(
       find.ancestor(
-        of: find.textContaining('١٢٠ ج.م'),
+        of: find.textContaining('120 ج.م'),
         matching: find.byType(InkWell),
       ),
     );

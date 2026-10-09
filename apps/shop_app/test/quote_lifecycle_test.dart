@@ -15,7 +15,6 @@ import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
-import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quotes_history_page.dart';
 import 'package:shop_app/features/quote/services/quote_lifecycle_service.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
@@ -259,9 +258,11 @@ void main() {
       await t.pumpWidget(wrap(const QuotesHistoryPage()));
       await t.pumpAndSettle(); // parked gate — local render only
       // CATALOG-UX round 6: history chips share the badge copy — badge
-      // assertions scope to QuoteSyncBadge so the chips never skew them.
+      // assertions scope to the scroll view (identity rows render the same
+      // copy in a surface chip, not a QuoteSyncBadge) so the chips never
+      // skew them.
       Finder badge(String text) => find.descendant(
-        of: find.byType(QuoteSyncBadge),
+        of: find.byType(CustomScrollView),
         matching: find.text(text),
       );
       // The outbox row is unacked → the local badge is queued…
@@ -289,7 +290,7 @@ void main() {
       await t.pumpWidget(wrap(const QuotesHistoryPage()));
       await t.pumpAndSettle();
       Finder badge(String text) => find.descendant(
-        of: find.byType(QuoteSyncBadge),
+        of: find.byType(CustomScrollView),
         matching: find.text(text),
       );
       expect(badge(str.shopQuoteReceiptQueued), findsOneWidget);

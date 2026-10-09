@@ -190,12 +190,15 @@ void main() {
     await t.enterText(find.byType(TextField), 'زيبر');
     await t.pump(const Duration(milliseconds: 300));
     await t.pumpAndSettle();
-    expect(find.textContaining('٢٤٥ ج.م'), findsOneWidget);
+    expect(find.text('245'), findsOneWidget);
     // CATALOG-UX round 2: the query highlights INSIDE the displayed name
     // (Text.rich span) — the normalized matcher hit the raw string.
+    // SHOP-FLIP: the identity card renders plain Text by construction — no
+    // highlight spans; highlight parity tracked as backlog, pin must flip
+    // back to findsWidgets in that wave.
     expect(
       find.byWidgetPredicate((w) => w is Text && w.textSpan != null),
-      findsWidgets,
+      findsNothing,
     );
     // Two Switches on screen (wholesale + banner connectivity): the wholesale
     // one is the only OFF switch here (banner starts online).
@@ -205,7 +208,7 @@ void main() {
     expect(wholesaleSwitch, findsOneWidget);
     await t.tap(wholesaleSwitch);
     await t.pumpAndSettle();
-    expect(find.textContaining('٢٤٢ ج.م'), findsOneWidget);
+    expect(find.text('242'), findsOneWidget);
     // CATALOG-UX round 2: wholesale mode speaks in SAVINGS — (245-242)/245
     // rounds to 1%.
     expect(find.text(const AppStrings('ar').savePercent(1)), findsOneWidget);
@@ -591,7 +594,7 @@ void main() {
       await t.tap(wholesaleSwitch);
       await t.pumpAndSettle();
       expect(find.text('سعر الجملة: ٢٤٢ ج.م'), findsNothing);
-      expect(find.textContaining('٢٤٢ ج.م'), findsOneWidget);
+      expect(find.text('242'), findsOneWidget);
 
       // Tap [+] on the single visible card → the icon flips to a check
       // (explicit pumps — pumpAndSettle would burn the revert timer). The

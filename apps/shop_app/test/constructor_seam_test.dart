@@ -296,7 +296,7 @@ void main() {
       // from _FakeQuoteRepository.page / _FakeQuoteItemRepository.byQuotes.
       // The customer identity rides the row too (B10-1).
       expect(find.text('Q-SEAM-1'), findsOneWidget);
-      expect(find.textContaining('٢٠ ج.م'), findsOneWidget);
+      expect(find.textContaining('20 ج.م'), findsOneWidget);
       expect(find.textContaining('عميل سيم'), findsOneWidget);
       // The initState lifecycle refresh went through the injected fake.
       expect(lifecycle.calls, 1);
@@ -346,7 +346,7 @@ void main() {
       // line + the fake item's snapshot line ('2 × ١٠ ج.م').
       expect(find.text('Q-SEAM-2'), findsOneWidget);
       expect(find.textContaining('عميل استلام'), findsOneWidget);
-      expect(find.text('2 × ١٠ ج.م'), findsOneWidget);
+      expect(find.text('2 × 10'), findsOneWidget);
 
       await unmount(t);
     },

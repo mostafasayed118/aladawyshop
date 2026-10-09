@@ -113,7 +113,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.textContaining('بكرة لاصق'), findsOneWidget);
-    expect(find.textContaining('960'), findsOneWidget); // 24 × 40 retail
+    expect(find.textContaining('960'), findsNWidgets(2)); // 24 × 40 retail
 
     // B10-1: the two customer fields lengthen the footer — the send button
     // sits below the fold on the default test surface; scroll to it like a
@@ -183,13 +183,13 @@ void main() {
       await t.pumpAndSettle();
 
       // Retail is the default tier — the chip says so beside the total.
-      expect(find.text(const AppStrings('ar').retail), findsOneWidget);
+      expect(find.text(const AppStrings('ar').retail), findsNWidgets(2));
 
       // Flip the catalog switch (the single tier source) → the chip relabels.
       catalog.toggleWholesale(true);
       await t.pumpAndSettle();
       expect(find.text(const AppStrings('ar').retail), findsNothing);
-      expect(find.text(const AppStrings('ar').wholesale), findsOneWidget);
+      expect(find.text(const AppStrings('ar').wholesale), findsNWidgets(2));
       // Total reprices beside the relabeled chip (229: 24 × wholesale 38).
       expect(find.text('912 ج.م'), findsOneWidget);
 
@@ -474,7 +474,7 @@ void main() {
       final sync = buildSync(outbox);
 
       await pumpQuotePage(t, cart: cart, catalog: catalog, sync: sync);
-      expect(find.textContaining('#GHOST'), findsOneWidget);
+      expect(find.textContaining('GHOST'), findsOneWidget);
 
       // The page scrolls (2026-10-06 keyboard-fit fix) — with two lines the
       // footer's send button sits below the fold on the test surface; scroll
