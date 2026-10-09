@@ -1,0 +1,100 @@
+# TESTING — Gate Order, Frozen Ledger, Scoped Runs, Clocks, Worktrees, Goldens
+
+Purpose: Run the exact gate order, hold the frozen per-package ledger, and follow scoped-run, clock, worktree, and golden discipline.
+
+Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing compliance.
+
+## 1. Gate order (analyze, scoped, full)
+
+1. Resolve and link once per session from `E:\adawy_work\adawy_monorepo`:
+   ```powershell
+   flutter pub get
+   melos bootstrap
+   ```
+2. Run static analysis first; it must print zero issues:
+   ```powershell
+   flutter analyze --no-pub
+   melos run analyze
+   ```
+3. Run scoped tests for the touched scope (examples from wave close-outs):
+   ```powershell
+   flutter test test/shop_db_test.dart test/pricing_test.dart test/domain_boundary_test.dart
+   flutter test test/catalog_page_test.dart test/product_card_test.dart
+   ```
+4. Run the full suite once at the end:
+   ```powershell
+   melos run test
+   ```
+5. Run the SQL drift gate for any migration touching a protected RPC:
+   ```powershell
+   melos run check:sql
+   ```
+6. CI enforces the same trio on every PR and push to `master` (gitleaks, SDK 3.47.5, melos 8.9.0, resolve, bootstrap, analyze, test).
+
+## 2. Frozen ledger table (copy from the latest push-window close-out, cited)
+
+Source: `E:\adawy_work\docs\remediation-plan.md`, entry `2026-10-08 — BIG PUSH close-out: 10 identity commits PUSHED` (gates fresh in-window, `melos test` exit 0).
+
+| Package | Count |
+|---|---|
+| `adawy_l10n` | 4 |
+| `adawy_auth` | 78 |
+| `adawy_core` | 159 |
+| `adawy_ui` | 88 |
+| `print_app` | 92 |
+| `pack_app` | 187 |
+| `group_app` | 216 |
+| `shop_app` | 399 |
+| Total | 1223 |
+
+Rule: the ledger is frozen. A run that does not match exactly stops the session; do not edit tests to force green. Post-push waves (SHOP-F1/F2, 6 commits, unpushed at close-out time) do not move this baseline until the next PM-gated push window re-runs full gates.
+
+## 3. Scoped-run discipline
+
+1. Kill stale Dart processes before a retry when the run dies with a native-assets/DLL lock message; delete the affected package `build/` dir, rerun once, and disclose it.
+2. Prefer per-file runs during iteration; run the full suite once before the report.
+3. Set a tall viewport (`1170x6300 @ dpr 3`) when asserting built item counts; the default surface is tiny and `ListView`/`GridView` are lazy. Never use `pumpAndSettle` where a marquee ticker runs forever.
+4. After `enterText`, `pump` before tapping nav/submit (closures rebuild on frame flush). Scope duplicate-text finders with `find.descendant(of: find.byType(TheStepWidget), ...)`; tap duplicate labels by icon or card-descendant finder.
+5. Scope `tester.state` precisely in scrollable trees; never rely on `.last`/single-match where slivers add extra `Scrollable`s.
+6. `http_mock_adapter` matches `RequestOptions.path` exactly; absolute-URL posts need a `RegExp` route, and embedded grant queries are pinned via the POST body.
+
+## 4. FakeAsync and clock rules
+
+1. `getTemporaryDirectory()` (path_provider) inside `testWidgets` FakeAsync never completes when unhandled; mock the channel explicitly and clear it in `addTearDown`, letting the helper catch and return the assertable fallback.
+2. `Clipboard.setData` is likewise unmocked under FakeAsync; the app pattern is fire-and-forget (`unawaited`) with the confirmation snackbar shown immediately.
+3. Animated transitions (`PageView.animateToPage`) need a double pump (`pump(50)` + `pump(300)`); a ticker counts from its first frame. Keep count-up/polish animations deterministic (one shared controller, no per-stat timers) and pin reduced-motion to the end value.
+4. Drift `createdAt` is epoch-ms int; convert with `DateTime.fromMillisecondsSinceEpoch` before date comparison. Restart tests use a FILE database in `systemTemp` with `await db.close()` before reopen; memory databases prove nothing across restarts.
+5. Resolve the `drift`/`matcher` `isNull` clash by dropping the `drift` import when the test does not need it.
+
+## 5. Worktree protocol for parallel test runs
+
+1. Confirm with the PM that no parallel session is active before starting; docs-only single-writer work lands directly on `master` in the main tree.
+2. Code/test waves use one worktree per wave under `E:\adawy_work\wt\` with disjoint file ownership and one active writer per scope; never run two writers on the same files.
+3. Pre-flight in the worktree is literal: `git rev-parse HEAD`, `git status --porcelain` empty, expected ahead-count. Any mismatch aborts the session with zero changes.
+4. Integrate by cherry-pick onto `master` in the brief's order; verify `git status --porcelain` empty and re-run the scoped gates on `master` after each pick.
+
+## 6. Golden-file policy
+
+1. Push-payload goldens pin the exact key set, snake_case names, value types, and the one-total convention via the REAL builder (`QuoteService` then `outbox.enqueue`); the fixture is `apps/shop_app/test/push_payload_golden_test.dart` against contract v16.
+2. CSV goldens assert through the PUBLIC builder (`buildQuotesCsv`) with a comma+quote cell for RFC-4180 escaping; never mirror the private `_csvCell` helper in the test.
+3. Payload-quote parity: golden values ride the seeded money path on `NativeDatabase.memory()` with the real supplies seed. Any shop push-payload change ships the TS contract comment + Dart builder + golden fixture + version bump in ONE commit.
+
+## Source index
+
+| Fact | Source |
+|---|---|
+| Commands analyze/test/codegen/check:sql | `AGENTS.md:296-304`, `pubspec.yaml:20-36` |
+| CI trio + SDK + melos | `.github/workflows/ci.yml:32-53` |
+| Frozen ledger 4/78/159/88/92/187/216/399 = 1223 | `E:\adawy_work\docs\remediation-plan.md` (2026-10-08 BIG PUSH close-out) |
+| Golden contract v16 + builder lines | `apps/shop_app/test/push_payload_golden_test.dart:11-28`, `apps/shop_app/lib/features/quote/services/quote_service.dart:234-267,346-358` |
+| CSV stable headers + RFC-4180 | `apps/shop_app/lib/features/quote/services/quote_csv.dart:11-26,63-71` |
+| Test-surface, pump, finder, adapter lessons | `AGENTS.md:166-187,376-400,414-431` |
+| FakeAsync channels, clocks, restart DB | `AGENTS.md:444-450,466-471,345-348` |
+| Worktree + cherry-pick precedent | `E:\adawy_work\docs\remediation-plan.md` (2026-10-08 SHOP-W1+W2 / W4B2 close-outs) |
+
+## Do NOT
+
+- Do NOT edit tests to make a red gate green; stop and report.
+- Do NOT use `pumpAndSettle` on ticking trees, `stash` to isolate failures, or `git add -A`.
+- Do NOT invent counts; every count cites the ledger or a named scoped run.
+- Do NOT run parallel writers on the same scope; confirm single-writer with the PM first.
