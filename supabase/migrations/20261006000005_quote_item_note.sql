@@ -18,7 +18,7 @@
 -- supabase/functions/_sql/canonical/push_create_quote.sql mirrors it).
 -- Security posture restated: SECURITY DEFINER explicit + pinned search_path
 -- + service_role-only EXECUTE + idempotent ON CONFLICT DO NOTHING.
--- NOT YET APPLIED — apply only in a PM-approved live window.
+-- APPLIED 20261006000005 — reconciled 2026-10-09.
 
 alter table quote_items
   add column if not exists note text;

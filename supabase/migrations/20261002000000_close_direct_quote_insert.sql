@@ -17,7 +17,7 @@
 -- reference = full backup 2026-09-30 OUTSIDE the repo (schema 22KB + data
 -- 32KB). Policy-only DDL — no data touched; reversible by re-creating the
 -- two policies from 20260929000000_schema.sql.
--- NOT YET APPLIED — needs a capable CLI token / dashboard run.
+-- APPLIED 20261002000000 — reconciled 2026-10-09.
 
 -- ── P0: no direct INSERT for any client role ───────────────────────────
 -- With no INSERT policy left, default-deny closes PostgREST writes entirely.

@@ -29,7 +29,7 @@
 -- live; the DROP+CREATE of the event trigger runs inside the migration
 -- transaction (no observable gap).
 --
--- NOT YET APPLIED — apply only in a PM-approved live window.
+-- APPLIED 20261006000003 — reconciled 2026-10-09.
 
 CREATE OR REPLACE FUNCTION public.rls_auto_enable()
  RETURNS event_trigger

@@ -40,7 +40,7 @@
 -- captured live 2026-09-30, evolved through CORE-SERVER/B10-1); all
 -- INVARIANT markers kept intact — `melos run check:sql` gates this.
 --
--- APPLIED/PENDING tombstone: PENDING (PM applies live later).
+-- APPLIED/PENDING tombstone: APPLIED 20261007000007 — reconciled 2026-10-09.
 
 alter table public.quotes add column if not exists tier text;
 

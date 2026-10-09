@@ -36,7 +36,7 @@
 -- Down-note: re-create each policy WITHOUT the (select ...) wrap
 -- (verbatim from the defining migrations listed above).
 --
--- NOT YET APPLIED — apply only in a PM-approved live window.
+-- APPLIED 20261006000002 — reconciled 2026-10-09.
 
 -- ── companies ─────────────────────────────────────────────────────────────
 drop policy if exists companies_read on public.companies;

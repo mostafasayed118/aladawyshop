@@ -23,7 +23,7 @@
 -- switch updates its locale — metadata refresh, same as user_id/
 -- company_id/platform/app).
 --
--- APPLIED/PENDING tombstone: PENDING (PM applies live later).
+-- APPLIED/PENDING tombstone: APPLIED 20261007000008 — reconciled 2026-10-09.
 
 alter table public.fcm_tokens
   add column if not exists locale text not null default 'en';

@@ -21,7 +21,7 @@
 --   pack_quotes(created_at)            — admin console list (ordered desc)
 --   pack_contact_messages(created_at)  — admin console list (ordered desc)
 --
--- NOT YET APPLIED — apply only in a PM-approved live window.
+-- APPLIED 20261005000000 — reconciled 2026-10-09.
 
 drop policy if exists quotes_owner_read on public.quotes;
 

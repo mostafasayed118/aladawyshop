@@ -15,7 +15,7 @@
 -- Security posture restated: SECURITY DEFINER (now explicit so fresh
 -- replays match the contract) + pinned search_path + service_role-only
 -- EXECUTE + idempotent ON CONFLICT DO NOTHING.
--- NOT YET APPLIED — apply only in a PM-approved live window.
+-- APPLIED 20261004000001 — reconciled 2026-10-09.
 
 alter table quotes
   add column if not exists user_id uuid references auth.users(id) on delete set null;

@@ -19,7 +19,7 @@
 -- all exist, so every statement below is a no-op except the byte-equivalent
 -- policy re-CREATE.
 --
--- NOT YET APPLIED — apply only in a PM-approved live window.
+-- APPLIED 20261005000001 — reconciled 2026-10-09.
 
 create sequence if not exists pack_quote_ref_seq
   as bigint

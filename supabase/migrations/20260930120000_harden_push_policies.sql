@@ -6,7 +6,7 @@
 -- therefore has near-zero breakage risk.
 --
 -- APPLY ONLY AFTER `supabase db dump` (live guest PII — destructive DDL
--- below). NOT YET APPLIED — needs a capable CLI token / dashboard run.
+-- below). APPLIED 20260930120000 — reconciled 2026-10-09.
 
 -- ── 1.4a: revoke direct UPDATE entirely ──────────────────────────────
 drop policy if exists quotes_update on quotes;

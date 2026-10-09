@@ -19,7 +19,7 @@
 -- Down-note: re-create WITHOUT the SET clause
 -- (verbatim from 20260929000000_schema.sql:100-106).
 --
--- NOT YET APPLIED — apply only in a PM-approved live window.
+-- APPLIED 20261006000001 — reconciled 2026-10-09.
 
 create or replace function public.set_updated_at() returns trigger
 language plpgsql

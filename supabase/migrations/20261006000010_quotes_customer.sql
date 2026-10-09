@@ -2,8 +2,7 @@
 -- supersedes 20261006000008 as the newest push_create_quote definition
 -- (canonical supabase/functions/_sql/canonical/push_create_quote.sql
 -- mirrors it; re-capture verbatim from live in the PM window after this
--- migration applies). NOT YET APPLIED — apply only in a PM-approved live
--- window.
+-- migration applies). APPLIED 20261006000010 — reconciled 2026-10-09.
 --
 -- Schema: additive columns on quotes
 --   customer_name text NULL
