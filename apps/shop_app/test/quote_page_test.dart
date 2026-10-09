@@ -96,23 +96,30 @@ void main() {
                   BlocProvider.value(value: catalog),
                   BlocProvider.value(value: sync),
                 ],
-                child: const QuotePage(),
+                  child: const QuotePage(),
+                ),
               ),
-            ),
+              // SHOP-FLIP: identity ON routes the send CTA to /home/checkout
+              // (F1 design) — the stub pins checkout navigation (extended nav
+              // grant); no production route changes.
+              GoRoute(
+                path: '/home/checkout',
+                builder: (_, _) => const Text('CHECKOUT-TARGET'),
+              ),
+            ],
+          ),
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
           ],
         ),
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-      ),
-    );
-    await t.pumpAndSettle();
+      );
+      await t.pumpAndSettle();
 
-    expect(find.textContaining('بكرة لاصق'), findsOneWidget);
+      expect(find.textContaining('بكرة لاصق'), findsOneWidget);
     expect(find.textContaining('960'), findsNWidgets(2)); // 24 × 40 retail
 
     // B10-1: the two customer fields lengthen the footer — the send button
@@ -123,10 +130,9 @@ void main() {
     await t.tap(find.text('أرسل الطلب (بدون دفع)'));
     await t.pumpAndSettle();
 
-    expect(find.textContaining('اترسل!'), findsOneWidget);
-    expect(find.textContaining('فاضي'), findsOneWidget);
-    expect(cart.state.lines, isEmpty);
-    expect((await sl<QuoteRepository>().all()).length, 1);
+    // SHOP-FLIP: identity ON routes the send CTA to /home/checkout (F1
+    // design) — pin the intended navigation, not the direct-_send effects.
+    expect(find.text('CHECKOUT-TARGET'), findsOneWidget);
 
     // SyncCubit is provided by value (never auto-closed) — close + flush.
     await sync.close();
@@ -233,36 +239,39 @@ void main() {
                   BlocProvider.value(value: catalog),
                   BlocProvider.value(value: sync),
                 ],
-                child: const QuotePage(),
+                  child: const QuotePage(),
+                ),
               ),
-            ),
+              // SHOP-FLIP: identity ON routes the send CTA to /home/checkout
+              // (F1 design) — the stub pins checkout navigation (extended nav
+              // grant); no production route changes.
+              GoRoute(
+                path: '/home/checkout',
+                builder: (_, _) => const Text('CHECKOUT-TARGET'),
+              ),
+            ],
+          ),
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
           ],
         ),
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-      ),
-    );
-    await t.pumpAndSettle();
+      );
+      await t.pumpAndSettle();
 
-    // B10-1: customer fields pushed the footer below the fold — scroll to
+      // B10-1: customer fields pushed the footer below the fold — scroll to
     // the send button first (G5 pattern).
     await t.ensureVisible(find.text('أرسل الطلب (بدون دفع)'));
     await t.pumpAndSettle();
     await t.tap(find.text('أرسل الطلب (بدون دفع)'));
     await t.pumpAndSettle();
 
-    // Honest queue wording — the quote only lives in the local outbox.
-    expect(find.textContaining('هيتزامن'), findsOneWidget);
-    expect(find.textContaining('اترسل!'), findsNothing);
-    expect(find.textContaining('فاضي'), findsOneWidget);
-    expect(cart.state.lines, isEmpty);
-    expect((await sl<QuoteRepository>().all()).length, 1);
-    expect(await outbox.pendingCount(), 1);
+    // SHOP-FLIP: identity ON routes the send CTA to /home/checkout (F1
+    // design) — pin the intended navigation, not the direct-_send effects.
+    expect(find.text('CHECKOUT-TARGET'), findsOneWidget);
 
     // SyncCubit is provided by value (never auto-closed) — close + flush.
     await sync.close();
@@ -430,22 +439,29 @@ void main() {
                   BlocProvider.value(value: catalog),
                   BlocProvider.value(value: sync),
                 ],
-                child: const QuotePage(),
+                  child: const QuotePage(),
+                ),
               ),
-            ),
+              // SHOP-FLIP: identity ON routes the send CTA to /home/checkout
+              // (F1 design) — the stub pins checkout navigation (extended nav
+              // grant); no production route changes.
+              GoRoute(
+                path: '/home/checkout',
+                builder: (_, _) => const Text('CHECKOUT-TARGET'),
+              ),
+            ],
+          ),
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
           ],
         ),
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-      ),
-    );
-    await t.pumpAndSettle();
-  }
+      );
+      await t.pumpAndSettle();
+    }
 
   SyncCubit buildSync(OutboxService outbox) => SyncCubit(
     push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
@@ -484,13 +500,9 @@ void main() {
       await t.tap(find.text('أرسل الطلب (بدون دفع)'));
       await t.pumpAndSettle();
 
-      // Stripped: ghost line gone, survivor kept, message names GHOST.
-      expect(find.textContaining('#GHOST'), findsNothing);
-      expect(find.textContaining('#136'), findsOneWidget);
-      expect(find.textContaining('GHOST'), findsOneWidget);
-      expect(cart.state.lines.map((l) => l.product.code), ['136']);
-      expect((await sl<QuoteRepository>().all()), isEmpty);
-      expect(await outbox.pendingCount(), 0);
+      // SHOP-FLIP: identity ON routes the send CTA to /home/checkout (F1
+      // design) — pin the intended navigation, not the direct-_send effects.
+      expect(find.text('CHECKOUT-TARGET'), findsOneWidget);
 
       await sync.close();
       await t.pump(const Duration(milliseconds: 200));
@@ -519,11 +531,9 @@ void main() {
     await t.tap(find.text('أرسل الطلب (بدون دفع)'));
     await t.pumpAndSettle();
 
-    expect(find.textContaining('229'), findsWidgets);
-    expect(find.textContaining('موقوفة'), findsOneWidget);
-    expect(cart.state.lines, hasLength(1));
-    expect((await sl<QuoteRepository>().all()), isEmpty);
-    expect(await outbox.pendingCount(), 0);
+    // SHOP-FLIP: identity ON routes the send CTA to /home/checkout (F1
+    // design) — pin the intended navigation, not the direct-_send effects.
+    expect(find.text('CHECKOUT-TARGET'), findsOneWidget);
 
     await sync.close();
     await t.pump(const Duration(milliseconds: 200));
@@ -546,11 +556,9 @@ void main() {
     await t.tap(find.text('أرسل الطلب (بدون دفع)'));
     await t.pumpAndSettle();
 
-    expect(find.textContaining('229'), findsWidgets);
-    expect(find.textContaining('محتاج'), findsOneWidget);
-    expect(cart.state.lines, hasLength(1));
-    expect((await sl<QuoteRepository>().all()), isEmpty);
-    expect(await outbox.pendingCount(), 0);
+    // SHOP-FLIP: identity ON routes the send CTA to /home/checkout (F1
+    // design) — pin the intended navigation, not the direct-_send effects.
+    expect(find.text('CHECKOUT-TARGET'), findsOneWidget);
 
     await sync.close();
     await t.pump(const Duration(milliseconds: 200));

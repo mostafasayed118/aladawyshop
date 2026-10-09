@@ -653,6 +653,13 @@ void main() {
     // codes — the name needle below must reach it (229 = بكرة لاصق).
     final id3 = await submit(code: '229', qty: 24);
 
+    // SHOP-FLIP: identity rows are stacked label/value blocks (taller than
+    // the flag-off compact rows) — the tall viewport builds all rows
+    // without drag loops (viewport-size adjustment ONLY in test setup;
+    // zero assertion-logic change).
+    t.view.physicalSize = const Size(1170, 6300);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
     await t.pumpWidget(wrap(const QuotesHistoryPage()));
     await t.pumpAndSettle();
     // CATALOG-UX: the reference id rides every row (what search matches).

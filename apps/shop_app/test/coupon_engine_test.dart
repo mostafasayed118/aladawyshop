@@ -1,6 +1,5 @@
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/adawy_l10n.dart';
-import 'package:adawy_ui/adawy_ui.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -407,10 +406,12 @@ void main() {
 
       // Deleting ONE row (the trash icon in its card) empties just that
       // line + announces it. Scope to the deleted card — the row shares
-      // copy with other widgets.
+      // copy with other widgets. SHOP-FLIP: the identity line is a surface
+      // Container (1 px bottom rule), not a GlassCard; the code rides a
+      // "الكود <code>" mono line (no '#' prefix).
       final row229 = find.ancestor(
-        of: find.textContaining('#229'),
-        matching: find.byType(GlassCard),
+        of: find.text('${str.pdfCode} 229'),
+        matching: find.byType(Container),
       );
       expect(row229, findsOneWidget);
       await t.tap(
