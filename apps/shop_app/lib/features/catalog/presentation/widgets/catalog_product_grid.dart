@@ -4,7 +4,7 @@ part of '../pages/catalog_page.dart';
 /// app.dart's `shopIdentity` (must mirror its defaultValue).
 const bool _shopIdentity = bool.fromEnvironment(
   'SHOP_IDENTITY',
-  defaultValue: false,
+  defaultValue: true,
 );
 
 /// The product grid: 2/3/4 columns stretching with the grid's LOCAL width

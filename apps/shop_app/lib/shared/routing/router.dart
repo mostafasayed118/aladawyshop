@@ -40,7 +40,7 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 /// app↔router import cycle — shop_shell.dart/product_card.dart precedent).
 const bool _shopIdentity = bool.fromEnvironment(
   'SHOP_IDENTITY',
-  defaultValue: false,
+  defaultValue: true,
 );
 
 /// Auth-gated routes. Inter-layer navigation is `push` (Back works);

@@ -15,7 +15,7 @@ import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
   'SHOP_IDENTITY',
-  defaultValue: false,
+  defaultValue: true,
 );
 
 /// AUTH-CYCLE G3: the full forgot-password flow — email → 6-digit code →

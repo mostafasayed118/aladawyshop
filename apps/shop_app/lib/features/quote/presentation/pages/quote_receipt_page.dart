@@ -33,7 +33,7 @@ part '../widgets/quote_receipt_body.dart';
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
   'SHOP_IDENTITY',
-  defaultValue: false,
+  defaultValue: true,
 );
 
 /// TASK SHOP-RECEIPT (audit option B — client-only): the receipt for one

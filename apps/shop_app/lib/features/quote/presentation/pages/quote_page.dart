@@ -37,7 +37,7 @@ part '../widgets/quote_pdf_helpers.dart';
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
   'SHOP_IDENTITY',
-  defaultValue: false,
+  defaultValue: true,
 );
 
 /// Quote cart — add/remove/quantities + **send without payment**.

@@ -10,7 +10,7 @@ import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
   'SHOP_IDENTITY',
-  defaultValue: false,
+  defaultValue: true,
 );
 
 /// ACCOUNT-FULL (2026-10-07): the account hub's dialogs — split out of

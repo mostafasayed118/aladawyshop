@@ -26,7 +26,7 @@ part '../widgets/product_detail_cards.dart';
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
   'SHOP_IDENTITY',
-  defaultValue: false,
+  defaultValue: true,
 );
 
 /// Product detail — reached by `push` from the catalog card, so Back returns

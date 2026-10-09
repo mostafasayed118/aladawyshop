@@ -22,7 +22,7 @@ import 'shared/theme/shop_identity_theme.dart';
 /// AppTheme path byte-identical. W4b flips screens one by one.
 const bool shopIdentity = bool.fromEnvironment(
   'SHOP_IDENTITY',
-  defaultValue: false,
+  defaultValue: true,
 );
 
 /// 2C-2 session-triggered start — resolves the FCM service ONLY behind a

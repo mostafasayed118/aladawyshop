@@ -16,7 +16,7 @@ import 'package:shop_app/shared/utils/search_highlight.dart';
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
   'SHOP_IDENTITY',
-  defaultValue: false,
+  defaultValue: true,
 );
 
 /// SHOP-CLIENT micro-fix: the old tint ladder was a hardcoded AR switch —
