@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Brand splash (T11): warm paper while Flutter initializes. -->
+<!-- Website brand splash: flat charcoal while Flutter initializes. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
-        <color android:color="#FAF8F2" />
+        <color android:color="#1D1D1D" />
     </item>
 </layer-list>
