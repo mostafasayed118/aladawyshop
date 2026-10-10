@@ -16,16 +16,39 @@ const _kAdawyEnv = String.fromEnvironment('ADAWY_ENV');
 /// the SDK only asserts on a SECOND CONSTRUCTION, foundation/binding.dart:165).
 /// When DEVICE_PREVIEW is on (dev-only) Sentry is skipped entirely: the
 /// preview binding must own the single binding slot.
+///
+/// Test-only seams (additive, house precedents: adawyPreview's `enabled`
+/// param + scannerBuilder injection) — both default to the production
+/// behavior when omitted, byte-equivalent:
+/// - [devicePreviewOverride] forces the preview branch in tests (compile-time
+///   consts cannot change at runtime).
+/// - [initHook] replaces [SentryFlutter.init] — the real init touches
+///   platform channels and cannot run in plain `test()`; the default
+///   [_defaultSentryInit] forwards the exact same arguments to it.
+typedef AdawySentryInitHook = Future<void> Function(
+  void Function(SentryFlutterOptions) optionsConfiguration, {
+  Future<void> Function()? appRunner,
+});
+
+Future<void> _defaultSentryInit(
+  void Function(SentryFlutterOptions) optionsConfiguration, {
+  Future<void> Function()? appRunner,
+}) =>
+    SentryFlutter.init(optionsConfiguration, appRunner: appRunner);
+
 Future<void> adawyRunWithSentry({
   required String dsn,
   required Future<void> Function() appRunner,
+  bool? devicePreviewOverride,
+  AdawySentryInitHook? initHook,
 }) async {
-  if (dsn.isEmpty || _kDevicePreview) {
+  if (dsn.isEmpty || (devicePreviewOverride ?? _kDevicePreview)) {
     await appRunner();
     return;
   }
   SentryWidgetsFlutterBinding.ensureInitialized();
-  await SentryFlutter.init(
+  final init = initHook ?? _defaultSentryInit;
+  await init(
     (options) {
       options.dsn = dsn;
       options.sendDefaultPii = false;
