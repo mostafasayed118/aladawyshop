@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../data/database/app_database.dart';
+import '../../../../shared/data/pricing.dart';
 import '../cubit/notifications_cubit.dart';
 
 /// NOTIF N-UI: the notification center — a full-screen pushed route
@@ -208,7 +208,7 @@ class _NotificationsList extends StatelessWidget {
 
 /// One notification row — chat-inbox unread language: bold title +
 /// primaryContainer tint. Subtitle = payload ref + customer + total
-/// (AppCurrency, UI-KIT-R1 adoption). Trailing = HH:mm (locale-neutral
+/// (formatMoney, L10N-MANDATE). Trailing = HH:mm (locale-neutral
 /// western digits — formatQuoteDate's house norm; epoch-ms conversion).
 /// AHEM wrap-starvation: every row Text maxLines:1 + ellipsis.
 class _NotificationTile extends StatelessWidget {
@@ -234,11 +234,6 @@ class _NotificationTile extends StatelessWidget {
       _ => n.type,
     };
     final payload = _payloadOf(n.payload);
-    final currency = AppCurrency(
-      Localizations.localeOf(context).languageCode == 'ar'
-          ? AppCurrencyLocale.ar
-          : AppCurrencyLocale.en,
-    );
     final total = payload['total'];
     final totalNum = total is num
         ? total
@@ -248,7 +243,7 @@ class _NotificationTile extends StatelessWidget {
     final subtitle = [
       ?_text(payload['ref']),
       ?_text(payload['customer']),
-      if (totalNum != null) currency.format(totalNum),
+      if (totalNum != null) '${formatMoney(totalNum)} ${str.egp}',
     ].join(' • ');
     final d = DateTime.fromMillisecondsSinceEpoch(n.createdAt);
     String two(int v) => v.toString().padLeft(2, '0');

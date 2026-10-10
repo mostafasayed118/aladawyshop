@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -521,13 +520,8 @@ class _ProductCardState extends State<ProductCard> {
     final isAr = Directionality.of(context) == TextDirection.rtl;
     final bodyFamily = isAr ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
     final name = str.productName(p.nameAr, p.nameEn);
-    final currency = AppCurrency(
-      Localizations.localeOf(context).languageCode == 'ar'
-          ? AppCurrencyLocale.ar
-          : AppCurrencyLocale.en,
-    );
     final priceLine =
-        '${currency.format(widget.strategy.price(p))} / ${str.unitLabel(p.unit)}';
+        '${formatMoney(widget.strategy.price(p))} / ${str.unitLabel(p.unit)}';
 
     Widget chip(String text, {bool strong = false}) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -728,7 +722,7 @@ class _ProductCardState extends State<ProductCard> {
                                       padding: const EdgeInsets.only(top: 2),
                                       child: Text(
                                         str.wholesalePriceHint(
-                                          currency.format(p.wholesalePrice!),
+                                          '${formatMoney(p.wholesalePrice!)} ${str.egp}',
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,

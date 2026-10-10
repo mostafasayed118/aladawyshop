@@ -581,7 +581,7 @@ void main() {
       await t.enterText(find.byType(TextField), 'زيبر');
       await t.pump(const Duration(milliseconds: 300));
       await t.pumpAndSettle();
-      expect(find.text('سعر الجملة: ٢٤٢ ج.م'), findsOneWidget);
+      expect(find.text('سعر الجملة: 242 ج.م'), findsOneWidget);
 
       // Wholesale mode FIRST — the switch sits at the top of the page;
       // toggling AFTER the add-scroll below would leave it off-screen and
@@ -593,7 +593,7 @@ void main() {
       expect(wholesaleSwitch, findsOneWidget);
       await t.tap(wholesaleSwitch);
       await t.pumpAndSettle();
-      expect(find.text('سعر الجملة: ٢٤٢ ج.م'), findsNothing);
+      expect(find.text('سعر الجملة: 242 ج.م'), findsNothing);
       expect(find.text('242'), findsOneWidget);
 
       // Tap [+] on the single visible card → the icon flips to a check

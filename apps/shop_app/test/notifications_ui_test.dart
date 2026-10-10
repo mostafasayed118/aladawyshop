@@ -86,9 +86,9 @@ void main() {
     // Every row is a quote_submitted notification.
     expect(find.text(strTest('ar').shopNotifQuoteSubmitted), findsNWidgets(3));
     // Subtitles: ref • customer? • total (AppCurrency AR digits).
-    expect(find.text('Q-1 • ٢٤٢ ج.م'), findsOneWidget);
-    expect(find.text('Q-2 • عميل تجريبي • ١٬٠٠٠ ج.م'), findsOneWidget);
-    expect(find.text('Q-3 • ٥٥٫٥٠ ج.م'), findsOneWidget);
+    expect(find.text('Q-1 • 242 ج.م'), findsOneWidget);
+    expect(find.text('Q-2 • عميل تجريبي • 1,000 ج.م'), findsOneWidget);
+    expect(find.text('Q-3 • 55.5 ج.م'), findsOneWidget);
     // Row times (HH:mm, locale-neutral digits).
     expect(find.text('09:15'), findsOneWidget);
     // markAllRead visible while something is unread.
