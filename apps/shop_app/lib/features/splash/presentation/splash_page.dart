@@ -1,0 +1,394 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+
+const int _totalMs = 1800;
+const int _markInMs = 200;
+const int _markOutMs = 760;
+const int _markFadeMs = 960;
+const int _wordInMs = 800;
+const int _wordOutMs = 1180;
+const int _wordFadeMs = 1380;
+const int _ruleInMs = 1230;
+const int _ruleOutMs = 1490;
+const int _exitInMs = 1600;
+
+const int _reducedTotalMs = 600;
+const int _reducedFadeMs = 200;
+const int _skipTailMs = 200;
+
+const double _markWidth = 96;
+const double _markHeight = _markWidth * 92 / 148;
+const double _wordWidth = 190;
+const double _wordHeight = _wordWidth * 93 / 299;
+const double _ruleWidth = _wordWidth * 0.46;
+const double _ruleHeight = 2;
+const double _markWordGap = 24;
+const double _wordRuleGap = 12;
+const double _exitRise = 14;
+
+const String _markAsset = 'assets/brand/logo-mark-white.png';
+const String _wordAsset = 'assets/brand/logo-wordmark-white.png';
+
+class SplashPage extends StatefulWidget {
+  const SplashPage({super.key});
+
+  @override
+  State<SplashPage> createState() => _SplashPageState();
+}
+
+class _SplashPageState extends State<SplashPage>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: _totalMs),
+  );
+
+  late final CurvedAnimation _markWipe = CurvedAnimation(
+    parent: _controller,
+    curve: Interval(
+      _markInMs / _totalMs,
+      _markOutMs / _totalMs,
+      curve: Curves.easeOutCubic,
+    ),
+  );
+  late final CurvedAnimation _markLineFade = CurvedAnimation(
+    parent: _controller,
+    curve: Interval(
+      _markOutMs / _totalMs,
+      _markFadeMs / _totalMs,
+      curve: Curves.easeOut,
+    ),
+  );
+  late final CurvedAnimation _wordWipe = CurvedAnimation(
+    parent: _controller,
+    curve: Interval(
+      _wordInMs / _totalMs,
+      _wordOutMs / _totalMs,
+      curve: Curves.easeOutCubic,
+    ),
+  );
+  late final CurvedAnimation _wordLineFade = CurvedAnimation(
+    parent: _controller,
+    curve: Interval(
+      _wordOutMs / _totalMs,
+      _wordFadeMs / _totalMs,
+      curve: Curves.easeOut,
+    ),
+  );
+  late final CurvedAnimation _ruleScale = CurvedAnimation(
+    parent: _controller,
+    curve: Interval(
+      _ruleInMs / _totalMs,
+      _ruleOutMs / _totalMs,
+      curve: Curves.easeOutCubic,
+    ),
+  );
+  late final CurvedAnimation _exit = CurvedAnimation(
+    parent: _controller,
+    curve: Interval(_exitInMs / _totalMs, 1, curve: Curves.easeOut),
+  );
+  late final CurvedAnimation _reducedFade = CurvedAnimation(
+    parent: _controller,
+    curve: Interval(0, _reducedFadeMs / _reducedTotalMs, curve: Curves.easeOut),
+  );
+
+  bool _reduced = false;
+  bool _started = false;
+  bool _navigated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addStatusListener(_onStatus);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _reduced = MediaQuery.disableAnimationsOf(context);
+    _controller.duration = Duration(
+      milliseconds: _reduced ? _reducedTotalMs : _totalMs,
+    );
+    unawaited(_controller.forward());
+  }
+
+  @override
+  void dispose() {
+    _controller
+      ..removeStatusListener(_onStatus)
+      ..dispose();
+    _markWipe.dispose();
+    _markLineFade.dispose();
+    _wordWipe.dispose();
+    _wordLineFade.dispose();
+    _ruleScale.dispose();
+    _exit.dispose();
+    _reducedFade.dispose();
+    super.dispose();
+  }
+
+  void _onStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) _navigate();
+  }
+
+  void _skip() {
+    if (_navigated || _controller.status == AnimationStatus.completed) return;
+    if (_reduced) {
+      _controller.stop();
+      _navigate();
+      return;
+    }
+    _controller
+      ..stop()
+      ..value = _exitInMs / _totalMs;
+    unawaited(
+      _controller.animateTo(
+        1,
+        duration: const Duration(milliseconds: _skipTailMs),
+        curve: Curves.linear,
+      ),
+    );
+  }
+
+  void _navigate() {
+    if (_navigated || !mounted) return;
+    _navigated = true;
+    context.go('/login');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: ShopBrand.charcoal,
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _skip,
+        child: Center(
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              final exitT = _reduced ? 0.0 : _exit.value;
+              final opacity = _reduced ? _reducedFade.value : 1 - exitT;
+              return Opacity(
+                opacity: opacity,
+                child: Transform.translate(
+                  offset: Offset(0, -_exitRise * exitT),
+                  child: child,
+                ),
+              );
+            },
+            child: _SplashLockup(
+              controller: _controller,
+              reduced: _reduced,
+              markWipe: _markWipe,
+              markLineFade: _markLineFade,
+              wordWipe: _wordWipe,
+              wordLineFade: _wordLineFade,
+              ruleScale: _ruleScale,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SplashLockup extends StatelessWidget {
+  const _SplashLockup({
+    required this.controller,
+    required this.reduced,
+    required this.markWipe,
+    required this.markLineFade,
+    required this.wordWipe,
+    required this.wordLineFade,
+    required this.ruleScale,
+  });
+
+  final AnimationController controller;
+  final bool reduced;
+  final Animation<double> markWipe;
+  final Animation<double> markLineFade;
+  final Animation<double> wordWipe;
+  final Animation<double> wordLineFade;
+  final Animation<double> ruleScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    if (reduced) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Image.asset(
+            _markAsset,
+            width: _markWidth,
+            height: _markHeight,
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(height: _markWordGap),
+          _WordmarkStack(rule: _staticRule(rtl)),
+        ],
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _WipedAsset(
+          controller: controller,
+          asset: _markAsset,
+          width: _markWidth,
+          height: _markHeight,
+          wipe: markWipe,
+          lineFade: markLineFade,
+          rtl: rtl,
+        ),
+        const SizedBox(height: _markWordGap),
+        _WordmarkStack(rule: _UnderlineRule(controller: controller, scale: ruleScale, rtl: rtl)),
+      ],
+    );
+  }
+
+  Widget _staticRule(bool rtl) => Align(
+    alignment: rtl ? Alignment.centerRight : Alignment.centerLeft,
+    child: Container(width: _ruleWidth, height: _ruleHeight, color: ShopBrand.red),
+  );
+}
+
+class _WordmarkStack extends StatelessWidget {
+  const _WordmarkStack({required this.rule});
+
+  final Widget rule;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: _wordWidth,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Image.asset(
+            _wordAsset,
+            width: _wordWidth,
+            height: _wordHeight,
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(height: _wordRuleGap),
+          rule,
+        ],
+      ),
+    );
+  }
+}
+
+class _WipedAsset extends StatelessWidget {
+  const _WipedAsset({
+    required this.controller,
+    required this.asset,
+    required this.width,
+    required this.height,
+    required this.wipe,
+    required this.lineFade,
+    required this.rtl,
+  });
+
+  final AnimationController controller;
+  final String asset;
+  final double width;
+  final double height;
+  final Animation<double> wipe;
+  final Animation<double> lineFade;
+  final bool rtl;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final t = wipe.value;
+        final frontier = rtl ? (1 - t) * width : t * width;
+        final lineLeft = rtl ? frontier : frontier - _ruleHeight;
+        final lineLeftClamped = lineLeft.clamp(0.0, width - _ruleHeight);
+        return SizedBox(
+          width: width,
+          height: height,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: ClipRect(
+                  clipper: _WipeClipper(t: t, rtl: rtl),
+                  child: Image.asset(asset, fit: BoxFit.contain),
+                ),
+              ),
+              if (t > 0)
+                Positioned(
+                  left: lineLeftClamped,
+                  top: 0,
+                  bottom: 0,
+                  width: _ruleHeight,
+                  child: Opacity(
+                    opacity: 1 - lineFade.value,
+                    child: const ColoredBox(color: ShopBrand.red),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _WipeClipper extends CustomClipper<Rect> {
+  const _WipeClipper({required this.t, required this.rtl});
+
+  final double t;
+  final bool rtl;
+
+  @override
+  Rect getClip(Size size) => rtl
+      ? Rect.fromLTRB((1 - t) * size.width, 0, size.width, size.height)
+      : Rect.fromLTRB(0, 0, t * size.width, size.height);
+
+  @override
+  bool shouldReclip(_WipeClipper oldClipper) =>
+      oldClipper.t != t || oldClipper.rtl != rtl;
+}
+
+class _UnderlineRule extends StatelessWidget {
+  const _UnderlineRule({
+    required this.controller,
+    required this.scale,
+    required this.rtl,
+  });
+
+  final AnimationController controller;
+  final Animation<double> scale;
+  final bool rtl;
+
+  @override
+  Widget build(BuildContext context) {
+    final alignment = rtl ? Alignment.centerRight : Alignment.centerLeft;
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) => Align(
+        alignment: alignment,
+        child: Transform.scale(
+          scaleX: scale.value,
+          alignment: alignment,
+          child: Container(
+            width: _ruleWidth,
+            height: _ruleHeight,
+            color: ShopBrand.red,
+          ),
+        ),
+      ),
+    );
+  }
+}
