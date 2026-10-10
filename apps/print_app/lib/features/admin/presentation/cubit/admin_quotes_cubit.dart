@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:adawy_core/adawy_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../injection.dart';
 import '../../data/print_admin_auth.dart';
 import '../../data/print_admin_repository.dart';
 
@@ -23,6 +27,7 @@ class PrintAdminQuotesCubit extends Cubit<PrintAdminQuotesState> {
     final restored = await auth.restore();
     if (isClosed) return;
     if (restored) {
+      unawaited(_syncSentryUser());
       await _load();
       return;
     }
@@ -45,7 +50,22 @@ class PrintAdminQuotesCubit extends Cubit<PrintAdminQuotesState> {
       return;
     }
     if (isClosed) return;
+    unawaited(_syncSentryUser());
     await _load();
+  }
+
+  /// SENTRY-S2a: user context = {id: auth uid, data: {company_id}} — ZERO
+  /// PII beyond the opaque ids (never email/phone/name). The uid decodes
+  /// offline from the session JWT; observability side-channel — must never
+  /// break the console flow, so the whole block is belt-and-braces (it also
+  /// covers harnesses that bypass initDI: no sl registrations there).
+  Future<void> _syncSentryUser() async {
+    try {
+      setAdawySentryUser(
+        userId: adawyUidFromAccessToken(await auth.accessToken()),
+        companyId: sl<CompanyConfig>().companyId,
+      );
+    } catch (_) {}
   }
 
   Future<void> _load() async {
@@ -82,6 +102,7 @@ class PrintAdminQuotesCubit extends Cubit<PrintAdminQuotesState> {
 
   Future<void> signOut() async {
     await auth.signOut();
+    clearAdawySentryUser();
     if (isClosed) return;
     emit(
       state.copyWith(
@@ -104,6 +125,7 @@ class PrintAdminQuotesCubit extends Cubit<PrintAdminQuotesState> {
 
   Future<void> _signedOut() async {
     await auth.signOut();
+    clearAdawySentryUser();
     if (isClosed) return;
     emit(
       state.copyWith(

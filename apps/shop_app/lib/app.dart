@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:adawy_auth/adawy_auth.dart';
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -57,6 +58,23 @@ Future<void> stopFcmRegistration() async {
   }
 }
 
+/// SENTRY-S2a: user context = {id: auth uid, data: {company_id}} — ZERO PII
+/// beyond the opaque ids (never email/phone/name). Set on every
+/// `authenticated` emit (gate success / passkey / boot restore), cleared on
+/// the signed-out one. Observability side-channel — must never break the
+/// auth flow (same belt-and-braces as startFcmRegistration above); the uid
+/// decodes offline from the session JWT (ShopAuthUid), never the network.
+Future<void> _syncSentryUser() async {
+  try {
+    setAdawySentryUser(
+      userId: await sl<ShopAuthUid>().uid(),
+      companyId: sl<CompanyConfig>().companyId,
+    );
+  } catch (_) {
+    // sl/session hiccups (harnesses bypassing initDI) stay a silent no-op.
+  }
+}
+
 /// CQ-08: the T13 demo-controls flag never landed (no DemoControlsScope in
 /// the tree) — dead `_ar` + stale ignore deleted.
 /// CATALOG-UX round 4: the real language switcher lives here — LocaleCubit
@@ -88,8 +106,10 @@ class ShopApp extends StatelessWidget {
         listener: (context, state) {
           if (state.status == AuthStatus.authenticated) {
             unawaited(startFcmRegistration());
+            unawaited(_syncSentryUser());
           } else if (state.status == AuthStatus.initial) {
             unawaited(stopFcmRegistration());
+            clearAdawySentryUser();
           }
         },
         // NOTIF N-UI: the notifications cubit lives ABOVE the router — the

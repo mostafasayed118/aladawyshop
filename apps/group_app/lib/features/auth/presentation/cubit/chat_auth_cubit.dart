@@ -1,8 +1,11 @@
 import 'package:adawy_auth/adawy_auth.dart'
     show AuthErrorL10n, AuthErrorCode, AuthFailure;
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../shared/config/app_config.dart';
+import '../../data/chat_auth_boundary.dart';
 import '../../data/chat_auth_gateway.dart';
 
 import 'chat_auth_state.dart';
@@ -37,6 +40,7 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
     if (identity == null) {
       emit(const ChatAuthState(status: ChatAuthStatus.signedOut));
     } else {
+      _syncSentryUser(identity);
       emit(ChatAuthState(status: ChatAuthStatus.signedIn, identity: identity));
     }
   }
@@ -59,6 +63,7 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
           );
           return;
         }
+        _syncSentryUser(identity);
         emit(
           ChatAuthState(status: ChatAuthStatus.signedIn, identity: identity),
         );
@@ -102,6 +107,7 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
       // Codeless failure — pages fall back to the generic error line.
       emit(const ChatAuthState(status: ChatAuthStatus.failure));
     } else {
+      _syncSentryUser(identity);
       emit(ChatAuthState(status: ChatAuthStatus.signedIn, identity: identity));
     }
   }
@@ -110,6 +116,19 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
     emit(state.copyWith(status: ChatAuthStatus.busy));
     await gateway.signOut();
     if (isClosed) return;
+    clearAdawySentryUser();
     emit(const ChatAuthState(status: ChatAuthStatus.signedOut));
+  }
+
+  /// SENTRY-S2a: user context = {id: auth uid, data: {company_id}} — ZERO
+  /// PII beyond the opaque ids (never email/phone/name; the identity's
+  /// email/displayName stay OUT of Sentry). No-op when Sentry was never
+  /// enabled (dsn-gated bootstrap) — and unthrowable here (pure const +
+  /// the helper's own disabled-hub guard), so the auth flow is untouched.
+  void _syncSentryUser(ChatIdentity identity) {
+    setAdawySentryUser(
+      userId: identity.userId,
+      companyId: const AppConfig().companyId,
+    );
   }
 }
