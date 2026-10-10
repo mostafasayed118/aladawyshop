@@ -35,3 +35,4 @@ export 'src/notifications/adawy_notification.dart';
 export 'src/notifications/notifications_repository.dart';
 export 'src/notifications/notifications_models.dart';
 export 'src/notifications/notifications_transport.dart';
+export 'src/admin/admin_quotes_repository.dart';
