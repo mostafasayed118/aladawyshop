@@ -116,7 +116,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           text: str.productShareText(
             str.productName(p.nameAr, p.nameEn),
             '#${p.code}',
-            '${formatEgp(p.retailPrice)} ${str.egp}',
+            '${formatMoney(p.retailPrice)} ${str.egp}',
           ),
         ),
       );

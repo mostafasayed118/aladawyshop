@@ -1,4 +1,3 @@
-import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -66,7 +65,7 @@ class CartPage extends StatelessWidget {
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           Text(
-                            '${formatEgp(cart.total(strategy))} ${str.egp}',
+                            '${formatMoney(cart.total(strategy))} ${str.egp}',
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ],
@@ -118,7 +117,7 @@ class _CartRow extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 Text(
-                  '#${p.code} • ${formatEgp(line.total(strategy))} ${str.egp}',
+                  '#${p.code} • ${formatMoney(line.total(strategy))} ${str.egp}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),

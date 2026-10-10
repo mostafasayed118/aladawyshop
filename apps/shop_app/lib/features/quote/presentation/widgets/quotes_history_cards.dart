@@ -169,19 +169,12 @@ class _HistoryCard extends StatelessWidget {
   }
 
   Widget _totalText(BuildContext context, TextTheme tt) {
-    // UI-KIT-R1 adoption: localized EGP money (Arabic-Indic digits + ج.م
-    // suffix in AR, "EGP" prefix in EN) replaces the bare number + token.
-    final currency = AppCurrency(
-      Localizations.localeOf(context).languageCode == 'ar'
-          ? AppCurrencyLocale.ar
-          : AppCurrencyLocale.en,
-    );
     // Flexible+ellipsis: the trailing icon adds ~48px of unflexed
     // width — an unflexed total starves the Expanded under the
     // AHEM test font (same wrap-starvation family as the date).
     return Flexible(
       child: Text(
-        currency.format(r.total),
+        '${formatMoney(r.total)} ${context.str.egp}',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w900),

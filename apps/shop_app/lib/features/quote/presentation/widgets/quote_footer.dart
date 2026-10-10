@@ -227,7 +227,7 @@ class _QuoteFooter extends StatelessWidget {
                 // coupon discount + delivery fee (equals the plain
                 // total when neither is set).
                 Text(
-                  '${formatEgp(cart.payable(strategy))} ${str.egp}',
+                  '${formatMoney(cart.payable(strategy))} ${str.egp}',
                   style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w900),
                 ),
               ],
@@ -255,7 +255,7 @@ class _QuoteFooter extends StatelessWidget {
                     ),
                     const Spacer(),
                     Text(
-                      '-${formatEgp(cart.discount(strategy))} ${str.egp}',
+                      '-${formatMoney(cart.discount(strategy))} ${str.egp}',
                       style: tt.titleSmall?.copyWith(
                         color: scheme.primary,
                         fontWeight: FontWeight.w800,
@@ -280,7 +280,7 @@ class _QuoteFooter extends StatelessWidget {
                   children: [
                     const Spacer(),
                     Text(
-                      '+${formatEgp(cart.deliveryFee!)} ${str.egp}',
+                      '+${formatMoney(cart.deliveryFee!)} ${str.egp}',
                       style: tt.titleSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),

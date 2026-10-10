@@ -53,13 +53,6 @@ class _ReceiptBody extends StatelessWidget {
     final str = context.str;
     final tt = Theme.of(context).textTheme;
     final quote = data.quote;
-    // UI-KIT-R1 adoption: localized EGP money (Arabic-Indic digits + ج.م
-    // suffix in AR, "EGP" prefix in EN) replaces the bare number + token.
-    final currency = AppCurrency(
-      Localizations.localeOf(context).languageCode == 'ar'
-          ? AppCurrencyLocale.ar
-          : AppCurrencyLocale.en,
-    );
     // SHOP-W4B5: identity branch first — flag OFF falls through to today's
     // body untouched (byte-identical rendering).
     if (_shopIdentity) return _buildIdentity(context);
@@ -216,13 +209,13 @@ class _ReceiptBody extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   subtitle: Text(
-                    '${i.qty} × ${currency.format(i.priceSnapshot)}',
+                    '${formatMoney(i.qty)} × ${formatMoney(i.priceSnapshot)}',
                     style: tt.bodySmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   trailing: Text(
-                    currency.format(i.priceSnapshot * i.qty),
+                    '${formatMoney(i.priceSnapshot * i.qty)} ${str.egp}',
                     style: tt.titleSmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -240,13 +233,13 @@ class _ReceiptBody extends StatelessWidget {
               children: [
                 Text(
                   '${str.total} (${str.retail}): '
-                  '${currency.format(quote.totalRetail)}',
+                  '${formatMoney(quote.totalRetail)} ${str.egp}',
                   style: tt.titleSmall,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   '${str.total} (${str.wholesale}): '
-                  '${currency.format(quote.totalWholesale)}',
+                  '${formatMoney(quote.totalWholesale)} ${str.egp}',
                   style: tt.titleSmall,
                 ),
               ],

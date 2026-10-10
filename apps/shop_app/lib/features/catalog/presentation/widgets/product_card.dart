@@ -154,15 +154,11 @@ class _ProductCardState extends State<ProductCard> {
     final onAccent = dark ? scheme.onPrimary : scheme.onSecondary;
     final tint = ProductCard.tintFor(widget.product.categoryCode, scheme);
     final p = widget.product;
-    // UI-KIT-R1 adoption: localized EGP money (Arabic-Indic digits + ج.م
-    // suffix in AR, "EGP" prefix in EN) replaces the bare number + token.
-    final currency = AppCurrency(
-      Localizations.localeOf(context).languageCode == 'ar'
-          ? AppCurrencyLocale.ar
-          : AppCurrencyLocale.en,
-    );
+    // L10N-MANDATE-1: the Latin-digits money mandate routes the flag-off
+    // line through W2's formatMoney + str.egp (identity house form).
     final priceLine =
-        '${currency.format(widget.strategy.price(p))} / ${str.unitLabel(p.unit)}';
+        '${formatMoney(widget.strategy.price(p))} ${str.egp} / '
+        '${str.unitLabel(p.unit)}';
     // CATALOG-UX round 2: the highlight range against the DISPLAYED name —
     // null when there is no query or the hit was on the code/other-language
     // name (the plain path keeps find.text and semantics untouched).
@@ -416,7 +412,7 @@ class _ProductCardState extends State<ProductCard> {
                           if (!widget.wholesaleTier && p.isWholesaleItem)
                             Text(
                               str.wholesalePriceHint(
-                                currency.format(p.wholesalePrice!),
+                                '${formatMoney(p.wholesalePrice!)} ${str.egp}',
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
