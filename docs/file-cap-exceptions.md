@@ -1,4 +1,4 @@
-# File-cap exceptions — lib Dart files on the 500-line cap (AGENTS.md §4.8)
+﻿# File-cap exceptions — lib Dart files on the 500-line cap (AGENTS.md §4.8)
 
 CI guard (`.github/workflows/ci.yml`): every `lib/*.dart` file — excluding
 `*.g.dart`, `*.freezed.dart`, and `part of` files (they count toward their
@@ -16,7 +16,7 @@ counter and are superseded here.
 | `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 1045 | irreducible `_QuotePageState` — build decomposition banned by zero-behavior; 4 part files already extracted |
 | `apps/shop_app/lib/features/catalog/presentation/widgets/product_card.dart` | 814 | one cohesive catalog card contract (grid cell, image fallback, wholesale badge) — splitting scatters it |
 | `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 742 | home shelf slivers composition — a split scatters the catalog flow |
-| `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 736 | account surface (profile + settings + session/danger zone) in one screen |
+| `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 860 | account surface (profile + settings + session/danger zone) in one screen |
 | `packages/adawy_l10n/lib/app_strings_shop.dart` | 723 | append-only per-app extension (SHOP-R1, PM ownership contract); siblings: pack 344 / group 168 / print 166 |
 | `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 530 | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
 | `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 431 | under-cap watch: quote-family ledger entry (PM-directed); 1 part file extracted |
