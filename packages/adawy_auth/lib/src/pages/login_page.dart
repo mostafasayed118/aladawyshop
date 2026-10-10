@@ -151,13 +151,6 @@ class _LoginPageState extends State<LoginPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(str.loginTitle, style: tt.titleMedium),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    str.otpSubtitle,
-                    style: tt.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
                   const SizedBox(height: AppSpacing.lg),
                   TextField(
                     controller: _email,
