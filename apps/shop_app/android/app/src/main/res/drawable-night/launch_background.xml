@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Website brand splash, night: flat charcoal while Flutter initializes. -->
+<!-- Website brand splash, night: same static lockup as day (charcoal +
+     wordmark); the Flutter overlay is charcoal in both modes. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <color android:color="#1D1D1D" />
+    </item>
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/splash_lockup" />
     </item>
 </layer-list>
