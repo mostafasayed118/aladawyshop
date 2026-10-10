@@ -315,6 +315,8 @@ Deno.serve(async (req: Request) => {
   const sentOutboxIds: number[] = [];
   const deadTokens = new Set<string>();
   let failedRows = 0;
+  const tallies: { row: ClaimedRow; ok: number; fail: number }[] = [];
+  const sendTasks: (() => Promise<void>)[] = [];
 
   for (const row of rows) {
     const n = byId.get(row.notification_id);
@@ -326,8 +328,8 @@ Deno.serve(async (req: Request) => {
       sentOutboxIds.push(row.outbox_id);
       continue;
     }
-    let okCount = 0;
-    let hardFail = 0;
+    const tally = { row, ok: 0, fail: 0 };
+    tallies.push(tally);
     for (const recipient of recipients) {
       // Title is selected PER TOKEN: the device's own locale picks the
       // map (null/unknown → en), the type picks the string (unmapped →
@@ -335,26 +337,35 @@ Deno.serve(async (req: Request) => {
       const title =
         TITLES[recipient.locale === "ar" ? "ar" : "en"]?.[n.type] ??
         FALLBACK_TITLE;
-      const result = await sendToFcm(accessToken, projectId, {
-        token: recipient.token,
-        notification: { title },
-        data: {
-          notification_id: String(row.notification_id),
-          type: String(n.type),
-          payload: JSON.stringify(n.payload ?? {}),
-        },
+      sendTasks.push(async () => {
+        const result = await sendToFcm(accessToken, projectId, {
+          token: recipient.token,
+          notification: { title },
+          data: {
+            notification_id: String(row.notification_id),
+            type: String(n.type),
+            payload: JSON.stringify(n.payload ?? {}),
+          },
+        });
+        if (result.ok) {
+          tally.ok++;
+        } else if (result.dead) {
+          deadTokens.add(recipient.token); // self-healing registry
+        } else {
+          tally.fail++;
+        }
       });
-      if (result.ok) {
-        okCount++;
-      } else if (result.dead) {
-        deadTokens.add(recipient.token); // self-healing registry
-      } else {
-        hardFail++;
-      }
     }
-    if (okCount > 0) {
+  }
+  // Chunked fan-out: at most 10 FCM sends in flight (hand-rolled, no new
+  // deps); each chunk completes before the next starts.
+  for (let i = 0; i < sendTasks.length; i += 10) {
+    await Promise.all(sendTasks.slice(i, i + 10).map((send) => send()));
+  }
+  for (const { row, ok, fail } of tallies) {
+    if (ok > 0) {
       sentOutboxIds.push(row.outbox_id);
-    } else if (hardFail > 0) {
+    } else if (fail > 0) {
       failedRows++; // all sends failed non-404 — stays pending, retry next invoke
     } else {
       // every token was dead (registry self-heals below); the
@@ -373,11 +384,12 @@ Deno.serve(async (req: Request) => {
       return json(cors, { error: "mark_sent_failed" }, 500);
     }
   }
-  for (const token of deadTokens) {
+  const deadList = [...deadTokens];
+  for (let i = 0; i < deadList.length; i += 100) {
     const { error: delErr } = await supabase
       .from("fcm_tokens")
       .delete()
-      .eq("token", token);
+      .in("token", deadList.slice(i, i + 100));
     if (delErr) {
       console.error("token self-heal delete failed:", delErr.message);
     }
