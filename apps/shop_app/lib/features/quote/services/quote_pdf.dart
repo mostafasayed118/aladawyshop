@@ -2,6 +2,7 @@ import 'package:adawy_l10n/adawy_l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:shop_app/shared/data/pricing.dart';
 
 /// One printable quote line — plain snapshot data, decoupled from the Drift
 /// [Product] row so the builder (and its tests) never touch the database.
@@ -296,8 +297,8 @@ Future<Uint8List> _buildQuotePdfJob(
                     else
                       l.name,
                     '${l.qty}',
-                    '${l.unitPrice.toStringAsFixed(0)} ${str.egp}',
-                    '${l.lineTotal.toStringAsFixed(0)} ${str.egp}',
+                    '${formatMoney(l.unitPrice)} ${str.egp}',
+                    '${formatMoney(l.lineTotal)} ${str.egp}',
                   ],
               ],
               headerStyle: headerStyle,
@@ -320,7 +321,7 @@ Future<Uint8List> _buildQuotePdfJob(
                 padding: const pw.EdgeInsets.only(bottom: 4),
                 child: pw.Text(
                   '${str.couponCode}: ${couponCode == null || couponCode.isEmpty ? '' : '$couponCode '}'
-                  '-${discount.toStringAsFixed(0)} ${str.egp}',
+                  '-${formatMoney(discount)} ${str.egp}',
                   style: noteStyle,
                 ),
               ),
@@ -328,7 +329,7 @@ Future<Uint8List> _buildQuotePdfJob(
               mainAxisAlignment: pw.MainAxisAlignment.end,
               children: [
                 pw.Text(
-                  '${str.total}: ${payTotal.toStringAsFixed(0)} ${str.egp}',
+                  '${str.total}: ${formatMoney(payTotal)} ${str.egp}',
                   style: pw.TextStyle(
                     font: font,
                     fontSize: 14,
@@ -362,7 +363,7 @@ Future<Uint8List> _buildQuotePdfJob(
                       ),
                     if (fee > 0)
                       pw.Text(
-                        '${str.deliveryFee}: +${fee.toStringAsFixed(0)} ${str.egp}',
+                        '${str.deliveryFee}: +${formatMoney(fee)} ${str.egp}',
                         style: noteStyle,
                       ),
                   ],

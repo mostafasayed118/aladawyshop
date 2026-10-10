@@ -1,5 +1,11 @@
 part of '../pages/quote_receipt_page.dart';
 
+/// Bidi isolation for the embedded phone run (L10N-MANDATE-2): LRI…PDI
+/// keeps a grouped phone in logical order inside the RTL customer line.
+/// In-file twin of `shared/utils/bidi_isolate.dart` — part files cannot
+/// import, and the parent library is outside this task's file grant.
+String? _ltrPhone(String? v) => v == null ? null : '\u2066$v\u2069';
+
 class _ReceiptBody extends StatelessWidget {
   final QuoteReceiptData data;
 
@@ -133,7 +139,7 @@ class _ReceiptBody extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '${str.pdfCustomer}: '
-                    '${[?quote.customerName, ?quote.customerPhone].join(' • ')}',
+                    '${[?quote.customerName, ?_ltrPhone(quote.customerPhone)].join(' • ')}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: tt.labelSmall?.copyWith(
@@ -372,7 +378,7 @@ extension on _ReceiptBody {
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Text(
               '${str.pdfCustomer}: '
-              '${[?quote.customerName, ?quote.customerPhone].join(' • ')}',
+              '${[?quote.customerName, ?_ltrPhone(quote.customerPhone)].join(' • ')}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: _identityText(context, c, 13, color: c.inkMuted),

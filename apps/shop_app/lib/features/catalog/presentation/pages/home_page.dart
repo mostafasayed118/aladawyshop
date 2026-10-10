@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/locale/locale_cubit.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/theme/shop_identity_type.dart';
@@ -63,7 +64,24 @@ class _ShopHomePageState extends State<ShopHomePage> {
     final mq = MediaQuery.of(context);
     final type = ShopType(isArabic: isAr, screenWidth: mq.size.width);
     return Scaffold(
-      appBar: AdawyAppBar(title: str.shopTitle),
+      // L10N-MANDATE-2 (handoff §11 parity): the identity home joins the
+      // catalog's AR/EN switch — same LocaleCubit.toggle + langToggle
+      // label (no new getter).
+      appBar: AdawyAppBar(
+        title: str.shopTitle,
+        actions: [
+          IconButton(
+            tooltip: str.langToggle,
+            onPressed: () => context.read<LocaleCubit>().toggle(),
+            icon: Text(
+              str.langToggle,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
       body: AdawyContentWidth(
         child: FutureBuilder<List<Product>>(
           future: _products,

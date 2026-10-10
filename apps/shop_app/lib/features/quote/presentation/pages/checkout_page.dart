@@ -12,6 +12,7 @@ import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
+import 'package:shop_app/shared/utils/bidi_isolate.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/shared/data/egypt_governorates.dart';
 import 'package:shop_app/shared/data/pricing.dart';
@@ -333,7 +334,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     error: _mobileError,
                     maxLength: 16,
                     keyboardType: TextInputType.phone,
-                    hint: str.phoneHint,
+                    hint: ltrRun(str.phoneHint),
                     onChanged: (_) => setState(() {}),
                   ),
                   _CheckoutGovRow(

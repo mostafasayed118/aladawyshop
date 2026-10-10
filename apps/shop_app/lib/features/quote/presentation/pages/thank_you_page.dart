@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/theme/shop_identity_type.dart';
+import 'package:shop_app/shared/utils/bidi_isolate.dart';
 
 /// SHOP-F2 THANK YOU — the identity-native post-submit screen (handoff
 /// README §9 'Thank you' row). ARGS-ONLY: no cubit, no network, no submit
@@ -66,7 +67,7 @@ class ThankYouPage extends StatelessWidget {
                 Text(
                   str.thankYouCounterCall(
                     customerName ?? '—',
-                    customerPhone ?? '—',
+                    ltrRun(customerPhone ?? '—'),
                   ),
                   textAlign: TextAlign.center,
                   style: type.body.copyWith(color: c.inkMuted),
