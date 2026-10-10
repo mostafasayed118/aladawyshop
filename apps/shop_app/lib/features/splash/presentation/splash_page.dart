@@ -49,6 +49,19 @@ const Key splashRuleKey = ValueKey<String>('splashRuleKey');
 bool splashForColdEntry(String defaultRouteName) =>
     defaultRouteName.isEmpty || defaultRouteName == '/';
 
+/// The wipe-reveal math as a PUBLIC pure seam (asserted directly by the
+/// splash tests): at wipe progress [t] the visible region is the t-fraction
+/// of the asset — growing from the RIGHT edge leftward in RTL, mirrored from
+/// the LEFT edge in LTR. [_WipeClipper] delegates here (same math, same
+/// call path — rendered output unchanged).
+Rect splashWipeRect({
+  required double t,
+  required bool rtl,
+  required Size size,
+}) => rtl
+    ? Rect.fromLTRB((1 - t) * size.width, 0, size.width, size.height)
+    : Rect.fromLTRB(0, 0, t * size.width, size.height);
+
 /// The Ink Pass splash as a BOOT OVERLAY (SHOP-SPLASH-B — no route, no
 /// navigation): the router boots straight to the real destination, which
 /// builds BENEATH this overlay while the pass plays. The overlay fades
@@ -399,9 +412,7 @@ class _WipeClipper extends CustomClipper<Rect> {
   final bool rtl;
 
   @override
-  Rect getClip(Size size) => rtl
-      ? Rect.fromLTRB((1 - t) * size.width, 0, size.width, size.height)
-      : Rect.fromLTRB(0, 0, t * size.width, size.height);
+  Rect getClip(Size size) => splashWipeRect(t: t, rtl: rtl, size: size);
 
   @override
   bool shouldReclip(_WipeClipper oldClipper) =>
