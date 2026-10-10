@@ -25,7 +25,6 @@ import 'features/notifications/data/fcm_token_transport.dart';
 import 'features/notifications/data/notifications_cache.dart';
 import 'features/notifications/data/notifications_realtime_service.dart';
 import 'features/notifications/data/notifications_repository.dart';
-import 'features/notifications/data/notifications_transport.dart';
 import 'features/notifications/data/realtime/notifications_realtime_socket.dart';
 import 'features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'features/sync/services/connectivity.dart';

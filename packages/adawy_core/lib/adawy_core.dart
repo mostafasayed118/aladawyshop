@@ -33,3 +33,5 @@ export 'src/sync/sync_transport.dart';
 export 'src/auth/admin_auth.dart';
 export 'src/notifications/adawy_notification.dart';
 export 'src/notifications/notifications_repository.dart';
+export 'src/notifications/notifications_models.dart';
+export 'src/notifications/notifications_transport.dart';

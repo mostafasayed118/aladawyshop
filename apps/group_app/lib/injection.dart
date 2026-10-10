@@ -23,7 +23,6 @@ import 'features/home/presentation/cubit/home_cubit.dart';
 import 'features/notifications/data/notifications_cache.dart';
 import 'features/notifications/data/notifications_realtime_service.dart';
 import 'features/notifications/data/notifications_repository.dart';
-import 'features/notifications/data/notifications_transport.dart';
 import 'features/notifications/data/realtime/notifications_realtime_socket.dart';
 import 'features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'features/search/presentation/cubit/search_cubit.dart';
@@ -159,6 +158,10 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
   sl.registerLazySingleton<NotificationsTransport>(
     () => DioNotificationsTransport(
       dio: sl<Dio>(),
+      // Same values the transport's local consts held before DEDUP-A1 moved
+      // it to adawy_core (parameterized canonical) — injected now.
+      endpoint: '/rest/v1/notifications',
+      rpcEndpoint: '/rest/v1/rpc/mark_notifications_read',
       anonKey: sl<SupabaseConfig>().anonKey,
     ),
   );
