@@ -32,7 +32,6 @@ import 'package:shop_app/features/quote/presentation/pages/thank_you_page.dart';
 import 'package:shop_app/features/account/presentation/cubit/passkeys_cubit.dart';
 import 'package:shop_app/features/account/presentation/pages/passkeys_page.dart';
 import 'package:shop_app/features/notifications/presentation/pages/notifications_page.dart';
-import 'package:shop_app/features/splash/presentation/splash_page.dart';
 import 'package:shop_app/features/sync/presentation/widgets/sync_bootstrap.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
@@ -131,11 +130,6 @@ class GoRouterRefreshStream extends ChangeNotifier {
 String? gateRedirect(AuthState state, String location) {
   // Boot restore in flight — render wherever we are, no redirect.
   if (state.restoring) return null;
-  // SHOP-SPLASH-A: the identity splash rides out the boot restore in BOTH
-  // auth outcomes (signed-out users must not be bounced mid-animation);
-  // its completion navigation hands the decision back to the gate below.
-  // Flag OFF → the route never exists, so this line is unreachable.
-  if (_shopIdentity && location == '/splash') return null;
   // PUBLIC (reachable while NOT authenticated): /login + every demo-gate
   // layer + the two self-service flows. The gate's internal statuses
   // (otpRequired / patternSetup / patternRequired / biometricRequired) are
@@ -159,23 +153,10 @@ String? gateRedirect(AuthState state, String location) {
 }
 
 GoRouter buildShopRouter(AuthCubit auth) => GoRouter(
-  // SHOP-SPLASH-A: flag ON → boot enters /splash and its completion hands
-  // off to /login (gateRedirect then routes as today). Flag OFF → today's
-  // '/login' boot, byte-identical. A cold-start deep-link URI overrides
-  // initialLocation (go_router _effectiveInitialLocation: the platform
-  // default wins unless it is '/'), so deep links land directly and the
-  // splash only shows on a normal root entry.
-  initialLocation: _shopIdentity ? '/splash' : '/login',
+  initialLocation: '/login',
   refreshListenable: GoRouterRefreshStream(auth.stream),
   redirect: (context, state) => gateRedirect(auth.state, state.matchedLocation),
   routes: [
-    // SHOP-SPLASH-A: the Ink Pass splash — flag ON only, so the flag-OFF
-    // route table is tree-shaken to today's list verbatim.
-    if (_shopIdentity)
-      GoRoute(
-        path: '/splash',
-        builder: (_, _) => const SplashPage(),
-      ),
     GoRoute(
       path: '/login',
       builder: (ctx, _) {

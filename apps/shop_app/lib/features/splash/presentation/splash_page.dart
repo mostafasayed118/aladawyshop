@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
+// SHOP-SPLASH-A — the approved Ink Pass timing table: ONE 1800ms controller;
+// every element owns a [start, end] interval inside it. The exit (fade +
+// 14px rise) rides 1600–1800ms; tap-to-skip jumps into the exit window and
+// plays its 200ms tail; reduced motion retimes the whole pass to 600ms.
 const int _totalMs = 1800;
 const int _markInMs = 200;
 const int _markOutMs = 760;
@@ -33,14 +36,35 @@ const double _exitRise = 14;
 const String _markAsset = 'assets/brand/logo-mark-white.png';
 const String _wordAsset = 'assets/brand/logo-wordmark-white.png';
 
-class SplashPage extends StatefulWidget {
-  const SplashPage({super.key});
+/// Public seams for the upcoming splash test session — the lockup elements
+/// are found by key, not by fragile asset/type finders.
+const Key splashMarkKey = ValueKey<String>('splashMarkKey');
+const Key splashWordmarkKey = ValueKey<String>('splashWordmarkKey');
+const Key splashRuleKey = ValueKey<String>('splashRuleKey');
+
+/// SHOP-SPLASH-B: the splash is a COLD-START affordance — a normal root
+/// boot enters '/' (some hosts report an empty default route) and gets the
+/// overlay; a cold-start deep link (any other default route) goes straight
+/// to its destination with no splash. Pure predicate, unit-tested standalone.
+bool splashForColdEntry(String defaultRouteName) =>
+    defaultRouteName.isEmpty || defaultRouteName == '/';
+
+/// The Ink Pass splash as a BOOT OVERLAY (SHOP-SPLASH-B — no route, no
+/// navigation): the router boots straight to the real destination, which
+/// builds BENEATH this overlay while the pass plays. The overlay fades
+/// itself away over the now-live surface during 1600–1800ms and only then
+/// reports [onCompleted] so the host unmounts it. Tapping skips through the
+/// same exit; reduced motion plays the 600ms retime.
+class SplashOverlay extends StatefulWidget {
+  const SplashOverlay({super.key, required this.onCompleted});
+
+  final VoidCallback onCompleted;
 
   @override
-  State<SplashPage> createState() => _SplashPageState();
+  State<SplashOverlay> createState() => _SplashOverlayState();
 }
 
-class _SplashPageState extends State<SplashPage>
+class _SplashOverlayState extends State<SplashOverlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -98,7 +122,7 @@ class _SplashPageState extends State<SplashPage>
 
   bool _reduced = false;
   bool _started = false;
-  bool _navigated = false;
+  bool _completed = false;
 
   @override
   void initState() {
@@ -134,14 +158,14 @@ class _SplashPageState extends State<SplashPage>
   }
 
   void _onStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed) _navigate();
+    if (status == AnimationStatus.completed) _complete();
   }
 
   void _skip() {
-    if (_navigated || _controller.status == AnimationStatus.completed) return;
+    if (_completed || _controller.status == AnimationStatus.completed) return;
     if (_reduced) {
       _controller.stop();
-      _navigate();
+      _complete();
       return;
     }
     _controller
@@ -156,43 +180,50 @@ class _SplashPageState extends State<SplashPage>
     );
   }
 
-  void _navigate() {
-    if (_navigated || !mounted) return;
-    _navigated = true;
-    context.go('/login');
+  /// Completion does NOT navigate — the host (app.dart) owns the boot
+  /// surface; this only reports so the host can drop the overlay. The exit
+  /// fade has already finished when the controller completes (and the skip
+  /// path plays the same tail first), so the unmount is never visible.
+  void _complete() {
+    if (_completed || !mounted) return;
+    _completed = true;
+    widget.onCompleted();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: ShopBrand.charcoal,
-      body: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _skip,
-        child: Center(
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              final exitT = _reduced ? 0.0 : _exit.value;
-              final opacity = _reduced ? _reducedFade.value : 1 - exitT;
-              return Opacity(
-                opacity: opacity,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _skip,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final exitT = _reduced ? 0.0 : _exit.value;
+          final opacity = _reduced ? _reducedFade.value : 1 - exitT;
+          // The WHOLE overlay leaves — the approved lockup exit fade now
+          // carries the charcoal surface with it, so the live boot surface
+          // shows through as the pass ends (the lockup keeps its own rise).
+          return Opacity(
+            opacity: opacity,
+            child: ColoredBox(
+              color: ShopBrand.charcoal,
+              child: Center(
                 child: Transform.translate(
                   offset: Offset(0, -_exitRise * exitT),
                   child: child,
                 ),
-              );
-            },
-            child: _SplashLockup(
-              controller: _controller,
-              reduced: _reduced,
-              markWipe: _markWipe,
-              markLineFade: _markLineFade,
-              wordWipe: _wordWipe,
-              wordLineFade: _wordLineFade,
-              ruleScale: _ruleScale,
+              ),
             ),
-          ),
+          );
+        },
+        child: _SplashLockup(
+          controller: _controller,
+          reduced: _reduced,
+          markWipe: _markWipe,
+          markLineFade: _markLineFade,
+          wordWipe: _wordWipe,
+          wordLineFade: _wordLineFade,
+          ruleScale: _ruleScale,
         ),
       ),
     );
@@ -227,6 +258,7 @@ class _SplashLockup extends StatelessWidget {
         children: [
           Image.asset(
             _markAsset,
+            key: splashMarkKey,
             width: _markWidth,
             height: _markHeight,
             fit: BoxFit.contain,
@@ -240,6 +272,7 @@ class _SplashLockup extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _WipedAsset(
+          key: splashMarkKey,
           controller: controller,
           asset: _markAsset,
           width: _markWidth,
@@ -249,14 +282,26 @@ class _SplashLockup extends StatelessWidget {
           rtl: rtl,
         ),
         const SizedBox(height: _markWordGap),
-        _WordmarkStack(rule: _UnderlineRule(controller: controller, scale: ruleScale, rtl: rtl)),
+        _WordmarkStack(
+          rule: _UnderlineRule(
+            key: splashRuleKey,
+            controller: controller,
+            scale: ruleScale,
+            rtl: rtl,
+          ),
+        ),
       ],
     );
   }
 
   Widget _staticRule(bool rtl) => Align(
     alignment: rtl ? Alignment.centerRight : Alignment.centerLeft,
-    child: Container(width: _ruleWidth, height: _ruleHeight, color: ShopBrand.red),
+    child: Container(
+      key: splashRuleKey,
+      width: _ruleWidth,
+      height: _ruleHeight,
+      color: ShopBrand.red,
+    ),
   );
 }
 
@@ -275,6 +320,7 @@ class _WordmarkStack extends StatelessWidget {
         children: [
           Image.asset(
             _wordAsset,
+            key: splashWordmarkKey,
             width: _wordWidth,
             height: _wordHeight,
             fit: BoxFit.contain,
@@ -289,6 +335,7 @@ class _WordmarkStack extends StatelessWidget {
 
 class _WipedAsset extends StatelessWidget {
   const _WipedAsset({
+    super.key,
     required this.controller,
     required this.asset,
     required this.width,
@@ -363,6 +410,7 @@ class _WipeClipper extends CustomClipper<Rect> {
 
 class _UnderlineRule extends StatelessWidget {
   const _UnderlineRule({
+    super.key,
     required this.controller,
     required this.scale,
     required this.rtl,
