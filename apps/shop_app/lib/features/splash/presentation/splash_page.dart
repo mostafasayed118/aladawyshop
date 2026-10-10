@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+
+part 'splash_lockup.dart';
 
 // SHOP-SPLASH-A — the approved Ink Pass timing table: ONE 1800ms controller;
 // every animated element owns a [start, end] interval inside it. The exit
@@ -22,6 +25,17 @@ const int _reducedTotalMs = 600;
 const int _reducedFadeMs = 200;
 const int _skipTailMs = 200;
 
+// SHOP-SPLASH-HANDOFF — the ANDROID continuity timing table (the brief's four
+// explicit intervals: 200ms hold, 300ms underline draw, 150ms settle, 300ms
+// exit; the wipe intervals are skipped on this path). The same ONE controller
+// carries both interval sets — selection happens at state init, at build.
+// (The brief's stated "~1.25s" total does not follow from its own four
+// intervals — they sum to 950ms; the explicit intervals win. See report.)
+const int _contTotalMs = 950;
+const int _contRuleInMs = 200;
+const int _contRuleOutMs = 500;
+const int _contExitInMs = 650;
+
 const double _markWidth = 96;
 const double _markHeight = _markWidth * 92 / 148;
 const double _wordWidth = 190;
@@ -32,6 +46,15 @@ const double _markWordGap = 24;
 const double _wordRuleGap = 12;
 const double _exitRise = 14;
 
+// SHOP-SPLASH-HANDOFF — the native splash_lockup.png geometry, reproduced:
+// 190x143 mdpi (= logical) with the wordmark painted in the bottom rows
+// (alpha-probe: opaque pixels only from y=84; the mark slot above is fully
+// transparent). The continuity box is the mark-slot height + gap + wordmark
+// height, dead-centered on both axes — the wordmark therefore lands at the
+// native screen position to the pixel.
+const double _contBoxHeight = _markHeight + _markWordGap + _wordHeight;
+const double _contSlotHeight = _markHeight;
+
 const String _markAsset = 'assets/brand/logo-mark-white.png';
 const String _wordAsset = 'assets/brand/logo-wordmark-white.png';
 
@@ -40,6 +63,11 @@ const String _wordAsset = 'assets/brand/logo-wordmark-white.png';
 const Key splashMarkKey = ValueKey<String>('splashMarkKey');
 const Key splashWordmarkKey = ValueKey<String>('splashWordmarkKey');
 const Key splashRuleKey = ValueKey<String>('splashRuleKey');
+
+/// SHOP-SPLASH-HANDOFF: the continuity path's static lockup box (Android) —
+/// the native 190x143 geometry, dead-centered; the wordmark renders fully
+/// visible from frame 1 (no wipe, no clip) inside it.
+const Key splashLockupKey = ValueKey<String>('splashLockupKey');
 
 /// SHOP-SPLASH-B: the splash is a COLD-START affordance — a normal root
 /// boot enters '/' (some hosts report an empty default route) and gets the
@@ -61,16 +89,74 @@ Rect splashWipeRect({
     ? Rect.fromLTRB((1 - t) * size.width, 0, size.width, size.height)
     : Rect.fromLTRB(0, 0, t * size.width, size.height);
 
+/// SHOP-SPLASH-HANDOFF: decode-warms the two splash brand PNGs BEFORE the
+/// first Flutter frame — the native launch screen still owns the display
+/// until that frame, so the decode latency hides under it and frame 1 paints
+/// the wordmark instantly (the continuity requirement: no blank frame at the
+/// handoff). Called from main() before runApp, where no BuildContext exists
+/// yet: resolves against the root bundle with an empty configuration — its
+/// cache key matches the in-widget AssetImage lookups (each brand asset ships
+/// as a single variant, so device pixel ratio does not change the key).
+/// Best-effort: any failure is swallowed — the overlay still plays, worst
+/// case with one decode frame (today's behavior).
+Future<void> prewarmSplashBrand() async {
+  const providers = <AssetImage>[
+    AssetImage(_markAsset),
+    AssetImage(_wordAsset),
+  ];
+  for (final provider in providers) {
+    try {
+      final stream = provider.resolve(ImageConfiguration.empty);
+      final done = Completer<void>();
+      late final ImageStreamListener listener;
+      listener = ImageStreamListener(
+        (image, synchronousCall) {
+          if (!done.isCompleted) done.complete();
+        },
+        onError: (Object error, StackTrace? stackTrace) {
+          if (!done.isCompleted) done.complete();
+        },
+      );
+      stream.addListener(listener);
+      try {
+        await done.future;
+      } finally {
+        stream.removeListener(listener);
+      }
+    } catch (_) {
+      // Intentionally silent (see above).
+    }
+  }
+}
+
 /// The Ink Pass splash as a BOOT OVERLAY (SHOP-SPLASH-B — no route, no
 /// navigation): the router boots straight to the real destination, which
 /// builds BENEATH this overlay while the pass plays. The overlay fades
-/// itself away over the now-live surface during 1600–1800ms and only then
-/// reports [onCompleted] so the host unmounts it. Tapping skips through the
-/// same exit; reduced motion plays the 600ms retime.
+/// itself away over the now-live surface and only then reports [onCompleted]
+/// so the host unmounts it. Tapping skips through the same exit; reduced
+/// motion plays the 600ms retime.
+///
+/// SHOP-SPLASH-HANDOFF: the overlay plays ONE of two sequences off the same
+/// single controller. Android = CONTINUITY: the native launch screen's exact
+/// wordmark surface (see [_ContinuityLockup]) holds, the red underline draws
+/// beneath it, the exit fades the whole overlay — the wipe intervals are
+/// skipped, so nothing blanks and nothing restarts from zero. Every other
+/// platform (iOS, desktop, the Windows test harness) = the full Ink Pass
+/// wipe, byte-identical to the pre-handoff behavior.
 class SplashOverlay extends StatefulWidget {
-  const SplashOverlay({super.key, required this.onCompleted});
+  const SplashOverlay({
+    super.key,
+    required this.onCompleted,
+    this.debugForceContinuity,
+  });
 
   final VoidCallback onCompleted;
+
+  /// SHOP-SPLASH-HANDOFF probe seam: null (production) lets the platform
+  /// decide — Android → continuity, everything else → the full wipe.
+  /// true/false force one path so the scratch probe (and a future splash
+  /// test session) can pin each sequence on any host. Never set in app code.
+  final bool? debugForceContinuity;
 
   @override
   State<SplashOverlay> createState() => _SplashOverlayState();
@@ -102,14 +188,14 @@ class _SplashOverlayState extends State<SplashOverlay>
   late final CurvedAnimation _ruleScale = CurvedAnimation(
     parent: _controller,
     curve: Interval(
-      _ruleInMs / _totalMs,
-      _ruleOutMs / _totalMs,
+      _tRuleInMs / _tTotalMs,
+      _tRuleOutMs / _tTotalMs,
       curve: Curves.easeOutCubic,
     ),
   );
   late final CurvedAnimation _exit = CurvedAnimation(
     parent: _controller,
-    curve: Interval(_exitInMs / _totalMs, 1, curve: Curves.easeOut),
+    curve: Interval(_tExitInMs / _tTotalMs, 1, curve: Curves.easeOut),
   );
   late final CurvedAnimation _reducedFade = CurvedAnimation(
     parent: _controller,
@@ -128,9 +214,25 @@ class _SplashOverlayState extends State<SplashOverlay>
   bool _started = false;
   bool _completed = false;
 
+  // SHOP-SPLASH-HANDOFF: the sequence is a cold-start constant read ONCE in
+  // initState — Android carries the native lockup (continuity); iOS, desktop
+  // and the Windows test harness play the full wipe (the pinned behavior).
+  late bool _continuity;
+
+  // SHOP-SPLASH-HANDOFF: the ACTIVE timing table — the shared controller's
+  // intervals pick between the continuity table (Android) and the full-wipe
+  // table (today's values, byte-identical). Read after initState pins
+  // [_continuity]; the wipe-path tracks below stay hardcoded to the full-wipe
+  // table because only that path ever renders them.
+  int get _tTotalMs => _continuity ? _contTotalMs : _totalMs;
+  int get _tRuleInMs => _continuity ? _contRuleInMs : _ruleInMs;
+  int get _tRuleOutMs => _continuity ? _contRuleOutMs : _ruleOutMs;
+  int get _tExitInMs => _continuity ? _contExitInMs : _exitInMs;
+
   @override
   void initState() {
     super.initState();
+    _continuity = widget.debugForceContinuity ?? Platform.isAndroid;
     _controller.addStatusListener(_onStatus);
   }
 
@@ -141,7 +243,7 @@ class _SplashOverlayState extends State<SplashOverlay>
     _started = true;
     _reduced = MediaQuery.disableAnimationsOf(context);
     _controller.duration = Duration(
-      milliseconds: _reduced ? _reducedTotalMs : _totalMs,
+      milliseconds: _reduced ? _reducedTotalMs : _tTotalMs,
     );
     // SPLASH-LAG: warm the two tiny brand PNGs concurrently with the first
     // frames — their first decode must never land mid-wipe (the classic
@@ -189,7 +291,7 @@ class _SplashOverlayState extends State<SplashOverlay>
     }
     _controller
       ..stop()
-      ..value = _exitInMs / _totalMs;
+      ..value = _tExitInMs / _tTotalMs;
     unawaited(
       _controller.animateTo(
         1,
@@ -239,227 +341,28 @@ class _SplashOverlayState extends State<SplashOverlay>
             );
           },
           child: RepaintBoundary(
-            child: _SplashLockup(
-              reduced: _reduced,
-              markWipe: _markWipe,
-              markLineFade: _markLineFade,
-              markLineOpacity: _markLineOpacity,
-              ruleScale: _ruleScale,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SplashLockup extends StatelessWidget {
-  const _SplashLockup({
-    required this.reduced,
-    required this.markWipe,
-    required this.markLineFade,
-    required this.markLineOpacity,
-    required this.ruleScale,
-  });
-
-  final bool reduced;
-  final Animation<double> markWipe;
-  final Animation<double> markLineFade;
-  final Animation<double> markLineOpacity;
-  final Animation<double> ruleScale;
-
-  @override
-  Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    if (reduced) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Image.asset(
-            _markAsset,
-            key: splashMarkKey,
-            width: _markWidth,
-            height: _markHeight,
-            fit: BoxFit.contain,
-          ),
-          const SizedBox(height: _markWordGap),
-          _WordmarkStack(rule: _staticRule(rtl)),
-        ],
-      );
-    }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _WipedAsset(
-          key: splashMarkKey,
-          asset: _markAsset,
-          width: _markWidth,
-          height: _markHeight,
-          wipe: markWipe,
-          lineFade: markLineFade,
-          lineOpacity: markLineOpacity,
-          rtl: rtl,
-        ),
-        const SizedBox(height: _markWordGap),
-        _WordmarkStack(
-          rule: _UnderlineRule(
-            key: splashRuleKey,
-            scale: ruleScale,
-            rtl: rtl,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _staticRule(bool rtl) => Align(
-    alignment: rtl ? Alignment.centerRight : Alignment.centerLeft,
-    child: Container(
-      key: splashRuleKey,
-      width: _ruleWidth,
-      height: _ruleHeight,
-      color: ShopBrand.red,
-    ),
-  );
-}
-
-class _WordmarkStack extends StatelessWidget {
-  const _WordmarkStack({required this.rule});
-
-  final Widget rule;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: _wordWidth,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Image.asset(
-            _wordAsset,
-            key: splashWordmarkKey,
-            width: _wordWidth,
-            height: _wordHeight,
-            fit: BoxFit.contain,
-          ),
-          const SizedBox(height: _wordRuleGap),
-          rule,
-        ],
-      ),
-    );
-  }
-}
-
-class _WipedAsset extends StatelessWidget {
-  const _WipedAsset({
-    super.key,
-    required this.asset,
-    required this.width,
-    required this.height,
-    required this.wipe,
-    required this.lineFade,
-    required this.lineOpacity,
-    required this.rtl,
-  });
-
-  final String asset;
-  final double width;
-  final double height;
-  final Animation<double> wipe;
-  final Animation<double> lineFade;
-  final Animation<double> lineOpacity;
-  final bool rtl;
-
-  @override
-  Widget build(BuildContext context) {
-    // SPLASH-LAG: scoped to the two tracks this subtree actually reads —
-    // dormant before 200ms and after 960ms. The clip repaint is contained by
-    // the RepaintBoundary, and the hairline fade is a FadeTransition (direct
-    // opacity layer) instead of a per-frame Opacity saveLayer. Clip math and
-    // the approved keys are untouched (pinned by splash_test.dart).
-    return AnimatedBuilder(
-      animation: Listenable.merge(<Listenable>[wipe, lineFade]),
-      builder: (context, _) {
-        final t = wipe.value;
-        final frontier = rtl ? (1 - t) * width : t * width;
-        final lineLeft = rtl ? frontier : frontier - _ruleHeight;
-        final lineLeftClamped = lineLeft.clamp(0.0, width - _ruleHeight);
-        return SizedBox(
-          width: width,
-          height: height,
-          child: RepaintBoundary(
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ClipRect(
-                    clipper: _WipeClipper(t: t, rtl: rtl),
-                    child: Image.asset(asset, fit: BoxFit.contain),
+            // SHOP-SPLASH-HANDOFF: the lockup subtree is selected at build —
+            // reduced motion keeps today's static full lockup; Android gets
+            // the continuity lockup (native wordmark surface, wipe skipped);
+            // everything else the full wipe, byte-identical. The ternary
+            // branches construct only the chosen path's animations.
+            child: _reduced
+                ? _SplashLockup(
+                    reduced: true,
+                    markWipe: _markWipe,
+                    markLineFade: _markLineFade,
+                    markLineOpacity: _markLineOpacity,
+                    ruleScale: _ruleScale,
+                  )
+                : _continuity
+                ? _ContinuityLockup(ruleScale: _ruleScale)
+                : _SplashLockup(
+                    reduced: false,
+                    markWipe: _markWipe,
+                    markLineFade: _markLineFade,
+                    markLineOpacity: _markLineOpacity,
+                    ruleScale: _ruleScale,
                   ),
-                ),
-                if (t > 0 && lineFade.value < 1)
-                  Positioned(
-                    left: lineLeftClamped,
-                    top: 0,
-                    bottom: 0,
-                    width: _ruleHeight,
-                    child: FadeTransition(
-                      opacity: lineOpacity,
-                      child: const ColoredBox(color: ShopBrand.red),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _WipeClipper extends CustomClipper<Rect> {
-  const _WipeClipper({required this.t, required this.rtl});
-
-  final double t;
-  final bool rtl;
-
-  @override
-  Rect getClip(Size size) => splashWipeRect(t: t, rtl: rtl, size: size);
-
-  @override
-  bool shouldReclip(_WipeClipper oldClipper) =>
-      oldClipper.t != t || oldClipper.rtl != rtl;
-}
-
-class _UnderlineRule extends StatelessWidget {
-  const _UnderlineRule({
-    super.key,
-    required this.scale,
-    required this.rtl,
-  });
-
-  final Animation<double> scale;
-  final bool rtl;
-
-  @override
-  Widget build(BuildContext context) {
-    final alignment = rtl ? Alignment.centerRight : Alignment.centerLeft;
-    // SPLASH-LAG: the builder listens only to its own 1230–1490ms track —
-    // dormant the rest of the pass. X-only scale is the approved look (the
-    // 2px height never collapses), so no uniform ScaleTransition here.
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: scale,
-        builder: (context, _) => Align(
-          alignment: alignment,
-          child: Transform.scale(
-            scaleX: scale.value,
-            alignment: alignment,
-            child: Container(
-              width: _ruleWidth,
-              height: _ruleHeight,
-              color: ShopBrand.red,
-            ),
           ),
         ),
       ),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'app.dart';
+import 'features/splash/presentation/splash_page.dart';
 import 'injection.dart';
 
 Future<void> main() async {
@@ -24,6 +25,11 @@ Future<void> main() async {
     });
   }
   await initDI();
+  // SHOP-SPLASH-HANDOFF: decode-warm the splash brand PNGs while the NATIVE
+  // launch screen still owns the display — Flutter's first frame then paints
+  // the wordmark instantly (no blank frame at the native→Flutter handoff).
+  // Best-effort inside; failures never block boot beyond the decode itself.
+  await prewarmSplashBrand();
   runApp(
     // Device frames behind the DEVICE_PREVIEW dart-define (adawy_ui gate):
     // flutter run --dart-define=DEVICE_PREVIEW=true — off by default,
