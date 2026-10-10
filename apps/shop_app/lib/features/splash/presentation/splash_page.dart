@@ -5,16 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
 // SHOP-SPLASH-A — the approved Ink Pass timing table: ONE 1800ms controller;
-// every element owns a [start, end] interval inside it. The exit (fade +
-// 14px rise) rides 1600–1800ms; tap-to-skip jumps into the exit window and
-// plays its 200ms tail; reduced motion retimes the whole pass to 600ms.
+// every animated element owns a [start, end] interval inside it. The exit
+// (fade + 14px rise) rides 1600–1800ms; tap-to-skip jumps into the exit
+// window and plays its 200ms tail; reduced motion retimes the whole pass to
+// 600ms. (The wordmark itself is static by implementation — only the mark
+// wipe, the red hairline and the underline carry intervals.)
 const int _totalMs = 1800;
 const int _markInMs = 200;
 const int _markOutMs = 760;
 const int _markFadeMs = 960;
-const int _wordInMs = 800;
-const int _wordOutMs = 1180;
-const int _wordFadeMs = 1380;
 const int _ruleInMs = 1230;
 const int _ruleOutMs = 1490;
 const int _exitInMs = 1600;
@@ -100,22 +99,6 @@ class _SplashOverlayState extends State<SplashOverlay>
       curve: Curves.easeOut,
     ),
   );
-  late final CurvedAnimation _wordWipe = CurvedAnimation(
-    parent: _controller,
-    curve: Interval(
-      _wordInMs / _totalMs,
-      _wordOutMs / _totalMs,
-      curve: Curves.easeOutCubic,
-    ),
-  );
-  late final CurvedAnimation _wordLineFade = CurvedAnimation(
-    parent: _controller,
-    curve: Interval(
-      _wordOutMs / _totalMs,
-      _wordFadeMs / _totalMs,
-      curve: Curves.easeOut,
-    ),
-  );
   late final CurvedAnimation _ruleScale = CurvedAnimation(
     parent: _controller,
     curve: Interval(
@@ -132,6 +115,14 @@ class _SplashOverlayState extends State<SplashOverlay>
     parent: _controller,
     curve: Interval(0, _reducedFadeMs / _reducedTotalMs, curve: Curves.easeOut),
   );
+
+  // SPLASH-LAG: pre-derived 1→0 opacity tracks — FadeTransition reads these
+  // directly, so no per-frame `1 - x` math in builders and no Opacity-widget
+  // saveLayer churn. Derived animations need no dispose.
+  late final Animation<double> _exitFade =
+      _exit.drive(Tween<double>(begin: 1, end: 0));
+  late final Animation<double> _markLineOpacity =
+      _markLineFade.drive(Tween<double>(begin: 1, end: 0));
 
   bool _reduced = false;
   bool _started = false;
@@ -152,7 +143,24 @@ class _SplashOverlayState extends State<SplashOverlay>
     _controller.duration = Duration(
       milliseconds: _reduced ? _reducedTotalMs : _totalMs,
     );
+    // SPLASH-LAG: warm the two tiny brand PNGs concurrently with the first
+    // frames — their first decode must never land mid-wipe (the classic
+    // cold-start jank frame). Fire-and-forget: playback timing unchanged.
+    unawaited(_precacheBrand(context));
     unawaited(_controller.forward());
+  }
+
+  /// Best-effort brand warm-up: a cache miss or failed decode must never
+  /// break boot — the overlay still plays, worst case with one decode frame.
+  Future<void> _precacheBrand(BuildContext context) async {
+    try {
+      await Future.wait(<Future<void>>[
+        precacheImage(const AssetImage(_markAsset), context),
+        precacheImage(const AssetImage(_wordAsset), context),
+      ]);
+    } catch (_) {
+      // Intentionally silent (see above).
+    }
   }
 
   @override
@@ -162,8 +170,6 @@ class _SplashOverlayState extends State<SplashOverlay>
       ..dispose();
     _markWipe.dispose();
     _markLineFade.dispose();
-    _wordWipe.dispose();
-    _wordLineFade.dispose();
     _ruleScale.dispose();
     _exit.dispose();
     _reducedFade.dispose();
@@ -188,7 +194,7 @@ class _SplashOverlayState extends State<SplashOverlay>
       _controller.animateTo(
         1,
         duration: const Duration(milliseconds: _skipTailMs),
-        curve: Curves.linear,
+        curve: Curves.easeOut,
       ),
     );
   }
@@ -208,17 +214,21 @@ class _SplashOverlayState extends State<SplashOverlay>
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _skip,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          final exitT = _reduced ? 0.0 : _exit.value;
-          final opacity = _reduced ? _reducedFade.value : 1 - exitT;
-          // The WHOLE overlay leaves — the approved lockup exit fade now
-          // carries the charcoal surface with it, so the live boot surface
-          // shows through as the pass ends (the lockup keeps its own rise).
-          return Opacity(
-            opacity: opacity,
-            child: ColoredBox(
+      // SPLASH-LAG: the exit fade rides a FadeTransition (direct opacity
+      // layer) instead of an Opacity widget (saveLayer every frame), and the
+      // rise builder listens ONLY to the exit track (or the reduced fade) —
+      // frames 0→1600ms build nothing: one static subtree. The lockup sits
+      // behind a RepaintBoundary so the exit translate never repaints it.
+      child: FadeTransition(
+        opacity: _reduced ? _reducedFade : _exitFade,
+        child: AnimatedBuilder(
+          animation: _reduced ? _reducedFade : _exit,
+          builder: (context, child) {
+            final exitT = _reduced ? 0.0 : _exit.value;
+            // The WHOLE overlay leaves — the approved lockup exit fade now
+            // carries the charcoal surface with it, so the live boot surface
+            // shows through as the pass ends (the lockup keeps its own rise).
+            return ColoredBox(
               color: ShopBrand.charcoal,
               child: Center(
                 child: Transform.translate(
@@ -226,17 +236,17 @@ class _SplashOverlayState extends State<SplashOverlay>
                   child: child,
                 ),
               ),
+            );
+          },
+          child: RepaintBoundary(
+            child: _SplashLockup(
+              reduced: _reduced,
+              markWipe: _markWipe,
+              markLineFade: _markLineFade,
+              markLineOpacity: _markLineOpacity,
+              ruleScale: _ruleScale,
             ),
-          );
-        },
-        child: _SplashLockup(
-          controller: _controller,
-          reduced: _reduced,
-          markWipe: _markWipe,
-          markLineFade: _markLineFade,
-          wordWipe: _wordWipe,
-          wordLineFade: _wordLineFade,
-          ruleScale: _ruleScale,
+          ),
         ),
       ),
     );
@@ -245,21 +255,17 @@ class _SplashOverlayState extends State<SplashOverlay>
 
 class _SplashLockup extends StatelessWidget {
   const _SplashLockup({
-    required this.controller,
     required this.reduced,
     required this.markWipe,
     required this.markLineFade,
-    required this.wordWipe,
-    required this.wordLineFade,
+    required this.markLineOpacity,
     required this.ruleScale,
   });
 
-  final AnimationController controller;
   final bool reduced;
   final Animation<double> markWipe;
   final Animation<double> markLineFade;
-  final Animation<double> wordWipe;
-  final Animation<double> wordLineFade;
+  final Animation<double> markLineOpacity;
   final Animation<double> ruleScale;
 
   @override
@@ -286,19 +292,18 @@ class _SplashLockup extends StatelessWidget {
       children: [
         _WipedAsset(
           key: splashMarkKey,
-          controller: controller,
           asset: _markAsset,
           width: _markWidth,
           height: _markHeight,
           wipe: markWipe,
           lineFade: markLineFade,
+          lineOpacity: markLineOpacity,
           rtl: rtl,
         ),
         const SizedBox(height: _markWordGap),
         _WordmarkStack(
           rule: _UnderlineRule(
             key: splashRuleKey,
-            controller: controller,
             scale: ruleScale,
             rtl: rtl,
           ),
@@ -349,27 +354,32 @@ class _WordmarkStack extends StatelessWidget {
 class _WipedAsset extends StatelessWidget {
   const _WipedAsset({
     super.key,
-    required this.controller,
     required this.asset,
     required this.width,
     required this.height,
     required this.wipe,
     required this.lineFade,
+    required this.lineOpacity,
     required this.rtl,
   });
 
-  final AnimationController controller;
   final String asset;
   final double width;
   final double height;
   final Animation<double> wipe;
   final Animation<double> lineFade;
+  final Animation<double> lineOpacity;
   final bool rtl;
 
   @override
   Widget build(BuildContext context) {
+    // SPLASH-LAG: scoped to the two tracks this subtree actually reads —
+    // dormant before 200ms and after 960ms. The clip repaint is contained by
+    // the RepaintBoundary, and the hairline fade is a FadeTransition (direct
+    // opacity layer) instead of a per-frame Opacity saveLayer. Clip math and
+    // the approved keys are untouched (pinned by splash_test.dart).
     return AnimatedBuilder(
-      animation: controller,
+      animation: Listenable.merge(<Listenable>[wipe, lineFade]),
       builder: (context, _) {
         final t = wipe.value;
         final frontier = rtl ? (1 - t) * width : t * width;
@@ -378,26 +388,28 @@ class _WipedAsset extends StatelessWidget {
         return SizedBox(
           width: width,
           height: height,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: ClipRect(
-                  clipper: _WipeClipper(t: t, rtl: rtl),
-                  child: Image.asset(asset, fit: BoxFit.contain),
-                ),
-              ),
-              if (t > 0)
-                Positioned(
-                  left: lineLeftClamped,
-                  top: 0,
-                  bottom: 0,
-                  width: _ruleHeight,
-                  child: Opacity(
-                    opacity: 1 - lineFade.value,
-                    child: const ColoredBox(color: ShopBrand.red),
+          child: RepaintBoundary(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRect(
+                    clipper: _WipeClipper(t: t, rtl: rtl),
+                    child: Image.asset(asset, fit: BoxFit.contain),
                   ),
                 ),
-            ],
+                if (t > 0 && lineFade.value < 1)
+                  Positioned(
+                    left: lineLeftClamped,
+                    top: 0,
+                    bottom: 0,
+                    width: _ruleHeight,
+                    child: FadeTransition(
+                      opacity: lineOpacity,
+                      child: const ColoredBox(color: ShopBrand.red),
+                    ),
+                  ),
+              ],
+            ),
           ),
         );
       },
@@ -422,29 +434,32 @@ class _WipeClipper extends CustomClipper<Rect> {
 class _UnderlineRule extends StatelessWidget {
   const _UnderlineRule({
     super.key,
-    required this.controller,
     required this.scale,
     required this.rtl,
   });
 
-  final AnimationController controller;
   final Animation<double> scale;
   final bool rtl;
 
   @override
   Widget build(BuildContext context) {
     final alignment = rtl ? Alignment.centerRight : Alignment.centerLeft;
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) => Align(
-        alignment: alignment,
-        child: Transform.scale(
-          scaleX: scale.value,
+    // SPLASH-LAG: the builder listens only to its own 1230–1490ms track —
+    // dormant the rest of the pass. X-only scale is the approved look (the
+    // 2px height never collapses), so no uniform ScaleTransition here.
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: scale,
+        builder: (context, _) => Align(
           alignment: alignment,
-          child: Container(
-            width: _ruleWidth,
-            height: _ruleHeight,
-            color: ShopBrand.red,
+          child: Transform.scale(
+            scaleX: scale.value,
+            alignment: alignment,
+            child: Container(
+              width: _ruleWidth,
+              height: _ruleHeight,
+              color: ShopBrand.red,
+            ),
           ),
         ),
       ),
