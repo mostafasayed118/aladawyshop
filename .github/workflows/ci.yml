@@ -29,6 +29,40 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # GATEWAY-ASSERT — closes the promise in supabase/config.toml:5
+      # ("CI asserts these verify_jwt values", previously never enforced).
+      # Every [functions.*] block must be a KNOWN deployed function with
+      # verify_jwt = true; any new/renamed/loosened block fails the job
+      # until it is consciously added here. Pure grep/awk — no new deps.
+      - name: Assert verify_jwt posture of deployed edge functions
+        run: |
+          set -euo pipefail
+          CONFIG=supabase/config.toml
+          EXPECTED="push_outbox_batch pack-quote pack-contact print-quote chat-send send-push"
+          fail=0
+          for fn in $EXPECTED; do
+            got=$(awk -v header="[functions.$fn]" '
+              $0 == header { inblk = 1; next }
+              /^\[/        { inblk = 0 }
+              inblk && /^verify_jwt/ { print; exit }
+            ' "$CONFIG")
+            if [ -z "$got" ]; then
+              echo "FAIL: [$fn] missing from $CONFIG (or no verify_jwt line)"
+              fail=1
+            elif ! printf '%s' "$got" | grep -qE '^verify_jwt[[:space:]]*=[[:space:]]*true[[:space:]]*$'; then
+              echo "FAIL: [$fn] must be verify_jwt = true (found: '$got')"
+              fail=1
+            fi
+          done
+          for fn in $(awk '/^\[functions\./ { gsub(/^\[functions\.|\]$/, ""); print }' "$CONFIG"); do
+            case " $EXPECTED " in
+              *" $fn "*) ;;
+              *) echo "FAIL: unexpected [functions.$fn] block — review the gateway posture, then add it to the CI expected list"
+                 fail=1 ;;
+            esac
+          done
+          exit $fail
+
       # SDK pin mirrors the machine: Flutter 3.47.5 stable / Dart 3.13.4.
       - uses: subosito/flutter-action@v2
         with:
