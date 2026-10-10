@@ -15,7 +15,7 @@ counter and are superseded here.
 |---|---|---|
 | `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 1045 | irreducible `_QuotePageState` — build decomposition banned by zero-behavior; 4 part files already extracted |
 | `apps/shop_app/lib/features/catalog/presentation/widgets/product_card.dart` | 814 | one cohesive catalog card contract (grid cell, image fallback, wholesale badge) — splitting scatters it |
-| `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 742 | home shelf slivers composition — a split scatters the catalog flow |
+| `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 760 | home shelf slivers composition — a split scatters the catalog flow |
 | `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 860 | account surface (profile + settings + session/danger zone) in one screen |
 | `packages/adawy_l10n/lib/app_strings_shop.dart` | 723 | append-only per-app extension (SHOP-R1, PM ownership contract); siblings: pack 344 / group 168 / print 166 |
 | `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 530 | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
