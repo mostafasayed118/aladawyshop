@@ -4,87 +4,79 @@ import 'package:flutter/material.dart';
 
 import '../data/print_admin_repository.dart';
 
-String _two(int v) => v.toString().padLeft(2, '0');
-
 /// `yyyy-MM-dd HH:mm` (local) — one formatter for the list, the table and
 /// the detail views.
-String formatQuoteDate(int epochMs) {
-  final d = DateTime.fromMillisecondsSinceEpoch(epochMs);
-  return '${d.year}-${_two(d.month)}-${_two(d.day)} ${_two(d.hour)}:${_two(d.minute)}';
-}
+/// DEDUP-B1: the implementation is the shared [formatAdminTimestamp]; this
+/// public name stays for the local importers.
+String formatQuoteDate(int epochMs) => formatAdminTimestamp(epochMs);
 
 /// The quote detail rows — shared by the mobile bottom sheet and the
 /// tablet/desktop side panel.
+///
+/// DEDUP-B1: the column scaffolding (header/reference/date + titled
+/// sections) is the shared [adminQuoteDetailChildren]; only the PRINT spec
+/// rows (paper/customSize/...) and labels remain here.
 List<Widget> quoteDetailChildren(
   PrintAdminQuote q,
   AppStrings str,
   TextTheme tt,
   ColorScheme scheme,
 ) {
-  return [
-    Text(
-      str.printAdminDetails,
-      style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant),
-    ),
-    const SizedBox(height: 4),
-    Text(
-      q.reference,
-      style: tt.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-    ),
-    const SizedBox(height: 4),
-    Text(formatQuoteDate(q.createdAt), style: tt.bodySmall),
-    const SizedBox(height: 16),
-    Text(
-      str.printAdminSpecSection,
-      style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-    ),
-    const SizedBox(height: 8),
-    AdawyAdminDetailRow(
-      label: str.printSpecPaper,
-      value: q.paper.isEmpty ? null : q.paper,
-    ),
-    AdawyAdminDetailRow(
-      label: str.printStepSize,
-      value: q.size.isEmpty ? null : q.size,
-    ),
-    AdawyAdminDetailRow(
-      label: str.printCustomSizeLabel,
-      value: q.customSize.isEmpty ? null : q.customSize,
-    ),
-    AdawyAdminDetailRow(
-      label: str.printSpecFinish,
-      value: q.finish.isEmpty ? null : q.finish,
-    ),
-    AdawyAdminDetailRow(
-      label: str.printStepQuantity,
-      value: q.quantity.isEmpty ? null : q.quantity,
-    ),
-    AdawyAdminDetailRow(
-      label: str.printBuilderFrom,
-      value: q.fromProduct.isEmpty ? str.printAdminNoProduct : q.fromProduct,
-    ),
-    const SizedBox(height: 16),
-    Text(
-      str.printAdminContactSection,
-      style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-    ),
-    const SizedBox(height: 8),
-    AdawyAdminDetailRow(label: str.printFieldFirstName, value: q.firstName),
-    AdawyAdminDetailRow(label: str.printFieldLastName, value: q.lastName),
-    AdawyAdminDetailRow(
-      label: str.printFieldCompany,
-      value: q.company.isEmpty ? null : q.company,
-    ),
-    AdawyAdminDetailRow(label: str.printFieldEmail, value: q.email),
-    AdawyAdminDetailRow(label: str.printFieldPhone, value: q.phone),
-    AdawyAdminDetailRow(
-      label: str.printFieldNotes,
-      value: q.notes.isEmpty ? null : q.notes,
-    ),
-  ];
+  return adminQuoteDetailChildren(
+    tt: tt,
+    scheme: scheme,
+    title: str.printAdminDetails,
+    reference: q.reference,
+    dateText: formatQuoteDate(q.createdAt),
+    sections: _quoteDetailSections(q, str),
+  );
 }
 
+List<AdminDetailSection> _quoteDetailSections(
+  PrintAdminQuote q,
+  AppStrings str,
+) => [
+  AdminDetailSection(
+    title: str.printAdminSpecSection,
+    rows: [
+      (label: str.printSpecPaper, value: q.paper.isEmpty ? null : q.paper),
+      (label: str.printStepSize, value: q.size.isEmpty ? null : q.size),
+      (
+        label: str.printCustomSizeLabel,
+        value: q.customSize.isEmpty ? null : q.customSize,
+      ),
+      (label: str.printSpecFinish, value: q.finish.isEmpty ? null : q.finish),
+      (
+        label: str.printStepQuantity,
+        value: q.quantity.isEmpty ? null : q.quantity,
+      ),
+      (
+        label: str.printBuilderFrom,
+        value: q.fromProduct.isEmpty ? str.printAdminNoProduct : q.fromProduct,
+      ),
+    ],
+  ),
+  AdminDetailSection(
+    title: str.printAdminContactSection,
+    rows: [
+      (label: str.printFieldFirstName, value: q.firstName),
+      (label: str.printFieldLastName, value: q.lastName),
+      (
+        label: str.printFieldCompany,
+        value: q.company.isEmpty ? null : q.company,
+      ),
+      (label: str.printFieldEmail, value: q.email),
+      (label: str.printFieldPhone, value: q.phone),
+      (label: str.printFieldNotes, value: q.notes.isEmpty ? null : q.notes),
+    ],
+  ),
+];
+
 /// Tablet/desktop details side panel — same content as the mobile sheet.
+///
+/// DEDUP-B1: thin wrapper over the shared [AdminQuoteDetailsView] — the
+/// scaffold, empty state and footer actions moved to the kit; the print
+/// spec rows stay in [_quoteDetailSections].
 class PrintAdminQuoteDetailsPanel extends StatelessWidget {
   final PrintAdminQuote? quote;
   final AppStrings str;
@@ -99,38 +91,24 @@ class PrintAdminQuoteDetailsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final q = quote;
-    final tt = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    if (q == null) {
-      return Center(
-        child: Text(
-          str.printAdminEmpty,
-          style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-        ),
-      );
-    }
-    return Container(
-      color: scheme.surfaceContainerLowest,
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ...quoteDetailChildren(q, str, tt, scheme),
-              const SizedBox(height: 16),
-              PrintAdminQuoteCopyActions(quote: q, str: str, onCopy: onCopy),
-            ],
-          ),
-        ),
-      ),
+    return AdminQuoteDetailsView<PrintAdminQuote>(
+      quote: quote,
+      emptyText: str.printAdminEmpty,
+      title: str.printAdminDetails,
+      referenceOf: (q) => q.reference,
+      dateTextOf: (q) => formatQuoteDate(q.createdAt),
+      sectionsOf: (q) => _quoteDetailSections(q, str),
+      actionsOf: (q) =>
+          PrintAdminQuoteCopyActions(quote: q, str: str, onCopy: onCopy),
     );
   }
 }
 
 /// Copy phone/email actions — shared by the mobile bottom sheet and the
 /// side panel.
+///
+/// DEDUP-B1: thin wrapper over the shared [AdminCopyActions] (labels +
+/// values injected).
 class PrintAdminQuoteCopyActions extends StatelessWidget {
   final PrintAdminQuote quote;
   final AppStrings str;
@@ -145,30 +123,20 @@ class PrintAdminQuoteCopyActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () => onCopy(quote.phone),
-            icon: const Icon(Icons.phone_rounded, size: 18),
-            label: Text(str.printAdminCopyPhone),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () => onCopy(quote.email),
-            icon: const Icon(Icons.alternate_email_rounded, size: 18),
-            label: Text(str.printAdminCopyEmail),
-          ),
-        ),
-      ],
+    return AdminCopyActions(
+      phoneValue: quote.phone,
+      emailValue: quote.email,
+      phoneLabel: str.printAdminCopyPhone,
+      emailLabel: str.printAdminCopyEmail,
+      onCopy: onCopy,
     );
   }
 }
 
 /// One desktop-table row so row selection rebuilds only the tapped +
 /// untapped rows instead of the whole 100-row column (pack 6.6 lesson).
+///
+/// DEDUP-B1: thin wrapper over the shared [AdminQuotesRow].
 class PrintAdminQuoteRow extends StatelessWidget {
   final PrintAdminQuote quote;
   final bool selected;
@@ -184,42 +152,15 @@ class PrintAdminQuoteRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    return RepaintBoundary(
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: selected ? scheme.surfaceContainerHighest : scheme.surface,
-            border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: Text(
-                  quote.reference,
-                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
-              Expanded(
-                flex: 4,
-                child: Text(quote.fullName, style: tt.bodyMedium),
-              ),
-              Expanded(
-                flex: 2,
-                child: Text(
-                  quote.fromProduct.isEmpty ? '—' : quote.fromProduct,
-                  style: tt.bodyMedium,
-                ),
-              ),
-              Expanded(flex: 3, child: Text(date, style: tt.bodySmall)),
-            ],
-          ),
-        ),
-      ),
+    return AdminQuotesRow(
+      cells: [
+        quote.reference,
+        quote.fullName,
+        quote.fromProduct.isEmpty ? '—' : quote.fromProduct,
+        date,
+      ],
+      selected: selected,
+      onTap: onTap,
     );
   }
 }

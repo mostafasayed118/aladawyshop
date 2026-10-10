@@ -8,6 +8,9 @@ import 'admin_quote_details.dart';
 /// Mobile/tablet quote list (TASK T1 split): tap selects (tablet shows the
 /// selection radio + side panel) or opens the details sheet (mobile — the
 /// parent decides via [onSelect]).
+///
+/// DEDUP-B1: thin wrapper over the shared [AdminQuotesListView] — the pack
+/// accessors are injected; zero behavior change.
 class AdminQuoteList extends StatelessWidget {
   final List<PackAdminQuote> quotes;
   final PackAdminQuote? selected;
@@ -26,58 +29,25 @@ class AdminQuoteList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: quotes.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 10),
-      itemBuilder: (_, i) {
-        final q = quotes[i];
-        return GlassCard(
-          onTap: () => onSelect(q),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              if (selectedColor != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: Icon(
-                    q == selected
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    size: 18,
-                    color: q == selected
-                        ? selectedColor
-                        : scheme.onSurfaceVariant,
-                  ),
-                ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      q.reference,
-                      style: tt.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(q.fullName, style: tt.bodySmall),
-                  ],
-                ),
-              ),
-              Text(formatQuoteDate(q.createdAt), style: tt.bodySmall),
-            ],
-          ),
-        );
-      },
+    return AdminQuotesListView<PackAdminQuote>(
+      quotes: quotes,
+      selected: selected,
+      selectedColor: selectedColor,
+      onSelect: onSelect,
+      referenceOf: (q) => q.reference,
+      nameOf: (q) => q.fullName,
+      dateTextOf: (q) => formatQuoteDate(q.createdAt),
     );
   }
 }
 
 /// Desktop table (TASK T1 split) — scannable columns, tap a row to load its
 /// details in the side panel.
+///
+/// DEDUP-B1: thin wrapper over the shared [AdminQuotesTableView] — the
+/// header labels are the pack getters and the product em-dash fallback
+/// stays in the adapter; the lazy-viewport lesson (6.6) lives in the
+/// shared table.
 class AdminQuoteTable extends StatelessWidget {
   final List<PackAdminQuote> quotes;
   final PackAdminQuote? selected;
@@ -93,62 +63,22 @@ class AdminQuoteTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final tt = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final headerStyle = tt.labelMedium!.copyWith(
-      color: scheme.onSurfaceVariant,
-    );
-    // 6.6: truly lazy — the old SingleChildScrollView laid out all 100 rows
-    // up front; the viewport (bounded by the Scaffold body) now builds only
-    // visible AdminQuoteRows.
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerLowest,
-              border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Text(str.packAdminColRef, style: headerStyle),
-                ),
-                Expanded(
-                  flex: 4,
-                  child: Text(str.packAdminColName, style: headerStyle),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: Text(str.packAdminColProduct, style: headerStyle),
-                ),
-                Expanded(
-                  flex: 3,
-                  child: Text(str.packAdminColDate, style: headerStyle),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: quotes.length,
-              itemBuilder: (context, i) {
-                final q = quotes[i];
-                return AdminQuoteRow(
-                  quote: q,
-                  selected: q == selected,
-                  date: formatQuoteDate(q.createdAt),
-                  onTap: () => onSelect(q),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
+    return AdminQuotesTableView<PackAdminQuote>(
+      quotes: quotes,
+      selected: selected,
+      onSelect: onSelect,
+      columnLabels: [
+        str.packAdminColRef,
+        str.packAdminColName,
+        str.packAdminColProduct,
+        str.packAdminColDate,
+      ],
+      cellsOf: (q) => [
+        q.reference,
+        q.fullName,
+        q.product.isEmpty ? '—' : q.product,
+        formatQuoteDate(q.createdAt),
+      ],
     );
   }
 }
