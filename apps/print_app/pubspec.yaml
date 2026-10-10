@@ -32,6 +32,18 @@ dev_dependencies:
   # Exact pin — same as pack_app (monorepo AGENTS §4.2) — for the
   # print-quote payload-contract golden (PRINT-BACKEND-SEAM TEST window).
   http_mock_adapter: 0.6.1
+  sentry_dart_plugin: ^3.4.0
+
+# SENTRY-S2b: symbol/debug-info upload on release builds (org/project only —
+# the auth token arrives via the SENTRY_AUTH_TOKEN env var, NEVER in git).
+# Key set verified against plugin 3.4.0 source: upload_native_symbols is a
+# deprecated alias of upload_debug_symbols; upload_proguard_mapping does not
+# exist in 3.4.0 — both omitted.
+sentry:
+  org: aladawy
+  project: print-app
+  upload_debug_symbols: true
+  upload_sources: false
 
 resolution: workspace
 
