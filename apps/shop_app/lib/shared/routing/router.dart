@@ -172,6 +172,11 @@ GoRouter buildShopRouter(AuthCubit auth) => GoRouter(
           // push, HARD RULES §3).
           onForgotPassword: () => ctx.push('/forgot-password'),
           onSignUp: () => ctx.push('/sign-up'),
+          // SHOP-BRAND: the login gate speaks as the shop — store name +
+          // bundled mark (white on dark, red on light; the splash pair).
+          brandTitle: ctx.str.shopTitle,
+          brandMarkDark: 'assets/brand/logo-mark-white.png',
+          brandMarkLight: 'assets/brand/logo-mark-red.png',
         );
       },
     ),

@@ -10,6 +10,10 @@ final RegExp _egyptMobileRe = RegExp(r'^(?:(?:\+|00)?20)?0?1[0125]\d{8}$');
 
 String _stripMobileSeparators(String v) => v.replaceAll(RegExp(r'[\s-]'), '');
 
+/// House email shape (sign-up/forgot-password twin): the optional checkout
+/// email accepts empty, but a typed value must look like a mailbox.
+final RegExp _emailShapeRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
 /// B10-1 twin (quote_page): blank → null so the payload key stays clean.
 String? _blankNull(String v) {
   final t = v.trim();

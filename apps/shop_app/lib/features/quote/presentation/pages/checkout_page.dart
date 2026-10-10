@@ -135,13 +135,23 @@ class _CheckoutPageState extends State<CheckoutPage> {
         : context.str.checkoutInvalidMobile;
   }
 
+  /// Optional email: empty passes, a typed value must match the house
+  /// mailbox shape (else the CTA stays disabled + inline error shows).
+  String? get _emailError {
+    final v = _emailCtrl.text.trim();
+    if (v.isEmpty) return null;
+    return _emailShapeRe.hasMatch(v) ? null : context.str.invalidEmail;
+  }
+
   bool get _formValid {
     final name = _nameCtrl.text.trim();
+    final email = _emailCtrl.text.trim();
     return name.length >= 2 &&
         name.length <= 80 &&
         _egyptMobileRe.hasMatch(
           _stripMobileSeparators(_mobileCtrl.text.trim()),
         ) &&
+        (email.isEmpty || _emailShapeRe.hasMatch(email)) &&
         _govIndex != null &&
         _addressCtrl.text.trim().isNotEmpty;
   }
@@ -351,6 +361,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   _CheckoutFieldRow(
                     ctrl: _emailCtrl,
                     label: str.checkoutEmailOptional,
+                    error: _emailError,
                     isRequired: false,
                     keyboardType: TextInputType.emailAddress,
                     onChanged: (_) => setState(() {}),

@@ -156,7 +156,7 @@ class AppStrings {
       isAr ? 'اتغيرت كلمة المرور' : 'Password changed';
   String get editName => isAr ? 'تعديل الاسم' : 'Edit name';
   String get displayName => isAr ? 'الاسم' : 'Name';
-  String get nameSaved => isAr ? 'اتحفظ الاسم' : 'Name saved';
+  String get nameSaved => isAr ? 'تم حفظ الاسم' : 'Name saved';
   String get memberSince => isAr ? 'عضو منذ' : 'Member since';
   String get accountUpdateFailed =>
       isAr ? 'حصل خطأ — حاول تاني' : 'Something went wrong — try again';

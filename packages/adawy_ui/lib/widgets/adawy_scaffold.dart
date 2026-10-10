@@ -36,11 +36,16 @@ class AdawyAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget>? actions;
   final bool showBack;
+
+  /// Caller-owned leading mark (e.g. an app-bundled brand PNG). Null keeps
+  /// the drawn AdawyLogo tile — every existing call site unchanged.
+  final Widget? mark;
   const AdawyAppBar({
     super.key,
     required this.title,
     this.actions,
     this.showBack = true,
+    this.mark,
   });
 
   @override
@@ -70,7 +75,7 @@ class AdawyAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AdawyLogo(size: 30),
+          mark ?? const AdawyLogo(size: 30),
           const SizedBox(width: 10),
           Flexible(
             child: Text(

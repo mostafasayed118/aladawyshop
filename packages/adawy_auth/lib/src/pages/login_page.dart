@@ -29,6 +29,16 @@ class LoginPage extends StatefulWidget {
   final VoidCallback? onForgotPassword;
   final VoidCallback? onSignUp;
 
+  /// SHOP-BRAND: caller-owned brand voice. [brandTitle] replaces the header
+  /// name (null = [AppStrings.brandName]); [brandMarkDark]/[brandMarkLight]
+  /// are app-bundled asset paths for the logo mark per brightness (the
+  /// package never imports app assets — a missing/unbundled path falls back
+  /// to the drawn AdawyLogo tile, so tests and asset-less callers are safe).
+  /// Null (default) = today's group brand everywhere, zero change.
+  final String? brandTitle;
+  final String? brandMarkDark;
+  final String? brandMarkLight;
+
   const LoginPage({
     super.key,
     required this.onOtpRequired,
@@ -37,6 +47,9 @@ class LoginPage extends StatefulWidget {
     this.onAuthenticated,
     this.onForgotPassword,
     this.onSignUp,
+    this.brandTitle,
+    this.brandMarkDark,
+    this.brandMarkLight,
   });
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -64,13 +77,32 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  /// SHOP-BRAND mark resolver — brightness picks the caller asset; any null
+  /// or unloadable path falls back to the drawn tile (same voice as the bar).
+  Widget _brandMark(double size) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final asset = dark ? widget.brandMarkDark : widget.brandMarkLight;
+    if (asset == null || asset.isEmpty) return AdawyLogo(size: size);
+    return Image.asset(
+      asset,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      errorBuilder: (_, _, _) => AdawyLogo(size: size),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AdawyAppBar(title: str.loginTitle, showBack: false),
+      appBar: AdawyAppBar(
+        title: str.loginTitle,
+        showBack: false,
+        mark: _brandMark(30),
+      ),
       body: BlocListener<AuthCubit, AuthState>(
         listener: (_, s) {
           if (s.status == AuthStatus.otpRequired) widget.onOtpRequired();
@@ -100,10 +132,10 @@ class _LoginPageState extends State<LoginPage> {
           children: [
             Column(
               children: [
-                const AdawyLogo(size: 54),
+                _brandMark(54),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  str.brandName,
+                  widget.brandTitle ?? str.brandName,
                   style: tt.titleMedium?.copyWith(letterSpacing: 2.2),
                 ),
                 Text(
