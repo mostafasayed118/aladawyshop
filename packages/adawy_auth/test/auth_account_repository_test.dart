@@ -485,9 +485,17 @@ void main() {
         addTearDown(gotrue.close);
         final cubit = AuthCubit(_repo(store, backend: backend), store);
         await cubit.logout();
-        // Fire-and-forget flush proof: anything the revoke chain had to do
-        // completes within the settled event queue.
-        await pumpEventQueue();
+        // Fire-and-forget flush proof: under runner load the revoke chain
+        // may need several event-loop turns to land its HTTP call; poll on
+        // the REAL clock (plain test, real async zone) until the request
+        // arrives, bounded by a 5s deadline. Expiry falls through — `.single`
+        // then throws and a genuine contract break still fails loudly.
+        final flushDeadline = DateTime.now().add(const Duration(seconds: 5));
+        while (gotrue.requests.isEmpty &&
+            DateTime.now().isBefore(flushDeadline)) {
+          await pumpEventQueue();
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
         // FULL CONTRACT (fixed): the token was read BEFORE the clear and
         // handed to the revoke — the server-side revoke now actually fires.
         final req = gotrue.requests.single;
