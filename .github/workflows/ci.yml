@@ -63,6 +63,30 @@ jobs:
           done
           exit $fail
 
+      # FILE-CAP GUARD (AGENTS.md §4.8): a lib/ Dart file targets <= 500
+      # lines. Excludes generated (*.g.dart, *.freezed.dart) and `part of`
+      # files (they count toward their parent library). Anything over the
+      # cap must be listed in docs/file-cap-exceptions.md or this fails.
+      - name: Enforce lib file-length cap (500 — AGENTS.md §4.8)
+        run: |
+          set -euo pipefail
+          CAP=500
+          EXCEPTIONS=docs/file-cap-exceptions.md
+          allowed=$(mktemp)
+          grep -E '^\| `' "$EXCEPTIONS" | awk -F'`' '{ print $2 }' > "$allowed"
+          fail=0
+          while IFS= read -r -d '' f; do
+            if grep -qE '^[[:space:]]*part[[:space:]]+of\b' "$f"; then continue; fi
+            lines=$(wc -l < "$f")
+            if [ "$lines" -le "$CAP" ]; then continue; fi
+            if ! grep -Fxq "$f" "$allowed"; then
+              echo "FAIL: $f is $lines lines (cap $CAP) and not listed in $EXCEPTIONS"
+              fail=1
+            fi
+          done < <(find apps packages -path '*/lib/*' -name '*.dart' ! -name '*.g.dart' ! -name '*.freezed.dart' -print0)
+          rm -f "$allowed"
+          exit $fail
+
       # SDK pin mirrors the machine: Flutter 3.47.5 stable / Dart 3.13.4.
       - uses: subosito/flutter-action@v2
         with:
