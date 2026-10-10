@@ -28,6 +28,10 @@ dependencies:
   # here from the apps; same constraint both apps already pin. Owner-granted
   # 2026-10-10 (1-line grant, recorded in the DEDUP-A2 session report).
   realtime_client: ^2.13.0
+  # Sentry bootstrap (SENTRY-S1) — the ONLY pubspec carrying it; apps consume
+  # transitively via the dsn-gated helper (fail-closed: no DSN, no init).
+  # Owner-granted 2026-10-10 (S1 design, Option A).
+  sentry_flutter: ^10.0.0
 
 dev_dependencies:
   build_runner: ^2.16.1

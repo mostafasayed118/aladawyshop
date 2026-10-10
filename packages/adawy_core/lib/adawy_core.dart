@@ -20,6 +20,7 @@ export 'src/prefs/prefs_store.dart';
 export 'src/device/device_info_service.dart';
 export 'src/error/app_error_message.dart';
 export 'src/logging/adawy_log.dart';
+export 'src/observability/sentry_bootstrap.dart';
 export 'src/format/format_egp.dart';
 export 'src/format/app_currency.dart';
 export 'src/pricing/quote_totals.dart';
