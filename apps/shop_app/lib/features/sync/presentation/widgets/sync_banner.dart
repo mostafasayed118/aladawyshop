@@ -7,6 +7,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
+import 'package:shop_app/shared/theme/shop_identity_theme.dart';
+import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+
+/// SHOP-D1: per-file read of the SAME dart-define as app.dart's
+/// `shopIdentity` (must mirror its defaultValue; the per-file const avoids
+/// dragging the app/router import graph into every widget).
+const bool _shopIdentity = bool.fromEnvironment(
+  'SHOP_IDENTITY',
+  defaultValue: true,
+);
 
 /// SHOP-R1: calm sync presence. The always-prominent GlassCard banner is
 /// demoted to a subtle relative last-synced line ("آخر مزامنة: قبل X") +
@@ -144,92 +154,119 @@ class SyncBanner extends StatelessWidget {
   }
 
   /// The kept §8 failure card, byte-equivalent to the old always-on banner.
+  /// SHOP-D1 (needs-fix #2): under the DARK identity the card joins the
+  /// square world — the SAME row (shared [_failureRow], ambient colour
+  /// reads) on a square Field-surface container over the dark identity
+  /// theme, instead of the round blur-glass GlassCard that violates it
+  /// (blurs + rounds under a dark ThemeData). The LIGHT identity keeps the
+  /// GlassCard (flag-ON light render = today's, byte-identical), and so
+  /// does every flag-OFF composition. Field slots carry the card's own
+  /// ink, so it is legible under any dark ambient.
   Widget _prominent(BuildContext context, SyncState s, SyncCubit cubit) {
+    if (_shopIdentity && Theme.of(context).brightness == Brightness.dark) {
+      return Theme(
+        data: ShopTheme.buildDark(
+          isArabic: Localizations.localeOf(context).languageCode == 'ar',
+        ),
+        child: Builder(
+          builder: (context) => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: ShopSurfaceColors.field.surfaceRaised,
+              border: Border.all(color: ShopSurfaceColors.field.lineStrong),
+            ),
+            child: _failureRow(context, s, cubit),
+          ),
+        ),
+      );
+    }
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: _failureRow(context, s, cubit),
+    );
+  }
+
+  /// The failure card's row — one implementation for both card faces; every
+  /// colour reads the AMBIENT context (identity branch = the Field theme
+  /// above, GlassCard branch = the page theme).
+  Widget _failureRow(BuildContext context, SyncState s, SyncCubit cubit) {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final dot = s.online ? scheme.primary : scheme.error;
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Row(
-        children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  s.online ? str.online : str.offline,
-                  style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                Text(
-                  s.pending == 0 && s.lastSuccess != null
-                      ? str.lastSync(clock(s.lastSuccess!))
-                      : str.pendingSync(s.pending),
-                  style: tt.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                // CQ-06: the preserved lastError surfaces here, localized
-                // via str — never the raw exception text.
-                if (s.lastError != null)
-                  Text(
-                    str.syncFailed,
-                    style: tt.labelSmall?.copyWith(color: scheme.error),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                // TASK 33-S3: terminally failed rows are invisible in the
-                // pending counter (pending-only by design) and lastError
-                // is cleared by any later successful sync — so the failed
-                // count renders on its own line, driven by failedCount.
-                if (s.failed > 0)
-                  Text(
-                    str.failedSync(s.failed),
-                    style: tt.labelSmall?.copyWith(color: scheme.error),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-              ],
-            ),
-          ),
-          if (s.syncing)
-            const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          else if (s.failed > 0)
-            // Retry replaces sync-now while failed rows exist — it ends
-            // in the same push (syncNow), so nothing is lost.
-            Flexible(
-              child: TextButton.icon(
-                onPressed: cubit.retryFailed,
-                icon: const Icon(Icons.replay_rounded, size: 18),
-                label: Text(str.retry),
+    return Row(
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.online ? str.online : str.offline,
+                style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
-            )
-          else
-            Flexible(
-              child: TextButton.icon(
-                onPressed: s.online ? cubit.syncNow : null,
-                icon: const Icon(Icons.sync_rounded, size: 18),
-                label: Text(str.syncNow),
+              Text(
+                s.pending == 0 && s.lastSuccess != null
+                    ? str.lastSync(clock(s.lastSuccess!))
+                    : str.pendingSync(s.pending),
+                style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
+              // CQ-06: the preserved lastError surfaces here, localized
+              // via str — never the raw exception text.
+              if (s.lastError != null)
+                Text(
+                  str.syncFailed,
+                  style: tt.labelSmall?.copyWith(color: scheme.error),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              // TASK 33-S3: terminally failed rows are invisible in the
+              // pending counter (pending-only by design) and lastError
+              // is cleared by any later successful sync — so the failed
+              // count renders on its own line, driven by failedCount.
+              if (s.failed > 0)
+                Text(
+                  str.failedSync(s.failed),
+                  style: tt.labelSmall?.copyWith(color: scheme.error),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+            ],
+          ),
+        ),
+        if (s.syncing)
+          const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        else if (s.failed > 0)
+          // Retry replaces sync-now while failed rows exist — it ends
+          // in the same push (syncNow), so nothing is lost.
+          Flexible(
+            child: TextButton.icon(
+              onPressed: cubit.retryFailed,
+              icon: const Icon(Icons.replay_rounded, size: 18),
+              label: Text(str.retry),
             ),
-          // TASK 34-S14: debug-only connectivity switch (see _calm note).
-          if (kDebugMode)
-            Switch(
-              value: s.online,
-              onChanged: (v) => _connectivity.setOnline(v),
+          )
+        else
+          Flexible(
+            child: TextButton.icon(
+              onPressed: s.online ? cubit.syncNow : null,
+              icon: const Icon(Icons.sync_rounded, size: 18),
+              label: Text(str.syncNow),
             ),
-        ],
-      ),
+          ),
+        // TASK 34-S14: debug-only connectivity switch (see _calm note).
+        if (kDebugMode)
+          Switch(value: s.online, onChanged: (v) => _connectivity.setOnline(v)),
+      ],
     );
   }
 }

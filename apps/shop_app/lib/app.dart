@@ -15,6 +15,7 @@ import 'shared/auth/shop_auth_uid.dart';
 import 'shared/locale/locale_cubit.dart';
 import 'shared/routing/router.dart';
 import 'shared/theme/shop_identity_theme.dart';
+import 'shared/theme/theme_cubit.dart';
 
 /// SHOP-W4A identity gate — OPT-IN via --dart-define=SHOP_IDENTITY=true.
 /// Precedent: PACK_USE_REMOTE_API. Swapping MaterialApp's theme restyles
@@ -109,41 +110,58 @@ class ShopApp extends StatelessWidget {
           child: BlocProvider(
             create: (_) => sl<LocaleCubit>()..seed(),
             child: BlocBuilder<LocaleCubit, Locale>(
-              builder: (context, locale) => MaterialApp.router(
-                title: 'AlAdawy Shop',
-                debugShowCheckedModeBanner: false,
-                // CATALOG-UX round 3: the boot draft-restore snackbar shows
-                // through this root scope — it fires from the router before any
-                // page mounts.
-                scaffoldMessengerKey: rootScaffoldMessengerKey,
-                // SHOP-W4A: flag ON → the website identity theme (shop-owned
-                // ShopTheme.build, isArabic follows the live locale) wrapped
-                // in ShopSurface.paper — exactly the handoff's usage comment.
-                // Flag OFF (default) → today's AppTheme, byte-identical.
-                theme: shopIdentity
-                    ? ShopTheme.build(isArabic: locale.languageCode == 'ar')
-                    : AppTheme.light(),
-                // DARK DECISION (SHOP-W4B1): the handoff identity is
-                // LIGHT-ONLY (paper surface; handoff README §2.2/§2.3
-                // specifies no dark identity surface) — under the flag
-                // darkTheme is null, so OS dark mode keeps the identity
-                // light theme. Flag OFF keeps today's AppTheme.dark().
-                darkTheme: shopIdentity ? null : AppTheme.dark(),
-                // SHOP-SPLASH-B: flag ON → the identity surface hosts the
-                // pre-warm boot overlay (the splash plays ABOVE the booting
-                // app; no route, no navigation). Flag OFF (default) → the
-                // builder stays null — today's boot, byte-identical.
-                builder: shopIdentity
-                    ? (context, child) => _SplashPrewarmHost(child: child!)
-                    : null,
-                locale: locale,
-                supportedLocales: const [Locale('ar'), Locale('en')],
-                localizationsDelegates: const [
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                ],
-                routerConfig: buildShopRouter(context.read<AuthCubit>()),
+              builder: (context, locale) => BlocProvider(
+                // SHOP-D1: the tri-state theme mode (system/light/dark,
+                // persisted) — provided next to the LocaleCubit; the only
+                // writer is the identity account hub's switcher, so the
+                // flag-OFF build stays on the implicit system mode
+                // (byte-identical).
+                create: (_) => sl<ThemeCubit>()..seed(),
+                child: BlocBuilder<ThemeCubit, ThemeMode>(
+                  builder: (context, themeMode) => MaterialApp.router(
+                    title: 'AlAdawy Shop',
+                    debugShowCheckedModeBanner: false,
+                    // CATALOG-UX round 3: the boot draft-restore snackbar
+                    // shows through this root scope — it fires from the
+                    // router before any page mounts.
+                    scaffoldMessengerKey: rootScaffoldMessengerKey,
+                    // SHOP-W4A: flag ON → the website identity theme
+                    // (shop-owned ShopTheme.build, isArabic follows the
+                    // live locale) wrapped in ShopSurface.paper — exactly
+                    // the handoff's usage comment. Flag OFF (default) →
+                    // today's AppTheme, byte-identical.
+                    theme: shopIdentity
+                        ? ShopTheme.build(isArabic: locale.languageCode == 'ar')
+                        : AppTheme.light(),
+                    // SHOP-D1: flag ON → the identity's dark face is
+                    // ShopTheme.buildDark (the handoff's own Field column);
+                    // it activates ONLY when the mode resolves dark — the
+                    // light render is today's, byte-identical. Flag OFF
+                    // keeps today's AppTheme.dark().
+                    darkTheme: shopIdentity
+                        ? ShopTheme.buildDark(
+                            isArabic: locale.languageCode == 'ar',
+                          )
+                        : AppTheme.dark(),
+                    themeMode: themeMode,
+                    // SHOP-SPLASH-B: flag ON → the identity surface hosts
+                    // the pre-warm boot overlay (the splash plays ABOVE the
+                    // booting app; no route, no navigation). Flag OFF
+                    // (default) → the builder stays null — today's boot,
+                    // byte-identical.
+                    builder: shopIdentity
+                        ? (context, child) => _SplashPrewarmHost(child: child!)
+                        : null,
+                    locale: locale,
+                    supportedLocales: const [Locale('ar'), Locale('en')],
+                    localizationsDelegates: const [
+                      GlobalMaterialLocalizations.delegate,
+                      GlobalWidgetsLocalizations.delegate,
+                      GlobalCupertinoLocalizations.delegate,
+                    ],
+                    routerConfig: buildShopRouter(context.read<AuthCubit>()),
+                  ),
+                ),
               ),
             ),
           ),
@@ -179,16 +197,23 @@ class _SplashPrewarmHostState extends State<_SplashPrewarmHost> {
 
   @override
   Widget build(BuildContext context) {
-    return ShopSurface.paper(
-      child: Stack(
-        children: [
-          widget.child,
-          if (_splashVisible)
-            SplashOverlay(
-              onCompleted: () => setState(() => _splashVisible = false),
-            ),
-        ],
-      ),
+    // SHOP-D1 (structural fix #2): the host surface is brightness-aware —
+    // dark resolves the Field surface so the slot Text stays legible
+    // (a const paper wrap under a dark ThemeData paints white ink on
+    // white). The splash overlay itself stays charcoal: dark-native,
+    // correct in both modes. The builder context sits BELOW MaterialApp,
+    // so the resolved theme is available here.
+    final stack = Stack(
+      children: [
+        widget.child,
+        if (_splashVisible)
+          SplashOverlay(
+            onCompleted: () => setState(() => _splashVisible = false),
+          ),
+      ],
     );
+    return Theme.of(context).brightness == Brightness.dark
+        ? ShopSurface.field(child: stack)
+        : ShopSurface.paper(child: stack);
   }
 }

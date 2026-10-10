@@ -51,8 +51,32 @@ class ShopSurface extends InheritedWidget {
 }
 
 abstract final class ShopTheme {
-  static ThemeData build({required bool isArabic}) {
-    const c = ShopSurfaceColors.paper;
+  /// The LIGHT identity — white paper. The handoff's default theme.
+  static ThemeData build({required bool isArabic}) => _identity(
+        ShopSurfaceColors.paper,
+        isArabic: isArabic,
+        bottomSheetBackground: ShopBrand.white,
+      );
+
+  /// SHOP-D1: the DARK identity — the handoff's own documented Field
+  /// column (shop_identity_tokens.dart `ShopSurfaceColors.field`, the
+  /// header/footer/stats band surface) mapped into the SAME ThemeData
+  /// slots as [build], value-by-value. Nothing invented: every slot reads
+  /// a Field token; the square world, the red signal and the by-design
+  /// black app bar are identical in both modes.
+  static ThemeData buildDark({required bool isArabic}) => _identity(
+        ShopSurfaceColors.field,
+        isArabic: isArabic,
+        // D1 FIX (needs-fix #1): the sheet stops hardwiring white — it
+        // reads the Field raised slot like every other raised container.
+        bottomSheetBackground: ShopSurfaceColors.field.surfaceRaised,
+      );
+
+  static ThemeData _identity(
+    ShopSurfaceColors c, {
+    required bool isArabic,
+    required Color bottomSheetBackground,
+  }) {
     final body = isArabic ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
     final display = isArabic ? ShopFonts.displayArabic : ShopFonts.displayLatin;
     const square = RoundedRectangleBorder(borderRadius: BorderRadius.zero);
@@ -65,7 +89,7 @@ abstract final class ShopTheme {
       splashFactory: NoSplash.splashFactory, // the web has no ripples: colour shifts only
       highlightColor: Colors.transparent,
       colorScheme: ColorScheme(
-        brightness: Brightness.light,
+        brightness: c.brightness,
         primary: c.signal,
         onPrimary: c.signalInk,
         secondary: ShopBrand.charcoal,
@@ -153,7 +177,10 @@ abstract final class ShopTheme {
         backgroundColor: c.surface,
         labelStyle: TextStyle(fontFamily: body, fontSize: 12, color: c.inkMuted),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(shape: square, backgroundColor: ShopBrand.white),
+      bottomSheetTheme: BottomSheetThemeData(
+        shape: square,
+        backgroundColor: bottomSheetBackground,
+      ),
       dialogTheme: DialogThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero, side: BorderSide(color: c.lineStrong)),
         backgroundColor: c.surface,

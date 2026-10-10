@@ -15,6 +15,7 @@ import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+import 'package:shop_app/shared/theme/theme_cubit.dart';
 
 /// SHOP-W4B6 identity gate — per-file read of the SAME dart-define as
 /// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
@@ -497,6 +498,15 @@ class _AccountPageState extends State<AccountPage> {
             )
           else
             _identityEmptyState(str, c),
+          // SHOP-D1: the tri-state theme switcher — a device-level control
+          // (same ownership ruling as the sync toggle), so it renders in
+          // BOTH postures; a composition without the app-level ThemeCubit
+          // (test harnesses) hides it — the page's silent-degradation
+          // posture (cf. _signOut/_tryRepo).
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: gutter),
+            child: const _ThemeModeSwitcher(),
+          ),
           const SizedBox(height: AppSpacing.xl),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -729,6 +739,120 @@ class _IdentityActionRow extends StatelessWidget {
               color: c.inkFaint,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// SHOP-D1: the tri-state theme switcher (system/light/dark) — the hub's
+/// device-level preferences section, in the identity pixel language: a
+/// muted 13 px section label over three square 44 px segments (1 px `line`
+/// rules; the selected segment sits on `surfaceRaised` in `ink`, the rest
+/// in `inkMuted`). Labels are the SHARED theme getters from
+/// app_strings.dart (themeLabel/themeSystem/themeLight/themeDark — the D1
+/// grant's copy already existed byte-identical in the base class, so
+/// REUSED, nothing appended). The cubit read degrades silently when no
+/// app-level provider exists (test harnesses) — the same posture as the
+/// page's _signOut/_tryRepo seams; MaterialApp rebuilds the selection on
+/// every flip through the watch subscription.
+class _ThemeModeSwitcher extends StatelessWidget {
+  const _ThemeModeSwitcher();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeCubit? cubit = _tryWatchThemeCubit(context);
+    if (cubit == null) return const SizedBox.shrink();
+    final c = ShopSurface.of(context);
+    final str = context.str;
+    final mode = cubit.state;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          str.themeLabel,
+          style: _identityText(context, c, 13, color: c.inkMuted),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            _ThemeSegment(
+              label: str.themeSystem,
+              selected: mode == ThemeMode.system,
+              onTap: () => cubit.set(ThemeMode.system),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            _ThemeSegment(
+              label: str.themeLight,
+              selected: mode == ThemeMode.light,
+              onTap: () => cubit.set(ThemeMode.light),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            _ThemeSegment(
+              label: str.themeDark,
+              selected: mode == ThemeMode.dark,
+              onTap: () => cubit.set(ThemeMode.dark),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Degradation seam: the provider lookup must NEVER crash a composition
+  /// that lacks it (account_hub_test's harnesses register only the
+  /// bell/banner cubits) — no provider = the switcher stays hidden.
+  /// Catching the lookup throw is safe: it fires before any dependency is
+  /// registered on the element.
+  ThemeCubit? _tryWatchThemeCubit(BuildContext context) {
+    try {
+      return context.watch<ThemeCubit>();
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/// One square segment of [_ThemeModeSwitcher]: 44 px touch target, 1 px
+/// rule border (raised on the selected side), 13 px label — selected reads
+/// `ink` on `surfaceRaised`, unselected `inkMuted` on the page surface.
+/// Every colour is a Shop slot (no hardcoded colours).
+class _ThemeSegment extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ThemeSegment({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ShopSurface.of(context);
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: ShopSize.touchTarget),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? c.surfaceRaised : null,
+            border: Border.all(color: selected ? c.lineControl : c.line),
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _identityText(
+              context,
+              c,
+              13,
+              weight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? c.ink : c.inkMuted,
+            ),
+          ),
         ),
       ),
     );
