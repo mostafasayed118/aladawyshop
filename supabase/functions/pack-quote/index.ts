@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
+import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
 
 // pack-quote: guest quote submissions from the Al Adawy Pack bag builder.
 // Gateway (verify_jwt=true) requires a valid JWT — the app sends its
@@ -17,19 +17,16 @@ import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, str } 
 // Flutter builder; unifying them into ONE `packQuoteColumns`-style source
 // shared by Dart + TS is tracked separately.
 
-const ALLOW_HEADERS = "authorization, x-client-info, apikey, content-type";
-const ALLOW_METHODS = "POST, OPTIONS";
-
 const isValidEmail = (e: string) =>
   e.length >= 3 && e.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 
 Deno.serve(async (req: Request) => {
   const guarded = await guardPost(req, {
     namespace: "pack-quote", limit: 5, windowMs: 60 * 60_000,
-    allowHeaders: ALLOW_HEADERS, allowMethods: ALLOW_METHODS,
+    allowHeaders: BASE_ALLOW_HEADERS, allowMethods: BASE_ALLOW_METHODS,
   });
   if (guarded !== null) return guarded;
-  const cors = corsHeaders(req, ALLOW_HEADERS, ALLOW_METHODS);
+  const cors = corsHeaders(req, BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS);
 
   const parsed = await readJsonObject(req, 16 * 1024, cors);
   if (parsed instanceof Response) return parsed;

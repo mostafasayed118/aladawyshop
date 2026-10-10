@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
+import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
 
 // print-quote: guest quote submissions from the Al Adawy Print wizard
 // (PRINT-BACKEND wave C). Structural mirror of pack-quote with print's
@@ -26,16 +26,13 @@ import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, str } 
 // would 422 client-valid submissions (stale contract). The 422 path exists
 // for the honeypot and stale builds, not for stricter-than-client rules.
 
-const ALLOW_HEADERS = "authorization, x-client-info, apikey, content-type";
-const ALLOW_METHODS = "POST, OPTIONS";
-
 Deno.serve(async (req: Request) => {
   const guarded = await guardPost(req, {
     namespace: "print-quote", limit: 5, windowMs: 60 * 60_000,
-    allowHeaders: ALLOW_HEADERS, allowMethods: ALLOW_METHODS,
+    allowHeaders: BASE_ALLOW_HEADERS, allowMethods: BASE_ALLOW_METHODS,
   });
   if (guarded !== null) return guarded;
-  const cors = corsHeaders(req, ALLOW_HEADERS, ALLOW_METHODS);
+  const cors = corsHeaders(req, BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS);
 
   const parsed = await readJsonObject(req, 16 * 1024, cors);
   if (parsed instanceof Response) return parsed;

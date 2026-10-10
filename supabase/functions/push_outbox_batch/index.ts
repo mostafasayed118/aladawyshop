@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_RE } from "../_shared/http.ts";
+import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_RE } from "../_shared/http.ts";
 
 // push_outbox_batch: the write target for the sync outbox (sync-design §6).
 // Contract with DioSyncTransport (adawy_core):
@@ -129,9 +129,12 @@ import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_R
 // - RPC validation errors (incl. `invalid_lines`) answer 422 FINAL — a 500
 //   would burn 10 outbox retries on a payload that can never succeed.
 
+// C1: this fn's CORS allow-list is the shared base + its TWO extra headers
+// (idempotency-key, x-company-id) — composed from BASE so the final string
+// stays byte-identical to the pre-hoist contract.
 const ALLOW_HEADERS =
-  "authorization, x-client-info, apikey, content-type, idempotency-key, x-company-id";
-const ALLOW_METHODS = "POST, OPTIONS";
+  `${BASE_ALLOW_HEADERS}, idempotency-key, x-company-id`;
+const ALLOW_METHODS = BASE_ALLOW_METHODS;
 
 interface Line {
   code: string;

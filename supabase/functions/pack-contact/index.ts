@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
+import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
 
 // pack-contact: guest contact-form submissions from the pack_app contact
 // screen (TASK PACK-BACKEND-2). Repeats the pack-quote pattern: the gateway
@@ -19,17 +19,14 @@ import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, str } 
 // is platform-injected; if anything is missing the insert fails -> 500,
 // never a degraded or unauthenticated write path.
 
-const ALLOW_HEADERS = "authorization, x-client-info, apikey, content-type";
-const ALLOW_METHODS = "POST, OPTIONS";
-
 Deno.serve(async (req: Request) => {
   // Guest PII sink — same 5/hour per-IP budget as pack-quote (fail-closed).
   const guarded = await guardPost(req, {
     namespace: "pack-contact", limit: 5, windowMs: 60 * 60_000,
-    allowHeaders: ALLOW_HEADERS, allowMethods: ALLOW_METHODS,
+    allowHeaders: BASE_ALLOW_HEADERS, allowMethods: BASE_ALLOW_METHODS,
   });
   if (guarded !== null) return guarded;
-  const cors = corsHeaders(req, ALLOW_HEADERS, ALLOW_METHODS);
+  const cors = corsHeaders(req, BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS);
 
   const parsed = await readJsonObject(req, 16 * 1024, cors);
   if (parsed instanceof Response) return parsed;

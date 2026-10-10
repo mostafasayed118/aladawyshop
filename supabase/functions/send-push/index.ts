@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { create } from "https://deno.land/x/djwt@v3.0.2/mod.ts";
-import { corsHeaders, guardPost, json, serviceRoleClient } from "../_shared/http.ts";
+import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, serviceRoleClient } from "../_shared/http.ts";
 
 // send-push (2C-3, 2026-10-07): the push SEND path for the notification
 // campaign. Producers (2A1/2A2 + the 2C-3 outbox extension) fill
@@ -67,10 +67,6 @@ import { corsHeaders, guardPost, json, serviceRoleClient } from "../_shared/http
 // can both claim the same still-pending rows (worst case: duplicate FCM
 // send of one notification). Accepted under the ratified design (no
 // claimed_at column).
-
-const ALLOW_HEADERS =
-  "authorization, x-client-info, apikey, content-type";
-const ALLOW_METHODS = "POST, OPTIONS";
 
 const FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging";
 const TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
@@ -238,10 +234,10 @@ Deno.serve(async (req: Request) => {
     // the future client bridge, with headroom; junk IPs still capped (the
     // fn answers 401/403 to anything without a service_role JWT anyway).
     namespace: "send-push", limit: 120, windowMs: 60 * 60_000,
-    allowHeaders: ALLOW_HEADERS, allowMethods: ALLOW_METHODS,
+    allowHeaders: BASE_ALLOW_HEADERS, allowMethods: BASE_ALLOW_METHODS,
   });
   if (guarded !== null) return guarded;
-  const cors = corsHeaders(req, ALLOW_HEADERS, ALLOW_METHODS);
+  const cors = corsHeaders(req, BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS);
 
   const auth = req.headers.get("authorization") ?? "";
   if (!auth.toLowerCase().startsWith("bearer ")) {

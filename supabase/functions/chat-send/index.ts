@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_RE } from "../_shared/http.ts";
+import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_RE } from "../_shared/http.ts";
 
 // chat-send: the CUSTOMER send path for group chat (TASK G4b-B).
 //
@@ -59,9 +59,6 @@ import { corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_R
 // exempt from the guard trigger, :140-142); its failure fails the request
 // (500) — retry is safe via the idempotency key.
 
-const ALLOW_HEADERS = "authorization, x-client-info, apikey, content-type";
-const ALLOW_METHODS = "POST, OPTIONS";
-
 interface ConversationRow {
   id: string;
   company_id: string;
@@ -85,10 +82,10 @@ const isMember = (conv: ConversationRow, role: string | null, uid: string) =>
 Deno.serve(async (req: Request) => {
   const guarded = await guardPost(req, {
     namespace: "chat-send", limit: 30, windowMs: 60_000,
-    allowHeaders: ALLOW_HEADERS, allowMethods: ALLOW_METHODS,
+    allowHeaders: BASE_ALLOW_HEADERS, allowMethods: BASE_ALLOW_METHODS,
   });
   if (guarded !== null) return guarded;
-  const cors = corsHeaders(req, ALLOW_HEADERS, ALLOW_METHODS);
+  const cors = corsHeaders(req, BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS);
 
   const auth = req.headers.get("authorization") ?? "";
   if (!auth.toLowerCase().startsWith("bearer ")) {

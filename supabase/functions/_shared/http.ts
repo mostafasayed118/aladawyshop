@@ -29,6 +29,14 @@ function allowedOrigins(): string[] {
   return [...DEFAULT_ORIGINS, ...extra];
 }
 
+/// Base CORS allow-list consts (C1): the scaffold every POST-only function
+/// starts from. The strings are BYTE-SENSITIVE CORS contract — compose
+/// supersets FROM these (e.g. push_outbox_batch appends its two extra
+/// headers); never retype them locally.
+export const BASE_ALLOW_HEADERS =
+  "authorization, x-client-info, apikey, content-type";
+export const BASE_ALLOW_METHODS = "POST, OPTIONS";
+
 /// CORS headers for this request. Allowed origins are echoed (with `Vary:
 /// Origin`); anything else gets no `Access-Control-Allow-Origin`, so a
 /// hostile browser page can neither read responses nor send the privileged
