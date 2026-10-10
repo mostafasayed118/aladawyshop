@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
+import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, honeypotFilled, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
 
 // pack-contact: guest contact-form submissions from the pack_app contact
 // screen (TASK PACK-BACKEND-2). Repeats the pack-quote pattern: the gateway
@@ -33,7 +33,7 @@ Deno.serve(async (req: Request) => {
   const body = parsed;
 
   // Honeypot: the app never sends this field.
-  if (typeof body.website === "string" && body.website.trim() !== "") {
+  if (honeypotFilled(body.website)) {
     return json(cors, { error: "invalid_request" }, 422);
   }
 

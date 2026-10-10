@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
+import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, honeypotFilled, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
 
 // print-quote: guest quote submissions from the Al Adawy Print wizard
 // (PRINT-BACKEND wave C). Structural mirror of pack-quote with print's
@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
   const body = parsed;
 
   // Honeypot: the client never sends this field.
-  if (typeof body.website === "string" && body.website.trim() !== "") {
+  if (honeypotFilled(body.website)) {
     return json(cors, { error: "invalid_request" }, 422);
   }
 

@@ -220,3 +220,11 @@ export async function readJsonObject(
   }
   return parsed.value as Record<string, unknown>;
 }
+
+/// Honeypot predicate (C2): the invisible `website` field — bots fill it,
+/// our clients never send it. Pure boolean; the caller owns the
+/// `invalid_request` 422 response (the cors/json objects are function-local
+/// at every call site).
+export function honeypotFilled(v: unknown): boolean {
+  return typeof v === "string" && v.trim() !== "";
+}

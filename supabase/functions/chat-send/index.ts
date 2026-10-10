@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_RE } from "../_shared/http.ts";
+import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, honeypotFilled, json, readJsonObject, serviceRoleClient, UUID_RE } from "../_shared/http.ts";
 
 // chat-send: the CUSTOMER send path for group chat (TASK G4b-B).
 //
@@ -113,7 +113,7 @@ Deno.serve(async (req: Request) => {
   const body = parsed;
 
   // Honeypot: the Flutter client never sends this field (pack-quote parity).
-  if (typeof body.website === "string" && body.website.trim() !== "") {
+  if (honeypotFilled(body.website)) {
     return json(cors, { error: "invalid_request" }, 422);
   }
 
