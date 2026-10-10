@@ -1,3 +1,4 @@
+import 'package:adawy_core/adawy_core.dart' show NotificationsCacheSink;
 import 'package:drift/drift.dart';
 
 import '../../../data/database/app_database.dart';
@@ -8,11 +9,12 @@ import 'notifications_models.dart';
 /// writers are the sync transport (server fetch) and the realtime feed;
 /// the cubit reads through the watches below — the live badge is a cache
 /// watch, never a poll.
-class NotificationsCache {
+class NotificationsCache implements NotificationsCacheSink {
   final AppDatabase db;
 
   NotificationsCache(this.db);
 
+  @override
   Future<void> upsert(NotificationEntity e) => db
       .into(db.notifications)
       .insertOnConflictUpdate(

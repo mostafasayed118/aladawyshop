@@ -24,6 +24,10 @@ dependencies:
   # crypto's latest stable (3.0.7, verified on pub.dev at task time) has no
   # pbkdf2 — the PM-granted fallback applies.
   pointycastle: ^4.0.0
+  # Notifications realtime socket (A2 dedup) — the production socket moved
+  # here from the apps; same constraint both apps already pin. Owner-granted
+  # 2026-10-10 (1-line grant, recorded in the DEDUP-A2 session report).
+  realtime_client: ^2.13.0
 
 dev_dependencies:
   build_runner: ^2.16.1
