@@ -631,6 +631,9 @@ const _pinnedShopGetters = <String>{
   'productShare',
   'productZoom',
   'productZoomClose',
+  // L10N-MANDATE-1 (2026-10-10): phoneHint joined via the owner's additive
+  // grant — append-only pin bump (178 -> 179, see _pinnedCountShop).
+  'phoneHint',
   'qtyDecrease',
   'qtyIncrease',
   'quoteCustomerName',
@@ -747,7 +750,7 @@ const _pinnedCountPrint = 89;
 // getters joined, owner-granted append-only pin bump (see _pinnedShopGetters).
 // SHOP-F3 MARKETING HOME (2026-10-08): 141 -> 178 — 37 home-page getters
 // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
-const _pinnedCountShop = 178;
+const _pinnedCountShop = 179;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -1972,6 +1975,8 @@ String _invoke(AppStrings s, String name) {
       return s.productZoom;
     case 'productZoomClose':
       return s.productZoomClose;
+    case 'phoneHint':
+      return s.phoneHint;
     case 'qcChecks':
       return s.qcChecks.join('\u0001');
     case 'qtyDecrease':

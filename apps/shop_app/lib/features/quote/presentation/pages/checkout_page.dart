@@ -333,7 +333,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     error: _mobileError,
                     maxLength: 16,
                     keyboardType: TextInputType.phone,
-                    hint: '01X XXXX XXXX',
+                    hint: str.phoneHint,
                     onChanged: (_) => setState(() {}),
                   ),
                   _CheckoutGovRow(

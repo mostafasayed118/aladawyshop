@@ -477,6 +477,7 @@ extension ShopStrings on AppStrings {
   // of added: address label = str.deliveryAddress, total = str.total.
   String get checkoutName => isAr ? 'اسمك' : 'Your name';
   String get checkoutMobile => isAr ? 'رقم الموبايل' : 'Mobile number';
+  String get phoneHint => '01X XXXX XXXX';
   String get checkoutGovernorate => isAr ? 'المحافظة' : 'Governorate';
   String get checkoutSelectGovernorate =>
       isAr ? 'اختر المحافظة' : 'Select a governorate';
