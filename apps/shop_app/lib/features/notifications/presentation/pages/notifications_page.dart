@@ -39,6 +39,14 @@ class NotificationsPage extends StatefulWidget {
 }
 
 class _NotificationsPageState extends State<NotificationsPage> {
+  /// N-FIX-17: one decode per DISTINCT payload string — rows re-decoded on
+  /// every rebuild and twice per tap; the tile build and the tap path share
+  /// this memo (same input string, same map).
+  final Map<String, Map<String, dynamic>> _payloadCache = {};
+
+  Map<String, dynamic> _payloadOf(String payloadJson) =>
+      _payloadCache.putIfAbsent(payloadJson, () => _decodePayload(payloadJson));
+
   @override
   void initState() {
     super.initState();
@@ -118,6 +126,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
           return _NotificationsList(
             items: state.items,
             now: widget.clock ?? DateTime.now,
+            payloadOf: _payloadOf,
             onRefresh: () => context.read<NotificationsCubit>().refresh(),
             onOpen: _open,
           );
@@ -125,6 +134,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
       ),
     );
   }
+
+  /// Deep-link defense-in-depth (N-FIX-8): the payload id is SERVER data
+  /// gated only by its JSON type — an id containing `/` or `..` would
+  /// compose an arbitrary location. Receipt ids are uuids; anything off that
+  /// shape stays mark-only (the unchanged fail-soft branch).
+  static final RegExp _quoteIdShape = RegExp(r'^[A-Za-z0-9_-]+$');
 
   /// Row tap: the pessimistic read receipt fires first (fire-and-forget —
   /// the RPC runs before the cache stamps, so the badge only ticks on
@@ -135,7 +150,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     if (n.readAt == null) {
       unawaited(context.read<NotificationsCubit>().markRead([n.id]));
     }
-    if (quoteId is String && quoteId.isNotEmpty) {
+    if (quoteId is String && _quoteIdShape.hasMatch(quoteId)) {
       context.push('/home/quotes/$quoteId');
     }
   }
@@ -143,7 +158,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
 /// The payload jsonb-as-text decoded defensively (a malformed payload never
 /// throws  N-DATA's entity posture). Only phase-1's producer keys are read.
-Map<String, dynamic> _payloadOf(String payloadJson) {
+/// callers memoize through [_NotificationsPageState._payloadOf] (N-FIX-17).
+Map<String, dynamic> _decodePayload(String payloadJson) {
   try {
     final decoded = jsonDecode(payloadJson);
     return decoded is Map<String, dynamic> ? decoded : const {};
@@ -160,12 +176,14 @@ typedef _Entry = ({String? header, NotificationRow? row});
 class _NotificationsList extends StatelessWidget {
   final List<NotificationRow> items;
   final DateTime Function() now;
+  final Map<String, dynamic> Function(String payloadJson) payloadOf;
   final Future<void> Function() onRefresh;
   final void Function(BuildContext, NotificationRow) onOpen;
 
   const _NotificationsList({
     required this.items,
     required this.now,
+    required this.payloadOf,
     required this.onRefresh,
     required this.onOpen,
   });
@@ -233,7 +251,11 @@ class _NotificationsList extends StatelessWidget {
               );
             }
             final row = e.row!;
-            return _NotificationTile(n: row, onTap: () => onOpen(context, row));
+            return _NotificationTile(
+              n: row,
+              payload: payloadOf(row.payload),
+              onTap: () => onOpen(context, row),
+            );
           },
         ),
       ),
@@ -248,9 +270,17 @@ class _NotificationsList extends StatelessWidget {
 /// AHEM wrap-starvation: every row Text maxLines:1 + ellipsis.
 class _NotificationTile extends StatelessWidget {
   final NotificationRow n;
+
+  /// The DECODED payload (memoized by the page — N-FIX-17); the tile never
+  /// re-decodes on a rebuild.
+  final Map<String, dynamic> payload;
   final VoidCallback onTap;
 
-  const _NotificationTile({required this.n, required this.onTap});
+  const _NotificationTile({
+    required this.n,
+    required this.payload,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -268,7 +298,6 @@ class _NotificationTile extends StatelessWidget {
       'quote_status' => str.shopNotifQuoteStatus,
       _ => n.type,
     };
-    final payload = _payloadOf(n.payload);
     final total = payload['total'];
     final totalNum = total is num
         ? total
