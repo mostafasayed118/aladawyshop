@@ -118,7 +118,9 @@ class _ProductCardState extends State<ProductCard> {
   Timer? _addedRevert;
 
   /// SHOP-W4B1 identity save button: VISUAL toggle only  no favorites
-  /// store exists yet (resets on rebuild; a11y label = MISSING LABELS).
+  /// store exists yet (resets on rebuild). FIX-WAVE B-2: labeled via the
+  /// plain 'Save' getter ([str.passkeyRenameSave], the semantically
+  /// closest EXISTING string  frozen l10n, no new key).
   bool _saved = false;
 
   @override
@@ -614,22 +616,34 @@ class _ProductCardState extends State<ProductCard> {
                                       ],
                                     ),
                                   ),
-                                  GestureDetector(
-                                    onTap: () =>
-                                        setState(() => _saved = !_saved),
-                                    child: Container(
-                                      width: 32,
-                                      height: 32,
-                                      decoration: BoxDecoration(
-                                        color: c.surface.withAlpha(217),
-                                        border: Border.all(color: c.line),
-                                      ),
-                                      child: Icon(
-                                        _saved
-                                            ? Icons.favorite
-                                            : Icons.favorite_border,
-                                        size: 16,
-                                        color: _saved ? c.ink : c.inkMuted,
+                                  // FIX-WAVE B-2: the heart is a labeled
+                                  // save toggle  tooltip + semantics on
+                                  // the plain 'Save' getter (no new key).
+                                  Semantics(
+                                    button: true,
+                                    label: str.passkeyRenameSave,
+                                    child: Tooltip(
+                                      message: str.passkeyRenameSave,
+                                      child: GestureDetector(
+                                        onTap: () =>
+                                            setState(() => _saved = !_saved),
+                                        child: Container(
+                                          width: 32,
+                                          height: 32,
+                                          decoration: BoxDecoration(
+                                            color: c.surface.withAlpha(217),
+                                            border: Border.all(color: c.line),
+                                          ),
+                                          child: Icon(
+                                            _saved
+                                                ? Icons.favorite
+                                                : Icons.favorite_border,
+                                            size: 16,
+                                            color: _saved
+                                                ? c.ink
+                                                : c.inkMuted,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
