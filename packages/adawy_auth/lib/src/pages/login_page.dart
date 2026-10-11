@@ -192,32 +192,40 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
+                  // P3: ONE builder on the cubit for both buttons (was two
+                  // builders rebuilding the same state twice per emit).
+                  // Same widgets, same conditions, same order — pixels only.
                   BlocBuilder<AuthCubit, AuthState>(
-                    builder: (_, s) => FilledButton(
-                      // REVIEW-FIX (F7): a running passkey ceremony also
-                      // disables the password CTA (both ends of the gate).
-                      onPressed: s.status == AuthStatus.loading ||
-                              s.passkeyInFlight
-                          ? null
-                          : _guardedLogin,
-                      child: s.status == AuthStatus.loading
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(str.loginCta),
-                    ),
-                  ),
-                  // PASSKEY-AUTH: the ADDITIONAL (owner-ratified) sign-in
-                  // grant under the password CTA. Rendered ONLY when the
-                  // device seam reported support (initState probe); a
-                  // running ceremony disables it  double-tap cannot start
-                  // a second WebAuthn ceremony. The padding lives INSIDE the
-                  // conditional so the unsupported case changes nothing.
-                  BlocBuilder<AuthCubit, AuthState>(
-                    builder: (_, s) => s.passkeySupported
-                        ? Padding(
+                    builder: (_, s) => Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        FilledButton(
+                          // REVIEW-FIX (F7): a running passkey ceremony also
+                          // disables the password CTA (both ends of the gate).
+                          onPressed: s.status == AuthStatus.loading ||
+                                  s.passkeyInFlight
+                              ? null
+                              : _guardedLogin,
+                          child: s.status == AuthStatus.loading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(str.loginCta),
+                        ),
+                        // PASSKEY-AUTH: the ADDITIONAL (owner-ratified)
+                        // sign-in grant under the password CTA. Rendered ONLY
+                        // when the device seam reported support (initState
+                        // probe); a running ceremony disables it  double-tap
+                        // cannot start a second WebAuthn ceremony. The padding
+                        // lives INSIDE the conditional so the unsupported
+                        // case changes nothing.
+                        if (s.passkeySupported)
+                          Padding(
                             padding: const EdgeInsets.only(top: AppSpacing.md),
                             child: OutlinedButton.icon(
                               onPressed: s.passkeyInFlight
@@ -229,7 +237,10 @@ class _LoginPageState extends State<LoginPage> {
                               label: Text(str.authPasskeySignIn),
                             ),
                           )
-                        : const SizedBox.shrink(),
+                        else
+                          const SizedBox.shrink(),
+                      ],
+                    ),
                   ),
                   // AUTH-CYCLE Task C: the secondary flows row  rendered
                   // only when the app passes the callbacks (padding lives
