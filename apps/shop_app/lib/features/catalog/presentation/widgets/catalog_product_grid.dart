@@ -68,7 +68,11 @@ class _ProductGrid extends StatelessWidget {
                     query: query,
                     identityStartRule: _shopIdentity && idx % columns == 0,
                     onTap: () => ctx.push('/home/product/${p.code}'),
-                    onAdd: () => ctx.read<CartCubit>().add(p),
+                    // FIX-WAVE E-1: add() lands qty 1 — below every item's
+                    // B2B floor, so the line blocked the quote submit. The
+                    // card floors at minQty (the scan-session precedent,
+                    // scan_page _onCode / reorder's clamp).
+                    onAdd: () => ctx.read<CartCubit>().addQty(p, p.minQty),
                   )
                   .animate(delay: (idx.clamp(0, 10) * 40).ms)
                   .fadeIn(duration: 300.ms);
