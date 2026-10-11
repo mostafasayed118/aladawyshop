@@ -52,6 +52,50 @@ class FcmRegistrationService {
   bool _disposed = false;
   StreamSubscription<String>? _refreshSub;
 
+  /// NOTIF N-FIX-4/5 test seam (the scannerBuilder house pattern): each
+  /// Firebase step is injectable — tests pass controllable fakes so no
+  /// Firebase channel is ever constructed there; the defaults are the REAL
+  /// implementations. [isAndroid] mirrors the VersionGate precedent.
+  final bool isAndroid;
+  final Future<void> Function() initFirebase;
+  final Future<AuthorizationStatus> Function() requestPermission;
+  final Future<String?> Function() getFcmToken;
+  final Stream<String> Function() tokenRefreshStream;
+
+  FcmRegistrationService({
+    required this.transport,
+    required this.hasSupabaseSession,
+    required this.resolveToken,
+    required this.companyId,
+    bool? isAndroid,
+    Future<void> Function()? initFirebase,
+    Future<AuthorizationStatus> Function()? requestPermission,
+    Future<String?> Function()? getFcmToken,
+    Stream<String> Function()? tokenRefreshStream,
+  }) : isAndroid = isAndroid ?? Platform.isAndroid,
+       initFirebase = initFirebase ?? _realInitFirebase,
+       requestPermission = requestPermission ?? _realRequestPermission,
+       getFcmToken = getFcmToken ?? _realGetToken,
+       tokenRefreshStream = tokenRefreshStream ?? _realTokenRefreshStream;
+
+  static Future<void> _realInitFirebase() => Firebase.initializeApp();
+
+  static Future<AuthorizationStatus> _realRequestPermission() =>
+      FirebaseMessaging.instance
+          .requestPermission(
+            alert: true,
+            badge: true,
+            sound: true,
+            provisional: false,
+          )
+          .then((settings) => settings.authorizationStatus);
+
+  static Future<String?> _realGetToken() =>
+      FirebaseMessaging.instance.getToken();
+
+  static Stream<String> _realTokenRefreshStream() =>
+      FirebaseMessaging.instance.onTokenRefresh;
+
   /// The last token we registered (unregister needs it after sign-out) and
   /// the JWT that registered it  the sign-out path's storage is ALREADY
   /// cleared when we learn about it (AuthCubit.logout clears before
@@ -60,39 +104,37 @@ class FcmRegistrationService {
   String? _registeredToken;
   String? _registeredJwt;
 
-  FcmRegistrationService({
-    required this.transport,
-    required this.hasSupabaseSession,
-    required this.resolveToken,
-    required this.companyId,
-  });
-
   /// Registers the device when a REAL session exists. Idempotent while
   /// active; every failure is best-effort (logged by code, never fatal).
   Future<void> start() async {
     if (_active || _disposed) return;
     // 2C-2 grant is Android-only (iOS deferred; desktop has no firebase
     // implementation  the guard also keeps a stray Windows call a no-op).
-    if (!Platform.isAndroid) return;
+    if (!isAndroid) return;
     _active = true;
     try {
-      await Firebase.initializeApp();
-      final settings = await FirebaseMessaging.instance.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-        provisional: false,
-      );
-      if (settings.authorizationStatus != AuthorizationStatus.authorized) {
+      await initFirebase();
+      // N-FIX-5: stop() may tear the lifecycle down mid-flight — re-check
+      // after EVERY await so a stale start() never re-registers a
+      // signed-out device.
+      if (_disposed || !_active) return;
+      final status = await requestPermission();
+      if (_disposed || !_active) return;
+      if (status != AuthorizationStatus.authorized) {
+        // N-FIX-4: release the lifecycle — the documented "retry on next
+        // session acquire" needs start() re-enterable.
+        _active = false;
         AdawyLog.info(
           'code=shop.fcm.permission_not_authorized '
-          'status=${settings.authorizationStatus.name}  device not registered',
+          'status=${status.name}  device not registered',
           context: 'shop.fcm_registration',
         );
         return;
       }
-      final token = await FirebaseMessaging.instance.getToken();
+      final token = await getFcmToken();
+      if (_disposed || !_active) return;
       if (token == null || token.isEmpty) {
+        _active = false;
         AdawyLog.warning(
           'code=shop.fcm.token_null  getToken returned empty; '
           'device not registered',
@@ -100,12 +142,12 @@ class FcmRegistrationService {
         );
         return;
       }
+      if (_disposed || !_active) return;
       _refreshSub?.cancel();
-      _refreshSub = FirebaseMessaging.instance.onTokenRefresh.listen(
-        _onTokenRefresh,
-      );
+      _refreshSub = tokenRefreshStream().listen(_onTokenRefresh);
       await _register(token);
     } catch (e) {
+      _active = false;
       // Init/permission/token failures: the device simply stays unknown to
       // the server; the next session acquire retries (start is re-entered).
       AdawyLog.error(
@@ -167,7 +209,11 @@ class FcmRegistrationService {
   }
 
   Future<void> _register(String token) async {
+    // N-FIX-5: a stop() racing this register must never re-register a
+    // signed-out device — guard at the top AND after the token resolve.
+    if (_disposed || !_active) return;
     final jwt = await resolveToken();
+    if (_disposed || !_active) return;
     if (jwt == null || jwt.isEmpty) {
       // Session evaporated between the guard and here (logout race) —
       // registering would write an ownerless row; skip silently.
@@ -192,9 +238,14 @@ class FcmRegistrationService {
         locale: deviceLocale,
       );
     } catch (e) {
+      // N-FIX-4: release the lifecycle so the next session acquire (or a
+      // token refresh) actually retries — start() early-returns while
+      // _active is stuck true.
+      _active = false;
       AdawyLog.warning(
         'code=shop.fcm.register_failed err=${e.runtimeType}  '
-        'device stays unknown; the refresh stream retries',
+        'device stays unknown; the next session acquire or token refresh '
+        'retries',
         context: 'shop.fcm_registration',
       );
     }
