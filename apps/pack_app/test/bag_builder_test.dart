@@ -9,6 +9,8 @@ import 'package:pack_app/features/catalog/presentation/widgets/product_card.dart
 import 'package:pack_app/shared/data/mock_data.dart';
 import 'package:pack_app/shared/domain/pack_models.dart';
 
+import 'test_helpers.dart';
+
 class FakeRepo implements PackRepository {
   final QuoteResult result;
   FakeRepo(this.result);
@@ -39,6 +41,7 @@ void main() {
   group('BagBuilderCubit', () {
     test('initial: step 0, nothing selected, Next gated', () {
       final cubit = BagBuilderCubit();
+      addTearDown(cubit.close);
       expect(cubit.state.step, 0);
       expect(cubit.state.canProceed, isFalse);
       expect(cubit.state.isDone, isFalse);
@@ -46,6 +49,7 @@ void main() {
 
     test('selection opens the gate and Next advances', () {
       final cubit = BagBuilderCubit();
+      addTearDown(cubit.close);
       cubit.select('2');
       expect(cubit.state.canProceed, isTrue);
       expect(cubit.state.spec.layers, '2');
@@ -55,18 +59,21 @@ void main() {
 
     test('Next is blocked while the step is unanswered', () {
       final cubit = BagBuilderCubit();
+      addTearDown(cubit.close);
       cubit.next();
       expect(cubit.state.step, 0);
     });
 
     test('back clamps at the first step', () {
       final cubit = BagBuilderCubit();
+      addTearDown(cubit.close);
       cubit.back();
       expect(cubit.state.step, 0);
     });
 
     test('extras toggle on and off', () {
       final cubit = BagBuilderCubit();
+      addTearDown(cubit.close);
       cubit.toggleExtra('zipper');
       expect(cubit.state.spec.extras, ['zipper']);
       cubit.toggleExtra('zipper');
@@ -75,6 +82,7 @@ void main() {
 
     test('about step needs first + last name', () {
       final cubit = BagBuilderCubit();
+      addTearDown(cubit.close);
       cubit.goTo(7);
       expect(cubit.state.canProceed, isFalse);
       cubit.updateSpec(
@@ -85,6 +93,7 @@ void main() {
 
     test('contact step needs email AND phone', () {
       final cubit = BagBuilderCubit();
+      addTearDown(cubit.close);
       cubit.goTo(8);
       expect(cubit.state.canProceed, isFalse);
       cubit.updateSpec(cubit.state.spec.copyWith(email: 'a@b.com'));
@@ -95,6 +104,7 @@ void main() {
 
     test('submit success stores the reference', () async {
       final cubit = BagBuilderCubit(repo: FakeRepo(QuoteSuccess('PK-T-1')));
+      addTearDown(cubit.close);
       cubit.goTo(8);
       cubit.updateSpec(
         cubit.state.spec.copyWith(email: 'a@b.com', phone: '123456'),
@@ -107,12 +117,14 @@ void main() {
 
     test('submit is a no-op while the step is invalid', () async {
       final cubit = BagBuilderCubit(repo: FakeRepo(QuoteSuccess('PK-T-1')));
+      addTearDown(cubit.close);
       await cubit.submit();
       expect(cubit.state.isDone, isFalse);
     });
 
     test('submit failure surfaces the typed failure', () async {
       final cubit = BagBuilderCubit(repo: FakeRepo(QuoteFailure()));
+      addTearDown(cubit.close);
       cubit.goTo(8);
       cubit.updateSpec(
         cubit.state.spec.copyWith(email: 'a@b.com', phone: '123456'),
@@ -124,6 +136,7 @@ void main() {
 
     test('startNewQuote resets everything', () async {
       final cubit = BagBuilderCubit(repo: FakeRepo(QuoteSuccess('PK-T-1')));
+      addTearDown(cubit.close);
       cubit.select('2');
       cubit.next();
       await cubit.submit();
@@ -137,12 +150,7 @@ void main() {
   group('builder screen (widget)', () {
     final str = AppStrings('ar');
 
-    void useTallView(WidgetTester tester) {
-      tester.view.physicalSize = const Size(1170, 6300);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.reset);
-    }
-
+    // Viewport helper shared via test_helpers.dart (TEST-HYGIENE wave).
     Future<void> pumpBuilder(WidgetTester tester) async {
       useTallView(tester);
       await tester.pumpWidget(const PackApp());

@@ -1,8 +1,9 @@
 import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_core/adawy_core.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth/local_auth.dart';
+
+import 'helpers/auth_test_helpers.dart';
 
 /// PASSKEY-AUTH (Task 4): cubit coverage for the two passkey surfaces —
 /// `checkPasskeySupport` (the login-page gate) and `signInWithPasskey`
@@ -13,47 +14,8 @@ import 'package:local_auth/local_auth.dart';
 /// The backend/seam fakes mirror `passkey_repository_test.dart` (test files
 /// are self-contained in this package  house style, no test-to-test imports).
 
-/// In-memory storage  SecureStorageService needs a platform channel.
-class _Memory extends FlutterSecureStorage {
-  final map = <String, String>{};
-  @override
-  Future<String?> read({
-    required String key,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async => map[key];
-  @override
-  Future<void> write({
-    required String key,
-    required String? value,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async {
-    if (value == null) {
-      map.remove(key);
-    } else {
-      map[key] = value;
-    }
-  }
-
-  @override
-  Future<void> deleteAll({
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async => map.clear();
-}
+/// Thin alias to the shared in-memory storage (TEST-HYGIENE wave).
+typedef _Memory = TestMemoryStorage;
 
 class _FakeBio extends LocalAuthentication {
   @override
@@ -70,11 +32,7 @@ class _FakeBio extends LocalAuthentication {
   }) async => false;
 }
 
-const _testConfig = AuthConfig(
-  demoEmail: 'test@adawy.test',
-  demoPassword: 'Test#1234',
-  demoOtp: '654321',
-);
+const _testConfig = testAuthConfig;
 
 class _FakeBackend extends SupabaseAuthClient {
   final Object? authenticationThrows;
@@ -160,6 +118,7 @@ class _FakePasskeys extends PasskeyAuthenticator {
     AuthRepository(store, _testConfig, _FakeBio(), backend, passkeys),
     store,
   );
+  addTearDown(cubit.close);
   return (cubit, store);
 }
 
@@ -198,12 +157,17 @@ void main() {
         );
         final seen = <AuthState>[];
         final sub = cubit.stream.listen(seen.add);
+        addTearDown(sub.cancel);
         await cubit.signInWithPasskey();
         await Future<void>.delayed(Duration.zero);
         await sub.cancel();
 
-        expect(seen, isNotEmpty);
-        expect(seen.first.passkeyInFlight, isTrue);
+        expect(seen, isNotEmpty, reason: 'ceremony must emit at least in-flight');
+        expect(
+          seen.first.passkeyInFlight,
+          isTrue,
+          reason: 'in-flight flag opens before any terminal state',
+        );
         expect(seen.last.status, AuthStatus.authenticated);
         expect(seen.last.code, isNull);
         expect(seen.last.message, isNull);
@@ -229,6 +193,7 @@ void main() {
         );
         final seen = <AuthState>[];
         final sub = cubit.stream.listen(seen.add);
+        addTearDown(sub.cancel);
         await cubit.signInWithPasskey();
         await Future<void>.delayed(Duration.zero);
         await sub.cancel();
@@ -252,6 +217,7 @@ void main() {
         );
         final seen = <AuthState>[];
         final sub = cubit.stream.listen(seen.add);
+        addTearDown(sub.cancel);
         await cubit.signInWithPasskey();
         await Future<void>.delayed(Duration.zero);
         await sub.cancel();

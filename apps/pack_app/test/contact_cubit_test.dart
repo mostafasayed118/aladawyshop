@@ -32,6 +32,7 @@ void main() {
   group('ContactCubit', () {
     test('initial: empty message, submit gated', () {
       final cubit = ContactCubit(repo: MockContactRepository());
+      addTearDown(cubit.close);
       expect(cubit.state.canSubmit, isFalse);
       expect(cubit.state.isDone, isFalse);
       expect(cubit.state.isSubmitting, isFalse);
@@ -40,6 +41,7 @@ void main() {
     test('name alone does not open the gate', () {
       final cubit = ContactCubit(repo: MockContactRepository())
         ..updateName('أحمد');
+      addTearDown(cubit.close);
       expect(cubit.state.canSubmit, isFalse);
     });
 
@@ -48,6 +50,7 @@ void main() {
         ..updateName('   ')
         ..updateEmail('ahmed@test.com')
         ..updatePhone('123456');
+      addTearDown(cubit.close);
       expect(cubit.state.canSubmit, isFalse);
     });
 
@@ -56,6 +59,7 @@ void main() {
         ..updateName('أحمد')
         ..updateEmail('ahmed-at-test')
         ..updatePhone('123456');
+      addTearDown(cubit.close);
       expect(cubit.state.canSubmit, isFalse);
       cubit.updateEmail('ahmed@test.com');
       expect(cubit.state.canSubmit, isTrue);
@@ -66,6 +70,7 @@ void main() {
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
         ..updatePhone('12345');
+      addTearDown(cubit.close);
       expect(cubit.state.canSubmit, isFalse);
       cubit.updatePhone('123456');
       expect(cubit.state.canSubmit, isTrue);
@@ -76,6 +81,7 @@ void main() {
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
         ..updatePhone('123456');
+      addTearDown(cubit.close);
       expect(cubit.state.canSubmit, isTrue);
     });
 
@@ -83,6 +89,7 @@ void main() {
       final cubit = ContactCubit(
         repo: FakeContactRepo(ContactSuccess('CT-T-1')),
       );
+      addTearDown(cubit.close);
       cubit
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
@@ -97,12 +104,14 @@ void main() {
       final cubit = ContactCubit(
         repo: FakeContactRepo(ContactSuccess('CT-T-1')),
       );
+      addTearDown(cubit.close);
       await cubit.submit();
       expect(cubit.state.isDone, isFalse);
     });
 
     test('submit failure surfaces the typed failure', () async {
       final cubit = ContactCubit(repo: FakeContactRepo(ContactFailure()));
+      addTearDown(cubit.close);
       cubit
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
@@ -116,6 +125,7 @@ void main() {
       final cubit = ContactCubit(
         repo: FakeContactRepo(ContactSuccess('CT-T-1')),
       );
+      addTearDown(cubit.close);
       cubit
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
@@ -164,6 +174,7 @@ void main() {
       final cubit = ContactCubit(
         repo: RemoteContactRepository(ThrowingContactClient()),
       );
+      addTearDown(cubit.close);
       cubit
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')

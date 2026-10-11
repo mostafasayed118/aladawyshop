@@ -7,10 +7,13 @@ import 'package:print_app/features/catalog/presentation/widgets/product_card.dar
 import 'package:print_app/shared/data/mock_data.dart';
 import 'package:print_app/shared/domain/print_models.dart';
 
+import 'test_utils.dart';
+
 void main() {
   group('PrintCatalogCubit', () {
     late PrintCatalogCubit cubit;
     setUp(() => cubit = PrintCatalogCubit());
+    tearDown(() => cubit.close());
 
     test('initial: all 12', () {
       expect(cubit.state.results.length, 12);
@@ -60,14 +63,7 @@ void main() {
   });
 
   group('catalog page (widget)', () {
-    // Tall standard-width viewport (390x2100 logical) so the whole lazy grid
-    // builds and chip taps land where expected (recorded test lesson).
-    void useTallView(WidgetTester tester) {
-      tester.view.physicalSize = const Size(1170, 6300);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.reset);
-    }
-
+    // Viewport helper shared via test_utils.dart (TEST-HYGIENE wave).
     Future<void> pumpCatalog(WidgetTester tester) async {
       useTallView(tester);
       await tester.pumpWidget(const PrintApp());

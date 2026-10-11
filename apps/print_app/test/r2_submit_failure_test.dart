@@ -7,6 +7,8 @@ import 'package:print_app/features/builder/presentation/steps/print_builder_step
 import 'package:print_app/injection.dart';
 import 'package:print_app/shared/domain/print_models.dart';
 
+import 'test_utils.dart';
+
 /// R2 wiring gate for the print builder's submit-failure surface: a
 /// failing repo leaves the localized error + the R2 retry button on the
 /// contact step (retry re-fires submit), while earlier steps keep the
@@ -19,11 +21,9 @@ void main() {
       await sl.reset();
     });
 
-    void useTallView(WidgetTester tester) {
-      tester.view.physicalSize = const Size(1170, 6300);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.reset);
-    }
+    tearDown(() async {
+      await sl.reset();
+    });
 
     Future<void> pumpBuilder(WidgetTester tester) async {
       useTallView(tester);

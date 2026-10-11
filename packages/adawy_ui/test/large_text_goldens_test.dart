@@ -1,8 +1,11 @@
-import 'dart:typed_data';
-
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/golden_comparator.dart';
+
+/// Thin alias to the shared comparator (TEST-HYGIENE wave).
+typedef _TolerantGoldenComparator = TolerantGoldenComparator;
 
 /// R3 c1 regression proof (TASK UI-KIT-R3, test session): the four widgets
 /// that received text-scaling resilience (pill maxLines+ellipsis, retry-row
@@ -202,33 +205,3 @@ void main() {
 }
 
 void _noop() {}
-
-/// Cross-OS pixel tolerance for goldens (GOLDEN-CI-FIX): goldens are authored
-/// on Windows while CI runs Linux  font rasterization differs, so
-/// byte-identical pixels were never achievable on CI. These goldens guard
-/// LAYOUT/overflow regressions, not pixel identity: failures above the 2%
-/// pixel-diff tolerance stay loud and print the actual diff rate.
-class _TolerantGoldenComparator extends LocalFileComparator {
-  _TolerantGoldenComparator(super.testFile);
-
-  static const double _maxDiffRate = 0.02;
-
-  @override
-  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
-    final result = await GoldenFileComparator.compareLists(
-      imageBytes,
-      await getGoldenBytes(golden),
-    );
-    if (result.passed || result.diffPercent <= _maxDiffRate) {
-      return true;
-    }
-    final error =
-        'Golden "$golden" diff rate '
-        '${(result.diffPercent * 100).toStringAsFixed(4)}% exceeds the '
-        '${_maxDiffRate * 100}% cross-OS rasterization tolerance '
-        '(GOLDEN-CI-FIX)  layout regression, inspect the failure diff.\n'
-        '${await generateFailureOutput(result, golden, basedir)}';
-    result.dispose();
-    throw FlutterError(error);
-  }
-}

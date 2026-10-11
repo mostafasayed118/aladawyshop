@@ -2,43 +2,12 @@ import 'dart:typed_data';
 
 import 'package:adawy_core/adawy_core.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// In-memory FlutterSecureStorage  SecureStorageService itself needs a
-/// platform channel, so it stays untested; this fake covers the Dio layer.
-class MemorySecureStorage extends FlutterSecureStorage {
-  final map = <String, String>{};
+import 'support/test_helpers.dart';
 
-  @override
-  Future<String?> read({
-    required String key,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async => map[key];
-
-  @override
-  Future<void> write({
-    required String key,
-    required String? value,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async {
-    if (value == null) {
-      map.remove(key);
-    } else {
-      map[key] = value;
-    }
-  }
-}
+/// Thin alias to the shared in-memory storage (TEST-HYGIENE wave).
+typedef MemorySecureStorage = TestMemorySecureStorage;
 
 /// Canned HTTP layer: returns [statuses] in call order (last repeats).
 class FakeAdapter implements HttpClientAdapter {

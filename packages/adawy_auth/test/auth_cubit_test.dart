@@ -1,92 +1,24 @@
 import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_core/adawy_core.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_auth/local_auth.dart';
 
-/// In-memory storage  SecureStorageService needs a platform channel.
-class MemorySecureStorage extends FlutterSecureStorage {
-  final map = <String, String>{};
-  @override
-  Future<String?> read({
-    required String key,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async => map[key];
-  @override
-  Future<void> write({
-    required String key,
-    required String? value,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async {
-    if (value == null) {
-      map.remove(key);
-    } else {
-      map[key] = value;
-    }
-  }
+import 'helpers/auth_test_helpers.dart';
 
-  @override
-  Future<void> deleteAll({
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async => map.clear();
-}
-
-class FakeBio extends LocalAuthentication {
-  bool canCheck = true;
-  bool supported = true;
-  bool authResult = true;
-  @override
-  Future<bool> get canCheckBiometrics async => canCheck;
-  @override
-  Future<bool> isDeviceSupported() async => supported;
-  @override
-  Future<bool> authenticate({
-    required String localizedReason,
-    Iterable<dynamic> authMessages = const [],
-    bool biometricOnly = false,
-    bool sensitiveTransaction = true,
-    bool persistAcrossBackgrounding = false,
-  }) async => authResult;
-}
-
-const testConfig = AuthConfig(
-  demoEmail: 'test@adawy.test',
-  demoPassword: 'Test#1234',
-  demoOtp: '654321',
-);
+/// Thin aliases to the shared fakes (TEST-HYGIENE wave, zero logic change).
+typedef MemorySecureStorage = TestMemoryStorage;
+typedef FakeBio = FakeBioAuth;
+const testConfig = testAuthConfig;
 
 AuthCubit makeCubit({FakeBio? bio, MemorySecureStorage? mem}) {
-  final m = mem ?? MemorySecureStorage();
-  final store = SecureStorageService(m);
-  return AuthCubit(AuthRepository(store, testConfig, bio ?? FakeBio()), store);
+  final cubit = makeTestAuthCubit(bio: bio, mem: mem);
+  addTearDown(cubit.close);
+  return cubit;
 }
 
 Future<List<AuthStatus>> runFlow(
   AuthCubit cubit,
   Future<void> Function() steps,
-) async {
-  final seen = <AuthStatus>[];
-  final sub = cubit.stream.listen((s) => seen.add(s.status));
-  await steps();
-  await Future<void>.delayed(Duration.zero);
-  await sub.cancel();
-  return seen;
-}
+) => runTestAuthFlow(cubit, steps);
 
 void main() {
   group('layer order  first run (no pattern)', () {
@@ -219,8 +151,12 @@ void main() {
       expect(hash, isNot(contains('[0, 1, 4, 8]')));
       // CORE-HARDEN C3: salted PBKDF2 format s2$<saltB64>$<hashB64> —
       // versioned, non-reversible (one-way KDF, not the legacy polynomial)
-      expect(hash, startsWith('s2\$'));
-      expect(hash.split(r'$'), hasLength(3));
+      expect(hash, startsWith('s2\$'), reason: 'versioned salted KDF envelope');
+      expect(
+        hash.split(r'$'),
+        hasLength(3),
+        reason: 's2\$<saltB64>\$<hashB64> segments',
+      );
       // salted: two enrollments of the SAME pattern never share a stored
       // value (no fixed comparison target to rainbow-table)
       final second = store.hashPattern(pattern);

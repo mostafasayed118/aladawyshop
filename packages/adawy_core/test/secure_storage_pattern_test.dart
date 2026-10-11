@@ -1,45 +1,17 @@
 import 'dart:convert';
 
 import 'package:adawy_core/adawy_core.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/test_helpers.dart';
 
 /// Pattern-lock KDF (TASK CORE-HARDEN C3 / AUTH-HARDEN A2): salted
 /// PBKDF2-HMAC-SHA256 with VERSIONED stored values and transparent legacy
 /// migration. Backing store is keystore-equivalent for these tests: one
 /// in-memory map SHARED across service instances = the app-restart proof.
-class MemorySecureStorage extends FlutterSecureStorage {
-  final map = <String, String>{};
 
-  @override
-  Future<String?> read({
-    required String key,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async => map[key];
-
-  @override
-  Future<void> write({
-    required String key,
-    required String? value,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async {
-    if (value == null) {
-      map.remove(key);
-    } else {
-      map[key] = value;
-    }
-  }
-}
+/// Thin alias to the shared in-memory storage (TEST-HYGIENE wave).
+typedef MemorySecureStorage = TestMemorySecureStorage;
 
 /// Test fixture mirroring the OLD (pre-C3) algorithm  the legacy stored
 /// format is public knowledge on any upgraded install.

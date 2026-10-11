@@ -1,8 +1,8 @@
 import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_core/adawy_core.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_auth/local_auth.dart';
+
+import 'helpers/auth_test_helpers.dart';
 
 /// Regression tests for the copyWith sentinel fix (audit#5 #1).
 ///
@@ -11,67 +11,10 @@ import 'package:local_auth/local_auth.dart';
 /// error diagnostics. Contract now (house sentinel idiom, CartState):
 /// omitted = PRESERVE, explicit null = CLEAR.
 
-class _Memory extends FlutterSecureStorage {
-  final map = <String, String>{};
-  @override
-  Future<String?> read({
-    required String key,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async => map[key];
-  @override
-  Future<void> write({
-    required String key,
-    required String? value,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async {
-    if (value == null) {
-      map.remove(key);
-    } else {
-      map[key] = value;
-    }
-  }
-
-  @override
-  Future<void> deleteAll({
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async => map.clear();
-}
-
-class _Bio extends LocalAuthentication {
-  @override
-  Future<bool> get canCheckBiometrics async => true;
-  @override
-  Future<bool> isDeviceSupported() async => true;
-  @override
-  Future<bool> authenticate({
-    required String localizedReason,
-    Iterable<dynamic> authMessages = const [],
-    bool biometricOnly = false,
-    bool sensitiveTransaction = true,
-    bool persistAcrossBackgrounding = false,
-  }) async => true;
-}
-
-const _config = AuthConfig(
-  demoEmail: 'test@adawy.test',
-  demoPassword: 'Test#1234',
-  demoOtp: '654321',
-);
+/// Thin aliases to the shared fakes (TEST-HYGIENE wave, zero logic change).
+typedef _Memory = TestMemoryStorage;
+typedef _Bio = FakeBioAuth;
+const _config = testAuthConfig;
 
 AuthRepository makeRepo() =>
     AuthRepository(SecureStorageService(_Memory()), _config, _Bio());
@@ -89,10 +32,12 @@ Future<AuthCubit> enrolledCubit() async {
   await setup.verifyOtp('654321');
   await setup.savePattern([0, 1, 4, 8]);
   await setup.close();
-  return AuthCubit(
+  final cubit = AuthCubit(
     AuthRepository(SecureStorageService(mem), _config, _Bio()),
     SecureStorageService(mem),
   );
+  addTearDown(cubit.close);
+  return cubit;
 }
 
 void main() {
@@ -147,6 +92,7 @@ void main() {
   group('call-site intent  intended wipes are now explicit', () {
     test('login success → otpRequired clears a previous error', () async {
       final cubit = AuthCubit(makeRepo(), makeStore());
+      addTearDown(cubit.close);
       await cubit.login('x', 'wrong'); // error: message+code set
       expect(cubit.state.code, AuthErrorCode.invalidCredentials);
       await cubit.login('test@adawy.test', 'Test#1234'); // success
@@ -158,6 +104,7 @@ void main() {
 
     test('verifyOtp success → pattern states clear a previous error', () async {
       final cubit = AuthCubit(makeRepo(), makeStore());
+      addTearDown(cubit.close);
       await cubit.login('test@adawy.test', 'Test#1234');
       await cubit.verifyOtp('000000'); // error
       expect(cubit.state.code, AuthErrorCode.otpWrong);
@@ -170,6 +117,7 @@ void main() {
 
     test('savePattern success clears the too-short error', () async {
       final cubit = AuthCubit(makeRepo(), makeStore());
+      addTearDown(cubit.close);
       await cubit.login('test@adawy.test', 'Test#1234');
       await cubit.verifyOtp('654321');
       await cubit.savePattern([0, 1]); // too short → error

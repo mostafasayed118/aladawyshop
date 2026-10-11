@@ -9,10 +9,13 @@ import 'package:pack_app/shared/data/mock_data.dart';
 import 'package:pack_app/shared/domain/pack_models.dart';
 import 'package:pack_app/shared/routing/router.dart';
 
+import 'test_helpers.dart';
+
 void main() {
   group('CatalogCubit', () {
     late CatalogCubit cubit;
     setUp(() => cubit = CatalogCubit());
+    tearDown(() => cubit.close());
 
     test('initial: all 15', () {
       expect(cubit.state.results.length, 15);
@@ -70,14 +73,7 @@ void main() {
   });
 
   group('catalog page (widget)', () {
-    // Tall standard-width viewport (390x2100 logical) so the whole lazy grid
-    // builds and chip taps land where expected.
-    void useTallView(WidgetTester tester) {
-      tester.view.physicalSize = const Size(1170, 6300);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.reset);
-    }
-
+    // Viewport helper shared via test_helpers.dart (TEST-HYGIENE wave).
     Future<void> pumpCatalog(WidgetTester tester) async {
       useTallView(tester);
       await tester.pumpWidget(const PackApp());
@@ -119,7 +115,11 @@ void main() {
       await tester.enterText(find.byType(TextField), 'zipper');
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byType(ProductCard, skipOffstage: false), findsNWidgets(4));
+      expect(
+        find.byType(ProductCard, skipOffstage: false),
+        findsNWidgets(4),
+        reason: '4 zipper formats incl. slider (mock catalog contract)',
+      );
 
       await tester.enterText(find.byType(TextField), 'لا يوجد شيء');
       await tester.pump(const Duration(milliseconds: 300));
@@ -185,6 +185,7 @@ void main() {
 
     testWidgets('unknown slug renders 404', (tester) async {
       final router = buildPackRouter();
+      addTearDown(router.dispose);
       await tester.pumpWidget(
         MaterialApp.router(
           routerConfig: router,

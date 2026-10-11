@@ -25,6 +25,7 @@ void main() {
   group('PrintQuoteCubit', () {
     test('initial: step 0 (paper), nothing selected, Next gated', () {
       final cubit = PrintQuoteCubit();
+      addTearDown(cubit.close);
       expect(cubit.state.step, 0);
       expect(PrintQuoteState.stepIdAt(0), 'paper');
       expect(cubit.state.canProceed, isFalse);
@@ -33,6 +34,7 @@ void main() {
 
     test('paper group: selection opens the gate and Next advances', () {
       final cubit = PrintQuoteCubit();
+      addTearDown(cubit.close);
       cubit.select('coated300');
       expect(cubit.state.canProceed, isTrue);
       expect(cubit.state.spec.paper, 'coated300');
@@ -43,10 +45,15 @@ void main() {
 
     test('gate-per-step  size group blocks until a size is picked', () {
       final cubit = PrintQuoteCubit();
+      addTearDown(cubit.close);
       cubit.goTo(1);
       expect(cubit.state.canProceed, isFalse);
       cubit.next();
-      expect(cubit.state.step, 1); // blocked
+      expect(
+        cubit.state.step,
+        1,
+        reason: 'gate blocks next() while size unanswered',
+      ); // blocked
       cubit.select('a4');
       expect(cubit.state.canProceed, isTrue);
       cubit.next();
@@ -55,10 +62,15 @@ void main() {
 
     test('gate-per-step  finish group blocks until a finish is picked', () {
       final cubit = PrintQuoteCubit();
+      addTearDown(cubit.close);
       cubit.goTo(2);
       expect(cubit.state.canProceed, isFalse);
       cubit.next();
-      expect(cubit.state.step, 2); // blocked
+      expect(
+        cubit.state.step,
+        2,
+        reason: 'gate blocks next() while finish unanswered',
+      ); // blocked
       cubit.select('gloss');
       expect(cubit.state.canProceed, isTrue);
       cubit.next();
@@ -69,6 +81,7 @@ void main() {
       'gate-per-step  quantity group blocks until a quantity is picked',
       () {
         final cubit = PrintQuoteCubit();
+      addTearDown(cubit.close);
         cubit.goTo(3);
         expect(cubit.state.canProceed, isFalse);
         cubit.next();
@@ -83,6 +96,7 @@ void main() {
 
     test('custom size: follow-up text is REQUIRED before the gate opens', () {
       final cubit = PrintQuoteCubit();
+      addTearDown(cubit.close);
       cubit.goTo(1);
       cubit.select('custom');
       expect(cubit.state.spec.size, 'custom');
@@ -99,6 +113,7 @@ void main() {
 
     test('standard size needs NO follow-up text (custom-only requirement)', () {
       final cubit = PrintQuoteCubit();
+      addTearDown(cubit.close);
       cubit.goTo(1);
       cubit.select('a3');
       expect(cubit.state.canProceed, isTrue);
@@ -106,6 +121,7 @@ void main() {
 
     test('contact gate: name AND email(@) AND phone length', () {
       final cubit = PrintQuoteCubit();
+      addTearDown(cubit.close);
       cubit.goTo(4);
       expect(cubit.state.canProceed, isFalse);
       cubit.updateSpec(
@@ -124,12 +140,14 @@ void main() {
 
     test('next is blocked while the step is unanswered', () {
       final cubit = PrintQuoteCubit();
+      addTearDown(cubit.close);
       cubit.next();
       expect(cubit.state.step, 0);
     });
 
     test('back returns one step and clamps at the first step', () {
       final cubit = PrintQuoteCubit();
+      addTearDown(cubit.close);
       cubit.back();
       expect(cubit.state.step, 0); // clamp
       fillOptionSteps(cubit);
@@ -141,6 +159,7 @@ void main() {
 
     test('goTo jumps WITHOUT validation (summary edit hand-off)', () {
       final cubit = PrintQuoteCubit();
+      addTearDown(cubit.close);
       cubit.goTo(4);
       expect(cubit.state.step, 4);
       expect(cubit.state.canProceed, isFalse); // jump is free, gate is not
@@ -154,6 +173,7 @@ void main() {
       final cubit = PrintQuoteCubit(
         repo: FakeRepo(const PrintQuoteSuccess('PT-T-1')),
       );
+      addTearDown(cubit.close);
       cubit.goTo(4);
       cubit.updateSpec(
         cubit.state.spec.copyWith(
@@ -174,6 +194,7 @@ void main() {
       final cubit = PrintQuoteCubit(
         repo: FakeRepo(const PrintQuoteSuccess('PT-T-1')),
       );
+      addTearDown(cubit.close);
       await cubit.submit();
       expect(cubit.state.isDone, isFalse);
       expect(cubit.state.isSubmitting, isFalse);
@@ -183,6 +204,7 @@ void main() {
       final cubit = PrintQuoteCubit(
         repo: FakeRepo(const PrintQuoteFailure('boom')),
       );
+      addTearDown(cubit.close);
       cubit.goTo(4);
       cubit.updateSpec(
         cubit.state.spec.copyWith(
@@ -202,6 +224,7 @@ void main() {
       final cubit = PrintQuoteCubit(
         repo: FakeRepo(const PrintQuoteSuccess('PT-T-1')),
       );
+      addTearDown(cubit.close);
       fillOptionSteps(cubit);
       cubit.updateSpec(
         cubit.state.spec.copyWith(
@@ -222,6 +245,7 @@ void main() {
 
     test('applyProduct sets the hand-off slug; empty/null is a no-op', () {
       final cubit = PrintQuoteCubit();
+      addTearDown(cubit.close);
       cubit.applyProduct('business-cards');
       expect(cubit.state.spec.fromProduct, 'business-cards');
       cubit.applyProduct(null);
