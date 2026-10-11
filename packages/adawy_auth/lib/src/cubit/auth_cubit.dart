@@ -131,9 +131,33 @@ class AuthCubit extends Cubit<AuthState> {
     );
   }
 
+  /// E5 attempt limit: mirrors the OTP guard (5 consecutive wrong patterns
+  /// → 5-minute lockout, per-install counter in secure storage). Reuses the
+  /// existing patternWrong code (frozen l10n: no new strings) — the lockout
+  /// rejects even the correct pattern until the cooldown elapses.
+  static const _patternMaxAttempts = 5;
+  static const _patternLockout = Duration(minutes: 5);
+
   Future<void> verifyPattern(List<int> p) async {
+    final lockedUntil = await store.patternLockedUntil();
+    if (lockedUntil != null) {
+      if (DateTime.now().isBefore(lockedUntil)) {
+        // Locked: fail closed without touching the KDF, same error shape.
+        emit(
+          state.copyWith(
+            status: AuthStatus.error,
+            message: 'auth.pattern_wrong',
+            code: AuthErrorCode.patternWrong,
+          ),
+        );
+        emit(state.copyWith(status: AuthStatus.patternRequired));
+        return;
+      }
+      await store.resetPatternGuard();
+    }
     final ok = await store.verifyPattern(p);
     if (ok) {
+      await store.resetPatternGuard();
       // Success transition: explicit clear (intended wipe).
       emit(
         state.copyWith(
@@ -143,6 +167,10 @@ class AuthCubit extends Cubit<AuthState> {
         ),
       );
     } else {
+      final fails = await store.incrementPatternFailCount();
+      if (fails >= _patternMaxAttempts) {
+        await store.setPatternLockedUntil(DateTime.now().add(_patternLockout));
+      }
       // D4: was a hardcoded bilingual literal  now a stable code.
       emit(
         state.copyWith(

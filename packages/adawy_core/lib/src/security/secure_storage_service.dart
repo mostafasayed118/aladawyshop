@@ -118,6 +118,41 @@ class SecureStorageService {
     await _s.write(key: _otpLockedUntil, value: null);
   }
 
+  // --- Pattern attempt guard (E5, mirrors the OTP guard) ---
+  //
+  // Per-install wrong-pattern counter + lockout timestamp. The policy
+  // (5 consecutive failures -> cooldown) lives in adawy_auth's AuthCubit;
+  // reset on success. Separate keys from the OTP guard so the two layers
+  // never share a counter.
+  static const _patternFailCount = 'adawy_pattern_fail_count';
+  static const _patternLockedUntil = 'adawy_pattern_locked_until';
+
+  /// Increments the consecutive-wrong-pattern counter, returns the new value.
+  Future<int> incrementPatternFailCount() async {
+    final n =
+        (int.tryParse(await _s.read(key: _patternFailCount) ?? '') ?? 0) + 1;
+    await _s.write(key: _patternFailCount, value: '$n');
+    return n;
+  }
+
+  /// Lockout deadline written when the attempt limit trips; null = unlocked.
+  Future<DateTime?> patternLockedUntil() async {
+    final ms = int.tryParse(await _s.read(key: _patternLockedUntil) ?? '');
+    if (ms == null) return null;
+    return DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  Future<void> setPatternLockedUntil(DateTime until) => _s.write(
+    key: _patternLockedUntil,
+    value: '${until.millisecondsSinceEpoch}',
+  );
+
+  /// Success (or elapsed cooldown): counter back to zero, lock removed.
+  Future<void> resetPatternGuard() async {
+    await _s.write(key: _patternFailCount, value: '0');
+    await _s.write(key: _patternLockedUntil, value: null);
+  }
+
   // Salted PBKDF2-HMAC-SHA256 (non-reversible, rainbow-table resistant):
   // every enrollment generates a FRESH 16-byte Random.secure() salt, so two
   // enrollments of the same pattern never share a stored value.
