@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:adawy_core/adawy_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
@@ -140,7 +141,11 @@ class CatalogCubit extends Cubit<CatalogState> {
           shownCount: kPageSize,
         ),
       );
-    } catch (_) {
+    } catch (e, s) {
+      // E-5: the bare catch swallowed the cause. The house diagnostic-token
+      // path (appErrorMessage → dev.log) records it — no print, no server
+      // detail echo; CatalogState carries no error field by design.
+      appErrorMessage(e, stack: s);
       emit(const CatalogState(status: CatalogStatus.failure));
     }
   }
