@@ -448,7 +448,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          _categoryGrid(context, mq, cats, counts, image),
+          _categoryGrid(context, cats, counts, image),
         ],
       ),
     );
@@ -457,50 +457,58 @@ class _ShopHomePageState extends State<ShopHomePage> {
   /// §7.2 category grid: 1 col phone / 2 from sm / 3 from lg, cells sharing
   /// 1 px `line` borders (§7.2 signature  every cell draws its end and
   /// bottom border, the grid's first row draws the top).
+  /// FIX-WAVE B-3: the column count is a LOCAL decision  LayoutBuilder on
+  /// the grid's OWN constraints (about_page _textColumns precedent), not
+  /// the window width (mq.size.width). Same sm/lg thresholds, so the count
+  /// is unchanged at phone/tablet/desktop band centers.
   Widget _categoryGrid(
     BuildContext context,
-    MediaQueryData mq,
     List<String> cats,
     Map<String, int> counts,
     Map<String, String> image,
   ) {
-    final columns = mq.size.width >= ShopSpace.lg
-        ? 3
-        : (mq.size.width >= ShopSpace.sm ? 2 : 1);
-    // Cells draw their own end+bottom borders (§7.2)  NO separator
-    // widgets between cells/rows (each would double the line to 2 px).
-    // IntrinsicHeight bounds the row (stretch + unbounded ListView child
-    // would throw); the 4:3 photo makes every cell's intrinsic height
-    // width-driven, so rows stay uniform.
-    Widget row(List<String> cells, {bool top = false}) => IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < cells.length; i++)
-                Expanded(
-                  child: _CategoryCell(
-                    category: cells[i],
-                    count: counts[cells[i]] ?? 0,
-                    imagePath: image[cells[i]] ?? '',
-                    topRule: top,
-                    startRule: i == 0,
-                    onTap: _openCatalog,
-                  ),
-                ),
-            ],
-          ),
-        );
-    final rows = <Widget>[];
-    for (var i = 0; i < cats.length; i += columns) {
-      final chunk = cats.sublist(
-        i,
-        (i + columns) <= cats.length ? i + columns : cats.length,
-      );
-      // A short trailing row simply stretches its cells wider (Expanded) —
-      // never a duplicated cell.
-      rows.add(row(chunk, top: i == 0));
-    }
-    return Column(children: rows);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final columns = width >= ShopSpace.lg
+            ? 3
+            : (width >= ShopSpace.sm ? 2 : 1);
+        // Cells draw their own end+bottom borders (§7.2)  NO separator
+        // widgets between cells/rows (each would double the line to 2 px).
+        // IntrinsicHeight bounds the row (stretch + unbounded ListView child
+        // would throw); the 4:3 photo makes every cell's intrinsic height
+        // width-driven, so rows stay uniform.
+        Widget row(List<String> cells, {bool top = false}) => IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < cells.length; i++)
+                    Expanded(
+                      child: _CategoryCell(
+                        category: cells[i],
+                        count: counts[cells[i]] ?? 0,
+                        imagePath: image[cells[i]] ?? '',
+                        topRule: top,
+                        startRule: i == 0,
+                        onTap: _openCatalog,
+                      ),
+                    ),
+                ],
+              ),
+            );
+        final rows = <Widget>[];
+        for (var i = 0; i < cats.length; i += columns) {
+          final chunk = cats.sublist(
+            i,
+            (i + columns) <= cats.length ? i + columns : cats.length,
+          );
+          // A short trailing row simply stretches its cells wider (Expanded)
+          //  never a duplicated cell.
+          rows.add(row(chunk, top: i == 0));
+        }
+        return Column(children: rows);
+      },
+    );
   }
 
   // ── ④ Black pricing-how: 4 mono-numbered steps (§9-01 ④) ──
