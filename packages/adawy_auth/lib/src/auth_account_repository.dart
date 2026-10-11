@@ -162,6 +162,10 @@ extension AccountRepository on AuthRepository {
         email: email,
         code: code,
       );
+      // E4: a verified reset code persists directly (same bypass class as
+      // the passkey grant) — discard any stale held session first so a
+      // late gate completion cannot clobber it.
+      discardPendingSession();
       await store.saveSupabaseSession(
         accessToken: session.accessToken,
         refreshToken: session.refreshToken,

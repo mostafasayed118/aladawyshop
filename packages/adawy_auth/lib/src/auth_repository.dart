@@ -155,6 +155,10 @@ class AuthRepository {
       );
       final session = result.session;
       if (session != null) {
+        // E4: a stale held session (an older password grant still inside
+        // the local gate) must not survive this direct persist — discard
+        // it so a late gate completion cannot clobber the fresh session.
+        discardPendingSession();
         await store.saveSupabaseSession(
           accessToken: session.accessToken,
           refreshToken: session.refreshToken,
@@ -199,6 +203,9 @@ class AuthRepository {
         challengeId: options.challengeId,
         credential: assertion.credential,
       );
+      // E4: same stale-held-session discard as [signUp] — the passkey
+      // grant persists directly, so a pending older gate must go first.
+      discardPendingSession();
       await store.saveSupabaseSession(
         accessToken: session.accessToken,
         refreshToken: session.refreshToken,
