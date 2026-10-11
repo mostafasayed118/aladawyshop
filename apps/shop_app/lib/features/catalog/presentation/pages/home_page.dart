@@ -60,6 +60,10 @@ class _ShopHomePageState extends State<ShopHomePage> {
   /// hairline)  subtracted so the hero fills full screen minus the header.
   static const double _barSlot = 57;
 
+  /// FIX-WAVE P-4: the watermark's dark wrap is theme-constant  built ONCE
+  /// instead of a fresh ThemeData.dark() on every home rebuild.
+  static final ThemeData _watermarkTheme = ThemeData.dark();
+
   /// TASK 34-P5 seam: the stats, category grid, rail and marquee all read
   /// the ONE `allProducts()` future through the cubit (pages never touch
   /// `sl<ProductRepository>` directly). Resolved once per page mount.
@@ -293,7 +297,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
           child: Opacity(
             opacity: 0.14,
             child: Theme(
-              data: ThemeData.dark(),
+              data: _watermarkTheme,
               child: AdawyLogo(size: size),
             ),
           ),
