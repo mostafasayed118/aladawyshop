@@ -50,6 +50,11 @@ dependencies:
   # NO message sending here (2C-3). Newest resolvable at task time.
   firebase_core: ^4.15.0
   firebase_messaging: ^16.7.0
+  # TIPS-2 (PM grant 2026-10-11, shop_app ONLY): the rating pre-screen rides
+  # the OS native in-app review prompt (Play caps it ~2/quarter, iOS 2/year —
+  # that is exactly why the in-app pre-screen exists). Newest resolvable at
+  # task time. Plugin-backed code lives ONLY behind the ReviewPrompter seam.
+  in_app_review: ^2.0.12
 
 dev_dependencies:
   flutter_test:
