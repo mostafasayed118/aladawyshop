@@ -47,12 +47,31 @@ class DioQuoteLifecycleTransport implements QuoteLifecycleTransport {
     required this.anonKey,
   });
 
+  /// Q-FIX-20: PostgREST filters ride the URL — one giant `id=in.(…)` dies
+  /// with URI-Too-Long as the history grows. Ids are chunked into
+  /// fixed-size requests and the per-chunk `{id: status}` maps are merged
+  /// (server ids are unique, chunks cannot collide); any chunk failure
+  /// still throws the whole refresh away (the service's silent no-op, R3).
+  static const int _chunkSize = 100;
+
   @override
   Future<Map<String, String>> fetchStatuses({
     required List<String> ids,
     required String token,
   }) async {
     if (ids.isEmpty) return const {};
+    final out = <String, String>{};
+    for (var i = 0; i < ids.length; i += _chunkSize) {
+      final end = (i + _chunkSize < ids.length) ? i + _chunkSize : ids.length;
+      out.addAll(await _fetchChunk(ids.sublist(i, end), token));
+    }
+    return out;
+  }
+
+  Future<Map<String, String>> _fetchChunk(
+    List<String> ids,
+    String token,
+  ) async {
     try {
       // `in.(uuid,uuid)`  uuids carry no reserved characters; the same
       // queryParameters encoding style as the quotes pull transport.
