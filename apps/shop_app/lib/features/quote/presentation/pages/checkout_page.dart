@@ -313,16 +313,30 @@ class _CheckoutPageState extends State<CheckoutPage> {
         // already done  the coordinator persists the incremented count
         // FIRST, then decides, then shows.
         const prefs = RatingPrefs();
+        // R-FIX-2 call-site note: the coordinator starts only AFTER the
+        // route stack settles (one endOfFrame). The dialog push must not
+        // share the turn with go_router's own push  a DialogRoute pushed
+        // mid page-diff is silently dropped and the ask never shows
+        // (proven in checkout_rating_glue_test.dart: the same dialog shown
+        // one frame later survives). No UX change: the ask still lands
+        // over the thank-you page, one frame later.
         unawaited(
-          maybePromptRating(
-            context,
-            prompter: _reviewPrompter,
-            readSuccessCount: prefs.readSuccessCount,
-            writeSuccessCount: prefs.writeSuccessCount,
-            readGateState: prefs.readGateState,
-            writeLastAskedAt: prefs.writeLastAskedAt,
-            writeNeverAsk: prefs.writeNeverAsk,
-          ),
+          WidgetsBinding.instance.endOfFrame.then((_) {
+            if (!mounted) return;
+            maybePromptRating(
+              context,
+              prompter: _reviewPrompter,
+              readSuccessCount: prefs.readSuccessCount,
+              writeSuccessCount: prefs.writeSuccessCount,
+              readGateState: prefs.readGateState,
+              writeLastAskedAt: prefs.writeLastAskedAt,
+              writeNeverAsk: prefs.writeNeverAsk,
+              // R-FIX-2: the ATOMIC bump  concurrent thank-you landings can
+              // no longer lose an increment (one serialized read-modify-write
+              // inside [RatingPrefs.bumpSuccessCount]).
+              bumpSuccessCount: prefs.bumpSuccessCount,
+            );
+          }),
         );
       }
     } on QuoteVanishedException catch (e) {

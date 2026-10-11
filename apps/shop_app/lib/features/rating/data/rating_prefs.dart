@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:shop_app/features/rating/domain/rating_gate.dart';
@@ -27,7 +29,7 @@ class RatingPrefs {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getInt(kSuccessCountKey) ?? 0;
-    } on Exception {
+    } catch (_) {
       return 0;
     }
   }
@@ -36,8 +38,54 @@ class RatingPrefs {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(kSuccessCountKey, count);
-    } on Exception {
+    } catch (_) {
       // Fail-closed: the next success re-reads the last persisted count.
+    }
+  }
+
+  /// R-FIX-2: the ATOMIC bump the production call site passes the
+  /// coordinator  the read-modify-write runs inside ONE serialized
+  /// section, so two concurrent thank-you landings can never lose an
+  /// increment (the legacy read+1+write across two awaits could). The
+  /// section reuses the fail-closed reads/writes above: a plugin-less
+  /// environment reads defaults and still returns the next count.
+  ///
+  /// The serialization is a WAITER-QUEUE mutex, not a `prev.then(...)`
+  /// chain, on purpose: an already-completed future dispatches a late
+  /// listener in the zone that CREATED the future, so a chained static
+  /// lock starves any waiter registered from a different zone (proven:
+  /// it hung forever inside widget-test FakeAsync). Here every waiter
+  /// awaits only its OWN completer  registered before any completion,
+  /// so the listener carries the waiter's zone  and the previous
+  /// section's finally hands the lock to the next waiter.
+  static final List<Completer<void>> _bumpQueue = <Completer<void>>[];
+  static bool _bumpBusy = false;
+
+  Future<int> bumpSuccessCount() {
+    final Completer<void> turn = Completer<void>();
+    _bumpQueue.add(turn);
+    if (!_bumpBusy) {
+      _bumpBusy = true;
+      _grantNextBump();
+    }
+    return turn.future.then<int>((_) => _runBumpSection());
+  }
+
+  void _grantNextBump() {
+    if (_bumpQueue.isEmpty) {
+      _bumpBusy = false;
+      return;
+    }
+    _bumpQueue.removeAt(0).complete();
+  }
+
+  Future<int> _runBumpSection() async {
+    try {
+      final int next = await readSuccessCount() + 1;
+      await writeSuccessCount(next);
+      return next;
+    } finally {
+      _grantNextBump();
     }
   }
 
@@ -53,7 +101,7 @@ class RatingPrefs {
             ? null
             : DateTime.fromMillisecondsSinceEpoch(ms),
       );
-    } on Exception {
+    } catch (_) {
       return const RatingGateState();
     }
   }
@@ -63,7 +111,7 @@ class RatingPrefs {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(kLastAskedMsKey, askedAt.millisecondsSinceEpoch);
-    } on Exception {
+    } catch (_) {
       // Fail-closed: an unrecorded ask re-asks on the next success.
     }
   }
@@ -73,7 +121,7 @@ class RatingPrefs {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(kNeverAskKey, true);
-    } on Exception {
+    } catch (_) {
       // Fail-closed: the opt-out is re-offered next time.
     }
   }

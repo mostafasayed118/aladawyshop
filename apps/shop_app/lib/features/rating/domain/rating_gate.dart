@@ -1,7 +1,9 @@
 // TIPS-2 RATING GATE  the pure pre-screen decision (NO IO, NO Flutter).
 //
-// The in-app ask happens ONLY on proven value: enough successful quote
-// submits, never opted out, and outside the re-ask cooldown. The OS caps
+// The in-app ask happens ONLY on proven value: enough thank-you landings
+// (the drained ONLINE submits  the coordinator is invoked at that one
+// success point; queued/offline submits never reach the counter and never
+// count), never opted out, and outside the re-ask cooldown. The OS caps
 // the native prompt anyway (Play ~2/quarter, iOS 2/year)  that cap is
 // exactly why the client-side pre-screen exists: the app decides first and
 // only rides the native prompt when it is worth spending one.
@@ -27,8 +29,10 @@ enum RatingDecision { show, silent }
 /// anchor the cooldown; only never-ask silences it forever).
 const Duration ratingAskCooldown = Duration(days: 14);
 
-/// Proven-value threshold on successful quote submits (the incremented
-/// count the coordinator persists BEFORE deciding).
+/// Proven-value threshold on thank-you landings (R-AUD-5: the wire counts
+/// the drained ONLINE submit's thank-you landing  queued submits never
+/// count; this is the incremented count the coordinator persists BEFORE
+/// deciding).
 const int ratingAskThreshold = 3;
 
 /// PURE decision. Show iff `successCount >= 3` AND `!neverAsk` AND

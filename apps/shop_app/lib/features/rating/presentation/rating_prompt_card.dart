@@ -29,13 +29,25 @@ Future<void> maybePromptRating(
   required Future<RatingGateState> Function() readGateState,
   required Future<void> Function(DateTime askedAt) writeLastAskedAt,
   required Future<void> Function() writeNeverAsk,
+
+  /// R-FIX-2: the ATOMIC success-counter bump  one read-modify-write inside
+  /// a serialized section ([RatingPrefs.bumpSuccessCount]). When null
+  /// (every existing caller/test), the EXACT legacy path below runs:
+  /// read + 1 + write across two awaits (a concurrent increment can be
+  /// lost there  the documented limitation the atomic bump removes).
+  Future<int> Function()? bumpSuccessCount,
   DateTime Function() clock = DateTime.now,
 }) async {
   final DateTime now = clock();
   // Increment FIRST (persist), then decide, then show (brief 2.2): a crash
   // between the count and the ask only delays the ask  acceptable.
-  final int successCount = await readSuccessCount() + 1;
-  await writeSuccessCount(successCount);
+  final int successCount;
+  if (bumpSuccessCount != null) {
+    successCount = await bumpSuccessCount();
+  } else {
+    successCount = await readSuccessCount() + 1;
+    await writeSuccessCount(successCount);
+  }
   final RatingGateState state = await readGateState();
   switch (decideRating(
     successCount: successCount,
@@ -122,7 +134,13 @@ class RatingPromptCard extends StatelessWidget {
         ),
         FilledButton(
           onPressed: () async {
-            unawaited(prompter.requestReview());
+            // Fire-and-forget: the OS prompt must not gate the bookkeeping,
+            // and a device without Play services throws from the real impl
+            //  swallowed exactly like the store launcher
+            // (store_launcher.dart) so it never becomes an unhandled zone
+            // error (R-FIX-1). The ask is still recorded (disclosed: a
+            // failed native ask spends the 14-day cooldown).
+            unawaited(prompter.requestReview().onError((_, _) {}));
             await _closeAfter(context, recordAsked);
           },
           child: Text(str.ratingPromptYes),
