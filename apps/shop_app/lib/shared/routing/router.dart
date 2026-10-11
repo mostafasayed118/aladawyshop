@@ -193,6 +193,28 @@ String? gateRedirect(AuthState state, String location) {
   return public.contains(location) ? null : '/login';
 }
 
+/// Q-FIX-24: pure thank-you deep-link guard  a missing/empty `id` would
+/// render an empty order number + a broken WhatsApp share text, so it
+/// redirects to `/home` (the receipt's unknown-id escape precedent,
+/// quote_receipt_page.dart's data==null branch); a present id proceeds
+/// (null = no redirect).
+String? thankYouRedirect(String? id) =>
+    (id == null || id.isEmpty) ? '/home' : null;
+
+/// Q-FIX-24: the thank-you route as its own definition (the SAME shape
+/// buildShopRouter mounts) so router-scoped tests can mount exactly this
+/// route — never the full production shell (the router_error_test
+/// precedent of reusing a production piece in a minimal router).
+GoRoute get thankYouRoute => GoRoute(
+  path: '/home/thank-you',
+  redirect: (_, s) => thankYouRedirect(s.uri.queryParameters['id']),
+  builder: (_, s) => ThankYouPage(
+    quoteId: s.uri.queryParameters['id'] ?? '',
+    customerName: s.uri.queryParameters['name'],
+    customerPhone: s.uri.queryParameters['phone'],
+  ),
+);
+
 GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
   // ONBOARDING-S2c: cold-entry arm  main() resolves the boot decision
   // (splash's cold-entry predicate + stored version) BEFORE the router
@@ -413,14 +435,9 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
               // block; about's only entry is the account hub, flag ON).
               // Args ride the query string (URI-encoded; the receipt uses a
               // path param, but thank-you carries three optional values).
-              GoRoute(
-                path: '/home/thank-you',
-                builder: (_, s) => ThankYouPage(
-                  quoteId: s.uri.queryParameters['id'] ?? '',
-                  customerName: s.uri.queryParameters['name'],
-                  customerPhone: s.uri.queryParameters['phone'],
-                ),
-              ),
+              // Q-FIX-24: the shared definition above adds the empty-id
+              // redirect guard.
+              thankYouRoute,
               GoRoute(
                 path: '/home/about',
                 builder: (_, _) => const AboutPage(),

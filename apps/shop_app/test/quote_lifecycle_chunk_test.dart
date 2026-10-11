@@ -52,7 +52,7 @@ class _ScriptedAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-DioQuoteLifecycleTransport transportFor(_ScriptedAdapter adapter) {
+DioQuoteLifecycleTransport _transportFor(_ScriptedAdapter adapter) {
   final dio = Dio();
   dio.httpClientAdapter = adapter;
   return DioQuoteLifecycleTransport(
@@ -73,7 +73,7 @@ void main() {
       for (final id in chunk) {'id': id, 'status': 'confirmed'},
     ]));
 
-    final out = await transportFor(adapter).fetchStatuses(
+    final out = await _transportFor(adapter).fetchStatuses(
       ids: ids,
       token: 'jwt-member',
     );
@@ -105,7 +105,7 @@ void main() {
       ]),
     );
 
-    final out = await transportFor(adapter).fetchStatuses(
+    final out = await _transportFor(adapter).fetchStatuses(
       ids: ids,
       token: 'jwt-member',
     );
@@ -124,7 +124,7 @@ void main() {
       if (call == 1) {'id': chunk.last, 'status': 'cancelled'},
     ]));
 
-    final out = await transportFor(adapter).fetchStatuses(
+    final out = await _transportFor(adapter).fetchStatuses(
       ids: ids,
       token: 'jwt-member',
     );
@@ -143,7 +143,7 @@ void main() {
     });
 
     await expectLater(
-      transportFor(adapter).fetchStatuses(ids: ids, token: 'jwt-member'),
+      _transportFor(adapter).fetchStatuses(ids: ids, token: 'jwt-member'),
       throwsA(isA<QuoteLifecycleReadException>()),
     );
     // The service contract: ANY throw → silent no-op, no partial persist.
