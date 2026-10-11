@@ -380,14 +380,6 @@ class _IdentityBottomBar extends StatelessWidget {
     final str = context.str;
     final c = ShopSurface.of(context);
     final isAr = Directionality.of(context) == TextDirection.rtl;
-    // The flag-off in-cart hint (same cubit read, identity styling)  watch
-    // keeps the bar rebuilding on cart changes like the flag-off BlocBuilder.
-    final inCart = context
-        .watch<CartCubit>()
-        .state
-        .lines
-        .where((l) => l.product.id == p.id)
-        .fold(0, (n, l) => n + l.qty);
     return SafeArea(
       top: false,
       child: Container(
@@ -400,20 +392,31 @@ class _IdentityBottomBar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (inCart > 0)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  str.cartHasItem(inCart),
-                  style: _identityText(
-                    context,
-                    c,
-                    12,
-                    weight: FontWeight.w700,
-                    color: c.signal,
+            // P-2: the in-cart hint is the ONLY cart-dependent part  the
+            // flag-off bar's BlocBuilder pattern (product_detail_cards
+            // _DetailBottomBar). The old context.watch rebuilt the whole
+            // pinned bar on every cart mutation.
+            BlocBuilder<CartCubit, CartState>(
+              builder: (context, cart) {
+                final inCart = cart.lines
+                    .where((l) => l.product.id == p.id)
+                    .fold(0, (n, l) => n + l.qty);
+                if (inCart == 0) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    str.cartHasItem(inCart),
+                    style: _identityText(
+                      context,
+                      c,
+                      12,
+                      weight: FontWeight.w700,
+                      color: c.signal,
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
+            ),
             Container(
               height: 56,
               decoration: BoxDecoration(border: Border.all(color: c.line)),
