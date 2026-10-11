@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/sync/services/connectivity_plus_source.dart';
 
 /// S-FIX-10 (shop bug-hunt SYNC wave): an upstream connectivity error must
