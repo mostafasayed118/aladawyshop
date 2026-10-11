@@ -146,7 +146,7 @@ void main() {
     test('skipBiometrics → authenticated clears diagnostics', () async {
       final cubit = await enrolledCubit();
       await cubit.verifyPattern([8, 4, 1, 0]); // error diagnostics set
-      cubit.skipBiometrics();
+      await cubit.skipBiometrics();
       expect(cubit.state.status, AuthStatus.authenticated);
       expect(cubit.state.message, isNull);
       expect(cubit.state.code, isNull);
