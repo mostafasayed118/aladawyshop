@@ -93,16 +93,26 @@ class DioQuotesPullTransport implements PullTransport {
       }
       final records = <Map<String, dynamic>>[];
       for (final row in data) {
-        if (row is! Map) continue;
+        // S-FIX-8: malformed entries must be LOUD, never cursor-skipped 
+        // a non-object row, or one without the id/updated_at cursor keys,
+        // can never be applied or cursor-tracked; silently advancing past
+        // it is permanent loss. Throwing = no cursor advance = the engine
+        // retries loudly (house rule: loud, never silent).
+        if (row is! Map) {
+          throw const PullException('malformed record: expected an object');
+        }
         final r = Map<String, dynamic>.from(row);
         // Canonical keys the engine's composite cursor reads  PostgREST
         // returns the raw column names.
         final id = r['id'];
         final ts = r['updated_at'];
-        if (id is String && id.isNotEmpty && ts is num) {
-          r['server_id'] = id;
-          r['server_updated_at'] = ts.toInt();
+        if (id is! String || id.isEmpty || ts is! num) {
+          throw const PullException(
+            'malformed record: missing id/updated_at cursor keys',
+          );
         }
+        r['server_id'] = id;
+        r['server_updated_at'] = ts.toInt();
         records.add(r);
       }
       return PullPage(records);
