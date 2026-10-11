@@ -355,6 +355,7 @@ class _SplashOverlayState extends State<SplashOverlay>
             // carries the charcoal surface with it, so the live boot surface
             // shows through as the pass ends (the lockup keeps its own rise).
             return ColoredBox(
+              // B1: hardcoded brand token (owner-accepted exception).
               color: ShopBrand.charcoal,
               child: Center(
                 child: Transform.translate(

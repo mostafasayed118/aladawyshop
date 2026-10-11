@@ -65,6 +65,7 @@ class _SplashLockup extends StatelessWidget {
       key: splashRuleKey,
       width: _ruleWidth,
       height: _ruleHeight,
+      // B1: hardcoded brand token (owner-accepted exception).
       color: ShopBrand.red,
     ),
   );
@@ -152,6 +153,7 @@ class _WipedAsset extends StatelessWidget {
                     width: _ruleHeight,
                     child: FadeTransition(
                       opacity: lineOpacity,
+                      // B1: hardcoded brand token (owner-accepted exception).
                       child: const ColoredBox(color: ShopBrand.red),
                     ),
                   ),
@@ -205,6 +207,7 @@ class _UnderlineRule extends StatelessWidget {
             child: Container(
               width: _ruleWidth,
               height: _ruleHeight,
+              // B1: hardcoded brand token (owner-accepted exception).
               color: ShopBrand.red,
             ),
           ),
