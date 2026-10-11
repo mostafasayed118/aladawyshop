@@ -271,24 +271,12 @@ class _SplashOverlayState extends State<SplashOverlay>
     _controller.duration = Duration(
       milliseconds: _reduced ? _reducedTotalMs : _tTotalMs,
     );
-    // SPLASH-LAG: warm the two tiny brand PNGs concurrently with the first
-    // frames  their first decode must never land mid-wipe (the classic
-    // cold-start jank frame). Fire-and-forget: playback timing unchanged.
-    unawaited(_precacheBrand(context));
+    // P4: the brand warm-up happens ONCE, in main() before runApp
+    // (prewarmSplashBrand)  that is the continuity contract (the decode
+    // hides under the native launch screen). The in-widget precache re-warm
+    // resolved the SAME cache keys here per boot and is gone; worst case
+    // (a skipped prewarm) is today's one decode frame, never a blank lockup.
     unawaited(_controller.forward());
-  }
-
-  /// Best-effort brand warm-up: a cache miss or failed decode must never
-  /// break boot  the overlay still plays, worst case with one decode frame.
-  Future<void> _precacheBrand(BuildContext context) async {
-    try {
-      await Future.wait(<Future<void>>[
-        precacheImage(const AssetImage(_markAsset), context),
-        precacheImage(const AssetImage(_wordAsset), context),
-      ]);
-    } catch (_) {
-      // Intentionally silent (see above).
-    }
   }
 
   @override
