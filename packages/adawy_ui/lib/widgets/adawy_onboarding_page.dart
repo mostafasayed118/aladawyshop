@@ -36,7 +36,9 @@ class AdawyOnboardingSlide {
 /// flow from every slide like the demo did; only the last slide's
 /// `str.onboardingCta` hands over to [AdawyOnboardingPage.onDone].
 ///
-/// Motion: demo timings on flutter_animate; reduced motion
+/// Motion: QA-harmonized one-shots on flutter_animate (ONBOARDING-QA —
+/// every entrance ≤300ms on the ease-out family, stagger ≤80ms, entrances
+/// start at scale 0.95 + fade 0); reduced motion
 /// (`MediaQuery.maybeDisableAnimationsOf`, the count-up grid's house
 /// gating) renders the identical layout fully static — no effects, and
 /// page changes jump instead of animating.
@@ -51,10 +53,18 @@ class AdawyOnboardingPage extends StatefulWidget {
   /// navigates to the app's post-entry destination.
   final VoidCallback onDone;
 
+  /// ONBOARDING-QA (F4): optional caller-owned leading brand for the top
+  /// row (shop = mark + title in the login gate's brand voice). Null =
+  /// the group's default [AdawyLogo] wordmark — every existing composition
+  /// unchanged. The leading entrance (fade + 6px rise) wraps whichever
+  /// renders, gated by reduced motion like every other effect.
+  final Widget? leading;
+
   const AdawyOnboardingPage({
     super.key,
     required this.slides,
     required this.onDone,
+    this.leading,
   });
 
   @override
@@ -79,8 +89,8 @@ class _AdawyOnboardingPageState extends State<AdawyOnboardingPage> {
       unawaited(
         _controller.animateToPage(
           page,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
         ),
       );
     }
@@ -108,7 +118,15 @@ class _AdawyOnboardingPageState extends State<AdawyOnboardingPage> {
     );
     return reduced
         ? cta
-        : cta.animate().fadeIn(delay: 150.ms).slideY(begin: 0.2, end: 0);
+        : cta
+              .animate()
+              .fadeIn(delay: 100.ms, duration: 200.ms, curve: Curves.easeOut)
+              .slideY(
+                begin: 0.08,
+                end: 0,
+                duration: 200.ms,
+                curve: Curves.easeOut,
+              );
   }
 
   @override
@@ -120,6 +138,8 @@ class _AdawyOnboardingPageState extends State<AdawyOnboardingPage> {
     // identical layout, zero effects.
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final isLast = _index == widget.slides.length - 1;
+    final leading =
+        widget.leading ?? const AdawyLogo(showWordmark: true, size: 32);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -128,7 +148,20 @@ class _AdawyOnboardingPageState extends State<AdawyOnboardingPage> {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               child: Row(
                 children: [
-                  const AdawyLogo(showWordmark: true, size: 32),
+                  reduced
+                      ? leading
+                      : leading
+                            .animate()
+                            .fadeIn(
+                              duration: 200.ms,
+                              curve: Curves.easeOutCubic,
+                            )
+                            .moveY(
+                              begin: 6,
+                              end: 0,
+                              duration: 200.ms,
+                              curve: Curves.easeOutCubic,
+                            ),
                   const Spacer(),
                   TextButton(
                     onPressed: widget.onDone,
@@ -193,21 +226,36 @@ class _AdawyOnboardingPageState extends State<AdawyOnboardingPage> {
                                 ? iconTile
                                 : iconTile
                                       .animate(key: ValueKey('ob-$i'))
+                                      .fadeIn(
+                                        duration: 280.ms,
+                                        curve: Curves.easeOutCubic,
+                                      )
                                       .scale(
-                                        duration: 550.ms,
-                                        curve: Curves.easeOutBack,
+                                        begin: const Offset(0.95, 0.95),
+                                        duration: 280.ms,
+                                        curve: Curves.easeOutCubic,
                                       ),
                             const SizedBox(height: AppSpacing.xxl),
                             reduced
                                 ? title
                                 : title
                                       .animate()
-                                      .fadeIn(delay: 100.ms)
-                                      .slideY(begin: 0.12, end: 0),
+                                      .fadeIn(
+                                        delay: 60.ms,
+                                        curve: Curves.easeOutCubic,
+                                      )
+                                      .slideY(
+                                        begin: 0.12,
+                                        end: 0,
+                                        curve: Curves.easeOutCubic,
+                                      ),
                             const SizedBox(height: AppSpacing.md),
                             reduced
                                 ? body
-                                : body.animate().fadeIn(delay: 200.ms),
+                                : body.animate().fadeIn(
+                                      delay: 120.ms,
+                                      curve: Curves.easeOutCubic,
+                                    ),
                           ],
                         ),
                       );
