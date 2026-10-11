@@ -73,11 +73,46 @@ class _NotificationsPageState extends State<NotificationsPage> {
       body: BlocBuilder<NotificationsCubit, NotificationsState>(
         builder: (context, state) {
           if (state.items.isEmpty) {
-            return AdawyEmptyState(
-              title: str.shopNotificationsEmpty,
-              icon: Icons.notifications_none_rounded,
-              actionLabel: str.commonEmptyCta,
-              onAction: () => context.go('/home'),
+            // N-FIX-7: loading and failure both rendered as "no
+            // notifications", and the bare empty state replaced the
+            // scrollable — RefreshIndicator unreachable (offline first-open
+            // = a lie + a dead end). Additive fix: the AdawyEmptyState still
+            // renders (frozen ui_test pin), a loading sync shows a sync
+            // glyph affordance (a spinner's endless ticker never settles the
+            // frozen harnesses' pumpAndSettle), and the region is a
+            // pull-to-refresh scrollable.
+            final loading = state.status == NotificationsStatus.loading;
+            return RefreshIndicator(
+              onRefresh: () => context.read<NotificationsCubit>().refresh(),
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AdawyEmptyState(
+                          title: str.shopNotificationsEmpty,
+                          icon: Icons.notifications_none_rounded,
+                          actionLabel: str.commonEmptyCta,
+                          onAction: () => context.go('/home'),
+                        ),
+                        if (loading) ...[
+                          const SizedBox(height: AppSpacing.lg),
+                          Icon(
+                            Icons.sync,
+                            size: 20,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             );
           }
           return _NotificationsList(
