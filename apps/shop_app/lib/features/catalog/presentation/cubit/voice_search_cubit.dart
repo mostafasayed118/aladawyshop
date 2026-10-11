@@ -14,6 +14,12 @@ class VoiceSearchCubit extends Cubit<VoiceSearchState> {
   final VoiceSearchRecognizer Function() _recognizerBuilder;
   VoiceSearchRecognizer? _recognizer;
 
+  /// FIX-WAVE E-3: initialize is async — until it lands, the status is
+  /// still idle, so a rapid second mic tap re-entered start and double-
+  /// listened (the platform answers with a false error). The in-flight
+  /// guard swallows the second tap.
+  bool _starting = false;
+
   VoiceSearchCubit({required VoiceSearchRecognizer Function() recognizer})
     : _recognizerBuilder = recognizer,
       super(const VoiceSearchState());
@@ -26,31 +32,37 @@ class VoiceSearchCubit extends Cubit<VoiceSearchState> {
       await _recognizer?.stop();
       return;
     }
-    final r = _recognizer ??= _recognizerBuilder();
-    bool ok = false;
+    if (_starting) return;
+    _starting = true;
     try {
-      ok = await r.initialize(
-        onError: _onRecognizerError,
-        onStatus: _onRecognizerStatus,
-      );
-    } catch (_) {
-      ok = false; // platform channel failure  graceful fallback below
-    }
-    if (isClosed) return;
-    if (!ok) {
-      // Unavailable or not permitted  the page shows the rationale +
-      // open-settings affordance.
-      emit(const VoiceSearchState(status: VoiceSearchStatus.denied));
-      return;
-    }
-    emit(const VoiceSearchState(status: VoiceSearchStatus.listening));
-    try {
-      final localeId = await _pickLocale(r);
-      await r.listen(localeId: localeId, onResult: _onUtterance);
-    } catch (_) {
-      if (!isClosed) {
-        emit(const VoiceSearchState(status: VoiceSearchStatus.error));
+      final r = _recognizer ??= _recognizerBuilder();
+      bool ok = false;
+      try {
+        ok = await r.initialize(
+          onError: _onRecognizerError,
+          onStatus: _onRecognizerStatus,
+        );
+      } catch (_) {
+        ok = false; // platform channel failure  graceful fallback below
       }
+      if (isClosed) return;
+      if (!ok) {
+        // Unavailable or not permitted  the page shows the rationale +
+        // open-settings affordance.
+        emit(const VoiceSearchState(status: VoiceSearchStatus.denied));
+        return;
+      }
+      emit(const VoiceSearchState(status: VoiceSearchStatus.listening));
+      try {
+        final localeId = await _pickLocale(r);
+        await r.listen(localeId: localeId, onResult: _onUtterance);
+      } catch (_) {
+        if (!isClosed) {
+          emit(const VoiceSearchState(status: VoiceSearchStatus.error));
+        }
+      }
+    } finally {
+      _starting = false;
     }
   }
 
