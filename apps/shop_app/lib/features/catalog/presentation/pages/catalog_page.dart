@@ -409,9 +409,13 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                         ),
                       ),
                     // PAGING: the grid draws the revealed prefix of the
-                    // filtered list, not the whole shelf.
+                    // filtered list, not the whole shelf. FIX-WAVE P-5: the
+                    // FULL list + [shownCount] ride separately  the prefix
+                    // caps inside the delegate (no .take().toList()
+                    // re-allocation on every emit; the sliver stays lazy).
                     _ProductGrid(
-                      products: s.visible.take(s.shownCount).toList(),
+                      products: s.visible,
+                      shownCount: s.shownCount,
                       strategy: s.strategy,
                       wholesaleTier: s.wholesale,
                       // CATALOG-UX round 2: the query rides to the card

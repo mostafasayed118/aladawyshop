@@ -10,7 +10,13 @@ const bool _shopIdentity = bool.fromEnvironment(
 /// The product grid: 2/3/4 columns stretching with the grid's LOCAL width
 /// (responsive standard), staggered fade capped at 10.
 class _ProductGrid extends StatelessWidget {
+  /// The FULL filtered shelf  the shown prefix caps at [shownCount]
+  /// inside the delegate (P-5: the page passes the lists through instead
+  /// of re-slicing per emit).
   final List<Product> products;
+
+  /// PAGING: how many of [products] the grid may draw this pass.
+  final int shownCount;
   final PriceStrategy strategy;
 
   /// The browsed tier  the card uses it to decide whether the wholesale
@@ -22,6 +28,7 @@ class _ProductGrid extends StatelessWidget {
 
   const _ProductGrid({
     required this.products,
+    required this.shownCount,
     required this.strategy,
     required this.wholesaleTier,
     required this.query,
@@ -58,6 +65,8 @@ class _ProductGrid extends StatelessWidget {
           return SliverGrid(
             gridDelegate: delegate,
             delegate: SliverChildBuilderDelegate((ctx, idx) {
+              // P-5: idx never reaches past the shown prefix (childCount
+              // below)  the full list is read in place, zero re-allocation.
               final p = products[idx];
               // 6.6: stagger capped at 10  uncapped (idx*40ms) held the last
               // card ~2s on 53 rows for no benefit.
@@ -76,7 +85,7 @@ class _ProductGrid extends StatelessWidget {
                   )
                   .animate(delay: (idx.clamp(0, 10) * 40).ms)
                   .fadeIn(duration: 300.ms);
-            }, childCount: products.length),
+            }, childCount: products.length < shownCount ? products.length : shownCount),
           );
         },
       ),
