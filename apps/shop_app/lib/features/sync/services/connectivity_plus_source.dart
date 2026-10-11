@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:adawy_core/adawy_core.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 import 'package:shop_app/features/sync/services/connectivity.dart';
@@ -23,6 +24,10 @@ class PlusConnectivitySource implements SyncConnectivity {
   final _controller = StreamController<bool>.broadcast();
   bool _online;
 
+  /// S-FIX-9: set by every STREAM event (never by create()'s check prime)
+  ///  the stale-check guard in [create] reads it.
+  bool _sawEvent = false;
+
   /// Test seam (scannerBuilder house pattern): the plugin is NEVER
   /// constructed here  callers inject the plugin's result stream.
   /// [initialOnline] is the pre-stream baseline (create() primes it from
@@ -31,7 +36,18 @@ class PlusConnectivitySource implements SyncConnectivity {
     required Stream<List<ConnectivityResult>> source,
     bool initialOnline = false,
   }) : _online = initialOnline {
-    _sourceSub = source.listen(_accept);
+    _sourceSub = source.listen(
+      _onSourceEvent,
+      // S-FIX-10: an upstream error must not escape to the zone (the source
+      // would go deaf with a frozen online state). Keep the last known
+      // state, log loudly. (A real ERROR CHANNEL on the SyncConnectivity
+      // contract is a core contract change  owner decision, noted, not
+      // implemented here.)
+      onError: (Object e, StackTrace s) => AdawyLog.warning(
+        'code=sync.connectivity_source_error err=${e.runtimeType}',
+        context: 'sync.connectivity',
+      ),
+    );
   }
 
   /// Real composition. Subscribes FIRST so no change event can be lost
@@ -44,8 +60,18 @@ class PlusConnectivitySource implements SyncConnectivity {
   static Future<PlusConnectivitySource> create() async {
     final plugin = Connectivity();
     final src = PlusConnectivitySource(source: plugin.onConnectivityChanged);
-    src._accept(await plugin.checkConnectivity());
+    final checked = await plugin.checkConnectivity();
+    // S-FIX-9: the check raced the subscription  a real stream event
+    // accepted while it was in flight is the truth; applying the (now
+    // possibly stale) check result could revert it (false reconnect while
+    // offline). The check applies only when no event arrived yet.
+    if (!src._sawEvent) src._accept(checked);
     return src;
+  }
+
+  void _onSourceEvent(List<ConnectivityResult> results) {
+    _sawEvent = true;
+    _accept(results);
   }
 
   void _accept(List<ConnectivityResult> results) {
