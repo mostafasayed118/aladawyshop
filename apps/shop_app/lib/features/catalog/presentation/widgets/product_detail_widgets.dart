@@ -356,8 +356,10 @@ class _DetailHeaderCard extends StatelessWidget {
 /// number ≥80 wide, circle-outline icons  test pins catalog_page_test
 /// :490-495) + MOQ hint + add CTA. Floors ride the page State callbacks
 /// (same math as the flag-off bar); the CTA must stay hittable while
-/// scrolled to the shelf (catalog_page_test:520). Save is DISABLED on
-/// purpose: no favorites store exists yet (W4B1 note).
+/// scrolled to the shelf (catalog_page_test:520). FIX-WAVE B-1: the old
+/// dead Save button (permanently disabled, borrowed passkey string) is
+/// GONE  no favorites store exists yet (W4B1 note); it comes back with
+/// real favorites, carrying its own string.
 class _IdentityBottomBar extends StatelessWidget {
   final Product p;
   final int qty;
@@ -461,6 +463,8 @@ class _IdentityBottomBar extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 8),
+            // FIX-WAVE B-1: the Row held a second, PERMANENTLY-DISABLED
+            // Save button borrowing str.passkeyRenameSave  removed.
             Row(
               children: [
                 Expanded(
@@ -475,11 +479,6 @@ class _IdentityBottomBar extends StatelessWidget {
                     label: Text(str.addToQuote),
                     onPressed: onAddToCart,
                   ),
-                ),
-                const SizedBox(width: 8),
-                OutlinedButton(
-                  onPressed: null,
-                  child: Text(str.passkeyRenameSave),
                 ),
               ],
             ),
