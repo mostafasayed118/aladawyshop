@@ -10,10 +10,9 @@ import 'fake_pull_transport.dart';
 /// Serves a RAW string body (ResponseType.plain on the Dio under test), so
 /// every fetch rides the transport's string-decode seam (C-AUD-3: compute).
 class _StringBodyAdapter implements HttpClientAdapter {
-  _StringBodyAdapter(this.body, {this.status = 200});
+  _StringBodyAdapter(this.body);
 
   final String body;
-  final int status;
 
   @override
   Future<ResponseBody> fetch(
@@ -22,7 +21,7 @@ class _StringBodyAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async => ResponseBody.fromString(
     body,
-    status,
+    200,
     headers: {
       Headers.contentTypeHeader: ['text/plain'],
     },
