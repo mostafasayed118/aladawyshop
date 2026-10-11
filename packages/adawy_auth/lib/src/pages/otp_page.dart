@@ -138,8 +138,14 @@ class OtpPage extends StatelessWidget {
                           border: Border.all(color: scheme.error),
                         ),
                       ),
-                      onCompleted: (v) =>
-                          context.read<AuthCubit>().verifyOtp(v),
+                      // E3: Pinput fires onCompleted with no loading guard —
+                      // ignore completions while a verification is already
+                      // running (double-paste / auto-fill echo).
+                      onCompleted: (v) {
+                        final cubit = context.read<AuthCubit>();
+                        if (cubit.state.status == AuthStatus.loading) return;
+                        cubit.verifyOtp(v);
+                      },
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
