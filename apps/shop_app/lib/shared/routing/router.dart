@@ -52,6 +52,38 @@ const _onboardingSlideIcons = [
   Icons.cloud_off_rounded,
 ];
 
+/// ONBOARDING-QA (F4): the shop brand leads the onboarding top row — mark +
+/// title in the login gate's brand voice (LoginPage.brandTitle/
+/// brandMarkDark/Light). That resolver is private to adawy_auth, so the
+/// pattern is mirrored minimally here (disclosed in the executor report):
+/// brightness picks the bundled splash/login mark pair, a failed decode
+/// falls back to the drawn kit logo, and the title rides l10n. Height ~32
+/// to match the kit default's leading mark.
+Widget _shopOnboardingLeading(BuildContext context) {
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Image.asset(
+        dark
+            ? 'assets/brand/logo-mark-white.png'
+            : 'assets/brand/logo-mark-red.png',
+        width: 32,
+        height: 32,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => const AdawyLogo(size: 32),
+      ),
+      const SizedBox(width: AppSpacing.sm),
+      Text(
+        context.str.shopTitle,
+        style: Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(letterSpacing: 2.2),
+      ),
+    ],
+  );
+}
+
 /// Auth-gated routes. Inter-layer navigation is `push` (Back works);
 /// the terminal biometric layer `go`es home, clearing the auth stack.
 /// Prefill + hint values flow from the injected [AuthConfig] (DEMO-ONLY).
@@ -189,6 +221,9 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
       GoRoute(
         path: '/onboarding',
         builder: (ctx, _) => AdawyOnboardingPage(
+          // ONBOARDING-QA (F4): the top row speaks as the SHOP (mark +
+          // title), not the shared group logo; content injection only.
+          leading: _shopOnboardingLeading(ctx),
           slides: [
             for (final (i, slide) in ShopStrings(
               ctx.str,
