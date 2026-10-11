@@ -43,7 +43,7 @@ class _Clock {
 /// AnimatedBuilder (the hairline's wraps a ColoredBox; MaterialApp internals
 /// own the rest). Its live value is the rewind/flash observable  the exit
 /// only ever moves DOWN.
-Animation<double> exitOpacity(WidgetTester tester) =>
+Animation<double> _exitOpacity(WidgetTester tester) =>
     tester
         .widget<FadeTransition>(
           find.byWidgetPredicate(
@@ -55,13 +55,13 @@ Animation<double> exitOpacity(WidgetTester tester) =>
 /// Pumps until the exit window is observably OPEN (the fade first dips
 /// below 1.0), so the tap lands inside it regardless of the controller's
 /// start offset. Bounded; fails loudly if the window never opens.
-Future<void> pumpIntoExitWindow(WidgetTester tester, _Clock clock) async {
+Future<void> _pumpIntoExitWindow(WidgetTester tester, _Clock clock) async {
   for (var i = 0; i < 150; i++) {
-    if (exitOpacity(tester).value < 1.0 || clock.completions.isNotEmpty) break;
+    if (_exitOpacity(tester).value < 1.0 || clock.completions.isNotEmpty) break;
     await clock.pump(tester, 20);
   }
   expect(clock.completions, isEmpty, reason: 'the pass ended before the tap');
-  expect(exitOpacity(tester).value, lessThan(1.0));
+  expect(_exitOpacity(tester).value, lessThan(1.0));
 }
 
 void main() {
@@ -71,8 +71,8 @@ void main() {
     ) async {
       final clock = _Clock();
       await tester.pumpWidget(clock.harness());
-      await pumpIntoExitWindow(tester, clock);
-      final before = exitOpacity(tester).value;
+      await _pumpIntoExitWindow(tester, clock);
+      final before = _exitOpacity(tester).value;
 
       await tester.tap(find.byType(SplashOverlay));
       await clock.pump(tester, 20);
@@ -80,7 +80,7 @@ void main() {
       // E1 regression: the old rewind snapped the curved value back to the
       // window start (opacity -> 1.0). The fix keeps the value on its way
       // down from exactly where the pass left it.
-      expect(exitOpacity(tester).value, lessThanOrEqualTo(before));
+      expect(_exitOpacity(tester).value, lessThanOrEqualTo(before));
 
       // The 200ms tail plays out; completion fires exactly once.
       await clock.pump(tester, 400);
@@ -120,14 +120,14 @@ void main() {
       // start, the 200ms tail plays.
       await tester.tap(find.byType(SplashOverlay));
       await clock.pump(tester, 40);
-      final mid = exitOpacity(tester).value;
+      final mid = _exitOpacity(tester).value;
       expect(mid, lessThan(1.0));
 
       // Second tap while the tail animates: no rewind, no restarted tail
       // (the fade keeps falling monotonically), exactly one completion.
       await tester.tap(find.byType(SplashOverlay));
       await clock.pump(tester, 20);
-      expect(exitOpacity(tester).value, lessThanOrEqualTo(mid));
+      expect(_exitOpacity(tester).value, lessThanOrEqualTo(mid));
 
       await clock.pump(tester, 600);
       expect(clock.completions, hasLength(1));
