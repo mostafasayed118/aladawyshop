@@ -489,78 +489,87 @@ class _QuotePageState extends State<QuotePage> {
           ),
         ],
       ),
-      body: BlocBuilder<CartCubit, CartState>(
-        builder: (context, cart) {
-          final cubit = context.read<CartCubit>();
-          _pruneNoteState(cart.lines);
-          if (cart.lines.isEmpty) {
-            // S-15 G5: a vanish-strip may empty the cart  the stripped-codes
-            // message must stay visible above the empty state.
-            return _QuoteEmptyState(error: _error);
-          }
-          final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
-          // 2026-10-06 device fix: with the on-screen keyboard up the body
-          // shrinks to ~433px on a 360dp phone, where the coupon/delivery/
-          // totals footer no longer fits under the list  the Column overflowed
-          // (yellow-stripes assertion). Page-level scroll keeps the footer
-          // reachable (standard form-page behavior); the row list itself
-          // never scrolls (shrinkWrap + NeverScrollable physics).
-          return AdawyContentWidth(
-            child: SizedBox(
-              width: double.infinity,
-              height: double.infinity,
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    if (_error != null)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                        child: Text(
-                          _error!,
-                          style: tt.bodySmall?.copyWith(color: scheme.error),
+      // Q-AUD-19: the note-state pruning side-effect moved OUT of the
+      // builder (build must not mutate State)  the listener fires on the
+      // SAME events (every cart emit), receives the SAME new lines, and
+      // keeps the post-frame disposal discipline; pruning is idempotent,
+      // so the per-rebuild calls it replaces were no-ops.
+      body: BlocListener<CartCubit, CartState>(
+        listener: (context, cart) => _pruneNoteState(cart.lines),
+        child: BlocBuilder<CartCubit, CartState>(
+          builder: (context, cart) {
+            final cubit = context.read<CartCubit>();
+            if (cart.lines.isEmpty) {
+              // S-15 G5: a vanish-strip may empty the cart  the stripped-codes
+              // message must stay visible above the empty state.
+              return _QuoteEmptyState(error: _error);
+            }
+            final strategy = wholesale
+                ? WholesaleStrategy()
+                : RetailStrategy();
+            // 2026-10-06 device fix: with the on-screen keyboard up the body
+            // shrinks to ~433px on a 360dp phone, where the coupon/delivery/
+            // totals footer no longer fits under the list  the Column overflowed
+            // (yellow-stripes assertion). Page-level scroll keeps the footer
+            // reachable (standard form-page behavior); the row list itself
+            // never scrolls (shrinkWrap + NeverScrollable physics).
+            return AdawyContentWidth(
+              child: SizedBox(
+                width: double.infinity,
+                height: double.infinity,
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      if (_error != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                          child: Text(
+                            _error!,
+                            style: tt.bodySmall?.copyWith(color: scheme.error),
+                          ),
                         ),
+                      ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        itemCount: cart.lines.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: AppSpacing.sm),
+                        itemBuilder: (_, i) =>
+                            _line(context, cubit, cart.lines[i], strategy),
                       ),
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.all(AppSpacing.xl),
-                      itemCount: cart.lines.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: AppSpacing.sm),
-                      itemBuilder: (_, i) =>
-                          _line(context, cubit, cart.lines[i], strategy),
-                    ),
-                    _QuoteFooter(
-                      cart: cart,
-                      cubit: cubit,
-                      strategy: strategy,
-                      wholesale: wholesale,
-                      sending: _sending,
-                      couponRejected: _couponRejected,
-                      couponCtrl: _couponCtrl,
-                      customerNameCtrl: _customerNameCtrl,
-                      customerNameFocus: _customerNameFocus,
-                      recentCustomers: _recentCustomers,
-                      customerPhoneCtrl: _customerPhoneCtrl,
-                      addressCtrl: _addressCtrl,
-                      slotCtrl: _slotCtrl,
-                      onApplyCoupon: (code) => _applyCoupon(cubit, code),
-                      onSetCustomer: () => _setCustomer(cubit),
-                      onSetDelivery: () => _setDelivery(cubit),
-                      // SHOP-F1: identity ON routes the CTA to the checkout
-                      // page (the submit handoff lives THERE  same
-                      // cart.submitQuote call); flag OFF = today's direct
-                      // _send, byte-identical.
-                      onSend: _shopIdentity
-                          ? () => context.push('/home/checkout')
-                          : () => _send(cubit, wholesale),
-                    ),
-                  ],
+                      _QuoteFooter(
+                        cart: cart,
+                        cubit: cubit,
+                        strategy: strategy,
+                        wholesale: wholesale,
+                        sending: _sending,
+                        couponRejected: _couponRejected,
+                        couponCtrl: _couponCtrl,
+                        customerNameCtrl: _customerNameCtrl,
+                        customerNameFocus: _customerNameFocus,
+                        recentCustomers: _recentCustomers,
+                        customerPhoneCtrl: _customerPhoneCtrl,
+                        addressCtrl: _addressCtrl,
+                        slotCtrl: _slotCtrl,
+                        onApplyCoupon: (code) => _applyCoupon(cubit, code),
+                        onSetCustomer: () => _setCustomer(cubit),
+                        onSetDelivery: () => _setDelivery(cubit),
+                        // SHOP-F1: identity ON routes the CTA to the checkout
+                        // page (the submit handoff lives THERE  same
+                        // cart.submitQuote call); flag OFF = today's direct
+                        // _send, byte-identical.
+                        onSend: _shopIdentity
+                            ? () => context.push('/home/checkout')
+                            : () => _send(cubit, wholesale),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
