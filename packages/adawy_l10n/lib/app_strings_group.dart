@@ -171,4 +171,34 @@ extension GroupStrings on AppStrings {
       isAr ? 'مفيش إشعارات لسه' : 'No notifications yet';
   String get groupMarkAllRead => isAr ? 'تحديد الكل كمقروء' : 'Mark all read';
   String get groupNotifChatMessage => isAr ? 'رد جديد' : 'New reply';
+
+  // ── ONBOARDING-S2c (2026-10-11, append-only): cold-entry onboarding copy ──
+  // Three slides; icons are app-side constants (the group router), copy
+  // frozen by the approved brief.
+  List<(String, String)> get onboardingSlides => isAr
+      ? const [
+          (
+            'منظومة Adawy',
+            'براند وتغليف وطباعة وماركتنج في مكان واحد.',
+          ),
+          (
+            'شات الفريق',
+            'كلم فريق أي شركة وتابع المهام من موبايلك.',
+          ),
+          (
+            'كل الشركات معاك',
+            'شركات عاملة كتيرة — منظومة واحدة بتتحرك كواحد.',
+          ),
+        ]
+      : const [
+          (
+            'The Adawy ecosystem',
+            'Brand, packaging, print, marketing — one place.',
+          ),
+          ('Team chat', "Reach any company's team and follow tasks from your phone."),
+          (
+            'Every company with you',
+            'Many working companies — one ecosystem moving as one.',
+          ),
+        ];
 }

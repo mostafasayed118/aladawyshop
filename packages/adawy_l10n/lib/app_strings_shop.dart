@@ -721,4 +721,37 @@ extension ShopStrings on AppStrings {
           'account, no payment, no waiting on a callback.';
   String get homeCtaButton =>
       isAr ? 'افتح الكتالوج' : 'Open the catalogue';
+
+  // ── ONBOARDING-S2c (2026-10-11, append-only): cold-entry onboarding copy ──
+  // Three slides; icons are app-side constants (the shop router), copy frozen
+  // by the approved brief.
+  List<(String, String)> get onboardingSlides => isAr
+      ? const [
+          (
+            'كاتالوج Adawy كامل',
+            '53 صنف بأسعار حقيقية — قطاعي وجملة بنفس كود المحل.',
+          ),
+          (
+            'اعمل كوت في دقيقة',
+            'حط في السلة، طبّق الخصم، وابعت — PDF جاهز للمشاركة.',
+          ),
+          (
+            'شغال من غير نت',
+            'الطلبات تتخزن عندك وتتعمل sync أول ما الشبكة ترجع.',
+          ),
+        ]
+      : const [
+          (
+            'The full Adawy catalog',
+            '53 real products with true prices — retail & wholesale under one store code.',
+          ),
+          (
+            'Make a quote in a minute',
+            'Fill the cart, apply the discount, send — a ready PDF to share.',
+          ),
+          (
+            'Works offline',
+            'Orders queue locally and sync when the network returns.',
+          ),
+        ];
 }

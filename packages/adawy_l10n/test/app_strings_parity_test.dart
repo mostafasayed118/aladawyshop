@@ -114,6 +114,10 @@ const _pinnedAppStringGetters = <String>{
   // AUTH-CYCLE (2026-10-08): newPasswordTitle joined (distinct from
   // newPassword's AR copy — see the count-comment bump note).
   'newPasswordTitle',
+  // ONBOARDING-S2c (2026-10-11): next/onboardingCta joined — the shared
+  // AdawyOnboardingPage's CTA labels, owner-granted append-only pin bump.
+  'next',
+  'onboardingCta',
   'otpResend',
   'otpSecureNote',
   'otpSubtitle',
@@ -167,6 +171,9 @@ const _pinnedAppStringGetters = <String>{
   // needsEmailConfirmation state copy on the sign-up page).
   'signUpCheckInbox',
   'signUpSuccessNote',
+  // ONBOARDING-S2c (2026-10-11): skip joined (the onboarding page's top-row
+  // exit label), owner-granted append-only pin bump.
+  'skip',
   'themeDark',
   'themeLabel',
   'themeLight',
@@ -708,7 +715,9 @@ const _pinnedShopGetters = <String>{
 };
 
 /// Pinned list getters in lib/app_strings_pack.dart (moved sections).
+/// ONBOARDING-S2c (2026-10-11): onboardingSlides joined (cold-entry copy).
 const _pinnedPackListGetters = <String>{
+  'onboardingSlides',
   'packCerts',
   'packExportMarkets',
   'packPlants',
@@ -716,7 +725,8 @@ const _pinnedPackListGetters = <String>{
 };
 
 /// Pinned list getters in lib/app_strings_shop.dart (moved sections).
-const _pinnedShopListGetters = <String>{'aiChips', 'qcChecks'};
+/// ONBOARDING-S2c (2026-10-11): onboardingSlides joined (cold-entry copy).
+const _pinnedShopListGetters = {'aiChips', 'onboardingSlides', 'qcChecks'};
 
 /// Pinned totals (drift detector — append-only means these only grow).
 /// P3 (2026-10-07): 60 -> 61 — authOtpLocked joined (OTP attempt-limit lockout).
@@ -740,17 +750,28 @@ const _pinnedShopListGetters = <String>{'aiChips', 'qcChecks'};
   /// fieldRequired (sign-up required-field validation) joined, owner-granted
   /// append-only pin bump. (SHOP-F1's 13 checkout getters belong to the SHOP
   /// count below — this app count is unchanged by that wave.)
-  const _pinnedCountAppStrings = 112;
-const _pinnedCountGroup = 88;
-const _pinnedCountPack = 141;
-const _pinnedCountPrint = 89;
+  /// ONBOARDING-S2c (2026-10-11): 112 -> 115 — skip/next/onboardingCta
+  /// joined (the shared AdawyOnboardingPage's chrome labels), owner-granted
+  /// append-only pin bump.
+  const _pinnedCountAppStrings = 115;
+/// ONBOARDING-S2c (2026-10-11): 88 -> 89 — onboardingSlides joined
+/// (cold-entry copy), owner-granted append-only pin bump.
+const _pinnedCountGroup = 89;
+/// ONBOARDING-S2c (2026-10-11): 141 -> 142 — onboardingSlides joined
+/// (cold-entry copy), owner-granted append-only pin bump.
+const _pinnedCountPack = 142;
+/// ONBOARDING-S2c (2026-10-11): 89 -> 90 — onboardingSlides joined
+/// (cold-entry copy), owner-granted append-only pin bump.
+const _pinnedCountPrint = 90;
 // SHOP-F1 CHECKOUT (2026-10-08): 104 -> 117 — 13 checkout-page getters
 // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
 // SHOP-F2 THANK YOU + ABOUT (2026-10-08): 117 -> 141 — 24 thank-you/about
 // getters joined, owner-granted append-only pin bump (see _pinnedShopGetters).
 // SHOP-F3 MARKETING HOME (2026-10-08): 141 -> 178 — 37 home-page getters
 // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
-const _pinnedCountShop = 179;
+// ONBOARDING-S2c (2026-10-11): 179 -> 180 — onboardingSlides joined
+// (cold-entry copy), owner-granted append-only pin bump.
+const _pinnedCountShop = 180;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -807,7 +828,9 @@ const _knownDuplicatePairs = <String, Set<String>>{
   'مستوحى من\u0000Based on': {'packBuilderFrom', 'printBuilderFrom'},
   'المقاس\u0000Size': {'packStepSize', 'printStepSize'},
   'الكمية\u0000Quantity': {'packStepQuantity', 'printStepQuantity'},
-  'التالي\u0000Next': {'packNext', 'printNext'},
+  // ONBOARDING-S2c (2026-10-11): 'next' joined — the shared onboarding CTA's
+  // advance label is byte-identical to pack's and print's wizard "next".
+  'التالي\u0000Next': {'next', 'packNext', 'printNext'},
   'من\u0000of': {'packStepOf', 'printStepOf'},
   'لسه مفيش اختيارات — ابدأ من أول خطوة\u0000Nothing selected yet — start at step one':
       {'packSummaryEmpty', 'printSummaryEmpty'},
@@ -1429,12 +1452,26 @@ String _invoke(AppStrings s, String name) {
       return s.newPassword;
     case 'newPasswordTitle':
       return s.newPasswordTitle;
+    case 'next':
+      return s.next;
     case 'noResults':
       return s.noResults;
     case 'offline':
       return s.offline;
     case 'onboarding':
       return s.onboarding.map((e) => '${e.$1}\u0000${e.$2}').join('\u0001');
+    case 'onboardingCta':
+      return s.onboardingCta;
+    case 'onboardingSlides':
+      // ONBOARDING-S2c: the four app extensions all declare this getter —
+      // implicit access is ambiguous_extension_member_access, so one
+      // extension applies explicitly. Compile-checked mirror only: per-app
+      // LIST getters never reach this switch (the PARITY/duplicate loops
+      // iterate per-app .strings + the base .lists); deleting the shop
+      // getter breaks compilation — the loudest signal the net can give.
+      return ShopStrings(
+        s,
+      ).onboardingSlides.map((e) => '${e.$1}\u0000${e.$2}').join('\u0001');
     case 'online':
       return s.online;
     case 'orderCancelled':
@@ -2113,6 +2150,8 @@ String _invoke(AppStrings s, String name) {
       return s.signUpCheckInbox;
     case 'signUpSuccessNote':
       return s.signUpSuccessNote;
+    case 'skip':
+      return s.skip;
     case 'sortBestSellers':
       return s.sortBestSellers;
     case 'sortDefault':
@@ -2197,8 +2236,10 @@ void main() {
       );
       expect(
         groupScan.lists,
-        isEmpty,
-        reason: 'app_strings_group.dart grew a list getter — pin it',
+        // ONBOARDING-S2c (2026-10-11): was isEmpty — onboardingSlides is
+        // group's first list getter; the empty-pin converted to a set.
+        {'onboardingSlides'},
+        reason: 'app_strings_group.dart list getters drifted',
       );
       expect(
         packScan.strings,
@@ -2222,8 +2263,10 @@ void main() {
       );
       expect(
         printScan.lists,
-        isEmpty,
-        reason: 'app_strings_print.dart grew a list getter — pin it',
+        // ONBOARDING-S2c (2026-10-11): was isEmpty — onboardingSlides is
+        // print's first list getter; the empty-pin converted to a set.
+        {'onboardingSlides'},
+        reason: 'app_strings_print.dart list getters drifted',
       );
       expect(
         shopScan.lists,

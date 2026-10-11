@@ -171,4 +171,37 @@ extension PrintStrings on AppStrings {
       isAr ? 'مفيش إشعارات لسه' : 'No notifications yet';
   String get printMarkAllRead => isAr ? 'تحديد الكل كمقروء' : 'Mark all read';
   String get printNotifSubmitted => isAr ? 'عرض جديد' : 'New quote';
+
+  // ── ONBOARDING-S2c (2026-10-11, append-only): cold-entry onboarding copy ──
+  // Three slides; icons are app-side constants (the print router), copy
+  // frozen by the approved brief.
+  List<(String, String)> get onboardingSlides => isAr
+      ? const [
+          (
+            'مطابع Adawy',
+            'طباعة تجارية وتغليف مطبوع بمعايير المصنع.',
+          ),
+          (
+            'حدد مواصفاتك',
+            'خامات وورق وكميات — وعرض السعر يتكتب قدامك.',
+          ),
+          (
+            'طلب منظّم من الأول',
+            'رقم مرجعي وتأكيد فوري وتتبع لحد التسليم.',
+          ),
+        ]
+      : const [
+          (
+            'Adawy print house',
+            'Commercial printing & printed packaging at factory standards.',
+          ),
+          (
+            'Specify your job',
+            'Materials, paper, quantities — the quote writes itself.',
+          ),
+          (
+            'An ordered job from day one',
+            'Reference number, instant confirmation, tracking to delivery.',
+          ),
+        ];
 }

@@ -351,4 +351,37 @@ extension PackStrings on AppStrings {
       isAr ? 'مفيش إشعارات لسه' : 'No notifications yet';
   String get packMarkAllRead => isAr ? 'تحديد الكل كمقروء' : 'Mark all read';
   String get packNotifSubmitted => isAr ? 'عرض جديد' : 'New quote';
+
+  // ── ONBOARDING-S2c (2026-10-11, append-only): cold-entry onboarding copy ──
+  // Three slides; icons are app-side constants (the pack router), copy frozen
+  // by the approved brief.
+  List<(String, String)> get onboardingSlides => isAr
+      ? const [
+          (
+            'مصنع أكياس Adawy',
+            'أكياس تغليف صناعية وتجارية بجودة ISO من مصنعنا مباشرة.',
+          ),
+          (
+            'صمم كيسك في 9 خطوات',
+            'طبقات وشكل ومقاس وخامات — وكوت فوري على الموبايل.',
+          ),
+          (
+            'من الفكرة للإنتاج',
+            'كوتك بيوصل فريق البيع فورًا والتأكيد في نفس اليوم.',
+          ),
+        ]
+      : const [
+          (
+            'Adawy bag factory',
+            'Industrial & commercial packaging, ISO-grade, straight from our plants.',
+          ),
+          (
+            'Design your bag in 9 steps',
+            'Layers, shape, size, materials — an instant quote on your phone.',
+          ),
+          (
+            'From idea to production',
+            'Your quote reaches sales instantly — same-day confirmation.',
+          ),
+        ];
 }
