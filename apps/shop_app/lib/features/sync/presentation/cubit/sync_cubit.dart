@@ -33,6 +33,13 @@ class SyncCubit extends Cubit<SyncState> {
   StreamSubscription<bool>? _onlineSub;
   Timer? _debounce;
 
+  /// S-FIX-1: single-flight gate for the WHOLE initialSync sequence.
+  /// syncNow resets `syncing` to false BEFORE the pull phase runs, so
+  /// `!state.syncing` alone never protected the pull half  a reconnect
+  /// landing mid-sequence doubled the pulls. This flag is checked+set at
+  /// entry and cleared in `finally`, covering recover + push + both pulls.
+  bool _initialSyncing = false;
+
   SyncCubit({
     required this.push,
     required this.pull,
@@ -56,9 +63,12 @@ class SyncCubit extends Cubit<SyncState> {
       final reconnected = !state.online && online;
       emit(state.copyWith(online: online));
       // Trigger 2 (§3): offline→online re-runs the app-open sequence
-      // (recover + push + products pull). This subscription IS the
-      // trigger  no separate watch call needed. Guarded against
-      // doubling a pull already in flight.
+      // (recover + push + both pulls). This subscription IS the
+      // trigger  no separate watch call needed. Re-entry is guarded by
+      // the cubit-level [_initialSyncing] single-flight gate (S-FIX-1):
+      // `!state.syncing` alone does NOT protect the pull half (syncNow
+      // clears `syncing` before the pulls run), so the gate covers the
+      // whole sequence instead.
       if (reconnected && !state.syncing) initialSync();
     });
   }
@@ -66,25 +76,37 @@ class SyncCubit extends Cubit<SyncState> {
   /// Trigger 1 (after auth): crash recovery once, then push + products pull
   /// + quotes pull (TASK QUOTES-PULL).
   /// Failures land in [SyncState.lastError]  the UI never crashes on sync.
+  /// S-FIX-1: single-flight  a reconnect racing an in-flight sequence (or a
+  /// double bootstrap) is a no-op until the WHOLE sequence has ended.
   Future<void> initialSync() async {
+    if (_initialSyncing) return;
+    _initialSyncing = true;
     try {
-      await push.recover();
-    } catch (e) {
-      if (!isClosed) emit(state.copyWith(error: appErrorMessage(e)));
-    }
-    await syncNow();
-    try {
-      await pull.pullScope(scope: 'products', apply: productsApply);
-      await quotesPull.pullScope(scope: 'quotes', apply: quotesApply);
-      await refreshCount();
-    } catch (e) {
-      if (!isClosed) emit(state.copyWith(error: appErrorMessage(e)));
+      try {
+        await push.recover();
+      } catch (e) {
+        if (!isClosed) emit(state.copyWith(error: appErrorMessage(e)));
+      }
+      await syncNow();
+      try {
+        await pull.pullScope(scope: 'products', apply: productsApply);
+        await quotesPull.pullScope(scope: 'quotes', apply: quotesApply);
+        await refreshCount();
+      } catch (e) {
+        if (!isClosed) emit(state.copyWith(error: appErrorMessage(e)));
+      }
+    } finally {
+      _initialSyncing = false;
     }
   }
 
   /// Manual "sync now" (§8 button). Skipped silently when offline/busy.
   Future<void> syncNow() async {
     if (state.syncing || !state.online) return;
+    // S-FIX-2: close can race the entry checks (e.g. a trigger arriving
+    // while dispose runs)  the file's other emits are isClosed-guarded;
+    // this one was not, and emit-after-close throws.
+    if (isClosed) return;
     emit(state.copyWith(syncing: true));
     try {
       await push.runPush();

@@ -1,6 +1,7 @@
 /// Lives in presentation/ (not services/): presentation-lifecycle orchestration that reads cubits from context (PM ruling 2026-10-03, option A; extraction option B deferred).
 library;
 
+import 'package:adawy_core/adawy_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -33,6 +34,15 @@ class _SyncBootstrapState extends State<SyncBootstrap> {
       // the cubit constructor  offline→online re-runs initialSync.)
       sync.initialSync().then((_) {
         if (mounted) context.read<CatalogCubit>().load();
+      }).catchError((Object e, StackTrace s) {
+        // S-FIX-2: fire-and-forget must never become an unhandled zone
+        // error  belt-and-braces behind lastError (initialSync handles
+        // its known failure paths internally; this catches any escape,
+        // including a throw in the reload callback itself).
+        AdawyLog.error(
+          'code=sync.bootstrap_initial_failed err=${e.runtimeType}',
+          context: 'sync.bootstrap',
+        );
       });
     }
   }
