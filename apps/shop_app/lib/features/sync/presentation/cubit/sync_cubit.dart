@@ -78,6 +78,8 @@ class SyncCubit extends Cubit<SyncState> {
   /// Failures land in [SyncState.lastError]  the UI never crashes on sync.
   /// S-FIX-1: single-flight  a reconnect racing an in-flight sequence (or a
   /// double bootstrap) is a no-op until the WHOLE sequence has ended.
+  /// S-FIX-12: per-scope isolation  a failed products pull must not veto
+  /// the quotes pull; the FIRST failure surfaces.
   Future<void> initialSync() async {
     if (_initialSyncing) return;
     _initialSyncing = true;
@@ -87,13 +89,24 @@ class SyncCubit extends Cubit<SyncState> {
       } catch (e) {
         if (!isClosed) emit(state.copyWith(error: appErrorMessage(e)));
       }
+      // S-FIX-13: the ONE trigger-1 count call  a baseline after recover,
+      // before the drift stream's first tick; watchPendingCount maintains
+      // the count from here on (S-FIX-11 keeps this call honest).
+      await refreshCount();
       await syncNow();
+      Object? firstError;
       try {
         await pull.pullScope(scope: 'products', apply: productsApply);
-        await quotesPull.pullScope(scope: 'quotes', apply: quotesApply);
-        await refreshCount();
       } catch (e) {
-        if (!isClosed) emit(state.copyWith(error: appErrorMessage(e)));
+        firstError ??= e;
+      }
+      try {
+        await quotesPull.pullScope(scope: 'quotes', apply: quotesApply);
+      } catch (e) {
+        firstError ??= e;
+      }
+      if (firstError != null && !isClosed) {
+        emit(state.copyWith(error: appErrorMessage(firstError)));
       }
     } finally {
       _initialSyncing = false;
@@ -137,7 +150,6 @@ class SyncCubit extends Cubit<SyncState> {
         emit(state.copyWith(syncing: false, error: appErrorMessage(e)));
       }
     }
-    await refreshCount();
   }
 
   /// Trigger 3 (pull-to-refresh): products + quotes pulls, then [onPulled]
@@ -166,7 +178,6 @@ class SyncCubit extends Cubit<SyncState> {
       }
     }
     await onPulled();
-    await refreshCount();
   }
 
   /// Trigger 4 (after a local write): debounced push, 2s by default.
@@ -187,12 +198,19 @@ class SyncCubit extends Cubit<SyncState> {
     if (ids.isNotEmpty) await syncNow();
   }
 
+  /// Reads the pending count once. S-FIX-11: a COUNT-query hiccup must NOT
+  /// re-mark a successful sync as failed (this can run right after the
+  /// success emit cleared lastError)  log-only on failure; the
+  /// watchPendingCount drift stream keeps the count fresh regardless.
   Future<void> refreshCount() async {
     try {
       final n = await outbox.pendingCount();
       if (!isClosed) emit(state.copyWith(pending: n));
     } catch (e) {
-      if (!isClosed) emit(state.copyWith(error: appErrorMessage(e)));
+      AdawyLog.warning(
+        'code=sync.pending_count_failed err=${e.runtimeType}',
+        context: 'sync.cubit',
+      );
     }
   }
 
