@@ -29,7 +29,14 @@ class NotificationsBell extends StatelessWidget {
           tooltip: str.shopNotifications,
           onPressed: () => context.push('/notifications'),
           icon: unread > 0
-              ? _UnreadBellBadge(count: unread)
+              // N-FIX-16: the badge was visually-only semantics — the count
+              // Text rides the semantic tree as a LIVE REGION (TalkBack
+              // announces every tick). The tooltip string stays untouched
+              // (frozen byTooltip pin).
+              ? Semantics(
+                  liveRegion: true,
+                  child: _UnreadBellBadge(count: unread),
+                )
               : const Icon(Icons.notifications_none_rounded),
         );
       },
