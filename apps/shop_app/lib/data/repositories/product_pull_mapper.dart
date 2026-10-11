@@ -12,9 +12,15 @@ import 'package:shop_app/data/database/app_database.dart';
 /// "unknown" and be dropped. On a match we backfill `server_id`, upgrading the
 /// link from the soft `code` key to the hard server key.
 ///
-/// Applies only when the incoming `server_updated_at` is newer; a `deleted_at`
-/// record soft-deletes the row. Runs inside the pull engine's transaction —
-/// plain statements, no tx here.
+/// Applies only when the incoming `server_updated_at` is newer (S-FIX-15:
+/// the SAME gate covers both the tombstone and the live path  a stale
+/// tombstone can never clobber a newer local row, and a server-side RESTORE
+/// clears the local tombstone via the live path's `deletedAt: Value(null)`).
+/// Server-sourced values read through type guards (S-FIX-14, the exact
+/// sibling pattern of quote_pull_applier.dart's Q-FIX-22): one malformed
+/// cell degrades to the field fallback instead of killing the whole pull
+/// page. Runs inside the pull engine's transaction  plain statements, no
+/// tx here.
 Future<void> applyProductRecords(
   AppDatabase db,
   CompanyConfig company,
@@ -68,10 +74,13 @@ Future<void> applyProductRecords(
   }
 
   for (final r in records) {
-    final serverId = r['server_id'] as String?;
-    final code = r['code'] as String?;
+    // S-FIX-14: server-sourced values through type guards, never raw casts
+    // (a cast throw inside apply fails the page WITHOUT advancing the
+    // cursor  the whole pull dies on replay).
+    final serverId = _serverStr(r['server_id']);
+    final code = _serverStr(r['code']);
     if (serverId == null && code == null) continue;
-    final incomingTs = (r['server_updated_at'] as num?)?.toInt();
+    final incomingTs = _serverInt(r['server_updated_at']);
 
     // Resolve the local twin from the batch maps (same order as before:
     // prefer the hard server link, fall back to the tenant-unique store
@@ -85,20 +94,24 @@ Future<void> applyProductRecords(
     }
     if (existing == null) continue; // no local twin -> nothing to merge into
 
-    if (r['deleted_at'] != null) {
+    // S-FIX-15: ONE newer-ts gate shared by BOTH paths  the tombstone
+    // branch used to apply unguarded, so a stale tombstone could clobber a
+    // newer live local row.
+    final currentTs = existing.serverUpdatedAt;
+    if (incomingTs == null || (currentTs != null && incomingTs <= currentTs)) {
+      continue;
+    }
+
+    final deletedTs = _serverInt(r['deleted_at']);
+    if (deletedTs != null) {
       await (db.update(
         db.products,
       )..where((t) => t.id.equals(existing!.id))).write(
         ProductsCompanion(
-          deletedAt: Value((r['deleted_at'] as num).toInt()),
+          deletedAt: Value(deletedTs),
           serverUpdatedAt: Value(incomingTs),
         ),
       );
-      continue;
-    }
-
-    final currentTs = existing.serverUpdatedAt;
-    if (incomingTs == null || (currentTs != null && incomingTs <= currentTs)) {
       continue;
     }
 
@@ -106,32 +119,45 @@ Future<void> applyProductRecords(
       db.products,
     )..where((t) => t.id.equals(existing!.id))).write(
       ProductsCompanion(
-        nameAr: Value((r['name_ar'] ?? existing.nameAr) as String),
-        nameEn: Value((r['name_en'] ?? existing.nameEn) as String),
-        category: Value((r['category'] ?? existing.category) as String),
+        nameAr: Value(_serverStr(r['name_ar']) ?? existing.nameAr),
+        nameEn: Value(_serverStr(r['name_en']) ?? existing.nameEn),
+        category: Value(_serverStr(r['category']) ?? existing.category),
         retailPrice: Value(
-          ((r['retail_price'] ?? existing.retailPrice) as num).toDouble(),
+          _serverDouble(r['retail_price'], existing.retailPrice),
         ),
-        wholesalePrice: Value(
-          r['wholesale_price'] == null
-              ? null
-              : (r['wholesale_price'] as num).toDouble(),
-        ),
-        unit: Value((r['unit'] ?? existing.unit) as String),
+        wholesalePrice: Value(_serverDoubleOrNull(r['wholesale_price'])),
+        unit: Value(_serverStr(r['unit']) ?? existing.unit),
         // Backfill/refresh the hard link (code fallback match upgrades to id).
         serverId: Value(serverId ?? existing.serverId),
         serverUpdatedAt: Value(incomingTs),
-        bestSeller: Value((r['best_seller'] ?? existing.bestSeller) as bool),
-        isNew: Value((r['is_new'] ?? existing.isNew) as bool),
-        imagePath: Value((r['image_path'] ?? existing.imagePath) as String),
+        bestSeller: Value(
+          _serverBool(r['best_seller']) ?? existing.bestSeller,
+        ),
+        isNew: Value(_serverBool(r['is_new']) ?? existing.isNew),
+        imagePath: Value(_serverStr(r['image_path']) ?? existing.imagePath),
         description: Value(
-          (r['description'] ?? existing.description) as String?,
+          _serverStr(r['description']) ?? existing.description,
         ),
-        minQty: Value(((r['min_qty'] ?? existing.minQty) as num).toInt()),
+        minQty: Value(_serverInt(r['min_qty']) ?? existing.minQty),
         qtyMultiple: Value(
-          ((r['qty_multiple'] ?? existing.qtyMultiple) as num).toInt(),
+          _serverInt(r['qty_multiple']) ?? existing.qtyMultiple,
         ),
+        // S-FIX-15: a live record means the server UN-deleted the row 
+        // clear the local tombstone (quotes-applier revive mirror).
+        deletedAt: const Value(null),
       ),
     );
   }
 }
+
+/// S-FIX-14: type guards for SERVER-SOURCED values  the exact sibling
+/// pattern of quote_pull_applier.dart (Q-FIX-22). One malformed cell must
+/// degrade to the field fallback instead of killing the whole pull page
+/// (a cast throw inside apply fails the page WITHOUT advancing the cursor).
+/// Well-formed data: identical values.
+String? _serverStr(Object? v) => v is String ? v : null;
+int? _serverInt(Object? v) => v is num ? v.toInt() : null;
+double? _serverDoubleOrNull(Object? v) => v is num ? v.toDouble() : null;
+double _serverDouble(Object? v, double fallback) =>
+    v is num ? v.toDouble() : fallback;
+bool? _serverBool(Object? v) => v is bool ? v : null;
