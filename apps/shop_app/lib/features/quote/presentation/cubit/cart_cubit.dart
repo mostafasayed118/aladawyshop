@@ -282,11 +282,20 @@ class CartCubit extends Cubit<CartState> {
     try {
       final rows = await drafts.load();
       if (isClosed) return 0;
+      // Q-FIX-18: ONE set-query for the whole draft (was: one `byCode` per
+      // row)  same code → product map shape as QuoteService.submitQuote;
+      // unknown codes are still pruned silently, in the same row order.
+      final shelf = <String, Product>{
+        for (final p in await products.byCodes([
+          for (final r in rows) r.code,
+        ]))
+          p.code: p,
+      };
       final lines = <CartLine>[];
       final kept = <({String code, int qty, String? note})>[];
       for (final r in rows) {
         if (r.qty <= 0) continue; // never written by us; defensive
-        final p = await products.byCode(r.code);
+        final p = shelf[r.code];
         if (p == null) continue; // unknown code  pruned silently (PM P2)
         kept.add(r);
         // T2b: the draft row carries the note back into the line.
@@ -325,23 +334,29 @@ class CartCubit extends Cubit<CartState> {
     _saveTimer?.cancel();
     _saveTimer = Timer(saveDebounce, () {
       if (isClosed) return;
+      // Q-FIX-19: drafts are best-effort — a Drift failure must not become
+      // an unhandled zone error (both saves swallow it).
       unawaited(
-        drafts.replaceAll([
-          // T2b: the note rides with (code, qty)  full-cart save, same shape.
-          for (final l in state.lines)
-            (code: l.product.code, qty: l.qty, note: l.note),
-        ]),
+        drafts
+            .replaceAll([
+              // T2b: the note rides with (code, qty)  full-cart save, same shape.
+              for (final l in state.lines)
+                (code: l.product.code, qty: l.qty, note: l.note),
+            ])
+            .catchError((_) {}),
       );
       // B11-1: the quote-level snapshot rides the SAME debounce window —
       // one timer, both tables converge together (clear() deletes both).
       unawaited(
-        drafts.saveQuote((
-          couponCode: state.coupon?.code,
-          deliveryAddress: state.deliveryAddress,
-          deliverySlotNote: state.deliverySlotNote,
-          customerName: state.customerName,
-          customerPhone: state.customerPhone,
-        )),
+        drafts
+            .saveQuote((
+              couponCode: state.coupon?.code,
+              deliveryAddress: state.deliveryAddress,
+              deliverySlotNote: state.deliverySlotNote,
+              customerName: state.customerName,
+              customerPhone: state.customerPhone,
+            ))
+            .catchError((_) {}),
       );
     });
   }
