@@ -49,8 +49,13 @@ class _PatternLockState extends State<PatternLock> {
               },
               child: CustomPaint(
                 size: Size(size, size),
+                // E1: the painter must see a NEW list identity per build —
+                // [_path] is mutated in place (add/clear) and
+                // [shouldRepaint] compares by identity, so passing the live
+                // list meant the trail never repainted. A per-build copy
+                // makes every stroke produce a repaint.
                 painter: _PatternPainter(
-                  _path,
+                  List.of(_path),
                   scheme.secondary,
                   scheme.outline,
                 ),
