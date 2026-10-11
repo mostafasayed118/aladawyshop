@@ -10,8 +10,9 @@ import 'package:shop_app/data/database/app_database.dart';
 /// history with no UI change.
 ///
 /// Merge rule (§5 transactional): UPSERT BY `server_id`, SKIPPING anything
-/// [OutboxService.hasPendingOutbox] flags as unacked  local is newer until
-/// the server acks this device's push. Twin resolution, in order:
+/// the page-scoped outbox probe flags as unacked (Q-FIX-23: ONE IN-query
+/// mirroring `OutboxService.hasPendingOutbox`'s predicate  local is newer
+/// until the server acks this device's push). Twin resolution, in order:
 ///   1. `quotes.server_id == <server id>` (hard link),
 ///   2. `quotes.id == <server id>`  the push path creates the server row
 ///      with the payload's `quote_id`, so a quote pushed from THIS device
@@ -81,21 +82,26 @@ Future<void> applyQuoteRecords(
     }
   }
 
+  // Q-FIX-23: ONE outbox IN-query per PAGE (was: one hasPendingOutbox
+  // SELECT per twin row). The predicate mirrors OutboxService.hasPendingOutbox
+  // exactly  same tenant + entityType, any status except acked  so the
+  // unacked-skip decision below is identical, just precomputed.
+  final blockedLocalIds = await _pendingOutboxEntityIds(db, company, {
+    ...byServerId.values.map((q) => q.id),
+    ...byId.values.map((q) => q.id),
+  });
+
   for (final r in records) {
     final serverId = r['server_id'] as String?;
     if (serverId == null || serverId.isEmpty) continue;
-    final incomingTs = (r['server_updated_at'] as num?)?.toInt();
+    final incomingTs = _serverInt(r['server_updated_at']);
 
     // Local twin from the batch maps (hard server link, then push-path id).
     var existing = byServerId[serverId] ?? byId[serverId];
 
     // §5: local is newer until acked  never overwrite a row this device
     // still owns (its pending/failed/syncing push would be clobbered).
-    if (existing != null &&
-        await outbox.hasPendingOutbox(
-          entityType: 'quote',
-          entityId: existing.id,
-        )) {
+    if (existing != null && blockedLocalIds.contains(existing.id)) {
       continue;
     }
 
@@ -118,27 +124,25 @@ Future<void> applyQuoteRecords(
         db.quotes,
       )..where((t) => t.id.equals(existing.id))).write(
         QuotesCompanion(
-          status: Value((r['status'] as String?) ?? existing.status),
-          totalRetail: Value((((r['total_retail'] as num?) ?? 0)).toDouble()),
-          totalWholesale: Value(
-            (((r['total_wholesale'] as num?) ?? 0)).toDouble(),
-          ),
-          deletedAt: Value((r['deleted_at'] as num?)?.toInt()),
+          status: Value(_serverStr(r['status']) ?? existing.status),
+          totalRetail: Value(_serverDouble(r['total_retail'], 0)),
+          totalWholesale: Value(_serverDouble(r['total_wholesale'], 0)),
+          deletedAt: Value(_serverInt(r['deleted_at'])),
           // B10-1: customer identity  ABSENT-SAFE: a page from a
           // pre-migration server row (key missing) must NOT wipe a local
           // value; only a PRESENT key (null or string) overwrites.
           customerName: r.containsKey('customer_name')
-              ? Value(r['customer_name'] as String?)
+              ? Value(_serverStr(r['customer_name']))
               : const Value.absent(),
           customerPhone: r.containsKey('customer_phone')
-              ? Value(r['customer_phone'] as String?)
+              ? Value(_serverStr(r['customer_phone']))
               : const Value.absent(),
           // B11-6: delivery texts  same absent-safe rule as customer.
           deliveryAddress: r.containsKey('delivery_address')
-              ? Value(r['delivery_address'] as String?)
+              ? Value(_serverStr(r['delivery_address']))
               : const Value.absent(),
           deliverySlot: r.containsKey('delivery_slot')
-              ? Value(r['delivery_slot'] as String?)
+              ? Value(_serverStr(r['delivery_slot']))
               : const Value.absent(),
           serverId: Value(serverId),
           serverUpdatedAt: Value(incomingTs),
@@ -171,6 +175,41 @@ Future<Map<String, String>> _loadServerProductIdMap(
   return byServerProductId;
 }
 
+/// Q-FIX-22: type guards for SERVER-SOURCED values  one malformed cell must
+/// degrade to the field default instead of killing the whole pull page (a
+/// cast throw inside apply fails the page WITHOUT advancing the cursor →
+/// the whole pull dies on replay). Well-formed data: identical values.
+String? _serverStr(Object? v) => v is String ? v : null;
+int? _serverInt(Object? v) => v is num ? v.toInt() : null;
+double _serverDouble(Object? v, double fallback) =>
+    v is num ? v.toDouble() : fallback;
+
+/// Q-FIX-23: batched shape of OutboxService.hasPendingOutbox  ONE IN-query
+/// for the page's local twin ids instead of one SELECT per row. The
+/// predicate mirrors the service exactly: same tenant, entityType 'quote',
+/// any status except acked (pending/failed/syncing all block the overwrite).
+Future<Set<String>> _pendingOutboxEntityIds(
+  AppDatabase db,
+  CompanyConfig company,
+  Set<String> entityIds,
+) async {
+  if (entityIds.isEmpty) return const {};
+  final query = db.selectOnly(db.syncOutbox)
+    ..addColumns([db.syncOutbox.entityId])
+    ..where(
+      db.syncOutbox.companyId.equals(company.companyId) &
+          db.syncOutbox.entityType.equals('quote') &
+          db.syncOutbox.status.equals(OutboxStatus.acked.name).not() &
+          db.syncOutbox.entityId.isIn(entityIds),
+    );
+  final out = <String>{};
+  for (final row in await query.get()) {
+    final id = row.read(db.syncOutbox.entityId);
+    if (id != null) out.add(id);
+  }
+  return out;
+}
+
 Future<void> _insertServerQuote(
   AppDatabase db,
   CompanyConfig company,
@@ -185,21 +224,19 @@ Future<void> _insertServerQuote(
         QuotesCompanion.insert(
           id: serverId,
           companyId: company.companyId,
-          status: Value((r['status'] as String?) ?? 'sent'),
-          totalRetail: Value((((r['total_retail'] as num?) ?? 0)).toDouble()),
-          totalWholesale: Value(
-            (((r['total_wholesale'] as num?) ?? 0)).toDouble(),
-          ),
+          status: Value(_serverStr(r['status']) ?? 'sent'),
+          totalRetail: Value(_serverDouble(r['total_retail'], 0)),
+          totalWholesale: Value(_serverDouble(r['total_wholesale'], 0)),
           createdAt:
-              (r['created_at'] as num?)?.toInt() ??
+              _serverInt(r['created_at']) ??
               DateTime.now().millisecondsSinceEpoch,
           // B10-1: customer identity rides the insert (absent key -> null
           //  a fresh insert has nothing local to protect).
-          customerName: Value(r['customer_name'] as String?),
-          customerPhone: Value(r['customer_phone'] as String?),
+          customerName: Value(_serverStr(r['customer_name'])),
+          customerPhone: Value(_serverStr(r['customer_phone'])),
           // B11-6: delivery texts ride the insert (absent key -> null).
-          deliveryAddress: Value(r['delivery_address'] as String?),
-          deliverySlot: Value(r['delivery_slot'] as String?),
+          deliveryAddress: Value(_serverStr(r['delivery_address'])),
+          deliverySlot: Value(_serverStr(r['delivery_slot'])),
           serverId: Value(serverId),
           serverUpdatedAt: Value(incomingTs),
         ),
@@ -231,27 +268,32 @@ Future<void> _replaceItems(
       .go();
   if (rawItems is! List) return;
 
-  for (final raw in rawItems) {
-    if (raw is! Map) continue;
-    final serverProductId = raw['product_id'];
-    if (serverProductId is! String || serverProductId.isEmpty) continue;
-    final rawItemId = raw['id'];
-    await db
-        .into(db.quoteItems)
-        .insert(
-          QuoteItemsCompanion.insert(
-            id: rawItemId is String && rawItemId.isNotEmpty
-                ? rawItemId
-                : const Uuid().v4(),
-            companyId: company.companyId,
-            quoteId: quoteId,
-            productId: byServerProductId[serverProductId] ?? serverProductId,
-            qty: Value(((raw['qty'] as num?) ?? 1).toInt()),
-            priceSnapshot: (((raw['price_snapshot'] as num?) ?? 0)).toDouble(),
-            // T2a: optional per-line note rides the pull page verbatim
-            // (absent key -> null  legacy pages keep working).
-            note: Value(raw['note'] as String?),
-          ),
-        );
-  }
+  // Q-FIX-23: one drift batch for the page's item inserts (the submit
+  // path's batch shape  quote_service.dart) instead of one insert per item;
+  // a batch commits with the enclosing pull transaction, so atomicity is
+  // unchanged.
+  await db.batch((b) {
+    for (final raw in rawItems) {
+      if (raw is! Map) continue;
+      final serverProductId = raw['product_id'];
+      if (serverProductId is! String || serverProductId.isEmpty) continue;
+      final rawItemId = raw['id'];
+      b.insert(
+        db.quoteItems,
+        QuoteItemsCompanion.insert(
+          id: rawItemId is String && rawItemId.isNotEmpty
+              ? rawItemId
+              : const Uuid().v4(),
+          companyId: company.companyId,
+          quoteId: quoteId,
+          productId: byServerProductId[serverProductId] ?? serverProductId,
+          qty: Value(_serverInt(raw['qty']) ?? 1),
+          priceSnapshot: _serverDouble(raw['price_snapshot'], 0),
+          // T2a: optional per-line note rides the pull page verbatim
+          // (absent key -> null  legacy pages keep working).
+          note: Value(_serverStr(raw['note'])),
+        ),
+      );
+    }
+  });
 }
