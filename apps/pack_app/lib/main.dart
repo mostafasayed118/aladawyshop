@@ -13,23 +13,35 @@ Future<void> main() async {
     dsn: const String.fromEnvironment('SENTRY_DSN'),
     appRunner: () async {
       adawyPreviewBinding(); // define on → DevicePreview binding; else plain boot
-      await initDI();
+      // STARTUP-TRACE-SPLIT: DI cost visible per phase (no-op when Sentry
+      // is disabled — fail-closed).
+      await adawyTraceStartupPhase<void>('initDI', () async {
+        await initDI();
+      });
       // ONBOARDING-S2c: the boot decision happens HERE (async, before the
       // router exists) — cold entry at the ROOT route only (the splash's
       // splashForColdEntry predicate, inline: deep links bypass and never
       // mark seen) + stored version below the current one (null = 0, so
       // existing installs see it once).
-      final seenOnboarding = await onboardingVersionStore.read() ?? 0;
+      // STARTUP-TRACE-SPLIT: storage-read cost visible as its own phase.
+      final seenOnboarding = await adawyTraceStartupPhase<int>(
+        'onboarding-read',
+        () async => await onboardingVersionStore.read() ?? 0,
+      );
       final routeName = PlatformDispatcher.instance.defaultRouteName;
       final onboardingPending =
           (routeName.isEmpty || routeName == '/') &&
           seenOnboarding < kOnboardingVersion;
-      runApp(
-        // Device frames behind the DEVICE_PREVIEW dart-define (adawy_ui gate):
-        // flutter run --dart-define=DEVICE_PREVIEW=true — off by default,
-        // release-safe pass-through.
-        adawyPreview(app: PackApp(onboardingPending: onboardingPending)),
-      );
+      // STARTUP-TRACE-SPLIT: first-frame cost visible as its own phase
+      // (runApp call; the SDK's auto app-start covers native→first-frame).
+      await adawyTraceStartupPhase<void>('runApp', () async {
+        runApp(
+          // Device frames behind the DEVICE_PREVIEW dart-define (adawy_ui gate):
+          // flutter run --dart-define=DEVICE_PREVIEW=true — off by default,
+          // release-safe pass-through.
+          adawyPreview(app: PackApp(onboardingPending: onboardingPending)),
+        );
+      });
     },
   );
 }

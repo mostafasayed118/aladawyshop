@@ -36,6 +36,40 @@ Future<void> _defaultSentryInit(
 }) =>
     SentryFlutter.init(optionsConfiguration, appRunner: appRunner);
 
+/// STARTUP-TRACE-SPLIT — Sentry-measured boot phase (owner decision, x4 apps).
+///
+/// The boot inside each main's `appRunner` is: binding -> windowManager
+/// (desktop only) -> initDI() -> prewarmSplashBrand() (shop only) ->
+/// onboarding-read -> runApp(). Each phase is wrapped with this helper so
+/// its cost is visible per phase in Sentry (SDK-init vs initDI vs
+/// prewarm/onboarding-read vs first-frame), inside the single `app.startup`
+/// transaction started by [adawyRunWithSentry] below.
+///
+/// Fail-closed (sacred): when Sentry is disabled (empty DSN, preview path,
+/// or init never ran) this just runs [runner] — byte-identical behavior,
+/// zero overhead. Tracing errors never break boot (caught, span dropped).
+Future<T> adawyTraceStartupPhase<T>(
+  String phase,
+  Future<T> Function() runner, {
+  String operation = 'app.startup.phase',
+}) async {
+  if (!Sentry.isEnabled) return await runner();
+  ISentrySpan? child;
+  try {
+    child = Sentry.getSpan()?.startChild(operation, description: phase);
+  } catch (_) {
+    child = null;
+  }
+  if (child == null) return await runner();
+  try {
+    return await runner();
+  } finally {
+    try {
+      await child.finish();
+    } catch (_) {}
+  }
+}
+
 Future<void> adawyRunWithSentry({
   required String dsn,
   required Future<void> Function() appRunner,
@@ -59,6 +93,32 @@ Future<void> adawyRunWithSentry({
       options.environment =
           _kAdawyEnv.isEmpty ? (kDebugMode ? 'dev' : 'prod') : _kAdawyEnv;
     },
-    appRunner: appRunner,
+    // STARTUP-TRACE-SPLIT: one `app.startup` transaction per boot so the
+    // per-phase spans from [adawyTraceStartupPhase] have a parent. Fail-closed:
+    // with a disabled hub this is a NoOp span (tests) and boot is unchanged;
+    // tracing errors never break boot. The empty-DSN / preview early-return
+    // above is untouched (byte-identical, init never called).
+    appRunner: () async {
+      ISentrySpan? transaction;
+      try {
+        transaction = Sentry.startTransaction(
+          'app.startup',
+          'app.startup',
+          description: 'App cold start',
+          bindToScope: true,
+        );
+      } catch (_) {
+        transaction = null;
+      }
+      try {
+        await appRunner();
+      } finally {
+        if (transaction != null) {
+          try {
+            await transaction.finish();
+          } catch (_) {}
+        }
+      }
+    },
   );
 }

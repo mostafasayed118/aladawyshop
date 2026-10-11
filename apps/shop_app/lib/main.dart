@@ -18,40 +18,57 @@ Future<void> main() async {
       adawyPreviewBinding(); // define on → DevicePreview binding; else plain boot
       // window_manager is desktop-only: on Android/iOS its method channel has no
       // implementation (MissingPluginException) — the OS owns the window there.
+      // STARTUP-TRACE-SPLIT: window cost visible as its own phase (no-op
+      // when Sentry is disabled — fail-closed).
       if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
-        await windowManager.ensureInitialized();
-        const options = WindowOptions(
-          size: Size(1280, 800),
-          minimumSize: Size(960, 640),
-          center: true,
-        );
-        await windowManager.waitUntilReadyToShow(options, () async {
-          await windowManager.show();
-          await windowManager.focus();
+        await adawyTraceStartupPhase<void>('windowManager', () async {
+          await windowManager.ensureInitialized();
+          const options = WindowOptions(
+            size: Size(1280, 800),
+            minimumSize: Size(960, 640),
+            center: true,
+          );
+          await windowManager.waitUntilReadyToShow(options, () async {
+            await windowManager.show();
+            await windowManager.focus();
+          });
         });
       }
-      await initDI();
+      // STARTUP-TRACE-SPLIT: DI cost visible per phase.
+      await adawyTraceStartupPhase<void>('initDI', () async {
+        await initDI();
+      });
       // SHOP-SPLASH-HANDOFF: decode-warm the splash brand PNGs while the NATIVE
       // launch screen still owns the display — Flutter's first frame then paints
       // the wordmark instantly (no blank frame at the native→Flutter handoff).
       // Best-effort inside; failures never block boot beyond the decode itself.
-      await prewarmSplashBrand();
+      // STARTUP-TRACE-SPLIT: prewarm cost visible as its own phase.
+      await adawyTraceStartupPhase<void>('prewarmSplashBrand', () async {
+        await prewarmSplashBrand();
+      });
       // ONBOARDING-S2c: the boot decision happens HERE (async, before the
       // router exists — the gate reads state, never storage). Cold entry at
       // the ROOT route only (the splash's own predicate: deep links bypass
       // and never mark seen) + stored version below the current one (null =
       // 0, so existing installs see it once).
-      final seenOnboarding =
-          await const SharedPrefsOnboardingVersionStore().read() ?? 0;
+      // STARTUP-TRACE-SPLIT: storage-read cost visible as its own phase.
+      final seenOnboarding = await adawyTraceStartupPhase<int>(
+        'onboarding-read',
+        () async => await const SharedPrefsOnboardingVersionStore().read() ?? 0,
+      );
       final onboardingPending =
           splashForColdEntry(PlatformDispatcher.instance.defaultRouteName) &&
           seenOnboarding < kOnboardingVersion;
-      runApp(
-        // Device frames behind the DEVICE_PREVIEW dart-define (adawy_ui gate):
-        // flutter run --dart-define=DEVICE_PREVIEW=true — off by default,
-        // release-safe pass-through.
-        adawyPreview(app: ShopApp(onboardingPending: onboardingPending)),
-      );
+      // STARTUP-TRACE-SPLIT: first-frame cost visible as its own phase
+      // (runApp call; the SDK's auto app-start covers native→first-frame).
+      await adawyTraceStartupPhase<void>('runApp', () async {
+        runApp(
+          // Device frames behind the DEVICE_PREVIEW dart-define (adawy_ui gate):
+          // flutter run --dart-define=DEVICE_PREVIEW=true — off by default,
+          // release-safe pass-through.
+          adawyPreview(app: ShopApp(onboardingPending: onboardingPending)),
+        );
+      });
     },
   );
 }
