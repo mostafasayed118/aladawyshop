@@ -124,9 +124,19 @@ Future<void> applyQuoteRecords(
         db.quotes,
       )..where((t) => t.id.equals(existing.id))).write(
         QuotesCompanion(
-          status: Value(_serverStr(r['status']) ?? existing.status),
-          totalRetail: Value(_serverDouble(r['total_retail'], 0)),
-          totalWholesale: Value(_serverDouble(r['total_wholesale'], 0)),
+          // S-FIX-17: totals + status are ABSENT-SAFE (containsKey gating,
+          // the customer/delivery mirror below)  a legacy page without the
+          // keys must NOT wipe local values with 0/'sent'. PRESENT-but-bad
+          // values still degrade exactly as the Q-FIX-22 guard test pins.
+          status: r.containsKey('status')
+              ? Value(_serverStr(r['status']) ?? existing.status)
+              : const Value.absent(),
+          totalRetail: r.containsKey('total_retail')
+              ? Value(_serverDouble(r['total_retail'], 0))
+              : const Value.absent(),
+          totalWholesale: r.containsKey('total_wholesale')
+              ? Value(_serverDouble(r['total_wholesale'], 0))
+              : const Value.absent(),
           deletedAt: Value(_serverInt(r['deleted_at'])),
           // B10-1: customer identity  ABSENT-SAFE: a page from a
           // pre-migration server row (key missing) must NOT wipe a local
