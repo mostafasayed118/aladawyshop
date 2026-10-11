@@ -66,7 +66,13 @@ class DioMinVersionTransport implements MinVersionTransport {
       if (row is! Map) return null;
       final minVersion = row['min_version'];
       if (minVersion is! String || minVersion.isEmpty) return null;
-      return (minVersion: minVersion, hard: row['hard'] == true);
+      // R-FIX-9: STRICT hard guard, mirroring the min_version guard above.
+      // `row['hard'] == true` silently degraded a string-typed `hard: 'true'`
+      // HARD verdict into a dismissible SOFT banner; anything but a real
+      // bool rejects the whole row (fail-open  the gate stays idle).
+      final h = row['hard'];
+      if (h is! bool) return null;
+      return (minVersion: minVersion, hard: h);
     } catch (_) {
       return null; // fail-open: offline / timeout / HTTP error / bad body
     }

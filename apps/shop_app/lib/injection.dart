@@ -278,19 +278,27 @@ Future<void> initDI({
   // [ReviewPrompter] outright).
   sl.registerLazySingleton<ReviewPrompter>(() => InAppReviewPrompter());
   // TIPS-4 force-update: the server-driven minimum-version gate. The read
-  // mirrors the notifications transport (same shared Dio; ANON posture —
-  // apikey only, the app_min_versions RLS opens SELECT to anon) and the
-  // launcher is the Android store channel (MainActivity.kt). The gate is an
+  // mirrors the notifications transport's wire shape with the ANON posture:
+  // R-FIX-7  a DEDICATED BARE Dio (NO interceptors) carries this request,
+  // because the shared Dio's AuthInterceptor attaches
+  // `Authorization: Bearer <jwt>` to EVERY request (core, read-only), so a
+  // background version check would ride the member JWT and could even
+  // participate in session-dead handling on an expired token. The
+  // documented "apikey only, NO member JWT" posture is now TRUE: the
+  // transport supplies the apikey per request; the endpoint carries its own
+  // /rest/v1 prefix; the transport's 8s cap owns the timeout. The launcher
+  // is the Android store channel (MainActivity.kt). The gate is an
   // app-lifetime singleton: its ValueNotifier outlives home remounts and
   // load() is single-shot per app start.
   // Android-only emission (Platform.isAndroid, FCM precedent).
-  sl.registerLazySingleton<MinVersionTransport>(
-    () => DioMinVersionTransport(
-      dio: sl<Dio>(),
+  sl.registerLazySingleton<MinVersionTransport>(() {
+    final anonDio = Dio(BaseOptions(baseUrl: endpoints.baseUrl));
+    return DioMinVersionTransport(
+      dio: anonDio,
       endpoint: sl<ShopEndpoints>().minVersionsPath,
       anonKey: sl<SupabaseConfig>().anonKey,
-    ),
-  );
+    );
+  });
   sl.registerLazySingleton<UpdateLauncher>(() => const PlatformUpdateLauncher());
   sl.registerLazySingleton(
     () => VersionGate(

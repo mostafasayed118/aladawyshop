@@ -12,6 +12,11 @@
 //   total, never throws. The gate treats an unparsable server row the same
 //   way it treats a failed fetch (fail-open), and this function keeps that
 //   posture for any caller.
+// - PRE-RELEASE server versions (R-FIX-11, disclosed): a pre-release
+//   segment (`2.0.0-beta`) IS a non-numeric segment, so that side reads
+//   `0.0.0` — a pre-release min-version never triggers the gate over any
+//   real local version (fail-open by design: pre-release minimums are
+//   never declared; a proper semver pre-release ordering is out of scope).
 // - Leading zeros are numeric (`01` == `1`); the whole string is trimmed.
 
 /// -1 when `a` is older than `b`, 0 when equal, 1 when newer.

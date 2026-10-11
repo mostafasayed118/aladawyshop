@@ -47,7 +47,9 @@ class VersionBanner extends StatelessWidget {
                 style: TextButton.styleFrom(
                   foregroundColor: scheme.onSecondaryContainer,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  minimumSize: const Size(0, 40),
+                  // R-FIX-13: 48dp touch target (Material guideline; the
+                  // hard sheet's button is already 48).
+                  minimumSize: const Size(0, 48),
                 ),
                 onPressed: gate.openStore,
                 child: Text(str.updateNow),
@@ -56,7 +58,7 @@ class VersionBanner extends StatelessWidget {
                 style: TextButton.styleFrom(
                   foregroundColor: scheme.onSurfaceVariant,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  minimumSize: const Size(0, 40),
+                  minimumSize: const Size(0, 48),
                 ),
                 onPressed: gate.dismissSoft,
                 child: Text(str.updateLater),
