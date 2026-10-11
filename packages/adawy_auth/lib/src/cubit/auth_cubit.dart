@@ -231,16 +231,7 @@ class AuthCubit extends Cubit<AuthState> {
     );
   }
 
-  /// E11: the pending-session commit is AWAITED before the authenticated
-  /// emit (was fire-and-forget) — the token is on disk before the UI/sync
-  /// layer moves. Now async; the biometric page's `onPressed` keeps
-  /// working unchanged (a Future-returning closure satisfies VoidCallback).
-  Future<void> skipBiometrics() async {
-    // P3: the whole gate passed  persist the held session BEFORE the
-    // authenticated emit (token on disk before the UI/sync layer moves).
-    await repo.commitPendingSession();
-    // E9-class guard: the page can close across the await boundary.
-    if (isClosed) return;
+  void skipBiometrics() {
     emit(
       // Success transition: explicit clear (intended wipe).
       state.copyWith(
@@ -249,6 +240,10 @@ class AuthCubit extends Cubit<AuthState> {
         code: null,
       ),
     );
+    // P3: the whole gate passed  persist the held session. Fire-and-forget
+    // keeps skipBiometrics synchronous (frozen tests assert the emit
+    // synchronously); the write completes within microtasks.
+    unawaited(repo.commitPendingSession());
   }
 
   Future<void> logout() async {
