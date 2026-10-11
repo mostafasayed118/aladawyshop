@@ -85,6 +85,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
     _notesCtrl,
   ];
 
+  /// Q-FIX-4: ONE merged listenable over all six controllers  the scoped
+  /// validity signal. Only the CTA + the email error row subscribe
+  /// (ListenableBuilder), so a keystroke no longer setState-rebuilds the
+  /// whole BlocBuilder body. Not disposed: a passive composite holding
+  /// controller refs only (the controllers own disposal).
+  late final Listenable _fieldsListenable = Listenable.merge(_ctrls);
+
   /// Governorate index into [kEgyptGovernorates]  null = not picked yet.
   int? _govIndex;
 
@@ -432,28 +439,33 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     govIndex: _govIndex,
                     onChanged: (i) => setState(() => _govIndex = i),
                   ),
-                  // Q-FIX-3: the address budget shrinks by the selected
-                  // governorate's composed prefix (payload budget = UI budget).
+                  // Q-FIX-3 + Q-FIX-4: the address budget shrinks by the
+                  // selected governorate's composed prefix (payload budget =
+                  // UI budget); no onChanged  the CTA's ListenableBuilder
+                  // owns this field's validity signal.
                   _CheckoutFieldRow(
                     ctrl: _addressCtrl,
                     label: str.deliveryAddress,
                     maxLength: _addressMaxLength,
                     maxLines: 2,
-                    onChanged: (_) => setState(() {}),
                   ),
-                  _CheckoutFieldRow(
-                    ctrl: _emailCtrl,
-                    label: str.checkoutEmailOptional,
-                    error: _emailError,
-                    isRequired: false,
-                    keyboardType: TextInputType.emailAddress,
-                    onChanged: (_) => setState(() {}),
+                  // Q-FIX-4: the email row is the one field whose inline
+                  // error lives OUTSIDE the bloc emit chain  a scoped
+                  // ListenableBuilder rebuilds ONLY this row per keystroke.
+                  ListenableBuilder(
+                    listenable: _fieldsListenable,
+                    builder: (context, _) => _CheckoutFieldRow(
+                      ctrl: _emailCtrl,
+                      label: str.checkoutEmailOptional,
+                      error: _emailError,
+                      isRequired: false,
+                      keyboardType: TextInputType.emailAddress,
+                    ),
                   ),
                   _CheckoutFieldRow(
                     ctrl: _businessCtrl,
                     label: str.checkoutBusinessOptional,
                     isRequired: false,
-                    onChanged: (_) => setState(() {}),
                   ),
                   _CheckoutFieldRow(
                     ctrl: _notesCtrl,
@@ -461,7 +473,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     isRequired: false,
                     maxLength: 2000,
                     maxLines: 3,
-                    onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: 20),
                   _CheckoutSummary(str: str, cart: cart, strategy: strategy),
@@ -472,21 +483,30 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   ),
                   const SizedBox(height: 20),
                   // §8: full-width 44 px Place order  disabled until valid;
-                  // the same spinner logic as the footer CTA.
-                  SizedBox(
-                    width: double.infinity,
-                    height: ShopSize.touchTarget,
-                    child: FilledButton(
-                      onPressed: (_sending || !_formValid)
-                          ? null
-                          : () => _placeOrder(cubit, wholesale),
-                      child: _sending
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(str.checkoutPlaceOrder),
+                  // the same spinner logic as the footer CTA. Q-FIX-4: the
+                  // CTA validity rides the controllers' merged listenable
+                  // (scoped rebuild), NOT a full-page setState; the enabled/
+                  // disabled semantics are identical (gov/payment/sending
+                  // changes still reach it through the page rebuild).
+                  ListenableBuilder(
+                    listenable: _fieldsListenable,
+                    builder: (context, _) => SizedBox(
+                      width: double.infinity,
+                      height: ShopSize.touchTarget,
+                      child: FilledButton(
+                        onPressed: (_sending || !_formValid)
+                            ? null
+                            : () => _placeOrder(cubit, wholesale),
+                        child: _sending
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Text(str.checkoutPlaceOrder),
+                      ),
                     ),
                   ),
                 ],

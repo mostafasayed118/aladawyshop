@@ -27,6 +27,9 @@ enum _CheckoutPayment { quote, cod }
 
 /// One §8 field row: label 14/500 ABOVE the field (+ red `*` when
 /// required), 20 px to the next row, inline errorText under the field.
+/// Q-FIX-4: [onChanged] is optional  keystroke-driven rebuilds are scoped
+/// (the CTA/error ListenableBuilders own validity now), so rows that need
+/// no per-keystroke work (address/business/notes) pass none.
 class _CheckoutFieldRow extends StatelessWidget {
   final TextEditingController ctrl;
   final String label;
@@ -35,7 +38,7 @@ class _CheckoutFieldRow extends StatelessWidget {
   final int? maxLines;
   final TextInputType? keyboardType;
   final String? hint;
-  final ValueChanged<String> onChanged;
+  final ValueChanged<String>? onChanged;
 
   /// false = the optional §8 rows (email/business/notes)  no red mark.
   final bool isRequired;
@@ -43,7 +46,7 @@ class _CheckoutFieldRow extends StatelessWidget {
   const _CheckoutFieldRow({
     required this.ctrl,
     required this.label,
-    required this.onChanged,
+    this.onChanged,
     this.error,
     this.maxLength,
     this.maxLines = 1,
