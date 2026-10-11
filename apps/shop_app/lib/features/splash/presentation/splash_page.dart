@@ -104,28 +104,37 @@ Future<void> prewarmSplashBrand() async {
     AssetImage(_markAsset),
     AssetImage(_wordAsset),
   ];
-  for (final provider in providers) {
+  // E2: the two decodes run CONCURRENTLY  the sequential await pair paid
+  // the second decode's full latency on the boot-critical path. Each warm
+  // owns its own silent-failure contract, so Future.wait can never throw.
+  await Future.wait(<Future<void>>[
+    for (final provider in providers) _decodeWarm(provider),
+  ]);
+}
+
+/// One brand decode, best-effort: a cache miss or failed decode must never
+/// break boot  the overlay still plays, worst case with one decode frame.
+Future<void> _decodeWarm(AssetImage provider) async {
+  try {
+    final stream = provider.resolve(ImageConfiguration.empty);
+    final done = Completer<void>();
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener(
+      (image, synchronousCall) {
+        if (!done.isCompleted) done.complete();
+      },
+      onError: (Object error, StackTrace? stackTrace) {
+        if (!done.isCompleted) done.complete();
+      },
+    );
+    stream.addListener(listener);
     try {
-      final stream = provider.resolve(ImageConfiguration.empty);
-      final done = Completer<void>();
-      late final ImageStreamListener listener;
-      listener = ImageStreamListener(
-        (image, synchronousCall) {
-          if (!done.isCompleted) done.complete();
-        },
-        onError: (Object error, StackTrace? stackTrace) {
-          if (!done.isCompleted) done.complete();
-        },
-      );
-      stream.addListener(listener);
-      try {
-        await done.future;
-      } finally {
-        stream.removeListener(listener);
-      }
-    } catch (_) {
-      // Intentionally silent (see above).
+      await done.future;
+    } finally {
+      stream.removeListener(listener);
     }
+  } catch (_) {
+    // Intentionally silent (see above).
   }
 }
 
