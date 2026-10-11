@@ -59,6 +59,10 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # E10-DEVICE-PROOF harness-only (on-device `flutter test -d` requires this
+  # SDK dep; zero app-code usage, zero runtime behavior change).
+  integration_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
   drift_dev: 2.35.1
   build_runner: 2.16.1
