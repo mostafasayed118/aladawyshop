@@ -110,6 +110,19 @@ class SyncCubit extends Cubit<SyncState> {
     emit(state.copyWith(syncing: true));
     try {
       await push.runPush();
+      // S-FIX-3: drain the long-offline tail. runPush is ONE batch per
+      // trigger (§3): a backlogged outbox (offline queue > batchSize, or
+      // writes racing the push) left pending rows waiting for the next
+      // trigger, which may never come while the connection holds. After a
+      // SUCCESSFUL push, loop the engine call bounded. An empty batch
+      // (nothing eligible  e.g. retryable rows cooling in backoff) ends
+      // the drain; anything still pending after the cap stays pending 
+      // the next trigger continues it (no infinite loop, engine untouched).
+      for (var extra = 0; extra < 25; extra++) {
+        if (await outbox.pendingCount() == 0) break;
+        final report = await push.runPush();
+        if (report.attempted == 0) break;
+      }
       if (!isClosed) {
         emit(
           state.copyWith(
