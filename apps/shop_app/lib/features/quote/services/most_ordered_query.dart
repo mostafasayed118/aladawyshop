@@ -1,3 +1,5 @@
+import 'package:drift/drift.dart';
+
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/services/most_ordered.dart';
@@ -16,11 +18,40 @@ class MostOrderedQuery {
 
   /// NO behavior change: same read order, same [mostOrderedProducts] math,
   /// same B11-4 filters (cancelled + older-than-30-days excluded).
+  ///
+  /// Q-FIX-21: the B11-4 filters (30-day window + non-cancelled) plus the
+  /// tenant scope now run in the DRIFT WHERE-CLAUSES (they used to filter
+  /// in-memory over the FULL quotes+items tables on every call); the pure
+  /// [mostOrderedProducts] still owns the ranking math, fed with only the
+  /// eligible rows. `createdAt` is epoch-ms INT  the window compares ints
+  /// (pdfDate precedent). The SQL window is computed BEFORE the pure
+  /// function's own re-check, so the in-memory filter sees a superset and
+  /// stays the last word  result identical for any input. Full typed rows
+  /// are selected (not a column projection) so the pure function's frozen
+  /// signature stays byte-identical.
   Future<List<MostOrderedEntry>> load({
     required Map<String, Product> shelf,
   }) async {
-    final items = await this.items.all();
-    final quotes = await this.quotes.all();
-    return mostOrderedProducts(quotes: quotes, items: items, shelf: shelf);
+    final db = quotes.db;
+    final windowStart = DateTime.now()
+        .subtract(const Duration(days: 30))
+        .millisecondsSinceEpoch;
+    final quotesQuery = db.select(db.quotes)
+      ..where(
+        (t) =>
+            t.companyId.equals(quotes.company.companyId) &
+            t.status.equals('cancelled').not() &
+            t.createdAt.isBiggerOrEqualValue(windowStart),
+      );
+    final eligible = await quotesQuery.get();
+    if (eligible.isEmpty) return const [];
+    final itemsQuery = db.select(db.quoteItems)
+      ..where(
+        (t) =>
+            t.companyId.equals(items.company.companyId) &
+            t.quoteId.isIn([for (final q in eligible) q.id]),
+      );
+    final rows = await itemsQuery.get();
+    return mostOrderedProducts(quotes: eligible, items: rows, shelf: shelf);
   }
 }
