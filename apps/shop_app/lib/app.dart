@@ -81,7 +81,13 @@ Future<void> _syncSentryUser() async {
 /// drives MaterialApp's `locale` (context.str follows Localizations), and the
 /// choice persists per device via the shared-prefs store.
 class ShopApp extends StatelessWidget {
-  const ShopApp({super.key});
+  const ShopApp({super.key, this.onboardingPending = false});
+
+  /// ONBOARDING-S2c: the boot decision made in main() BEFORE the router
+  /// exists (splash's cold-entry predicate + stored seen-version) — default
+  /// false keeps every direct construction (widget tests included)
+  /// byte-identical.
+  final bool onboardingPending;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +185,10 @@ class ShopApp extends StatelessWidget {
                       GlobalWidgetsLocalizations.delegate,
                       GlobalCupertinoLocalizations.delegate,
                     ],
-                    routerConfig: buildShopRouter(context.read<AuthCubit>()),
+                    routerConfig: buildShopRouter(
+                      context.read<AuthCubit>(),
+                      onboardingPending: onboardingPending,
+                    ),
                   ),
                 ),
               ),

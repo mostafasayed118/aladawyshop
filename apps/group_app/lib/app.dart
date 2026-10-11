@@ -12,7 +12,12 @@ import 'shared/routing/build_group_router.dart';
 /// pack_app); the router factory stays group-owned (fresh GoRouter per
 /// instance).
 class GroupApp extends StatelessWidget {
-  const GroupApp({super.key});
+  const GroupApp({super.key, this.onboardingPending = false});
+
+  /// ONBOARDING-S2c: the boot decision made in main() before the router
+  /// exists — default false keeps every direct construction (widget tests
+  /// included) byte-identical.
+  final bool onboardingPending;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +30,11 @@ class GroupApp extends StatelessWidget {
     // on-open load() is the post-login catch-up.
     return BlocProvider(
       create: (_) => sl<NotificationsCubit>()..load(),
-      child: AdawyAppShell(title: 'Adawy Group', buildRouter: buildGroupRouter),
+      child: AdawyAppShell(
+        title: 'Adawy Group',
+        buildRouter: () =>
+            buildGroupRouter(onboardingPending: onboardingPending),
+      ),
     );
   }
 }

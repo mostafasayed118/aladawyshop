@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -29,11 +32,51 @@ import '../../injection.dart';
 /// (TASK ROUTER-UNIFY) — fade + upward slide, 250ms, used by every
 /// secondary screen (detail, admin) so pushes feel one voice.
 
+/// ONBOARDING-S2c: versioned seen-flag — app-owned key over core's
+/// [SharedPrefsStore] (fail-closed: null on fresh install or plugin-less
+/// environment). main() reads before the router exists; the route's onDone
+/// writes. Bump [kOnboardingVersion] to re-show once per install.
+const kOnboardingVersion = 1;
+final onboardingVersionStore = SharedPrefsStore.ofInt(
+  'pack_onboarding_version',
+);
+
+/// The three onboarding slide icons — app-side constants (icons are NOT
+/// l10n; copy comes from the l10n extension).
+const _onboardingSlideIcons = [
+  Icons.factory_rounded,
+  Icons.layers_rounded,
+  Icons.verified_rounded,
+];
+
 /// Factory function, not a global: each PackApp owns its own GoRouter so
 /// navigation state never leaks between instances (widget tests included).
-GoRouter buildPackRouter() => GoRouter(
-  initialLocation: '/home',
+GoRouter buildPackRouter({bool onboardingPending = false}) => GoRouter(
+  // ONBOARDING-S2c: cold entry (root boot only — go_router gives the
+  // platform deep link precedence over initialLocation) with an unwritten
+  // seen-version (decided in main() before the router exists) boots at
+  // /onboarding; onDone writes the version and lands /home.
+  initialLocation: onboardingPending ? '/onboarding' : '/home',
   routes: [
+    GoRoute(
+      path: '/onboarding',
+      builder: (ctx, _) => AdawyOnboardingPage(
+        slides: [
+          for (final (i, slide) in PackStrings(
+            ctx.str,
+          ).onboardingSlides.indexed)
+            AdawyOnboardingSlide(
+              title: slide.$1,
+              body: slide.$2,
+              icon: _onboardingSlideIcons[i],
+            ),
+        ],
+        onDone: () {
+          unawaited(onboardingVersionStore.write(kOnboardingVersion));
+          ctx.go('/home');
+        },
+      ),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (_, _, shell) => _PackShell(shell: shell),
       branches: [

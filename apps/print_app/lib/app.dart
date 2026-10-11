@@ -8,10 +8,18 @@ import 'shared/routing/router.dart';
 /// (TASK APP-SHELL); the router factory stays print-owned (fresh GoRouter
 /// per instance).
 class PrintApp extends StatelessWidget {
-  const PrintApp({super.key});
+  const PrintApp({super.key, this.onboardingPending = false});
+
+  /// ONBOARDING-S2c: the boot decision made in main() before the router
+  /// exists — default false keeps every direct construction (widget tests
+  /// included) byte-identical.
+  final bool onboardingPending;
 
   @override
   Widget build(BuildContext context) {
-    return AdawyAppShell(title: 'Aladawy Print', buildRouter: buildPrintRouter);
+    return AdawyAppShell(
+      title: 'Aladawy Print',
+      buildRouter: () => buildPrintRouter(onboardingPending: onboardingPending),
+    );
   }
 }

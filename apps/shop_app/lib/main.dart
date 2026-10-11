@@ -1,4 +1,5 @@
 import 'dart:io' show Platform;
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_ui/adawy_ui.dart';
@@ -8,6 +9,7 @@ import 'package:window_manager/window_manager.dart';
 import 'app.dart';
 import 'features/splash/presentation/splash_page.dart';
 import 'injection.dart';
+import 'shared/data/onboarding_version_store.dart';
 
 Future<void> main() async {
   await adawyRunWithSentry(
@@ -34,11 +36,21 @@ Future<void> main() async {
       // the wordmark instantly (no blank frame at the native→Flutter handoff).
       // Best-effort inside; failures never block boot beyond the decode itself.
       await prewarmSplashBrand();
+      // ONBOARDING-S2c: the boot decision happens HERE (async, before the
+      // router exists — the gate reads state, never storage). Cold entry at
+      // the ROOT route only (the splash's own predicate: deep links bypass
+      // and never mark seen) + stored version below the current one (null =
+      // 0, so existing installs see it once).
+      final seenOnboarding =
+          await const SharedPrefsOnboardingVersionStore().read() ?? 0;
+      final onboardingPending =
+          splashForColdEntry(PlatformDispatcher.instance.defaultRouteName) &&
+          seenOnboarding < kOnboardingVersion;
       runApp(
         // Device frames behind the DEVICE_PREVIEW dart-define (adawy_ui gate):
         // flutter run --dart-define=DEVICE_PREVIEW=true — off by default,
         // release-safe pass-through.
-        adawyPreview(app: const ShopApp()),
+        adawyPreview(app: ShopApp(onboardingPending: onboardingPending)),
       );
     },
   );
