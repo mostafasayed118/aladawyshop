@@ -213,6 +213,9 @@ class _SplashOverlayState extends State<SplashOverlay>
   bool _reduced = false;
   bool _started = false;
   bool _completed = false;
+  // E1/C4: the skip tail plays exactly once  a second tap (or a tap while
+  // the tail animates) must be a no-op, never a rewind or a tail restart.
+  bool _skipping = false;
 
   // SHOP-SPLASH-HANDOFF: the sequence is a cold-start constant read ONCE in
   // initState  Android carries the native lockup (continuity); iOS, desktop
@@ -283,15 +286,25 @@ class _SplashOverlayState extends State<SplashOverlay>
   }
 
   void _skip() {
-    if (_completed || _controller.status == AnimationStatus.completed) return;
+    // E1/C4: idempotent  the first skip commits the overlay to the exit
+    // tail; every later tap is a no-op (no rewind, no restarted tail).
+    if (_completed ||
+        _skipping ||
+        _controller.status == AnimationStatus.completed) {
+      return;
+    }
     if (_reduced) {
       _controller.stop();
       _complete();
       return;
     }
-    _controller
-      ..stop()
-      ..value = _tExitInMs / _tTotalMs;
+    _skipping = true;
+    _controller.stop();
+    // E1: jump to the exit window ONLY from BEFORE it  a tap already inside
+    // the window must animate on from the current value, never rewind to the
+    // window start (the overlay flashed back on).
+    final exitPoint = _tExitInMs / _tTotalMs;
+    if (_controller.value < exitPoint) _controller.value = exitPoint;
     unawaited(
       _controller.animateTo(
         1,
