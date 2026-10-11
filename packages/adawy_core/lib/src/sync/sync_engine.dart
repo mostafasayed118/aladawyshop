@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../logging/adawy_log.dart';
 import 'outbox_service.dart';
 import 'sync_db.dart';
 import 'sync_transport.dart';
@@ -113,56 +114,82 @@ class SyncEngine {
 
     final acked = <AckedPush>[];
     var failed = 0;
-    for (final chunk in chunkRows(eligible)) {
-      final outcome = await transport.pushBatch(chunk);
-      switch (outcome.status) {
-        case BatchPushStatus.ok:
-          // Correlate by key, never by position (TASK 27 risk #1).
-          final byKey = {for (final v in outcome.rows) v.idempotencyKey: v};
-          // TASK 34-P4: acks batch into ONE update after the verdict sweep
-          // (was: one UPDATE per acked row inside the loop).
-          final ackedIds = <String>[];
-          for (final row in chunk) {
-            final verdict = byKey[row.idempotencyKey];
-            if (verdict == null) {
-              // A submitted row got no verdict (contract gap): resending is
-              // safe (server dedups per row), so retry  never silently ack.
-              failed++;
-              await outbox.markFailed(row.id, 'missing_row_verdict');
-            } else if (verdict.ok) {
-              ackedIds.add(row.id);
-              acked.add(
-                AckedPush(
-                  outboxId: row.id,
-                  serverId: verdict.serverId!,
-                  serverUpdatedAt: verdict.serverUpdatedAt!,
-                ),
-              );
-            } else if (verdict.retryable) {
-              failed++;
-              await outbox.markFailed(row.id, verdict.error ?? 'row_retryable');
-            } else {
-              failed++;
-              await outbox.markFailedFinal(
-                row.id,
-                verdict.error ?? 'row_final',
-              );
+    try {
+      for (final chunk in chunkRows(eligible)) {
+        final outcome = await transport.pushBatch(chunk);
+        switch (outcome.status) {
+          case BatchPushStatus.ok:
+            // Correlate by key, never by position (TASK 27 risk #1).
+            final byKey = {for (final v in outcome.rows) v.idempotencyKey: v};
+            // TASK 34-P4: acks batch into ONE update after the verdict sweep
+            // (was: one UPDATE per acked row inside the loop).
+            final ackedIds = <String>[];
+            for (final row in chunk) {
+              final verdict = byKey[row.idempotencyKey];
+              if (verdict == null) {
+                // A submitted row got no verdict (contract gap): resending is
+                // safe (server dedups per row), so retry  never silently ack.
+                failed++;
+                await outbox.markFailed(row.id, 'missing_row_verdict');
+              } else if (verdict.ok) {
+                ackedIds.add(row.id);
+                acked.add(
+                  AckedPush(
+                    outboxId: row.id,
+                    serverId: verdict.serverId!,
+                    serverUpdatedAt: verdict.serverUpdatedAt!,
+                  ),
+                );
+              } else if (verdict.retryable) {
+                failed++;
+                await outbox.markFailed(
+                  row.id,
+                  verdict.error ?? 'row_retryable',
+                );
+              } else {
+                failed++;
+                await outbox.markFailedFinal(
+                  row.id,
+                  verdict.error ?? 'row_final',
+                );
+              }
             }
-          }
-          await outbox.markAckedAll(ackedIds);
-        case BatchPushStatus.retryable:
-          failed += chunk.length;
-          await outbox.markFailedAll(
-            chunk.map((row) => row.id),
-            outcome.message ?? 'batch_retryable',
-          );
-        case BatchPushStatus.rejected:
-          failed += chunk.length;
-          await outbox.markFailedFinalAll(
-            chunk.map((row) => row.id),
-            outcome.message ?? 'batch_rejected',
-          );
+            await outbox.markAckedAll(ackedIds);
+          case BatchPushStatus.retryable:
+            failed += chunk.length;
+            await outbox.markFailedAll(
+              chunk.map((row) => row.id),
+              outcome.message ?? 'batch_retryable',
+            );
+          case BatchPushStatus.rejected:
+            failed += chunk.length;
+            await outbox.markFailedFinalAll(
+              chunk.map((row) => row.id),
+              outcome.message ?? 'batch_rejected',
+            );
+        }
       }
+    } catch (_) {
+      // C-AUD-4: a throw inside the sweep (a drift/DB failure, or a
+      // contract-violating transport  pushBatch promises never to throw)
+      // must never strand the in-flight rows in `syncing`: invisible to the
+      // pending counter and skipped by nextBatch until the next recover().
+      // Best-effort park through the per-row retry semantics (failed at
+      // maxAttempts, else back to pending = visible), then rethrow the
+      // original  the caller's existing catch surfaces it.
+      try {
+        await outbox.markFailedAll(
+          eligible.map((r) => r.id),
+          'push_sweep_failed',
+        );
+      } catch (_) {
+        AdawyLog.error(
+          'code=sync.push_sweep_park_failed  markFailedAll threw while '
+          'parking a failed sweep; rows stay syncing until recover()',
+          context: 'sync.engine',
+        );
+      }
+      rethrow;
     }
     return SyncReport(acked: acked, attempted: eligible.length, failed: failed);
   }
