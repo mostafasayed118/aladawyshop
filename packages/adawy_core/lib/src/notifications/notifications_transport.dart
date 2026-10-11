@@ -51,10 +51,13 @@ class DioNotificationsTransport implements NotificationsTransport {
   /// Supabase publishable/anon key  the gateway rejects requests without it.
   final String anonKey;
 
-  /// Cache-bound hygiene: the mirror keeps the NEWEST page, newest first.
-  /// The quote_submitted feed is low-volume; a bound keeps a long-lived
-  /// device's cache from growing without end. Server rows beyond the page
-  /// are simply absent from the cache (the server is the truth).
+  /// The fetch is PAGE-SIZED (`limit` below)  nothing more. The cache's
+  /// bound lives APP-SIDE: the repository mirrors the page, then the app
+  /// cache trims itself (`trimTo(200)`, the notifications-wave bound). No
+  /// bound is enforced in this transport; server rows beyond the page are
+  /// simply absent until the next fetch (the server is the truth).
+  /// (N-AUD-11: the old comment claimed a transport-side NEWEST-page bound
+  /// that never existed here.)
   static const fetchLimit = 200;
 
   DioNotificationsTransport({
