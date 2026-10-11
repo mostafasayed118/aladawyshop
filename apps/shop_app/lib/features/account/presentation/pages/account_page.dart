@@ -114,19 +114,23 @@ class _AccountPageState extends State<AccountPage> {
       // ACCOUNT-FULL: best-effort profile read  a failure (offline, no
       // repository) keeps the email-only identity silently; accountLoadFailed
       // is deliberately NOT surfaced as a blocking state on the hub.
-      if (session.supabase) await _refreshAccount();
+      // P2: the profile GET and the passkey probe are independent — run them
+      // CONCURRENTLY (Future.wait) instead of sequentially. Each arm guards
+      // its own mounted/setState; the probe arm stays failure-proof through
+      // _passkeySupport's own guards (a harness without AuthRepository
+      // collapses to false, never into this catch).
+      final pending = <Future<void>>[
+        _passkeySupport().then((supported) {
+          if (mounted) setState(() => _passkeySupported = supported);
+        }),
+      ];
+      if (session.supabase) pending.add(_refreshAccount());
+      await Future.wait(pending);
     } catch (_) {
       // Storage failure = signed-out posture (fail closed, CTA stays).
       if (!mounted) return;
       setState(() => _loading = false);
     }
-    // Guarded SEPARATELY from the session read: several harnesses register
-    // no AuthRepository at all, so a bare sl<> lookup throwing into the
-    // catch above would corrupt the signed-in posture. Every failure path
-    // here (lookup throw, null seam, probe throw) collapses to false.
-    final supported = await _passkeySupport();
-    if (!mounted) return;
-    setState(() => _passkeySupported = supported);
   }
 
   /// ACCOUNT-FULL profile re-read (page load + after a name save). Silent
