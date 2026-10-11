@@ -36,8 +36,18 @@ List<MostOrderedEntry> mostOrderedProducts({
     if (!eligibleIds.contains(i.quoteId)) continue;
     totals[i.productId] = (totals[i.productId] ?? 0) + i.qty;
   }
-  final ranked = totals.entries.toList()
-    ..sort((a, b) => b.value.compareTo(a.value));
+  // FIX-WAVE E-6: Dart's List.sort is UNSTABLE — equal totals scrambled the
+  // shelf order between rebuilds. Ties break by the product's FIRST-SEEN
+  // order in the items (the map's insertion order = the original index,
+  // catalog_cubit._sorted's tiebreak precedent).
+  final ranked = totals.entries.toList();
+  final firstSeen = <String, int>{
+    for (var i = 0; i < ranked.length; i++) ranked[i].key: i,
+  };
+  ranked.sort((a, b) {
+    final r = b.value.compareTo(a.value);
+    return r != 0 ? r : firstSeen[a.key]!.compareTo(firstSeen[b.key]!);
+  });
   return [
     for (final e in ranked)
       if (shelf[e.key] != null)
