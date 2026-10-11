@@ -183,6 +183,14 @@ class _QuotePageState extends State<QuotePage> {
   /// entry (the applied-code row below becomes the label) and drops the
   /// invalid state.
   Future<void> _applyCoupon(CartCubit cubit, String code) async {
+    // Q-FIX-16: mirror of the cubit's in-flight gate — a submit that races
+    // the gate (same-frame repeat) is a full no-op, it must not run the
+    // success path below and clear the field mid-flight.
+    if (cubit.applyingCoupon) return;
+    // Q-FIX-16: this rebuild is what repaints the field's `enabled` flag
+    // (the cubit's gate makes repeated taps no-ops; the footer reads
+    // `cubit.applyingCoupon` on the next frame).
+    setState(() {});
     try {
       await cubit.applyCoupon(code);
     } on CouponFailure {

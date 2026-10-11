@@ -178,16 +178,34 @@ class CartCubit extends Cubit<CartState> {
   /// single dedicated `str.couponInvalid` line (all coupon rejections share
   /// one user-facing copy). No draft save: the coupon does not persist (no
   /// schema change).
+  /// Q-FIX-16: ONE in-flight gate  repeated taps can never fire concurrent
+  /// catalog fetches (the second call no-ops), and the cubit never emits
+  /// after a close that raced the fetch. [applyingCoupon] is the footer's
+  /// `enabled` wiring.
+  bool _applyingCoupon = false;
+
+  /// Public in-flight read  [AdawyCouponField]'s `enabled` in the footer.
+  bool get applyingCoupon => _applyingCoupon;
+
   Future<void> applyCoupon(String code, {DateTime? now}) async {
-    final fetch = couponCatalog;
-    final catalog = fetch == null ? const <CouponDefinition>[] : await fetch();
-    final def = CouponEngine.find(code, catalog: catalog);
-    if (def == null) throw CouponFailure.invalid(code.trim());
-    CouponEngine.ensureValid(def, now: now);
-    emit(state.copyWith(coupon: def));
-    // B11-1: the applied coupon now persists (its CODE  the definition is
-    // re-resolved from the server catalog at restore).
-    _scheduleDraftSave();
+    if (_applyingCoupon) return;
+    _applyingCoupon = true;
+    try {
+      final fetch = couponCatalog;
+      final catalog = fetch == null
+          ? const <CouponDefinition>[]
+          : await fetch();
+      if (isClosed) return;
+      final def = CouponEngine.find(code, catalog: catalog);
+      if (def == null) throw CouponFailure.invalid(code.trim());
+      CouponEngine.ensureValid(def, now: now);
+      emit(state.copyWith(coupon: def));
+      // B11-1: the applied coupon now persists (its CODE  the definition is
+      // re-resolved from the server catalog at restore).
+      _scheduleDraftSave();
+    } finally {
+      _applyingCoupon = false;
+    }
   }
 
   /// SHOP-CLIENT: removes the applied coupon (display reverts to [CartState.total]).

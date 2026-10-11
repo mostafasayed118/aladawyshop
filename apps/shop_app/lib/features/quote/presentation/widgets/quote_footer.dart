@@ -62,11 +62,18 @@ class _QuoteFooter extends StatelessWidget {
             // applied/invalid copy.
             AdawyCouponField(
               controller: couponCtrl,
-              status: cart.coupon != null
+              // Q-FIX-17: "applied" is honest only when the coupon BOTH
+              // exists AND still discounts (an expired/zero-discount code
+              // degrades the field to neutral — same discount>0 gate the
+              // applied row below already uses; existing copy only).
+              // Q-FIX-16: the cubit's in-flight gate wires `enabled` —
+              // repeated taps can't fire concurrent catalog fetches.
+              status: (cart.coupon != null && cart.discount(strategy) > 0)
                   ? CouponFieldStatus.applied
                   : (couponRejected
                         ? CouponFieldStatus.invalid
                         : CouponFieldStatus.none),
+              enabled: !cubit.applyingCoupon,
               onSubmitted: (code) => onApplyCoupon(code),
             ),
             // B10-1: optional customer identity  rides the
@@ -350,11 +357,14 @@ class _QuoteFooter extends StatelessWidget {
           children: [
             AdawyCouponField(
               controller: couponCtrl,
-              status: cart.coupon != null
+              // Q-FIX-17 + Q-FIX-16: same honesty + in-flight `enabled`
+              // wiring as the flag-off branch above.
+              status: (cart.coupon != null && cart.discount(strategy) > 0)
                   ? CouponFieldStatus.applied
                   : (couponRejected
                         ? CouponFieldStatus.invalid
                         : CouponFieldStatus.none),
+              enabled: !cubit.applyingCoupon,
               onSubmitted: (code) => onApplyCoupon(code),
             ),
             Padding(
