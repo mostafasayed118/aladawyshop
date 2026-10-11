@@ -60,10 +60,13 @@ class BiometricPage extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: const Icon(
+                    // B1: theme colorScheme instead of hardcoded white (the
+                    // gradient runs secondary→tertiary, so onSecondary is
+                    // the matching foreground role).
+                    child: Icon(
                       Icons.fingerprint_rounded,
                       size: 48,
-                      color: Colors.white,
+                      color: scheme.onSecondary,
                     ),
                   ).animate().scale(
                     duration: 550.ms,
