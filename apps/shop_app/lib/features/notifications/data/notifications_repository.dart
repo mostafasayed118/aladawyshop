@@ -1,3 +1,5 @@
+import 'package:adawy_core/adawy_core.dart' show AdawyLog;
+
 import '../../../data/database/app_database.dart';
 import 'notifications_cache.dart';
 import 'notifications_models.dart';
@@ -46,8 +48,13 @@ class NotificationsRepository {
       // N-FIX-11: the mirror never outgrows the fetch page — bound it after
       // every SUCCESSFUL sync (unread rows survive the trim).
       await cache.trimTo(NotificationsCache.keepRecent);
-    } catch (_) {
-      // silent  the cache is disposable; the server is the truth.
+    } catch (e) {
+      // N-FIX-13: still silent to the UX (the cache keeps its rows; the
+      // next refresh retries) — but every failure now leaves a diagnostic.
+      AdawyLog.warning(
+        'code=shop.notif.sync_failed err=${e.runtimeType}',
+        context: 'shop.notifications',
+      );
     }
   }
 
@@ -66,8 +73,14 @@ class NotificationsRepository {
         nowMs: DateTime.now().millisecondsSinceEpoch,
       );
       return true;
-    } catch (_) {
-      return false; // silent retry next refresh
+    } catch (e) {
+      // N-FIX-13: silent to the UX (rows stay unread; the next refresh
+      // retries) — with a diagnostic code.
+      AdawyLog.warning(
+        'code=shop.notif.mark_read_failed err=${e.runtimeType}',
+        context: 'shop.notifications',
+      );
+      return false;
     }
   }
 

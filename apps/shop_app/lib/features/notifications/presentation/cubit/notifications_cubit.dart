@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:adawy_core/adawy_core.dart' show AdawyLog;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../data/database/app_database.dart';
@@ -25,6 +26,18 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   StreamSubscription<List<NotificationRow>>? _itemsSub;
   StreamSubscription<int>? _unreadSub;
 
+  // N-FIX-14: the two cache watches fire together on every cache write —
+  // two emits (two rebuilds) per write. Each arrival marks its field fresh;
+  // the emit flushes ONLY when BOTH are fresh (any notifications-table
+  // write always invalidates both watches) — one emission per write. No
+  // timers/microtasks: a pending zero-duration timer breaks frozen
+  // FakeAsync harnesses, and a microtask window closes before drift's
+  // event-queued re-selects both land.
+  List<NotificationRow>? _pendingItems;
+  int? _pendingUnread;
+  bool _itemsFresh = false;
+  bool _unreadFresh = false;
+
   NotificationsCubit({
     required this.repository,
     required this.realtime,
@@ -32,11 +45,24 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     required this.resolveToken,
   }) : super(const NotificationsState()) {
     _itemsSub = repository.watchItems().listen((items) {
-      if (!isClosed) emit(state.copyWith(items: items));
+      _pendingItems = items;
+      _itemsFresh = true;
+      _flushIfFresh();
     });
     _unreadSub = repository.watchUnreadCount().listen((n) {
-      if (!isClosed) emit(state.copyWith(unreadCount: n));
+      _pendingUnread = n;
+      _unreadFresh = true;
+      _flushIfFresh();
     });
+  }
+
+  void _flushIfFresh() {
+    if (isClosed || !(_itemsFresh && _unreadFresh)) return;
+    _itemsFresh = false;
+    _unreadFresh = false;
+    emit(
+      state.copyWith(items: _pendingItems, unreadCount: _pendingUnread),
+    );
   }
 
   /// Boot load: the watches above already emitted whatever the cache holds;
@@ -67,9 +93,14 @@ class NotificationsCubit extends Cubit<NotificationsState> {
         return; // signed out / demo gate: fetch-driven only
       }
       await realtime.start(userId: uid, accessToken: token);
-    } catch (_) {
+    } catch (e) {
       // realtime is best-effort  the badge stays sync-driven when the
-      // socket cannot start (offline, auth hiccup).
+      // socket cannot start (offline, auth hiccup). N-FIX-13: the silent
+      // posture keeps, with a diagnostic code.
+      AdawyLog.warning(
+        'code=shop.notif.realtime_start_failed err=${e.runtimeType}',
+        context: 'shop.notifications',
+      );
     }
   }
 
