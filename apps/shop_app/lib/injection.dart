@@ -333,7 +333,12 @@ Future<void> initDI({
       cache: sl<NotificationsCache>(),
     ),
   );
-  sl.registerFactory(
+  // NOTIF N-FIX-1: lazySingleton (was registerFactory) — the factory ×
+  // lazy-realtime-service trap died with the factory: a second resolution's
+  // close() killed the survivor's realtime feed. ONE app-run instance owns
+  // the feed (its documented ownership); app.dart's auth listener re-runs
+  // load() on THIS instance as the post-login catch-up.
+  sl.registerLazySingleton(
     () => NotificationsCubit(
       repository: sl<NotificationsRepository>(),
       realtime: sl<NotificationsRealtimeService>(),

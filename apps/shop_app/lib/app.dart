@@ -110,6 +110,11 @@ class ShopApp extends StatelessWidget {
           if (state.status == AuthStatus.authenticated) {
             unawaited(startFcmRegistration());
             unawaited(_syncSentryUser());
+            // NOTIF N-FIX-1: the badge is deaf until the center opens once —
+            // the boot create ran load() pre-login (signed-out no-op). The
+            // authenticated emit re-runs load() on the SAME lazy instance
+            // (idempotent; the realtime start gate dedupes the feed).
+            unawaited(sl<NotificationsCubit>().load());
           } else if (state.status == AuthStatus.initial) {
             unawaited(stopFcmRegistration());
             clearAdawySentryUser();
