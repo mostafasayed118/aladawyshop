@@ -425,8 +425,10 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
                 path: '/home/about',
                 builder: (_, _) => const AboutPage(),
               ),
-              // CATALOG-UX round 3: barcode scan  pops back with the code string,
-              // which the catalog search field adopts as its text.
+              // CATALOG-UX round 4: barcode scan is a SELF-CONTAINED
+              // SESSION  codes land in the cart inside the scan page
+              // itself; the push adopts nothing back into the catalog
+              // search (catalog_page.dart _scanCode).
               GoRoute(path: '/home/scan', builder: (_, _) => const ScanPage()),
               GoRoute(
                 path: '/home/product/:code',
