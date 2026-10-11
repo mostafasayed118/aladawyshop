@@ -66,9 +66,11 @@ class CatalogCubit extends Cubit<CatalogState> {
   /// loaded shelf when present (instant), a repo hit on the deep-link path
   /// (the cubit may never have loaded). Current row excluded, capped for
   /// the horizontal row.
-  Future<List<Product>> related(String code) async {
-    final p = await byCode(code);
-    if (p == null) return const [];
+  /// FIX-WAVE P-3: the caller passes the ALREADY-resolved row (the detail
+  /// page's own byCode future)  the old (code) signature re-ran byCode
+  /// internally, doubling the DB hit on every detail open. An unknown code
+  /// never reaches here: the page maps its null row to an empty shelf.
+  Future<List<Product>> related(Product p) async {
     final rows = _all.isNotEmpty ? _all : await repo.all();
     return rows
         .where((x) => x.category == p.category && x.code != p.code)

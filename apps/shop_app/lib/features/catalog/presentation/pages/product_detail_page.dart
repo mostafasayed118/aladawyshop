@@ -49,10 +49,16 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   // badge, locale) must not re-fire the query.
   // TASK 34-P5: the row resolves through the shell-scoped CatalogCubit —
   // the page no longer reaches into the service locator directly.
-  late final _product = context.read<CatalogCubit>().byCode(widget.code);
+  late final _cubit = context.read<CatalogCubit>();
+  late final _product = _cubit.byCode(widget.code);
 
   // CATALOG-UX round 2: the same-category row resolves once, same pattern.
-  late final _related = context.read<CatalogCubit>().related(widget.code);
+  // FIX-WAVE P-3: chains off [_product]  the resolved row is REUSED, one
+  // byCode DB hit per detail open (the old call re-ran byCode inside the
+  // cubit). Unknown code  the empty shelf, same as before.
+  late final Future<List<Product>> _related = _product.then(
+    (p) => p == null ? const <Product>[] : _cubit.related(p),
+  );
 
   /// CATALOG-UX round 2: chosen quantity  null until the user touches the
   /// stepper, so a fresh page always opens at the item's B2B floor.
