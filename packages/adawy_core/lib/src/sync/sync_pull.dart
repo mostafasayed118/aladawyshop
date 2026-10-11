@@ -257,20 +257,23 @@ class PullEngine {
   ///
   /// Ties are broken by id, so the cursor is TOTAL even when many rows share
   /// one timestamp  which is the normal case for a bulk seed or bulk update.
-  /// A row without a non-empty String `server_id` is SKIPPED from cursor
-  /// selection (C-AUD-2 last-resort guard: the transports guarantee the
-  /// canonical keys upstream, so this never fires in practice  and the old
-  /// `(r['server_id'] ?? '') as String` let a non-String value throw a raw
-  /// TypeError that escaped the [PullException] contract). A page where
-  /// every row lacks `server_updated_at` yields null and leaves the cursor
-  /// alone (the maxPages guard then trips loudly, never silently).
+  /// A row whose `server_id` is present but NOT a String is SKIPPED from
+  /// cursor selection (C-AUD-2 last-resort guard: the old
+  /// `(r['server_id'] ?? '') as String` let it throw a raw TypeError that
+  /// escaped the [PullException] contract). A MISSING/null id keeps the
+  /// legacy `''` tie-breaker  the products scope's cursor is
+  /// timestamp-only (its records carry no `server_id`), proven by the
+  /// frozen sync_recovery_test. A page where every row lacks
+  /// `server_updated_at` yields null and leaves the cursor alone (the
+  /// maxPages guard then trips loudly, never silently).
   static (int, String)? _pageCursor(List<Map<String, dynamic>> records) {
     (int, String)? best;
     for (final r in records) {
       final ts = r['server_updated_at'];
       if (ts is! num) continue;
-      final id = r['server_id'];
-      if (id is! String || id.isEmpty) continue;
+      final rawId = r['server_id'] as Object?;
+      if (rawId != null && rawId is! String) continue;
+      final id = rawId is String ? rawId : '';
       final candidate = (ts.toInt(), id);
       if (best == null || _isAfter(candidate, best.$1, best.$2)) {
         best = candidate;

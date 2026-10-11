@@ -153,7 +153,9 @@ void main() {
               // Pre-fix this threw a raw TypeError past the PullException
               // contract; now it is skipped from the cursor only.
               const {'server_id': 123, 'server_updated_at': 99},
-              const {'server_updated_at': 98}, // null id: skipped too
+              // A MISSING/null id keeps the legacy '' tie-breaker: the
+              // cursor is timestamp-only for it (products-scope shape).
+              const {'server_updated_at': 98},
             ]);
           }
           return const PullPage([]);
@@ -165,8 +167,10 @@ void main() {
           apply: (records) async => applied.addAll(records),
         );
 
-        expect(report.cursor, 50);
-        expect(await svc.getLastPull('s'), 50);
+        // (99, int) skipped; the max is the null-id row's timestamp-only
+        // (98, ''), not the valid row's (50, 'a').
+        expect(report.cursor, 98);
+        expect(await svc.getLastPull('s'), 98);
         expect(applied.length, 3, reason: 'the guard scopes the cursor only');
       },
     );
