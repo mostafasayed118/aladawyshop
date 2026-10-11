@@ -242,6 +242,13 @@ class AppStrings {
           ('Factory Offline', 'QC & QR work offline and sync later.'),
         ];
 
+  // ONBOARDING-S2c (2026-10-11, append-only): the shared AdawyOnboardingPage's
+  // own chrome labels (adawy_ui). Slide copy stays app-owned — the per-app
+  // `onboardingSlides` extension getters.
+  String get skip => isAr ? 'تخطي' : 'Skip';
+  String get next => isAr ? 'التالي' : 'Next';
+  String get onboardingCta => isAr ? 'ابدأ الآن' : 'Get started';
+
   // ── Ecosystem ──
   String projects(int n) => isAr ? '$n مشروع' : '$n projects';
   String companyRole(String ar, String en) => isAr
