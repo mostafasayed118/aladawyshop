@@ -92,29 +92,16 @@ class _ScanPageState extends State<ScanPage> {
   /// fallback. Feeds the SAME _onCode path (floors, haptics, strip), so a
   /// damaged label behaves exactly like a clean scan. Always available —
   /// the camera being dead must not lock the worker out.
+  ///
+  /// FIX-WAVE P-1: the dialog is a private StatefulWidget that OWNS its
+  /// TextEditingController (disposed in its State.dispose, after the route
+  /// fully unmounts) — the opener-side try/finally dispose would fire at
+  /// pop START, while the exiting TextField still holds the controller
+  /// (the bisect-proven dispose-while-mounted race, edit-sheet lesson).
   Future<void> _manualEntry() async {
-    final controller = TextEditingController();
     final code = await showDialog<String>(
       context: context,
-      builder: (context) {
-        final str = context.str;
-        return AlertDialog(
-          title: Text(str.scanManual),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            textInputAction: TextInputAction.done,
-            decoration: InputDecoration(hintText: str.scanManualHint),
-            onSubmitted: (v) => Navigator.of(context).pop(v),
-          ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(controller.text),
-              child: Text(str.scanManualAdd),
-            ),
-          ],
-        );
-      },
+      builder: (_) => const _ManualEntryDialog(),
     );
     final trimmed = code?.trim() ?? '';
     if (trimmed.isEmpty) return;
@@ -293,10 +280,53 @@ class _ScanPageState extends State<ScanPage> {
                       ],
                     ),
                   ),
-                ),
-          ),
-        ],
+                 ),
+           ),
+         ],
+       ),
+     );
+   }
+ }
+
+/// The manual-entry dialog (P-1): owns its TextEditingController — created
+/// with the State, disposed with it (after the pop transition fully
+/// unmounts the field). Pops the raw text; the opener keeps the trim/
+/// empty-guard/_onCode logic. Visual tree identical to the old inline
+/// AlertDialog.
+class _ManualEntryDialog extends StatefulWidget {
+  const _ManualEntryDialog();
+
+  @override
+  State<_ManualEntryDialog> createState() => _ManualEntryDialogState();
+}
+
+class _ManualEntryDialogState extends State<_ManualEntryDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final str = context.str;
+    return AlertDialog(
+      title: Text(str.scanManual),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textInputAction: TextInputAction.done,
+        decoration: InputDecoration(hintText: str.scanManualHint),
+        onSubmitted: (v) => Navigator.of(context).pop(v),
       ),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: Text(str.scanManualAdd),
+        ),
+      ],
     );
   }
 }
