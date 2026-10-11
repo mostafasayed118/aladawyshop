@@ -46,7 +46,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   final _confirm = TextEditingController();
   int _step = 0;
   bool _busy = false;
-  int _resendLeft = 0;
+  // P1: the 60s countdown ticks through a ValueNotifier — only the resend
+  // button rebuilds per second (ValueListenableBuilder below), never the
+  // whole page.
+  final ValueNotifier<int> _resendLeft = ValueNotifier(0);
   Timer? _resendTimer;
 
   /// ACCOUNT-FULL degradation seam (mirrors AccountPage._tryRepo): a
@@ -67,6 +70,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   @override
   void dispose() {
     _resendTimer?.cancel();
+    _resendLeft.dispose();
     _email.dispose();
     _code.dispose();
     _pass.dispose();
@@ -83,14 +87,15 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   void _startResendCooldown() {
     _resendTimer?.cancel();
-    setState(() => _resendLeft = _resendCooldown.inSeconds);
+    _resendLeft.value = _resendCooldown.inSeconds;
     _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
         return;
       }
-      setState(() => _resendLeft -= 1);
-      if (_resendLeft <= 0) timer.cancel();
+      // Notifier-only update: no setState, the page body never rebuilds.
+      _resendLeft.value = _resendLeft.value - 1;
+      if (_resendLeft.value <= 0) timer.cancel();
     });
   }
 
@@ -300,11 +305,13 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           : Text(str.verifyCode),
     ),
     // Resend: throttled client-side  the button stays disabled for the
-    // whole 60s window and its label counts down.
-    TextButton(
-      onPressed: _busy || _resendLeft > 0 ? null : _sendCode,
-      child: Text(
-        _resendLeft > 0 ? str.resendIn(_resendLeft) : str.resendCode,
+    // whole 60s window and its label counts down. P1: the countdown
+    // rebuilds ONLY this button (ValueListenableBuilder), not the page.
+    ValueListenableBuilder<int>(
+      valueListenable: _resendLeft,
+      builder: (_, left, _) => TextButton(
+        onPressed: _busy || left > 0 ? null : _sendCode,
+        child: Text(left > 0 ? str.resendIn(left) : str.resendCode),
       ),
     ),
   ];
