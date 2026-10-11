@@ -145,7 +145,15 @@ class FcmRegistrationService {
       if (_disposed || !_active) return;
       _refreshSub?.cancel();
       _refreshSub = tokenRefreshStream().listen(_onTokenRefresh);
-      await _register(token);
+      // N-FIX-TAIL: record the token the PLAIN path registered too — stop()
+      // can only unregister what it knows about (the refresh path records
+      // its token in _onTokenRefresh; this path had no setter, so the
+      // initially-registered device row was never deleted on sign-out).
+      // Exact guard semantics kept: set ONLY when _register actually
+      // succeeded (every failure exit reports false).
+      if (await _register(token)) {
+        _registeredToken = token;
+      }
     } catch (e) {
       _active = false;
       // Init/permission/token failures: the device simply stays unknown to
@@ -208,12 +216,16 @@ class FcmRegistrationService {
     await _register(token);
   }
 
-  Future<void> _register(String token) async {
+  /// Registers via the transport. Returns whether the registration actually
+  /// SUCCEEDED (N-FIX-TAIL: the caller records [_registeredToken] only on
+  /// true — every guard/failure exit below reports false; the refresh path
+  /// keeps its own pre-set semantics).
+  Future<bool> _register(String token) async {
     // N-FIX-5: a stop() racing this register must never re-register a
     // signed-out device — guard at the top AND after the token resolve.
-    if (_disposed || !_active) return;
+    if (_disposed || !_active) return false;
     final jwt = await resolveToken();
-    if (_disposed || !_active) return;
+    if (_disposed || !_active) return false;
     if (jwt == null || jwt.isEmpty) {
       // Session evaporated between the guard and here (logout race) —
       // registering would write an ownerless row; skip silently.
@@ -221,7 +233,7 @@ class FcmRegistrationService {
         'code=shop.fcm.no_jwt_at_register  registration skipped',
         context: 'shop.fcm_registration',
       );
-      return;
+      return false;
     }
     _registeredJwt = jwt;
     // 2C-4 per-device tray-title language: device locale decides  any
@@ -248,6 +260,8 @@ class FcmRegistrationService {
         'retries',
         context: 'shop.fcm_registration',
       );
+      return false;
     }
+    return true;
   }
 }
