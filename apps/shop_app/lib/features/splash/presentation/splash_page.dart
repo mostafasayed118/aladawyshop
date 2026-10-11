@@ -194,7 +194,7 @@ class _SplashOverlayState extends State<SplashOverlay>
       curve: Curves.easeOut,
     ),
   );
-  late final CurvedAnimation _ruleScale = CurvedAnimation(
+  late final CurvedAnimation _ruleScaleCurve = CurvedAnimation(
     parent: _controller,
     curve: Interval(
       _tRuleInMs / _tTotalMs,
@@ -202,6 +202,11 @@ class _SplashOverlayState extends State<SplashOverlay>
       curve: Curves.easeOutCubic,
     ),
   );
+  // SPLASH-LAG (P2): the underline rule's AnimatedBuilder rode the same
+  // per-tick churn (its Interval clamps the value to 0.0 outside the
+  // window)  gated to its window (full-wipe 1230-1490ms, continuity
+  // 200-500ms); the lockup part files consume the gated track verbatim.
+  late final Animation<double> _ruleScale = _GatedAnimation(_ruleScaleCurve);
   late final CurvedAnimation _exitCurve = CurvedAnimation(
     parent: _controller,
     curve: Interval(_tExitInMs / _tTotalMs, 1, curve: Curves.easeOut),
@@ -293,7 +298,7 @@ class _SplashOverlayState extends State<SplashOverlay>
       ..dispose();
     _markWipe.dispose();
     _markLineFade.dispose();
-    _ruleScale.dispose();
+    _ruleScaleCurve.dispose();
     _exitCurve.dispose();
     _reducedFadeCurve.dispose();
     super.dispose();
