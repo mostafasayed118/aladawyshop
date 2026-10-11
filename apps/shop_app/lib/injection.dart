@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:adawy_auth/adawy_auth.dart';
@@ -319,12 +320,19 @@ Future<void> initDI({
       // NOTIF N-FIX-2: the socket's ONLY error surface is this constructor
       // callback (a final field in core — no setter or start() param the app
       // can reach) — a channelError/timedOut killed the feed silently for
-      // the whole process. Diagnostic wiring only; the bounded resubscribe
-      // needs a core API (CORE-BLOCKED, owner item).
-      onSubscriptionError: (error) => AdawyLog.warning(
-        'code=shop.notif.realtime_error err=${error.runtimeType}',
-        context: 'shop.notifications',
-      ),
+      // the whole process. C-FIX-8 completes the app half of N-AUD-2: after
+      // the log, ONE bounded resubscribe with a FRESH member JWT (a
+      // retained token may be the expired one that caused the error). One
+      // attempt per error event, no retry loops; the whole trigger is
+      // guarded — the callback can theoretically fire before the service is
+      // constructed, and a failed attempt logs and drops.
+      onSubscriptionError: (error) {
+        AdawyLog.warning(
+          'code=shop.notif.realtime_error err=${error.runtimeType}',
+          context: 'shop.notifications',
+        );
+        unawaited(_resubscribeOnRealtimeError());
+      },
     ),
   );
   sl.registerLazySingleton(() => NotificationsCache(sl<AppDatabase>()));
@@ -421,6 +429,26 @@ Future<void> initDI({
 Future<File> _dbFile() async {
   final dir = await getApplicationDocumentsDirectory();
   return File('${dir.path}/shop_sync.db');
+}
+
+/// C-FIX-8 (N-AUD-2 app half): the bounded realtime-error recovery  ONE
+/// resubscribe attempt per error event, with a FRESH member JWT (the
+/// retained `_lastToken` may be the expired one that caused the error).
+/// Guarded end to end: a null JWT (signed out / demo-gated / storage
+/// failure) drops silently, and any throw (the service resolution included
+/// — the callback can theoretically fire before it is constructed) logs and
+/// drops. No retry loops; the next error event gets one more attempt.
+Future<void> _resubscribeOnRealtimeError() async {
+  try {
+    final token = await sl<ShopAuthUid>().memberJwt();
+    if (token == null) return;
+    await sl<NotificationsRealtimeService>().resubscribe(accessToken: token);
+  } catch (e) {
+    AdawyLog.warning(
+      'code=shop.notif.resubscribe_failed err=${e.runtimeType}',
+      context: 'shop.notifications',
+    );
+  }
 }
 
 /// AUTH-CYCLE G2→G1 bridge (2026-10-08): the auth interceptor is constructed
