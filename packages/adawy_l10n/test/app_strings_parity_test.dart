@@ -656,6 +656,13 @@ const _pinnedShopGetters = <String>{
   'quoteSentQueued',
   'quoteShareCover',
   'quoteTitle',
+  // TIPS-2 RATING (2026-10-11): 5 rating pre-screen getters joined,
+  // owner-granted append-only pin bump (180 -> 185, see _pinnedCountShop).
+  'ratingPromptTitle',
+  'ratingPromptBody',
+  'ratingPromptYes',
+  'ratingPromptLater',
+  'ratingPromptNever',
   'recentSearches',
   'relatedTitle',
   'reorder',
@@ -771,7 +778,9 @@ const _pinnedCountPrint = 90;
 // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
 // ONBOARDING-S2c (2026-10-11): 179 -> 180  onboardingSlides joined
 // (cold-entry copy), owner-granted append-only pin bump.
-const _pinnedCountShop = 180;
+// TIPS-2 RATING (2026-10-11): 180 -> 185  5 rating pre-screen getters
+// joined, owner-granted append-only pin bump (see _pinnedShopGetters).
+const _pinnedCountShop = 185;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -2046,6 +2055,18 @@ String _invoke(AppStrings s, String name) {
       return s.quoteShareCover;
     case 'quoteTitle':
       return s.quoteTitle;
+    // TIPS-2 RATING (2026-10-11): the 5 joined getters below,
+    // owner-granted append-only pin bump.
+    case 'ratingPromptTitle':
+      return s.ratingPromptTitle;
+    case 'ratingPromptBody':
+      return s.ratingPromptBody;
+    case 'ratingPromptYes':
+      return s.ratingPromptYes;
+    case 'ratingPromptLater':
+      return s.ratingPromptLater;
+    case 'ratingPromptNever':
+      return s.ratingPromptNever;
     case 'recentSearches':
       return s.recentSearches;
     case 'relatedTitle':

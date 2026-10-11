@@ -11,6 +11,9 @@ import 'package:uuid/uuid.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/features/rating/data/rating_prefs.dart';
+import 'package:shop_app/features/rating/presentation/rating_prompt_card.dart';
+import 'package:shop_app/features/rating/review_prompter.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'package:shop_app/shared/utils/bidi_isolate.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
@@ -53,7 +56,12 @@ class CheckoutPage extends StatefulWidget {
   /// via GetIt; tests inject fakes.
   final OutboxService? outboxService;
 
-  const CheckoutPage({super.key, this.outboxService});
+  /// TIPS-2 seam (same house precedent): the native-review prompter  the
+  /// real impl is plugin-backed and lives ONLY behind this seam; tests
+  /// never construct it.
+  final ReviewPrompter? reviewPrompter;
+
+  const CheckoutPage({super.key, this.outboxService, this.reviewPrompter});
 
   @override
   State<CheckoutPage> createState() => _CheckoutPageState();
@@ -93,6 +101,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
   /// B4b-3 seam: a constructor-passed instance ALWAYS wins (test fakes),
   /// otherwise resolve via GetIt (production).
   OutboxService get _outbox => widget.outboxService ?? sl<OutboxService>();
+
+  /// TIPS-2 seam: same shape as [_outbox]  constructor fake wins in tests,
+  /// GetIt resolves the real impl in production.
+  ReviewPrompter get _reviewPrompter =>
+      widget.reviewPrompter ?? sl<ReviewPrompter>();
 
   @override
   void initState() {
@@ -243,6 +256,25 @@ class _CheckoutPageState extends State<CheckoutPage> {
               'phone': ?customerPhone,
             },
           ).toString(),
+        );
+        // TIPS-2: the quote-submit SUCCESS state is entered (the thank-you
+        // landing  the only auto-entered success state; the queued branch
+        // above deliberately keeps the snackbar, TASK 33-S2 honesty). The
+        // dialog is shown AFTER the push so it lands over the thank-you
+        // page, never under it. Fire-and-forget: the submit handoff is
+        // already done  the coordinator persists the incremented count
+        // FIRST, then decides, then shows.
+        const prefs = RatingPrefs();
+        unawaited(
+          maybePromptRating(
+            context,
+            prompter: _reviewPrompter,
+            readSuccessCount: prefs.readSuccessCount,
+            writeSuccessCount: prefs.writeSuccessCount,
+            readGateState: prefs.readGateState,
+            writeLastAskedAt: prefs.writeLastAskedAt,
+            writeNeverAsk: prefs.writeNeverAsk,
+          ),
         );
       }
     } on QuoteVanishedException catch (e) {

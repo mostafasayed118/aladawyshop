@@ -21,6 +21,7 @@ import 'data/repositories/quote_pull_applier.dart';
 import 'data/database/seed.dart';
 import 'features/quote/presentation/cubit/cart_cubit.dart';
 import 'features/quote/services/coupon_catalog.dart';
+import 'features/rating/review_prompter.dart';
 import 'features/notifications/data/fcm_registration_service.dart';
 import 'features/notifications/data/fcm_token_transport.dart';
 import 'features/notifications/data/notifications_cache.dart';
@@ -268,6 +269,11 @@ Future<void> initDI({
       couponCatalog: sl<DioCouponCatalog>().fetch,
     ),
   );
+  // TIPS-2: the rating pre-screen's native-review seam  the ONLY
+  // construction site of the real in_app_review impl (plugin-backed code
+  // behind an injectable seam; tests never construct it, they fake
+  // [ReviewPrompter] outright).
+  sl.registerLazySingleton<ReviewPrompter>(() => InAppReviewPrompter());
   // NOTIF N-DATA: the notifications data layer  PostgREST sync + RPC read
   // receipt + Drift cache mirror + realtime feed (live badge without
   // polling). Socket/config from the SAME SupabaseConfig every other

@@ -526,6 +526,17 @@ extension ShopStrings on AppStrings {
       ? 'طلبي من العدوي شوب  رقم الطلب $orderNo'
       : 'My Aladawy Shop order  order number $orderNo';
 
+  // ── TIPS-2 RATING (append-only, PM grant 2026-10-11): the in-app rating
+  // pre-screen over the quote-submit success state. 5 getters, shop pin
+  // bump 180 -> 185 (see the parity net's _pinnedCountShop).
+  String get ratingPromptTitle =>
+      isAr ? 'تحب تقيّم التطبيق؟' : 'Enjoying the app?';
+  String get ratingPromptBody =>
+      isAr ? 'تقييمك بيساعدنا نطور خدمة العدوي' : 'Your rating helps us improve AlAdawy';
+  String get ratingPromptYes => isAr ? 'قيّم الآن' : 'Rate now';
+  String get ratingPromptLater => isAr ? 'مش الآن' : 'Later';
+  String get ratingPromptNever => isAr ? 'مش هقيّم' : 'No thanks';
+
   // ── SHOP-F2 ABOUT (append-only, handoff README §9-13) ──
   // Copy mined verbatim from the handoff l10n/strings-en-ar.json (entries
   // 6/20/101-118). aboutNav doubles as the account-hub entry label
