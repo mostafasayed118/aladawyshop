@@ -269,7 +269,18 @@ class _QuotePageState extends State<QuotePage> {
   Future<void> _previewPdf(CartCubit cart, bool wholesale) async {
     final bytes = await _buildPdf(cart, wholesale);
     if (bytes == null || !mounted) return;
-    await Printing.layoutPdf(onLayout: (_) async => bytes);
+    // Q-FIX-8: the preview sheet itself can throw (plugin absent/failed) —
+    // the pdfShareFail snackbar mirrors the receipt's share-path feedback
+    // instead of an unhandled zone error.
+    try {
+      await Printing.layoutPdf(onLayout: (_) async => bytes);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.str.pdfShareFail)));
+      }
+    }
   }
 
   /// Shares the quote PDF via the system share sheet (WhatsApp included).

@@ -149,7 +149,18 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
       ).showSnackBar(SnackBar(content: Text(context.str.pdfShareFail)));
       return;
     }
-    await Printing.layoutPdf(onLayout: (_) async => bytes);
+    // Q-FIX-8: the preview sheet itself can throw (plugin absent/failed) —
+    // mirror the share path's failure feedback instead of an unhandled zone
+    // error. The busy flag above is already reset.
+    try {
+      await Printing.layoutPdf(onLayout: (_) async => bytes);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.str.pdfShareFail)));
+      }
+    }
   }
 
   /// Round 7: file-writing + the share sheet live in the shared helper.
@@ -181,18 +192,33 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
   Future<void> _retry() async {
     if (_retrying) return;
     setState(() => _retrying = true);
-    await context.read<SyncCubit>().retryFailed();
-    if (!mounted) return;
-    final fresh = await resolveQuoteSyncState(
-      _database,
-      _company,
-      widget.quoteId,
-    );
-    if (!mounted) return;
-    setState(() {
-      _retrying = false;
+    try {
+      await context.read<SyncCubit>().retryFailed();
+      if (!mounted) return;
+      final fresh = await resolveQuoteSyncState(
+        _database,
+        _company,
+        widget.quoteId,
+      );
+      if (!mounted) return;
       _syncOverride = fresh;
-    });
+    } catch (e, s) {
+      // Q-FIX-7: a failed attempt surfaces the house generic error line
+      // (no new strings  l10n frozen); _syncOverride stays unset so the
+      // badge keeps the outbox row's own truth.
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(appErrorMessage(e, stack: s))),
+        );
+      }
+    } finally {
+      // Q-FIX-7: `_retrying` ALWAYS resets  success, failure and the
+      // mounted-skips all land here (a throw used to strand the flag true
+      // and permanently hide the retry button).
+      if (mounted) {
+        setState(() => _retrying = false);
+      }
+    }
   }
 
   /// B11-6: the quote-level edit sheet (update_quote). Reachable ONLY from a
@@ -212,15 +238,29 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
       ),
     );
     if (saved == null || !mounted) return;
-    await _quoteService.updateQuote(
-      quoteId: quote.id,
-      customerName: saved.name.trim().isEmpty ? null : saved.name.trim(),
-      customerPhone: saved.phone.trim().isEmpty ? null : saved.phone.trim(),
-      deliveryAddress: saved.address.trim().isEmpty
-          ? null
-          : saved.address.trim(),
-      deliverySlot: saved.slot.trim().isEmpty ? null : saved.slot.trim(),
-    );
+    try {
+      await _quoteService.updateQuote(
+        quoteId: quote.id,
+        customerName: saved.name.trim().isEmpty ? null : saved.name.trim(),
+        customerPhone: saved.phone.trim().isEmpty ? null : saved.phone.trim(),
+        deliveryAddress: saved.address.trim().isEmpty
+            ? null
+            : saved.address.trim(),
+        deliverySlot: saved.slot.trim().isEmpty ? null : saved.slot.trim(),
+      );
+    } catch (e, s) {
+      // Q-FIX-6: the update is transactional  a throw wrote NOTHING, so the
+      // quote row (and its edit CTA) is intact for a retry; the failure
+      // surfaces via the house generic error line instead of an unhandled
+      // zone error (no new strings  l10n frozen). The queued snackbar +
+      // reload below stay success-only.
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(appErrorMessage(e, stack: s))),
+        );
+      }
+      return;
+    }
     // SYNC-LIVE-HARDEN commit 2: the edit path uses the SAME trigger-4
     // debounce as the submit path (quote_page.dart _send)  without this the
     // update_quote row waited for the next UNRELATED trigger.
