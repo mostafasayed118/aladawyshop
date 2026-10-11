@@ -202,13 +202,22 @@ class _SplashOverlayState extends State<SplashOverlay>
       curve: Curves.easeOutCubic,
     ),
   );
-  late final CurvedAnimation _exit = CurvedAnimation(
+  late final CurvedAnimation _exitCurve = CurvedAnimation(
     parent: _controller,
     curve: Interval(_tExitInMs / _tTotalMs, 1, curve: Curves.easeOut),
   );
-  late final CurvedAnimation _reducedFade = CurvedAnimation(
+  // SPLASH-LAG (P1): the exit tracks are VALUE-GATED  a CurvedAnimation
+  // re-fires its listeners on EVERY parent-controller tick even while its
+  // Interval clamps the value (the exit track sat at 0.0 for the whole
+  // 1600ms lead-in), so the exit subtree rebuilt every frame of the 1800ms
+  // pass. Gated, it rebuilds only while the curved value actually moves.
+  late final Animation<double> _exit = _GatedAnimation(_exitCurve);
+  late final CurvedAnimation _reducedFadeCurve = CurvedAnimation(
     parent: _controller,
     curve: Interval(0, _reducedFadeMs / _reducedTotalMs, curve: Curves.easeOut),
+  );
+  late final Animation<double> _reducedFade = _GatedAnimation(
+    _reducedFadeCurve,
   );
 
   // SPLASH-LAG: pre-derived 1→0 opacity tracks  FadeTransition reads these
@@ -285,8 +294,8 @@ class _SplashOverlayState extends State<SplashOverlay>
     _markWipe.dispose();
     _markLineFade.dispose();
     _ruleScale.dispose();
-    _exit.dispose();
-    _reducedFade.dispose();
+    _exitCurve.dispose();
+    _reducedFadeCurve.dispose();
     super.dispose();
   }
 
@@ -390,4 +399,52 @@ class _SplashOverlayState extends State<SplashOverlay>
       ),
     );
   }
+}
+
+/// SPLASH-LAG (P1): an Animation proxy that re-fires its value listeners
+/// ONLY when the wrapped animation's value actually changes, and forwards
+/// status changes verbatim. A CurvedAnimation re-notifies on EVERY parent
+/// tick even while its Interval holds the value constant  exactly the
+/// churn the splash's per-tick builders must not pay outside their window.
+/// Attached to the parent curve lazily (SDK proxy pattern): only while
+/// somebody is listening, so it needs no dispose of its own.
+class _GatedAnimation extends Animation<double>
+    with
+        AnimationLazyListenerMixin,
+        AnimationLocalListenersMixin,
+        AnimationLocalStatusListenersMixin {
+  _GatedAnimation(Animation<double> parent) {
+    _parent = parent;
+    _lastValue = parent.value;
+  }
+
+  late final Animation<double> _parent;
+  late double _lastValue;
+
+  @override
+  double get value => _parent.value;
+
+  @override
+  AnimationStatus get status => _parent.status;
+
+  @override
+  void didStartListening() {
+    _parent.addListener(_onParentTick);
+    _parent.addStatusListener(_onParentStatus);
+  }
+
+  @override
+  void didStopListening() {
+    _parent.removeListener(_onParentTick);
+    _parent.removeStatusListener(_onParentStatus);
+  }
+
+  void _onParentTick() {
+    final value = _parent.value;
+    if (value == _lastValue) return;
+    _lastValue = value;
+    notifyListeners();
+  }
+
+  void _onParentStatus(AnimationStatus status) => notifyStatusListeners(status);
 }
