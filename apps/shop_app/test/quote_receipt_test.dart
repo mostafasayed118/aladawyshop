@@ -1016,8 +1016,27 @@ void main() {
     await t.pumpWidget(wrap(const QuotesHistoryPage()));
     await t.pumpAndSettle();
 
+    // Q-FIX-15 GRANT (owner-approved, mechanism-only): the CSV build moved
+    // behind a compute() seam (real Isolate.run)  its result port needs
+    // REAL async, FakeAsync's pump never delivers it. The single-wrap shape
+    // (whole chain inside one runAsync) exits early: runAsync's
+    // pumpAndSettle returns before the isolate lands. The house shape is
+    // the SAME FILE's PDF-share poll (:354-364  "bounded real-time poll,
+    // never a fixed delay"): the original tap / pumpAndSettle / expect
+    // lines below are byte-identical and undeleted; the bounded poll rides
+    // runAsync between them.
     await t.tap(find.byTooltip(str.exportCsv));
     await t.pumpAndSettle();
+    for (
+      var i = 0;
+      i < 40 && find.text(str.exportCsvFail).evaluate().isEmpty;
+      i++
+    ) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await t.pumpAndSettle();
+    }
     expect(find.text(str.exportCsvFail), findsOneWidget);
   });
 

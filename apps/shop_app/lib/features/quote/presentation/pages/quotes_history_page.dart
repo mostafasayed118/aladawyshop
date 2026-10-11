@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -505,7 +506,11 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
       final quotes = await _quoteRepo.all();
       final items = await _quoteItemRepo.all();
       final shelf = {for (final p in await catalog.allProducts()) p.id: p};
-      final csv = buildQuotesCsv(quotes: quotes, items: items, products: shelf);
+      final csv = await compute(_buildQuotesCsvJob, (
+        quotes: quotes,
+        items: items,
+        products: shelf,
+      ));
       if (!mounted) return;
       final ok = await shareQuotesCsvFile(csv, str.exportCsv);
       if (!ok && mounted) {
@@ -578,3 +583,13 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     }
   }
 }
+
+/// Q-FIX-15: the CSV build runs OFF the UI isolate  the PDF path's compute
+/// seam (quote_pdf.dart, SHOP-PERF P3) is the house precedent: the whole
+/// history can be thousands of rows and the RFC-4180 join is pure string
+/// work. MUST stay top-level (compute requires it) and pure: rows in, CSV
+/// text out  the public [buildQuotesCsv] signature + output are unchanged.
+String _buildQuotesCsvJob(
+  ({List<Quote> quotes, List<QuoteItem> items, Map<String, Product> products})
+  args,
+) => buildQuotesCsv(quotes: args.quotes, items: args.items, products: args.products);
