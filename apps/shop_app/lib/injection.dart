@@ -283,6 +283,7 @@ Future<void> initDI({
   // launcher is the Android store channel (MainActivity.kt). The gate is an
   // app-lifetime singleton: its ValueNotifier outlives home remounts and
   // load() is single-shot per app start.
+  // Android-only emission (Platform.isAndroid, FCM precedent).
   sl.registerLazySingleton<MinVersionTransport>(
     () => DioMinVersionTransport(
       dio: sl<Dio>(),
@@ -292,7 +293,11 @@ Future<void> initDI({
   );
   sl.registerLazySingleton<UpdateLauncher>(() => const PlatformUpdateLauncher());
   sl.registerLazySingleton(
-    () => VersionGate(transport: sl<MinVersionTransport>(), launcher: sl<UpdateLauncher>()),
+    () => VersionGate(
+      transport: sl<MinVersionTransport>(),
+      launcher: sl<UpdateLauncher>(),
+      isAndroid: Platform.isAndroid,
+    ),
   );
   // NOTIF N-DATA: the notifications data layer  PostgREST sync + RPC read
   // receipt + Drift cache mirror + realtime feed (live badge without

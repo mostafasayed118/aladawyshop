@@ -22,6 +22,7 @@ class VersionGate {
   VersionGate({
     required this.transport,
     required this.launcher,
+    required this.isAndroid,
     this.localVersion = kShopAppVersion,
   });
 
@@ -29,6 +30,9 @@ class VersionGate {
 
   /// The store-page launcher (Android-only posture; iOS deferred).
   final UpdateLauncher launcher;
+
+  /// True on Android, the ONLY platform with a store handler (market://).
+  final bool isAndroid;
 
   /// The LOCAL side of the comparison (the code constant).
   final String localVersion;
@@ -50,6 +54,8 @@ class VersionGate {
   Future<void> load() async {
     if (_loadStarted) return; // ONCE per app start
     _loadStarted = true;
+    // Android-only: no store handler off Android (FCM precedent: fcm_registration_service.dart:76).
+    if (!isAndroid) return;
     final row = await transport.fetchShopMinVersion();
     if (row == null) return;
     if (compareSemver(localVersion, row.minVersion) >= 0) return;

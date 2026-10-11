@@ -126,6 +126,7 @@ void main() {
         transport: FakeMinVersionTransport()
           ..row = (minVersion: '1.1.0', hard: false),
         launcher: FakeUpdateLauncher(),
+        isAndroid: true,
       );
       await gate.load(); // the fake resolves immediately
       await tester.pumpWidget(bannerHarness(gate));
@@ -141,6 +142,7 @@ void main() {
       final idle = VersionGate(
         transport: FakeMinVersionTransport(),
         launcher: launcher,
+        isAndroid: true,
       );
       await idle.load(); // null row -> idle
       await tester.pumpWidget(bannerHarness(idle));
@@ -151,6 +153,7 @@ void main() {
         transport: FakeMinVersionTransport()
           ..row = (minVersion: '1.1.0', hard: true),
         launcher: launcher,
+        isAndroid: true,
       );
       await hard.load();
       await tester.pumpWidget(bannerHarness(hard));
@@ -166,6 +169,7 @@ void main() {
         transport: FakeMinVersionTransport()
           ..row = (minVersion: '1.1.0', hard: false),
         launcher: launcher,
+        isAndroid: true,
       );
       await gate.load();
       await tester.pumpWidget(bannerHarness(gate));
@@ -184,6 +188,7 @@ void main() {
         transport: FakeMinVersionTransport()
           ..row = (minVersion: '1.1.0', hard: false),
         launcher: launcher,
+        isAndroid: true,
       );
       await gate.load();
       await tester.pumpWidget(bannerHarness(gate));
@@ -202,6 +207,7 @@ void main() {
       final gate = VersionGate(
         transport: FakeMinVersionTransport(),
         launcher: launcher,
+        isAndroid: true,
       );
       await tester.pumpWidget(sheetBodyHarness(gate));
       await pumpSteps(tester);
@@ -218,6 +224,7 @@ void main() {
       final gate = VersionGate(
         transport: FakeMinVersionTransport(),
         launcher: FakeUpdateLauncher(),
+        isAndroid: true,
       );
       await tester.pumpWidget(sheetHost(gate));
       await tester.tap(find.text('GO'));
@@ -251,6 +258,7 @@ void main() {
         transport: FakeMinVersionTransport()
           ..row = (minVersion: '1.1.0', hard: false),
         launcher: launcher,
+        isAndroid: true,
       );
       await tester.pumpWidget(homeHarness(gate, db, supplies));
       await pumpSteps(tester, steps: 5);
@@ -266,6 +274,7 @@ void main() {
         transport: FakeMinVersionTransport()
           ..row = (minVersion: '1.1.0', hard: true),
         launcher: launcher,
+        isAndroid: true,
       );
       await tester.pumpWidget(homeHarness(gate, db, supplies));
       await pumpSteps(tester, steps: 6);
@@ -283,6 +292,7 @@ void main() {
       final gate = VersionGate(
         transport: FakeMinVersionTransport(), // row stays null
         launcher: FakeUpdateLauncher(),
+        isAndroid: true,
       );
       await tester.pumpWidget(homeHarness(gate, db, supplies));
       await pumpSteps(tester, steps: 5);

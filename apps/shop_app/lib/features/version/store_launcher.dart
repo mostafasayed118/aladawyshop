@@ -23,6 +23,7 @@ class PlatformUpdateLauncher implements UpdateLauncher {
   void openStorePage() {
     // Fire-and-forget: the app hands off to the store and backgrounds; a
     // channel error (no handler / engine tear-down) must not crash the UI.
-    unawaited(_channel.invokeMethod<void>('openStore'));
+    // Best-effort: a missing handler must never become an unhandled zone error.
+    unawaited(_channel.invokeMethod<void>('openStore').onError((_, _) {}));
   }
 }

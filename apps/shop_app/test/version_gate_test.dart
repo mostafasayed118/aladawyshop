@@ -60,6 +60,7 @@ VersionGate gateFor(FakeMinVersionTransport t, {String local = '1.0.0'}) =>
     VersionGate(
       transport: t,
       launcher: FakeUpdateLauncher(),
+      isAndroid: true,
       localVersion: local,
     );
 
@@ -266,6 +267,20 @@ void main() {
       gate.dispose();
     });
 
+    test('off-Android: hard row does NOT emit (suppressed off Android)',
+        () async {
+      final t = FakeMinVersionTransport()
+        ..row = (minVersion: '1.1.0', hard: true);
+      final gate = VersionGate(
+        transport: t,
+        launcher: FakeUpdateLauncher(),
+        isAndroid: false,
+      );
+      await gate.load();
+      expect(gate.state.value, VersionGateState.idle);
+      gate.dispose();
+    });
+
     test('dismissSoft: soft -> idle; hard NEVER dismisses; idle untouched',
         () async {
       final soft = FakeMinVersionTransport()
@@ -295,6 +310,7 @@ void main() {
       final gate = VersionGate(
         transport: FakeMinVersionTransport(),
         launcher: launcher,
+        isAndroid: true,
       );
       expect(launcher.calls, 0);
       gate.openStore();
