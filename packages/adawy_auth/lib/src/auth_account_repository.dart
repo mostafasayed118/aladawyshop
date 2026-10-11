@@ -158,9 +158,11 @@ extension AccountRepository on AuthRepository {
       );
     }
     try {
+      // E8: trim both args (step 1 trims its email; a pasted code with
+      // surrounding whitespace must verify the same as a typed one).
       final session = await backend.verifyEmailOtp(
-        email: email,
-        code: code,
+        email: email.trim(),
+        code: code.trim(),
       );
       // E4: a verified reset code persists directly (same bypass class as
       // the passkey grant) — discard any stale held session first so a
