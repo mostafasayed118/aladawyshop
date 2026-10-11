@@ -46,6 +46,29 @@ class _ScanPageState extends State<ScanPage> {
   MobileScannerController get _realController =>
       _controller ??= MobileScannerController();
 
+  /// FIX-WAVE E-2: the camera re-reports the same code on every capture
+  /// while the worker holds the box steady — one deliberate scan, many
+  /// onDetect calls. The last value + timestamp dedupe the repeats: the
+  /// SAME code inside [_scanCooldownMs] is ignored; a different code (or a
+  /// later, deliberate re-scan) always lands. Manual entry stays unguarded
+  /// (a human retyping is deliberate, not a camera repeat).
+  static const int _scanCooldownMs = 800;
+  String? _lastScanValue;
+  DateTime? _lastScanAt;
+
+  void _onCameraCode(String code) {
+    final now = DateTime.now();
+    final last = _lastScanAt;
+    if (code == _lastScanValue &&
+        last != null &&
+        now.difference(last).inMilliseconds < _scanCooldownMs) {
+      return;
+    }
+    _lastScanValue = code;
+    _lastScanAt = now;
+    unawaited(_onCode(code));
+  }
+
   @override
   void dispose() {
     _controller?.dispose();
@@ -238,14 +261,14 @@ class _ScanPageState extends State<ScanPage> {
           ),
           Expanded(
             child:
-                widget.scannerBuilder?.call(_onCode) ??
+                widget.scannerBuilder?.call(_onCameraCode) ??
                 MobileScanner(
                   controller: _realController,
                   onDetect: (capture) {
                     for (final b in capture.barcodes) {
                       final value = b.rawValue;
                       if (value != null && value.trim().isNotEmpty) {
-                        unawaited(_onCode(value.trim()));
+                        _onCameraCode(value.trim());
                         return;
                       }
                     }
