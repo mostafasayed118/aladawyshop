@@ -156,20 +156,35 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     unawaited(_refreshLifecycle());
   }
 
+  /// Q-FIX-14: ONE shared window gate covering BOTH `_refreshLifecycle`'s
+  /// window reload and `_loadEarlier`'s fetch chain  a pull-to-refresh
+  /// during an in-flight earlier-page fetch must not interleave
+  /// `_fetchPage` chains (both advance/derive from the SAME
+  /// `(createdAt, id)` cursor state). CHOICE (of the brief's two options):
+  /// the gated caller NO-OPS  the next pull / scroll-end retries; nothing
+  /// queues behind the in-flight chain.
+  bool _windowBusy = false;
+
   Future<void> _refreshLifecycle() async {
-    await _lifecycle.refreshStatuses();
-    if (!mounted) return;
-    // SHOP-PERF P1: re-derive the CURRENT window depth (one page at open —
-    // the refresh never grows the window the user has scrolled to).
-    final fresh = await _loadWindow(pages: _pagesLoaded);
-    if (!mounted) return;
-    // Pre-completed future: FutureBuilder keeps showing the current list for
-    // the microtask until the swap  no spinner flash. (Block body: setState
-    // forbids a callback that returns a Future  an arrow assignment would.)
-    setState(() {
-      _loadedRows = fresh;
-      _rows = Future<List<_HistoryRow>>.value(fresh);
-    });
+    if (_windowBusy) return;
+    _windowBusy = true;
+    try {
+      await _lifecycle.refreshStatuses();
+      if (!mounted) return;
+      // SHOP-PERF P1: re-derive the CURRENT window depth (one page at open —
+      // the refresh never grows the window the user has scrolled to).
+      final fresh = await _loadWindow(pages: _pagesLoaded);
+      if (!mounted) return;
+      // Pre-completed future: FutureBuilder keeps showing the current list for
+      // the microtask until the swap  no spinner flash. (Block body: setState
+      // forbids a callback that returns a Future  an arrow assignment would.)
+      setState(() {
+        _loadedRows = fresh;
+        _rows = Future<List<_HistoryRow>>.value(fresh);
+      });
+    } finally {
+      _windowBusy = false;
+    }
   }
 
   // TASK 34-P2 (SHOP-PERF P1 revision): ONE windowed page per visit —
@@ -278,11 +293,15 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   /// LOADED window only  full-filter-on-server is deferred; the CSV export
   /// still reads the WHOLE history.
   Future<void> _loadEarlier() async {
-    if (_earlierLoading || !_hasEarlier) return;
+    // Q-FIX-14: the shared gate  a lifecycle refresh holding the window
+    // (or another chain) blocks a second `_fetchPage` chain from racing
+    // the cursor.
+    if (_earlierLoading || !_hasEarlier || _windowBusy) return;
     final beforeTs = _oldestTs;
     final beforeId = _oldestId;
     if (beforeTs == null || beforeId == null) return;
     _earlierLoading = true;
+    _windowBusy = true;
     try {
       final earlier = await _fetchPage(beforeTs: beforeTs, beforeId: beforeId);
       _pagesLoaded++;
@@ -294,8 +313,12 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     } catch (_) {
       // A failed earlier page keeps the current window (parity with the
       // FutureBuilder's empty-on-error read)  the next scroll-end retries.
+      // Q-AUD-15 (PM ruling): the silent catch STAYS  a failure snackbar
+      // needs a getter that does not exist (l10n frozen); recorded as
+      // MISSING LABELS in the wave report.
     } finally {
       _earlierLoading = false;
+      _windowBusy = false;
     }
   }
 
@@ -478,17 +501,31 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     _exportBusy = true;
     final str = context.str;
     final catalog = context.read<CatalogCubit>();
-    final quotes = await _quoteRepo.all();
-    final items = await _quoteItemRepo.all();
-    final shelf = {for (final p in await catalog.allProducts()) p.id: p};
-    final csv = buildQuotesCsv(quotes: quotes, items: items, products: shelf);
-    _exportBusy = false;
-    if (!mounted) return;
-    final ok = await shareQuotesCsvFile(csv, str.exportCsv);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(str.exportCsvFail)));
+    try {
+      final quotes = await _quoteRepo.all();
+      final items = await _quoteItemRepo.all();
+      final shelf = {for (final p in await catalog.allProducts()) p.id: p};
+      final csv = buildQuotesCsv(quotes: quotes, items: items, products: shelf);
+      if (!mounted) return;
+      final ok = await shareQuotesCsvFile(csv, str.exportCsv);
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(str.exportCsvFail)));
+      }
+    } catch (_) {
+      // Q-FIX-12: a failed read/build surfaces the EXISTING exportCsvFail
+      // line (it exists) instead of an unhandled zone error  the retry is
+      // one tap away.
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(str.exportCsvFail)));
+      }
+    } finally {
+      // Q-FIX-12: the busy flag ALWAYS resets (a throw used to strand the
+      // export action dead for the page's lifetime).
+      _exportBusy = false;
     }
   }
 
@@ -503,28 +540,41 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     _shareBusy = true;
     final str = context.str;
     final catalog = context.read<CatalogCubit>();
-    final items = await _quoteItemRepo.byQuote(r.quote.id);
-    final shelf = {for (final p in await catalog.allProducts()) p.id: p};
-    final bytes = await buildQuotePdfFromSnapshot(
-      quote: r.quote,
-      items: items,
-      products: shelf,
-      wholesale: r.wholesale,
-      str: str,
-    );
-    _shareBusy = false;
-    if (!mounted) return;
-    if (bytes == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(str.pdfShareFail)));
-      return;
-    }
-    final ok = await shareQuotePdfFile(bytes, str.quoteShareCover);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(str.pdfShareFail)));
+    try {
+      final items = await _quoteItemRepo.byQuote(r.quote.id);
+      final shelf = {for (final p in await catalog.allProducts()) p.id: p};
+      final bytes = await buildQuotePdfFromSnapshot(
+        quote: r.quote,
+        items: items,
+        products: shelf,
+        wholesale: r.wholesale,
+        str: str,
+      );
+      if (!mounted) return;
+      if (bytes == null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(str.pdfShareFail)));
+        return;
+      }
+      final ok = await shareQuotePdfFile(bytes, str.quoteShareCover);
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(str.pdfShareFail)));
+      }
+    } catch (_) {
+      // Q-FIX-13: a failed read/build surfaces the EXISTING pdfShareFail
+      // line (the row-share copy that fits) instead of an unhandled zone
+      // error.
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(str.pdfShareFail)));
+      }
+    } finally {
+      // Q-FIX-13: the busy flag ALWAYS resets.
+      _shareBusy = false;
     }
   }
 }
