@@ -172,8 +172,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
   /// Governorate + address compose the delivery-address payload home via
   /// the SAME setDelivery mirror the quote footer uses  slot note + fee
   /// ride through unchanged (setDelivery replaces the whole draft).
-  void _mirrorDelivery(CartCubit cart) {
-    final isAr = Directionality.of(context) == TextDirection.rtl;
+  /// Q-FIX-1: the directionality is a CONTEXT read  the submit path
+  /// captures it before its first await and passes it in, so a pop
+  /// mid-submit never touches a dead tree here.
+  void _mirrorDelivery(CartCubit cart, bool isAr) {
     final i = _govIndex;
     final gov = i == null ? null : kEgyptGovernorates[i];
     final addr = _addressCtrl.text.trim();
@@ -189,6 +191,39 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
   }
 
+  /// Q-FIX-2: the SAME keystroke mirror the quote footer's customer fields
+  /// use (quote_footer.dart onSetCustomer → quote_page _setCustomer shape):
+  /// both texts, empty → null, RAW (untrimmed) exactly like the footer  so
+  /// checkout-typed identity survives a pop like quote-page identity (the
+  /// debounced quote-draft save owns persistence; the submit still reads the
+  /// controllers directly, so the payload is unchanged).
+  void _mirrorCustomer(CartCubit cart) {
+    final name = _nameCtrl.text;
+    final phone = _mobileCtrl.text;
+    cart.setCustomer(
+      name: name.isEmpty ? null : name,
+      phone: phone.isEmpty ? null : phone,
+    );
+  }
+
+  /// Q-FIX-3: the address field's UI budget equals the payload budget  the
+  /// submit composes `<governorate><separator><address>` into ONE 280-char
+  /// home, so the typed budget shrinks by the SELECTED governorate's prefix
+  /// (floored at 1 so the field stays usable in any directionality).
+  /// CHOICE (of the brief's two options): per-governorate maxLength  the
+  /// LengthLimitingTextInputFormatter stops the overrun at the keyboard,
+  /// which no inline error can (the text is already past the cap by then).
+  int get _addressMaxLength {
+    final i = _govIndex;
+    if (i == null) return maxDeliveryFieldLength;
+    final isAr = Directionality.of(context) == TextDirection.rtl;
+    final gov = kEgyptGovernorates[i];
+    final prefixLength =
+        '${isAr ? gov.ar : gov.en}${isAr ? '، ' : ', '}'.length;
+    final capped = maxDeliveryFieldLength - prefixLength;
+    return capped > 0 ? capped : 1;
+  }
+
   /// Mounted-safe inline error set (post-await context reads guard here).
   void _fail(String Function() msg) {
     if (!mounted) return;
@@ -197,7 +232,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
   /// THE EXISTING SUBMIT HANDOFF  verbatim mirror of quote_page `_send`
   /// (same call, same payload keys, same choreography, same typed errors).
+  /// Q-FIX-1: mounted guards at every await boundary (pop mid-submit must
+  /// not touch the dead tree) + the directionality captured before the
+  /// first await (the one context read this flow owns).
   Future<void> _placeOrder(CartCubit cart, bool wholesale) async {
+    final isAr = Directionality.of(context) == TextDirection.rtl;
     setState(() {
       _sending = true;
       _error = null;
@@ -206,8 +245,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
       // TASK 33-S2 twin: snapshot the outbox BEFORE the local write —
       // queued/sent stay honest (no "sent" promise while queued/offline).
       final drainedBefore = (await _outbox.pendingCount()) == 0;
+      if (!mounted) return;
       _pendingQuoteId ??= const Uuid().v4();
-      _mirrorDelivery(cart);
+      _mirrorDelivery(cart, isAr);
       // SHOP-F2: captured BEFORE the submit  _clearFields() wipes the
       // controllers below, and the thank-you page's counter-call sentence
       // carries the same values the payload does.
@@ -219,6 +259,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         customerName: customerName,
         customerPhone: customerPhone,
       );
+      if (!mounted) return;
       _pendingQuoteId = null;
       cart.clear();
       _clearFields();
@@ -314,8 +355,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
   }
 
   /// B11-1 twin: the entry controllers reset WITH the cubit's clear() —
-  /// stale texts must not linger.
+  /// stale texts must not linger. Q-FIX-1: early-return when unmounted
+  /// BEFORE any tree/notification work (mirror of quote_page
+  /// `_clearEntryFields` discipline  clearing a disposed controller would
+  /// notify a dead ChangeNotifier).
   void _clearFields() {
+    if (!mounted) return;
     for (final c in _ctrls) {
       c.clear();
     }
@@ -363,12 +408,16 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         style: tt.bodySmall?.copyWith(color: scheme.error),
                       ),
                     ),
+                  // Q-FIX-2: name/phone mirror the identity into the cart on
+                  // every keystroke (the quote footer's onSetCustomer twin) —
+                  // the emit is these two fields' ONLY rebuild driver, same
+                  // as the quote page. Q-FIX-4: no setState here.
                   _CheckoutFieldRow(
                     ctrl: _nameCtrl,
                     label: str.checkoutName,
                     error: _nameError,
                     maxLength: 80,
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (_) => _mirrorCustomer(cubit),
                   ),
                   _CheckoutFieldRow(
                     ctrl: _mobileCtrl,
@@ -377,16 +426,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     maxLength: 16,
                     keyboardType: TextInputType.phone,
                     hint: ltrRun(str.phoneHint),
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (_) => _mirrorCustomer(cubit),
                   ),
                   _CheckoutGovRow(
                     govIndex: _govIndex,
                     onChanged: (i) => setState(() => _govIndex = i),
                   ),
+                  // Q-FIX-3: the address budget shrinks by the selected
+                  // governorate's composed prefix (payload budget = UI budget).
                   _CheckoutFieldRow(
                     ctrl: _addressCtrl,
                     label: str.deliveryAddress,
-                    maxLength: maxDeliveryFieldLength,
+                    maxLength: _addressMaxLength,
                     maxLines: 2,
                     onChanged: (_) => setState(() {}),
                   ),
