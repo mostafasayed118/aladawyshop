@@ -77,6 +77,17 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  /// E2: the single guarded submit for BOTH the keyboard Done action and
+  /// the CTA — a loading cubit or an in-flight passkey ceremony swallows
+  /// the submit, so a double-tap/double-Done can never start a second
+  /// login while one is running.
+  void _guardedLogin() {
+    final cubit = context.read<AuthCubit>();
+    final s = cubit.state;
+    if (s.status == AuthStatus.loading || s.passkeyInFlight) return;
+    cubit.login(_email.text, _pass.text);
+  }
+
   /// SHOP-BRAND mark resolver  brightness picks the caller asset; any null
   /// or unloadable path falls back to the drawn tile (same voice as the bar).
   Widget _brandMark(double size) {
@@ -166,10 +177,7 @@ class _LoginPageState extends State<LoginPage> {
                     controller: _pass,
                     obscureText: _obscure,
                     textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => context.read<AuthCubit>().login(
-                      _email.text,
-                      _pass.text,
-                    ),
+                    onSubmitted: (_) => _guardedLogin(),
                     decoration: InputDecoration(
                       labelText: str.password,
                       prefixIcon: const Icon(Icons.lock_rounded),
@@ -191,10 +199,7 @@ class _LoginPageState extends State<LoginPage> {
                       onPressed: s.status == AuthStatus.loading ||
                               s.passkeyInFlight
                           ? null
-                          : () => context.read<AuthCubit>().login(
-                              _email.text,
-                              _pass.text,
-                            ),
+                          : _guardedLogin,
                       child: s.status == AuthStatus.loading
                           ? const SizedBox(
                               height: 20,
