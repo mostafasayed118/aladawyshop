@@ -585,7 +585,12 @@ void main() {
       expect(pushT.calls, 0);
 
       // Past the 2s window the debounced syncNow drains the outbox.
-      await t.pump(const Duration(seconds: 2));
+      // Stepped pumps totaling the same 2s (boundary-due timer miss fix:
+      // a single pump(2s) sits exactly on the debounce boundary and the
+      // timer never fires; 100 x 20ms steps preserve the total).
+      for (var i = 0; i < 100; i++) {
+        await t.pump(const Duration(milliseconds: 20));
+      }
       await t.pump();
       await t.pump(const Duration(milliseconds: 100));
       expect(pushT.calls, 1);

@@ -46,6 +46,7 @@ void main() {
     t,
   ) async {
     final controller = TextEditingController();
+    addTearDown(controller.dispose);
     await t.pumpWidget(harness(field(controller)));
     expect(find.text(en.couponCode), findsOneWidget);
 
@@ -58,6 +59,7 @@ void main() {
     t,
   ) async {
     final controller = TextEditingController(text: '  WELCOME10 ');
+    addTearDown(controller.dispose);
     await t.pumpWidget(harness(field(controller)));
 
     await t.tap(find.byIcon(Icons.check_rounded));
@@ -67,6 +69,7 @@ void main() {
 
   testWidgets('keyboard done action submits too', (t) async {
     final controller = TextEditingController(text: 'SAVE5');
+    addTearDown(controller.dispose);
     await t.pumpWidget(harness(field(controller)));
 
     // The done action targets the FOCUSED editable  focus the field first.
@@ -79,9 +82,11 @@ void main() {
 
   testWidgets('invalid status shows couponInvalid in scheme.error', (t) async {
     final scheme = ThemeData.light().colorScheme;
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
     await t.pumpWidget(
       harness(
-        field(TextEditingController(), status: CouponFieldStatus.invalid),
+        field(controller, status: CouponFieldStatus.invalid),
         theme: ThemeData.light(),
       ),
     );
@@ -96,9 +101,11 @@ void main() {
     t,
   ) async {
     final scheme = ThemeData.light().colorScheme;
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
     await t.pumpWidget(
       harness(
-        field(TextEditingController(), status: CouponFieldStatus.applied),
+        field(controller, status: CouponFieldStatus.applied),
         theme: ThemeData.light(),
       ),
     );
@@ -110,13 +117,16 @@ void main() {
   });
 
   testWidgets('status none shows neither feedback line', (t) async {
-    await t.pumpWidget(harness(field(TextEditingController())));
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await t.pumpWidget(harness(field(controller)));
     expect(find.text(en.couponApplied), findsNothing);
     expect(find.text(en.couponInvalid), findsNothing);
   });
 
   testWidgets('disabled field neither fires nor applies', (t) async {
     final controller = TextEditingController(text: 'WELCOME10');
+    addTearDown(controller.dispose);
     await t.pumpWidget(harness(field(controller, enabled: false)));
 
     // Disabled = the apply IconButton is structurally off (IgnorePointer
@@ -127,9 +137,11 @@ void main() {
   });
 
   testWidgets('AR locale renders the AR strings', (t) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
     await t.pumpWidget(
       harness(
-        field(TextEditingController(), status: CouponFieldStatus.applied),
+        field(controller, status: CouponFieldStatus.applied),
         locale: const Locale('ar'),
       ),
     );
