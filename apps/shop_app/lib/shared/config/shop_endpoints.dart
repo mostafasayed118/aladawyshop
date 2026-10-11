@@ -34,6 +34,11 @@ class ShopEndpoints {
   /// user_id hard-pinned inside).
   final String notificationsMarkReadPath;
 
+  /// PostgREST table path for the server-declared minimum version
+  /// (TIPS-4 force-update — anon-readable RLS read; the gate's
+  /// `DioMinVersionTransport` is the only consumer).
+  final String minVersionsPath;
+
   const ShopEndpoints({
     required this.baseUrl,
     required this.pushPath,
@@ -44,6 +49,7 @@ class ShopEndpoints {
     this.notificationsPath = '/rest/v1/notifications',
     this.notificationsMarkReadPath =
         '/rest/v1/rpc/mark_notifications_read',
+    this.minVersionsPath = '/rest/v1/app_min_versions',
   });
 
   /// Live Supabase endpoints for the given project base URL. The anon key

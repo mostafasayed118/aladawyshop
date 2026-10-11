@@ -22,6 +22,9 @@ import 'data/database/seed.dart';
 import 'features/quote/presentation/cubit/cart_cubit.dart';
 import 'features/quote/services/coupon_catalog.dart';
 import 'features/rating/review_prompter.dart';
+import 'features/version/data/min_version_transport.dart';
+import 'features/version/store_launcher.dart';
+import 'features/version/version_gate.dart';
 import 'features/notifications/data/fcm_registration_service.dart';
 import 'features/notifications/data/fcm_token_transport.dart';
 import 'features/notifications/data/notifications_cache.dart';
@@ -274,6 +277,23 @@ Future<void> initDI({
   // behind an injectable seam; tests never construct it, they fake
   // [ReviewPrompter] outright).
   sl.registerLazySingleton<ReviewPrompter>(() => InAppReviewPrompter());
+  // TIPS-4 force-update: the server-driven minimum-version gate. The read
+  // mirrors the notifications transport (same shared Dio; ANON posture —
+  // apikey only, the app_min_versions RLS opens SELECT to anon) and the
+  // launcher is the Android store channel (MainActivity.kt). The gate is an
+  // app-lifetime singleton: its ValueNotifier outlives home remounts and
+  // load() is single-shot per app start.
+  sl.registerLazySingleton<MinVersionTransport>(
+    () => DioMinVersionTransport(
+      dio: sl<Dio>(),
+      endpoint: sl<ShopEndpoints>().minVersionsPath,
+      anonKey: sl<SupabaseConfig>().anonKey,
+    ),
+  );
+  sl.registerLazySingleton<UpdateLauncher>(() => const PlatformUpdateLauncher());
+  sl.registerLazySingleton(
+    () => VersionGate(transport: sl<MinVersionTransport>(), launcher: sl<UpdateLauncher>()),
+  );
   // NOTIF N-DATA: the notifications data layer  PostgREST sync + RPC read
   // receipt + Drift cache mirror + realtime feed (live badge without
   // polling). Socket/config from the SAME SupabaseConfig every other
