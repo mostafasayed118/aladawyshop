@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_batch_transport.dart';
 
-/// TASK 28 — batch client state machine (TASK 27 §8 list), on the fake.
+/// TASK 28  batch client state machine (TASK 27 §8 list), on the fake.
 /// Per-row autonomy, HTTP-200-with-per-row-verdicts, correlation by
 /// `idempotency_key` NEVER by index. Legacy single-row path: sync_engine_test
 /// + dio_sync_transport_test (untouched, still green through the default
@@ -61,7 +61,7 @@ void main() {
   );
 
   test(
-    '2. mixed outcome: row #7 invalid_lines — only #7 final-parked, 19 acked',
+    '2. mixed outcome: row #7 invalid_lines  only #7 final-parked, 19 acked',
     () async {
       final rows = [for (var i = 0; i < 20; i++) await enqueue('q$i')];
       final badRow = rows[6]; // the 7th row, oldest-first order
@@ -114,7 +114,7 @@ void main() {
       expect(row.lastError, 'HTTP 429');
     }
 
-    // Same trigger instant: backoff (2s) not elapsed — no new call.
+    // Same trigger instant: backoff (2s) not elapsed  no new call.
     await engine.runPush();
     expect(transport.batchCalls.length, 1);
 
@@ -204,7 +204,7 @@ void main() {
       expect(first.failed, 8);
       expect(serverStore.length, 8);
 
-      // The crash: client dies before applying anything — rows stuck `syncing`.
+      // The crash: client dies before applying anything  rows stuck `syncing`.
       await svc.markSyncing(rows.map((r) => r.id));
       final recovered = await engine.recover();
       expect(recovered, 8);
@@ -231,7 +231,7 @@ void main() {
       final rows = [for (var i = 0; i < 6; i++) await enqueue('q$i')];
       final transport = FakeBatchTransport(
         handler: (chunk) async {
-          // Reverse the verdict order — index matching would mis-ack every row.
+          // Reverse the verdict order  index matching would mis-ack every row.
           final verdicts = [
             for (final r in chunk)
               BatchRowOutcome.success(

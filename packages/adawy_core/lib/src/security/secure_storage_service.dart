@@ -8,7 +8,7 @@ import 'package:pointycastle/key_derivators/api.dart';
 import 'package:pointycastle/key_derivators/pbkdf2.dart';
 import 'package:pointycastle/macs/hmac.dart';
 
-/// Facade over secure storage — single entry for tokens/2FA/pattern.
+/// Facade over secure storage  single entry for tokens/2FA/pattern.
 /// High-security: all secrets stay in platform keystore/keychain.
 class SecureStorageService {
   final FlutterSecureStorage _s;
@@ -26,11 +26,11 @@ class SecureStorageService {
   // --- Pattern lock (CORE-HARDEN C3 / AUTH-HARDEN A2) ---
   //
   // Stored format is VERSIONED:
-  //   legacy: `p_<polynomial int>`              (saltless, weak — migrated)
+  //   legacy: `p_<polynomial int>`              (saltless, weak  migrated)
   //   current: `s2$<saltB64>$<hashB64>`          (PBKDF2-HMAC-SHA256, salted)
   //
   // RESIDUAL (accepted, device-local): the FIRST verify of a legacy value
-  // still runs the old weak polynomial comparison once — that single
+  // still runs the old weak polynomial comparison once  that single
   // comparison exposes nothing beyond what the legacy format already
   // exposed; on success the value is re-enrolled immediately under the
   // salted KDF so the weak format never persists after a correct unlock.
@@ -39,7 +39,7 @@ class SecureStorageService {
 
   /// PBKDF2 iteration count. 100k per the approved design; a verify runs
   /// only on the unlock path (user-entered 4+ point pattern), where tens of
-  /// milliseconds are imperceptible — measured in the suite
+  /// milliseconds are imperceptible  measured in the suite
   /// (secure_storage_pattern_test.dart asserts a <1s UX budget).
   static const _kdfIterations = 100000;
   static const _kdfKeyLength = 32;
@@ -88,7 +88,7 @@ class SecureStorageService {
   // --- OTP attempt guard (P3, 2026-10-07) ---
   //
   // Per-install wrong-code counter + lockout timestamp for the OTP layer.
-  // Storage only — the policy (5 consecutive failures -> cooldown) lives in
+  // Storage only  the policy (5 consecutive failures -> cooldown) lives in
   // adawy_auth's AuthRepository. Reset on success.
   static const _otpFailCount = 'adawy_otp_fail_count';
   static const _otpLockedUntil = 'adawy_otp_locked_until';
@@ -131,7 +131,7 @@ class SecureStorageService {
     return '$_versionTag${base64.encode(salt)}\$${base64.encode(hash)}';
   }
 
-  /// Legacy saltless polynomial (pre-C3 format) — kept ONLY to verify and
+  /// Legacy saltless polynomial (pre-C3 format)  kept ONLY to verify and
   /// migrate old stored values; never written anymore.
   static String _legacyHashPattern(List<int> p) {
     var h = 7;
@@ -163,8 +163,8 @@ class SecureStorageService {
     final value = hashPattern(p);
     await _s.write(key: _patternHash, value: value);
     // Per-install salt record (C3 design): mirrors the salt embedded in the
-    // stored value — the embedded segment is authoritative.
-    // String.split with a String pattern is LITERAL (no regex) — split on '$'.
+    // stored value  the embedded segment is authoritative.
+    // String.split with a String pattern is LITERAL (no regex)  split on '$'.
     await _s.write(key: _patternSalt, value: value.split(r'$')[1]);
   }
 

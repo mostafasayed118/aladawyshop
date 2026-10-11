@@ -5,7 +5,7 @@ import '../../data/chat_database.dart';
 import '../cubit/chat_inbox_state.dart';
 
 /// One inbox row: server data only (id/status/mode are row tokens, never
-/// hardcoded prose — display strings localize them via [AppStrings]).
+/// hardcoded prose  display strings localize them via [AppStrings]).
 /// UX3b: the title prefers the last message's sender name (localized
 /// fallback otherwise), the subtitle localizes the status/mode tokens, and
 /// a one-line last-message preview rides under them (localized
@@ -68,7 +68,7 @@ class ConversationTile extends StatelessWidget {
         ],
       ),
       // Direction-aware affordance: the chevron points forward in the
-      // ambient reading direction (RTL flips it — R3 a11y pass).
+      // ambient reading direction (RTL flips it  R3 a11y pass).
       trailing: Icon(
         Directionality.of(context) == TextDirection.rtl
             ? Icons.chevron_left_rounded

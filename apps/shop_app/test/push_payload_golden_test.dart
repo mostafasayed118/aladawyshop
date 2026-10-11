@@ -10,7 +10,7 @@ import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/services/cart_line.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 
-/// CONTRACT push_outbox_batch v16 — cross-reference
+/// CONTRACT push_outbox_batch v16  cross-reference
 /// supabase/functions/push_outbox_batch/index.ts:74-156; a change here MUST
 /// ship with the TS contract update + version bump in the SAME commit
 /// (AGENTS.md three-places rule).
@@ -21,7 +21,7 @@ import 'package:shop_app/features/quote/services/quote_service.dart';
 /// `create_quote` and :336-348 for `update_quote`). A FULLY-POPULATED sample
 /// is pinned EXACTLY: the key set (no extra, no missing), the snake_case
 /// names, the value TYPES, and the ONE-total convention (AGENTS.md known
-/// deviation: the client payload carries ONE total — the chosen tier's —
+/// deviation: the client payload carries ONE total  the chosen tier's —
 /// never a total_retail/total_wholesale pair; the server owns the delivery
 /// fee and recomputes the discount). Drift runs on NativeDatabase.memory()
 /// with the real supplies seed, so the golden values are the seeded money
@@ -78,7 +78,7 @@ void main() {
   // lowercase snake_case tokens only (coupon codes ride as VALUES, not keys).
   final snakeCase = RegExp(r'^[a-z][a-z0-9]*(_[a-z][a-z0-9]*)*$');
 
-  group('create_quote golden — fully populated (v16)', () {
+  group('create_quote golden  fully populated (v16)', () {
     test('exact key set, snake_case names, value types, ONE total', () async {
       final populated = QuoteService(
         quotes: quotes,
@@ -100,7 +100,7 @@ void main() {
 
       final payload = await newestPayload();
 
-      // EXACT key set — no extra, no missing (order is irrelevant on the
+      // EXACT key set  no extra, no missing (order is irrelevant on the
       // wire; the SET is the contract).
       expect(payload.keys.toSet(), const {
         'type',
@@ -117,7 +117,7 @@ void main() {
         'lines',
       });
 
-      // snake_case names — every key on the wire.
+      // snake_case names  every key on the wire.
       for (final k in payload.keys) {
         expect(
           snakeCase.hasMatch(k),
@@ -159,7 +159,7 @@ void main() {
       );
 
       // ONE-TOTAL convention (AGENTS.md known deviation): exactly one total
-      // key — the CHOSEN tier's total. No total_retail/total_wholesale pair
+      // key  the CHOSEN tier's total. No total_retail/total_wholesale pair
       // and no client-stamped delivery_fee ever ride the wire (the server
       // owns the fee + computes the discount).
       expect(
@@ -171,7 +171,7 @@ void main() {
       expect(payload.containsKey('delivery_fee'), isFalse);
 
       // Each line: EXACT key set + types. `note` is ALWAYS emitted (null
-      // when empty — MNT-09), so the golden shows both shapes: a noted line
+      // when empty  MNT-09), so the golden shows both shapes: a noted line
       // (String) and a note-less sibling (JSON null).
       const lineKeys = {'code', 'qty', 'price', 'note'};
       final ls = payload['lines'] as List;
@@ -220,7 +220,7 @@ void main() {
     });
   });
 
-  group('update_quote golden — v16 quote-level edit', () {
+  group('update_quote golden  v16 quote-level edit', () {
     test('exact key set, snake_case, types, create-only keys ABSENT', () async {
       final populated = QuoteService(
         quotes: quotes,
@@ -274,7 +274,7 @@ void main() {
       expect(payload['company_id'], 'supplies');
       expect(payload['user_id'], 'uid-golden-2');
 
-      // v16: tier/total/lines/coupon are CREATE-ONLY keys — an update body
+      // v16: tier/total/lines/coupon are CREATE-ONLY keys  an update body
       // never carries them (the money is frozen; line edits go through the
       // reorder flow).
       expect(

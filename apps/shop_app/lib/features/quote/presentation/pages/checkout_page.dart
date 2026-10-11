@@ -22,27 +22,27 @@ import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
 part 'checkout_sections.dart';
 
-/// SHOP-F1 CHECKOUT — the identity-native order page (handoff README §8
+/// SHOP-F1 CHECKOUT  the identity-native order page (handoff README §8
 /// row 12). Reachability is the FLAG GATE and lives at the CALLER (the
 /// quote-page CTA + route launch fire only when SHOP_IDENTITY is ON) —
 /// inside the page there is nothing to flag-gate: no flag-off design
 /// exists for checkout, so the page reads no flag.
 ///
-/// Anatomy: single column — name (2–80), Egyptian mobile (W2), governorate
+/// Anatomy: single column  name (2–80), Egyptian mobile (W2), governorate
 /// (27 Egypt pairs), address, optional email + business, notes (≤ 2000),
-/// then the summary (lines count + TOTAL via formatMoney — LATIN digits,
+/// then the summary (lines count + TOTAL via formatMoney  LATIN digits,
 /// read-only cart state), the payment radio pair, and a full-width 44 px
 /// [Place order] (disabled until valid). Labels 14/500 above fields, 20 px
 /// rows, `*` in red.
 ///
-/// THE HANDOFF IS THE EXISTING SUBMIT — verbatim: the same
+/// THE HANDOFF IS THE EXISTING SUBMIT  verbatim: the same
 /// `cart.submitQuote(...)` call the quote page makes, with its `_send`
 /// choreography mirrored (stable id, outbox snapshot, clear, haptics, sync
 /// trigger, queued/sent snackbar + receipt action, typed Quote*Exception
 /// handling). Governorate + address compose the ONE delivery-address
 /// payload home through the SAME `setDelivery` mirror the footer uses;
 /// §8 fields with no payload home (email, business, notes, payment) stay
-/// page-local — a payload extension is a separate contract task
+/// page-local  a payload extension is a separate contract task
 /// (three-mirror rule), never smuggled in here.
 ///
 /// SHOP-TRIM-2 precedent: the §8 anatomy pieces live in the
@@ -67,7 +67,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final TextEditingController _businessCtrl = TextEditingController();
   final TextEditingController _notesCtrl = TextEditingController();
 
-  /// Every entry controller — dispose/clear loops iterate this one list.
+  /// Every entry controller  dispose/clear loops iterate this one list.
   List<TextEditingController> get _ctrls => [
     _nameCtrl,
     _mobileCtrl,
@@ -77,7 +77,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     _notesCtrl,
   ];
 
-  /// Governorate index into [kEgyptGovernorates] — null = not picked yet.
+  /// Governorate index into [kEgyptGovernorates]  null = not picked yet.
   int? _govIndex;
 
   /// Quote-request is the default (ordering IS a quote).
@@ -100,7 +100,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     // B11-1 twin: the customer identity hydrates from the cart state
     // (restore may have resurrected a persisted draft). The ADDRESS stays
     // unseeded deliberately: checkout composes `<governorate>، <address>`
-    // into the payload's one delivery-address home — seeding it would
+    // into the payload's one delivery-address home  seeding it would
     // double-compose a previous visit's value.
     final cart = context.read<CartCubit>().state;
     _nameCtrl.text = cart.customerName ?? '';
@@ -157,7 +157,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   }
 
   /// Governorate + address compose the delivery-address payload home via
-  /// the SAME setDelivery mirror the quote footer uses — slot note + fee
+  /// the SAME setDelivery mirror the quote footer uses  slot note + fee
   /// ride through unchanged (setDelivery replaces the whole draft).
   void _mirrorDelivery(CartCubit cart) {
     final isAr = Directionality.of(context) == TextDirection.rtl;
@@ -182,7 +182,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     setState(() => _error = msg());
   }
 
-  /// THE EXISTING SUBMIT HANDOFF — verbatim mirror of quote_page `_send`
+  /// THE EXISTING SUBMIT HANDOFF  verbatim mirror of quote_page `_send`
   /// (same call, same payload keys, same choreography, same typed errors).
   Future<void> _placeOrder(CartCubit cart, bool wholesale) async {
     setState(() {
@@ -195,7 +195,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       final drainedBefore = (await _outbox.pendingCount()) == 0;
       _pendingQuoteId ??= const Uuid().v4();
       _mirrorDelivery(cart);
-      // SHOP-F2: captured BEFORE the submit — _clearFields() wipes the
+      // SHOP-F2: captured BEFORE the submit  _clearFields() wipes the
       // controllers below, and the thank-you page's counter-call sentence
       // carries the same values the payload does.
       final customerName = _blankNull(_nameCtrl.text);
@@ -209,7 +209,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       _pendingQuoteId = null;
       cart.clear();
       _clearFields();
-      // R3: success beat — fires ONLY on the success path above.
+      // R3: success beat  fires ONLY on the success path above.
       AdawyHaptics.success();
       if (!mounted) return;
       // Trigger 4 (§3): debounced push 2s after the local write.
@@ -219,7 +219,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       final queued = !sync.state.online || !drainedBefore;
       if (queued) {
         // QUEUED HONESTY (TASK 33-S2): an offline/undrained submit keeps
-        // today's queued-snackbar landing — the thank-you page promises a
+        // today's queued-snackbar landing  the thank-you page promises a
         // same-working-day call, which a queued submit cannot.
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -232,7 +232,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         );
       } else {
         // SHOP-F2: the identity thank-you landing (§9 'Thank you' row).
-        // No flag read here — THIS page is only reachable behind the flag
+        // No flag read here  THIS page is only reachable behind the flag
         // (F1 caller gate), so flag-OFF submits never run this code.
         context.push(
           Uri(
@@ -255,7 +255,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       // S-15 G4 twin: soft-deleted lines block the whole submit.
       _fail(() => context.str.quoteBlockedDeleted(e.codes.join(', ')));
     } on QuoteFloorException catch (e) {
-      // S-15 twin: floors block — each line names code + floor.
+      // S-15 twin: floors block  each line names code + floor.
       _fail(
         () => e.violations
             .map((v) => context.str.quoteFloor(v.code, v.minQty, v.qtyMultiple))
@@ -388,7 +388,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     onPick: (v) => setState(() => _payment = v),
                   ),
                   const SizedBox(height: 20),
-                  // §8: full-width 44 px Place order — disabled until valid;
+                  // §8: full-width 44 px Place order  disabled until valid;
                   // the same spinner logic as the footer CTA.
                   SizedBox(
                     width: double.infinity,

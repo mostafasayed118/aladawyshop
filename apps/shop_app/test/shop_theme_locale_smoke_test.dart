@@ -25,7 +25,7 @@ import 'package:shop_app/injection.dart';
 import 'fakes.dart';
 import 'notifications_test_support.dart';
 
-/// CATALOG-UX round 5: EN + DARK smoke — the money pages render under the
+/// CATALOG-UX round 5: EN + DARK smoke  the money pages render under the
 /// English locale and the dark theme with zero overflows (the RenderFlex
 /// overflow throws in the test framework; pumpAndSettle + a scroll pass IS
 /// the gate). Mirrors the pack_app phase-6 smoke test's purpose.
@@ -89,7 +89,7 @@ void main() {
           builder: (_, _) => MultiBlocProvider(
             providers: [
               // CATALOG-UX round 7: the detail bottom bar now BlocBuilders
-              // the cart (the in-cart hint) — eager, not tap-time.
+              // the cart (the in-cart hint)  eager, not tap-time.
               BlocProvider(
                 create: (_) => CartCubit(products: sl<ProductRepository>()),
               ),

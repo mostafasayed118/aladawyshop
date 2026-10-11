@@ -24,14 +24,14 @@ class ThreadActionsFailed extends ThreadActionsVerdict {
 /// Transport boundary for staff actions on one conversation. The real
 /// implementation (RLS-guarded PostgREST update) lives in
 /// thread_actions_transport.dart (SupabaseThreadActionsGateway, DI as the
-/// queue view's default) — no network lives here.
+/// queue view's default)  no network lives here.
 abstract class ThreadActionsGateway {
   Future<ThreadActionsVerdict> assignToMe(String conversationId);
   Future<ThreadActionsVerdict> closeThread(String conversationId);
 }
 
 /// Staff actions on one conversation (G4b): idle -> working -> done/error.
-/// ONE in-flight action at a time across both verbs — the
+/// ONE in-flight action at a time across both verbs  the
 /// server-side flow (queued -> assigned -> closed) is sequential and the
 /// RLS-guarded update must not race concurrent taps.
 class ThreadActionsCubit extends Cubit<ThreadActionsState> {
@@ -64,7 +64,7 @@ class ThreadActionsCubit extends Cubit<ThreadActionsState> {
         ),
       );
     } catch (_) {
-      // Any transport throw collapses into the single failure state — the UI
+      // Any transport throw collapses into the single failure state  the UI
       // surfaces one generic message (groupChatStaffActionError), never
       // internals.
       if (isClosed) return;

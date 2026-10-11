@@ -15,7 +15,7 @@ import '../cubit/catalog_cubit.dart';
 /// spec rows, the 7-layer laminate exploder and a WhatsApp quote CTA.
 /// The exploder is the shared adawy_ui `AdawyLaminateExploder` (W3 X-1
 /// extraction of the former app-local copy) with the G2 closed-form
-/// easing (1 - t³ — the bezier solver's endpoint noise broke strict
+/// easing (1 - t³  the bezier solver's endpoint noise broke strict
 /// monotonicity in tests).
 class PackProductDetailPage extends StatelessWidget {
   final String slug;
@@ -48,7 +48,7 @@ class _PackDetailView extends StatefulWidget {
 }
 
 class _PackDetailViewState extends State<_PackDetailView> {
-  // The ONE page scroll controller — drives the laminate exploder.
+  // The ONE page scroll controller  drives the laminate exploder.
   final ScrollController _scroll = ScrollController();
 
   @override
@@ -82,7 +82,7 @@ class _PackDetailViewState extends State<_PackDetailView> {
       // WhatsApp with the product name prefilled.
       bottomNavigationBar: SafeArea(
         // NO AdawyContentWidth: Scaffold's bottomNavigationBar slot has
-        // loose height — Center expands and collapses the body to 0.
+        // loose height  Center expands and collapses the body to 0.
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: BlocBuilder<CompaniesCubit, CompaniesState>(
@@ -175,7 +175,7 @@ class _DetailBody extends StatelessWidget {
       _ => str.packCatSpecialty,
     };
     // Plain scroll body (home pattern): AdawyContentWidth's Center hands
-    // the scroll view loose height — SingleChildScrollView shrink-wraps
+    // the scroll view loose height  SingleChildScrollView shrink-wraps
     // (vertical centering on tall windows) and a ListView would collapse
     // to 0. Scaffold body constraints are already tight.
     return SingleChildScrollView(

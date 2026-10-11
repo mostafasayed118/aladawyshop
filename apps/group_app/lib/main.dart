@@ -14,12 +14,12 @@ Future<void> main() async {
     appRunner: () async {
       adawyPreviewBinding(); // define on → DevicePreview binding; else plain boot
       // STARTUP-TRACE-SPLIT: DI cost visible per phase (no-op when Sentry
-      // is disabled — fail-closed).
+      // is disabled  fail-closed).
       await adawyTraceStartupPhase<void>('initDI', () async {
         await initDI();
       });
       // ONBOARDING-S2c: the boot decision happens HERE (async, before the
-      // router exists) — cold entry at the ROOT route only (the splash's
+      // router exists)  cold entry at the ROOT route only (the splash's
       // splashForColdEntry predicate, inline: deep links bypass and never
       // mark seen) + stored version below the current one (null = 0, so
       // existing installs see it once).
@@ -37,7 +37,7 @@ Future<void> main() async {
       await adawyTraceStartupPhase<void>('runApp', () async {
         runApp(
           // Device frames behind the DEVICE_PREVIEW dart-define (adawy_ui gate):
-          // flutter run --dart-define=DEVICE_PREVIEW=true — off by default,
+          // flutter run --dart-define=DEVICE_PREVIEW=true  off by default,
           // release-safe pass-through.
           adawyPreview(app: GroupApp(onboardingPending: onboardingPending)),
         );

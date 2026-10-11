@@ -6,11 +6,11 @@ const _kDevicePreview = bool.fromEnvironment('DEVICE_PREVIEW');
 const _kSentryRelease = String.fromEnvironment('SENTRY_RELEASE');
 const _kAdawyEnv = String.fromEnvironment('ADAWY_ENV');
 
-/// DSN-gated Sentry bootstrap — fail-closed: an empty [dsn] never touches
+/// DSN-gated Sentry bootstrap  fail-closed: an empty [dsn] never touches
 /// Sentry; the boot path is then exactly the plain one (same spirit as the
 /// DEVICE_PREVIEW flag-off path in adawy_ui).
 ///
-/// With a DSN the [SentryWidgetsFlutterBinding] is installed first — proven
+/// With a DSN the [SentryWidgetsFlutterBinding] is installed first  proven
 /// idempotent with the later plain `WidgetsFlutterBinding.ensureInitialized()`
 /// inside `adawyPreviewBinding()` (second call returns the existing binding;
 /// the SDK only asserts on a SECOND CONSTRUCTION, foundation/binding.dart:165).
@@ -18,11 +18,11 @@ const _kAdawyEnv = String.fromEnvironment('ADAWY_ENV');
 /// preview binding must own the single binding slot.
 ///
 /// Test-only seams (additive, house precedents: adawyPreview's `enabled`
-/// param + scannerBuilder injection) — both default to the production
+/// param + scannerBuilder injection)  both default to the production
 /// behavior when omitted, byte-equivalent:
 /// - [devicePreviewOverride] forces the preview branch in tests (compile-time
 ///   consts cannot change at runtime).
-/// - [initHook] replaces [SentryFlutter.init] — the real init touches
+/// - [initHook] replaces [SentryFlutter.init]  the real init touches
 ///   platform channels and cannot run in plain `test()`; the default
 ///   [_defaultSentryInit] forwards the exact same arguments to it.
 typedef AdawySentryInitHook = Future<void> Function(
@@ -36,7 +36,7 @@ Future<void> _defaultSentryInit(
 }) =>
     SentryFlutter.init(optionsConfiguration, appRunner: appRunner);
 
-/// STARTUP-TRACE-SPLIT — Sentry-measured boot phase (owner decision, x4 apps).
+/// STARTUP-TRACE-SPLIT  Sentry-measured boot phase (owner decision, x4 apps).
 ///
 /// The boot inside each main's `appRunner` is: binding -> windowManager
 /// (desktop only) -> initDI() -> prewarmSplashBrand() (shop only) ->
@@ -46,7 +46,7 @@ Future<void> _defaultSentryInit(
 /// transaction started by [adawyRunWithSentry] below.
 ///
 /// Fail-closed (sacred): when Sentry is disabled (empty DSN, preview path,
-/// or init never ran) this just runs [runner] — byte-identical behavior,
+/// or init never ran) this just runs [runner]  byte-identical behavior,
 /// zero overhead. Tracing errors never break boot (caught, span dropped).
 Future<T> adawyTraceStartupPhase<T>(
   String phase,

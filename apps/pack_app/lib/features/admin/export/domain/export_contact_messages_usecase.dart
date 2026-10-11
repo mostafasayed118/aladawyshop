@@ -34,7 +34,7 @@ class ContactExportHeaders {
   List<String> get columns => [reference, name, email, phone, message, date];
 }
 
-/// One flattened contact-message row — pure Dart, mirrors
+/// One flattened contact-message row  pure Dart, mirrors
 /// [ContactAdminMessage] exactly (ref/name/email/phone/message/date).
 class ExportContactRow {
   final String reference;
@@ -62,16 +62,16 @@ class ExportContactRow {
   List<String> get cells => [reference, name, email, phone, message, dateIso];
 }
 
-/// Exports ALL incoming contact messages (no filters — MVP, mirrors
+/// Exports ALL incoming contact messages (no filters  MVP, mirrors
 /// [ExportQuotesUseCase]) into a single xlsx sheet through the SAME
 /// [ArchiveXlsxWriter]. An empty list is a SUCCESS producing a
 /// headers-only file, never a failure.
 ///
-/// PACK-GROUP-VERIFY: the fetch carries an EXPLICIT [exportRowCap] — the
+/// PACK-GROUP-VERIFY: the fetch carries an EXPLICIT [exportRowCap]  the
 /// repository default (100) silently truncated the sheet. The cap is the
 /// documented bounded-ALL contract of this MVP export.
 class ExportContactMessagesUseCase {
-  /// Upper bound on rows pulled for one export — an honest bounded-ALL
+  /// Upper bound on rows pulled for one export  an honest bounded-ALL
   /// (the console list itself pages at 100; an export walking back months
   /// of history stays far below this).
   static const exportRowCap = 10000;

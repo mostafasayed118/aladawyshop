@@ -22,7 +22,7 @@ import 'package:group_app/injection.dart';
 import 'fakes/mock_thread_actions_gateway.dart';
 
 /// Fake HTTP adapter (zero live calls): scripts one response (or a throw)
-/// and records every request — options + decoded JSON body — so the tests
+/// and records every request  options + decoded JSON body  so the tests
 /// can assert the wire contract, not just the verdict.
 class _ScriptedAdapter implements HttpClientAdapter {
   _ScriptedAdapter(this._respond);
@@ -54,7 +54,7 @@ class _ScriptedAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-/// Signed-in staff fixture — the uid the assign body carries comes from
+/// Signed-in staff fixture  the uid the assign body carries comes from
 /// [ChatIdentity], decoded offline like the real boundary does. A null
 /// [uid] models claims without a sub (identity null); an empty [uid]
 /// models an identity with no user id.
@@ -118,8 +118,8 @@ ConversationEntity _conversation({String id = 'c1'}) => ConversationEntity(
 );
 
 const _assignLabel = 'Assign to me';
-const _doneMessage = 'Done — queue refreshed';
-const _errorMessage = 'Action failed — try again';
+const _doneMessage = 'Done  queue refreshed';
+const _errorMessage = 'Action failed  try again';
 
 Future<ChatInboxCubit> _pumpQueueView(
   WidgetTester tester,
@@ -189,7 +189,7 @@ void main() {
       expect(req.headers['Authorization'], 'Bearer test-jwt');
       final body = adapter.bodies.single!;
       expect(body['assigned_to'], 'staff-1');
-      expect(body, hasLength(1)); // assigned_to ONLY — no stray fields
+      expect(body, hasLength(1)); // assigned_to ONLY  no stray fields
     },
   );
 
@@ -209,10 +209,10 @@ void main() {
     expect(req.headers['Authorization'], 'Bearer test-jwt');
     final body = adapter.bodies.single!;
     expect(body['status'], 'closed');
-    expect(body, hasLength(1)); // status ONLY — no assigned_to
+    expect(body, hasLength(1)); // status ONLY  no assigned_to
   });
 
-  test('403 (non-staff — conversations_staff_update) → failed', () async {
+  test('403 (non-staff  conversations_staff_update) → failed', () async {
     final adapter = _ScriptedAdapter(
       (_) async => _json({
         'code': '42501',
@@ -277,7 +277,7 @@ void main() {
   test('assign with token but NO identity → failed with ZERO HTTP', () async {
     final adapter = _ScriptedAdapter((_) async => _json({}, 200));
     final gateway = _gateway(adapter, uid: null);
-    // The uid comes from the token claims — no identity can never address
+    // The uid comes from the token claims  no identity can never address
     // `assigned_to`, so the request must not leave.
     expect(await gateway.assignToMe('c1'), isA<ThreadActionsFailed>());
     expect(adapter.requests, isEmpty);
@@ -286,7 +286,7 @@ void main() {
   test('assign with EMPTY uid identity → failed with ZERO HTTP', () async {
     final adapter = _ScriptedAdapter((_) async => _json({}, 200));
     final gateway = _gateway(adapter, uid: '');
-    // `assigned_to: ''` would corrupt the row — never send it.
+    // `assigned_to: ''` would corrupt the row  never send it.
     expect(await gateway.assignToMe('c1'), isA<ThreadActionsFailed>());
     expect(adapter.requests, isEmpty);
   });
@@ -317,11 +317,11 @@ void main() {
     addTearDown(sl.reset);
 
     await cache.upsertConversation(_conversation(id: 'c1'));
-    await _pumpQueueView(tester, cache); // no gateway param — the default runs
+    await _pumpQueueView(tester, cache); // no gateway param  the default runs
 
     await tester.tap(find.text(_assignLabel));
     // The dio request flow STARTS with a zero-timer (`Future(...)` in
-    // dio_mixin), and bare tester.pump() never elapses fake time — pump
+    // dio_mixin), and bare tester.pump() never elapses fake time  pump
     // with explicit durations so the FakeAsync zone fires it.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1));

@@ -1,4 +1,4 @@
-// Mock data for pack_app — extracted from aladawypack.com (2026-09-29,
+// Mock data for pack_app  extracted from aladawypack.com (2026-09-29,
 // owner-consented mirror; provenance docs/aladawypack-analysis.md).
 //
 // Bag Builder wizard option sets (site /build/). Split out of
@@ -6,7 +6,7 @@
 
 import '../domain/pack_models.dart';
 
-/// Bag Builder wizard option sets (site /build/ — phase 3 screens).
+/// Bag Builder wizard option sets (site /build/  phase 3 screens).
 final buildOptions = (
   layers: <BuildOption>[
     BuildOption('1', 'طبقة واحدة', 'One layer'),
@@ -14,7 +14,7 @@ final buildOptions = (
     BuildOption('3', 'ثلاث طبقات', 'Three layers'),
     BuildOption('4', 'أربع طبقات', 'Four layers'),
     BuildOption('multi', 'متعدد', 'Multi-layer'),
-    BuildOption('unsure', 'مش متأكد — انصحوني', 'Not sure — advise me'),
+    BuildOption('unsure', 'مش متأكد  انصحوني', 'Not sure  advise me'),
   ],
   shapes: <BuildOption>[
     BuildOption('side-gusset', 'بوش جانبي الطيّات', 'Side gusset pouch'),
@@ -47,15 +47,15 @@ final buildOptions = (
       'foil-barrier',
       'حاجز فويل',
       'Foil barrier',
-      'أطول shelf life — ستاندرد القهوة وحساس الأكسجين',
-      'The longest shelf life — standard for coffee and oxygen-sensitive products',
+      'أطول shelf life  ستاندرد القهوة وحساس الأكسجين',
+      'The longest shelf life  standard for coffee and oxygen-sensitive products',
     ),
     BuildOption(
       'recyclable-mono',
       'مادة واحدة قابلة للتدوير',
       'Recyclable mono-material',
-      'عائلة بوليمر واحدة — يذهب للتدوير لا للردم',
-      'A single polymer family — recycling stream, not landfill',
+      'عائلة بوليمر واحدة  يذهب للتدوير لا للردم',
+      'A single polymer family  recycling stream, not landfill',
     ),
     BuildOption(
       'biodegradable',

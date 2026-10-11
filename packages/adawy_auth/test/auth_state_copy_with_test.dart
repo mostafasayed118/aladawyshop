@@ -7,7 +7,7 @@ import 'package:local_auth/local_auth.dart';
 /// Regression tests for the copyWith sentinel fix (audit#5 #1).
 ///
 /// Before the fix, `AuthState.copyWith` assigned `message: message,
-/// code: code` bare — every call omitting them silently wiped the S-7
+/// code: code` bare  every call omitting them silently wiped the S-7
 /// error diagnostics. Contract now (house sentinel idiom, CartState):
 /// omitted = PRESERVE, explicit null = CLEAR.
 
@@ -144,7 +144,7 @@ void main() {
     });
   });
 
-  group('call-site intent — intended wipes are now explicit', () {
+  group('call-site intent  intended wipes are now explicit', () {
     test('login success → otpRequired clears a previous error', () async {
       final cubit = AuthCubit(makeRepo(), makeStore());
       await cubit.login('x', 'wrong'); // error: message+code set
@@ -206,13 +206,13 @@ void main() {
     });
   });
 
-  group('call-site intent — incidental wipes are now PRESERVES', () {
+  group('call-site intent  incidental wipes are now PRESERVES', () {
     test(
       'verifyPattern re-arm (error → patternRequired) RETAINS code',
       () async {
         final cubit = await enrolledCubit();
         await cubit.verifyPattern([8, 4, 1, 0]);
-        // The re-arm emit follows the error emit in the same call — the old
+        // The re-arm emit follows the error emit in the same call  the old
         // bare copyWith wiped the code as a side effect. Now preserved.
         expect(cubit.state.status, AuthStatus.patternRequired);
         expect(cubit.state.code, AuthErrorCode.patternWrong);

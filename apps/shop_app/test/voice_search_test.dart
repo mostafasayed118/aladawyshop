@@ -20,7 +20,7 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
 import 'notifications_test_support.dart';
 
-/// TASK T3: voice search — the mic entry fills the EXISTING search field and
+/// TASK T3: voice search  the mic entry fills the EXISTING search field and
 /// rides the same debounced typed-search path; denial explains + offers the
 /// OS settings hop; errors keep whatever the user already typed.
 void main() {
@@ -85,7 +85,7 @@ void main() {
       await t.pumpWidget(harness(cubit, mic));
       await t.pumpAndSettle();
 
-      // Idle strip is invisible — layout identical to the pre-voice page.
+      // Idle strip is invisible  layout identical to the pre-voice page.
       expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
       expect(
         find.text(const AppStrings('ar').voiceSearchListening),
@@ -103,7 +103,7 @@ void main() {
       expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
       expect(mic.listenLocaleId, 'ar_EG');
 
-      // Partial result — the FIELD fills immediately, the cubit query waits
+      // Partial result  the FIELD fills immediately, the cubit query waits
       // for the 250ms debounce (same path as typing).
       mic.onResult!(const VoiceUtterance('شاليموه', false));
       await t.pump();
@@ -167,7 +167,7 @@ void main() {
     await t.pumpWidget(harness(cubit, mic));
     await t.pumpAndSettle();
 
-    // A typed query first — this is the text an error must NOT destroy.
+    // A typed query first  this is the text an error must NOT destroy.
     await t.enterText(find.byType(TextField), 'زيبر');
     await t.pump(const Duration(milliseconds: 300));
     await t.pumpAndSettle();
@@ -218,7 +218,7 @@ void main() {
   );
 }
 
-/// Minimal in-memory recognizer fake — the ONLY thing a widget test needs;
+/// Minimal in-memory recognizer fake  the ONLY thing a widget test needs;
 /// plugin types never cross the seam.
 class _FakeRecognizer implements VoiceSearchRecognizer {
   _FakeRecognizer({

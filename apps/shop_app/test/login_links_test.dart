@@ -7,13 +7,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// AUTH-CYCLE Task C/D: the login page's ADDITIVE self-service links
-/// (onForgotPassword / onSignUp — null default). Contract: non-null renders
+/// (onForgotPassword / onSignUp  null default). Contract: non-null renders
 /// the two TextButtons and tapping invokes the callbacks; null (every legacy
 /// composition, the frozen harnesses) renders NOTHING.
 ///
 /// Lives in shop_app (not adawy_auth): the AR assertions need
 /// flutter_localizations delegates, which adawy_auth deliberately does NOT
-/// depend on (frozen passkey_login_page_test.dart posture) — shop_app does.
+/// depend on (frozen passkey_login_page_test.dart posture)  shop_app does.
 
 const _testConfig = AuthConfig(
   demoEmail: 'test@adawy.test',

@@ -103,7 +103,7 @@ void main() {
     testWidgets('search narrows results + empty state', (tester) async {
       await pumpCatalog(tester);
 
-      // Search is debounced 250ms — advance the fake clock.
+      // Search is debounced 250ms  advance the fake clock.
       await tester.enterText(find.byType(TextField), 'sticker');
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));

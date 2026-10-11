@@ -5,7 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth/local_auth.dart';
 
-/// In-memory storage — SecureStorageService needs a platform channel.
+/// In-memory storage  SecureStorageService needs a platform channel.
 class _Memory extends FlutterSecureStorage {
   final map = <String, String>{};
   @override
@@ -78,7 +78,7 @@ class ThrowingBio extends FakeBio {
 }
 
 /// Backend fake: always throws [loginError] from the password grant.
-/// TASK 34-S7 — exercises the D1/D2 code mapping without network.
+/// TASK 34-S7  exercises the D1/D2 code mapping without network.
 class _FakeBackend extends SupabaseAuthClient {
   final Object loginError;
   final Object? signupError;
@@ -143,7 +143,7 @@ AuthRepository _repo({_FakeBackend? backend, LocalAuthentication? bio}) {
 }
 
 void main() {
-  group('D1 — backend credential rejection maps to a stable code', () {
+  group('D1  backend credential rejection maps to a stable code', () {
     test('400 → invalidCredentials, backend text never surfaces', () async {
       final r = await _repo(
         backend: _FakeBackend(),
@@ -168,7 +168,7 @@ void main() {
     });
   });
 
-  group('D2 — demo gate failure leaks no credentials', () {
+  group('D2  demo gate failure leaks no credentials', () {
     test(
       'mismatch → invalidCredentials, message carries no demo secrets',
       () async {
@@ -210,7 +210,7 @@ void main() {
     );
   });
 
-  group('D3/D4 — pattern errors carry codes, no hardcoded Arabic', () {
+  group('D3/D4  pattern errors carry codes, no hardcoded Arabic', () {
     test('pattern < 4 → patternTooShort on the state', () async {
       final store = SecureStorageService(_Memory());
       final cubit = AuthCubit(_repo(), store);
@@ -249,7 +249,7 @@ void main() {
     );
   });
 
-  group('D5/D6 — biometric + OTP codes', () {
+  group('D5/D6  biometric + OTP codes', () {
     Future<AuthCubit> atBiometric(LocalAuthentication bio) async {
       final store = SecureStorageService(_Memory());
       final cubit = AuthCubit(_repo(bio: bio), store);

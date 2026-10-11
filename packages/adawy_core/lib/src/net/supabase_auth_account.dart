@@ -2,14 +2,14 @@ part of 'supabase_auth_client.dart';
 
 // ── Account surface (ACCOUNT-FULL, 2026-10-07) ──
 //
-// Part of the SupabaseAuthClient library — NOT a standalone file — so the
+// Part of the SupabaseAuthClient library  NOT a standalone file  so the
 // extension below keeps using the library-private `_headers` / error-token
 // helpers (the same DioException → SupabaseAuthException discipline as the
 // token grants) while the 500-line cap (house rule §8) stays honest.
 // Endpoints probe-verified live by the PM (Task A, 2026-10-07):
-// GET/PUT /auth/v1/user, GET /auth/v1/passkeys (200, JSON array — an empty
+// GET/PUT /auth/v1/user, GET /auth/v1/passkeys (200, JSON array  an empty
 // array is valid), PATCH+DELETE /auth/v1/passkeys/{id} (PATCH is THE rename
-// method — PUT/POST answer 405; an unknown id answers 404
+// method  PUT/POST answer 405; an unknown id answers 404
 // {error_code:"validation_failed"}).
 
 /// The GoTrue user as returned by `GET/PUT /auth/v1/user` (ACCOUNT-FULL).
@@ -34,7 +34,7 @@ class GoTrueUser {
   String toString() => 'GoTrueUser($id)'; // email stays out of diagnostics
 }
 
-/// One enrolled passkey — a `GET /auth/v1/passkeys` item, Task A contract:
+/// One enrolled passkey  a `GET /auth/v1/passkeys` item, Task A contract:
 /// `{id, friendly_name, created_at, last_used_at?}`. [lastUsedAt] is null
 /// when the passkey has never authenticated (GoTrue omits the key).
 class PasskeyInfo {
@@ -55,7 +55,7 @@ class PasskeyInfo {
 /// than class members purely to hold the library under the 500-line cap —
 /// call sites use them as ordinary `client.getUser(...)` methods.
 extension SupabaseAccountApi on SupabaseAuthClient {
-  /// `GET /auth/v1/user` — the full GoTrue user for the current session.
+  /// `GET /auth/v1/user`  the full GoTrue user for the current session.
   Future<GoTrueUser> getUser({required String accessToken}) async {
     Response<Object> res;
     try {
@@ -75,7 +75,7 @@ extension SupabaseAccountApi on SupabaseAuthClient {
     return _userFrom(data);
   }
 
-  /// `PUT /auth/v1/user` — password and/or metadata update. Each field is
+  /// `PUT /auth/v1/user`  password and/or metadata update. Each field is
   /// included ONLY when supplied (GoTrue treats an absent key as
   /// "unchanged"); BOTH in one call is allowed. At least one is required —
   /// a bare PUT has no meaning (probe: the no-op `{data:{}}` shape is OK).
@@ -112,7 +112,7 @@ extension SupabaseAccountApi on SupabaseAuthClient {
     return _userFrom(resData);
   }
 
-  /// `GET /auth/v1/passkeys` — the enrolled passkeys (probe: 200 with a
+  /// `GET /auth/v1/passkeys`  the enrolled passkeys (probe: 200 with a
   /// JSON array; a fresh user answers an EMPTY array, never 404).
   Future<List<PasskeyInfo>> passkeyList({required String accessToken}) async {
     final res = await _getAccount(
@@ -130,7 +130,7 @@ extension SupabaseAccountApi on SupabaseAuthClient {
     ];
   }
 
-  /// `PATCH /auth/v1/passkeys/{id}` body `{friendly_name}` — THE rename
+  /// `PATCH /auth/v1/passkeys/{id}` body `{friendly_name}`  THE rename
   /// method (probe-verified; PUT/POST = 405).
   Future<void> passkeyRename({
     required String accessToken,
@@ -148,7 +148,7 @@ extension SupabaseAccountApi on SupabaseAuthClient {
     );
   }
 
-  /// `DELETE /auth/v1/passkeys/{id}` — 200 on success, 404 (same stable
+  /// `DELETE /auth/v1/passkeys/{id}`  200 on success, 404 (same stable
   /// 404 shape) for an unknown id.
   Future<void> passkeyDelete({
     required String accessToken,
@@ -203,7 +203,7 @@ extension SupabaseAccountApi on SupabaseAuthClient {
 
   /// 404 refinement for the passkey-MANAGEMENT endpoints: the probe showed
   /// an unknown passkey id answers `404 {error_code: "validation_failed"}`
-  /// — GoTrue's stable shape for a MISSING WEBAUTHN CREDENTIAL, distinct
+  ///  GoTrue's stable shape for a MISSING WEBAUTHN CREDENTIAL, distinct
   /// from a generic 404. The body text is untrusted: match the literal
   /// machine code only, emit the fixed token, never echo the body.
   String _passkeyManageMessageFor(DioException e) {
@@ -222,7 +222,7 @@ extension SupabaseAccountApi on SupabaseAuthClient {
   GoTrueUser _userFrom(Map<dynamic, dynamic> data) {
     final metadata = data['user_metadata'];
     final createdAtRaw = data['created_at'];
-    // REVIEW-FIX (F4): the same `is String` guard shape as id/email — an
+    // REVIEW-FIX (F4): the same `is String` guard shape as id/email  an
     // ill-typed field degrades to null, never a hard-cast throw.
     final displayNameRaw = metadata is Map ? metadata['display_name'] : null;
     return GoTrueUser(
@@ -238,7 +238,7 @@ extension SupabaseAccountApi on SupabaseAuthClient {
   PasskeyInfo _passkeyInfoFrom(Map<dynamic, dynamic> data) {
     DateTime? parsed(Object? raw) =>
         raw is String ? DateTime.tryParse(raw) : null;
-    // REVIEW-FIX (F4): guard shape, not a cast — ill-typed/absent
+    // REVIEW-FIX (F4): guard shape, not a cast  ill-typed/absent
     // friendly_name parses to null (GoTrue omits the key legitimately).
     final nameRaw = data['friendly_name'];
     return PasskeyInfo(

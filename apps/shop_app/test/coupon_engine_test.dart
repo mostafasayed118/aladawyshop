@@ -21,7 +21,7 @@ import 'demo_coupons.dart';
 /// SHOP-CLIENT tasks 1+3 + SHOP-CLOSE-LOOP: the pure coupon engine
 /// (percent/fixed, caps, typed failures), its wiring into CartCubit totals +
 /// the in-memory delivery draft, and the page display. Applies validate
-/// against a CALLER-SUPPLIED catalog — tests pass the demo fixture (the
+/// against a CALLER-SUPPLIED catalog  tests pass the demo fixture (the
 /// production source is the server catalog, DioCouponCatalog).
 void main() {
   final now = DateTime(2026, 10, 2, 12);
@@ -405,7 +405,7 @@ void main() {
       await t.pumpAndSettle();
 
       // Deleting ONE row (the trash icon in its card) empties just that
-      // line + announces it. Scope to the deleted card — the row shares
+      // line + announces it. Scope to the deleted card  the row shares
       // copy with other widgets. SHOP-FLIP: the identity line is a surface
       // Container (1 px bottom rule), not a GlassCard; the code rides a
       // "الكود <code>" mono line (no '#' prefix).
@@ -465,7 +465,7 @@ void main() {
         db: db,
         company: CompanyConfig('supplies'),
       );
-      // 136 = كيس زيبر مكسرات (minQty 3, unit كيلو, no multiple) — same
+      // 136 = كيس زيبر مكسرات (minQty 3, unit كيلو, no multiple)  same
       // product the detail-page floor test uses, so the copy is identical.
       final cart = CartCubit()..add((await products.byCode('136'))!);
 
@@ -501,7 +501,7 @@ void main() {
       );
       await t.pumpAndSettle();
 
-      // The preemptive hint rides the row — same copy as the detail page.
+      // The preemptive hint rides the row  same copy as the detail page.
       expect(find.text('أقل أوردر: 3 كيلو'), findsOneWidget);
 
       await cart.close();
@@ -552,7 +552,7 @@ void main() {
       );
       await t.pumpAndSettle();
 
-      // 40 + 15 — the fee row is data-only (amount is the information).
+      // 40 + 15  the fee row is data-only (amount is the information).
       expect(find.text('+15 ج.م'), findsOneWidget);
       expect(find.text('55 ج.م'), findsOneWidget);
 

@@ -12,9 +12,9 @@ import 'package:local_auth/local_auth.dart';
 /// `AuthCubit.signInWithPasskey`. Mirrors `login_page_test.dart`'s surface
 /// style with FAKE-backed storage/seam/backend (zero platform channels):
 /// the frozen shop harness composes `AuthRepository` with NO seam, so its
-/// old asserts stay intact — this file adds the supported=true world.
+/// old asserts stay intact  this file adds the supported=true world.
 
-/// In-memory storage — SecureStorageService needs a platform channel.
+/// In-memory storage  SecureStorageService needs a platform channel.
 class _Memory extends FlutterSecureStorage {
   final map = <String, String>{};
   @override
@@ -112,7 +112,7 @@ class _FakeBackend extends SupabaseAuthClient {
 class _FakePasskeys extends PasskeyAuthenticator {
   final bool supported;
 
-  /// REVIEW-FIX (F1): the cancelled-ceremony path — mirrors
+  /// REVIEW-FIX (F1): the cancelled-ceremony path  mirrors
   /// passkey_cubit_test.dart's fake.
   final Object? authenticateThrows;
 
@@ -172,7 +172,7 @@ Future<void> _pump(WidgetTester t, AuthCubit cubit) => t.pumpWidget(
   MaterialApp(
     // context.str only reads the locale; MaterialApp's built-in
     // DefaultMaterialLocalizations suffice (no flutter_localizations dep
-    // in adawy_auth — adding one is a PM-granted dep, not ours).
+    // in adawy_auth  adding one is a PM-granted dep, not ours).
     home: BlocProvider.value(
       value: cubit,
       child: LoginPage(onOtpRequired: () {}),

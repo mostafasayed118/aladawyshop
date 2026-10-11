@@ -11,10 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// Same house pattern as `supabase_auth_client_errors_test.dart`: a
 /// hand-rolled [HttpClientAdapter] (core has NO http_mock_adapter and
 /// test sessions cannot add deps) records every request and replays a
-/// scripted response, so the production `dio.post` path — including the
-/// DioException → SupabaseAuthException mapping — runs unmodified.
+/// scripted response, so the production `dio.post` path  including the
+/// DioException → SupabaseAuthException mapping  runs unmodified.
 
-/// Server error body marker — the mapping must never echo server text.
+/// Server error body marker  the mapping must never echo server text.
 const _marker = 'server-passkey-detail';
 
 class _RecordedRequest {
@@ -86,7 +86,7 @@ class _ScriptedAdapter implements HttpClientAdapter {
   );
 }
 
-/// GoTrue authentication/verify success body — same shape as the password
+/// GoTrue authentication/verify success body  same shape as the password
 /// grant (the passkey grant lands a FULL session).
 const _sessionJson = <String, Object?>{
   'access_token': 'passkey-access',
@@ -128,7 +128,7 @@ void main() {
         expect(options.challengeId, 'challenge-1');
         expect(options.options['rpId'], 'aladawyshop.com');
         // _jsonReadyMap contract: the platform-authenticator factories
-        // hard-cast nested `rp`/`user` to Map<String, dynamic> — a custom
+        // hard-cast nested `rp`/`user` to Map<String, dynamic>  a custom
         // transport must not be able to break that.
         final rp = options.options['rp']! as Map<String, Object?>;
         expect(rp['id'], 'aladawyshop.com');

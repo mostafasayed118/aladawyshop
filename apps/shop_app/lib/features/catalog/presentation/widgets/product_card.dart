@@ -10,7 +10,7 @@ import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/utils/search_highlight.dart';
 
-/// SHOP-W4B1 identity gate — per-file read of the SAME dart-define as
+/// SHOP-W4B1 identity gate  per-file read of the SAME dart-define as
 /// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
@@ -22,10 +22,10 @@ const bool _shopIdentity = bool.fromEnvironment(
 /// the same AR category keys (DB values, mirrored by str.categoryLabel) now
 /// live in one const map of scheme-role pairs with a default fallback.
 /// TINT-CODE (v12): the ladder keys off the STABLE `products.category_code`
-/// column, never the seeded Arabic name (data-as-key coupling closed — a
+/// column, never the seeded Arabic name (data-as-key coupling closed  a
 /// renamed category keeps its code and its tint). Rows with a NULL/unknown
-/// code — including 'العناية بالمنزل' (home_care), which never had a mapped
-/// pair — ride the same default fallback as before.
+/// code  including 'العناية بالمنزل' (home_care), which never had a mapped
+/// pair  ride the same default fallback as before.
 enum _TintRole { primary, secondary, tertiary }
 
 const Map<String, (_TintRole, _TintRole)> _tintByCategoryCode = {
@@ -46,9 +46,9 @@ Color _roleColor(_TintRole role, ColorScheme scheme) => switch (role) {
 /// page) with a shared-element Hero flight on the photo; [+] adds to the
 /// quote cart with on-card confirmation feedback.
 ///
-/// CARD-UX (2026-10-03): (1) add-feedback — the + flips to a check for ~1s
+/// CARD-UX (2026-10-03): (1) add-feedback  the + flips to a check for ~1s
 /// with a selection haptic, because a silent tap read as "did it work?";
-/// (2) bestSeller renders the SOLID pill vs newItem's bordered one — same
+/// (2) bestSeller renders the SOLID pill vs newItem's bordered one  same
 /// accent pills used to be visually indistinguishable; (3) retail mode
 /// advertises the item's real wholesale price under the retail one (B2B
 /// scanning without opening the detail page); (4) duplicate wholesale
@@ -60,11 +60,11 @@ class ProductCard extends StatefulWidget {
   final Product product;
   final PriceStrategy strategy;
 
-  /// Which tier is currently browsed — retail mode shows the wholesale
+  /// Which tier is currently browsed  retail mode shows the wholesale
   /// hint for wholesale items; wholesale mode IS the hint (main price).
   final bool wholesaleTier;
 
-  /// CATALOG-UX round 2: the live search query — when it matches the
+  /// CATALOG-UX round 2: the live search query  when it matches the
   /// DISPLAYED name (Arabic-normalized), the matched characters highlight;
   /// null/empty = plain name (no query context, e.g. quote screens).
   final String? query;
@@ -72,7 +72,7 @@ class ProductCard extends StatefulWidget {
   final VoidCallback onTap;
   final VoidCallback? onAdd;
 
-  /// SHOP-W4B1 (identity branch only): §7.2 hairline grid — the GRID's start
+  /// SHOP-W4B1 (identity branch only): §7.2 hairline grid  the GRID's start
   /// rule is carried by the start-most column's cells (they add the start
   /// hairline; every cell already draws end+bottom). Ignored when the
   /// identity flag is off; default false = standalone card use.
@@ -101,7 +101,7 @@ class ProductCard extends StatefulWidget {
 
   /// Shared-element tag for the card→detail photo flight.
   ///
-  /// STABLE TAG SCHEME (R3): `'shop-product-<code>'` — the store code is the
+  /// STABLE TAG SCHEME (R3): `'shop-product-<code>'`  the store code is the
   /// per-tenant unique product identifier and both flight ends key off it;
   /// the app is single-tenant per shell so one flat namespace is safe.
   static String heroTag(String code) => 'shop-product-$code';
@@ -117,7 +117,7 @@ class _ProductCardState extends State<ProductCard> {
   bool _added = false;
   Timer? _addedRevert;
 
-  /// SHOP-W4B1 identity save button: VISUAL toggle only — no favorites
+  /// SHOP-W4B1 identity save button: VISUAL toggle only  no favorites
   /// store exists yet (resets on rebuild; a11y label = MISSING LABELS).
   bool _saved = false;
 
@@ -129,7 +129,7 @@ class _ProductCardState extends State<ProductCard> {
 
   void _handleAdd() {
     widget.onAdd?.call();
-    // R3: the shared haptics vocabulary (medium impact — a louder "landed"
+    // R3: the shared haptics vocabulary (medium impact  a louder "landed"
     // than the old selection tick; submit uses the heavier beat).
     AdawyHaptics.success();
     setState(() => _added = true);
@@ -141,7 +141,7 @@ class _ProductCardState extends State<ProductCard> {
 
   @override
   Widget build(BuildContext context) {
-    // SHOP-W4B1: identity branch first — flag OFF falls through to today's
+    // SHOP-W4B1: identity branch first  flag OFF falls through to today's
     // widget untouched (byte-identical rendering).
     if (_shopIdentity) return _buildIdentity(context);
     final str = context.str;
@@ -174,11 +174,11 @@ class _ProductCardState extends State<ProductCard> {
       child: GlassCard(
         highlight: p.bestSeller,
         padding: const EdgeInsets.all(AppSpacing.md),
-        // UXD1: the 0.70-aspect grid cell is FIXED — it cannot absorb
+        // UXD1: the 0.70-aspect grid cell is FIXED  it cannot absorb
         // text-scaled line stacks (temp probe: 270px overflow @375 @2.0
         // AHEM, @1.0 clean). A FittedBox on the info column cannot engage
         // here (inflexible child = unbounded height, scaleDown never
-        // fires), so the card's text scale clamps at 1.0 — the identity
+        // fires), so the card's text scale clamps at 1.0  the identity
         // transform at the default scale (pixel-identical) and the same
         // effective ~1.0 rendering the audit's uniform-downscale option
         // converges to. House precedent: print home strip's
@@ -190,7 +190,7 @@ class _ProductCardState extends State<ProductCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Real shelf imagery (D1) — the photo is a square on top, sized to
+                // Real shelf imagery (D1)  the photo is a square on top, sized to
                 // the full cell width whenever the cell is tall enough, and it
                 // claims ALL the free vertical space so the texts below never
                 // overflow (flutter_test AHEM fonts are the worst case). Badges
@@ -201,8 +201,8 @@ class _ProductCardState extends State<ProductCard> {
                 // split the free space 50/50 with the `Spacer` below it, so on a
                 // real device the square collapsed to a small corner photo and the
                 // top-left / bottom-right badges collided. Now it is `Expanded`
-                // (claims all the free space) and the Stack wraps the photo — not
-                // the slot — so the badges stay pinned to the image at any size.
+                // (claims all the free space) and the Stack wraps the photo  not
+                // the slot  so the badges stay pinned to the image at any size.
                 Expanded(
                   child: Align(
                     alignment: Alignment.topCenter,
@@ -219,7 +219,7 @@ class _ProductCardState extends State<ProductCard> {
                                   AppRadius.md,
                                 ),
                                 // CARD-UX polish: a light neutral "paper"
-                                // behind the photo (dark mode only) — the
+                                // behind the photo (dark mode only)  the
                                 // white product-photo background reads as an
                                 // intentional product tile (Amazon/Salla
                                 // pattern), not a light cutout. Light mode
@@ -246,7 +246,7 @@ class _ProductCardState extends State<ProductCard> {
                                       child: Icon(
                                         Icons.inventory_2_rounded,
                                         // SHOP-CLIENT micro-fix: token, not Colors.white
-                                        // (hard rule 2) — the gradient is scheme roles.
+                                        // (hard rule 2)  the gradient is scheme roles.
                                         color: scheme.onPrimary,
                                         size: 40,
                                       ),
@@ -257,7 +257,7 @@ class _ProductCardState extends State<ProductCard> {
                             ),
                           ),
                           // CARD-UX: white-background shelf photos used to
-                          // vanish into the light-mode card surface — a
+                          // vanish into the light-mode card surface  a
                           // hairline token outline fences the photo. Dark mode
                           // keeps the glass-card border as the fence.
                           if (!dark)
@@ -281,16 +281,16 @@ class _ProductCardState extends State<ProductCard> {
                    ),
                  ),
                  // CARD-UX A (owner pick 2026-10-06): the badges LIVE UNDER
-                 // THE PHOTO — overlays covered the product and read as
+                 // THE PHOTO  overlays covered the product and read as
                  // slabs on dark. The slot is a FIXED-HEIGHT reserve on
                  // EVERY card (empty when badge-less) so the photo's
-                 // Expanded space stays identical across all cards — the
+                 // Expanded space stays identical across all cards  the
                  // uniform-photo contract holds.
                  SizedBox(
                    height: 26,
                    // FittedBox(scaleDown), not a bare Row: AHEM test fonts
                    // render the pills ~3x wide (they hard-overflowed 64px
-                   // in a Row) — scaleDown shrinks them to fit; on real
+                   // in a Row)  scaleDown shrinks them to fit; on real
                    // devices they fit at 1:1 = identical rendering.
                    child: (p.bestSeller || p.isNew || p.isWholesaleItem)
                        ? FittedBox(
@@ -392,7 +392,7 @@ class _ProductCardState extends State<ProductCard> {
                           // the tier price is the PROMINENT first line,
                           // the wholesale hint below is ONE quiet gray
                           // line (no pill: a pill + text Wrap in a ~140px
-                          // cell wrapped chaotically — the simple labeled
+                          // cell wrapped chaotically  the simple labeled
                           // line reads cleaner and can never zig-zag).
                           Text(
                             priceLine,
@@ -403,9 +403,9 @@ class _ProductCardState extends State<ProductCard> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          // CARD-UX: retail-mode B2B hint — ONE flat line:
+                          // CARD-UX: retail-mode B2B hint  ONE flat line:
                           // 'الجملة: ٥,٧٥ ج.م'. maxLines 1 + ellipsis
-                          // (AHEM-safe; the number is the payload — it
+                          // (AHEM-safe; the number is the payload  it
                           // never gets cut without the user seeing the
                           // full value on the detail page).
                           if (!widget.wholesaleTier && p.isWholesaleItem)
@@ -420,7 +420,7 @@ class _ProductCardState extends State<ProductCard> {
                               ),
                             ),
                           // CATALOG-UX round 2: wholesale mode speaks in
-                          // SAVINGS — the tier fold as a rounded percent,
+                          // SAVINGS  the tier fold as a rounded percent,
                           // hidden below 1% (fóil 60/60 shows nothing).
                           if (widget.wholesaleTier &&
                               p.isWholesaleItem &&
@@ -439,13 +439,13 @@ class _ProductCardState extends State<ProductCard> {
                       IconButton(
                         tooltip: str.addToQuote,
                         // R3 a11y: the compact density shrank the tap target
-                        // below 48dp — the full-size button keeps the same
+                        // below 48dp  the full-size button keeps the same
                         // icon at a finger-sized hit box.
-                        // CARD-UX: the tap is CONFIRMED — + flips to a check
+                        // CARD-UX: the tap is CONFIRMED  + flips to a check
                         // for ~0.9s (reverts above) so a silent tap never
                         // reads as "did it work?".
                         // R4-MOTION (house voice): the default AnimatedSwitcher
-                        // transition is linear-fade-only — every surface was
+                        // transition is linear-fade-only  every surface was
                         // moving to its own rhythm. Same cadence as the nav
                         // capsule: fade + 0.9→1 scale, easeOutCubic, 180ms.
                         icon: AnimatedSwitcher(
@@ -492,10 +492,10 @@ class _ProductCardState extends State<ProductCard> {
   // square photo on surfaceRaised (BoxFit.cover), tags top-start (bestseller
   // = solid ink block, others translucent + hairline), save button top-end
   // 32×32, body padding 16, name (cardName 15/600) + bare mono code, price
-  // row = W2 formatMoney (LATIN digits — routes the card through the W4a
+  // row = W2 formatMoney (LATIN digits  routes the card through the W4a
   // digits verdict) + 'ج.م/EGP / unit' micro label, hairline cell borders
   // (end+bottom per cell; the grid start rule rides [ProductCard
-  // .identityStartRule] — §7.2 "the grid itself draws a start and bottom
+  // .identityStartRule]  §7.2 "the grid itself draws a start and bottom
   // border", carried by the start-most column so interior lines never
   // double).
   //
@@ -503,7 +503,7 @@ class _ProductCardState extends State<ProductCard> {
   // redesign): Hero photo flight (image-only, R3), add-to-quote button
   // (feedback + haptics + motion unchanged), wholesale hint + savings lines
   // (test-pinned), one semantics label. DEVIATION: the handoff puts the
-  // WHOLESALE tag at the price-row end — the shop add button shares that
+  // WHOLESALE tag at the price-row end  the shop add button shares that
   // row, so the tag rides the photo tags row to keep the price legible in a
   // ~170px cell (same handoff tag style). Reduced motion: this pass changes
   // no motion (W4b contract). Text scale stays clamped (withNoTextScaling —
@@ -564,7 +564,7 @@ class _ProductCardState extends State<ProductCard> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Square photo (handoff anatomy) in today's proven
-                  // overflow-safe slot: Expanded + Align + AspectRatio — a
+                  // overflow-safe slot: Expanded + Align + AspectRatio  a
                   // tight cell shrinks the square instead of overflowing.
                   Expanded(
                     child: Align(

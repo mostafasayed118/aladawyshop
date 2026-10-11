@@ -18,7 +18,7 @@ import 'package:group_app/injection.dart';
 
 import 'fakes/mock_thread_actions_gateway.dart';
 
-/// Immediate scripted gateway for cubit tests (no 300ms wait) — records
+/// Immediate scripted gateway for cubit tests (no 300ms wait)  records
 /// every call it receives, shared script across both verbs.
 class ScriptedGateway implements ThreadActionsGateway {
   final List<ThreadActionsVerdict> script;
@@ -49,7 +49,7 @@ class ScriptedGateway implements ThreadActionsGateway {
   }
 }
 
-/// Bloc 9 delivers state changes on a later turn — the captured stream
+/// Bloc 9 delivers state changes on a later turn  the captured stream
 /// emissions are only complete after the event queue drains.
 Future<void> _drain() => pumpEventQueue();
 
@@ -70,7 +70,7 @@ class HeldGateway implements ThreadActionsGateway {
       const ThreadActionsSent();
 }
 
-/// Recording gateway with an artificial round-trip delay — lets widget
+/// Recording gateway with an artificial round-trip delay  lets widget
 /// tests observe the working state before the verdict lands.
 class RecordingGateway implements ThreadActionsGateway {
   final List<ThreadActionsVerdict> script;
@@ -114,8 +114,8 @@ ConversationEntity _conversation({String id = 'c1'}) => ConversationEntity(
 
 const _assignLabel = 'Assign to me';
 const _closeLabel = 'Close thread';
-const _doneMessage = 'Done — queue refreshed';
-const _errorMessage = 'Action failed — try again';
+const _doneMessage = 'Done  queue refreshed';
+const _errorMessage = 'Action failed  try again';
 
 Future<ChatInboxCubit> _pumpQueueView(
   WidgetTester tester, {
@@ -125,7 +125,7 @@ Future<ChatInboxCubit> _pumpQueueView(
 }) async {
   final inbox = ChatInboxCubit(cache);
   if (gateway == null) {
-    // No gateway injected — the queue view default resolves
+    // No gateway injected  the queue view default resolves
     // ThreadActionsGateway from DI (production registers the real
     // SupabaseThreadActionsGateway in injection.dart; this suite stubs the
     // Mock fake into the container).
@@ -374,7 +374,7 @@ void main() {
         cache: cache,
         gateway: gateway,
       );
-      // Present in the cache only — the view must not show it until a
+      // Present in the cache only  the view must not show it until a
       // refresh re-reads. UX3b: the tile no longer renders the raw UUID —
       // row identity is read widget-level.
       await cache.upsertConversation(_conversation(id: 'c2'));
@@ -392,7 +392,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(); // flush the deferred bloc 9 rebuild
       // The unawaited refresh completes on microtasks (NativeDatabase is
-      // in-process) — NOT pumpEventQueue: that helper belongs to plain
+      // in-process)  NOT pumpEventQueue: that helper belongs to plain
       // test() blocks and wedges the FakeAsync zone inside testWidgets.
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pump(); // rebuild from the refreshed inbox state
@@ -419,7 +419,7 @@ void main() {
         const ThreadActionsFailed(),
       ], const Duration(milliseconds: 300));
       await _pumpQueueView(tester, cache: cache, gateway: gateway);
-      // Present in the cache only — a refresh would surface it; the failed
+      // Present in the cache only  a refresh would surface it; the failed
       // action must not trigger one.
       await cache.upsertConversation(_conversation(id: 'c2'));
 
@@ -465,11 +465,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump();
 
-      expect(find.text('تعذّر تنفيذ الإجراء — جرب تاني'), findsOneWidget);
+      expect(find.text('تعذّر تنفيذ الإجراء  جرب تاني'), findsOneWidget);
       await _dismissSnackBar(tester);
     });
 
-    testWidgets('default gateway (no injection) resolves via DI — registered '
+    testWidgets('default gateway (no injection) resolves via DI  registered '
         'Mock sends with the done SnackBar', (tester) async {
       await cache.upsertConversation(_conversation(id: 'c1'));
       await _pumpQueueView(tester, cache: cache);
@@ -490,18 +490,18 @@ void main() {
     expect(AppStrings('ar').groupChatAssignToMe, 'أسندها إليّ');
     expect(AppStrings('en').groupChatCloseThread, 'Close thread');
     expect(AppStrings('ar').groupChatCloseThread, 'إغلاق المحادثة');
-    expect(AppStrings('en').groupChatStaffActionDone, 'Done — queue refreshed');
+    expect(AppStrings('en').groupChatStaffActionDone, 'Done  queue refreshed');
     expect(
       AppStrings('ar').groupChatStaffActionDone,
-      'تم التنفيذ — حدّثنا القائمة',
+      'تم التنفيذ  حدّثنا القائمة',
     );
     expect(
       AppStrings('en').groupChatStaffActionError,
-      'Action failed — try again',
+      'Action failed  try again',
     );
     expect(
       AppStrings('ar').groupChatStaffActionError,
-      'تعذّر تنفيذ الإجراء — جرب تاني',
+      'تعذّر تنفيذ الإجراء  جرب تاني',
     );
   });
 }

@@ -1,8 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- TASK T3: voice search (speech_to_text) — mic access is requested at
+    <!-- TASK T3: voice search (speech_to_text)  mic access is requested at
          the moment the user taps the mic, not at launch. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-    <!-- CATALOG-UX round 3: barcode scanner (mobile_scanner) — camera access
+    <!-- CATALOG-UX round 3: barcode scanner (mobile_scanner)  camera access
          is requested when the user opens the scan screen, not at launch.
          The feature is optional so camera-less devices can still install. -->
     <uses-permission android:name="android.permission.CAMERA"/>

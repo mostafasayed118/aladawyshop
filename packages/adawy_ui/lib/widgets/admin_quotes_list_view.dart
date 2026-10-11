@@ -4,35 +4,35 @@ import 'glass_card.dart';
 
 String _two(int v) => v.toString().padLeft(2, '0');
 
-/// `yyyy-MM-dd HH:mm` (local) — the admin quote timestamp formatter shared
+/// `yyyy-MM-dd HH:mm` (local)  the admin quote timestamp formatter shared
 /// by the list cards, the desktop table and the details header.
 ///
 /// Provenance (DEDUP-B1 2026-10-10): extracted byte-identical from the
 /// pack/print admin clones (`formatQuoteDate`); the apps keep their public
 /// `formatQuoteDate` name as a one-line delegate. Satisfies governance
-/// §4.1 — a package in `packages/` must serve >= 2 apps.
+/// §4.1  a package in `packages/` must serve >= 2 apps.
 String formatAdminTimestamp(int epochMs) {
   final d = DateTime.fromMillisecondsSinceEpoch(epochMs);
   return '${d.year}-${_two(d.month)}-${_two(d.day)} ${_two(d.hour)}:${_two(d.minute)}';
 }
 
 /// Mobile/tablet admin quote list: tap selects (tablet shows the selection
-/// radio + side panel) or opens the details sheet (mobile — the parent
+/// radio + side panel) or opens the details sheet (mobile  the parent
 /// decides via [onSelect]).
 ///
 /// Provenance (DEDUP-B1 2026-10-10): extracted from the byte-identical
 /// pack/print admin clones (`AdminQuoteList`/`PrintAdminQuoteList`).
-/// Strings stay caller-owned (HARD RULE 1) — the row content is read
+/// Strings stay caller-owned (HARD RULE 1)  the row content is read
 /// through the injected accessors, so no app type appears in this API.
 class AdminQuotesListView<T> extends StatelessWidget {
   final List<T> quotes;
   final T? selected;
 
-  /// Selection radio color — null on mobile (no visible selection state).
+  /// Selection radio color  null on mobile (no visible selection state).
   final Color? selectedColor;
   final ValueChanged<T> onSelect;
 
-  /// Row accessors — injected by the app wrapper.
+  /// Row accessors  injected by the app wrapper.
   final String Function(T) referenceOf;
   final String Function(T) nameOf;
   final String Function(T) dateTextOf;
@@ -100,7 +100,7 @@ class AdminQuotesListView<T> extends StatelessWidget {
   }
 }
 
-/// Desktop admin quote table — scannable columns, tap a row to load its
+/// Desktop admin quote table  scannable columns, tap a row to load its
 /// details in the side panel.
 ///
 /// Provenance (DEDUP-B1 2026-10-10): extracted from the byte-identical
@@ -111,7 +111,7 @@ class AdminQuotesListView<T> extends StatelessWidget {
 /// carry the caller's labels/data in that left-to-right order.
 ///
 /// Laziness (pack 6.6 lesson): the viewport (bounded by the Scaffold body)
-/// builds only the visible rows — no SingleChildScrollView up front.
+/// builds only the visible rows  no SingleChildScrollView up front.
 class AdminQuotesTableView<T> extends StatelessWidget {
   final List<T> quotes;
   final T? selected;
@@ -122,7 +122,7 @@ class AdminQuotesTableView<T> extends StatelessWidget {
   final List<String> columnLabels;
 
   /// Per-row display cells, same left-to-right order as [columnLabels]
-  /// (exactly 4). Values are FINAL display strings — empty-value fallbacks
+  /// (exactly 4). Values are FINAL display strings  empty-value fallbacks
   /// (e.g. the em-dash product placeholder) are the caller's shaping.
   final List<String> Function(T) cellsOf;
 

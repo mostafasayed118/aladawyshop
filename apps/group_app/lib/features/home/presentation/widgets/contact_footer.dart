@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../../shared/content/group_content_models.dart';
 import '../../../../../shared/utils/launch_external.dart';
 
-/// Closing contact band — real CTAs straight from the bundled content:
+/// Closing contact band  real CTAs straight from the bundled content:
 /// call (tel:), WhatsApp (wa.me), email (mailto:). Wrap-based so the three
 /// buttons reflow instead of overflowing on narrow phones / AHEM metrics.
 class ContactFooter extends StatelessWidget {

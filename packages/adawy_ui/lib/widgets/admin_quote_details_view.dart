@@ -6,7 +6,7 @@ import 'adawy_admin_detail_row.dart';
 /// null/empty values render nothing ([AdawyAdminDetailRow] contract).
 typedef AdminDetailEntry = ({String label, String? value});
 
-/// A titled group of [AdminDetailEntry]s — the Spec / Contact sections of
+/// A titled group of [AdminDetailEntry]s  the Spec / Contact sections of
 /// the extracted pack/print details consoles.
 class AdminDetailSection {
   final String title;
@@ -18,7 +18,7 @@ class AdminDetailSection {
 /// Shared renderer for the detail-children column (header + titled
 /// sections + rows, reusing [AdawyAdminDetailRow]). Used by
 /// [AdminQuoteDetailsView]'s scaffold AND by the mobile bottom sheets,
-/// which build the same children inside their own scrollable — the apps'
+/// which build the same children inside their own scrollable  the apps'
 /// `quoteDetailChildren` delegates here so both paths render identically.
 List<Widget> adminQuoteDetailChildren({
   required TextTheme tt,
@@ -50,7 +50,7 @@ List<Widget> adminQuoteDetailChildren({
   ];
 }
 
-/// Tablet/desktop admin details side panel — same content as the mobile
+/// Tablet/desktop admin details side panel  same content as the mobile
 /// sheet.
 ///
 /// Provenance (DEDUP-B1 2026-10-10): extracted from the byte-identical
@@ -69,7 +69,7 @@ class AdminQuoteDetailsView<T> extends StatelessWidget {
   final String Function(T) dateTextOf;
   final List<AdminDetailSection> Function(T) sectionsOf;
 
-  /// Footer actions (copy phone/email) — null = none.
+  /// Footer actions (copy phone/email)  null = none.
   final Widget? Function(T)? actionsOf;
 
   const AdminQuoteDetailsView({
@@ -122,7 +122,7 @@ class AdminQuoteDetailsView<T> extends StatelessWidget {
   }
 }
 
-/// Copy phone/email actions — shared by the mobile bottom sheet and the
+/// Copy phone/email actions  shared by the mobile bottom sheet and the
 /// side panel.
 ///
 /// Provenance (DEDUP-B1 2026-10-10): extracted from the byte-identical

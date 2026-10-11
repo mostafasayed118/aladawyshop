@@ -1,14 +1,14 @@
 part of '../pages/quotes_history_page.dart';
 
-/// SHOP-TRIM-2: the row-card/data half of the history library — moved
+/// SHOP-TRIM-2: the row-card/data half of the history library  moved
 /// verbatim from quotes_history_widgets.dart under the 500L cap (AGENTS.md
 /// §4 rule 8). Same part library: all classes stay private and no behavior
 /// changes.
 
 /// CATALOG-UX round 6: the history row card (was the State's `_row`
-/// method) — extracted verbatim; reorder + PDF share flow UP to the owning
+/// method)  extracted verbatim; reorder + PDF share flow UP to the owning
 /// State via callbacks. Height-sensitive: every Text keeps its exact
-/// maxLines/overflow (AHEM wrap-starvation lesson — quote_viewport_test
+/// maxLines/overflow (AHEM wrap-starvation lesson  quote_viewport_test
 /// probes render boxes).
 class _HistoryCard extends StatelessWidget {
   final _HistoryRow r;
@@ -25,16 +25,16 @@ class _HistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final str = context.str;
     final tt = Theme.of(context).textTheme;
-    // SHOP-W4B5: identity branch first — flag OFF falls through to today's
+    // SHOP-W4B5: identity branch first  flag OFF falls through to today's
     // GlassCard row untouched (byte-identical rendering).
     if (_shopIdentity) return _buildIdentity(context, str);
     return GlassCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => context.push('/home/quotes/${r.quote.id}'),
-        // CATALOG-UX round 9: long-press copies the reference id — the key
+        // CATALOG-UX round 9: long-press copies the reference id  the key
         // a worker carries to WhatsApp/paper without opening the receipt.
-        // Fire-and-forget write (never await — see receipt copy note).
+        // Fire-and-forget write (never await  see receipt copy note).
         onLongPress: () {
           unawaited(Clipboard.setData(ClipboardData(text: r.quote.id)));
           ScaffoldMessenger.of(
@@ -88,7 +88,7 @@ class _HistoryCard extends StatelessWidget {
     );
   }
 
-  // UXD2: shared row members — the same widget instances both layouts
+  // UXD2: shared row members  the same widget instances both layouts
   // compose; only the arrangement differs (mechanism-only refactor).
 
   Widget _infoColumn(BuildContext context, AppStrings str, TextTheme tt) {
@@ -99,7 +99,7 @@ class _HistoryCard extends StatelessWidget {
         children: [
           Text(
             formatQuoteDate(str.pdfDate, r.quote.createdAt),
-            // maxLines:1 — the AHEM test font renders every char
+            // maxLines:1  the AHEM test font renders every char
             // at full width, squeezing this Expanded to ~20px and
             // wrapping the date into ~24 lines (row height 476px,
             // rows sliding out of the lazy viewport). Real fonts
@@ -117,7 +117,7 @@ class _HistoryCard extends StatelessWidget {
             style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
           // CATALOG-UX round 7: the shelf names ride the row (data
-          // was already there for the search) — the worker tells
+          // was already there for the search)  the worker tells
           // orders apart without opening the receipt. First names
           // only; a genuinely long list ellipsizes.
           if (r.names.isNotEmpty)
@@ -128,8 +128,8 @@ class _HistoryCard extends StatelessWidget {
               style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
           // B11-2: the customer identity rides the row too (same
-          // labelSmall/onSurfaceVariant family) — WHO it was for,
-          // without opening the receipt. MaxLines:1 — the AHEM
+          // labelSmall/onSurfaceVariant family)  WHO it was for,
+          // without opening the receipt. MaxLines:1  the AHEM
           // wrap-starvation lesson applies to every row Text.
           if (r.quote.customerName != null || r.quote.customerPhone != null)
             Text(
@@ -139,7 +139,7 @@ class _HistoryCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
-          // CATALOG-UX round 8: the tier rides the row — a mixed
+          // CATALOG-UX round 8: the tier rides the row  a mixed
           // retail/wholesale history tells apart without opening
           // the receipt.
           if (r.wholesale)
@@ -170,7 +170,7 @@ class _HistoryCard extends StatelessWidget {
 
   Widget _totalText(BuildContext context, TextTheme tt) {
     // Flexible+ellipsis: the trailing icon adds ~48px of unflexed
-    // width — an unflexed total starves the Expanded under the
+    // width  an unflexed total starves the Expanded under the
     // AHEM test font (same wrap-starvation family as the date).
     return Flexible(
       child: Text(
@@ -191,7 +191,7 @@ class _HistoryCard extends StatelessWidget {
   );
 
   // CATALOG-UX round 7: share the row's PDF straight from the
-  // list — the weekly WhatsApp order never opens the receipt.
+  // list  the weekly WhatsApp order never opens the receipt.
   Widget _sharePdfButton(AppStrings str) => IconButton(
     tooltip: str.pdfShare,
     icon: const Icon(Icons.ios_share_rounded),
@@ -221,7 +221,7 @@ class _HistoryRow {
 /// CATALOG-UX round 9: date-window presets for the history chips.
 enum _HistoryWindow { today, week }
 
-/// B11-9: the pinned month header — floats above its month's rows while
+/// B11-9: the pinned month header  floats above its month's rows while
 /// they scroll (SliverPersistentHeaderDelegate, pinned: true). Opaque
 /// surface background so the rows passing under it stay readable.
 class _MonthHeaderDelegate extends SliverPersistentHeaderDelegate {
@@ -256,7 +256,7 @@ class _MonthHeaderDelegate extends SliverPersistentHeaderDelegate {
       oldDelegate.label != label || oldDelegate.style != style;
 }
 
-/// CATALOG-UX round 6: a history status filter chip — choice-chip look on
+/// CATALOG-UX round 6: a history status filter chip  choice-chip look on
 /// scheme containers (hard rule 2: no hardcoded colors).
 class _StatusChip extends StatelessWidget {
   final String label;
@@ -272,7 +272,7 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    // SHOP-W4B5: identity branch first — flag OFF renders today's
+    // SHOP-W4B5: identity branch first  flag OFF renders today's
     // choice-chip look untouched (byte-identical).
     if (_shopIdentity) return _buildIdentity(context);
     return Padding(
@@ -280,7 +280,7 @@ class _StatusChip extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(999),
         onTap: onTap,
-        // B9-5: 48dp-class touch target — the 44px rows were a ~34px tap.
+        // B9-5: 48dp-class touch target  the 44px rows were a ~34px tap.
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -305,13 +305,13 @@ class _StatusChip extends StatelessWidget {
 
 // ── SHOP-W4B5: website-identity history row (SHOP_IDENTITY=true only) ──────
 // Mirror of the handoff §8 spec list + §9-16 phone rows on the ShopSurface
-// tokens: each datum is a stacked row — label (13, inkMuted) over value —
+// tokens: each datum is a stacked row  label (13, inkMuted) over value —
 // 12 px padding, 1 px bottom rule per row (§8 "1 px bottom lines"). The id
 // is mono 13, the total mono 14/500 via W2's formatMoney (LATIN digits —
 // §3.1/§12.3), the tier and sync state ride §8 tags (mono 10, UPPERCASE in
 // EN; ACTIVE states = solid ink block with surface text).
 //
-// Behavior is UNTOUCHED — pixels only: the same InkWell tap (push receipt) +
+// Behavior is UNTOUCHED  pixels only: the same InkWell tap (push receipt) +
 // long-press copy (same fire-and-forget clipboard + snackbar) + reorder/PDF
 // callbacks; the date renders the house formatQuoteDate string verbatim (no
 // new date logic); the same QuoteSyncState value feeds the shared
@@ -347,8 +347,8 @@ Widget _identityLabelRow(
   ),
 );
 
-/// SHOP-W4B5 identity text styles — verbatim twin of W4B3's quote-page
-/// helper (private to that library — part files cannot import it), plus the
+/// SHOP-W4B5 identity text styles  verbatim twin of W4B3's quote-page
+/// helper (private to that library  part files cannot import it), plus the
 /// bodyArabic fallback on mono so Arabic inside a mono row renders.
 TextStyle _identityText(
   BuildContext context,
@@ -372,9 +372,9 @@ TextStyle _identityText(
   color: color ?? c.ink,
 );
 
-/// §8 tag (mono 10, 8×4 padding, 1 px line border) — verbatim twin of
+/// §8 tag (mono 10, 8×4 padding, 1 px line border)  verbatim twin of
 /// W4B3's tag helper. `solidInk` = the §8 Bestseller tag (solid ink block,
-/// surface text — the brief's ACTIVE state); `danger` = 1 px destructive
+/// surface text  the brief's ACTIVE state); `danger` = 1 px destructive
 /// border + destructive ink. Arabic never uppercases.
 Widget _identityTag(
   BuildContext context,
@@ -408,7 +408,7 @@ Widget _identityTag(
   );
 }
 
-/// The row's sync state as an identity chip — the SAME QuoteSyncState →
+/// The row's sync state as an identity chip  the SAME QuoteSyncState →
 /// copy mapping (quoteSyncLabel); pixels only: active states (synced/
 /// confirmed/ordered) = solid ink block, queued = 1 px line tag, failed/
 /// cancelled = destructive outline.
@@ -436,7 +436,7 @@ extension on _HistoryCard {
     return InkWell(
       borderRadius: BorderRadius.zero,
       onTap: () => context.push('/home/quotes/${r.quote.id}'),
-      // CATALOG-UX round 9: long-press copies the reference id — the exact
+      // CATALOG-UX round 9: long-press copies the reference id  the exact
       // flag-off handler (fire-and-forget clipboard + snackbar).
       onLongPress: () {
         unawaited(Clipboard.setData(ClipboardData(text: r.quote.id)));
@@ -446,7 +446,7 @@ extension on _HistoryCard {
       },
       child: Column(
         children: [
-          // Date — the house formatQuoteDate string verbatim (it carries its
+          // Date  the house formatQuoteDate string verbatim (it carries its
           // own label; a stacked label would duplicate it), value-only row.
           _identityLabelRow(
             context,
@@ -498,7 +498,7 @@ extension on _HistoryCard {
               c,
               value: _identityTag(context, str.wholesale),
             ),
-          // §9-16 row total — mono 14/500 LATIN via W2's formatMoney.
+          // §9-16 row total  mono 14/500 LATIN via W2's formatMoney.
           _identityLabelRow(
             context,
             c,

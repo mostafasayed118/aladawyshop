@@ -6,7 +6,7 @@ import 'package:local_auth/local_auth.dart';
 
 // ACCOUNT-FULL (2026-10-07): the account wrappers live in a part of this
 // library (extension on AuthRepository) so the 500-line cap (house rule §8)
-// stays honest — see auth_account_repository.dart.
+// stays honest  see auth_account_repository.dart.
 part 'auth_account_repository.dart';
 
 /// Result of a shared-repo sign-up: the project auto-confirms emails, so
@@ -38,18 +38,18 @@ enum AuthErrorCode {
   patternWrong,
   biometricFailed,
   biometricUnsupported,
-  // PASSKEY-AUTH (2026-10-07) — APPEND-ONLY: never reorder existing values
+  // PASSKEY-AUTH (2026-10-07)  APPEND-ONLY: never reorder existing values
   // (they cross package/app boundaries as stable codes).
   passkeyUnsupported,
   passkeyCancelled,
   passkeyFailed,
-  // ACCOUNT-FULL (2026-10-07) — APPEND-ONLY (stable codes cross package /
+  // ACCOUNT-FULL (2026-10-07)  APPEND-ONLY (stable codes cross package /
   // app boundaries): account/profile + passkey-management failures.
   accountUpdateFailed,
   accountLoadFailed,
-  // AUTH-CYCLE G3/G2 (2026-10-08) — APPEND-ONLY: forgot-password (email OTP)
+  // AUTH-CYCLE G3/G2 (2026-10-08)  APPEND-ONLY: forgot-password (email OTP)
   // + the interceptor's dead-session UX (sessionExpired; the UI may not use
-  // it yet — adding the code + mapping now is fine).
+  // it yet  adding the code + mapping now is fine).
   otpSendFailed,
   otpInvalid,
   sessionExpired,
@@ -67,12 +67,12 @@ class AuthFailure {
 /// Repository pattern: real Supabase sign-in with a demo fallback.
 ///
 /// Order of attempts on [login]:
-///   1. [auth] (Supabase GoTrue password grant) when injected — this is the
+///   1. [auth] (Supabase GoTrue password grant) when injected  this is the
 ///      ONLY path that yields a JWT the sync API will accept, because RLS
 ///      reads `auth.uid()` from a real token. On success the access token is
 ///      persisted in secure storage, where `AuthInterceptor` picks it up and
 ///      every sync call becomes authenticated.
-///   2. the local [config] gate — keeps the app usable offline and in the
+///   2. the local [config] gate  keeps the app usable offline and in the
 ///      frozen demo, but stores an obviously-fake token, so any sync call
 ///      made with it is anonymous and RLS returns zero rows (by design).
 class AuthRepository {
@@ -84,13 +84,13 @@ class AuthRepository {
   final SupabaseAuthClient? auth;
 
   /// WebAuthn ceremony seam (PASSKEY-AUTH). Null = the passkey feature is
-  /// absent from this build — [signInWithPasskey]/[registerPasskey] fail
+  /// absent from this build  [signInWithPasskey]/[registerPasskey] fail
   /// closed with `auth.passkey_unavailable` instead of touching channels.
   /// Optional + named so every pre-existing call site compiles unchanged.
   final PasskeyAuthenticator? passkeys;
 
   /// P3: the real session is held in MEMORY while the local gate (OTP ->
-  /// pattern -> biometric) is still open — never on disk, so a phished
+  /// pattern -> biometric) is still open  never on disk, so a phished
   /// password cannot mint a stored token that bypasses the gate.
   /// [commitPendingSession] persists it only when the whole gate passes;
   /// [discardPendingSession] drops it (logout). The demo gate persists its
@@ -129,8 +129,8 @@ class AuthRepository {
   /// why a pull returned nothing.
   Future<bool> hasRealSession() => store.isSupabaseSession();
 
-  /// Real sign-up (G4a chat customers). On success the session — when the
-  /// project auto-confirms — is persisted exactly like [login], so a later
+  /// Real sign-up (G4a chat customers). On success the session  when the
+  /// project auto-confirms  is persisted exactly like [login], so a later
   /// [login]-style restore finds it. Email-confirmation projects return
   /// [SignUpOutcome.needsEmailConfirmation] with nothing stored.
   Future<Either<AuthFailure, SignUpOutcome>> signUp({
@@ -178,7 +178,7 @@ class AuthRepository {
   /// PASSKEY-AUTH sign-in: options → device ceremony → verify → FULL
   /// session. The WebAuthn ceremony performs the user verification (device
   /// biometric/PIN) and GoTrue verifies the signature, so the session is
-  /// persisted DIRECTLY with `setOtpVerified(true)` — the local gate
+  /// persisted DIRECTLY with `setOtpVerified(true)`  the local gate
   /// (OTP/pattern/biometric) is intentionally skipped for this grant
   /// (owner-ratified bypass, P3 semantics apply to the password grant only).
   Future<Either<AuthFailure, SupabaseSession>> signInWithPasskey() async {
@@ -283,7 +283,7 @@ class AuthRepository {
           email: email,
           password: pass,
         );
-        // P3: hold in memory ONLY — the token reaches disk when the whole
+        // P3: hold in memory ONLY  the token reaches disk when the whole
         // local gate passes (commitPendingSession), never before.
         _pendingSupabaseSession = (
           accessToken: session.accessToken,
@@ -292,9 +292,9 @@ class AuthRepository {
         await store.setOtpVerified(false);
         return const Right('otp_required');
       } on SupabaseAuthException catch (e) {
-        // A credential rejection is final — do not fall through to the demo
+        // A credential rejection is final  do not fall through to the demo
         // gate, or a wrong password would be silently accepted locally.
-        // D1: no backend text, no hardcoded fallback — code only.
+        // D1: no backend text, no hardcoded fallback  code only.
         if (e.statusCode == 400 || e.statusCode == 401 || e.statusCode == 422) {
           return const Left(
             AuthFailure(
@@ -318,7 +318,7 @@ class AuthRepository {
     await Future.delayed(const Duration(milliseconds: 700));
     // Fail closed on an empty (uninjected) config: a stock build carries no
     // demo credentials, so an empty-vs-empty match must NEVER open the
-    // demo gate — fall through to the failure branches below with the
+    // demo gate  fall through to the failure branches below with the
     // backendTrouble/networkFallback semantics untouched.
     final demoGateArmed =
         config.demoEmail.isNotEmpty && config.demoPassword.isNotEmpty;
@@ -332,7 +332,7 @@ class AuthRepository {
       await store.setOtpVerified(false);
       return const Right('otp_required');
     }
-    // D2: the failure NEVER embeds demoEmail/demoPassword — the page
+    // D2: the failure NEVER embeds demoEmail/demoPassword  the page
     // localizes the code; the login hint pill shows the demo credentials
     // when the app injects them.
     return Left(
@@ -351,7 +351,7 @@ class AuthRepository {
   static const _otpLockout = Duration(minutes: 5);
 
   Future<Either<AuthFailure, bool>> verifyOtp(String code) async {
-    // P3 attempt limit — fail closed: a live lock refuses every attempt
+    // P3 attempt limit  fail closed: a live lock refuses every attempt
     // regardless of the code. An elapsed cooldown resets the guard so the
     // next window starts fresh.
     final lockedUntil = await store.otpLockedUntil();
@@ -364,7 +364,7 @@ class AuthRepository {
       await store.resetOtpGuard();
     }
     await Future.delayed(const Duration(milliseconds: 500));
-    // Fail closed: an empty injected demoOtp must NEVER verify — an
+    // Fail closed: an empty injected demoOtp must NEVER verify  an
     // empty-vs-empty match would pass the gate on a stock build.
     if (config.demoOtp.isNotEmpty &&
         _constantTimeEquals(code, config.demoOtp)) {
@@ -422,7 +422,7 @@ class AuthRepository {
 /// candidate against the configured demo OTP without short-circuiting on
 /// the first differing code unit. The early length return is acceptable
 /// because the demo OTP length is public config, not a secret; the XOR
-/// fold is length-uniform — the same number of iterations runs whether the
+/// fold is length-uniform  the same number of iterations runs whether the
 /// strings match or not.
 bool _constantTimeEquals(String a, String b) {
   if (a.length != b.length) return false;

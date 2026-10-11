@@ -17,7 +17,7 @@ class AdawyNotFoundView extends StatelessWidget {
   /// Optional localized CTA label (e.g. `str.packNavHome`).
   final String? actionLabel;
 
-  /// Optional CTA handler — typically `context.go('/home')`.
+  /// Optional CTA handler  typically `context.go('/home')`.
   final VoidCallback? onAction;
 
   const AdawyNotFoundView({

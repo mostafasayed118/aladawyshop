@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// TASK 34-S19: login surface ergonomics — password obscure toggle +
+/// TASK 34-S19: login surface ergonomics  password obscure toggle +
 /// focus traversal (email --next--> password). Surface usage only:
 /// the page/cubit come from the adawy_auth public API and nothing is
 /// submitted, so no platform plugin is ever touched.
@@ -89,7 +89,7 @@ void main() {
       expect(FocusManager.instance.primaryFocus, emailNode);
 
       // The email field declares TextInputAction.next and the framework moves
-      // focus itself (editable_text.dart: nextFocus) — no page code needed.
+      // focus itself (editable_text.dart: nextFocus)  no page code needed.
       await t.testTextInput.receiveAction(TextInputAction.next);
       await t.pump();
       expect(FocusManager.instance.primaryFocus, passNode);

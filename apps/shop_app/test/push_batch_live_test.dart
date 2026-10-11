@@ -12,7 +12,7 @@ import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 
-/// LIVE BATCH push (TASK 31) — the real end-to-end proof that the DEFAULT
+/// LIVE BATCH push (TASK 31)  the real end-to-end proof that the DEFAULT
 /// drain path is now one wire request per chunk. OFF by default:
 ///
 ///   flutter test test/push_batch_live_test.dart --dart-define=RUN_LIVE_PUSH=true
@@ -31,8 +31,8 @@ import 'package:shop_app/features/quote/services/quote_service.dart';
 /// the client quote ids -> crash-replay: resend the same rows, dedup
 /// echoes originals. Prints `CLEANUP_QUOTE_IDS=<json array>` so the
 /// operator can purge the probe rows server-side (the worker JWT cannot
-/// delete quotes — RLS).
-// ignore_for_file: avoid_print — the gated live run reports cleanup ids via stdout.
+/// delete quotes  RLS).
+// ignore_for_file: avoid_print  the gated live run reports cleanup ids via stdout.
 void main() {
   const live = bool.fromEnvironment('RUN_LIVE_PUSH');
   if (!live) return;
@@ -154,7 +154,7 @@ void main() {
       expect(
         batchCalls,
         hasLength(1),
-        reason: '3 rows fit one chunk — the DEFAULT path must send ONE request',
+        reason: '3 rows fit one chunk  the DEFAULT path must send ONE request',
       );
       final wire = batchCalls.single.data;
       final body = wire is String ? jsonDecode(wire) as Object : wire as Object;
@@ -182,10 +182,10 @@ void main() {
           isFalse,
         );
       }
-      // The replay proof re-sends the exact same rows — keep them around.
+      // The replay proof re-sends the exact same rows  keep them around.
       final sentRows = List.of(rows);
 
-      // Crash-replay (cheap): same keys, same payloads — server dedups per row
+      // Crash-replay (cheap): same keys, same payloads  server dedups per row
       // and echoes the ORIGINAL ids/updated_at.
       final replay = await transport.pushBatch(sentRows);
       expect(replay.status, BatchPushStatus.ok);

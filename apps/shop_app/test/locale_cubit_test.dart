@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shop_app/shared/locale/locale_cubit.dart';
 
-/// CATALOG-UX round 4: the AR/EN switcher — toggle flips MaterialApp's
+/// CATALOG-UX round 4: the AR/EN switcher  toggle flips MaterialApp's
 /// locale (context.str follows Localizations), the choice persists via the
 /// store, and the boot seed restores it (fail-closed to Arabic).
 void main() {

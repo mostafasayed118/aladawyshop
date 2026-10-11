@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// R3 test session: the kit's haptics seam is the ONLY door into
-/// [HapticFeedback] — this pins the exact platform-channel message each
+/// [HapticFeedback]  this pins the exact platform-channel message each
 /// entry point fires (captured via the TestDefaultBinaryMessenger mock on
 /// SystemChannels.platform), plus the never-crash guarantee on a channel
 /// error (the _guard contract).
@@ -15,7 +15,7 @@ void main() {
       calls = <(String, Object?)>[];
       // Flutter 3.47 SDK: every HapticFeedback method sends the channel
       // method 'HapticFeedback.vibrate' with a 'HapticFeedbackType.*'
-      // ARGUMENT — the exact type is the contract under test.
+      // ARGUMENT  the exact type is the contract under test.
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, (call) async {
             if (call.method.startsWith('HapticFeedback')) {

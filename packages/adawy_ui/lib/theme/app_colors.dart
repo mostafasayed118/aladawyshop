@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Adawy Group minimal palette — matched to adawygroup.com:
+/// Adawy Group minimal palette  matched to adawygroup.com:
 /// charcoal ink + warm off-white + muted bronze, sage as quiet functional.
 class AppColors {
   static const ink = Color(0xFF1C1F24);

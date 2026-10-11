@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      # fetch-depth: 0 — gitleaks scans the FULL history (shallow clones
+      # fetch-depth: 0  gitleaks scans the FULL history (shallow clones
       # only see the shallow log). checkout@v6 per gitleaks-action v3 docs
       # (Node 24 runtime; v2 died with Node 20 removal 2026-09-16).
       - uses: actions/checkout@v6
@@ -23,17 +23,17 @@ jobs:
       # gitleaks-action@v3, binary pinned by the action default (8.24.3,
       # verified by local scan). Personal-account repo → no
       # GITLEAKS_LICENSE (docs-verified). Accepted history residue is
-      # fingerprint-ignore-listed in .gitleaksignore — never via weakened
+      # fingerprint-ignore-listed in .gitleaksignore  never via weakened
       # rules.
       - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # GATEWAY-ASSERT — closes the promise in supabase/config.toml:5
+      # GATEWAY-ASSERT  closes the promise in supabase/config.toml:5
       # ("CI asserts these verify_jwt values", previously never enforced).
       # Every [functions.*] block must be a KNOWN deployed function with
       # verify_jwt = true; any new/renamed/loosened block fails the job
-      # until it is consciously added here. Pure grep/awk — no new deps.
+      # until it is consciously added here. Pure grep/awk  no new deps.
       - name: Assert verify_jwt posture of deployed edge functions
         run: |
           set -euo pipefail
@@ -57,7 +57,7 @@ jobs:
           for fn in $(awk '/^\[functions\./ { gsub(/^\[functions\.|\]$/, ""); print }' "$CONFIG"); do
             case " $EXPECTED " in
               *" $fn "*) ;;
-              *) echo "FAIL: unexpected [functions.$fn] block — review the gateway posture, then add it to the CI expected list"
+              *) echo "FAIL: unexpected [functions.$fn] block  review the gateway posture, then add it to the CI expected list"
                  fail=1 ;;
             esac
           done
@@ -67,7 +67,7 @@ jobs:
       # lines. Excludes generated (*.g.dart, *.freezed.dart) and `part of`
       # files (they count toward their parent library). Anything over the
       # cap must be listed in docs/file-cap-exceptions.md or this fails.
-      - name: Enforce lib file-length cap (500 — AGENTS.md §4.8)
+      - name: Enforce lib file-length cap (500  AGENTS.md §4.8)
         run: |
           set -euo pipefail
           CAP=500
@@ -94,7 +94,7 @@ jobs:
           flutter-version: 3.47.5
           cache: true
 
-      # Melos at the EXACT workspace version (§4.2 — the global never drifts).
+      # Melos at the EXACT workspace version (§4.2  the global never drifts).
       - name: Activate melos 8.9.0
         run: dart pub global activate melos 8.9.0
 

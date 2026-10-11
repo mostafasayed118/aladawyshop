@@ -6,7 +6,7 @@ import 'package:print_app/app.dart';
 
 /// Smoke: the shell boots, the four tabs sweep clean in AR, then the demo
 /// controls cycle EN + dark with no overflow exceptions (pack phase-6
-/// smoke shape). No pumpAndSettle — animated sections keep tickers alive;
+/// smoke shape). No pumpAndSettle  animated sections keep tickers alive;
 /// fixed-duration pumps only.
 void main() {
   testWidgets('tab sweep in AR (4 tabs)', (tester) async {
@@ -24,7 +24,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.tune_outlined).last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
-    // PRINT-WIZARD: the wizard is live — step one shows, not the old
+    // PRINT-WIZARD: the wizard is live  step one shows, not the old
     // placeholder copy (printBuilderSoon getter retained in l10n).
     expect(find.text(str.printStepPaper), findsOneWidget);
     expect(find.text('01'), findsOneWidget);
@@ -49,7 +49,7 @@ void main() {
     expect(find.text(en.printHomeHeroTitle), findsOneWidget);
 
     // Theme cycle (pack phase-6 pattern): AnimatedTheme is a 200ms
-    // transition — DOUBLE pump after each tap or the brightness (and the
+    // transition  DOUBLE pump after each tap or the brightness (and the
     // icon that mirrors it) hasn't flipped yet.
     await tester.tap(find.byIcon(Icons.brightness_auto_rounded));
     await tester.pump(const Duration(milliseconds: 100));
@@ -61,7 +61,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     // Still alive in dark + EN: the shell navigation bar is intact
-    // (labels only render on the ACTIVE capsule — assert the bar itself).
+    // (labels only render on the ACTIVE capsule  assert the bar itself).
     expect(find.byType(AdawyBottomNav), findsOneWidget);
   });
 }

@@ -28,7 +28,7 @@ void main() {
   });
 
   Future<void> pumpHomeEn(WidgetTester tester) async {
-    // Tall phone viewport (1170x6300 @ dpr 3 = 390x2100 logical) — the
+    // Tall phone viewport (1170x6300 @ dpr 3 = 390x2100 logical)  the
     // default 800x600 surface leaves the our-work strip below the fold of
     // the lazy home ListView, so its cards/labels are never built.
     tester.view.physicalSize = const Size(1170, 6300);
@@ -49,18 +49,18 @@ void main() {
     final str = AppStrings('en');
 
     expect(find.text(str.groupOurWorkSection), findsOneWidget);
-    // The strip is a lazy HORIZONTAL list — at phone width only ~3 of the
+    // The strip is a lazy HORIZONTAL list  at phone width only ~3 of the
     // 8 cards (4 pack + 4 shop best sellers) are built; the full 4+4
     // composition is guarded by catalog_test (data layer).
     expect(find.byType(ProductCard), findsWidgets);
     expect(find.text(str.groupSearchAll), findsOneWidget);
 
-    // Tap the first card (flexible-rolls) — scoped, the strip is unique.
+    // Tap the first card (flexible-rolls)  scoped, the strip is unique.
     await tester.tap(find.byType(ProductCard).first);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
     // The pack detail's SectionHeader (flutter_animate) mounts with the
-    // ready state on the LAST pump — one more pump fires its zero-duration
+    // ready state on the LAST pump  one more pump fires its zero-duration
     // Timer so teardown has nothing pending (deep_link_test lesson).
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -83,7 +83,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(SearchPage), findsOneWidget);
 
-    // enterText then pump BEFORE asserting — the cubit rebuild needs a
+    // enterText then pump BEFORE asserting  the cubit rebuild needs a
     // frame flush (AGENTS §2 stale-closure lesson). TASK 34-P3: the field
     // debounces 250ms before the cubit query lands.
     await tester.enterText(find.byType(TextField), 'tea');

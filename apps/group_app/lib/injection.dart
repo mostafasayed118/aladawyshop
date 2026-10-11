@@ -34,7 +34,7 @@ final sl = GetIt.instance;
 
 /// Customer auth has NO demo fallback: group_app talks to real Supabase Auth
 /// from day one (G4a). The empty demo credentials make AuthRepository's
-/// offline demo gate inert — the gateway additionally detects its failure
+/// offline demo gate inert  the gateway additionally detects its failure
 /// code (AuthErrorCode.networkFallback) and maps it to a network error so no
 /// demo session can ever start.
 const _chatAuthConfig = AuthConfig(
@@ -46,12 +46,12 @@ const _chatAuthConfig = AuthConfig(
 /// Tenant identity + offline content loaders (G2/G3) + G4a auth/chat stack:
 /// shared Supabase auth (adawy_auth via a thin boundary seam), staff
 /// directory, Drift chat cache and the realtime pipe. supabase_flutter stays
-/// banned repo-wide — the realtime client is standalone `realtime_client`.
+/// banned repo-wide  the realtime client is standalone `realtime_client`.
 ///
 /// Backend configuration arrives ONLY via `--dart-define`
-/// (`SupabaseConfig.resolve()` — no defaults, fails closed at boot);
+/// (`SupabaseConfig.resolve()`  no defaults, fails closed at boot);
 /// tests pass [supabaseOverride] the same way shop passes its
-/// `supabaseOverride` (shop_app SHOP-PROD 3cdb007 — mirrors `dbOverride`).
+/// `supabaseOverride` (shop_app SHOP-PROD 3cdb007  mirrors `dbOverride`).
 Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
   final config = supabaseOverride ?? SupabaseConfig.resolve();
   sl.registerSingleton<AppConfig>(const AppConfig());
@@ -100,7 +100,7 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
   sl.registerLazySingleton<StaffDirectoryCubit>(
     () => StaffDirectoryCubit(sl()),
   );
-  // G4a: chat cache (file DB — survives restarts) + realtime service.
+  // G4a: chat cache (file DB  survives restarts) + realtime service.
   sl.registerLazySingleton<ChatDatabase>(() => openChatDatabase());
   sl.registerLazySingleton<ChatCache>(() => ChatCache(sl<ChatDatabase>()));
   sl.registerLazySingleton<ChatRealtimeService>(
@@ -112,7 +112,7 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
       cache: sl<ChatCache>(),
     ),
   );
-  // G4-HARDEN: the realtime lifecycle owner — the chat page State only
+  // G4-HARDEN: the realtime lifecycle owner  the chat page State only
   // sends intents (customer/staff/dispose); the controller resolves the
   // token via the ChatAuthBoundary seam and drives the service.
   sl.registerLazySingleton<ChatSessionController>(
@@ -123,7 +123,7 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
       staffDirectory: sl<StaffDirectoryCubit>(),
     ),
   );
-  // G4b-WIRE: the composer's DEFAULT send path — the real edge-function
+  // G4b-WIRE: the composer's DEFAULT send path  the real edge-function
   // transport. MockChatSendGateway stays a test-only fake (test/fakes/).
   sl.registerLazySingleton<ChatSendGateway>(
     () => SupabaseChatSendGateway(
@@ -132,7 +132,7 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
       authBoundary: sl<ChatAuthBoundary>(),
     ),
   );
-  // G4b-STAFF-REAL: the staff queue's DEFAULT actions path — the real
+  // G4b-STAFF-REAL: the staff queue's DEFAULT actions path  the real
   // RLS-guarded PostgREST transport (conversations_staff_update enforces
   // admin/manager server-side). MockThreadActionsGateway stays a test-only
   // fake (test/fakes/).
@@ -143,7 +143,7 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
       authBoundary: sl<ChatAuthBoundary>(),
     ),
   );
-  // NOTIF 2B-1: the group notifications data layer — PostgREST sync + RPC
+  // NOTIF 2B-1: the group notifications data layer  PostgREST sync + RPC
   // read receipt + Drift cache mirror + realtime feed (live badge without
   // polling). Socket/config from the SAME SupabaseConfig every other
   // transport reads; auth rides the ChatAuthBoundary tear-offs (functions,
@@ -159,7 +159,7 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
     () => DioNotificationsTransport(
       dio: sl<Dio>(),
       // Same values the transport's local consts held before DEDUP-A1 moved
-      // it to adawy_core (parameterized canonical) — injected now.
+      // it to adawy_core (parameterized canonical)  injected now.
       endpoint: '/rest/v1/notifications',
       rpcEndpoint: '/rest/v1/rpc/mark_notifications_read',
       anonKey: sl<SupabaseConfig>().anonKey,

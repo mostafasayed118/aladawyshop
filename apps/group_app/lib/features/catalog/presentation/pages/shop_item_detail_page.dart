@@ -143,7 +143,7 @@ class _DetailBody extends StatelessWidget {
         const SizedBox(height: 12),
         Text(item.name.byLocale(locale), style: tt.headlineSmall),
         const SizedBox(height: 16),
-        // Price cards — the shop_app spirit: both tiers side by side,
+        // Price cards  the shop_app spirit: both tiers side by side,
         // currency label via l10n, numbers LTR. (W3 U-2: shared widget,
         // formatEgp = the former local _egp semantics.)
         PriceTiersCard(
@@ -154,7 +154,7 @@ class _DetailBody extends StatelessWidget {
         const SizedBox(height: 12),
         GlassCard(
           // Flexible + ellipsis: google_fonts is NOT bundled in tests, so
-          // AHEM glyphs make this row ~90px too wide at 390 — real fonts
+          // AHEM glyphs make this row ~90px too wide at 390  real fonts
           // fit, but the layout must survive the exaggerated metrics.
           child: Row(
             children: [
@@ -175,7 +175,7 @@ class _DetailBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        // Site ships AR-only descriptions — BiDi resolves inside the
+        // Site ships AR-only descriptions  BiDi resolves inside the
         // ambient directionality; never force a hard direction here.
         Text(item.description, style: tt.bodyMedium),
         const SizedBox(height: 16),

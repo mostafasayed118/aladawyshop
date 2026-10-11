@@ -9,7 +9,7 @@ import 'notifications_state.dart';
 
 export 'notifications_state.dart';
 
-/// NOTIF N-DATA: notifications presentation state. Cache-driven — the
+/// NOTIF N-DATA: notifications presentation state. Cache-driven  the
 /// constructor subscribes the cache watches (items + unread count tick LIVE
 /// as the sync/realtime feed writes the cache), [load] runs the server sync
 /// and starts the realtime feed, [markRead] is the pessimistic receipt.
@@ -17,7 +17,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   final NotificationsRepository repository;
   final NotificationsRealtimeService realtime;
 
-  /// The ShopAuthUid tear-offs — the realtime feed needs BOTH the uid
+  /// The ShopAuthUid tear-offs  the realtime feed needs BOTH the uid
   /// (client filter) and the member JWT (socket auth).
   final Future<String?> Function() resolveUid;
   final Future<String?> Function() resolveToken;
@@ -41,7 +41,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
   /// Boot load: the watches above already emitted whatever the cache holds;
   /// this syncs the server and starts the realtime feed (idempotent per
-  /// user). Failures are silent — the cache keeps its rows, the next
+  /// user). Failures are silent  the cache keeps its rows, the next
   /// refresh retries.
   Future<void> load() async {
     emit(state.copyWith(status: NotificationsStatus.loading));
@@ -68,13 +68,13 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       }
       await realtime.start(userId: uid, accessToken: token);
     } catch (_) {
-      // realtime is best-effort — the badge stays sync-driven when the
+      // realtime is best-effort  the badge stays sync-driven when the
       // socket cannot start (offline, auth hiccup).
     }
   }
 
   /// PESSIMISTIC receipt (PM decision): the RPC runs first; the cache —
-  /// and thus this cubit's watches — updates only on success. A failure is
+  /// and thus this cubit's watches  updates only on success. A failure is
   /// silent (rows stay unread; the next refresh retries). No optimistic UI.
   Future<void> markRead(List<String> ids) async {
     await repository.markRead(ids);

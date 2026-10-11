@@ -5,12 +5,12 @@ import 'package:equatable/equatable.dart';
 /// the state class lives in a sibling file, re-exported from the cubit).
 ///
 /// Statuses map 1:1 to the page's render branches:
-/// - [loading]  — initial fetch (and every refresh that clears the list).
-/// - [ready]    — the enrolled list rendered.
-/// - [error]    — the initial fetch failed (localized accountLoadFailed).
-/// - [actionInFlight] — a rename/delete is running for [inFlightId]; the
+/// - [loading]   initial fetch (and every refresh that clears the list).
+/// - [ready]     the enrolled list rendered.
+/// - [error]     the initial fetch failed (localized accountLoadFailed).
+/// - [actionInFlight]  a rename/delete is running for [inFlightId]; the
 ///   list stays visible and THAT tile's menu is disabled.
-/// - [done]     — an action succeeded ([feedback] = which one); the list
+/// - [done]      an action succeeded ([feedback] = which one); the list
 ///   already carries the refreshed read-back. The page consumes [feedback]
 ///   as its success snackbar.
 enum PasskeysStatus { loading, ready, error, actionInFlight, done }
@@ -28,7 +28,7 @@ class PasskeysState extends Equatable {
   /// The successful mutation to confirm ([PasskeysStatus.done]).
   final PasskeyFeedback? feedback;
 
-  /// The last action failed — the page speaks the shared localized
+  /// The last action failed  the page speaks the shared localized
   /// accountUpdateFailed (no per-action copy).
   final bool actionFailed;
 

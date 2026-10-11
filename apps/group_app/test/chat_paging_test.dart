@@ -124,7 +124,7 @@ void main() {
         beforeCreatedAtMs: newest.first.createdAt,
         beforeId: newest.first.id,
       );
-      // The five tied rows walk in — none skipped, none duplicated.
+      // The five tied rows walk in  none skipped, none duplicated.
       expect(earlier.map((m) => m.id), ['m0', 'm1', 'm2', 'm3', 'm4']);
       expect(
         await cache.messageCount('c1', beforeCreatedAtMs: 5000, beforeId: 'm5'),
@@ -188,7 +188,7 @@ void main() {
       expect(cubit.state.messages, hasLength(3));
     });
 
-    test('DOUBLE-TAP load-earlier: the second tap is absorbed — one page, '
+    test('DOUBLE-TAP load-earlier: the second tap is absorbed  one page, '
         'no duplicates', () async {
       for (var i = 0; i < 120; i++) {
         await cache.upsertMessage(_msg(i));
@@ -338,7 +338,7 @@ void main() {
   });
 }
 
-/// Delays every paged read for [conversationId] until released — the
+/// Delays every paged read for [conversationId] until released  the
 /// async-gap race harness. [gateSelect] parks the initial select (no
 /// cursor) too; otherwise only cursor reads (load-earlier) park.
 class _GatedPageCache extends ChatCache {
@@ -372,7 +372,7 @@ class _GatedPageCache extends ChatCache {
   }
 }
 
-/// Fires [hook] from inside the load-earlier page query — simulates a
+/// Fires [hook] from inside the load-earlier page query  simulates a
 /// realtime insert landing mid-load. Armed from construction: the FIRST
 /// cursor-paged read is the load-earlier one (select reads cursorless).
 class _HookCache extends ChatCache {
@@ -402,7 +402,7 @@ class _HookCache extends ChatCache {
   }
 }
 
-/// Answers the load-earlier page with an EMPTY list — the vanished-rows
+/// Answers the load-earlier page with an EMPTY list  the vanished-rows
 /// edge (count said there is history, page said none).
 class _EmptyEarlierPageCache extends ChatCache {
   final ChatCache _inner;

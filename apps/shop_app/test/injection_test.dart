@@ -14,7 +14,7 @@ import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/injection.dart';
 
-/// Stock `flutter test` compiles WITHOUT defines — exactly the fail-closed
+/// Stock `flutter test` compiles WITHOUT defines  exactly the fail-closed
 /// composition a bare build sees: config must be injected explicitly here,
 /// and resolve() must throw (no demo fallback).
 const testSupabase = SupabaseConfig(
@@ -33,7 +33,7 @@ void main() {
 
     final auth = sl<AuthConfig>();
     // PROD-COMPOSITION: demo autofill is define-injected and EMPTY by
-    // default — a stock build autofills nothing (fail-closed).
+    // default  a stock build autofills nothing (fail-closed).
     expect(auth.demoEmail, isEmpty);
     expect(auth.demoPassword, isEmpty);
     expect(auth.demoOtp, isEmpty);
@@ -80,7 +80,7 @@ void main() {
     expect(sl<SupabaseAuthClient>(), isNotNull);
 
     // dbOverride path never seeds: tests own their fixtures explicitly.
-    // (The real-device path seeds in initDI — that is why the catalog was
+    // (The real-device path seeds in initDI  that is why the catalog was
     // empty on device before this regression test existed.)
     expect(await sl<ProductRepository>().count(), 0);
 

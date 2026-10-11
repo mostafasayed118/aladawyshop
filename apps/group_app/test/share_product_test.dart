@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:group_app/shared/utils/share_product.dart';
 
-/// R1: richer share text — name + price + availability + the adawy:// link
+/// R1: richer share text  name + price + availability + the adawy:// link
 /// (KEEP ruling). The share_plus platform channel is mocked so the exact
 /// composed text is assertable without a platform share sheet.
 void main() {

@@ -1,5 +1,5 @@
 /// Material 3 canonical window size classes, tuned to the Adawy standard
-/// (approved 2026-09-29 — see ../docs/RESPONSIVE_STANDARD.md):
+/// (approved 2026-09-29  see ../docs/RESPONSIVE_STANDARD.md):
 ///
 /// | Window | Width      | Typical device                        |
 /// |--------|------------|---------------------------------------|
@@ -13,7 +13,7 @@
 enum WindowSize { mobile, tablet, desktop }
 
 /// Single source of truth for responsive decisions. Never hardcode widths
-/// in pages — resolve them through this class (or the helpers in
+/// in pages  resolve them through this class (or the helpers in
 /// `responsive/`).
 class AppBreakpoints {
   AppBreakpoints._();
@@ -35,6 +35,6 @@ class AppBreakpoints {
     return WindowSize.desktop;
   }
 
-  /// True on the wide tier (>= 1440) — use to cap content width.
+  /// True on the wide tier (>= 1440)  use to cap content width.
   static bool isWide(double width) => width >= wide;
 }

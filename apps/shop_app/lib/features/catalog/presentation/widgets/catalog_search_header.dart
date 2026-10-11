@@ -2,11 +2,11 @@ part of '../pages/catalog_page.dart';
 
 /// Search field with the clear suffix (S-5): the suffix tracks the raw
 /// controller text; the query itself arrives debounced via [onChanged].
-/// CATALOG-UX round 6: pinned search header — fixed extent (M3 field 56 +
+/// CATALOG-UX round 6: pinned search header  fixed extent (M3 field 56 +
 /// 4px breathing top and bottom), opaque surface. The field itself fills
 /// the SizedBox, so theme density changes can't overflow the header.
 /// SHOP-W4B4 (identity branch only): §9-05 toolbar field = 40 tall, square,
-/// 1px line-control border — extent 40 + 8. Flag OFF = today's 56/64.
+/// 1px line-control border  extent 40 + 8. Flag OFF = today's 56/64.
 class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
@@ -41,7 +41,7 @@ class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
     final scheme = Theme.of(context).colorScheme;
     // ── SHOP-W4B4: website-identity header (SHOP_IDENTITY=true only) ──────
     // Paper surface (§2.2 catalogue surface), same 4px breathing, 40px
-    // field. Callbacks unchanged — pixels only.
+    // field. Callbacks unchanged  pixels only.
     if (_shopIdentity) {
       return Material(
         color: ShopSurface.of(context).surface,
@@ -140,7 +140,7 @@ class _SearchField extends StatelessWidget {
   // §9-05 toolbar field: square, transparent fill, 1 px line-control border
   // (§8 theme contract: focused = 2 px ink). 40px tall with 40×40 icon
   // slots (ShopSize.iconButton) so the suffix actions fit the field.
-  // EVERY callback/tooltip/icon is the flag-off one — pixels only; the
+  // EVERY callback/tooltip/icon is the flag-off one  pixels only; the
   // debounce/folding search logic is untouched (page-owned anyway).
   Widget _buildIdentity(BuildContext context, AppStrings str) {
     final c = ShopSurface.of(context);
@@ -192,7 +192,7 @@ class _SearchField extends StatelessWidget {
             minHeight: 40,
           ),
           // Same structure as the flag-off suffix: clear-when-text, scan,
-          // mic — same tooltips, same callbacks.
+          // mic  same tooltips, same callbacks.
           suffixIcon: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -211,7 +211,7 @@ class _SearchField extends StatelessWidget {
   }
 }
 
-/// T3: the mic entry — toggles a voice session; primary-tinted while
+/// T3: the mic entry  toggles a voice session; primary-tinted while
 /// listening so the live state is visible at the entry point itself.
 class _VoiceButton extends StatelessWidget {
   const _VoiceButton();

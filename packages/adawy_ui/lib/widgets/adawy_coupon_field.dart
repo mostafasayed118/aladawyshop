@@ -13,10 +13,10 @@ enum CouponFieldStatus { none, invalid, applied }
 /// Coupon-code entry (CORE-SERVER batch): a labeled field with an apply
 /// action and one status line under it.
 ///
-/// Strings come from `context.str` only (HARD RULE 1 — `couponCode`,
+/// Strings come from `context.str` only (HARD RULE 1  `couponCode`,
 /// `couponInvalid`, `couponApplied`); colors from `colorScheme` only
-/// (HARD RULE 2 — `error` for the invalid state, `primary` for applied).
-/// Submit paths: the apply button, TextInputAction.done, and Enter — all
+/// (HARD RULE 2  `error` for the invalid state, `primary` for applied).
+/// Submit paths: the apply button, TextInputAction.done, and Enter  all
 /// hand the CURRENT trimmed text to [onSubmitted]; the caller decides the
 /// new [status]. The text is NOT cleared automatically so the user can
 /// correct a typo after `invalid`.

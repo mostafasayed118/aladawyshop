@@ -26,7 +26,7 @@ void main() {
     AdawyNavDestination(icon: Icons.person_outlined, label: 'Profile'),
   ];
 
-  /// Stateful host shell — the real usage shape: the host owns
+  /// Stateful host shell  the real usage shape: the host owns
   /// [AdawyBottomNav.currentIndex] and rebuilds it from onTap.
   Future<void> pumpNav(
     WidgetTester tester, {
@@ -47,7 +47,7 @@ void main() {
   }
 
   /// A capsule/pill is an inner [Container] built by the widget's
-  /// [AnimatedContainer]/badge [Container] — matched by its exact
+  /// [AnimatedContainer]/badge [Container]  matched by its exact
   /// decoration color (no colorScheme hardcoding: read at runtime).
   Finder containersWithColor(Color color) => find.byWidgetPredicate(
         (widget) =>
@@ -124,7 +124,7 @@ void main() {
     // 150 clamps to the 99+ overflow pill.
     expect(find.text('99+'), findsOneWidget);
     expect(find.text('150'), findsNothing);
-    // Exactly two error pills — the null-badge destination renders none.
+    // Exactly two error pills  the null-badge destination renders none.
     expect(containersWithColor(scheme.error), findsNWidgets(2));
   });
 
@@ -264,8 +264,8 @@ void main() {
       expect(own.properties.selected, selected);
 
       // Live node: the flags survive the merge. (The node label is
-      // non-atomic for active destinations — the capsule's Text merges a
-      // second label contribution in — so it is pinned widget-level above.)
+      // non-atomic for active destinations  the capsule's Text merges a
+      // second label contribution in  so it is pinned widget-level above.)
       final node = tester.getSemantics(find.byIcon(icon));
       expect(node.flagsCollection.isButton, isTrue);
       expect(

@@ -16,7 +16,7 @@ import 'notifications_test_support.dart';
 /// carries the LIVE unread badge (realtime tick without polling) and pushes
 /// the center.
 ///
-/// ZONE LESSON: the harness is created INSIDE each testWidgets body — a
+/// ZONE LESSON: the harness is created INSIDE each testWidgets body  a
 /// cubit built in setUp (real async zone) registers its drift watch subs in
 /// the real zone, and those emissions never flush inside testWidgets'
 /// FakeAsync (rows silently never arrive). In-body creation keeps the whole
@@ -27,7 +27,7 @@ void main() {
   int ms(int y, int m, int d, [int hour = 9, int minute = 30]) =>
       DateTime(y, m, d, hour, minute).millisecondsSinceEpoch;
 
-  // addTearDown is LIFO — dispose the cubit BEFORE the db closes.
+  // addTearDown is LIFO  dispose the cubit BEFORE the db closes.
   (AppDatabase, NotificationsHarness) harness(List<Map<String, dynamic>> rows) {
     final db = AppDatabase(NativeDatabase.memory());
     final h = NotificationsHarness.create(db: db, rows: rows);
@@ -79,7 +79,7 @@ void main() {
     await t.pumpWidget(centerHost(h.cubit, clock: now));
     await pumpUntil(t, find.text(strTest('ar').shopNotifQuoteSubmitted));
 
-    // Day groups: اليوم / أمس / month header — newest first.
+    // Day groups: اليوم / أمس / month header  newest first.
     expect(find.text(strTest('ar').historyToday), findsOneWidget);
     expect(find.text(strTest('ar').shopNotifYesterday), findsOneWidget);
     expect(find.text(strTest('ar').monthHeader(2026, 9)), findsOneWidget);
@@ -130,7 +130,7 @@ void main() {
 
     await t.tap(find.text(strTest('ar').shopMarkAllRead));
     // Pessimistic receipt: RPC first, then the cache stamp drops the unread
-    // count to 0 — the button hides itself.
+    // count to 0  the button hides itself.
     for (
       var i = 0;
       i < 40 && find.text(strTest('ar').shopMarkAllRead).evaluate().isNotEmpty;
@@ -140,7 +140,7 @@ void main() {
     }
 
     expect(h.transport.markReadCalls, 1);
-    // n2 was already read — unread-only ids, newest-first order.
+    // n2 was already read  unread-only ids, newest-first order.
     expect(h.transport.lastMarkReadIds, ['n1', 'n3']);
     expect(find.text(strTest('ar').shopMarkAllRead), findsNothing);
   });

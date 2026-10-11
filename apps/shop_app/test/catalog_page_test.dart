@@ -26,7 +26,7 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
 import 'notifications_test_support.dart';
 
-/// T8 gate: catalog widget test — grid renders, chip filters, search filters,
+/// T8 gate: catalog widget test  grid renders, chip filters, search filters,
 /// wholesale toggle reprices instantly, card tap `push`es detail (Back pops).
 void main() {
   late AppDatabase db;
@@ -82,7 +82,7 @@ void main() {
         BlocProvider.value(value: cubit),
         BlocProvider.value(value: sync),
         // NOTIF N-UI harness patch (N2/N3 lesson): the AppBar bell made the
-        // NotificationsCubit provider a hard harness requirement — silent
+        // NotificationsCubit provider a hard harness requirement  silent
         // fake-backed cubit (badge stays 0), fake-zone born.
         BlocProvider.value(value: silentCubitWithOwnDb()),
       ],
@@ -94,7 +94,7 @@ void main() {
   );
 
   test('storefront title carries no hardcoded item count (AR+EN)', () {
-    // The shelf size is data (seed 48, real site 53) — the title must not
+    // The shelf size is data (seed 48, real site 53)  the title must not
     // freeze any number, in either language.
     for (final str in [const AppStrings('ar'), const AppStrings('en')]) {
       expect(
@@ -121,7 +121,7 @@ void main() {
   });
 
   testWidgets('grid renders, chip + search filter, switch reprices', (t) async {
-    // UX2: the chips are the MOBILE inline placement — declare the phone
+    // UX2: the chips are the MOBILE inline placement  declare the phone
     // viewport explicitly (default 800x600 = tablet band, chips in drawer).
     await t.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => t.binding.setSurfaceSize(null));
@@ -137,7 +137,7 @@ void main() {
     // CATALOG-UX round 2: chips carry DATA counts (sum = the full shelf).
     expect(find.text('الكل (53)'), findsOneWidget);
     // UX2: at the phone width the later chips sit beyond the horizontal
-    // row's laid range — drag the row until the bags chip materializes
+    // row's laid range  drag the row until the bags chip materializes
     // (the file's drag-loop convention for unbuilt sliver children), then
     // the count assertion + tap run against it.
     final bagsChip = find.textContaining('أكياس وتغليف (');
@@ -154,7 +154,7 @@ void main() {
     expect(find.text('كيس زيبر مكسرات'), findsOneWidget);
     expect(find.text('أعواد شيش طاووك'), findsNothing);
 
-    // UX2: drag the row back — 'الكل' is the leading chip, off the laid
+    // UX2: drag the row back  'الكل' is the leading chip, off the laid
     // range while the row stays scrolled at the bags chip.
     final allChip = find.textContaining('الكل (');
     for (var i = 0; i < 6 && allChip.evaluate().isEmpty; i++) {
@@ -165,7 +165,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(allChip);
     await t.pumpAndSettle();
-    // TASK 34-P3: search is debounced 250ms — advance the fake clock first.
+    // TASK 34-P3: search is debounced 250ms  advance the fake clock first.
     await t.enterText(find.byType(TextField), 'شاليموه');
     await t.pump(const Duration(milliseconds: 300));
     await t.pumpAndSettle();
@@ -192,8 +192,8 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('245'), findsOneWidget);
     // CATALOG-UX round 2: the query highlights INSIDE the displayed name
-    // (Text.rich span) — the normalized matcher hit the raw string.
-    // SHOP-FLIP: the identity card renders plain Text by construction — no
+    // (Text.rich span)  the normalized matcher hit the raw string.
+    // SHOP-FLIP: the identity card renders plain Text by construction  no
     // highlight spans; highlight parity tracked as backlog, pin must flip
     // back to findsWidgets in that wave.
     expect(
@@ -209,7 +209,7 @@ void main() {
     await t.tap(wholesaleSwitch);
     await t.pumpAndSettle();
     expect(find.text('242'), findsOneWidget);
-    // CATALOG-UX round 2: wholesale mode speaks in SAVINGS — (245-242)/245
+    // CATALOG-UX round 2: wholesale mode speaks in SAVINGS  (245-242)/245
     // rounds to 1%.
     expect(find.text(const AppStrings('ar').savePercent(1)), findsOneWidget);
 
@@ -267,7 +267,7 @@ void main() {
     await t.pumpAndSettle();
 
     // The CustomScrollView's OWN Scrollable is tree-order FIRST; the chips
-    // rows inside its slivers add more — never use .last/single here.
+    // rows inside its slivers add more  never use .last/single here.
     ScrollableState gridScrollable() =>
         (find
                         .descendant(
@@ -293,7 +293,7 @@ void main() {
     await t.tap(find.byIcon(Icons.arrow_back_rounded));
     await t.pumpAndSettle();
 
-    // The shelf resumes EXACTLY where the worker left it — the filter
+    // The shelf resumes EXACTLY where the worker left it  the filter
     // listener only resets on category/sort/query changes, never on back.
     expect(gridScrollable().position.pixels, closeTo(before, 1.0));
 
@@ -309,7 +309,7 @@ void main() {
     await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
     await t.pumpAndSettle();
 
-    // Drag the shelf two viewportfuls down — the pinned search field must
+    // Drag the shelf two viewportfuls down  the pinned search field must
     // still be onstage (skipOffstage default true would catch a scrolled-
     // away field).
     await t.drag(find.byType(Scrollable).first, const Offset(0, -900));
@@ -342,7 +342,7 @@ void main() {
     expect(find.text(const AppStrings('ar').recentSearches), findsOneWidget);
     expect(find.text('زيبر'), findsOneWidget);
 
-    // Tapping the chip replays the SAME debounced path — the grid filters.
+    // Tapping the chip replays the SAME debounced path  the grid filters.
     await t.tap(find.text('زيبر'));
     await t.pump(const Duration(milliseconds: 300));
     await t.pumpAndSettle();
@@ -361,7 +361,7 @@ void main() {
       await t.pumpAndSettle();
 
       // The delegate's childCount is the exact number of rows the grid will
-      // ever build — independent of what the viewport happens to hold.
+      // ever build  independent of what the viewport happens to hold.
       int gridChildCount() {
         final grid = t.widget<SliverGrid>(find.byType(SliverGrid));
         return (grid.delegate as SliverChildBuilderDelegate).childCount!;
@@ -399,7 +399,7 @@ void main() {
   );
 
   testWidgets('card tap pushes detail, Back pops to grid', (t) async {
-    // CATALOG-UX: the detail hero is a real square now — the phone viewport
+    // CATALOG-UX: the detail hero is a real square now  the phone viewport
     // is the shape this page is designed for; at the default 800x600 test
     // surface the price card would sit below the (lazy) fold unbuilt.
     await t.binding.setSurfaceSize(const Size(390, 844));
@@ -448,7 +448,7 @@ void main() {
     );
     await t.pumpAndSettle();
 
-    // Path-A cards are taller (square photo on top) — زيبر sits below the
+    // Path-A cards are taller (square photo on top)  زيبر sits below the
     // fold at the default test viewport, so scroll it into view first.
     await t.ensureVisible(find.text('كيس زيبر مكسرات'));
     await t.pumpAndSettle();
@@ -497,7 +497,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('3'), findsOneWidget);
 
-    // CATALOG-UX round 2: share rides the OS sheet — in the test env the
+    // CATALOG-UX round 2: share rides the OS sheet  in the test env the
     // plugin channel is absent; the page's fail-silent catch must keep the
     // app alive (no crash = pass).
     await t.tap(find.byIcon(Icons.ios_share_rounded));
@@ -505,7 +505,7 @@ void main() {
 
     // CATALOG-UX round 2: same-category siblings render under the CTA —
     // a hop deeper without a new search. Round 3: the stepper/CTA left the
-    // content, so the related row is the lazy tail — drag until it builds
+    // content, so the related row is the lazy tail  drag until it builds
     // (ensureVisible can't find unbuilt slivers).
     for (
       var i = 0;
@@ -519,7 +519,7 @@ void main() {
     expect(find.text(const AppStrings('ar').relatedTitle), findsOneWidget);
 
     // The stepper quantity lands on the quote line (addQty, not add(1)).
-    // The bar is pinned — always tappable, no scroll dance.
+    // The bar is pinned  always tappable, no scroll dance.
     await t.tap(find.text(const AppStrings('ar').addToQuote));
     await t.pumpAndSettle();
     expect(find.text('كيس زيبر مكسرات'), findsWidgets);
@@ -561,7 +561,7 @@ void main() {
       }
 
       expect(await columnsAt(const Size(810, 1200)), 3); // tablet
-      // UX2: desktop now carries the 280px filter sidebar — the grid area
+      // UX2: desktop now carries the 280px filter sidebar  the grid area
       // (window − 281 sidebar/divider − 32 grid padding) crosses the 1024
       // desktop threshold at a 1337 window; 1366 = a real desktop viewport.
       expect(await columnsAt(const Size(1366, 1200)), 4); // desktop
@@ -583,10 +583,10 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('سعر الجملة: 242 ج.م'), findsOneWidget);
 
-      // Wholesale mode FIRST — the switch sits at the top of the page;
+      // Wholesale mode FIRST  the switch sits at the top of the page;
       // toggling AFTER the add-scroll below would leave it off-screen and
       // the tap would silently no-op. The main price IS the wholesale
-      // price — the hint would be noise, so it disappears.
+      // price  the hint would be noise, so it disappears.
       final wholesaleSwitch = find.byWidgetPredicate(
         (w) => w is Switch && w.value == false,
       );
@@ -597,9 +597,9 @@ void main() {
       expect(find.text('242'), findsOneWidget);
 
       // Tap [+] on the single visible card → the icon flips to a check
-      // (explicit pumps — pumpAndSettle would burn the revert timer). The
+      // (explicit pumps  pumpAndSettle would burn the revert timer). The
       // card's bottom (price row) sits below the fold at the default test
-      // viewport — same ensureVisible dance as the tap-through test above.
+      // viewport  same ensureVisible dance as the tap-through test above.
       await t.ensureVisible(find.byIcon(Icons.add_circle_rounded));
       await t.pumpAndSettle();
       await t.tap(find.byIcon(Icons.add_circle_rounded));
@@ -627,7 +627,7 @@ void main() {
       await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
       await t.pumpAndSettle();
 
-      // Open the sort menu, pick "price: low to high" — the LOCAL recompute
+      // Open the sort menu, pick "price: low to high"  the LOCAL recompute
       // is monotonic on the effective (retail) price.
       await t.tap(find.byIcon(Icons.sort_rounded));
       await t.pumpAndSettle();
@@ -638,7 +638,7 @@ void main() {
       expect(prices, equals([...prices]..sort()));
 
       // Best sellers first: every bestSeller precedes every plain item, and
-      // ties keep the seed order (List.sort is unstable — pinned on purpose).
+      // ties keep the seed order (List.sort is unstable  pinned on purpose).
       await t.tap(find.byIcon(Icons.sort_rounded));
       await t.pumpAndSettle();
       await t.tap(find.text(const AppStrings('ar').sortBestSellers));
@@ -672,9 +672,9 @@ void main() {
   testWidgets(
     'TASK 34-S16: unknown product code → localized body + way back to the grid',
     (t) async {
-      // Deep-link shape: the unknown detail is the entry route — no stack to
+      // Deep-link shape: the unknown detail is the entry route  no stack to
       // pop, so the CTA must go('/home') instead.
-      // TASK 34-P5: the detail page reads its row through CatalogCubit — the
+      // TASK 34-P5: the detail page reads its row through CatalogCubit  the
       // harness provides the shell-scoped cubit just like the real shell does.
       final router = GoRouter(
         initialLocation: '/home/product/NOPE',
@@ -734,7 +734,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byIcon(Icons.close_rounded), findsOneWidget);
 
-      // One tap clears the field AND the query — grid restored, no dead text.
+      // One tap clears the field AND the query  grid restored, no dead text.
       await t.tap(find.byIcon(Icons.close_rounded));
       await t.pumpAndSettle();
       expect(find.byIcon(Icons.close_rounded), findsNothing);
@@ -759,7 +759,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 300));
       await t.pumpAndSettle();
       // CATALOG-UX round 7: the empty state echoes the QUERY back, not the
-      // generic copy — the worker sees WHAT found nothing.
+      // generic copy  the worker sees WHAT found nothing.
       expect(
         find.text(
           const AppStrings('ar').searchNoResultsFor('صنف مش موجودش خالص'),
@@ -773,7 +773,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('كيس زيبر مكسرات'), findsOneWidget);
       expect(find.text(const AppStrings('ar').noResults), findsNothing);
-      // The controlled field itself was emptied too — no dead query left.
+      // The controlled field itself was emptied too  no dead query left.
       expect(find.text('صنف مش موجودش خالص'), findsNothing);
 
       // Unmount providers (closes SyncCubit) + flush drift's fake-zone timer.
@@ -783,16 +783,16 @@ void main() {
   );
 
   testWidgets(
-    'TASK 34-P3: search keystrokes are debounced 250ms — no filter until the window elapses',
+    'TASK 34-P3: search keystrokes are debounced 250ms  no filter until the window elapses',
     (t) async {
       final cubit = CatalogCubit(repo: sl<ProductRepository>())..load();
       await t.pumpWidget(catalogHarness(cubit, CartCubit(), makeSync()));
       await t.pumpAndSettle();
 
       await t.enterText(find.byType(TextField), 'شاليموه');
-      // One frame flush — pumpAndSettle advances the fake clock in 100ms
+      // One frame flush  pumpAndSettle advances the fake clock in 100ms
       // steps and would fire the timer. Before the window elapses: the field
-      // shows the text, the cubit query is untouched — no per-keystroke
+      // shows the text, the cubit query is untouched  no per-keystroke
       // re-filter of the 53-row shelf.
       await t.pump();
       expect(cubit.state.query, isEmpty);
@@ -811,9 +811,9 @@ void main() {
   );
 
   testWidgets(
-    'TASK T1: category coach mark shows once — dismissal persists across builds',
+    'TASK T1: category coach mark shows once  dismissal persists across builds',
     (t) async {
-      // UX2: the coach bubble points at the inline chips row — a MOBILE
+      // UX2: the coach bubble points at the inline chips row  a MOBILE
       // placement, so declare the phone viewport (default 800x600 = tablet
       // band, chips in drawer).
       await t.binding.setSurfaceSize(const Size(390, 844));
@@ -866,12 +866,12 @@ void main() {
 
   testWidgets('CATALOG-UX round 10 (B10-4): most-ordered strip mines the quote '
       'history and hides while searching', (t) async {
-    // Seed history DIRECTLY (no outbox round-trip): two quotes — 229
+    // Seed history DIRECTLY (no outbox round-trip): two quotes  229
     // carried 34 units total (24 + 10), 136 carried 3.
     sl.registerSingleton<QuoteItemRepository>(
       QuoteItemRepository(db: db, company: supplies),
     );
-    // B11-4: the strip now filters cancelled/old quotes — it reads them.
+    // B11-4: the strip now filters cancelled/old quotes  it reads them.
     sl.registerSingleton<QuoteRepository>(
       QuoteRepository(db: db, company: supplies),
     );
@@ -930,7 +930,7 @@ void main() {
     expect(find.text('×34'), findsOneWidget);
     expect(find.text('×3'), findsOneWidget);
 
-    // A query hides the strip — the shelf answers the search, not the
+    // A query hides the strip  the shelf answers the search, not the
     // history mining.
     await t.enterText(find.byType(TextField), 'زيبر');
     await t.pump(const Duration(milliseconds: 300));
@@ -987,7 +987,7 @@ class _FakeCoachStore implements CoachMarkStore {
   Future<void> dismiss(String markId) async => _dismissed.add(markId);
 }
 
-/// CATALOG-UX round 7: in-memory [RecentSearchesStore] — mirrors the
+/// CATALOG-UX round 7: in-memory [RecentSearchesStore]  mirrors the
 /// SharedPreferences store's dedupe+cap contract.
 class _FakeRecentSearchesStore implements RecentSearchesStore {
   List<String> items = const [];

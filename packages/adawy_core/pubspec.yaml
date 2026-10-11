@@ -1,5 +1,5 @@
 name: adawy_core
-description: Shared core for Adawy apps — networking (Dio), secure storage, local DB (Drift + outbox), Either (dartz).
+description: Shared core for Adawy apps  networking (Dio), secure storage, local DB (Drift + outbox), Either (dartz).
 publish_to: none
 version: 0.1.0
 
@@ -13,7 +13,7 @@ dependencies:
   dartz: 0.10.1
   dio: ^5.11.1
   flutter_secure_storage: ^11.2.0
-  # PrefsStore<T> (CORE-BOOTSTRAP B1) — fail-closed key/value persistence
+  # PrefsStore<T> (CORE-BOOTSTRAP B1)  fail-closed key/value persistence
   # pattern extracted from the shop stores (pattern in core, keys in callers).
   shared_preferences: ^2.5.5
   pretty_dio_logger: ^1.4.0
@@ -22,13 +22,13 @@ dependencies:
   device_info_plus: ^13.2.0
   # PBKDF2-HMAC-SHA256 for the pattern lock (CORE-HARDEN C3 / AUTH-HARDEN A2).
   # crypto's latest stable (3.0.7, verified on pub.dev at task time) has no
-  # pbkdf2 — the PM-granted fallback applies.
+  # pbkdf2  the PM-granted fallback applies.
   pointycastle: ^4.0.0
-  # Notifications realtime socket (A2 dedup) — the production socket moved
+  # Notifications realtime socket (A2 dedup)  the production socket moved
   # here from the apps; same constraint both apps already pin. Owner-granted
   # 2026-10-10 (1-line grant, recorded in the DEDUP-A2 session report).
   realtime_client: ^2.13.0
-  # Sentry bootstrap (SENTRY-S1) — the ONLY pubspec carrying it; apps consume
+  # Sentry bootstrap (SENTRY-S1)  the ONLY pubspec carrying it; apps consume
   # transitively via the dsn-gated helper (fail-closed: no DSN, no init).
   # Owner-granted 2026-10-10 (S1 design, Option A).
   sentry_flutter: ^10.0.0

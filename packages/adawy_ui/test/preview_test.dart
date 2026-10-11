@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// adawyPreview gate: absent define + no [enabled] → pass-through (no
 /// preview machinery in the tree). The ON path installs the DevicePreview
-/// binding instead of wrapping a widget — covered in
+/// binding instead of wrapping a widget  covered in
 /// preview_enable_test.dart (it must run where no test binding holds the
 /// binding slot).
 void main() {

@@ -4,14 +4,14 @@ import 'dart:convert';
 /// it (pack NOTIF 2B-2 / print NOTIF 2B-3; shared into adawy_core by P4).
 /// The SELECT carries the full 7-column shape
 /// (id, company_id, user_id, type, payload, read_at, created_at) but the
-/// model parses only what the tile/page consumes — the rest is ignored
+/// model parses only what the tile/page consumes  the rest is ignored
 /// (same minimal-parse posture as the app admin quote models).
 class AdawyNotification {
   final String id;
   final String type;
 
   /// The producer's jsonb payload (2A2 keys for the *_submitted producers:
-  /// quote_id / ref / customer / contact). Decoded defensively — a
+  /// quote_id / ref / customer / contact). Decoded defensively  a
   /// malformed payload never throws, it degrades to an empty map.
   final Map<String, dynamic> payload;
 

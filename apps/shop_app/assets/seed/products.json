@@ -115,7 +115,7 @@
       "retail": 32,
       "wholesale": 30,
       "unit": "باكو",
-      "description": "كوب الشاي الأكبر — نفس الجدار وسعة أكبر.",
+      "description": "كوب الشاي الأكبر  نفس الجدار وسعة أكبر.",
       "min_qty": 20,
       "qty_multiple": 10,
       "best_seller": false,

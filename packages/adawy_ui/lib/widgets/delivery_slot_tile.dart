@@ -9,13 +9,13 @@ import '../theme/app_tokens.dart';
 /// `str.deliveryAddress` label, and a radio-style selection marker.
 ///
 /// Strings come from `context.str` only (HARD RULE 1); colors from
-/// `colorScheme` only (HARD RULE 2 — `secondaryContainer`/`primary` for
+/// `colorScheme` only (HARD RULE 2  `secondaryContainer`/`primary` for
 /// the selected state, `surface`/`outlineVariant` otherwise, text via
 /// `onSurface`/`onSurfaceVariant`/`onSecondaryContainer`). The [slot] and
-/// [address] TEXTS are caller-owned localized copy — the tile renders,
+/// [address] TEXTS are caller-owned localized copy  the tile renders,
 /// never authors, them.
 class DeliverySlotTile extends StatelessWidget {
-  /// The slot text shown as the headline (e.g. "صباحا — ٩ إلى ١٢").
+  /// The slot text shown as the headline (e.g. "صباحا  ٩ إلى ١٢").
   final String slot;
 
   /// Optional delivery address rendered under the [str.deliveryAddress]
@@ -24,7 +24,7 @@ class DeliverySlotTile extends StatelessWidget {
 
   final bool selected;
 
-  /// Fired with [slot] on tap — the caller owns selection state.
+  /// Fired with [slot] on tap  the caller owns selection state.
   final ValueChanged<String> onSelected;
 
   const DeliverySlotTile({

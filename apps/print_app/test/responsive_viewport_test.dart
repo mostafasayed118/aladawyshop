@@ -11,19 +11,19 @@ import 'package:print_app/features/catalog/presentation/widgets/product_card.dar
 /// (desktop). Any RenderFlex overflow fails the test automatically.
 ///
 /// Structural asserts per tier:
-/// mobile   — builder keeps its app-bar summary BUTTON (sheet pattern)
-/// tablet   — builder shows the LIVE 320px side panel (summary title
+/// mobile    builder keeps its app-bar summary BUTTON (sheet pattern)
+/// tablet    builder shows the LIVE 320px side panel (summary title
 ///            visible without opening anything)
-/// desktop  — same + the layout survives.
+/// desktop   same + the layout survives.
 ///
-/// Product choice: the catalog sweep opens LETTERHEADS (index 1) — its
+/// Product choice: the catalog sweep opens LETTERHEADS (index 1)  its
 /// spec values are short. The shared AdawySpecCard value Text is unflexed
-/// (adawy_ui — banned file here): under AHEM test fonts, long values
+/// (adawy_ui  banned file here): under AHEM test fonts, long values
 /// (business-cards' 'matte · gloss · spot UV') overflow narrow cards by a
 /// fraction of a pixel; real Cairo fits. Flagged to PM (PRINT-WIZARD).
 void main() {
-  // Never pumpAndSettle — fixed-duration pumps only (house lesson).
-  // AdawyBottomNav renders the label only on the ACTIVE capsule — tap by
+  // Never pumpAndSettle  fixed-duration pumps only (house lesson).
+  // AdawyBottomNav renders the label only on the ACTIVE capsule  tap by
   // the destination's icon (either state) instead.
   Future<void> sweepAllTabs(WidgetTester tester) async {
     for (final tab in [
@@ -82,7 +82,7 @@ void main() {
   ) async {
     final str = AppStrings('ar');
     await sweepAt(tester, const Size(375, 812), str: str);
-    // Mobile: NO live side panel — summary is the app-bar button.
+    // Mobile: NO live side panel  summary is the app-bar button.
     expect(find.text(str.printSummaryTitle), findsNothing);
     expect(find.byIcon(Icons.list_alt_rounded), findsOneWidget);
   });
@@ -101,7 +101,7 @@ void main() {
   ) async {
     final str = AppStrings('ar');
     await sweepAt(tester, const Size(810, 1080), str: str);
-    // Tablet: 320px side panel replaces the sheet — the summary title is
+    // Tablet: 320px side panel replaces the sheet  the summary title is
     // always visible and the app-bar button is gone.
     expect(find.text(str.printSummaryTitle), findsOneWidget);
     expect(find.byIcon(Icons.list_alt_rounded), findsNothing);

@@ -1,6 +1,6 @@
 import 'package:adawy_core/adawy_core.dart';
 
-/// Stock `flutter test` compiles WITHOUT defines — exactly the fail-closed
+/// Stock `flutter test` compiles WITHOUT defines  exactly the fail-closed
 /// composition a bare build sees: `initDI` calls `SupabaseConfig.resolve()`
 /// which would throw, so every test that composes config injects this
 /// override explicitly (pack pattern: apps/pack_app/test/test_supabase_config.dart).

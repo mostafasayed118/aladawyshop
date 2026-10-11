@@ -12,7 +12,7 @@ void main() {
     });
   });
 
-  group('catalog (15 formats, 3 categories — aladawypack.com/products)', () {
+  group('catalog (15 formats, 3 categories  aladawypack.com/products)', () {
     test('15 products with unique slugs', () {
       expect(products.length, 15);
       expect(products.map((p) => p.slug).toSet().length, 15);

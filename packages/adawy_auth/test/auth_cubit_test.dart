@@ -4,7 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth/local_auth.dart';
 
-/// In-memory storage — SecureStorageService needs a platform channel.
+/// In-memory storage  SecureStorageService needs a platform channel.
 class MemorySecureStorage extends FlutterSecureStorage {
   final map = <String, String>{};
   @override
@@ -89,7 +89,7 @@ Future<List<AuthStatus>> runFlow(
 }
 
 void main() {
-  group('layer order — first run (no pattern)', () {
+  group('layer order  first run (no pattern)', () {
     test('login → otp → patternSetup → biometric → authenticated', () async {
       final cubit = makeCubit();
       final seen = await runFlow(cubit, () async {
@@ -110,7 +110,7 @@ void main() {
     });
   });
 
-  group('layer order — returning user (pattern exists)', () {
+  group('layer order  returning user (pattern exists)', () {
     test('verifyOtp → patternRequired → verifyPattern → biometric', () async {
       final mem = MemorySecureStorage();
       final first = makeCubit(mem: mem);
@@ -138,7 +138,7 @@ void main() {
     });
   });
 
-  group('order enforced — wrong input never advances', () {
+  group('order enforced  wrong input never advances', () {
     test('wrong password stops at error (no otpRequired)', () async {
       final cubit = makeCubit();
       final seen = await runFlow(cubit, () async {
@@ -233,8 +233,8 @@ void main() {
     });
   });
 
-  group('AuthConfig injection — no hardcoded demo secrets', () {
-    // SEC-07 fixture — not a live credential; production demo literals live
+  group('AuthConfig injection  no hardcoded demo secrets', () {
+    // SEC-07 fixture  not a live credential; production demo literals live
     // in operator .env only.
     test('repo honors injected config, rejects the old demo values', () async {
       final cubit = makeCubit();

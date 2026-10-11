@@ -9,16 +9,16 @@ import 'adawy_scaffold.dart';
 /// Owns the Scaffold and the approved responsive filter placements
 /// (RESPONSIVE_STANDARD: drawer-vs-sidebar is a WINDOW decision):
 ///
-/// - desktop — permanent sidebar: Row[SizedBox([sidebarWidth], [filters]),
+/// - desktop  permanent sidebar: Row[SizedBox([sidebarWidth], [filters]),
 ///   VerticalDivider, Expanded([content])].
-/// - tablet  — the SAME [filters] panel hosted in an endDrawer, plus a tune
+/// - tablet   the SAME [filters] panel hosted in an endDrawer, plus a tune
 ///   IconButton appended to the app bar actions (Scaffold.of resolved from
 ///   a Builder context inside the Scaffold so the drawer opens from the
 ///   bar). The action is appended by rebuilding [AdawyAppBar] with title,
 ///   showBack and actions preserved; a non-AdawyAppBar [appBar] is passed
 ///   through untouched (no tune affordance).
-/// - mobile  — body = [content] exactly. The shell renders [filters] ONLY
-///   in the sidebar/drawer — the CALLER embeds the filters panel inline in
+/// - mobile   body = [content] exactly. The shell renders [filters] ONLY
+///   in the sidebar/drawer  the CALLER embeds the filters panel inline in
 ///   its content at the mobile placement (e.g. search + chips above the
 ///   grid).
 class AdawyCatalogShell extends StatelessWidget {
@@ -26,7 +26,7 @@ class AdawyCatalogShell extends StatelessWidget {
   /// window is tablet, the tune action is appended to its actions.
   final PreferredSizeWidget? appBar;
 
-  /// The filters panel builder — the SAME panel widget used in all
+  /// The filters panel builder  the SAME panel widget used in all
   /// placements (sidebar at desktop, drawer at tablet).
   final WidgetBuilder filters;
 
@@ -52,7 +52,7 @@ class AdawyCatalogShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    // Structural decision (drawer vs sidebar) is a WINDOW decision — the
+    // Structural decision (drawer vs sidebar) is a WINDOW decision  the
     // content (grid/flow) re-resolves from its own local width below.
     final window = AppBreakpoints.windowOf(MediaQuery.sizeOf(context).width);
     final sidebar = window == WindowSize.desktop;

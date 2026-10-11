@@ -1,6 +1,6 @@
 part of '../pages/quotes_history_page.dart';
 
-/// SHOP-SLIM-2: the loaded history body — search field, the two chip rows,
+/// SHOP-SLIM-2: the loaded history body  search field, the two chip rows,
 /// and the month-grouped scroll view. All filter state lives in the owning
 /// State; every change flows up through callbacks.
 class _HistoryContent extends StatelessWidget {
@@ -46,7 +46,7 @@ class _HistoryContent extends StatelessWidget {
             AppSpacing.xl,
             0,
           ),
-          // SHOP-W4B5: identity branch first — flag OFF renders today's
+          // SHOP-W4B5: identity branch first  flag OFF renders today's
           // ambient TextField untouched (byte-identical).
           child: _shopIdentity
               ? _identitySearchField(context, str)
@@ -67,12 +67,12 @@ class _HistoryContent extends StatelessWidget {
                   ),
                 ),
         ),
-        // CATALOG-UX round 6: status filter chips — the history only
+        // CATALOG-UX round 6: status filter chips  the history only
         // grows; the failed/syncing slices are one tap away. Chip
         // labels share the badge copy (quoteSyncLabel) so the two
         // never diverge.
         _HistoryStatusChips(selected: statusFilter, onSelect: onStatusFilter),
-        // CATALOG-UX round 9: date-window chips — the history only
+        // CATALOG-UX round 9: date-window chips  the history only
         // grows; today's/this-week's orders become one tap away.
         // Distinct copy (historyAnytime) so no label collision with
         // the status row's historyAll.
@@ -96,7 +96,7 @@ class _HistoryContent extends StatelessWidget {
   }
 }
 
-/// CATALOG-UX round 6: the status filter chip row — verbatim from the old
+/// CATALOG-UX round 6: the status filter chip row  verbatim from the old
 /// build (historyAll + one chip per QuoteSyncState).
 class _HistoryStatusChips extends StatelessWidget {
   final QuoteSyncState? selected;
@@ -133,7 +133,7 @@ class _HistoryStatusChips extends StatelessWidget {
   }
 }
 
-/// CATALOG-UX round 9: the date-window chip row — verbatim from the old
+/// CATALOG-UX round 9: the date-window chip row  verbatim from the old
 /// build (historyAnytime/today/week).
 class _HistoryWindowChips extends StatelessWidget {
   final _HistoryWindow? selected;
@@ -174,7 +174,7 @@ class _HistoryWindowChips extends StatelessWidget {
   }
 }
 
-/// The month-grouped sliver tree — verbatim from the old build's
+/// The month-grouped sliver tree  verbatim from the old build's
 /// RefreshIndicator + NotificationListener + CustomScrollView.
 class _HistoryScrollView extends StatelessWidget {
   final List<({String month, List<_HistoryRow> rows})> groups;
@@ -196,7 +196,7 @@ class _HistoryScrollView extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     return RefreshIndicator(
       // SHOP-R1: pull-to-refresh rides the EXISTING refresh
-      // action — the QUOTES-LIFECYCLE silent refresh path
+      // action  the QUOTES-LIFECYCLE silent refresh path
       // (statuses re-read + the current window re-derived).
       // AlwaysScrollable so a short history still accepts
       // the pull. (The catalog shelf is already wired —
@@ -308,7 +308,7 @@ extension on _HistoryContent {
           minWidth: 40,
           minHeight: 40,
         ),
-        // Same structure as the flag-off suffix: clear-when-text — same
+        // Same structure as the flag-off suffix: clear-when-text  same
         // tooltip, same callback.
         suffixIcon: queryEmpty
             ? null

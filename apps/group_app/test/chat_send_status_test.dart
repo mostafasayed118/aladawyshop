@@ -17,7 +17,7 @@ class _ImmediateGateway implements ChatSendGateway {
       verdict;
 }
 
-/// The row as the realtime insert would land it — the cache only ever
+/// The row as the realtime insert would land it  the cache only ever
 /// mirrors server rows (no local echo, no placeholder).
 MessageEntity _landed({String clientMessageId = 'cm-1'}) => MessageEntity(
   id: 'm1',
@@ -59,7 +59,7 @@ void main() {
     });
 
     test(
-      'sent verdict on an unlanded row is a no-op — the feed owns arrivals',
+      'sent verdict on an unlanded row is a no-op  the feed owns arrivals',
       () async {
         final cubit = ChatSendCubit(
           _ImmediateGateway(const ChatSendSent(clientMessageId: 'cm-1')),

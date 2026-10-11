@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:adawy_core/adawy_core.dart';
 
-/// Who the chat session belongs to — decoded from the access-token claims
+/// Who the chat session belongs to  decoded from the access-token claims
 /// (Supabase access JWTs carry `sub`, `email` and `user_metadata`), so the
 /// UI never needs a network round-trip to render identity.
 class ChatIdentity {
@@ -17,14 +17,14 @@ class ChatIdentity {
   });
 }
 
-/// Session boundary for group chat accounts (G4a) — mirrors the
+/// Session boundary for group chat accounts (G4a)  mirrors the
 /// `SupabasePackAdminAuth` pattern (pack_app Task 5.7): the access token
 /// lives in secure storage, `restore()` re-mints it via the refresh grant,
 /// `signOut()` revokes server-side (best effort) and wipes local state.
 abstract class ChatAuthBoundary {
   /// Re-mints a session from the stored refresh token. Returns the identity
   /// when the app can proceed signed-in; null when signed out (also on any
-  /// storage/refresh failure — chat is an opt-in surface, never a blocker).
+  /// storage/refresh failure  chat is an opt-in surface, never a blocker).
   Future<ChatIdentity?> restore();
 
   /// Revokes server-side (best effort) and wipes local session state.
@@ -74,7 +74,7 @@ class SupabaseChatAuthBoundary implements ChatAuthBoundary {
   Future<void> signOut() async {
     await _auth.signOut(accessToken: _accessToken ?? '');
     _accessToken = null;
-    // group_app keeps nothing else in secure storage — the chat session is
+    // group_app keeps nothing else in secure storage  the chat session is
     // the only resident, so a full clear is exactly a sign-out.
     await _storage.clear();
   }
@@ -90,7 +90,7 @@ class SupabaseChatAuthBoundary implements ChatAuthBoundary {
   }
 }
 
-/// JWT payload decoder — deliberately tolerant: a malformed token decodes to
+/// JWT payload decoder  deliberately tolerant: a malformed token decodes to
 /// null (signed out) instead of throwing into the UI.
 class ChatIdentityDecoder {
   static ChatIdentity? decode(String accessToken) {

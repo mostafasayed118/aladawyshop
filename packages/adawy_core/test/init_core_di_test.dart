@@ -7,7 +7,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('boot without defines and without override throws (fail-closed)', () {
-    // Stock `flutter test` compiles WITHOUT defines — exactly what a bare
+    // Stock `flutter test` compiles WITHOUT defines  exactly what a bare
     // build sees: initCoreDI MUST throw instead of composing an empty config.
     expect(() => initCoreDI('print'), throwsStateError);
   });

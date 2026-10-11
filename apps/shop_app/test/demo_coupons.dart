@@ -2,8 +2,8 @@ import 'package:shop_app/features/quote/services/coupon_engine.dart';
 
 /// The old client-only demo catalog, demoted to a TEST FIXTURE
 /// (SHOP-CLOSE-LOOP). Production applies coupons against the SERVER catalog
-/// (`DioCouponCatalog` — PostgREST `coupons`, member JWT); tests fake the
-/// seam with this list. Server rows are amount-only (fixed) — the percent
+/// (`DioCouponCatalog`  PostgREST `coupons`, member JWT); tests fake the
+/// seam with this list. Server rows are amount-only (fixed)  the percent
 /// entries here exist to keep exercising the engine's percent path.
 final List<CouponDefinition> demoCouponCatalog = [
   const CouponDefinition(
@@ -18,7 +18,7 @@ final List<CouponDefinition> demoCouponCatalog = [
     value: 20,
     maxDiscount: 50,
   ),
-  // Not const-constructible (DateTime is not const) — expired fixture for
+  // Not const-constructible (DateTime is not const)  expired fixture for
   // the typed-expired tests.
   CouponDefinition(
     code: 'EXPIRED1',

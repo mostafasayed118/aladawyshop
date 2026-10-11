@@ -38,9 +38,9 @@ export 'src/notifications/notifications_repository.dart';
 export 'src/notifications/notifications_models.dart';
 export 'src/notifications/notifications_transport.dart';
 // A2: only the SINK joins the barrel. The realtime socket + service stay
-// out deliberately — barrel-exporting them makes the same-path app shims
+// out deliberately  barrel-exporting them makes the same-path app shims
 // redundant (unnecessary_import) in frozen lib/test files that import both
 // the barrel and the shim paths (shop's notifications_test_support.dart is
-// frozen — zero test edits). The app shims re-export these from src/ paths.
+// frozen  zero test edits). The app shims re-export these from src/ paths.
 export 'src/notifications/notifications_cache_sink.dart';
 export 'src/admin/admin_quotes_repository.dart';

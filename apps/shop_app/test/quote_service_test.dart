@@ -60,7 +60,7 @@ void main() {
     db.syncOutbox,
   )..where((t) => t.companyId.equals('supplies'))).get().then((r) => r.length);
 
-  group('success — single transaction', () {
+  group('success  single transaction', () {
     test(
       'wholesale: 1 quote (sent, both totals) + 2 items + 1 outbox row',
       () async {
@@ -109,7 +109,7 @@ void main() {
 
   group('CART-SUBMIT fresh-price money path (S-15 G3)', () {
     test(
-      'stale CartLine snapshots are ignored — totals/items/payload use fresh rows',
+      'stale CartLine snapshots are ignored  totals/items/payload use fresh rows',
       () async {
         final all = await products.all();
         final fresh229 = all.firstWhere((p) => p.code == '229');
@@ -299,7 +299,7 @@ void main() {
     });
 
     test(
-      'demo/offline session (no resolver) submits ownerless — null uid',
+      'demo/offline session (no resolver) submits ownerless  null uid',
       () async {
         final id = await service.submitQuote(
           lines: await lines(),
@@ -313,7 +313,7 @@ void main() {
     );
   });
 
-  group('atomicity — failure leaves no orphans', () {
+  group('atomicity  failure leaves no orphans', () {
     test('PK clash mid-setup: 0 new quotes, 0 items, 0 outbox rows', () async {
       await db
           .into(db.quotes)
@@ -338,7 +338,7 @@ void main() {
     });
   });
 
-  group('validation — zero writes', () {
+  group('validation  zero writes', () {
     test('empty cart throws', () async {
       await expectLater(
         service.submitQuote(lines: [], wholesale: false),
@@ -370,11 +370,11 @@ void main() {
   //   SQL writer:   supabase/functions/_sql/canonical/push_create_quote.sql
   //     (note contract + persist; push_create_quote_batch.sql forwards the
   //     same payload verbatim)
-  // T2a: lines grew `note` — ALWAYS emitted, null when empty, so the line
+  // T2a: lines grew `note`  ALWAYS emitted, null when empty, so the line
   // key-set is stable and the server mirrors see one line shape.
-  // SHOP-CLOSE-LOOP: the quote level grew `coupon` (registry CODE — the
+  // SHOP-CLOSE-LOOP: the quote level grew `coupon` (registry CODE  the
   // discount is computed server-side) + `delivery_address`/`delivery_slot`
-  // (verbatim strings <=280 chars) — ALWAYS emitted, null when absent, same
+  // (verbatim strings <=280 chars)  ALWAYS emitted, null when absent, same
   // always-emit rationale.
   // Any added/renamed key on EITHER side must break this test loudly:
   // update all three together, never one.
@@ -394,20 +394,20 @@ void main() {
         'type',
         'quote_id',
         'company_id',
-        'user_id', // null here (no resolver) — the KEY is the contract
+        'user_id', // null here (no resolver)  the KEY is the contract
         'tier',
         'total',
-        'coupon', // null here (none applied) — the KEY is the contract
-        'delivery_address', // null here (no draft) — the KEY is the contract
-        'delivery_slot', // null here (no draft) — the KEY is the contract
-        'customer_name', // null here (none typed) — the KEY is the contract (B10-1)
-        'customer_phone', // null here (none typed) — the KEY is the contract (B10-1)
+        'coupon', // null here (none applied)  the KEY is the contract
+        'delivery_address', // null here (no draft)  the KEY is the contract
+        'delivery_slot', // null here (no draft)  the KEY is the contract
+        'customer_name', // null here (none typed)  the KEY is the contract (B10-1)
+        'customer_phone', // null here (none typed)  the KEY is the contract (B10-1)
         'lines',
       };
       expect(payload.keys.toSet(), contract);
 
       // Every line carries EXACTLY the contract keys (no more, no less).
-      // T2a: `note` is part of the lock — ALWAYS present (null when empty).
+      // T2a: `note` is part of the lock  ALWAYS present (null when empty).
       for (final line in payload['lines'] as List) {
         expect((line as Map).keys.toSet(), const {
           'code',
@@ -435,7 +435,7 @@ void main() {
         )..where((t) => t.entityId.equals(id))).get();
         final payload =
             jsonDecode(rows.single.payloadJson) as Map<String, dynamic>;
-        // JSON null, not absent — the always-emit shape the server mirrors
+        // JSON null, not absent  the always-emit shape the server mirrors
         // see for every cart (the TS contract passes both, we emit one).
         expect(payload.containsKey('coupon'), isTrue);
         expect(payload['coupon'], isNull);
@@ -486,7 +486,7 @@ void main() {
 
   // ── SHOP-CLOSE-LOOP: the server's 280-char delivery caps, mirrored ──
   // `delivery_address`/`delivery_slot` longer than 280 are per-row FINAL
-  // `invalid_delivery` server-side — the client rejects BEFORE submit
+  // `invalid_delivery` server-side  the client rejects BEFORE submit
   // (zero writes) naming the field, so an oversized draft never leaves.
   group('delivery 280 cap (SHOP-CLOSE-LOOP)', () {
     test('281-char address blocks, names the field, zero writes', () async {
@@ -582,7 +582,7 @@ void main() {
         ls.firstWhere((l) => l['code'] == '229')['note'],
         'تسليم الأحد - Gate 12',
       );
-      // The note-less sibling keeps null — never an empty string.
+      // The note-less sibling keeps null  never an empty string.
       expect(ls.firstWhere((l) => l['code'] == '136')['note'], isNull);
     });
 
@@ -622,10 +622,10 @@ void main() {
     });
 
     test(
-      '281-char note cannot be constructed — cap enforced at the model',
+      '281-char note cannot be constructed  cap enforced at the model',
       () async {
         // The cap lives in CartLine's constructor (release-safe ArgumentError,
-        // not an assert) — an oversized note can never reach the service, so
+        // not an assert)  an oversized note can never reach the service, so
         // zero writes is guaranteed upstream of submitQuote.
         final all = await products.all();
         expect(

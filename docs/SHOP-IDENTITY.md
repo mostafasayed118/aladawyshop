@@ -1,4 +1,4 @@
-# SHOP-IDENTITY — Website Identity Program (Flag-Gated)
+# SHOP-IDENTITY  Website Identity Program (Flag-Gated)
 
 Purpose: Define the website-identity rollout (source, flag contract, wave log, future-edit ledger, dark decision, label backlog) without re-specifying the handoff.
 

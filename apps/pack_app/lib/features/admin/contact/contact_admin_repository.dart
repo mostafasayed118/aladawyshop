@@ -27,7 +27,7 @@ class ContactAdminMessage {
   factory ContactAdminMessage.fromMap(Map<String, dynamic> m) {
     // Defensive parsing, identical policy to PackAdminQuote.fromMap:
     // PostgREST shapes drift (created_at as ISO-8601); normalize here so
-    // callers only handle FormatException/DioException — a malformed row
+    // callers only handle FormatException/DioException  a malformed row
     // must never throw a raw TypeError into the UI.
     int createdAtOf(Object? v) {
       if (v is num) return v.toInt();
@@ -53,7 +53,7 @@ class ContactAdminMessage {
 }
 
 /// No usable admin session (signed out, expired, or non-admin): the host
-/// screen falls back to the login form — same contract as
+/// screen falls back to the login form  same contract as
 /// [PackAdminUnauthorized]; identity is the Supabase user + RLS, the PIN
 /// era is over.
 class ContactAdminUnauthorized implements Exception {
@@ -64,13 +64,13 @@ class ContactAdminUnauthorized implements Exception {
 /// (`pack_contact_messages`) with the admin's own user JWT. Row access is
 /// enforced server-side by the `pack_contact_admin_select` RLS policy
 /// (TASK CONTACT-ADMIN-1: admins of the 'pack' company read the table;
-/// everyone else reads nothing) — writes stay service_role-only via the
+/// everyone else reads nothing)  writes stay service_role-only via the
 /// `pack-contact` Edge Function.
 class ContactAdminRepository {
   final Dio _dio;
   final Future<String?> Function() _tokenProvider;
 
-  /// Default page size for [fetchMessages] — PostgREST `limit`.
+  /// Default page size for [fetchMessages]  PostgREST `limit`.
   static const defaultPageSize = 100;
 
   ContactAdminRepository({
@@ -81,7 +81,7 @@ class ContactAdminRepository {
 
   /// Explicit-arg composition (APP-CONFIG-MIGRATE M2): callers pass [dio]
   /// (injection/tests always do); a bare construction resolves the config
-  /// fail-closed — StateError without the SUPABASE_URL / SUPABASE_ANON_KEY
+  /// fail-closed  StateError without the SUPABASE_URL / SUPABASE_ANON_KEY
   /// dart-defines, never an empty base URL.
   static Dio _defaultDio() {
     final config = SupabaseConfig.resolve();
@@ -93,7 +93,7 @@ class ContactAdminRepository {
     );
   }
 
-  /// Columns rendered by the contact section — exactly what
+  /// Columns rendered by the contact section  exactly what
   /// [ContactAdminMessage] parses, nothing more.
   static const _columns = 'ref,name,email,phone,message,created_at';
 

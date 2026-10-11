@@ -11,7 +11,7 @@ class _AdminQuotesView extends StatelessWidget {
   }
 
   /// TASK PACK-FILTERS: Material date-range picker (localized by the app
-  /// locale — no custom strings needed). Dismissal keeps the current
+  /// locale  no custom strings needed). Dismissal keeps the current
   /// filter; picking a range applies it; sign-out resets (cubit contract).
   Future<void> _pickDateFilter(
     BuildContext context,
@@ -34,7 +34,7 @@ class _AdminQuotesView extends StatelessWidget {
 
   /// TASK PACK-EXPORT-WIRING: build the localized headers for the active
   /// tab, run the matching use case, write the bytes to a temp file and
-  /// open the share sheet — the exact shop_app quote-PDF pattern
+  /// open the share sheet  the exact shop_app quote-PDF pattern
   /// (share_plus v13 needs a real file on disk). A share-sheet absence
   /// (desktop/test) is a silent no-op; failures surface the localized
   /// load-error snackbar; a dead session lands back on the login form via
@@ -85,7 +85,7 @@ class _AdminQuotesView extends StatelessWidget {
       }
       return;
     }
-    // PACK-GROUP-VERIFY: write and share get SEPARATE guards — a file
+    // PACK-GROUP-VERIFY: write and share get SEPARATE guards  a file
     // failure must surface (it used to be swallowed as a silent success),
     // while a missing share sheet (desktop/test) stays a silent no-op.
     final File file;
@@ -118,14 +118,14 @@ class _AdminQuotesView extends StatelessWidget {
         ),
       );
     } catch (_) {
-      // Share sheet unavailable (desktop/test) — the file is still written;
+      // Share sheet unavailable (desktop/test)  the file is still written;
       // no-op rather than a dead-end error.
     }
   }
 
   /// R2 retry affordance: the export failure snackbar carries a Retry
   /// action that re-fires the SAME export (the app-bar button also stays
-  /// enabled — the retry path existed; this surfaces it on the failure
+  /// enabled  the retry path existed; this surfaces it on the failure
   /// itself). Guards the async gap before touching context/cubit.
   SnackBar _errorSnackbar(
     BuildContext context,
@@ -172,7 +172,7 @@ class _AdminQuotesView extends StatelessWidget {
   }
 
   /// Structural decision (sheet vs panel vs table) is a WINDOW decision;
-  /// selection (panel update) is cubit state — the mobile sheet never
+  /// selection (panel update) is cubit state  the mobile sheet never
   /// touches it (same behavior as the old _onSelect/_openDetails).
   void _onSelect(
     BuildContext context,

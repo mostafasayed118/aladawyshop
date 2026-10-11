@@ -1,7 +1,7 @@
 import 'package:adawy_core/adawy_core.dart';
 
 /// CATALOG-UX round 4 (2026-10-03): persists the retail/wholesale tier per
-/// device — the worker who quotes wholesale all day should not re-toggle
+/// device  the worker who quotes wholesale all day should not re-toggle
 /// every launch. Same fail-closed spirit as the sort store.
 abstract class CatalogTierStore {
   /// The saved tier, or null (nothing saved / no store).

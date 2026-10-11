@@ -47,7 +47,7 @@ String _sheet(Uint8List bytes) {
 }
 
 void main() {
-  group('ArchiveXlsxWriter.buildSheet (generic sheet — contact reuse)', () {
+  group('ArchiveXlsxWriter.buildSheet (generic sheet  contact reuse)', () {
     test('writes header + data rows with the localized sheet name', () {
       final bytes = const ArchiveXlsxWriter().buildSheet(
         sheetName: 'الرسايل',
@@ -124,7 +124,7 @@ void main() {
     });
 
     test(
-      'the fetch carries the FULL bounded-ALL cap — limit=10000, not the '
+      'the fetch carries the FULL bounded-ALL cap  limit=10000, not the '
       '100-row repository default (PACK-GROUP-VERIFY truncation fix)',
       () async {
         final (dio, adapter) = _mockedHttp();

@@ -2,11 +2,11 @@ import 'package:device_preview/device_preview.dart';
 import 'package:flutter/widgets.dart';
 
 /// Compile-time gate: `flutter run --dart-define=DEVICE_PREVIEW=true`.
-/// Absent (or false) the wrapper is a pass-through — zero preview machinery,
+/// Absent (or false) the wrapper is a pass-through  zero preview machinery,
 /// release-safe.
 const _kDevicePreview = bool.fromEnvironment('DEVICE_PREVIEW');
 
-/// Central DevicePreview gate for every Adawy app — wrap the app root once:
+/// Central DevicePreview gate for every Adawy app  wrap the app root once:
 ///
 /// ```dart
 /// runApp(adawyPreview(app: const ShopApp()));
@@ -21,14 +21,14 @@ const _kDevicePreview = bool.fromEnvironment('DEVICE_PREVIEW');
 /// `wrapWithDefaultView` override (`DevicePreviewFrame` + background) —
 /// there is no widget wrapper anymore. When the app booted through
 /// [adawyPreviewBinding] (define on), this call resolves to the
-/// already-installed binding — idempotent by design.
+/// already-installed binding  idempotent by design.
 ///
-/// The preview is ON only when [enabled] is true or — usually — when the app
+/// The preview is ON only when [enabled] is true or  usually  when the app
 /// runs with `--dart-define=DEVICE_PREVIEW=true` (dev flavors; never prod).
 /// Without it this returns [app] untouched, so release/AOT builds carry no
 /// preview code path. The explicit [enabled] parameter exists for tests
 /// (compile-time consts cannot change at runtime); the ON path must run
-/// where no other binding is installed — plain `test()`, never `testWidgets`
+/// where no other binding is installed  plain `test()`, never `testWidgets`
 /// (the test binding boots first and holds the binding slot).
 Widget adawyPreview({required Widget app, bool? enabled}) {
   final on = enabled ?? _kDevicePreview;
@@ -37,7 +37,7 @@ Widget adawyPreview({required Widget app, bool? enabled}) {
   return app;
 }
 
-/// Boot-time binding initializer for every Adawy app — call in `main()` in
+/// Boot-time binding initializer for every Adawy app  call in `main()` in
 /// place of `WidgetsFlutterBinding.ensureInitialized()`, BEFORE `runApp`:
 ///
 /// ```dart
@@ -56,7 +56,7 @@ Widget adawyPreview({required Widget app, bool? enabled}) {
 /// resolves to the installed binding (idempotent).
 ///
 /// TASK DP-GRANT (PM, shop main.dart:11): this helper carries the only
-/// two binding calls a boot may make — `DevicePreview.enable(enabled:)`
+/// two binding calls a boot may make  `DevicePreview.enable(enabled:)`
 /// when the define is on, `WidgetsFlutterBinding.ensureInitialized()`
 /// otherwise. Nothing else binds here.
 void adawyPreviewBinding() {

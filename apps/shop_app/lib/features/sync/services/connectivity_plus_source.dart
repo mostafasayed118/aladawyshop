@@ -7,7 +7,7 @@ import 'package:shop_app/features/sync/services/connectivity.dart';
 /// PRODUCTION [SyncConnectivity] over connectivity_plus (SYNC-LIVE-HARDEN
 /// commit 1).
 ///
-/// HONESTY RULE — read before trusting this class: interface-up is a
+/// HONESTY RULE  read before trusting this class: interface-up is a
 /// TRIGGER, not proof of reachability. "There is a network interface" says
 /// nothing about whether Supabase answers; the push RESULT (ack / retryable
 /// backoff / terminal failed / manual retry) remains the ground truth for
@@ -17,14 +17,14 @@ import 'package:shop_app/features/sync/services/connectivity.dart';
 /// Mapping contract: `none` (no interface) -> false; ANY interface
 /// (wifi/mobile/ethernet/bluetooth/vpn/satellite) -> true. Same-state events
 /// are deduped here so the cubit never sees a duplicate transition
-/// (defense in depth — the cubit's own offline->online guard also holds).
+/// (defense in depth  the cubit's own offline->online guard also holds).
 class PlusConnectivitySource implements SyncConnectivity {
   late final StreamSubscription<List<ConnectivityResult>> _sourceSub;
   final _controller = StreamController<bool>.broadcast();
   bool _online;
 
   /// Test seam (scannerBuilder house pattern): the plugin is NEVER
-  /// constructed here — callers inject the plugin's result stream.
+  /// constructed here  callers inject the plugin's result stream.
   /// [initialOnline] is the pre-stream baseline (create() primes it from
   /// checkConnectivity; the raw constructor starts unknown => false).
   PlusConnectivitySource({
@@ -36,7 +36,7 @@ class PlusConnectivitySource implements SyncConnectivity {
 
   /// Real composition. Subscribes FIRST so no change event can be lost
   /// between listen and check; the check then only fills the baseline
-  /// (deduped — an equal check result emits nothing). Awaited by
+  /// (deduped  an equal check result emits nothing). Awaited by
   /// injection.dart BEFORE the SyncCubit exists, so the cubit's initial
   /// `online` state is real and the priming emit can never be misread by
   /// the cubit as an offline->online reconnect (no double initialSync at

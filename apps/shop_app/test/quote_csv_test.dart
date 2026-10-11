@@ -9,7 +9,7 @@ import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/quote_csv.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 
-/// CATALOG-UX round 10 (B10-5): the pure CSV builder — headers, tier
+/// CATALOG-UX round 10 (B10-5): the pure CSV builder  headers, tier
 /// inference, item codes and RFC-4180 escaping, over the real seed.
 void main() {
   late AppDatabase db;
@@ -49,7 +49,7 @@ void main() {
       );
       final lines = csv.trim().split('\n');
 
-      // Stable English token headers (machine format — see the builder doc).
+      // Stable English token headers (machine format  see the builder doc).
       expect(
         lines.first,
         'id,date,customer_name,customer_phone,tier,status,items,total',

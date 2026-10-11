@@ -12,7 +12,7 @@ import 'admin_quotes_state.dart';
 export 'admin_quotes_state.dart';
 
 /// Drives the print admin console: session restore, sign-in, quotes fetch
-/// and selection bookkeeping. Every async path lands somewhere — no silent
+/// and selection bookkeeping. Every async path lands somewhere  no silent
 /// failure, never a stuck spinner (the screen contract).
 class PrintAdminQuotesCubit extends Cubit<PrintAdminQuotesState> {
   final PrintAdminAuth auth;
@@ -54,9 +54,9 @@ class PrintAdminQuotesCubit extends Cubit<PrintAdminQuotesState> {
     await _load();
   }
 
-  /// SENTRY-S2a: user context = {id: auth uid, data: {company_id}} — ZERO
+  /// SENTRY-S2a: user context = {id: auth uid, data: {company_id}}  ZERO
   /// PII beyond the opaque ids (never email/phone/name). The uid decodes
-  /// offline from the session JWT; observability side-channel — must never
+  /// offline from the session JWT; observability side-channel  must never
   /// break the console flow, so the whole block is belt-and-braces (it also
   /// covers harnesses that bypass initDI: no sl registrations there).
   Future<void> _syncSentryUser() async {
@@ -83,7 +83,7 @@ class PrintAdminQuotesCubit extends Cubit<PrintAdminQuotesState> {
         ),
       );
     } on PrintAdminUnauthorized {
-      // Session died (or the user is not an admin) — back to the login
+      // Session died (or the user is not an admin)  back to the login
       // form, never a stuck spinner.
       await _signedOut();
     } catch (_) {
@@ -116,7 +116,7 @@ class PrintAdminQuotesCubit extends Cubit<PrintAdminQuotesState> {
   }
 
   /// R2 retry affordance: the listload failure surface (login form shows
-  /// the localized error + retry) re-runs ONLY the fetch — no credential
+  /// the localized error + retry) re-runs ONLY the fetch  no credential
   /// re-entry. A dead session mid-retry lands on the 401 contract
   /// ([_signedOut]); success clears the stale error flag ([_load]).
   Future<void> retryLoad() => _load();

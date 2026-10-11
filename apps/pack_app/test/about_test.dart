@@ -5,7 +5,7 @@ import 'package:pack_app/app.dart';
 import 'package:pack_app/shared/data/mock_data.dart';
 
 void main() {
-  // The page is long — run tests against a tall, standard-width viewport
+  // The page is long  run tests against a tall, standard-width viewport
   // (390x2100 logical) so all sections build, then reset the view.
   Future<void> pumpAbout(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1170, 6300);

@@ -5,7 +5,7 @@ import 'package:group_app/features/chat/presentation/cubit/chat_send_cubit.dart'
 
 import 'fakes/mock_chat_send_gateway.dart';
 
-/// Immediate scripted gateway for cubit tests (no 300ms wait) — records
+/// Immediate scripted gateway for cubit tests (no 300ms wait)  records
 /// every call it receives.
 class ScriptedGateway implements ChatSendGateway {
   final List<ChatSendVerdict> script;
@@ -27,7 +27,7 @@ class ScriptedGateway implements ChatSendGateway {
   }
 }
 
-/// Bloc 9 delivers state changes on a later turn — the captured stream
+/// Bloc 9 delivers state changes on a later turn  the captured stream
 /// emissions are only complete after the event queue drains.
 Future<void> _drain() => pumpEventQueue();
 

@@ -9,7 +9,7 @@ import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/services/cart_line.dart';
 import 'package:shop_app/shared/data/pricing.dart';
 
-/// Soft-deleted rows block the whole submit — the cart is retained and the
+/// Soft-deleted rows block the whole submit  the cart is retained and the
 /// page names [codes] via `str.quoteBlockedDeleted`.
 class QuoteSoftDeletedException implements Exception {
   final List<String> codes;
@@ -18,7 +18,7 @@ class QuoteSoftDeletedException implements Exception {
   String toString() => 'QuoteSoftDeletedException: ${codes.join(', ')}';
 }
 
-/// Vanished codes (no products row) are auto-stripped by the page — no submit,
+/// Vanished codes (no products row) are auto-stripped by the page  no submit,
 /// the message names the stripped [codes] via `str.quoteStrippedVanished`.
 class QuoteVanishedException implements Exception {
   final List<String> codes;
@@ -41,7 +41,7 @@ class QuoteFloorViolation {
   });
 }
 
-/// minQty/qtyMultiple floors block the whole submit — the page names each
+/// minQty/qtyMultiple floors block the whole submit  the page names each
 /// code + required qty via `str.quoteFloor`. Stepper UI is unchanged.
 class QuoteFloorException implements Exception {
   final List<QuoteFloorViolation> violations;
@@ -52,11 +52,11 @@ class QuoteFloorException implements Exception {
 }
 
 /// SHOP-CLOSE-LOOP: the server caps BOTH delivery texts at 280 chars
-/// (per-row FINAL `invalid_delivery`) — the same caps are mirrored
+/// (per-row FINAL `invalid_delivery`)  the same caps are mirrored
 /// client-side, so an oversized draft never leaves the device.
 enum QuoteDeliveryField { address, slot }
 
-/// Which delivery field(s) broke the 280 cap — the page names each via
+/// Which delivery field(s) broke the 280 cap  the page names each via
 /// `str.deliveryTooLong(<field label>)`. Blocks the whole submit, zero
 /// writes (same guard style as vanish/soft-delete/floor).
 class QuoteDeliveryException implements Exception {
@@ -68,32 +68,32 @@ class QuoteDeliveryException implements Exception {
 }
 
 /// The server-side cap for `delivery_address` / `delivery_slot` (string
-/// <=280 else FINAL) — mirrored here and used as the entry `maxLength`.
+/// <=280 else FINAL)  mirrored here and used as the entry `maxLength`.
 const int maxDeliveryFieldLength = 280;
 
-/// Resolved submit line — the FRESH products row + the cart qty (+ note).
+/// Resolved submit line  the FRESH products row + the cart qty (+ note).
 class _FreshLine {
   final Product product;
   final int qty;
 
-  /// T2a per-line note — carried through the local item row AND the payload
-  /// (always-emit key, null when empty — MNT-09 contract).
+  /// T2a per-line note  carried through the local item row AND the payload
+  /// (always-emit key, null when empty  MNT-09 contract).
   final String? note;
   const _FreshLine({required this.product, required this.qty, this.note});
 }
 
-/// Quote submission — **عرض سعر بدون دفع** (like aladawyshop.com).
+/// Quote submission  **عرض سعر بدون دفع** (like aladawyshop.com).
 ///
 /// One atomic Drift transaction: `quotes` row + `quote_items` rows + one
 /// `sync_outbox` row. All three writers share the single [AppDatabase]
 /// connection from the composition root (injection registers it as both
 /// [AppDatabase] and [SyncSchemaDb]), so a mid-transaction failure rolls
-/// back everything — no orphan rows, ever.
+/// back everything  no orphan rows, ever.
 ///
-/// CART-SUBMIT (S-15): the money path is FRESH — totals, `priceSnapshot` and
+/// CART-SUBMIT (S-15): the money path is FRESH  totals, `priceSnapshot` and
 /// the outbox payload all come from the current products rows, never from the
 /// CartLine snapshots (the on-screen cart may go stale while the app stays
-/// open across a pull — accepted, display-only). Guards run BEFORE the
+/// open across a pull  accepted, display-only). Guards run BEFORE the
 /// transaction with zero writes: vanished codes throw [QuoteVanishedException]
 /// (page strips, no submit), soft-deleted rows throw
 /// [QuoteSoftDeletedException] (whole submit blocked), floor violations throw
@@ -106,7 +106,7 @@ class QuoteService {
   final CompanyConfig company;
 
   /// Resolves the signed-in auth uid for owner attribution (TASK QUOTES-PULL,
-  /// `ShopAuthUid`). Null = demo/offline gate — the server writes user_id
+  /// `ShopAuthUid`). Null = demo/offline gate  the server writes user_id
   /// NULL-tolerantly (push_create_quote, 20261004000000_quotes_owner.sql).
   final Future<String?> Function()? resolveUid;
   final String Function() _newId;
@@ -124,12 +124,12 @@ class QuoteService {
   /// Submits the cart. [quoteId] is injectable for idempotent retry
   /// (same id → same outbox entity); defaults to uuid v4. Callers that retry
   /// a user-visible send (quote_page `_send`) pass a STABLE id across retries
-  /// until success — a new id is minted only after a successful submit.
+  /// until success  a new id is minted only after a successful submit.
   ///
   /// SHOP-CLOSE-LOOP: [couponCode] / [deliveryAddress] / [deliverySlot] are
-  /// the cart's applied coupon code + delivery draft — quote-level keys the
+  /// the cart's applied coupon code + delivery draft  quote-level keys the
   /// server accepts (v14). All three are ALWAYS emitted (JSON null when
-  /// absent — same always-emit rationale as the per-line note key: the TS
+  /// absent  same always-emit rationale as the per-line note key: the TS
   /// validator + SQL writer only ever see one payload shape). The discount
   /// itself is computed SERVER-side (`least(coupon.amount, chosen-tier
   /// gross)`); the client sends only the code, never an amount.
@@ -140,8 +140,8 @@ class QuoteService {
     String? deliveryAddress,
     String? deliverySlot,
 
-    /// B10-1: optional customer identity — quote-level keys the server
-    /// accepts (v15). ALWAYS emitted (JSON null when absent — same
+    /// B10-1: optional customer identity  quote-level keys the server
+    /// accepts (v15). ALWAYS emitted (JSON null when absent  same
     /// always-emit rationale as the other optional keys: MNT-09 key-set).
     /// Trimmed here; the 280-char server cap is mirrored below.
     String? customerName,
@@ -154,12 +154,12 @@ class QuoteService {
         throw ArgumentError('qty must be positive: ${l.product.code}');
       }
       // The 280 note cap is enforced at CONSTRUCTION (CartLine's body,
-      // release-safe) — an oversized note can never reach this service.
+      // release-safe)  an oversized note can never reach this service.
     }
 
     // Resolve every line against the FRESH products row (money path).
     // SYNC-PERF: ONE scoped set-query for the whole cart (was: one
-    // `byCode` query per line) — the map collapses duplicate codes to the
+    // `byCode` query per line)  the map collapses duplicate codes to the
     // same row, and the guards below iterate `lines` in the SAME order,
     // so the exception shape/order is unchanged.
     final vanished = <String>[];
@@ -201,7 +201,7 @@ class QuoteService {
     if (vanished.isNotEmpty) throw QuoteVanishedException(vanished);
     if (softDeleted.isNotEmpty) throw QuoteSoftDeletedException(softDeleted);
     if (floors.isNotEmpty) throw QuoteFloorException(floors);
-    // SHOP-CLOSE-LOOP: mirror the server's 280-char delivery caps — reject
+    // SHOP-CLOSE-LOOP: mirror the server's 280-char delivery caps  reject
     // (block the whole submit naming the field), zero writes, before the
     // transaction (same guard style as vanish/soft-delete/floor).
     final tooLong = <QuoteDeliveryField>[
@@ -212,7 +212,7 @@ class QuoteService {
         QuoteDeliveryField.slot,
     ];
     if (tooLong.isNotEmpty) throw QuoteDeliveryException(tooLong);
-    // B10-1: mirror the server's 280-char customer caps — same guard
+    // B10-1: mirror the server's 280-char customer caps  same guard
     // family (blocks the whole submit, zero writes).
     final custName = customerName?.trim(), custPhone = customerPhone?.trim();
     if ((custName?.length ?? 0) > maxDeliveryFieldLength ||
@@ -235,13 +235,13 @@ class QuoteService {
       'type': 'create_quote', // server routes by this (push_outbox_batch)
       'quote_id': id,
       'company_id': company.companyId,
-      // QUOTES-PULL: owner attribution — the signed-in auth uid; null keeps
+      // QUOTES-PULL: owner attribution  the signed-in auth uid; null keeps
       // the legacy ownerless row (server is NULL-tolerant).
       'user_id': uid,
       'tier': wholesale ? 'wholesale' : 'retail',
       'total': total,
       // SHOP-CLOSE-LOOP: the three quote-level OPTIONAL keys are ALWAYS
-      // emitted (null when absent — same rationale as the line note key, so
+      // emitted (null when absent  same rationale as the line note key, so
       // the MNT-09 key-set stays stable). `coupon` is the registry CODE
       // (server validates + computes the discount); the delivery texts are
       // stored verbatim (<=280 chars, guarded above). No `delivery_fee` —
@@ -249,7 +249,7 @@ class QuoteService {
       'coupon': couponCode,
       'delivery_address': deliveryAddress,
       'delivery_slot': deliverySlot,
-      // B10-1: customer identity — always emitted, null when absent.
+      // B10-1: customer identity  always emitted, null when absent.
       'customer_name': custName,
       'customer_phone': custPhone,
       'lines': [
@@ -282,7 +282,7 @@ class QuoteService {
               createdAt: now,
             ),
           );
-      // SYNC-PERF: all item rows in ONE drift batch — a batch commits with
+      // SYNC-PERF: all item rows in ONE drift batch  a batch commits with
       // the enclosing transaction, so the atomicity contract is unchanged
       // (quotes insert + outbox.enqueue stay exactly as they were).
       await quotes.db.batch((b) {
@@ -312,13 +312,13 @@ class QuoteService {
     return id;
   }
 
-  /// B11-6: quote-level EDIT — customer identity + delivery texts ONLY.
+  /// B11-6: quote-level EDIT  customer identity + delivery texts ONLY.
   /// Contract v16 (push_outbox_batch) + server `push_update_quote`
   /// (20261006000011): lines/totals/coupon are NOT writable on update —
   /// the server leaves quote_items + the money columns untouched. The edit
   /// is accepted server-side ONLY while `status='sent'` and no coupon is
   /// attached; anything else answers the FINAL verdict
-  /// `quote_not_editable` (the outbox row parks terminally — the UI only
+  /// `quote_not_editable` (the outbox row parks terminally  the UI only
   /// exposes the edit on synced, still-'sent' receipts, so this is a
   /// backstop, not a UX path).
   ///
@@ -334,7 +334,7 @@ class QuoteService {
     String? deliverySlot,
   }) async {
     final custName = customerName?.trim(), custPhone = customerPhone?.trim();
-    // Mirror the server's 280-char caps — zero writes when violated.
+    // Mirror the server's 280-char caps  zero writes when violated.
     if ((custName?.length ?? 0) > maxDeliveryFieldLength ||
         (custPhone?.length ?? 0) > maxDeliveryFieldLength ||
         (deliveryAddress?.length ?? 0) > maxDeliveryFieldLength ||
@@ -345,7 +345,7 @@ class QuoteService {
     final uid = await resolveUid?.call();
     final payload = jsonEncode({
       // MNT-09 key-set: the four optional text keys are ALWAYS emitted
-      // (JSON null when absent) — the server's jsonb-null cure treats
+      // (JSON null when absent)  the server's jsonb-null cure treats
       // absent and null alike (both clear the column).
       'type': 'update_quote',
       'quote_id': quoteId,

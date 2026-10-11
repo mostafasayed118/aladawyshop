@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
 
-/// Sync-log / support label — platform + model only, never PII (no serials,
+/// Sync-log / support label  platform + model only, never PII (no serials,
 /// no IDs, no fingerprint fields).
 ///
 /// Separated into [DeviceInfoService] + [DeviceInfoReader] so tests inject a
@@ -11,7 +11,7 @@ abstract class DeviceInfoReader {
   Future<String> readLabel();
 }
 
-/// Real reader — talks to `device_info_plus`, degrades to the OS name.
+/// Real reader  talks to `device_info_plus`, degrades to the OS name.
 class PlatformDeviceInfoReader implements DeviceInfoReader {
   final DeviceInfoPlugin _plugin;
   PlatformDeviceInfoReader([DeviceInfoPlugin? plugin])
@@ -35,7 +35,7 @@ class PlatformDeviceInfoReader implements DeviceInfoReader {
   }
 }
 
-/// UI-free facade — no widgets may depend on this (logs/support only).
+/// UI-free facade  no widgets may depend on this (logs/support only).
 class DeviceInfoService {
   final DeviceInfoReader _reader;
   DeviceInfoService({DeviceInfoReader? reader})

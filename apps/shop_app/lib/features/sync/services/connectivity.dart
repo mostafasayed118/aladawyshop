@@ -3,11 +3,11 @@ import 'dart:async';
 /// The shop-local connectivity seam (SYNC-LIVE-HARDEN commit 1).
 ///
 /// Narrow contract on purpose: [SyncCubit] consumes ONLY a current
-/// online bit + a change stream — it never needs to know WHERE the signal
+/// online bit + a change stream  it never needs to know WHERE the signal
 /// came from. Two implementations live behind it:
 /// - [PlusConnectivitySource] (production): connectivity_plus.
 /// - [ManualConnectivity] (debug/tests/demo): the manual switch.
-/// Injection picks by kDebugMode (injection.dart) — tests never touch a
+/// Injection picks by kDebugMode (injection.dart)  tests never touch a
 /// platform channel.
 abstract interface class SyncConnectivity {
   /// Current best-known state. Starts `false` (unknown => offline) —
@@ -21,13 +21,13 @@ abstract interface class SyncConnectivity {
   void dispose();
 }
 
-/// Manual connectivity source — the DEBUG/TEST/demo implementation.
+/// Manual connectivity source  the DEBUG/TEST/demo implementation.
 ///
-/// SYNC-LIVE-HARDEN: no longer a demo stand-in for the whole app — release
+/// SYNC-LIVE-HARDEN: no longer a demo stand-in for the whole app  release
 /// builds run [PlusConnectivitySource] instead (same seam). This class keeps
 /// the manual switch alive in debug builds (sync_banner.dart kDebugMode gate)
 /// and in every test (injected, zero platform channels).
-/// Foreground-only: flipping the switch never starts background work — it
+/// Foreground-only: flipping the switch never starts background work  it
 /// only gates the next trigger.
 class ManualConnectivity implements SyncConnectivity {
   bool _online;

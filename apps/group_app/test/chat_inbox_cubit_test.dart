@@ -178,7 +178,7 @@ void main() {
 
       expect(cubit.state.messages.single.id, 'm1');
       expect(cubit.state.conversations.single.lastMessageAt, 1500);
-      // THE PROOF: the handler did zero cache reads — no load() full re-read.
+      // THE PROOF: the handler did zero cache reads  no load() full re-read.
       expect(spy.reads.conversationReads, convReadsBefore);
       expect(spy.reads.messageReads, msgReadsBefore);
       await cubit.close();
@@ -234,7 +234,7 @@ class _CacheReads {
 }
 
 /// Counts conversations()/messagesPage() reads while delegating to the real
-/// cache — the spy behind the "1 message → no load call" proof.
+/// cache  the spy behind the "1 message → no load call" proof.
 class _CountingCache extends ChatCache {
   final ChatCache _inner;
   final reads = _CacheReads();

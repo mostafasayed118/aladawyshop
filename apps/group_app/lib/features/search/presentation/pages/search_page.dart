@@ -55,7 +55,7 @@ class _SearchView extends StatelessWidget {
   }
 }
 
-/// TASK 34-P3: search keystrokes are debounced 250ms — the field updates
+/// TASK 34-P3: search keystrokes are debounced 250ms  the field updates
 /// live while the cubit filter fires once after typing settles.
 class _SearchBody extends StatefulWidget {
   final SearchState state;
@@ -122,7 +122,7 @@ class _SearchBodyState extends State<_SearchBody> {
         ),
         Expanded(
           child: state.results.isEmpty
-              // R2 adoption: shared empty state (UI-KIT-R1) — existing group
+              // R2 adoption: shared empty state (UI-KIT-R1)  existing group
               // getter + common CTA routed to the home tab (existing route).
               ? Center(
                   child: AdawyEmptyState(

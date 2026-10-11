@@ -4,16 +4,16 @@ import 'package:shop_app/features/quote/services/cart_line.dart';
 import 'package:shop_app/features/quote/services/coupon_engine.dart';
 import 'package:shop_app/shared/data/pricing.dart';
 
-/// SHOP-CLOSE-LOOP: `coupon` is the applied coupon definition — its CODE
+/// SHOP-CLOSE-LOOP: `coupon` is the applied coupon definition  its CODE
 /// rides the submit payload (registry-validated server-side; the discount is
 /// computed SERVER-side as `least(coupon.amount, chosen-tier gross)`), while
 /// the client-side [CartState.discount] figure stays display-only. The
 /// delivery draft fields (`deliveryAddress`/`deliverySlotNote`/
 /// `deliveryFee`) are IN-MEMORY: address + slot note ride the payload as
-/// strings; the fee stays client-only display (no fee schedule exists — the
+/// strings; the fee stays client-only display (no fee schedule exists  the
 /// server owns delivery fee and never accepts one from the payload). They
 /// survive [CartCubit.restore] (copyWith preservation) but not process
-/// death — the draft store schema carries no delivery columns.
+/// death  the draft store schema carries no delivery columns.
 class CartState extends Equatable {
   final List<CartLine> lines;
   final CouponDefinition? coupon;
@@ -21,13 +21,13 @@ class CartState extends Equatable {
   final String? deliverySlotNote;
   final double? deliveryFee;
 
-  /// B10-1: optional customer identity — same in-memory treatment as the
+  /// B10-1: optional customer identity  same in-memory treatment as the
   /// delivery draft (rides the submit payload; survives restore via
   /// copyWith preservation; not persisted across process death).
   final String? customerName;
   final String? customerPhone;
 
-  /// copyWith sentinel — lets explicit nulls CLEAR an optional field while
+  /// copyWith sentinel  lets explicit nulls CLEAR an optional field while
   /// omitted ones keep the current value.
   static const Object _unset = Object();
   const CartState({
@@ -43,7 +43,7 @@ class CartState extends Equatable {
   int get count => lines.fold(0, (n, l) => n + l.qty);
   double total(PriceStrategy s) => lines.fold(0, (n, l) => n + l.total(s));
 
-  /// Coupon discount against the CURRENT lines + tier — recomputed live so
+  /// Coupon discount against the CURRENT lines + tier  recomputed live so
   /// qty edits re-clamp; a stale/expired coupon degrades to 0 (the display
   /// never breaks; apply-time validation lives on the cubit).
   double discount(PriceStrategy s, {DateTime? now}) {

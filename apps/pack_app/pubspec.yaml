@@ -1,5 +1,5 @@
 name: pack_app
-description: Aladawy Pack — company app 2 of 10 (tenant company_id='pack').
+description: Aladawy Pack  company app 2 of 10 (tenant company_id='pack').
 publish_to: none
 version: 0.1.0+1
 
@@ -15,9 +15,9 @@ dependencies:
   adawy_l10n: 0.1.0
   adawy_ui: 0.1.0
   # Task 5.7: reuses the proven SupabaseAuthClient + SecureStorageService
-  # (the auth client now serves 2 apps — shop sync + pack admin).
+  # (the auth client now serves 2 apps  shop sync + pack admin).
   adawy_core: 0.1.0
-  # Exact pin — proven to break compatibility (monorepo AGENTS §4.2).
+  # Exact pin  proven to break compatibility (monorepo AGENTS §4.2).
   go_router: 18.0.2
   # Same exact pin as shop_app (workspace consistency).
   dio: 5.11.1
@@ -27,12 +27,12 @@ dependencies:
   flutter_animate: 4.5.2
   # Same versions as the workspace lock (pdf 3.13.1 pulls archive 4.3.0;
   # dartz 0.10.1 = adawy_core's Either). The `excel` package is unresolvable
-  # here: every excel release needs xml <7 while pdf needs xml ^7 — xlsx is
+  # here: every excel release needs xml <7 while pdf needs xml ^7  xlsx is
   # written directly on archive instead (see features/admin/export).
   archive: 4.3.0
   dartz: 0.10.1
   # Export wiring (TASK PACK-EXPORT-WIRING): same pins as shop_app's quote
-  # share path — bytes go to the temp dir first (share_plus v13 needs a real
+  # share path  bytes go to the temp dir first (share_plus v13 needs a real
   # file on disk), the share sheet opens from there.
   share_plus: ^13.3.0
   path_provider: ^2.1.6
@@ -48,7 +48,7 @@ dev_dependencies:
 # the auth token arrives via the SENTRY_AUTH_TOKEN env var, NEVER in git).
 # Key set verified against plugin 3.4.0 source: upload_native_symbols is a
 # deprecated alias of upload_debug_symbols; upload_proguard_mapping does not
-# exist in 3.4.0 — both omitted.
+# exist in 3.4.0  both omitted.
 sentry:
   org: aladawy
   project: pack-app

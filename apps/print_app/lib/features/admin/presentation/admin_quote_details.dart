@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 
 import '../data/print_admin_repository.dart';
 
-/// `yyyy-MM-dd HH:mm` (local) — one formatter for the list, the table and
+/// `yyyy-MM-dd HH:mm` (local)  one formatter for the list, the table and
 /// the detail views.
 /// DEDUP-B1: the implementation is the shared [formatAdminTimestamp]; this
 /// public name stays for the local importers.
 String formatQuoteDate(int epochMs) => formatAdminTimestamp(epochMs);
 
-/// The quote detail rows — shared by the mobile bottom sheet and the
+/// The quote detail rows  shared by the mobile bottom sheet and the
 /// tablet/desktop side panel.
 ///
 /// DEDUP-B1: the column scaffolding (header/reference/date + titled
@@ -72,9 +72,9 @@ List<AdminDetailSection> _quoteDetailSections(
   ),
 ];
 
-/// Tablet/desktop details side panel — same content as the mobile sheet.
+/// Tablet/desktop details side panel  same content as the mobile sheet.
 ///
-/// DEDUP-B1: thin wrapper over the shared [AdminQuoteDetailsView] — the
+/// DEDUP-B1: thin wrapper over the shared [AdminQuoteDetailsView]  the
 /// scaffold, empty state and footer actions moved to the kit; the print
 /// spec rows stay in [_quoteDetailSections].
 class PrintAdminQuoteDetailsPanel extends StatelessWidget {
@@ -104,7 +104,7 @@ class PrintAdminQuoteDetailsPanel extends StatelessWidget {
   }
 }
 
-/// Copy phone/email actions — shared by the mobile bottom sheet and the
+/// Copy phone/email actions  shared by the mobile bottom sheet and the
 /// side panel.
 ///
 /// DEDUP-B1: thin wrapper over the shared [AdminCopyActions] (labels +

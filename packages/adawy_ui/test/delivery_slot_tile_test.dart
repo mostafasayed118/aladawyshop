@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// CORE-SERVER batch gate: DeliverySlotTile — both l10n labels render
+/// CORE-SERVER batch gate: DeliverySlotTile  both l10n labels render
 /// (slot + optional address block), tap hands the slot back, selected vs
 /// unselected paint strictly from colorScheme, empty address string is
 /// treated like absent, AR locale.
@@ -31,17 +31,17 @@ void main() {
     final picked = <String>[];
     await t.pumpWidget(
       harness(
-        DeliverySlotTile(slot: 'Morning — 9 to 12', onSelected: picked.add),
+        DeliverySlotTile(slot: 'Morning  9 to 12', onSelected: picked.add),
       ),
     );
 
     expect(find.text(en.deliverySlot), findsOneWidget);
     expect(find.text(en.deliveryAddress), findsNothing);
-    expect(find.text('Morning — 9 to 12'), findsOneWidget);
+    expect(find.text('Morning  9 to 12'), findsOneWidget);
 
-    await t.tap(find.text('Morning — 9 to 12'));
+    await t.tap(find.text('Morning  9 to 12'));
     await t.pump();
-    expect(picked, ['Morning — 9 to 12']);
+    expect(picked, ['Morning  9 to 12']);
   });
 
   testWidgets('address block shows the deliveryAddress label + value', (
@@ -79,7 +79,7 @@ void main() {
         harness(DeliverySlotTile(slot: 'Morning', onSelected: (_) {})),
       );
 
-      // Scaffold stacks its own Material above the tile's — scope to the
+      // Scaffold stacks its own Material above the tile's  scope to the
       // tile's Material (ancestor of the slot text).
       final material = t.widget<Material>(
         find

@@ -6,17 +6,17 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// ACCOUNT-FULL (Task D, 2026-10-07): coverage for the account surface on
-/// `SupabaseAuthClient` — the `SupabaseAccountApi` extension (getUser /
+/// `SupabaseAuthClient`  the `SupabaseAccountApi` extension (getUser /
 /// updateUser / passkeyList / passkeyRename / passkeyDelete) + the DTO
 /// null-safe parsing + the 404 refinement for the management endpoints.
 ///
 /// Same house pattern as `passkey_client_test.dart`: a hand-rolled
 /// [HttpClientAdapter] (core has NO http_mock_adapter and test sessions
 /// cannot add deps) records every request and replays a scripted response,
-/// so the production `dio.get/put/patch/delete` path — including the
-/// DioException → SupabaseAuthException mapping — runs unmodified.
+/// so the production `dio.get/put/patch/delete` path  including the
+/// DioException → SupabaseAuthException mapping  runs unmodified.
 
-/// Server error body marker — the mapping must never echo server text.
+/// Server error body marker  the mapping must never echo server text.
 const _marker = 'server-account-detail';
 
 class _RecordedRequest {
@@ -218,7 +218,7 @@ void main() {
       expect(req.headers['authorization'], 'Bearer jwt-pk');
     });
 
-    test('maps items — null lastUsedAt allowed, malformed dates degrade', () async {
+    test('maps items  null lastUsedAt allowed, malformed dates degrade', () async {
       final (_, client) = _client(
         status: 200,
         body: <Object?>[
@@ -282,7 +282,7 @@ void main() {
     });
   });
 
-  group('error mapping — the 404 refinement', () {
+  group('error mapping  the 404 refinement', () {
     test(
       'rename 404 {error_code: validation_failed} → the stable '
       'webauthn_credential_not_found token, status 404, no body echo',

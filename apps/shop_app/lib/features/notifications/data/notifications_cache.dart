@@ -7,7 +7,7 @@ import 'notifications_models.dart';
 /// Local notifications cache (NOTIF N-DATA): mirror server rows into the
 /// shop Drift db (AppDatabase's `notifications` table, schema v14). The
 /// writers are the sync transport (server fetch) and the realtime feed;
-/// the cubit reads through the watches below — the live badge is a cache
+/// the cubit reads through the watches below  the live badge is a cache
 /// watch, never a poll.
 class NotificationsCache implements NotificationsCacheSink {
   final AppDatabase db;
@@ -35,7 +35,7 @@ class NotificationsCache implements NotificationsCacheSink {
     }
   }
 
-  /// Newest first — the list contract (the server page arrives in
+  /// Newest first  the list contract (the server page arrives in
   /// created_at desc order and the mirror preserves it).
   Stream<List<NotificationRow>> watchItems() =>
       (db.select(db.notifications)
@@ -53,7 +53,7 @@ class NotificationsCache implements NotificationsCacheSink {
 
   /// The LOCAL half of the pessimistic read receipt: the RPC already
   /// succeeded, so stamp the rows now-ms (the next sync re-reads the
-  /// server's own stamps). Only UNREAD rows flip — the unread count can
+  /// server's own stamps). Only UNREAD rows flip  the unread count can
   /// only move down.
   Future<void> markReadLocal(
     Set<String> ids, {
@@ -65,6 +65,6 @@ class NotificationsCache implements NotificationsCacheSink {
         .write(NotificationsCompanion(readAt: Value(nowMs)));
   }
 
-  /// Test/sign-out hygiene — wipe the mirror (the server is the truth).
+  /// Test/sign-out hygiene  wipe the mirror (the server is the truth).
   Future<void> clear() => db.delete(db.notifications).go();
 }

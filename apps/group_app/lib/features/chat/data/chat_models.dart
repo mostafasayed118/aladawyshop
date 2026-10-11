@@ -1,4 +1,4 @@
-/// Server row shapes for the chat cache (G4a) — snake_case PostgREST /
+/// Server row shapes for the chat cache (G4a)  snake_case PostgREST /
 /// realtime payload maps parsed defensively (same discipline as
 /// PackAdminQuote.fromMap: a malformed row never throws a raw TypeError).
 library;
@@ -72,7 +72,7 @@ class MessageEntity {
   final String senderName;
   final String body;
 
-  /// Client idempotency key (uuid) — the local send status hangs off it.
+  /// Client idempotency key (uuid)  the local send status hangs off it.
   final String? clientMessageId;
   final int createdAt;
 
@@ -104,7 +104,7 @@ class MessageEntity {
     senderRole: _str(m['sender_role']),
     // Policy (G4c cleanup, deliberate mirror of the server's
     // messages_fill_sender_name default): when the row carries no
-    // sender_name, the server stores the email local-part — this parser
+    // sender_name, the server stores the email local-part  this parser
     // keeps whatever arrived verbatim; an EMPTY name renders as the
     // system/ai bubble (see MessageBubble), never a crash.
     senderName: _str(m['sender_name']),

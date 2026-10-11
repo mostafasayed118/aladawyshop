@@ -36,7 +36,7 @@ const _seedRow = {
 PrintAdminRepository _repo(Dio dio) =>
     PrintAdminRepository(dio: dio, tokenProvider: () async => 'test-jwt');
 
-/// In-memory auth double — no platform channels, no network.
+/// In-memory auth double  no platform channels, no network.
 class FakePrintAdminAuth implements PrintAdminAuth {
   bool signedIn;
   bool loginThrows;
@@ -68,7 +68,7 @@ class FakePrintAdminAuth implements PrintAdminAuth {
   Future<String?> accessToken() async => signedIn ? 'fake-jwt' : null;
 }
 
-/// Secure storage double — the real one hits platform channels in tests.
+/// Secure storage double  the real one hits platform channels in tests.
 class MemoryStorage extends SecureStorageService {
   String? refresh;
   bool cleared = false;
@@ -275,7 +275,7 @@ void main() {
         authClient: client(dio),
         storage: MemoryStorage(),
       );
-      // TASK T3: the GoTrue detail text never escapes the boundary — the
+      // TASK T3: the GoTrue detail text never escapes the boundary  the
       // caller gets a typed code to localize.
       await expectLater(
         () => auth.signIn(email: 'a@b.c', password: 'wrong'),
@@ -412,9 +412,9 @@ void main() {
       final auth = FakePrintAdminAuth(loginThrows: true);
       await pumpAdmin(tester, _repo(dio), auth);
       await signInForm(tester);
-      // TASK T3: the raw GoTrue text is gone — the typed code localizes.
+      // TASK T3: the raw GoTrue text is gone  the typed code localizes.
       expect(
-        find.text('البريد الإلكتروني أو كلمة السر غلط — حاول تاني'),
+        find.text('البريد الإلكتروني أو كلمة السر غلط  حاول تاني'),
         findsOneWidget,
       );
     });
@@ -441,7 +441,7 @@ void main() {
 
     // Bounded scroll: drag the sheet up until [finder] is BUILT AND TAPPABLE
     // (evaluate alone matches cacheExtent widgets that sit off-screen).
-    // scrollUntilVisible is avoided — it loops unbounded when the finder
+    // scrollUntilVisible is avoided  it loops unbounded when the finder
     // can never appear (a hang without output in a test run).
     Future<void> dragUntilFound(WidgetTester tester, Finder finder) async {
       for (var i = 0; i < 6; i++) {
@@ -464,7 +464,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       // Full spec + contact rows in the detail sheet. The sheet ListView is
-      // lazy — scroll to the lower rows before asserting/tapping them.
+      // lazy  scroll to the lower rows before asserting/tapping them.
       expect(find.text('تفاصيل الطلب'), findsOneWidget);
       expect(find.text('kraft'), findsOneWidget);
       expect(find.text('30x40'), findsOneWidget);
@@ -472,7 +472,7 @@ void main() {
       expect(find.text('0100996057'), findsOneWidget);
 
       // Copy actions write to the clipboard. Clipboard.getData hangs in
-      // flutter_tester (unhandled platform channel) — capture setData with a
+      // flutter_tester (unhandled platform channel)  capture setData with a
       // mock handler instead.
       await dragUntilFound(tester, find.text('نسخ الرقم'));
       String? copied;

@@ -1,4 +1,4 @@
-# RELEASE — Versioning, APK Matrix, PM-Gated Push Window, Hotfix Ban
+# RELEASE  Versioning, APK Matrix, PM-Gated Push Window, Hotfix Ban
 
 Purpose: Version, build, and ship releases through the PM-gated push window with proof, and no hotfixes.
 

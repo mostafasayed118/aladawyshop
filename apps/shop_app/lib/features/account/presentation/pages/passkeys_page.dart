@@ -18,7 +18,7 @@ import 'package:shop_app/features/account/presentation/cubit/passkeys_cubit.dart
 /// rename/delete speak through it; success/failure feedback lands as
 /// snackbars from THIS page's listener, user-cancelled dialogs stay silent.
 
-/// Rename dialog — one field, local rule: trimmed non-empty + <= 120 chars
+/// Rename dialog  one field, local rule: trimmed non-empty + <= 120 chars
 /// (mirrors the spec's client-side cap). The disabled CTA is the validation
 /// surface (no validation-copy getters exist).
 Future<void> showRenamePasskeyDialog(
@@ -44,7 +44,7 @@ class PasskeysPage extends StatelessWidget {
     await showRenamePasskeyDialog(
       context,
       initial: passkey.friendlyName ?? '',
-      // Fire the cubit and close — the in-flight/done/failure feedback is
+      // Fire the cubit and close  the in-flight/done/failure feedback is
       // the page listener's job (dialog-cancelled = silent by design).
       onRename: (name) => cubit.rename(passkey.id, name),
     );
@@ -56,11 +56,11 @@ class PasskeysPage extends StatelessWidget {
       context: context,
       builder: (_) => _DeletePasskeyDialog(
         // Spec: deleting the LAST passkey disables passkey sign-in until a
-        // re-register (GoTrue documented) — the confirm carries the warning.
+        // re-register (GoTrue documented)  the confirm carries the warning.
         isLast: cubit.state.passkeys.length == 1,
       ),
     );
-    if (confirmed != true) return; // user-cancelled — silent
+    if (confirmed != true) return; // user-cancelled  silent
     unawaited(cubit.delete(passkey.id));
   }
 
@@ -90,7 +90,7 @@ class PasskeysPage extends StatelessWidget {
           PasskeysStatus.loading => const Center(
             child: CircularProgressIndicator(),
           ),
-          // The initial fetch failed — the stable load-failure copy, no
+          // The initial fetch failed  the stable load-failure copy, no
           // retry loop (a re-entry re-loads).
           PasskeysStatus.error => Center(
             child: Text(
@@ -101,7 +101,7 @@ class PasskeysPage extends StatelessWidget {
           _ => state.passkeys.isEmpty
               ? AdawyEmptyState(
                   // Empty-state choice: the house empty-state pattern with a
-                  // pop-back CTA (existing `back` getter) — richer than a
+                  // pop-back CTA (existing `back` getter)  richer than a
                   // bare message, still zero new strings.
                   icon: Icons.fingerprint_rounded,
                   title: str.myPasskeys,
@@ -125,7 +125,7 @@ class PasskeysPage extends StatelessWidget {
     PasskeysState state,
   ) {
     final str = context.str;
-    // REVIEW-FIX (F3): the gate is PAGE-WIDE — while ANY action is in
+    // REVIEW-FIX (F3): the gate is PAGE-WIDE  while ANY action is in
     // flight every tile's menu is disabled (a second rename/delete racing
     // the first would interleave list re-reads), the per-tile inFlightId
     // still keys which tile shows as busy.
@@ -143,7 +143,7 @@ class PasskeysPage extends StatelessWidget {
       subtitle: Text(
         lastUsed == null
             ? str.passkeyNeverUsed
-            // Manual d/M/y (no intl dependency — the hub's format).
+            // Manual d/M/y (no intl dependency  the hub's format).
             : '${str.passkeyLastUsed} '
                 '${lastUsed.day}/${lastUsed.month}/${lastUsed.year}',
       ),
@@ -167,7 +167,7 @@ class PasskeysPage extends StatelessWidget {
   }
 }
 
-/// Rename dialog — one field, local rule: trimmed non-empty + <= 120 chars
+/// Rename dialog  one field, local rule: trimmed non-empty + <= 120 chars
 /// (mirrors the spec's client-side cap). The disabled CTA is the validation
 /// surface (no validation-copy getters exist).
 class _RenamePasskeyDialog extends StatefulWidget {
@@ -230,7 +230,7 @@ class _RenamePasskeyDialogState extends State<_RenamePasskeyDialog> {
   }
 }
 
-/// Delete confirm — the last-passkey warning joins the body when exactly
+/// Delete confirm  the last-passkey warning joins the body when exactly
 /// one credential remains (spec's dedicated warning).
 class _DeletePasskeyDialog extends StatelessWidget {
   final bool isLast;

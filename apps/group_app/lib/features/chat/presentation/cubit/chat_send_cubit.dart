@@ -13,7 +13,7 @@ export 'chat_send_state.dart';
 /// uses (ChatAuthGateway).
 ///
 /// [clientMessageId] is the idempotency key the transport generated for
-/// THIS attempt (null = the transport did not surface it) — the hook the
+/// THIS attempt (null = the transport did not surface it)  the hook the
 /// post-send reconcile marks the cache row by (see ChatSendCubit).
 sealed class ChatSendVerdict {
   final String? clientMessageId;
@@ -31,23 +31,23 @@ class ChatSendFailed extends ChatSendVerdict {
 
 /// Transport boundary for the customer send path. The real implementation
 /// (SupabaseChatSendGateway in chat_send_transport.dart, DI as the
-/// composer's default) ships with the wire task — this stays an interface
+/// composer's default) ships with the wire task  this stays an interface
 /// only; no network lives here.
 abstract class ChatSendGateway {
   Future<ChatSendVerdict> send(String conversationId, String text);
 }
 
 /// Customer SEND path (G4b): sending -> sent/error. NO optimistic local
-/// echo — the sent message appears through the existing realtime feed
+/// echo  the sent message appears through the existing realtime feed
 /// ([ChatInboxCubit.watchThread] refresh), exactly like every other
 /// participant's messages.
 ///
 /// SEND-STATUS DESIGN (G4b-SEND-STATUS): POST-SEND RECONCILE, feed
 /// authoritative. After a verdict the cubit best-effort flips the cached
 /// row keyed by [ChatSendVerdict.clientMessageId] (Failed -> failed, Sent
-/// -> sent) — never writing a placeholder row. The race with the realtime
+/// -> sent)  never writing a placeholder row. The race with the realtime
 /// insert is resolved BY POLICY: an unlanded row makes
-/// [ChatCache.markSendStatus] silently no-op, which is correct — the
+/// [ChatCache.markSendStatus] silently no-op, which is correct  the
 /// incoming realtime insert records `sent` itself, so an unmarked sent is
 /// self-healing; a failed mark on an already-landed row (timeout-but-
 /// delivered) records the client verdict while the server row stays the
@@ -56,7 +56,7 @@ abstract class ChatSendGateway {
 class ChatSendCubit extends Cubit<ChatSendState> {
   final ChatSendGateway _gateway;
 
-  /// Optional reconcile target — null (today's composer wiring) keeps the
+  /// Optional reconcile target  null (today's composer wiring) keeps the
   /// flow exactly as before the reconcile design.
   final ChatCache? cache;
 
@@ -81,14 +81,14 @@ class ChatSendCubit extends Cubit<ChatSendState> {
       );
       await _reconcile(verdict);
     } catch (_) {
-      // Any transport throw collapses into the single failure state — the UI
+      // Any transport throw collapses into the single failure state  the UI
       // surfaces one generic message (groupChatSendError), never internals.
       if (isClosed) return;
       emit(state.copyWith(status: ComposerSendStatus.failure));
     }
   }
 
-  /// Best-effort cache reconcile — see the class doc. Never throws and
+  /// Best-effort cache reconcile  see the class doc. Never throws and
   /// never delays the UI state (the verdict is emitted first).
   Future<void> _reconcile(ChatSendVerdict verdict) async {
     final mark = cache;
@@ -102,7 +102,7 @@ class ChatSendCubit extends Cubit<ChatSendState> {
             : ChatSendStatus.failed,
       );
     } catch (_) {
-      // Bookkeeping only — a cache hiccup never rewrites a shown verdict.
+      // Bookkeeping only  a cache hiccup never rewrites a shown verdict.
     }
   }
 

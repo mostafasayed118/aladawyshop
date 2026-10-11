@@ -1,7 +1,7 @@
-// Mock data for pack_app — extracted from aladawypack.com (2026-09-29,
+// Mock data for pack_app  extracted from aladawypack.com (2026-09-29,
 // owner-consented mirror; provenance docs/aladawypack-analysis.md).
 // Images are the site's own webp assets; bundling (offline-first, like
-// shop_app D1) is a separate approved task — until then load via network.
+// shop_app D1) is a separate approved task  until then load via network.
 //
 // Site content: numbers, contact, layers, partners, people, process,
 // presses, substrates, suppliers. Split out of mock_data.dart (TASK 35).
@@ -19,7 +19,7 @@ const siteNumbers = SiteNumbers(
   maxWebWidthMm: 1270,
 );
 
-/// Plant/factory photos — the site hero collage band (rotogravure rolls,
+/// Plant/factory photos  the site hero collage band (rotogravure rolls,
 /// film inspection, press operator, quality control). Bundled 1:1 under
 /// assets/pack/factory/ (offline-first; see PackAssetPrefixes).
 final factoryPhotos = <String>[
@@ -117,8 +117,8 @@ const leadership = <Person>[
   Person(
     'الأستاذ أحمد ثروت العدوي',
     'Mr. Ahmed Tharwat Aladawy',
-    'نائب رئيس مجلس الإدارة — التسويق والمبيعات والتصدير',
-    'Vice Chairman — Marketing, Sales & Export',
+    'نائب رئيس مجلس الإدارة  التسويق والمبيعات والتصدير',
+    'Vice Chairman  Marketing, Sales & Export',
     'https://aladawypack.com/wp-content/themes/aladawy-pack/assets/leadership/vice-chairman.webp',
   ),
 ];
@@ -127,8 +127,8 @@ const management = <Person>[
   Person(
     'د. طارق النشار',
     'Dr. Tarek Elnashar',
-    'المدير العام — استشاري تشغيلي وفني',
-    'General Manager — operational & technical consultant',
+    'المدير العام  استشاري تشغيلي وفني',
+    'General Manager  operational & technical consultant',
   ),
   Person(
     'إبراهيم أبو الخير',
@@ -159,14 +159,14 @@ const management = <Person>[
   ),
 ];
 
-/// The "How it is made" line — four steps under one roof.
+/// The "How it is made" line  four steps under one roof.
 const processSteps = <ProcessStep>[
   ProcessStep(
     1,
     'التصميم الإبداعي وما قبل الطباعة',
     'Creative design & pre-packing',
-    'تصميمات مبتكرة تركّز على العلامة، وفصل الألوان والتراب والبروفات داخليًا — ما توافق عليه على الشاشة هو ما يخرج من الماكينة.',
-    'Brand-focused designs; colour separation, trapping and cylinder proofing in-house — what you approve on screen is what comes off the press.',
+    'تصميمات مبتكرة تركّز على العلامة، وفصل الألوان والتراب والبروفات داخليًا  ما توافق عليه على الشاشة هو ما يخرج من الماكينة.',
+    'Brand-focused designs; colour separation, trapping and cylinder proofing in-house  what you approve on screen is what comes off the press.',
     'Pre-press داخلي',
     'In-house pre-press',
   ),
@@ -185,8 +185,8 @@ const processSteps = <ProcessStep>[
     'Durable material engineering',
     'تلدين بدون مذيبات حتى 1270 مم، وتغليف بالبثق ثنائي الفوهة حتى 1250 مم.',
     'Solventless lamination to 1270 mm; dual-die extrusion coating to 1250 mm.',
-    'بدون مذيبات — بدون رائحة متبقية',
-    'Solventless — no retained odour',
+    'بدون مذيبات  بدون رائحة متبقية',
+    'Solventless  no retained odour',
   ),
   ProcessStep(
     4,
@@ -204,7 +204,7 @@ const presses = <PressSpec>[
     'rotogravure',
     'روتوجرافير',
     'Rotogravure',
-    'أسطوانات محفورة ودقة فوتوغرافية ولون ثابت عبر مئة ألف متر — مطبعة التشغيلات الطويلة.',
+    'أسطوانات محفورة ودقة فوتوغرافية ولون ثابت عبر مئة ألف متر  مطبعة التشغيلات الطويلة.',
     'Engraved cylinders, photographic fidelity, colour that holds across a hundred thousand metres.',
     {'colors': '10+', 'webWidth': '1270 mm', 'speed': '350 m/min'},
   ),
@@ -212,8 +212,8 @@ const presses = <PressSpec>[
     'flexo',
     'فلكسو',
     'Flexo',
-    'كليشيهات فوتوبوليمر وتغيير سريع — مطبعة التشغيلات الأقصر وسرعة الوصول للرف.',
-    'Photopolymer plates and fast changeovers — for shorter runs and speed to shelf.',
+    'كليشيهات فوتوبوليمر وتغيير سريع  مطبعة التشغيلات الأقصر وسرعة الوصول للرف.',
+    'Photopolymer plates and fast changeovers  for shorter runs and speed to shelf.',
     {'colors': '6+', 'webWidth': '1270 mm'},
   ),
 ];

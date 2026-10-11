@@ -17,10 +17,10 @@ part 'home_widgets.dart';
 /// §10 marquee tile: 112 px square at 70 % opacity, 1 px separators.
 const double _marqueeTile = 112;
 
-/// Rail cell width — the identity card's proportions at rail size.
+/// Rail cell width  the identity card's proportions at rail size.
 const double _railCellWidth = 200;
 
-/// SHOP-F3 HOME — the identity-native marketing home (handoff README §9-01
+/// SHOP-F3 HOME  the identity-native marketing home (handoff README §9-01
 /// + §8 components). No flag-off design exists for the page itself (nothing
 /// inside is flag-gated); its REACHABILITY is the router's job (SHOP-F3
 /// route commit: /home carries this page only when SHOP_IDENTITY is on).
@@ -29,7 +29,7 @@ const double _railCellWidth = 200;
 /// black pricing-how → white bestseller rail → white trust → red closing
 /// CTA. Copy rides the home* getters (mined verbatim from the handoff l10n
 /// JSON); numbers are DATA (lines/categories counts via the CatalogCubit's
-/// existing allProducts() seam — TASK 34-P5, no new query) except the 24h
+/// existing allProducts() seam  TASK 34-P5, no new query) except the 24h
 /// stat, which is static copy per the brief.
 ///
 /// W4B2 lesson (hero-tag pin): the rail cells are HOME-LOCAL and HEROLESS —
@@ -45,7 +45,7 @@ class ShopHomePage extends StatefulWidget {
 
 class _ShopHomePageState extends State<ShopHomePage> {
   /// The identity bottom bar's slot (shop_shell.dart: 56 px bar + 1 px top
-  /// hairline) — subtracted so the hero fills full screen minus the header.
+  /// hairline)  subtracted so the hero fills full screen minus the header.
   static const double _barSlot = 57;
 
   /// TASK 34-P5 seam: the stats, category grid, rail and marquee all read
@@ -54,7 +54,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
   late final Future<List<Product>> _products =
       context.read<CatalogCubit>().allProducts();
 
-  /// The hero's [How pricing works] anchor — ensureVisible target.
+  /// The hero's [How pricing works] anchor  ensureVisible target.
   final GlobalKey _pricingKey = GlobalKey();
 
   @override
@@ -65,7 +65,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
     final type = ShopType(isArabic: isAr, screenWidth: mq.size.width);
     return Scaffold(
       // L10N-MANDATE-2 (handoff §11 parity): the identity home joins the
-      // catalog's AR/EN switch — same LocaleCubit.toggle + langToggle
+      // catalog's AR/EN switch  same LocaleCubit.toggle + langToggle
       // label (no new getter).
       appBar: AdawyAppBar(
         title: str.shopTitle,
@@ -87,7 +87,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
           future: _products,
           builder: (context, snap) {
             final products = snap.data ?? const <Product>[];
-            // repo.all() orders bestsellers FIRST — the rail caps at 8 and
+            // repo.all() orders bestsellers FIRST  the rail caps at 8 and
             // the marquee leads with the same merchandising order.
             final rail = products.where((p) => p.bestSeller).take(8).toList();
             final marquee = products.take(16).toList();
@@ -120,7 +120,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
     final str = context.str;
     final c = ShopSurface.of(context);
     return ShopSurface.brand(
-      // The ListView hands children unbounded height — IntrinsicHeight is
+      // The ListView hands children unbounded height  IntrinsicHeight is
       // what lets the Spacer resolve: the hero lays out at exactly
       // max(minHeight, content), so the marquee pins to the band's bottom
       // edge when the copy is shorter than the viewport.
@@ -158,7 +158,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
                     style: type.body.copyWith(color: c.inkMuted),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  // §8: on red the primary inverts — WHITE fill, red label.
+                  // §8: on red the primary inverts  WHITE fill, red label.
                   Wrap(
                     spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.sm,
@@ -225,7 +225,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
 
   /// The big faint mark bleeding off the inline-end edge (handoff
   /// MarkWatermark: width*0.7 clamp 448, end −12 %, opacity 0.14). The kit
-  /// [AdawyLogo] is mark-only with no variant param — the shell's dark-theme
+  /// [AdawyLogo] is mark-only with no variant param  the shell's dark-theme
   /// wrap keeps it legible on the red band at watermark opacity.
   Widget _watermark(BuildContext context, double width) {
     final size = (width * 0.7).clamp(0.0, 448.0);
@@ -304,7 +304,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
             }
             return IntrinsicHeight(
               // stretch needs a BOUNDED height (ListView children are
-              // unbounded) — IntrinsicHeight sizes the row to its tallest
+              // unbounded)  IntrinsicHeight sizes the row to its tallest
               // block so the 1 px separators span it.
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -355,9 +355,9 @@ class _ShopHomePageState extends State<ShopHomePage> {
   ) {
     final str = context.str;
     // Distinct categories in the shelf's sorted order (the catalog filter
-    // chips' own order — state.categories sorts the same set), each with
+    // chips' own order  state.categories sorts the same set), each with
     // its row count and a representative bundled photo (first row of the
-    // category in repo order — bestsellers lead).
+    // category in repo order  bestsellers lead).
     final counts = <String, int>{};
     final image = <String, String>{};
     for (final p in products) {
@@ -396,7 +396,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
   }
 
   /// §7.2 category grid: 1 col phone / 2 from sm / 3 from lg, cells sharing
-  /// 1 px `line` borders (§7.2 signature — every cell draws its end and
+  /// 1 px `line` borders (§7.2 signature  every cell draws its end and
   /// bottom border, the grid's first row draws the top).
   Widget _categoryGrid(
     BuildContext context,
@@ -408,7 +408,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
     final columns = mq.size.width >= ShopSpace.lg
         ? 3
         : (mq.size.width >= ShopSpace.sm ? 2 : 1);
-    // Cells draw their own end+bottom borders (§7.2) — NO separator
+    // Cells draw their own end+bottom borders (§7.2)  NO separator
     // widgets between cells/rows (each would double the line to 2 px).
     // IntrinsicHeight bounds the row (stretch + unbounded ListView child
     // would throw); the 4:3 photo makes every cell's intrinsic height
@@ -512,7 +512,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
     );
   }
 
-  /// One step: 1 px top rule, mono 01–04 (LATIN — the digits decision),
+  /// One step: 1 px top rule, mono 01–04 (LATIN  the digits decision),
   /// 18/600 title, 14 muted body (about page's serve-item anatomy).
   Widget _step(
     BuildContext context,
@@ -572,7 +572,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
           ),
           const SizedBox(height: AppSpacing.xl),
           if (rail.isNotEmpty)
-            // TEST-ZONE: the marquee aside, this rail is static — but the
+            // TEST-ZONE: the marquee aside, this rail is static  but the
             // identity cells are plain boxes; no ticker here. pumpAndSettle
             // stays forbidden page-wide while the hero marquee runs.
             SizedBox(
@@ -754,7 +754,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
   }
 
   /// Flag-ON navigation: the catalog lives at /home/catalog when this page
-  /// is reachable (the route exists only behind SHOP_IDENTITY — the page
+  /// is reachable (the route exists only behind SHOP_IDENTITY  the page
   /// itself is never built with the flag off).
   void _openCatalog() => context.go('/home/catalog');
 }

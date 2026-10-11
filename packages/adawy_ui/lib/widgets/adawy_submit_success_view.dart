@@ -7,7 +7,7 @@ import 'glass_card.dart';
 /// GlassCard and primary/secondary actions. Hoisted to the kit once it
 /// gained its second consumer (pack → print, PRINT-BACKEND-SEAM) ending the
 /// documented print fork per governance §4.1. Strings arrive resolved from
-/// l10n — this widget adds none.
+/// l10n  this widget adds none.
 class SubmitSuccessView extends StatelessWidget {
   final IconData icon;
   final String title;

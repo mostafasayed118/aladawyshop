@@ -1,4 +1,4 @@
-/// Typed offline content for the group portfolio app — extracted verbatim
+/// Typed offline content for the group portfolio app  extracted verbatim
 /// from adawygroup.com (EN + AR) on 2026-09-30 (see group_content.json
 /// `meta.source`). Widgets never parse JSON: they receive these models from
 /// [GroupContentRepository]. AR/EN selection mirrors AppStrings.isAr.
@@ -87,7 +87,7 @@ class GroupAbout {
 }
 
 /// One timeline milestone. `year` is '1971'..'2020' or the literal
-/// 'present' (site renders "Present"/"اليوم") — always sorts last.
+/// 'present' (site renders "Present"/"اليوم")  always sorts last.
 class TimelineMilestone {
   final String year;
   final BiText title;
@@ -157,7 +157,7 @@ class GroupLocation {
   });
 }
 
-/// Root aggregate — everything the portfolio UI will ever show.
+/// Root aggregate  everything the portfolio UI will ever show.
 class GroupContent {
   final String companyId;
   final String source;

@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 /// The shared pill chip (W3 U-1): the radius-99 / alpha-.12 / labelMedium
 /// recipe used by category/badge chips across the apps. `bordered` renders
-/// the shop product-card overlay variant — solid scheme surface + accent
+/// the shop product-card overlay variant  solid scheme surface + accent
 /// border so it stays readable over any photo (no hardcoded colors).
 ///
-/// CARD-UX: passing [onColor] selects the SOLID variant — bg [color], text
-/// [onColor] — for the strongest badge weight over photos (e.g. best-seller
+/// CARD-UX: passing [onColor] selects the SOLID variant  bg [color], text
+/// [onColor]  for the strongest badge weight over photos (e.g. best-seller
 /// vs new). Both colors are scheme tokens handed in by the caller.
 class AdawyPill extends StatelessWidget {
   final String label;

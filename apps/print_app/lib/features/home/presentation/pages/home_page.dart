@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/print_models.dart';
 
-/// Home tab — the press landing: hero, a most-requested catalogue preview
+/// Home tab  the press landing: hero, a most-requested catalogue preview
 /// and the closing tagline (pack_app home shape, print-scoped content).
 class PrintHomePage extends StatelessWidget {
   const PrintHomePage({super.key});
@@ -23,7 +23,7 @@ class PrintHomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Hero — theme-owned surfaces only (HARD RULE 2).
+              // Hero  theme-owned surfaces only (HARD RULE 2).
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
                 child: Column(
@@ -57,9 +57,9 @@ class PrintHomePage extends StatelessWidget {
                 ),
               ),
               // 180: the icon + 2-line teaser must survive test-font metrics
-              // (AHEM renders every glyph fontSize-wide/tall — lesson record).
+              // (AHEM renders every glyph fontSize-wide/tall  lesson record).
               // R3 a11y: the strip is fixed-height, so its text scale clamps
-              // at 1.4 — large-type users still get partial scaling without
+              // at 1.4  large-type users still get partial scaling without
               // the card column overflowing.
               MediaQuery.withClampedTextScaling(
                 maxScaleFactor: 1.4,

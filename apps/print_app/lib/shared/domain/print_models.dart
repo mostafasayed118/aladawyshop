@@ -1,6 +1,6 @@
-// Domain models for print_app — the print business line (company_id='print').
+// Domain models for print_app  the print business line (company_id='print').
 // All user-visible copy lives as *_ar/*_en pairs here (data) or in
-// AppStrings (UI chrome) — mirrors the pack_app model discipline.
+// AppStrings (UI chrome)  mirrors the pack_app model discipline.
 
 /// Catalog section: press work (offset), short-run (digital) and
 /// wide-format (signage).
@@ -38,7 +38,7 @@ class PrintProduct {
 }
 
 /// One selectable option inside a builder step (quantity, paper, size,
-/// finish) — the quote wizard consumes these in a later phase.
+/// finish)  the quote wizard consumes these in a later phase.
 class PrintOption {
   final String id;
   final String labelAr;
@@ -56,7 +56,7 @@ class PrintOption {
   String? hint(String locale) => locale.startsWith('ar') ? hintAr : hintEn;
 }
 
-/// A named group of [PrintOption]s — one step of the quote wizard.
+/// A named group of [PrintOption]s  one step of the quote wizard.
 class PrintOptionGroup {
   final String id;
   final String labelAr;
@@ -74,7 +74,7 @@ class PrintOptionGroup {
 /// plain `??` (there is nothing to clear).
 class PrintQuoteSpec {
   /// Catalog slug handed over via `/builder?from=<slug>` (product detail
-  /// CTA) — read-only provenance, drives the summary turnaround row.
+  /// CTA)  read-only provenance, drives the summary turnaround row.
   final String fromProduct;
   final String? paper;
   final String? size;
@@ -108,7 +108,7 @@ class PrintQuoteSpec {
     this.notes = '',
   });
 
-  /// Sentinel marker for [copyWith] — house idiom (CartState/AuthState):
+  /// Sentinel marker for [copyWith]  house idiom (CartState/AuthState):
   /// never expose outside this class.
   static const Object _unset = Object();
 

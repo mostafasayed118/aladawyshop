@@ -15,7 +15,7 @@ enum AuthStatus {
 class AuthState extends Equatable {
   final AuthStatus status;
 
-  /// Diagnostic-only token — pages render [code] localized instead.
+  /// Diagnostic-only token  pages render [code] localized instead.
   final String? message;
 
   /// Stable error code (TASK 34-S7); pages map it to AppStrings.
@@ -23,14 +23,14 @@ class AuthState extends Equatable {
 
   /// PASSKEY-AUTH (2026-10-07): the device seam reported passkey support
   /// (probed once at LoginPage initState). False = the login page renders
-  /// NO passkey entry — test fakes and desktop builds fail closed here.
+  /// NO passkey entry  test fakes and desktop builds fail closed here.
   final bool passkeySupported;
 
-  /// PASSKEY-AUTH: a WebAuthn ceremony is running — disables the passkey
+  /// PASSKEY-AUTH: a WebAuthn ceremony is running  disables the passkey
   /// entry so a double-tap cannot start a second ceremony.
   final bool passkeyInFlight;
 
-  /// AUTH-CYCLE G1 (2026-10-08): boot restore in progress — the router (next
+  /// AUTH-CYCLE G1 (2026-10-08): boot restore in progress  the router (next
   /// task) holds redirects while true so no emit is lost to the boot race.
   /// Default FALSE so `const AuthState()` stays the final signed-out state
   /// (logout emits it); the cubit SEEDS its initial state with
@@ -46,7 +46,7 @@ class AuthState extends Equatable {
     this.restoring = false,
   });
 
-  /// Sentinel marker for [copyWith] — house idiom (CartState/SyncState):
+  /// Sentinel marker for [copyWith]  house idiom (CartState/SyncState):
   /// an OMITTED parameter preserves the current value; an explicit `null`
   /// argument clears it. Never expose `_unset` outside this class.
   static const Object _unset = Object();
@@ -55,7 +55,7 @@ class AuthState extends Equatable {
   /// previous bare `message: message, code: code` assignment silently wiped
   /// them on every non-error transition, breaking the S-7 diagnostics
   /// contract). Success transitions that must start clean pass
-  /// `message: null, code: null` explicitly — see each call site for intent.
+  /// `message: null, code: null` explicitly  see each call site for intent.
   /// The passkey bools use plain nullable params: omitted = preserve, and
   /// there is no "clear to null" case for a non-nullable bool.
   AuthState copyWith({

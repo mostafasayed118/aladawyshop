@@ -19,7 +19,7 @@ int adawyGridColumns(
   };
 }
 
-/// Shared grid delegate builder — both [AdawyGrid] and [AdawySliverGrid]
+/// Shared grid delegate builder  both [AdawyGrid] and [AdawySliverGrid]
 /// resolve columns from the width they are HANDED (LayoutBuilder), so a grid
 /// inside a narrow sidebar still lays out for the sidebar, not the window.
 SliverGridDelegate adawyGridDelegate(
@@ -103,7 +103,7 @@ class AdawyGrid extends StatelessWidget {
   }
 }
 
-/// Sliver twin of [AdawyGrid] for `CustomScrollView` bodies — same column
+/// Sliver twin of [AdawyGrid] for `CustomScrollView` bodies  same column
 /// stretch, same defaults, lazy children.
 class AdawySliverGrid extends StatelessWidget {
   final List<Widget> children;
@@ -129,7 +129,7 @@ class AdawySliverGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // SliverLayoutBuilder, NOT LayoutBuilder — a sliver must stay a sliver
+    // SliverLayoutBuilder, NOT LayoutBuilder  a sliver must stay a sliver
     // inside the viewport; crossAxisExtent is the local width.
     return SliverLayoutBuilder(
       builder: (context, sliverConstraints) {

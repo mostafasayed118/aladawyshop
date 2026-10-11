@@ -1,4 +1,4 @@
-# SETUP — Toolchain, Bootstrap, Env, Dart-Defines, First Build
+# SETUP  Toolchain, Bootstrap, Env, Dart-Defines, First Build
 
 Purpose: Take a clean machine to a green `melos run analyze` + per-app first build with zero secrets committed.
 

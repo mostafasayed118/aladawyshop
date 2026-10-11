@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:print_app/app.dart';
 import 'package:print_app/features/builder/presentation/steps/print_builder_steps.dart';
 
-/// TASK PRINT-R1 commit 2 — validation fires on FOCUS-LOSS, not only on
+/// TASK PRINT-R1 commit 2  validation fires on FOCUS-LOSS, not only on
 /// submit: typing an invalid value stays quiet, leaving the field raises
 /// the localized error, fixing it clears it. Submit stays the hard gate
 /// (Next/Submit remain disabled while a step is invalid).
@@ -87,7 +87,7 @@ void main() {
       expect(find.text(str.printErrEmail), findsOneWidget);
       // Hard gate intact: submit stays disabled while the step is invalid.
       expect(nextButton(tester).onPressed, isNull);
-      // Header still on the contact step — nothing navigated away.
+      // Header still on the contact step  nothing navigated away.
       expect(find.text('05'), findsOneWidget);
     });
 
@@ -140,7 +140,7 @@ void main() {
         str.printCustomSizeLabel,
       );
 
-      // Type then clear — the field was visited and left empty.
+      // Type then clear  the field was visited and left empty.
       await tester.enterText(field, '30');
       await tester.pump(const Duration(milliseconds: 100));
       await tester.enterText(field, '');

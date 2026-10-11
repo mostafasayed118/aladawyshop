@@ -11,7 +11,7 @@ import 'package:shop_app/injection.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
-/// SHOP-W4B6 identity gate — per-file read of the SAME dart-define as
+/// SHOP-W4B6 identity gate  per-file read of the SAME dart-define as
 /// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
@@ -19,14 +19,14 @@ const bool _shopIdentity = bool.fromEnvironment(
   defaultValue: true,
 );
 
-/// AUTH-CYCLE G4: self sign-up — name + email + password + confirm-password,
+/// AUTH-CYCLE G4: self sign-up  name + email + password + confirm-password,
 /// all validation client-side (email shape, >=6 password, match). On success
 /// the repository persists the session DIRECTLY (auto-confirm project), so
 /// the page re-runs [AuthCubit.restore()] and the router gate (router.dart)
-/// redirects /sign-up → /home with go-semantics — Back can never return.
+/// redirects /sign-up → /home with go-semantics  Back can never return.
 /// When the project flips OFF auto-confirm
 /// ([SignUpOutcome.needsEmailConfirmation]) the card swaps to a localized
-/// check-your-inbox state; there is NO deep-link verification — the user
+/// check-your-inbox state; there is NO deep-link verification  the user
 /// confirms from the email client, then signs in normally from /login
 /// (the documented posture, spec G4).
 class SignUpPage extends StatefulWidget {
@@ -47,14 +47,14 @@ class _SignUpPageState extends State<SignUpPage> {
   bool _obscure = true;
 
   /// Per-field submit validation (null = clean). Error copy comes from the
-  /// AppStrings validation getters — never hardcoded.
+  /// AppStrings validation getters  never hardcoded.
   String? _nameError;
   String? _emailError;
   String? _passError;
   String? _confirmError;
 
   /// Whether the just-created account still awaits email confirmation
-  /// (non-auto-confirm project) — swaps the card to the check-inbox state.
+  /// (non-auto-confirm project)  swaps the card to the check-inbox state.
   bool _needsConfirmation = false;
 
   /// ACCOUNT-FULL degradation seam (mirrors AccountPage._tryRepo): a
@@ -131,7 +131,7 @@ class _SignUpPageState extends State<SignUpPage> {
           setState(() => _needsConfirmation = true);
           return;
         }
-        // Session persisted by the repository — the cubit re-reads storage
+        // Session persisted by the repository  the cubit re-reads storage
         // and emits authenticated; the router gate lands /home (go-semantics
         // replacement: Back cannot return to /login).
         unawaited(context.read<AuthCubit>().restore());
@@ -145,7 +145,7 @@ class _SignUpPageState extends State<SignUpPage> {
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     // SHOP-W4B6: the card sits DIRECTLY on paper (no GlassCard) with the
-    // shell gutter side padding — paper elsewhere per the handoff surfaces
+    // shell gutter side padding  paper elsewhere per the handoff surfaces
     // map. Flag OFF = today's GlassCard + xl padding, byte-identical.
     final card = _needsConfirmation
         ? _inboxView(str, scheme, tt)
@@ -171,7 +171,7 @@ class _SignUpPageState extends State<SignUpPage> {
   }
 
   Widget _inboxView(AppStrings str, ColorScheme scheme, TextTheme tt) {
-    // SHOP-W4B6: identity tints on the inbox icon — flag OFF = today's.
+    // SHOP-W4B6: identity tints on the inbox icon  flag OFF = today's.
     final c = ShopSurface.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -190,7 +190,7 @@ class _SignUpPageState extends State<SignUpPage> {
               : tt.bodyMedium,
         ),
         const SizedBox(height: AppSpacing.lg),
-        // go (not push): /sign-up has nothing to stack on top of — Back must
+        // go (not push): /sign-up has nothing to stack on top of  Back must
         // not return into a dead sign-up form.
         FilledButton.tonal(
           onPressed: () => context.go('/login'),
@@ -202,7 +202,7 @@ class _SignUpPageState extends State<SignUpPage> {
   }
 
   Widget _formView(AppStrings str, ColorScheme scheme, TextTheme tt) {
-    // SHOP-W4B6: identity tints for the title — flag OFF = today's.
+    // SHOP-W4B6: identity tints for the title  flag OFF = today's.
     final c = ShopSurface.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -299,7 +299,7 @@ class _SignUpPageState extends State<SignUpPage> {
 // identity geometry in non-theme harnesses too. Flag OFF every helper
 // returns its input untouched (byte-identical).
 
-/// SHOP-W4B6 identity text style — house twin of the W4B2/W4B3 helper.
+/// SHOP-W4B6 identity text style  house twin of the W4B2/W4B3 helper.
 TextStyle _identityText(
   BuildContext context,
   ShopSurfaceColors c,

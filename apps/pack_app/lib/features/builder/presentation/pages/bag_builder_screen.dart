@@ -12,14 +12,14 @@ import 'submit_quote_screen.dart';
 
 part 'bag_builder_wizard.dart';
 
-/// Bag Builder tab — the 9-step wizard (mirror of aladawypack.com/build):
+/// Bag Builder tab  the 9-step wizard (mirror of aladawypack.com/build):
 /// one PageView, progress 01/09 + tappable step dots, spec summary via an
 /// app-bar sheet, and a submit that lands on the in-tab success view.
 ///
 /// Responsive (approved standard):
-/// mobile   — wizard alone, spec summary in a bottom sheet (app-bar button)
-/// tablet   — wizard + LIVE spec summary side panel
-/// desktop  — same two-pane, wizard column capped for comfortable forms
+/// mobile    wizard alone, spec summary in a bottom sheet (app-bar button)
+/// tablet    wizard + LIVE spec summary side panel
+/// desktop   same two-pane, wizard column capped for comfortable forms
 class BagBuilderScreen extends StatefulWidget {
   const BagBuilderScreen({super.key});
 
@@ -40,7 +40,7 @@ class _BagBuilderScreenState extends State<BagBuilderScreen> {
 
   void _onStateChanged(BagBuilderState state) {
     // R3 a11y: one medium haptic on the SUCCESS transition (fire-and-forget
-    // — the platform channel must never gate the frame or stall tests).
+    //  the platform channel must never gate the frame or stall tests).
     if (state.isDone && !_wasDone) {
       AdawyHaptics.success();
     }

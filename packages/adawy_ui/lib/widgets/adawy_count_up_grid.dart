@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'glass_card.dart';
 
 /// One stat of an [AdawyCountUpGrid]: an integer target, an already
-/// localized label, and how the number is dressed — [grouped] applies
+/// localized label, and how the number is dressed  [grouped] applies
 /// thousands-separator formatting, [suffix] is appended verbatim
 /// (' t/yr', '+', ' mm', ...).
 class AdawyCountUpStat {
@@ -22,7 +22,7 @@ class AdawyCountUpStat {
 
 /// Count-up stats grid (W4 S-2): the stats count up once on first paint,
 /// staggered left-to-right via interval curves over ONE shared 1600ms
-/// AnimationController (no per-stat timers — deterministic in tests).
+/// AnimationController (no per-stat timers  deterministic in tests).
 /// Honors MediaQuery.disableAnimations (reduced motion = pinned final
 /// values). The grid shell is the caller's LOCAL decision per the
 /// responsive standard: pass a [delegateBuilder] (width -> delegate) and
@@ -56,7 +56,7 @@ class _AdawyCountUpGridState extends State<AdawyCountUpGrid>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       // Reduced motion (and the test binding) pins the clock to the final
-      // state — never leave it at zero.
+      // state  never leave it at zero.
       if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
         _clock.value = 1;
       } else {
@@ -102,7 +102,7 @@ class _AdawyCountUpGridState extends State<AdawyCountUpGrid>
                 children: [
                   // Flexible (loose) both texts: identical layout at scale
                   // 1.0 (natural sizes fit), but at large text scales the
-                  // cell absorbs the growth instead of overflowing — the
+                  // cell absorbs the growth instead of overflowing  the
                   // value wraps, the label ellipsizes.
                   Flexible(
                     child: AnimatedBuilder(

@@ -6,14 +6,14 @@ import '../security/secure_storage_service.dart';
 /// Attaches `Authorization: Bearer <token>` when a session exists.
 /// Runs first in the chain so every downstream interceptor (and the server)
 /// sees an authenticated request. Missing token = anonymous request, never an
-/// error — public endpoints (catalog pull) must work without login.
+/// error  public endpoints (catalog pull) must work without login.
 ///
-/// AUTH-CYCLE G2 (2026-10-08): an optional reactive 401 recovery — when an
+/// AUTH-CYCLE G2 (2026-10-08): an optional reactive 401 recovery  when an
 /// [SupabaseAuthClient] is injected, a 401 from a NON-auth endpoint triggers
 /// a SINGLE-FLIGHT refresh (`refresh` grant), the session is re-persisted and
 /// the original request is retried ONCE with the new token in hand. With no
 /// client injected the refresh path is ABSENT and a 401 behaves exactly as
-/// before: the response error is surfaced untouched. No timers — refresh
+/// before: the response error is surfaced untouched. No timers  refresh
 /// happens only when a live 401 demands it.
 class AuthInterceptor extends Interceptor {
   final SecureStorageService _storage;
@@ -29,13 +29,13 @@ class AuthInterceptor extends Interceptor {
 
   /// SINGLE-FLIGHT lock: the in-flight refresh future, or null. Concurrent
   /// 401s await THE SAME future instead of racing their own refresh grants
-  /// (a plain field lock — no QueuedInterceptor, which would serialize all
+  /// (a plain field lock  no QueuedInterceptor, which would serialize all
   /// traffic). Nulled in a `whenComplete` (the future-equivalent of
   /// finally) so the NEXT dead session can start a fresh refresh.
   Future<String?>? _refreshInFlight;
 
   /// Marks the ONE automatic retry so its own (second) 401 surfaces instead
-  /// of re-entering the refresh path — never a loop.
+  /// of re-entering the refresh path  never a loop.
   static const _retryExtraKey = 'adawy_auth_retried';
 
   AuthInterceptor(
@@ -69,12 +69,12 @@ class AuthInterceptor extends Interceptor {
       return;
     }
     // TOKEN-IN-HAND (binding lesson 8a90898): the new token comes back from
-    // the single-flight future as a PARAMETER — the retry below never
+    // the single-flight future as a PARAMETER  the retry below never
     // re-reads storage across the refresh await.
     final newToken = await _refreshOnce();
     if (newToken == null) {
       await _handleSessionDead();
-      // The original 401 passes through — the caller sees the failure.
+      // The original 401 passes through  the caller sees the failure.
       handler.next(err);
       return;
     }
@@ -93,7 +93,7 @@ class AuthInterceptor extends Interceptor {
     }
   }
 
-  /// Auth endpoints never trigger (or receive) a refresh — the token/verify/
+  /// Auth endpoints never trigger (or receive) a refresh  the token/verify/
   /// logout calls themselves answer 400/401 by contract; refreshing there
   /// would loop.
   bool _isAuthPath(RequestOptions options) =>
@@ -113,7 +113,7 @@ class AuthInterceptor extends Interceptor {
 
   /// One refresh-grant attempt. Returns the NEW access token (already
   /// persisted), or null = SESSION DEAD (no refresh token / the grant
-  /// failed — revoked, expired, or the network ate it). Never throws.
+  /// failed  revoked, expired, or the network ate it). Never throws.
   Future<String?> _doRefresh() async {
     try {
       final refreshToken = await _storage.refreshToken();
@@ -132,12 +132,12 @@ class AuthInterceptor extends Interceptor {
   }
 
   /// SESSION DEAD: wipe every stored secret, then notify the app. Both steps
-  /// are guarded — an interceptor must never throw into the Dio error path.
+  /// are guarded  an interceptor must never throw into the Dio error path.
   Future<void> _handleSessionDead() async {
     try {
       await _storage.clear();
     } catch (_) {
-      // Storage already gone/unavailable — the sign-out posture stands.
+      // Storage already gone/unavailable  the sign-out posture stands.
     }
     final callback = onSessionDead;
     if (callback != null) {

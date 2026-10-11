@@ -24,7 +24,7 @@ import 'notifications_test_support.dart';
 /// NAV N3 smoke tests: the shop's first bottom-nav shell + the two NEW
 /// branch pages (/cart, /account). The shell shape mirrors the production
 /// router (StatefulShellRoute.indexedStack + [ShopShell]); branch bodies are
-/// markers except the pages under test — the pageShell precedent (no full
+/// markers except the pages under test  the pageShell precedent (no full
 /// DI: the production router's builders resolve sl, tests inject fakes).
 void main() {
   late AppDatabase db;
@@ -145,7 +145,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.text('STORE-MARKER'), findsOneWidget);
-    // Destinations are config objects (not widgets) — assert via their
+    // Destinations are config objects (not widgets)  assert via their
     // Tooltip wrappers (one per destination, always built).
     expect(find.byTooltip(strTest('ar').shopNavStore), findsOneWidget);
     expect(find.byTooltip(strTest('ar').shopNavCart), findsOneWidget);

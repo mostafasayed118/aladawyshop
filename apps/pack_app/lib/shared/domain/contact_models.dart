@@ -2,7 +2,7 @@
 // the visitor reaches the company without walking the Bag Builder wizard.
 
 /// One contact-form submission. Validation mirrors the quote's client
-/// rules — name present, reachable email, usable phone (see ContactState).
+/// rules  name present, reachable email, usable phone (see ContactState).
 class ContactMessage {
   final String name;
   final String email;

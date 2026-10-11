@@ -22,7 +22,7 @@ import 'fakes.dart';
 import 'notifications_test_support.dart';
 
 /// R3 test session: the `shop-product-<code>` Hero tag must exist at BOTH
-/// flight ends — the shelf card (start) and the detail page's photo (end) —
+/// flight ends  the shelf card (start) and the detail page's photo (end) —
 /// so the card image flies into place (and the R3 rule holds: the flight is
 /// image-only; tap/pinch wrappers stay outside the Hero).
 void main() {
@@ -94,7 +94,7 @@ void main() {
     await t.pumpAndSettle();
 
     // FLIGHT START: the tapped card's Hero (scoped to the card holding the
-    // product name — the shelf renders many cards, each with its own hero).
+    // product name  the shelf renders many cards, each with its own hero).
     final card = find.ancestor(
       of: find.text('كيس زيبر مكسرات'),
       matching: find.byType(ProductCard),
@@ -132,7 +132,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 200));
   });
 
-  testWidgets('R3 regression: the flight is IMAGE-ONLY — animate/pinch '
+  testWidgets('R3 regression: the flight is IMAGE-ONLY  animate/pinch '
       'wrappers stay OUTSIDE the Hero', (t) async {
     await t.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => t.binding.setSurfaceSize(null));

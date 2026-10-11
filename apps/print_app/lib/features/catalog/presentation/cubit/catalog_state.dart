@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/print_models.dart';
 
-/// Catalog filter + search state — a pure value holder (shop-parity shape):
+/// Catalog filter + search state  a pure value holder (shop-parity shape):
 /// [copyWith] merges fields verbatim and never touches the product list;
 /// the filtering/lowercasing live in [PrintCatalogCubit].
 /// `category == null` means "All".

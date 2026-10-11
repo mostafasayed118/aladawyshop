@@ -13,18 +13,18 @@ const _persistableStatuses = {'sent', 'confirmed', 'ordered', 'cancelled'};
 ///
 /// One silent refresh per QuotesHistoryPage open (R3): DIRECT PostgREST GET
 /// with the signed-in member JWT (R1), results persisted into the local
-/// `quotes.status` column via [QuoteRepository.writeServerStatuses] — only
+/// `quotes.status` column via [QuoteRepository.writeServerStatuses]  only
 /// ids the server returned, only known status strings (R2). No server-side
-/// change, no Drift schema change (R6 — the column exists).
+/// change, no Drift schema change (R6  the column exists).
 ///
 /// NEVER throws: no signed-in member JWT (R4), offline, 401, network error or
-/// a malformed body is a silent no-op — no error UI, no new l10n strings, and
+/// a malformed body is a silent no-op  no error UI, no new l10n strings, and
 /// the local list keeps working exactly as before.
 class QuoteLifecycleService {
   final QuoteRepository quotes;
   final QuoteLifecycleTransport transport;
 
-  /// Signed-in member JWT seam (R4) — null/empty ⇒ skip silently. Tear-off
+  /// Signed-in member JWT seam (R4)  null/empty ⇒ skip silently. Tear-off
   /// injection mirrors [QuoteService.resolveUid]; production wiring is
   /// `ShopAuthUid.memberJwt`, tests fake it outright.
   final Future<String?> Function()? resolveToken;
@@ -35,7 +35,7 @@ class QuoteLifecycleService {
     this.resolveToken,
   });
 
-  /// Best-effort refresh — see the class contract. Safe to fire unawaited.
+  /// Best-effort refresh  see the class contract. Safe to fire unawaited.
   Future<void> refreshStatuses() async {
     try {
       final token = await resolveToken?.call();
@@ -52,10 +52,10 @@ class QuoteLifecycleService {
       };
       if (persistable.isEmpty) return;
       // Only server-returned rows are touched; the outbox table is never
-      // written (R2 — the write lives in the repository, tenant-scoped).
+      // written (R2  the write lives in the repository, tenant-scoped).
       await quotes.writeServerStatuses(persistable);
     } catch (_) {
-      // R3: silent no-op — offline/401/network must not surface any error.
+      // R3: silent no-op  offline/401/network must not surface any error.
     }
   }
 }

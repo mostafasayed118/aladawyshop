@@ -13,7 +13,7 @@ import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
 
-/// SYNC-LIVE-HARDEN commit 1: a raw seam double with NO dedupe — unlike
+/// SYNC-LIVE-HARDEN commit 1: a raw seam double with NO dedupe  unlike
 /// [ManualConnectivity] it forwards every event, so the cubit's own
 /// same-state guard is what gets tested (the real connectivity_plus source
 /// can deliver duplicates; the adapter dedupes too, but defense in depth).
@@ -145,7 +145,7 @@ void main() {
     await settle();
     expect(await outbox.failedCount(), 2);
     expect(cubit.state.failed, 2); // own live stream, not the pending one
-    // runPush is pending-only — a stranded quote NEVER moves via syncNow.
+    // runPush is pending-only  a stranded quote NEVER moves via syncNow.
     await cubit.syncNow();
     expect(pushT.calls, 0);
     // The retry path: failed → pending → pushed → drained.
@@ -389,7 +389,7 @@ void main() {
   test(
     'SYNC-LIVE-HARDEN: offline->online fires the initialSync sequence exactly once',
     () async {
-      // Raw source (no dedupe) started OFFLINE — like a release build
+      // Raw source (no dedupe) started OFFLINE  like a release build
       // opening with no interface. The cubit must come up offline...
       final conn = _RawConnectivity()..prime(false);
       final cubit = SyncCubit(
@@ -440,7 +440,7 @@ void main() {
     'SYNC-LIVE-HARDEN: repeated same-state online events never re-trigger',
     () async {
       // Up at construction (the primed create() case), then duplicate
-      // same-state events rain in — none of them may start a push.
+      // same-state events rain in  none of them may start a push.
       final conn = _RawConnectivity();
       final cubit = SyncCubit(
         push: SyncEngine(outbox: outbox, transport: pushT),
@@ -473,7 +473,7 @@ void main() {
   test(
     'tied server_updated_at rows all arrive across pages (53-row case)',
     () async {
-      // Every row shares ONE timestamp — a since-only cursor would stop
+      // Every row shares ONE timestamp  a since-only cursor would stop
       // after the first page. The composite (ts, id) cursor must deliver all.
       // (The shared fake returns the whole window head, so this models the
       // server's keyset+limit paging with a stateful page script.)
@@ -515,7 +515,7 @@ void main() {
   );
 
   test('non-advancing page repeats then maxPages throws loudly', () async {
-    // Records WITHOUT server_updated_at never move the cursor — the
+    // Records WITHOUT server_updated_at never move the cursor  the
     // engine must repeat the window and trip the guard, never go silent.
     // (server_id present so the window head actually contains the row.)
     pullT.onFetch = () => [

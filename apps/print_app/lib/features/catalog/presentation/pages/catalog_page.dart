@@ -10,13 +10,13 @@ import '../../../../shared/domain/print_models.dart';
 import '../cubit/catalog_cubit.dart';
 import '../widgets/product_card.dart';
 
-/// Catalog tab — the 12-product catalogue with category chips + search,
+/// Catalog tab  the 12-product catalogue with category chips + search,
 /// mirroring the pack_app catalog structure.
 ///
 /// Responsive (approved standard, §4.7):
-/// mobile   — search + chips inline, grid 2 columns
-/// tablet   — filters in an endDrawer (AppBar tune button), grid 3 columns
-/// desktop  — permanent sidebar filters + grid 4 columns
+/// mobile    search + chips inline, grid 2 columns
+/// tablet    filters in an endDrawer (AppBar tune button), grid 3 columns
+/// desktop   permanent sidebar filters + grid 4 columns
 class CatalogPage extends StatelessWidget {
   const CatalogPage({super.key});
 
@@ -35,7 +35,7 @@ class _CatalogView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    // Structural decision (drawer vs sidebar) is a WINDOW decision — the
+    // Structural decision (drawer vs sidebar) is a WINDOW decision  the
     // grid itself re-resolves from its local width below. The shell owns
     // the sidebar/drawer placements; the inline filters ride the content
     // on every non-desktop window (pack lift, tree-identical).
@@ -57,9 +57,9 @@ class _CatalogView extends StatelessWidget {
   }
 }
 
-/// Search field + category chips — shared by the inline (mobile), drawer
+/// Search field + category chips  shared by the inline (mobile), drawer
 /// (tablet) and sidebar (desktop) placements.
-/// Search keystrokes are debounced 250ms (pack TASK 34-P3 pattern) — the
+/// Search keystrokes are debounced 250ms (pack TASK 34-P3 pattern)  the
 /// field updates live; the cubit filter fires once after typing settles.
 class _FiltersPanel extends StatefulWidget {
   final bool inPanel;
@@ -139,7 +139,7 @@ class _FiltersPanelState extends State<_FiltersPanel> {
 }
 
 /// Product grid: 2 / 3 / 4 columns stretching with the LOCAL width (on
-/// desktop the sidebar already took its share — the grid responds to the
+/// desktop the sidebar already took its share  the grid responds to the
 /// space it actually gets).
 class _ResultsGrid extends StatelessWidget {
   const _ResultsGrid();
@@ -150,7 +150,7 @@ class _ResultsGrid extends StatelessWidget {
     return BlocBuilder<PrintCatalogCubit, PrintCatalogState>(
       builder: (context, state) {
         if (state.results.isEmpty) {
-          // R2 empty state: shared-kit adoption mirroring pack — the
+          // R2 empty state: shared-kit adoption mirroring pack  the
           // noResults copy stays caller-owned (print getter); the CTA
           // clears the active search/category filters.
           return AdawyEmptyState(

@@ -13,12 +13,12 @@ import 'print_spec_summary.dart';
 
 part 'print_builder_views.dart';
 
-/// Print quote wizard tab — 5 steps (paper → size → finish → quantity →
+/// Print quote wizard tab  5 steps (paper → size → finish → quantity →
 /// merged contact), driven by the id-keyed [PrintQuoteCubit] over
 /// [printOptionGroups]: one PageView, progress 01/05, spec summary via an
 /// app-bar sheet (mobile) or a live side panel (tablet/desktop), and a
 /// submit that lands on the in-tab success view (pack APPROVED deviation:
-/// view swap, not a pushed route — mirror of bag_builder_screen).
+/// view swap, not a pushed route  mirror of bag_builder_screen).
 class PrintBuilderScreen extends StatefulWidget {
   const PrintBuilderScreen({super.key});
 
@@ -39,7 +39,7 @@ class _PrintBuilderScreenState extends State<PrintBuilderScreen> {
 
   void _onStateChanged(PrintQuoteState state) {
     // R3 a11y: one medium haptic on the SUCCESS transition (fire-and-forget
-    // — the platform channel must never gate the frame or stall tests).
+    //  the platform channel must never gate the frame or stall tests).
     if (state.isDone && !_wasDone) {
       AdawyHaptics.success();
     }

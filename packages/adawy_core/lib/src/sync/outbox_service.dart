@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-// ignore_for_file: prefer_initializing_formals — public `db`/`company` params
+// ignore_for_file: prefer_initializing_formals  public `db`/`company` params
 // feed private `_db`/`_company` fields (tenant isolation by construction);
 // `this._db` would force callers to pass private names.
 import '../net/company_config.dart';
@@ -11,12 +11,12 @@ import 'sync_schema.dart';
 /// Storage owner of the sync outbox + pull cursors (sync-design.md §2–§5).
 ///
 /// Takes [CompanyConfig] in the constructor and filters EVERY query by its
-/// `company_id` — tenant isolation by construction, not by discipline
+/// `company_id`  tenant isolation by construction, not by discipline
 /// (multitenancy.md §5). No networking, no Dio, no scheduling here: the push
 /// engine with backoff is a separate task; POST retry lives in the outbox,
 /// never in the Dio layer.
 ///
-/// Transaction rule: [enqueue] opens no transaction itself — call it inside
+/// Transaction rule: [enqueue] opens no transaction itself  call it inside
 /// [db].transaction together with the local write so both commit or roll
 /// back as one (§2). Drift has no nested transactions.
 class OutboxService {
@@ -41,7 +41,7 @@ class OutboxService {
   /// Company this service instance is bound to.
   String get companyId => _company.companyId;
 
-  /// Rows awaiting push for this company (`pending` only — `failed` is
+  /// Rows awaiting push for this company (`pending` only  `failed` is
   /// terminal until manual retry, `syncing` is in-flight).
   ///
   /// Uses `COUNT(*)` server-side: the old `get().then(length)` fetched every
@@ -59,7 +59,7 @@ class OutboxService {
     return row?.read(count) ?? 0;
   }
 
-  /// Live version of [pendingCount] — drives the sync UI counter (§8).
+  /// Live version of [pendingCount]  drives the sync UI counter (§8).
   /// Emits the count only, never the row list.
   Stream<int> watchPendingCount() {
     final count = _db.syncOutbox.id.count();
@@ -74,7 +74,7 @@ class OutboxService {
 
   /// TASK 33-S3: rows parked as terminally `failed` for this company (§7).
   /// Counted separately from [pendingCount] because `failed` never re-enters
-  /// the auto-push stream — only the user's retry moves it, so hiding it in
+  /// the auto-push stream  only the user's retry moves it, so hiding it in
   /// the pending counter would make a stranded quote read as all-clear.
   Future<int> failedCount() async {
     final count = _db.syncOutbox.id.count();
@@ -89,7 +89,7 @@ class OutboxService {
     return row?.read(count) ?? 0;
   }
 
-  /// Live version of [failedCount] — drives the sync banner's failed line.
+  /// Live version of [failedCount]  drives the sync banner's failed line.
   Stream<int> watchFailedCount() {
     final count = _db.syncOutbox.id.count();
     final query = _db.selectOnly(_db.syncOutbox)
@@ -101,7 +101,7 @@ class OutboxService {
     return query.watch().map((rows) => rows.firstOrNull?.read(count) ?? 0);
   }
 
-  /// Ids of terminally `failed` rows, oldest first — the input for a bulk
+  /// Ids of terminally `failed` rows, oldest first  the input for a bulk
   /// [manualRetry] sweep (SyncCubit.retryFailed).
   Future<List<String>> failedIds() {
     final query = _db.select(_db.syncOutbox)
@@ -120,7 +120,7 @@ class OutboxService {
   int _nowMs() => _clock().millisecondsSinceEpoch;
 
   /// Inserts one `pending` row. Generates `id` + `idempotency_key` (uuid v4)
-  /// exactly once — the key is never rewritten afterwards.
+  /// exactly once  the key is never rewritten afterwards.
   Future<SyncOutboxData> enqueue({
     required String entityType,
     required String entityId,
@@ -189,7 +189,7 @@ class OutboxService {
     id,
   ], const SyncOutboxCompanion(status: Value(OutboxStatus.acked)));
 
-  /// TASK 34-P4: batched [markAcked] — ONE update for a whole chunk of
+  /// TASK 34-P4: batched [markAcked]  ONE update for a whole chunk of
   /// server-confirmed rows (same patch, same `updated_at` refresh). Additive;
   /// the single-row method stays for one-off callers.
   Future<void> markAckedAll(Iterable<String> ids) {
@@ -232,7 +232,7 @@ class OutboxService {
     ),
   );
 
-  /// TASK 34-P4 batch-note style: batched [markFailedFinal] — ONE update for
+  /// TASK 34-P4 batch-note style: batched [markFailedFinal]  ONE update for
   /// a whole chunk of rejected rows (envelope-level rejection: every row in
   /// the chunk shares one uniform message). Additive; the single-row method
   /// stays for the per-row verdict sweep (distinct errors).
@@ -248,7 +248,7 @@ class OutboxService {
     );
   }
 
-  /// Batched [markFailed] — preserves the per-row semantics (`retry_count
+  /// Batched [markFailed]  preserves the per-row semantics (`retry_count
   /// + 1`; `failed` at [maxAttempts], else back to `pending`) with minimal
   /// statements: ONE scoped select for the whole chunk, then one isIn update
   /// per `(status, retryCount)` group. Typical chunk = 1-2 statements.
@@ -281,7 +281,7 @@ class OutboxService {
 
   /// The user's "retry" button: `failed` → `pending` + `retry_count` reset.
   /// The `idempotency_key` never changes (it never does, anywhere).
-  /// No-op unless the row is currently `failed` — double-tap safe.
+  /// No-op unless the row is currently `failed`  double-tap safe.
   Future<void> manualRetry(String id) {
     return (_db.update(_db.syncOutbox)..where(
           (t) =>

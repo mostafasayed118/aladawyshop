@@ -18,8 +18,8 @@ import 'fakes.dart';
 /// SHOP-R1 gate: the calm presence (subtle relative last-synced line +
 /// pending-changes badge) replaces the always-prominent banner; the
 /// prominent GlassCard survives ONLY for real failures (offline / lastError
-/// / failed rows — the kept §8 failure states). The badge tap drives the
-/// existing syncNow — no engine changes.
+/// / failed rows  the kept §8 failure states). The badge tap drives the
+/// existing syncNow  no engine changes.
 void main() {
   late AppDatabase db;
   late OutboxService outbox;
@@ -71,7 +71,7 @@ void main() {
   );
 
   test(
-    'SHOP-R1: relative ago label — now/minute/hour/day buckets, AR + EN',
+    'SHOP-R1: relative ago label  now/minute/hour/day buckets, AR + EN',
     () {
       final ar = const AppStrings('ar');
       final en = const AppStrings('en');
@@ -104,7 +104,7 @@ void main() {
     },
   );
 
-  testWidgets('SHOP-R1: calm presence — badge counts the outbox, no card', (
+  testWidgets('SHOP-R1: calm presence  badge counts the outbox, no card', (
     t,
   ) async {
     await outbox.enqueue(
@@ -131,14 +131,14 @@ void main() {
       // Pending-changes badge shows the outbox count (pending-count path).
       expect(find.text('2'), findsOneWidget);
 
-      // The badge tap IS the manual push — the existing syncNow path.
+      // The badge tap IS the manual push  the existing syncNow path.
       await t.tap(find.text('2'));
       await t.pumpAndSettle();
       expect(pushT.calls, 2); // one transport push per pending row
       expect(find.text('2'), findsNothing);
       expect(find.textContaining('آخر مزامنة: الآن'), findsOneWidget);
     } finally {
-      // Drift's stream-cancel schedules a fake-zone timer — flush it before
+      // Drift's stream-cancel schedules a fake-zone timer  flush it before
       // the framework's !timersPending invariant runs.
       await cubit.close();
       await t.pump(const Duration(milliseconds: 200));
@@ -186,7 +186,7 @@ void main() {
         await pumpBanner(t, cubit);
         await t.pumpAndSettle();
 
-        // Failed rows are a REAL failure — the card stays.
+        // Failed rows are a REAL failure  the card stays.
         expect(find.byType(GlassCard), findsOneWidget);
         expect(find.text('فشل مزامنة 2 عنصر'), findsOneWidget);
         expect(find.text('إعادة المحاولة'), findsOneWidget);

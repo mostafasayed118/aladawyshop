@@ -17,15 +17,15 @@ import 'notifications_test_support.dart' show strTest;
 /// AUTH-CYCLE G4 (Task D): self sign-up through the REAL [SignUpPage].
 /// Client validation (name/email/length/match) blocks before the repository;
 /// a fake [SupabaseAuthClient].signUp scripts both outcomes (auto-confirm
-/// session / needsEmailConfirmation) — the session-persist behavior is the
+/// session / needsEmailConfirmation)  the session-persist behavior is the
 /// real repository's.
 ///
-/// The page is pumped DIRECTLY (no shell, no staggered grid — the pump class
+/// The page is pumped DIRECTLY (no shell, no staggered grid  the pump class
 /// that hung the FakeAsync zone in the full-router attempts). Only the
 /// check-inbox CTA test uses a MINIMAL two-route router (Scaffold markers,
 /// zero animation timers) to prove the /login target.
 
-/// In-memory storage — SecureStorageService needs a platform channel.
+/// In-memory storage  SecureStorageService needs a platform channel.
 class _Memory extends FlutterSecureStorage {
   final Map<String, String> map = <String, String>{};
   @override
@@ -141,7 +141,7 @@ void main() {
     final repo = AuthRepository(store, _config, null, backend);
     sl.registerSingleton<AuthRepository>(repo);
     final cubit = AuthCubit(repo, store);
-    // A MINIMAL router (two stub routes, zero animation timers) — the page's
+    // A MINIMAL router (two stub routes, zero animation timers)  the page's
     // AdawyAppBar reads GoRouter via context.canPop(). No refreshListenable:
     // redirect coverage is the (separately unit-tested) gateRedirect.
     final router = GoRouter(
@@ -174,7 +174,7 @@ void main() {
   }
 
   /// Small-step clock flush + unmount. SignUpPage carries no periodic timer
-  /// (only the snackbar auto-dismiss) — the unmount is belt-and-braces.
+  /// (only the snackbar auto-dismiss)  the unmount is belt-and-braces.
   Future<void> finish(WidgetTester t) async {
     for (var i = 0; i < 250; i++) {
       await t.pump(const Duration(milliseconds: 20));
@@ -347,7 +347,7 @@ void main() {
     await fillForm(t, str);
 
     expect(backend.signUpCalls, 1);
-    // NOTHING persisted — no session to restore.
+    // NOTHING persisted  no session to restore.
     expect(await store.isSupabaseSession(), isFalse);
     expect(cubit.state.status, AuthStatus.initial);
     expect(find.text(str.signUpCheckInbox), findsOneWidget);
@@ -381,7 +381,7 @@ void main() {
       findsOneWidget,
     );
     // No session, still on the form (the CTA is the only signUpAction-filled
-    // button — its presence = the form view, not the check-inbox state).
+    // button  its presence = the form view, not the check-inbox state).
     expect(
       find.widgetWithText(FilledButton, str.signUpAction),
       findsOneWidget,

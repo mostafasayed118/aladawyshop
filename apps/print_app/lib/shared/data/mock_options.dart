@@ -1,4 +1,4 @@
-// Mock builder options for print_app — one aggregate per file (CA-11):
+// Mock builder options for print_app  one aggregate per file (CA-11):
 // these feed the future quote wizard, the same shape pack_app's
 // mock_build_options.dart established.
 

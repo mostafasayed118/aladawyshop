@@ -115,7 +115,7 @@ void main() {
     testWidgets('search narrows results + empty state', (tester) async {
       await pumpCatalog(tester);
 
-      // TASK 34-P3: search is debounced 250ms — advance the fake clock.
+      // TASK 34-P3: search is debounced 250ms  advance the fake clock.
       await tester.enterText(find.byType(TextField), 'zipper');
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
@@ -174,7 +174,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       // /builder is the real 9-step wizard since phase 3 (no coming-soon
-      // placeholder) — assert the wizard footer + the product hand-off chip.
+      // placeholder)  assert the wizard footer + the product hand-off chip.
       final str = AppStrings('ar');
       expect(
         find.text('${str.packBuilderFrom} ${products.first.slug}'),

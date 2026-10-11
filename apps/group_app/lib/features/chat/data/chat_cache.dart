@@ -51,7 +51,7 @@ class ChatCache {
         ),
       );
 
-  /// Flip the local send status on the row carrying [clientMessageId] — the
+  /// Flip the local send status on the row carrying [clientMessageId]  the
   /// idempotency key the server dedups on (unique partial index).
   ///
   /// The ABSENT-row no-op is POLICY, not a gap (G4b-SEND-STATUS): no local
@@ -73,12 +73,12 @@ class ChatCache {
   Future<List<ChatConversation>> conversations() =>
       db.select(db.chatConversations).get();
 
-  /// GROUP-BADGE: live unread counts per conversation — conversation id →
+  /// GROUP-BADGE: live unread counts per conversation  conversation id →
   /// count of customer messages newer than the conversation's
   /// staff_last_read_at (epoch-ms; a NULL stamp counts every customer
   /// message). ONE watch query, readsFrom covers both chat tables so any
   /// message insert or conversation read-stamp update re-emits. Conversations
-  /// with zero unread are ABSENT from the map (not zero-valued) — the nav
+  /// with zero unread are ABSENT from the map (not zero-valued)  the nav
   /// badge sums the map and hides itself on an empty/zero sum.
   Stream<Map<String, int>> watchUnreadCounts() {
     final query = db.customSelect(
@@ -97,11 +97,11 @@ class ChatCache {
     );
   }
 
-  /// UX3b: the latest message per conversation — ONE query. Each row is
+  /// UX3b: the latest message per conversation  ONE query. Each row is
   /// pinned to its conversation's newest (created_at, id) by the correlated
   /// subquery (the same composite total order [messagesPage] uses; the
   /// thread-read index covers the inner probe). Read-only: no DDL, no
-  /// schema change. Feeds the inbox previews — an empty result simply means
+  /// schema change. Feeds the inbox previews  an empty result simply means
   /// no conversation carries messages yet (tiles render the fallback).
   Future<List<ChatMessage>> latestMessages() async {
     final rows = await db
@@ -129,7 +129,7 @@ class ChatCache {
     ];
   }
 
-  /// Page size for the paged thread read — the thread view loads the LAST
+  /// Page size for the paged thread read  the thread view loads the LAST
   /// page first and walks backwards via [loadEarlierMessages] in the cubit.
   static const messagePageSize = 50;
 
@@ -141,7 +141,7 @@ class ChatCache {
   /// contract.
   ///
   /// WHY COMPOSITE (PACK-GROUP-VERIFY): a scalar createdAt cursor silently
-  /// drops rows TIED at the page boundary (same-millisecond stamps — the
+  /// drops rows TIED at the page boundary (same-millisecond stamps  the
   /// pull-paging lesson: a scalar cursor skips every tied row). The
   /// (createdAt, id) pair is a total order, so a page boundary can never
   /// duplicate or skip a row. A null [beforeId] degrades to the pure
@@ -169,7 +169,7 @@ class ChatCache {
   }
 
   /// How many messages [conversationId] exist strictly before the composite
-  /// cursor (or in total when null) — the has-more signal for the thread's
+  /// cursor (or in total when null)  the has-more signal for the thread's
   /// load-more affordance. Same total order as [messagesPage].
   Future<int> messageCount(
     String conversationId, {

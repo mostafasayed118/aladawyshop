@@ -15,7 +15,7 @@ export 'chat_auth_state.dart';
 /// The ONE chat-auth failure → text mapping (G-4): a known S-7 code renders
 /// via the shared authError table, the chat network case keeps the group's
 /// own wording, and a codeless failure falls back to the generic line.
-/// Pages call this — never AuthFailure.message.
+/// Pages call this  never AuthFailure.message.
 String chatAuthErrorText(AppStrings str, AuthErrorCode? code) => switch (code) {
   AuthErrorCode.networkFallback => str.groupAuthNetworkError,
   null => str.groupAuthGenericError,
@@ -24,7 +24,7 @@ String chatAuthErrorText(AppStrings str, AuthErrorCode? code) => switch (code) {
 
 /// Customer chat session (G4a): signup (email + password + display name),
 /// login, restore via the refresh grant, sign-out, and the verify-email
-/// state. Customers do NOT pass the 4-layer gate — that becomes an optional
+/// state. Customers do NOT pass the 4-layer gate  that becomes an optional
 /// app-lock in G5.
 class ChatAuthCubit extends Cubit<ChatAuthState> {
   final ChatAuthGateway gateway;
@@ -54,7 +54,7 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
       (identity) {
         if (identity == null) {
           // Right(null) = the shared repo fell back to its offline demo gate
-          // — customers get the network code, never demo credentials.
+          //  customers get the network code, never demo credentials.
           emit(
             const ChatAuthState(
               status: ChatAuthStatus.failure,
@@ -104,7 +104,7 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
     final identity = await gateway.restore();
     if (isClosed) return;
     if (identity == null) {
-      // Codeless failure — pages fall back to the generic error line.
+      // Codeless failure  pages fall back to the generic error line.
       emit(const ChatAuthState(status: ChatAuthStatus.failure));
     } else {
       _syncSentryUser(identity);
@@ -120,10 +120,10 @@ class ChatAuthCubit extends Cubit<ChatAuthState> {
     emit(const ChatAuthState(status: ChatAuthStatus.signedOut));
   }
 
-  /// SENTRY-S2a: user context = {id: auth uid, data: {company_id}} — ZERO
+  /// SENTRY-S2a: user context = {id: auth uid, data: {company_id}}  ZERO
   /// PII beyond the opaque ids (never email/phone/name; the identity's
   /// email/displayName stay OUT of Sentry). No-op when Sentry was never
-  /// enabled (dsn-gated bootstrap) — and unthrowable here (pure const +
+  /// enabled (dsn-gated bootstrap)  and unthrowable here (pure const +
   /// the helper's own disabled-hub guard), so the auth flow is untouched.
   void _syncSentryUser(ChatIdentity identity) {
     setAdawySentryUser(

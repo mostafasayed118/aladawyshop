@@ -2,10 +2,10 @@ import 'package:adawy_l10n/l10n_x.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// The signed-out greeting sheet (G4a scope 3) — ONE shared implementation
+/// The signed-out greeting sheet (G4a scope 3)  ONE shared implementation
 /// for both trigger moments: the shell's chat-tab tap (build_group_router)
 /// and a sign-out performed on the chat page. The CTAs push the G4a auth
-/// routes (context.push — HARD RULE 3).
+/// routes (context.push  HARD RULE 3).
 Future<void> showGroupAuthSheet(BuildContext context) {
   final str = context.str;
   return showModalBottomSheet<void>(

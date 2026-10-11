@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../shared/widgets/submit_success_view.dart';
 
 /// Shown inside the contact tab after a successful submit (view swap, not a
-/// route — a pushed route would survive tab switches and go stale). Body is
+/// route  a pushed route would survive tab switches and go stale). Body is
 /// the shared `SubmitSuccessView` (W4 S-3) with this flow's icon + strings.
 class ContactSuccessView extends StatelessWidget {
   final String reference;

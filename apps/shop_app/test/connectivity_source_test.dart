@@ -8,11 +8,11 @@ import 'package:shop_app/features/sync/services/connectivity_plus_source.dart';
 
 /// SYNC-LIVE-HARDEN commit 1: the connectivity_plus adapter maps the plugin's
 /// `List<ConnectivityResult>` events onto the [SyncConnectivity]
-/// `Stream<bool>` contract — `none` -> false, ANY interface -> true, and
+/// `Stream<bool>` contract  `none` -> false, ANY interface -> true, and
 /// same-state events are never re-emitted (no spurious cubit re-triggers).
 ///
 /// Plugin seam discipline (scannerBuilder house pattern): tests NEVER
-/// construct the real `Connectivity()` plugin — the source stream is
+/// construct the real `Connectivity()` plugin  the source stream is
 /// injected here, so no platform channel is touched.
 void main() {
   late StreamController<List<ConnectivityResult>> source;
@@ -20,7 +20,7 @@ void main() {
 
   setUp(() {
     // sync:true so `add` delivers to the adapter's listener within the same
-    // microtask window — assertions below still pump the event queue because
+    // microtask window  assertions below still pump the event queue because
     // the adapter's own output controller is an async broadcast.
     source = StreamController<List<ConnectivityResult>>.broadcast(sync: true);
     conn = PlusConnectivitySource(source: source.stream);

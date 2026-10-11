@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// In-memory FlutterSecureStorage — SecureStorageService itself needs a
+/// In-memory FlutterSecureStorage  SecureStorageService itself needs a
 /// platform channel, so it stays untested; this fake covers the Dio layer.
 class MemorySecureStorage extends FlutterSecureStorage {
   final map = <String, String>{};

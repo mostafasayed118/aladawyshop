@@ -32,7 +32,7 @@ void main() {
   });
 
   // HYGIENE-F2 (same rule as cart_draft_test): fixed waits race async cache
-  // watches — poll until the probe is satisfied, deadline-bounded.
+  // watches  poll until the probe is satisfied, deadline-bounded.
   Future<T> pollFor<T>(
     Future<T> Function() probe,
     bool Function(T) done, {
@@ -84,7 +84,7 @@ void main() {
     await c.close();
   });
 
-  test('load() is idempotent per user — no duplicate subscription', () async {
+  test('load() is idempotent per user  no duplicate subscription', () async {
     final c = cubit();
     await c.load();
     await c.load();

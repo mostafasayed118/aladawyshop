@@ -1,6 +1,6 @@
 import 'quote_export_headers.dart';
 
-/// One flattened quote row for the export sheet — pure Dart, no Drift, no
+/// One flattened quote row for the export sheet  pure Dart, no Drift, no
 /// UI, no Excel knowledge. Fields mirror exactly what [PackAdminQuote]
 /// carries; the pack quote has no status / line items / total, so none
 /// appear here (documented deviation from the task's suggested fields).
@@ -27,7 +27,7 @@ class QuoteExportRow {
     required this.createdAtMs,
   });
 
-  /// Deterministic UTC ISO-8601 stamp — deliberate: no locale formatting
+  /// Deterministic UTC ISO-8601 stamp  deliberate: no locale formatting
   /// inside the export layer (sheet stays locale-neutral and testable).
   String get dateIso => DateTime.fromMillisecondsSinceEpoch(
     createdAtMs,

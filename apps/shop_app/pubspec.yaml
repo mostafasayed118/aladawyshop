@@ -1,5 +1,5 @@
 name: shop_app
-description: AlAdawy Shop — company app 1 of 10 (tenant company_id='supplies').
+description: AlAdawy Shop  company app 1 of 10 (tenant company_id='supplies').
 publish_to: none
 # First production release (TASK SHOP-PROD). Both prior apps carried 0.1.0+1
 # (demo-era); shop goes live first, so the production line starts at 1.0.0.
@@ -20,7 +20,7 @@ dependencies:
   adawy_ui: 0.1.0
   drift: ^2.35.0
   flutter_bloc: ^9.1.1
-  # Exact pin — proven to break compatibility (monorepo AGENTS §4.2).
+  # Exact pin  proven to break compatibility (monorepo AGENTS §4.2).
   go_router: 18.0.2
   get_it: ^9.3.0
   path_provider: ^2.1.6
@@ -38,7 +38,7 @@ dependencies:
   mobile_scanner: ^7.4.2
   # SYNC-LIVE-HARDEN: real connectivity source for release builds (7.3.2 was
   # pub.dev latest at task time; Android needs AGP>=8.12.1/Gradle>=8.13/
-  # Kotlin>=2.2 — shop ships AGP 9.0.1/Gradle 9.1.0/Kotlin 2.3.20, no conflict).
+  # Kotlin>=2.2  shop ships AGP 9.0.1/Gradle 9.1.0/Kotlin 2.3.20, no conflict).
   connectivity_plus: ^7.3.2
   # NOTIF N-DATA (PM grant 2026-10-06, recorded verbatim in the session
   # report): the notifications realtime feed rides the standalone client —
@@ -66,7 +66,7 @@ dev_dependencies:
 # the auth token arrives via the SENTRY_AUTH_TOKEN env var, NEVER in git).
 # Key set verified against plugin 3.4.0 source: upload_native_symbols is a
 # deprecated alias of upload_debug_symbols; upload_proguard_mapping does not
-# exist in 3.4.0 — both omitted.
+# exist in 3.4.0  both omitted.
 sentry:
   org: aladawy
   project: shop-app
@@ -78,13 +78,13 @@ resolution: workspace
 flutter:
   uses-material-design: true
   assets:
-    # Amiri-Regular (OFL — see assets/fonts/OFL-Amiri.txt). Bundled so the
+    # Amiri-Regular (OFL  see assets/fonts/OFL-Amiri.txt). Bundled so the
     # quote PDF renders Arabic offline on-device (T11: no runtime download).
     - assets/fonts/Amiri-Regular.ttf
     # Real catalog imagery from aladawyshop.com (webp 600x600, one per store
     # code). Bundled so the catalog renders offline (offline-first, D1).
     - assets/products/
-    # Demo catalog seed (53 rows) as a reviewed data artifact — loaded by
+    # Demo catalog seed (53 rows) as a reviewed data artifact  loaded by
     # lib/data/database/seed.dart (SEED-JSON).
     - assets/seed/products.json
     # Website identity assets (SHOP-W1): brand marks + Lucide icon set.

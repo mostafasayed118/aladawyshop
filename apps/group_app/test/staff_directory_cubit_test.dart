@@ -116,7 +116,7 @@ void main() {
     final cubit = StaffDirectoryCubit(_FakeRepo(role: GroupRole.manager));
     final done = cubit.stream.listen(states.add);
     await cubit.load();
-    // Broadcast-stream delivery is async — flush it before asserting.
+    // Broadcast-stream delivery is async  flush it before asserting.
     await Future<void>.delayed(Duration.zero);
     expect(states.first.status, StaffDirectoryStatus.loading);
     expect(states.last.status, StaffDirectoryStatus.ready);

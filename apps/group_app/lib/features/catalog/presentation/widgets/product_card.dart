@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../shared/content/catalog_models.dart';
 
-/// One catalog card in the strips/grids — bundled image, name, company
+/// One catalog card in the strips/grids  bundled image, name, company
 /// chip. Taps push the unified product route /product/:companyId/:slug.
 /// [companyLabel] is resolved by the caller from GroupContent (names are
 /// content, not l10n).
@@ -21,7 +21,7 @@ class ProductCard extends StatelessWidget {
   });
 
   /// Decode budget: display width × DPR, clamped to the bundled masters'
-  /// native 600px. Stretch callers pass `double.infinity` — then (and for
+  /// native 600px. Stretch callers pass `double.infinity`  then (and for
   /// any degenerate DPR) the decode caps at the source resolution.
   int _cacheWidth(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
@@ -43,7 +43,7 @@ class ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Imagery must be Flexible — grid cells squeeze on shorter
+            // Imagery must be Flexible  grid cells squeeze on shorter
             // viewports, never overflow (RESPONSIVE_STANDARD gate rule).
             Flexible(
               child: ClipRRect(
@@ -54,7 +54,7 @@ class ProductCard extends StatelessWidget {
                   product.image,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  // Decode at display size (card width × DPR) — the bundled
+                  // Decode at display size (card width × DPR)  the bundled
                   // 600×600 webp masters decode full-size otherwise.
                   cacheWidth: _cacheWidth(context),
                   errorBuilder: (_, _, _) => Container(

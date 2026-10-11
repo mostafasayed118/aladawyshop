@@ -68,7 +68,7 @@ class _CompanyDetailView extends StatelessWidget {
   }
 }
 
-/// The company's product strip — pack formats or shop shelf items, capped
+/// The company's product strip  pack formats or shop shelf items, capped
 /// at 8 with a "browse all" button into the global search screen.
 class _CompanyProductsSection extends StatelessWidget {
   final List<CatalogHit> products;
@@ -137,7 +137,7 @@ class _DetailBody extends StatelessWidget {
   });
 
   /// Decode budget: layout width × DPR, clamped to the bundled masters'
-  /// native 600px (house pattern — catalog product_card.dart).
+  /// native 600px (house pattern  catalog product_card.dart).
   int _cacheWidth(BuildContext context, double width) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     if (!width.isFinite || !dpr.isFinite || dpr <= 0) return 600;
@@ -152,7 +152,7 @@ class _DetailBody extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return ListView(
       children: [
-        // Hero band — sector chip + name + tagline, on-primary like home.
+        // Hero band  sector chip + name + tagline, on-primary like home.
         Container(
           color: scheme.primary,
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
@@ -204,7 +204,7 @@ class _DetailBody extends StatelessWidget {
             textAlign: TextAlign.start,
           ),
         ),
-        // Offerings — the section title itself comes from the content
+        // Offerings  the section title itself comes from the content
         // (site voice), items are GlassCards.
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -260,7 +260,7 @@ class _DetailBody extends StatelessWidget {
                   height: 180,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  // Decode at display size (layout width × DPR) — the
+                  // Decode at display size (layout width × DPR)  the
                   // bundled 600×600 webp masters decode full-size
                   // otherwise (PERF1 P-2).
                   cacheWidth: _cacheWidth(context, constraints.maxWidth),
@@ -297,7 +297,7 @@ class _DetailBody extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: OutlinedButton.icon(
             onPressed: () => launchExternal(
-              'https://wa.me/?text=${Uri.encodeComponent('${company.name.byLocale(locale)} — ${company.url}')}',
+              'https://wa.me/?text=${Uri.encodeComponent('${company.name.byLocale(locale)}  ${company.url}')}',
             ),
             icon: const Icon(Icons.share_rounded),
             label: Text(str.groupShare),

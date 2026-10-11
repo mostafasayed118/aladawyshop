@@ -1,5 +1,5 @@
 name: adawy_auth
-description: Shared auth for Adawy apps — 4-layer gate (password, OTP, pattern, biometric).
+description: Shared auth for Adawy apps  4-layer gate (password, OTP, pattern, biometric).
 publish_to: none
 version: 0.1.0
 
@@ -23,14 +23,14 @@ dependencies:
   # Android+iOS for the GoTrue experimental passkeys two-step REST API.
   # The ceremony itself performs user verification, so the repository's
   # passkey sign-in lands a FULL session (ratified gate bypass). Wrapped
-  # behind PasskeyAuthenticator — tests never touch these channels.
+  # behind PasskeyAuthenticator  tests never touch these channels.
   passkeys: ^2.23.1
   # REVERTED 7.0.0 -> 6.0.2 (2026-10-03, live E2E): pinput 7.0.0 pulls the
   # `material_ui` FORK of Flutter's material library and its debug
-  # `debugCheckHasMaterial` looks for the FORK's Material class — which can
+  # `debugCheckHasMaterial` looks for the FORK's Material class  which can
   # NEVER exist in a flutter/material app, so the OTP page (otp_page.dart:111)
   # crashed on-device in debug (`No Material widget found`). The 2026-10-02
-  # bump was judged zero-fallout from analyze+tests alone — no widget test
+  # bump was judged zero-fallout from analyze+tests alone  no widget test
   # pumps the real OTP tree; the on-device debug run caught it. 6.0.2 depends
   # on the flutter sdk ONLY and carries the exact same constructor surface we
   # use (length/onCompleted/4 pin themes). Pin EXACT per §4.2 (proven

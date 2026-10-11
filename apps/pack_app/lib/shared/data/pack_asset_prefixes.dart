@@ -2,7 +2,7 @@
 ///
 /// Moved out of the deleted pack image widget verbatim: the bundle in
 /// `assets/pack/` mirrors these aladawypack.com files 1:1. Passed to
-/// [AdawyProductImage] via `assetPrefixes` — the mapping stays pack-owned,
+/// [AdawyProductImage] via `assetPrefixes`  the mapping stays pack-owned,
 /// the widget stays generic.
 abstract final class PackAssetPrefixes {
   static const table = <String, String>{

@@ -1,7 +1,7 @@
 part of '../pages/quote_page.dart';
 
 /// Verbatim extract of the quote page AppBar actions row (clear-all / PDF
-/// preview / share) — no behavior change. The callbacks are the page's own
+/// preview / share)  no behavior change. The callbacks are the page's own
 /// undo/PDF methods; [pdfBusy] and [wholesale] ride in from the page build
 /// (which already rebuilds on both).
 class _QuoteAppBarActions extends StatelessWidget {
@@ -30,7 +30,7 @@ class _QuoteAppBarActions extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // CATALOG-UX round 5 / S-11: clear-all with a one-tap
-            // undo — the pre-clear lines return via addQty (captured
+            // undo  the pre-clear lines return via addQty (captured
             // quantities already satisfy the floors).
             IconButton(
               tooltip: str.cartClearAll,

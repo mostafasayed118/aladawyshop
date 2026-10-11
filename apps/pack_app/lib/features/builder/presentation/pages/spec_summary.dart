@@ -7,7 +7,7 @@ import '../../../../shared/data/pack_asset_prefixes.dart';
 import '../../../../shared/domain/pack_models.dart';
 import '../cubit/bag_builder_cubit.dart';
 
-/// Tablet/desktop side panel — product preview (when the wizard was entered
+/// Tablet/desktop side panel  product preview (when the wizard was entered
 /// "from" a catalog product) above the LIVE spec summary. Rebuilds from the
 /// same BagBuilderState the wizard consumes, so it tracks every pick.
 class BuilderSpecPanel extends StatelessWidget {
@@ -70,7 +70,7 @@ class BuilderSpecPanel extends StatelessWidget {
   }
 }
 
-/// The spec rows — shared by the mobile bottom sheet and the side panel.
+/// The spec rows  shared by the mobile bottom sheet and the side panel.
 class _SummaryRows extends StatelessWidget {
   final BagBuilderState state;
 
@@ -143,7 +143,7 @@ class _SummaryRows extends StatelessWidget {
   }
 }
 
-/// Mobile spec summary — the app-bar button opens this as a bottom sheet.
+/// Mobile spec summary  the app-bar button opens this as a bottom sheet.
 class BuilderSummarySheet extends StatelessWidget {
   final BagBuilderState state;
 

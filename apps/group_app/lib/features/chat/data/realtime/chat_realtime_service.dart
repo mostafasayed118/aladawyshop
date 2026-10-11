@@ -9,7 +9,7 @@ import 'chat_realtime_socket.dart';
 /// customer_id) using the user's access token, and mirrors every received row
 /// into the local Drift cache while re-emitting it on a stream for the UI.
 /// STAFF (G4c): [startForStaff] subscribes the conversations INSERT+UPDATE
-/// feed unfiltered — realtime enforces the `conversations_read` RLS
+/// feed unfiltered  realtime enforces the `conversations_read` RLS
 /// predicate (queued OR assigned-to-me OR admin), so only visible rows
 /// arrive; the UI re-filters with `staffQueueVisible`. Customer and staff
 /// subscriptions may coexist on one session (a staff member is also a
@@ -55,10 +55,10 @@ class ChatRealtimeService {
   }
 
   /// Signs the socket in and subscribes the STAFF conversation feed
-  /// (INSERT + UPDATE, RLS-scoped server-side — see
+  /// (INSERT + UPDATE, RLS-scoped server-side  see
   /// [ChatRealtimeSocket.subscribeStaffConversations]). Idempotent: the
   /// staff directory cubit may report readiness more than once per session.
-  /// Coexists with [startForCustomer] — the message/conversation handlers
+  /// Coexists with [startForCustomer]  the message/conversation handlers
   /// and [stop] are shared.
   Future<void> startForStaff({required String accessToken}) async {
     await socket.setAuth(accessToken);
@@ -70,7 +70,7 @@ class ChatRealtimeService {
   }
 
   /// Live message feed for one open conversation (the inbox task's entry
-  /// point — wired now, consumed in G4c).
+  /// point  wired now, consumed in G4c).
   Future<void> watchConversation(String conversationId) async {
     if (!_authed) {
       throw StateError('startForCustomer must run before watchConversation');
@@ -107,7 +107,7 @@ class ChatRealtimeService {
 
   /// TERMINAL teardown: [stop] + close both broadcast controllers. After
   /// this the service is dead for good (listening to either stream throws)
-  /// — later events are no-ops (the isClosed guards in the handlers).
+  ///  later events are no-ops (the isClosed guards in the handlers).
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;

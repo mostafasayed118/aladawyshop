@@ -1,4 +1,4 @@
-// Domain models for pack_app — content mirrors aladawypack.com
+// Domain models for pack_app  content mirrors aladawypack.com
 // (analysis: docs/aladawypack-analysis.md). All user-visible copy lives
 // as *_ar/*_en pairs here (data) or in AppStrings (UI chrome).
 

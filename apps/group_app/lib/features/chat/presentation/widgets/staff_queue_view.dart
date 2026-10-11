@@ -13,7 +13,7 @@ import '../cubit/thread_actions_cubit.dart';
 import 'conversation_tile.dart';
 
 /// Client mirror of the `conversations_read` staff predicate (migration
-/// `20261003000006_group_chat_schema.sql`, "RLS — read split" section):
+/// `20261003000006_group_chat_schema.sql`, "RLS  read split" section):
 /// a caller holding an admin/manager row on 'group' sees a thread when it is
 /// queued, assigned to them, or (admins) unconditionally. The server enforces
 /// this; the view only decides what to render from the local cache.
@@ -31,7 +31,7 @@ bool staffQueueVisible({
 
 /// Staff queue section: the RLS-visible subset of [conversations] for
 /// [userId]/[role]; tap pushes the thread. Each tile mounts the G4b staff
-/// actions (assign to me / close) — the gateway is injectable for tests;
+/// actions (assign to me / close)  the gateway is injectable for tests;
 /// the default resolves the DI-registered real transport
 /// (SupabaseThreadActionsGateway, wired in injection.dart) and the
 /// MockThreadActionsGateway fake (test/fakes/) stays available for tests
@@ -41,14 +41,14 @@ bool staffQueueVisible({
 class StaffQueueView extends StatelessWidget {
   final List<ChatConversation> conversations;
 
-  /// UX3b: last-message previews keyed by conversation id — the SAME state
+  /// UX3b: last-message previews keyed by conversation id  the SAME state
   /// the inbox list reads (ChatInboxState.previews). Empty-safe: a missing
   /// key renders the tile's localized fallback.
   final Map<String, ChatInboxPreview> previews;
   final String userId;
   final GroupRole? role;
 
-  /// Optional override — the queue view itself does NOT reach the
+  /// Optional override  the queue view itself does NOT reach the
   /// service locator; the caller (chat page) constructs it already.
   final ThreadActionsGateway? gateway;
 
@@ -85,7 +85,7 @@ class StaffQueueView extends StatelessWidget {
             ),
           )
         else
-          // CHAT-INBOX-VIRTUALIZE mirror: lazy build — shrinkWrap keeps the
+          // CHAT-INBOX-VIRTUALIZE mirror: lazy build  shrinkWrap keeps the
           // bounded-height section inside the outer ListView, which stays
           // the pull-to-refresh scroll surface (drag test targets
           // byType(ListView).first).

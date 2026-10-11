@@ -12,7 +12,7 @@ import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'fakes.dart';
 
-/// sync-design.md §10 checklist, executed — not trusted:
+/// sync-design.md §10 checklist, executed  not trusted:
 /// 1. offline write → app close → online open → all `acked`, no dupes,
 ///    same idempotency keys (server dedupes resends).
 /// 2. crash mid-push (`syncing` orphans) → reopen → `pending` → `acked`.
@@ -22,7 +22,7 @@ import 'fakes.dart';
 /// Restart tests use a FILE database (memory dies with the connection —
 /// that would prove nothing about close/reopen).
 void main() {
-  group('§10 restart — file DB in systemTemp', () {
+  group('§10 restart  file DB in systemTemp', () {
     late Directory tmp;
     late String path;
     late CompanyConfig supplies;
@@ -96,11 +96,11 @@ void main() {
         expect(report.acked.length, 2);
         expect(report.failed, 0);
         expect(push.calls, 2);
-        // Same keys the offline writes generated — the server dedupes on these.
+        // Same keys the offline writes generated  the server dedupes on these.
         expect(seenKeys.toSet(), keysBefore);
         expect(await outbox.pendingCount(), 0);
 
-        // Second trigger pushes NOTHING — acked rows are never re-sent.
+        // Second trigger pushes NOTHING  acked rows are never re-sent.
         final again = await engine.runPush();
         expect(again.attempted, 0);
         expect(push.calls, 2);
@@ -146,7 +146,7 @@ void main() {
     );
   });
 
-  group('§10 pull resume — memory DB', () {
+  group('§10 pull resume  memory DB', () {
     late AppDatabase db;
     late CompanyConfig supplies;
     late OutboxService outbox;
@@ -184,7 +184,7 @@ void main() {
         Future<void> apply(List<Map<String, dynamic>> r) =>
             applyProductRecords(db, supplies, r);
 
-        // First run dies on page 2 — page 1 (2 records) is already committed.
+        // First run dies on page 2  page 1 (2 records) is already committed.
         await expectLater(
           pull.pullScope(scope: 'products', apply: apply, pageSize: 2),
           throwsA(isA<PullException>()),
@@ -213,7 +213,7 @@ void main() {
     );
   });
 
-  group('§10 isolation — memory DB', () {
+  group('§10 isolation  memory DB', () {
     late AppDatabase db;
     late CompanyConfig supplies;
     late CompanyConfig pack;
@@ -304,7 +304,7 @@ void main() {
 }
 
 /// Paged fake with real since/limit semantics + one kill switch: the second
-/// fetch throws (death mid-pull); later calls behave — the engine must resume
+/// fetch throws (death mid-pull); later calls behave  the engine must resume
 /// from the committed cursor.
 class _PagedPullTransport extends PullTransport {
   final List<Map<String, dynamic>> records;

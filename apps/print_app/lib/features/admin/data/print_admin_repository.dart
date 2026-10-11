@@ -2,7 +2,7 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:dio/dio.dart';
 
 /// One incoming quote request, exactly as stored in `print_quotes`
-/// (payload contract v1 — the 12 capture fields + reference/created_at).
+/// (payload contract v1  the 12 capture fields + reference/created_at).
 class PrintAdminQuote {
   final String reference;
   final String fromProduct;
@@ -39,7 +39,7 @@ class PrintAdminQuote {
   factory PrintAdminQuote.fromMap(Map<String, dynamic> m) {
     // Defensive parsing (pack precedent): PostgREST shapes drift (created_at
     // as ISO-8601). Never let a malformed row throw a raw TypeError into the
-    // UI — normalize here so callers only handle FormatException/DioException.
+    // UI  normalize here so callers only handle FormatException/DioException.
     int createdAtOf(Object? v) {
       if (v is num) return v.toInt();
       if (v is String) {
@@ -75,7 +75,7 @@ class PrintAdminQuote {
 
 /// No usable admin session (signed out, expired, or non-admin): the UI
 /// falls back to the login form. Identity is the Supabase user + the
-/// `print_quotes_admin_select` RLS policy — no shared secret exists.
+/// `print_quotes_admin_select` RLS policy  no shared secret exists.
 class PrintAdminUnauthorized implements Exception {
   const PrintAdminUnauthorized();
 }
@@ -92,17 +92,17 @@ class PrintAdminUnauthorized implements Exception {
 /// app-local 14-field model (the pack twin parses a genuinely different
 /// 17-field table contract).
 class PrintAdminRepository extends AdminQuotesRepository<PrintAdminQuote> {
-  /// Columns rendered by the admin console — exactly what [PrintAdminQuote]
+  /// Columns rendered by the admin console  exactly what [PrintAdminQuote]
   /// parses, nothing more.
   static const _columns =
       'reference,from_product,paper,size,custom_size,finish,quantity,'
       'first_name,last_name,company,email,phone,notes,created_at';
 
-  /// PostgREST page bound — [AdminQuotesRepository] owns the fetch.
+  /// PostgREST page bound  [AdminQuotesRepository] owns the fetch.
   static const defaultPageSize = AdminQuotesRepository.defaultPageSize;
 
   // (dio is app-defaulted and company is app-pinned in the explicit super
-  // call — super parameters cannot combine with a superinitializer, and
+  // call  super parameters cannot combine with a superinitializer, and
   // the fail-closed default Dio must resolve at CONSTRUCTION time.)
   // ignore: use_super_parameters
   PrintAdminRepository({

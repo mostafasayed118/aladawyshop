@@ -9,7 +9,7 @@ import 'package:go_router/go_router.dart';
 /// easeOutCubic curve driving BOTH the fade and the 3% up slide.
 ///
 /// R4-MOTION (reduced motion): when [MediaQuery.disableAnimations] is set,
-/// the slide is dropped and only the fade runs — fades aid comprehension,
+/// the slide is dropped and only the fade runs  fades aid comprehension,
 /// positional motion is what triggers discomfort.
 CustomTransitionPage<void> pushTransition(GoRouterState state, Widget child) =>
     CustomTransitionPage<void>(

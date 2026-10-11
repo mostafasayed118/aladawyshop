@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// The COMPOSER's send status (N-1 rename — was ChatSendStatus, which
+/// The COMPOSER's send status (N-1 rename  was ChatSendStatus, which
 /// collided with the drift column enum of the same name in chat_tables.dart
 /// and forced an import alias). UI state only; the cached row's status
 /// remains the drift ChatSendStatus.

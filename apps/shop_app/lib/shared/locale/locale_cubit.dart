@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// CATALOG-UX round 4: the language choice persists per device — same
+/// CATALOG-UX round 4: the language choice persists per device  same
 /// fail-closed contract as the sort/tier stores (any storage failure falls
 /// back to the Arabic default, never throws).
 abstract class LocaleStore {
@@ -38,14 +38,14 @@ class SharedPrefsLocaleStore implements LocaleStore {
   }
 }
 
-/// CATALOG-UX round 4: drives MaterialApp's `locale` — [context.str] reads
+/// CATALOG-UX round 4: drives MaterialApp's `locale`  [context.str] reads
 /// `Localizations.localeOf`, so a flip rebuilds every screen (and flips RTL).
 class LocaleCubit extends Cubit<Locale> {
   LocaleCubit({this.store}) : super(const Locale('ar'));
 
   final LocaleStore? store;
 
-  /// Boot seed: the persisted choice (fire-and-forget — the shell paints in
+  /// Boot seed: the persisted choice (fire-and-forget  the shell paints in
   /// Arabic first, same one-frame policy as the sort/tier seeds).
   void seed() {
     unawaited(

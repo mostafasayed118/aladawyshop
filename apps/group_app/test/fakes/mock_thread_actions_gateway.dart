@@ -3,7 +3,7 @@ import 'package:group_app/features/chat/presentation/cubit/thread_actions_cubit.
 /// Test-only fake: simulates the network round-trip (300ms) and returns
 /// the VERDICTS QUEUED at construction, in order (default: always sent).
 /// The real gateway (SupabaseThreadActionsGateway) implements
-/// [ThreadActionsGateway] directly and is the queue view's default — the
+/// [ThreadActionsGateway] directly and is the queue view's default  the
 /// Mock drops in via the same gateway param in tests.
 class MockThreadActionsGateway implements ThreadActionsGateway {
   final List<ThreadActionsVerdict> verdicts;

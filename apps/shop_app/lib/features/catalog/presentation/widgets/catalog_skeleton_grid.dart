@@ -27,7 +27,7 @@ class _CatalogSkeletonGrid extends StatelessWidget {
   }
 }
 
-/// Placeholder card for the catalog skeleton pilot — plain containers only
+/// Placeholder card for the catalog skeleton pilot  plain containers only
 /// (no text, so nothing hardcoded); [AdawySkeleton] shades them while
 /// loading, and the surface color shows in tests with the gate disabled.
 class _CatalogSkeletonCard extends StatelessWidget {

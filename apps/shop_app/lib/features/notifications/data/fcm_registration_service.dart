@@ -7,7 +7,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 
 import 'fcm_token_transport.dart';
 
-/// FCM device registration (2C-2) — makes THIS device KNOWN to the server
+/// FCM device registration (2C-2)  makes THIS device KNOWN to the server
 /// via the 2C-1 RPCs; NO message handling here (2C-3 owns sending/UI).
 ///
 /// Lifecycle ownership mirrors `NotificationsRealtimeService`: [start] is
@@ -23,22 +23,22 @@ import 'fcm_token_transport.dart';
 /// constructed → `Firebase.initializeApp` never runs there.
 ///
 /// Final permission posture (2C-2 grant, disclosed): `requestPermission`
-/// with alert+badge+sound, `provisional: false` — no silent-push posture;
-/// the OS renders the dialog (no l10n keys — nothing in the app's widget
+/// with alert+badge+sound, `provisional: false`  no silent-push posture;
+/// the OS renders the dialog (no l10n keys  nothing in the app's widget
 /// tree). A device whose permission is NOT `authorized` registers NOTHING:
 /// 2C-3 would otherwise target a device that cannot display the message.
 ///
-/// Token secrecy: tokens/JWTs are never logged — diagnostics are codes +
+/// Token secrecy: tokens/JWTs are never logged  diagnostics are codes +
 /// transport status text only (`FcmTokenTransportException` carries the
 /// status/type, never the payload).
 class FcmRegistrationService {
   final FcmTokenTransport transport;
 
-  /// `ShopAuthUid.hasSupabaseSession` — the SAME tear-off injection style as
+  /// `ShopAuthUid.hasSupabaseSession`  the SAME tear-off injection style as
   /// the notifications stack (functions, never the storage object).
   final Future<bool> Function() hasSupabaseSession;
 
-  /// `ShopAuthUid.memberJwt` — resolved fresh at every register (a refresh
+  /// `ShopAuthUid.memberJwt`  resolved fresh at every register (a refresh
   /// re-arms with the CURRENT session's JWT).
   final Future<String?> Function() resolveToken;
 
@@ -53,7 +53,7 @@ class FcmRegistrationService {
   StreamSubscription<String>? _refreshSub;
 
   /// The last token we registered (unregister needs it after sign-out) and
-  /// the JWT that registered it — the sign-out path's storage is ALREADY
+  /// the JWT that registered it  the sign-out path's storage is ALREADY
   /// cleared when we learn about it (AuthCubit.logout clears before
   /// emitting), so the captured JWT is the only auth the unregister RPC can
   /// ride; valid until its own expiry, silent no-op beyond.
@@ -72,7 +72,7 @@ class FcmRegistrationService {
   Future<void> start() async {
     if (_active || _disposed) return;
     // 2C-2 grant is Android-only (iOS deferred; desktop has no firebase
-    // implementation — the guard also keeps a stray Windows call a no-op).
+    // implementation  the guard also keeps a stray Windows call a no-op).
     if (!Platform.isAndroid) return;
     _active = true;
     try {
@@ -86,7 +86,7 @@ class FcmRegistrationService {
       if (settings.authorizationStatus != AuthorizationStatus.authorized) {
         AdawyLog.info(
           'code=shop.fcm.permission_not_authorized '
-          'status=${settings.authorizationStatus.name} — device not registered',
+          'status=${settings.authorizationStatus.name}  device not registered',
           context: 'shop.fcm_registration',
         );
         return;
@@ -94,7 +94,7 @@ class FcmRegistrationService {
       final token = await FirebaseMessaging.instance.getToken();
       if (token == null || token.isEmpty) {
         AdawyLog.warning(
-          'code=shop.fcm.token_null — getToken returned empty; '
+          'code=shop.fcm.token_null  getToken returned empty; '
           'device not registered',
           context: 'shop.fcm_registration',
         );
@@ -109,7 +109,7 @@ class FcmRegistrationService {
       // Init/permission/token failures: the device simply stays unknown to
       // the server; the next session acquire retries (start is re-entered).
       AdawyLog.error(
-        'code=shop.fcm.start_failed err=${e.runtimeType} — device not '
+        'code=shop.fcm.start_failed err=${e.runtimeType}  device not '
         'registered (retry on next session acquire)',
         context: 'shop.fcm_registration',
       );
@@ -117,7 +117,7 @@ class FcmRegistrationService {
   }
 
   /// Sign-out / teardown: drop the refresh subscription, best-effort
-  /// unregister (own-row delete rides the captured JWT — see the field doc)
+  /// unregister (own-row delete rides the captured JWT  see the field doc)
   /// and delete the local token. Restart-safe: [start] works again after.
   Future<void> stop() async {
     if (!_active || _disposed) return;
@@ -138,7 +138,7 @@ class FcmRegistrationService {
       // token re-registering on a later sign-in is the 2C-1 upsert (new
       // user_id). Logged by code only.
       AdawyLog.warning(
-        'code=shop.fcm.unregister_failed err=${e.runtimeType} — '
+        'code=shop.fcm.unregister_failed err=${e.runtimeType}  '
         'row self-heals on the next register (token upsert)',
         context: 'shop.fcm_registration',
       );
@@ -172,13 +172,13 @@ class FcmRegistrationService {
       // Session evaporated between the guard and here (logout race) —
       // registering would write an ownerless row; skip silently.
       AdawyLog.info(
-        'code=shop.fcm.no_jwt_at_register — registration skipped',
+        'code=shop.fcm.no_jwt_at_register  registration skipped',
         context: 'shop.fcm_registration',
       );
       return;
     }
     _registeredJwt = jwt;
-    // 2C-4 per-device tray-title language: device locale decides — any
+    // 2C-4 per-device tray-title language: device locale decides  any
     // 'ar*' system locale registers 'ar', everything else 'en'.
     final deviceLocale =
         Platform.localeName.toLowerCase().startsWith('ar') ? 'ar' : 'en';
@@ -193,7 +193,7 @@ class FcmRegistrationService {
       );
     } catch (e) {
       AdawyLog.warning(
-        'code=shop.fcm.register_failed err=${e.runtimeType} — '
+        'code=shop.fcm.register_failed err=${e.runtimeType}  '
         'device stays unknown; the refresh stream retries',
         context: 'shop.fcm_registration',
       );

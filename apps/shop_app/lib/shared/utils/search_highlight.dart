@@ -1,7 +1,7 @@
 // CATALOG-UX round 2 (2026-10-03): Arabic-aware search matching + the
 // on-card highlight range.
 //
-// Matching used to be a raw `contains` over the display haystack — a user
+// Matching used to be a raw `contains` over the display haystack  a user
 // typing 'اكياس' without the hamza never matched 'أكياس', and diacritics in
 // a name hid it from every query. [normalizeSearchText] folds the common
 // Arabic spelling variants; [matchRange] maps a match found in the
@@ -25,13 +25,13 @@ int _fold(int ch) {
   return ch;
 }
 
-/// The normalized search form of [text] — fold Arabic variants, drop
+/// The normalized search form of [text]  fold Arabic variants, drop
 /// tashkeel/tatweel, lowercase Latin. Idempotent.
 String normalizeSearchText(String text) {
   final out = StringBuffer();
   for (final ch in text.runes) {
     if (ch >= 0xD800 && ch <= 0xDFFF) {
-      // Surrogate half — pass through (folding is BMP-only).
+      // Surrogate half  pass through (folding is BMP-only).
       out.writeCharCode(ch);
       continue;
     }

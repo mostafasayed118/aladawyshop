@@ -1,4 +1,4 @@
-# ARCHITECTURE — Adawy Flutter Monorepo Workspace Map
+# ARCHITECTURE  Adawy Flutter Monorepo Workspace Map
 
 Purpose: Define the workspace layout, app anatomy, DI/routing/shell conventions, and governance pointers in one page.
 

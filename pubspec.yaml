@@ -1,5 +1,5 @@
 name: adawy_monorepo
-description: Adawy Group monorepo — 10 apps + shared packages. Workspace root, not published.
+description: Adawy Group monorepo  10 apps + shared packages. Workspace root, not published.
 publish_to: none
 
 environment:
@@ -33,7 +33,7 @@ melos:
       description: Drift + build_runner codegen (.g.dart files are committed).
     check:sql:
       run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_function_drift.ps1
-      description: Drift gate — the newest migration definition of each protected RPC must keep the canonical invariants (supabase/functions/_sql/canonical/).
+      description: Drift gate  the newest migration definition of each protected RPC must keep the canonical invariants (supabase/functions/_sql/canonical/).
 dependencies:
   get_it: ^9.3.0
   path_provider: ^2.1.6

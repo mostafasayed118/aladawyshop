@@ -18,9 +18,9 @@ import 'shared/routing/router.dart';
 import 'shared/theme/shop_identity_theme.dart';
 import 'shared/theme/theme_cubit.dart';
 
-/// SHOP-W4A identity gate — OPT-IN via --dart-define=SHOP_IDENTITY=true.
+/// SHOP-W4A identity gate  OPT-IN via --dart-define=SHOP_IDENTITY=true.
 /// Precedent: PACK_USE_REMOTE_API. Swapping MaterialApp's theme restyles
-/// EVERY screen at once — too wide for one gated session with frozen tests —
+/// EVERY screen at once  too wide for one gated session with frozen tests —
 /// so the website identity ships as shop-owned code (shared/theme/) that
 /// stock builds never execute: compile-time const, default false → today's
 /// AppTheme path byte-identical. W4b flips screens one by one.
@@ -29,10 +29,10 @@ const bool shopIdentity = bool.fromEnvironment(
   defaultValue: true,
 );
 
-/// 2C-2 session-triggered start — resolves the FCM service ONLY behind a
+/// 2C-2 session-triggered start  resolves the FCM service ONLY behind a
 /// real Supabase session: false (demo gate / signed out) and a THROWN
 /// storage read (flutter tests have no platform channels) both return
-/// before `sl<FcmRegistrationService>()` is ever resolved — the service is
+/// before `sl<FcmRegistrationService>()` is ever resolved  the service is
 /// never constructed, so no firebase channel is touched there.
 Future<void> startFcmRegistration() async {
   try {
@@ -48,7 +48,7 @@ Future<void> startFcmRegistration() async {
   }
 }
 
-/// 2C-2 sign-out trigger — best-effort unregister; on a never-started
+/// 2C-2 sign-out trigger  best-effort unregister; on a never-started
 /// service this is a no-op (stop() checks `_active` before anything).
 Future<void> stopFcmRegistration() async {
   try {
@@ -58,10 +58,10 @@ Future<void> stopFcmRegistration() async {
   }
 }
 
-/// SENTRY-S2a: user context = {id: auth uid, data: {company_id}} — ZERO PII
+/// SENTRY-S2a: user context = {id: auth uid, data: {company_id}}  ZERO PII
 /// beyond the opaque ids (never email/phone/name). Set on every
 /// `authenticated` emit (gate success / passkey / boot restore), cleared on
-/// the signed-out one. Observability side-channel — must never break the
+/// the signed-out one. Observability side-channel  must never break the
 /// auth flow (same belt-and-braces as startFcmRegistration above); the uid
 /// decodes offline from the session JWT (ShopAuthUid), never the network.
 Future<void> _syncSentryUser() async {
@@ -76,15 +76,15 @@ Future<void> _syncSentryUser() async {
 }
 
 /// CQ-08: the T13 demo-controls flag never landed (no DemoControlsScope in
-/// the tree) — dead `_ar` + stale ignore deleted.
-/// CATALOG-UX round 4: the real language switcher lives here — LocaleCubit
+/// the tree)  dead `_ar` + stale ignore deleted.
+/// CATALOG-UX round 4: the real language switcher lives here  LocaleCubit
 /// drives MaterialApp's `locale` (context.str follows Localizations), and the
 /// choice persists per device via the shared-prefs store.
 class ShopApp extends StatelessWidget {
   const ShopApp({super.key, this.onboardingPending = false});
 
   /// ONBOARDING-S2c: the boot decision made in main() BEFORE the router
-  /// exists (splash's cold-entry predicate + stored seen-version) — default
+  /// exists (splash's cold-entry predicate + stored seen-version)  default
   /// false keeps every direct construction (widget tests included)
   /// byte-identical.
   final bool onboardingPending;
@@ -92,11 +92,11 @@ class ShopApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      // AUTH-CYCLE G1: boot session restore — fire-and-forget (the cubit is
+      // AUTH-CYCLE G1: boot session restore  fire-and-forget (the cubit is
       // emitted-to, never awaited; the router gate consumes the result in the
       // next task). ONE call site; group/pack/print get restore later.
       // AUTH-CYCLE Task C: the create ALSO points the interceptor's
-      // session-dead callback at THIS cubit — a dead refresh session cleared
+      // session-dead callback at THIS cubit  a dead refresh session cleared
       // storage already, so restore() re-reads the empty store and emits the
       // final signed-out state; the G1 redirect lands /login and the FCM
       // listener below stops on the `initial` emit.
@@ -118,12 +118,12 @@ class ShopApp extends StatelessWidget {
             clearAdawySentryUser();
           }
         },
-        // NOTIF N-UI: the notifications cubit lives ABOVE the router — the
+        // NOTIF N-UI: the notifications cubit lives ABOVE the router  the
         // pushed /notifications center is OUTSIDE the shell subtree, so a
         // shell-level provider could not serve it; one app-run instance
         // serves both the tab bells and the center (BlocProvider closes it on
         // dispose). load() on create: cache-first, silent no-op while signed
-        // out (no token → zero fetch, realtime never starts — the N-DATA
+        // out (no token → zero fetch, realtime never starts  the N-DATA
         // gate); the center's on-open load() is the post-login catch-up.
         // 2C-2 boot start rides this same create: ONE time at boot —
         // registers when a session already exists (warm restart); a
@@ -138,7 +138,7 @@ class ShopApp extends StatelessWidget {
             child: BlocBuilder<LocaleCubit, Locale>(
               builder: (context, locale) => BlocProvider(
                 // SHOP-D1: the tri-state theme mode (system/light/dark,
-                // persisted) — provided next to the LocaleCubit; the only
+                // persisted)  provided next to the LocaleCubit; the only
                 // writer is the identity account hub's switcher, so the
                 // flag-OFF build stays on the implicit system mode
                 // (byte-identical).
@@ -148,12 +148,12 @@ class ShopApp extends StatelessWidget {
                     title: 'AlAdawy Shop',
                     debugShowCheckedModeBanner: false,
                     // CATALOG-UX round 3: the boot draft-restore snackbar
-                    // shows through this root scope — it fires from the
+                    // shows through this root scope  it fires from the
                     // router before any page mounts.
                     scaffoldMessengerKey: rootScaffoldMessengerKey,
                     // SHOP-W4A: flag ON → the website identity theme
                     // (shop-owned ShopTheme.build, isArabic follows the
-                    // live locale) wrapped in ShopSurface.paper — exactly
+                    // live locale) wrapped in ShopSurface.paper  exactly
                     // the handoff's usage comment. Flag OFF (default) →
                     // today's AppTheme, byte-identical.
                     theme: shopIdentity
@@ -161,7 +161,7 @@ class ShopApp extends StatelessWidget {
                         : AppTheme.light(),
                     // SHOP-D1: flag ON → the identity's dark face is
                     // ShopTheme.buildDark (the handoff's own Field column);
-                    // it activates ONLY when the mode resolves dark — the
+                    // it activates ONLY when the mode resolves dark  the
                     // light render is today's, byte-identical. Flag OFF
                     // keeps today's AppTheme.dark().
                     darkTheme: shopIdentity
@@ -173,7 +173,7 @@ class ShopApp extends StatelessWidget {
                     // SHOP-SPLASH-B: flag ON → the identity surface hosts
                     // the pre-warm boot overlay (the splash plays ABOVE the
                     // booting app; no route, no navigation). Flag OFF
-                    // (default) → the builder stays null — today's boot,
+                    // (default) → the builder stays null  today's boot,
                     // byte-identical.
                     builder: shopIdentity
                         ? (context, child) => _SplashPrewarmHost(child: child!)
@@ -200,7 +200,7 @@ class ShopApp extends StatelessWidget {
   }
 }
 
-/// SHOP-SPLASH-B: the Ink Pass splash as a PRE-WARM BOOT OVERLAY — home/login
+/// SHOP-SPLASH-B: the Ink Pass splash as a PRE-WARM BOOT OVERLAY  home/login
 /// builds naturally BENEATH it while it plays, and it fades away over the
 /// already-live surface (no navigation anywhere; the router is back to its
 /// pre-splash form). The visibility seed is a COLD-START constant: the
@@ -218,7 +218,7 @@ class _SplashPrewarmHost extends StatefulWidget {
 
 class _SplashPrewarmHostState extends State<_SplashPrewarmHost> {
   // Cold-start constant: the initializer runs ONCE on first read (state
-  // init) and is never recomputed — only flipped off by the completion
+  // init) and is never recomputed  only flipped off by the completion
   // callback below.
   late bool _splashVisible = splashForColdEntry(
     PlatformDispatcher.instance.defaultRouteName,

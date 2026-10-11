@@ -11,7 +11,7 @@ class ContactSuccess extends ContactResult {
 }
 
 class ContactFailure extends ContactResult {
-  /// Generic bilingual message (via appErrorMessage) — safe for the UI.
+  /// Generic bilingual message (via appErrorMessage)  safe for the UI.
   /// The original cause goes to the log, never here.
   final String? detail;
   const ContactFailure([this.detail]);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sync Outbox — Push and Pull Sequence</title>
+<title>Sync Outbox  Push and Pull Sequence</title>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:true});</script>
 <style>
@@ -32,7 +32,7 @@ footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid va
 <body>
 <div class="wrap">
 <a class="back" href="index.html">Back to gallery</a>
-<h1>Sync Outbox — Push and Pull</h1>
+<h1>Sync Outbox  Push and Pull</h1>
 <p class="sub">Trigger-driven push with idempotency keys and terminal-failed handling, plus since-window pull with composite cursor.</p>
 <div class="howread"><h2>How to read</h2><ol><li>Time flows downward; red notes mark the primary submit path.</li><li>Boxes are participants; arrows are verified method calls.</li><li>Failed is terminal until the user retries; pull pages on since plus sinceId.</li></ol></div>
 <div class="legend"><h2>Legend</h2><ul><li>Solid participants: verified classes and functions.</li><li>Red notes: primary path (submit to ack).</li><li>No UNCONFIRMED flows in this diagram.</li></ul></div>

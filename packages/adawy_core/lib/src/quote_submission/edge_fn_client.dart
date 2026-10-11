@@ -15,10 +15,10 @@ import '../security/secure_storage_service.dart';
 /// payload validation and the table insert happen server-side.
 ///
 /// Auth is sent PER-REQUEST (`Authorization: Bearer <anon>`) so the client
-/// works with any Dio — including the shared [DioFactory] instance from DI
+/// works with any Dio  including the shared [DioFactory] instance from DI
 /// (which carries apikey/company/retry interceptors).
 class EdgeFnClient {
-  /// [config] defaults to `SupabaseConfig.resolve()` — fail-closed
+  /// [config] defaults to `SupabaseConfig.resolve()`  fail-closed
   /// (CORE-HARDEN C1): composing without the SUPABASE_URL /
   /// SUPABASE_ANON_KEY dart-defines throws a StateError instead of pointing
   /// at an empty host. Tests inject a config explicitly.
@@ -58,7 +58,7 @@ class EdgeFnClient {
   /// POSTs [payload] and returns [responseKey] from the 2xx JSON body.
   ///
   /// Throws on any transport/HTTP/validation failure (DioException) and with
-  /// a [FormatException] when the body lacks a usable [responseKey] — the
+  /// a [FormatException] when the body lacks a usable [responseKey]  the
   /// feature repositories map every throw to their own failure type.
   Future<String> submit(
     Map<String, dynamic> payload, {

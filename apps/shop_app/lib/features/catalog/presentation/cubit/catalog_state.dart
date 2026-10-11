@@ -6,11 +6,11 @@ import 'package:shop_app/shared/data/pricing.dart';
 enum CatalogStatus { initial, loading, ready, failure }
 
 /// CATALOG-UX (2026-10-03): shelf sort. All orders are LOCAL recomputes over
-/// the loaded rows (like filter/tier) — switching never reloads.
+/// the loaded rows (like filter/tier)  switching never reloads.
 enum CatalogSort { defaultOrder, priceAsc, priceDesc, bestSellers }
 
 /// Catalog state. Filtering/search/tier-switch are LOCAL recomputes over the
-/// loaded rows — the repository is hit once per [load] (instant toggle, no
+/// loaded rows  the repository is hit once per [load] (instant toggle, no
 /// reload). `category == ''` means all (label via `str.all`, never hardcoded).
 class CatalogState extends Equatable {
   final CatalogStatus status;
@@ -40,7 +40,7 @@ class CatalogState extends Equatable {
   PriceStrategy get strategy =>
       wholesale ? WholesaleStrategy() : RetailStrategy();
 
-  /// TASK 34-P6: standard state contract — copyWith for every shop cubit
+  /// TASK 34-P6: standard state contract  copyWith for every shop cubit
   /// state (failure rides `status`, as before).
   CatalogState copyWith({
     CatalogStatus? status,

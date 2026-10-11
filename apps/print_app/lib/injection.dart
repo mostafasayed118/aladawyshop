@@ -12,16 +12,16 @@ import 'features/notifications/presentation/cubit/print_notifications_cubit.dart
 final sl = GetIt.instance;
 
 /// Opt into the real backend with `--dart-define=PRINT_USE_REMOTE_API=true`;
-/// the default stays the demo mock. The choice lives here only — cubits and
+/// the default stays the demo mock. The choice lives here only  cubits and
 /// screens never change. Mirrors pack_app's quote wiring; the remote
 /// repository rides the shared core seam (PRINT-BACKEND-SEAM).
 ///
-/// The shared prologue lives in `initCoreDI` (CORE-BOOTSTRAP B2) — this file
+/// The shared prologue lives in `initCoreDI` (CORE-BOOTSTRAP B2)  this file
 /// only registers its result into the app locator and keeps print-owned
 /// feature registrations. Backend configuration arrives ONLY via
-/// `--dart-define` (`SupabaseConfig.resolve()` — no defaults, fails closed
+/// `--dart-define` (`SupabaseConfig.resolve()`  no defaults, fails closed
 /// at boot); tests pass [supabaseOverride] the same way shop passes its
-/// `supabaseOverride` (shop_app SHOP-PROD 3cdb007 — mirrors `dbOverride`).
+/// `supabaseOverride` (shop_app SHOP-PROD 3cdb007  mirrors `dbOverride`).
 const _useRemoteApi = bool.fromEnvironment('PRINT_USE_REMOTE_API');
 
 Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
@@ -41,7 +41,7 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
   );
   // The admin console (pack Task 5.7 pattern) ALWAYS needs the live backend
   // + a Supabase Auth admin account: there is no mock admin. Row access is
-  // the print_quotes_admin_select RLS policy — the client carries no secret.
+  // the print_quotes_admin_select RLS policy  the client carries no secret.
   sl.registerLazySingleton<SupabaseAuthClient>(
     () => SupabaseAuthClient(
       dio: sl<Dio>(),
@@ -66,7 +66,7 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
       tokenProvider: () => sl<PrintAdminAuth>().accessToken(),
     ),
   );
-  // NOTIF 2B-3: the live-read admin notification inbox — ONE repository
+  // NOTIF 2B-3: the live-read admin notification inbox  ONE repository
   // (house PostgREST shape, own /rest/v1 Dio mirroring the admin repo
   // above) + ONE cubit lazily shared by the About bell and the pushed
   // /notifications center via BlocProvider.value (a get_it lazySingleton

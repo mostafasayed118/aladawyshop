@@ -1,6 +1,6 @@
-# Adawy Monorepo — Responsive Standard
+# Adawy Monorepo  Responsive Standard
 
-> APPROVED (2026-09-30) — this is the binding standard for every screen in
+> APPROVED (2026-09-30)  this is the binding standard for every screen in
 > every app in the workspace (pack_app fully migrated; shop_app starts with
 > the catalog grid quick win). New screens MUST follow it; edits to existing
 > screens must not regress it.
@@ -11,7 +11,7 @@
 |---------|-----------|-------------------------------------------------------------|
 | mobile  | `< 600`   | phone portrait + small landscape; the default design        |
 | tablet  | `600–1023`| portrait AND landscape (landscape 1080 is still tablet)     |
-| desktop | `>= 1024` | includes ultra-wide — see the wide cap below                |
+| desktop | `>= 1024` | includes ultra-wide  see the wide cap below                |
 | wide    | `>= 1440` | NOT a new layout: a content-width cap only                  |
 
 `wide` is deliberately NOT a fourth layout. The only thing it is allowed to
@@ -51,18 +51,18 @@ catalog grid 2/3/4 columns in shop's `catalog_page_test.dart`).
 
 ### Two hard-won lessons baked into the widgets
 
-1. `SliverLayoutBuilder`, NOT `LayoutBuilder`, around a `SliverGrid` — a
+1. `SliverLayoutBuilder`, NOT `LayoutBuilder`, around a `SliverGrid`  a
    sliver must stay a sliver inside the viewport; `crossAxisExtent` is the
    local width.
-2. Flutter 3.49's default widget-test surface is **800×600 logical** — that
+2. Flutter 3.49's default widget-test surface is **800×600 logical**  that
    is the TABLET band. Screens with tablet layouts therefore get exercised
    by every plain home/sweep test; keep them overflow-proof (e.g. grid-card
    image blocks are `Flexible`, not fixed-aspect-only, so shorter cells
-   squeeze the photo instead of overflowing the text — google_fonts is NOT
+   squeeze the photo instead of overflowing the text  google_fonts is NOT
    bundled in tests, AHEM block glyphs are the worst case and the layout
    must survive them).
 
-## 3. Per-screen migration map (pack_app — DONE, shop_app partial)
+## 3. Per-screen migration map (pack_app  DONE, shop_app partial)
 
 | Screen            | mobile            | tablet                       | desktop / wide                                  |
 |-------------------|-------------------|------------------------------|--------------------------------------------------|
@@ -80,7 +80,7 @@ they are document-shaped and gain nothing from multi-pane.
 ## 4. Rules for new screens
 
 1. Design mobile first, then declare the tablet/desktop variants with the
-   helpers above — never `MediaQuery.of(context).size.width` inline ifs.
+   helpers above  never `MediaQuery.of(context).size.width` inline ifs.
 2. Every structural branch keyed on `WindowSize`; every column count keyed
    on local width.
 3. Grid cells must be squeeze-proof: flexible imagery, ellipsized text —

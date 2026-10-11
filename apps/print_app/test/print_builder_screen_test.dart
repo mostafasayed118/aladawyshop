@@ -33,7 +33,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    // GOTCHA: a ticker starts counting at its FIRST frame — the pump right
+    // GOTCHA: a ticker starts counting at its FIRST frame  the pump right
     // after a tap only starts the page animation (t=0). Every animated
     // transition needs a second pump to actually advance past its duration.
     Future<void> pickAndNext(WidgetTester tester, String label) async {
@@ -148,7 +148,7 @@ void main() {
     ) async {
       await pumpBuilder(tester);
       await pickAndNext(tester, 'كوشيه 300جم');
-      // Custom reveals the free-text follow-up — gate stays closed.
+      // Custom reveals the free-text follow-up  gate stays closed.
       await tester.tap(find.text('مقاس مخصوص'));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text(str.printCustomSizeLabel), findsOneWidget);
@@ -209,7 +209,7 @@ void main() {
       await fillContact(tester);
       await submitAndAwait(tester);
 
-      // The home label also sits on the nav bar — scope to the TextButton.
+      // The home label also sits on the nav bar  scope to the TextButton.
       await tester.tap(find.widgetWithText(TextButton, str.printSuccessHome));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
@@ -224,7 +224,7 @@ void main() {
       // never re-apply the ?from param (draft preservation is intentional).
       // 430 (approved mobile width): the detail page's shared AdawySpecCard
       // value Text is unflexed (adawy_ui) and AHEM test fonts push it 0.3px
-      // past 390 — real Cairo fits; flagged to PM, banned file here.
+      // past 390  real Cairo fits; flagged to PM, banned file here.
       tester.view.physicalSize = const Size(1290, 6300);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);

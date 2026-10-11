@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Auth Flow — Server Grant plus Device Layers</title>
+<title>Auth Flow  Server Grant plus Device Layers</title>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:true});</script>
 <style>
@@ -33,7 +33,7 @@ footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid va
 <body>
 <div class="wrap">
 <a class="back" href="index.html">Back to gallery</a>
-<h1>Auth Flow — Server Grant plus Device Layers</h1>
+<h1>Auth Flow  Server Grant plus Device Layers</h1>
 <p class="sub">Password grant and session restore on the server side; OTP, pattern, biometric and passkeys on the device side.</p>
 <div class="boundary"><b>Auth boundary:</b> everything above the line is <b>server authentication</b> (Supabase password grant + session restore). Everything below is <b>device privacy / screen-lock</b>, not server authentication. Genuine 2FA needs Supabase MFA, flagged as follow-up.</div>
 <div class="howread"><h2>How to read</h2><ol><li>Red path is login to OTP to pattern to biometric to home.</li><li>The boundary box separates server auth from device layers.</li><li>Admin RLS path reads company rows with the member JWT, never a PIN.</li></ol></div>

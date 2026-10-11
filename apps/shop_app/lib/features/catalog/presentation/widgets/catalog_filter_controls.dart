@@ -33,8 +33,8 @@ class _CatalogFilterPanel extends StatelessWidget {
   // ── SHOP-W4B4: website-identity filter panel (SHOP_IDENTITY=true only) ──
   // §9-06 sheet anatomy: a rule-label eyebrow (1 px line above, mono 11/600,
   // inkFaint) heading the category group. Only the PANEL placement carries
-  // it (drawer/sidebar) — the mobile inline row is the page-owned compact
-  // toolbar. Same BlocBuilder/state/callbacks — pixels only.
+  // it (drawer/sidebar)  the mobile inline row is the page-owned compact
+  // toolbar. Same BlocBuilder/state/callbacks  pixels only.
   Widget _buildIdentity(BuildContext context) {
     final c = ShopSurface.of(context);
     final isAr = Directionality.of(context) == TextDirection.rtl;
@@ -86,9 +86,9 @@ class _CatalogFilterPanel extends StatelessWidget {
 }
 
 /// The 6 category chips ('' = all), horizontal scroll, 48px tall row.
-/// CATALOG-UX round 2: each chip carries its product count — the shopper
+/// CATALOG-UX round 2: each chip carries its product count  the shopper
 /// sees the shelf size before picking.
-/// R3 a11y: padded tap targets — the chips resolve to a 48dp hit box
+/// R3 a11y: padded tap targets  the chips resolve to a 48dp hit box
 /// (the M3 default ~32px chip read as a sub-44px target).
 class _CategoryChips extends StatelessWidget {
   final List<String> categories;
@@ -97,7 +97,7 @@ class _CategoryChips extends StatelessWidget {
   final ValueChanged<String> onPick;
 
   /// UX2: false = the mobile inline 48px horizontal row; true = the
-  /// drawer/sidebar placement — the same chips reflow as a vertical Wrap
+  /// drawer/sidebar placement  the same chips reflow as a vertical Wrap
   /// inside the narrow panel (pack precedent _FiltersPanel(inPanel:)).
   final bool inPanel;
 
@@ -133,7 +133,7 @@ class _CategoryChips extends StatelessWidget {
     if (_shopIdentity) return _identityChip(context, key, label);
     final sel = selected == key;
     return Padding(
-      // UX2: the panel's Wrap spaces the chips itself — the inline row's
+      // UX2: the panel's Wrap spaces the chips itself  the inline row's
       // physical trailing pad would double the gap there.
       padding: inPanel ? EdgeInsets.zero : const EdgeInsets.only(right: 8),
       child: ChoiceChip(
@@ -154,7 +154,7 @@ class _CategoryChips extends StatelessWidget {
   // §8 option chip: square, 1 px line border, 12 px inkMuted label; selected
   // = solid red (signal) with white (signalInk) text + check. 16×8 label
   // padding per the handoff box anatomy. Same ChoiceChip type, same
-  // 'name (count)' label and onPick callback — pixels only.
+  // 'name (count)' label and onPick callback  pixels only.
   Widget _identityChip(BuildContext context, String key, String label) {
     final c = ShopSurface.of(context);
     final isAr = Directionality.of(context) == TextDirection.rtl;
@@ -191,7 +191,7 @@ class _CategoryChips extends StatelessWidget {
   }
 }
 
-/// CATALOG-UX: the shelf sort — a compact menu anchored to the current
+/// CATALOG-UX: the shelf sort  a compact menu anchored to the current
 /// choice (check marks it). Picking recomputes locally via [onPick] and
 /// resets paging; the menu closes on selection.
 class _SortBar extends StatelessWidget {
@@ -241,7 +241,7 @@ class _SortBar extends StatelessWidget {
   // ── SHOP-W4B4: website-identity sort (SHOP_IDENTITY=true only) ──────────
   // §9-05 toolbar sort select: muted body 14/500 label + 18 sort icon;
   // menu items body 14 ink, the picked one check-tinted signal red. Same
-  // MenuAnchor, same items, same onPick — pixels only.
+  // MenuAnchor, same items, same onPick  pixels only.
   Widget _buildIdentity(BuildContext context, AppStrings str) {
     final c = ShopSurface.of(context);
     final isAr = Directionality.of(context) == TextDirection.rtl;

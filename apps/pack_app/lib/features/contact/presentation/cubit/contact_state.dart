@@ -27,7 +27,7 @@ class ContactState extends Equatable {
 
   bool get isDone => submittedRef != null;
 
-  /// Gate for the submit button — same reachability bar as the wizard's
+  /// Gate for the submit button  same reachability bar as the wizard's
   /// contact step (canProceed step 8 in BagBuilderState).
   bool get canSubmit =>
       message.name.trim().isNotEmpty &&

@@ -10,7 +10,7 @@ import '../../../../shared/widgets/async_status_view.dart';
 import '../../../notifications/presentation/widgets/notifications_bell.dart';
 import '../cubit/companies_cubit.dart';
 
-/// Companies tab — the published ecosystem directory. Structural cap =
+/// Companies tab  the published ecosystem directory. Structural cap =
 /// AdawyContentWidth; the grid is a LOCAL decision (SliverLayoutBuilder +
 /// adawyGridDelegate, 2/3/4 per the RESPONSIVE_STANDARD). Detail opens with
 /// context.push (HARD RULE 3).
@@ -116,7 +116,7 @@ class _CompanyGridCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Squeeze-proof per RESPONSIVE_STANDARD rule 3: the imagery is
-          // Flexible — shorter cells squeeze the photo, never overflow.
+          // Flexible  shorter cells squeeze the photo, never overflow.
           Flexible(
             child: Center(child: _CompanyArt(company: company)),
           ),
@@ -156,7 +156,7 @@ class _CompanyGridCard extends StatelessWidget {
 }
 
 /// Bundled image when the company has one, themed icon otherwise
-/// (offline-first — no network fetch anywhere in this app).
+/// (offline-first  no network fetch anywhere in this app).
 class _CompanyArt extends StatelessWidget {
   final CompanyInfo company;
 
@@ -173,7 +173,7 @@ class _CompanyArt extends StatelessWidget {
       builder: (context, constraints) => Image.asset(
         asset,
         fit: BoxFit.contain,
-        // Decode at display size (cell width × DPR) — the bundled 600×600
+        // Decode at display size (cell width × DPR)  the bundled 600×600
         // webp masters decode full-size otherwise (PERF1 P-2).
         cacheWidth: _cacheWidth(context, constraints.maxWidth),
         errorBuilder: (_, _, _) =>
@@ -183,7 +183,7 @@ class _CompanyArt extends StatelessWidget {
   }
 
   /// Decode budget: layout width × DPR, clamped to the bundled masters'
-  /// native 600px (house pattern — catalog product_card.dart).
+  /// native 600px (house pattern  catalog product_card.dart).
   int _cacheWidth(BuildContext context, double width) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     if (!width.isFinite || !dpr.isFinite || dpr <= 0) return 600;

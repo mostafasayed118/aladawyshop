@@ -1,6 +1,6 @@
 import 'app_strings.dart';
 
-/// Print-app strings (apps/print_app) — PRINT-R1.
+/// Print-app strings (apps/print_app)  PRINT-R1.
 ///
 /// Owned by the print session: print-specific getters live here as an
 /// extension so `app_strings.dart` stays shared-app neutral (PM ownership
@@ -18,26 +18,26 @@ extension PrintStrings on AppStrings {
   String get printErrEmail =>
       isAr ? 'اكتب بريد إلكتروني صحيح' : 'Enter a valid email';
   String get printErrPhone => isAr
-      ? 'اكتب رقم موبايل صحيح — ٦ أرقام على الأقل'
-      : 'Enter a valid phone — at least 6 digits';
+      ? 'اكتب رقم موبايل صحيح  ٦ أرقام على الأقل'
+      : 'Enter a valid phone  at least 6 digits';
 
   // ── Print PRINT-BACKEND-SEAM: stable failure-code copy (PM rulings 2+3).
-  // `server` keeps the legacy printSubmitError fallback — no fourth getter.
+  // `server` keeps the legacy printSubmitError fallback  no fourth getter.
   String get printSubmitNetwork => isAr
-      ? 'مشكلة في الاتصال — اتأكد من النت وجرب تاني'
-      : 'Connection problem — check your network and try again';
+      ? 'مشكلة في الاتصال  اتأكد من النت وجرب تاني'
+      : 'Connection problem  check your network and try again';
   String get printSubmitRateLimited => isAr
-      ? 'في محاولات كتير من الجهاز ده — استنى شوية وجرب تاني'
-      : 'Too many attempts from this device — wait a moment and try again';
+      ? 'في محاولات كتير من الجهاز ده  استنى شوية وجرب تاني'
+      : 'Too many attempts from this device  wait a moment and try again';
   String get printSubmitRejected => isAr
-      ? 'الطلب اتأخر أو اترفض — راجع البيانات وجرب تاني'
-      : 'The request was rejected — review the details and try again';
+      ? 'الطلب اتأخر أو اترفض  راجع البيانات وجرب تاني'
+      : 'The request was rejected  review the details and try again';
 
   // ── L10N-SPLIT: the inline sections below moved here VERBATIM from app_strings.dart
   // (zero text change; same ownership contract, append-only). ──
 
   // ── print_app (PRINT phase 1-2, append-only) ──
-  // Aladawy Print — company app 3 (print business line). All getters are
+  // Aladawy Print  company app 3 (print business line). All getters are
   // print*-prefixed; existing getters above are never renamed or reordered
   // (byte-safety lesson).
   String get printAppName => isAr ? 'الأدوي برنت' : 'Aladawy Print';
@@ -48,25 +48,25 @@ extension PrintStrings on AppStrings {
   String get printHomeHeroTitle =>
       isAr ? 'من الملف للمطبوع' : 'From file to finished print';
   String get printHomeHeroSub => isAr
-      ? 'أوفست وديجيتال ولافتات تحت سقف واحد — جودة مطبعية بتشوفها في كل نسخة.'
-      : 'Offset, digital and signage under one roof — press-grade quality in every copy.';
+      ? 'أوفست وديجيتال ولافتات تحت سقف واحد  جودة مطبعية بتشوفها في كل نسخة.'
+      : 'Offset, digital and signage under one roof  press-grade quality in every copy.';
   String get printViewCatalog =>
       isAr ? 'استعرض الكتالوج' : 'Browse the catalog';
   String get printProductsSection => isAr ? 'الأكثر طلبًا' : 'Most requested';
   String get printFooterTagline => isAr
-      ? 'جزء من مجموعة الأدوي — ستوديو · باك · برنت.'
-      : 'Part of the Adawy Group — Studio · Pack · Print.';
+      ? 'جزء من مجموعة الأدوي  ستوديو · باك · برنت.'
+      : 'Part of the Adawy Group  Studio · Pack · Print.';
   String get printBuilderSoon => isAr
-      ? 'معالج عرض السعر تحت الإنشاء — استعرض الكتالوج واطلب من صفحة المنتج.'
-      : 'The quote wizard is under construction — browse the catalog and order from a product page.';
+      ? 'معالج عرض السعر تحت الإنشاء  استعرض الكتالوج واطلب من صفحة المنتج.'
+      : 'The quote wizard is under construction  browse the catalog and order from a product page.';
   String get printAboutStoryTitle => isAr ? 'قصتنا' : 'Our story';
   String get printAboutStoryP1 => isAr
-      ? 'مطبعة الأدوي شغالة مع الشركات والمطاعم والمتاجر من أكتر من عشرين سنة — من الكارت الشخصي للّافتة الكبيرة على الواجهة.'
-      : 'The Adawy press has served companies, restaurants and stores for over twenty years — from a business card to the big sign on the facade.';
+      ? 'مطبعة الأدوي شغالة مع الشركات والمطاعم والمتاجر من أكتر من عشرين سنة  من الكارت الشخصي للّافتة الكبيرة على الواجهة.'
+      : 'The Adawy press has served companies, restaurants and stores for over twenty years  from a business card to the big sign on the facade.';
   String get printAboutVisionLabel => isAr ? 'رؤيتنا' : 'Our vision';
   String get printAboutVision => isAr
-      ? 'نكون المطبعة اللي بتستشارك قبل ما تطبع — خامة صح، مقاس صح، وسعر بلا مفاجآت.'
-      : 'To be the press that consults before it prints — the right stock, the right size, and a price with no surprises.';
+      ? 'نكون المطبعة اللي بتستشارك قبل ما تطبع  خامة صح، مقاس صح، وسعر بلا مفاجآت.'
+      : 'To be the press that consults before it prints  the right stock, the right size, and a price with no surprises.';
 
   // ── print_app catalog (PRINT phase 3, append-only) ──
   String get printSearchHint => isAr ? 'دوّر على منتج…' : 'Search products…';
@@ -87,7 +87,7 @@ extension PrintStrings on AppStrings {
   // ── print_app quote wizard (PRINT-WIZARD, append-only) ──
   // 5 steps: paper → size → finish → quantity → merged contact. Reuses the
   // existing printCtaQuote / printSpec* getters above. Success copy is
-  // deliberately NEUTRAL — nothing implies a human received the request.
+  // deliberately NEUTRAL  nothing implies a human received the request.
   String get printStepPaper => isAr ? 'الورقة' : 'Paper';
   String get printStepPaperSub => isAr
       ? 'اختار الخامة المناسبة لطباعتك'
@@ -112,11 +112,11 @@ extension PrintStrings on AppStrings {
   String get printSubmitCta => isAr ? 'إرسال الطلب' : 'Submit request';
   String get printSubmitting => isAr ? 'جاري الإرسال…' : 'Sending…';
   String get printSubmitError =>
-      isAr ? 'تعذر الإرسال — جرب تاني' : 'Could not send — please try again';
+      isAr ? 'تعذر الإرسال  جرب تاني' : 'Could not send  please try again';
   String get printSummaryTitle => isAr ? 'ملخص الطلب' : 'Request summary';
   String get printSummaryEmpty => isAr
-      ? 'لسه مفيش اختيارات — ابدأ من أول خطوة'
-      : 'Nothing selected yet — start at step one';
+      ? 'لسه مفيش اختيارات  ابدأ من أول خطوة'
+      : 'Nothing selected yet  start at step one';
   String get printBuilderFrom => isAr ? 'مستوحى من' : 'Based on';
   String get printCustomSizeLabel =>
       isAr ? 'اكتب المقاس المطلوب' : 'Describe your size';
@@ -153,7 +153,7 @@ extension PrintStrings on AppStrings {
   String get printAdminColDate => isAr ? 'التاريخ' : 'Date';
   String get printAdminColProduct => isAr ? 'المنتج' : 'Product';
   String get printAdminLoadError =>
-      isAr ? 'تعذر التحميل — جرب تاني' : 'Failed to load — try again';
+      isAr ? 'تعذر التحميل  جرب تاني' : 'Failed to load  try again';
   String get printAdminDetails => isAr ? 'تفاصيل الطلب' : 'Request details';
   String get printAdminSpecSection => isAr ? 'المواصفات' : 'Spec';
   String get printAdminContactSection => isAr ? 'بيانات التواصل' : 'Contact';
@@ -163,7 +163,7 @@ extension PrintStrings on AppStrings {
   String get printAdminNoProduct =>
       isAr ? 'بدون منتج محدد' : 'No product linked';
 
-  // ── NOTIF 2B-0 (2026-10-06): notification center — mirrors the shop
+  // ── NOTIF 2B-0 (2026-10-06): notification center  mirrors the shop
   // wording (print-admin voice). AppBar title + empty state + mark-all CTA;
   // the quote_submitted row title is print's producer type.
   String get printNotifications => isAr ? 'الإشعارات' : 'Notifications';
@@ -183,7 +183,7 @@ extension PrintStrings on AppStrings {
           ),
           (
             'حدد مواصفاتك',
-            'خامات وورق وكميات — وعرض السعر يتكتب قدامك.',
+            'خامات وورق وكميات  وعرض السعر يتكتب قدامك.',
           ),
           (
             'طلب منظّم من الأول',
@@ -197,7 +197,7 @@ extension PrintStrings on AppStrings {
           ),
           (
             'Specify your job',
-            'Materials, paper, quantities — the quote writes itself.',
+            'Materials, paper, quantities  the quote writes itself.',
           ),
           (
             'An ordered job from day one',

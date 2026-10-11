@@ -22,7 +22,7 @@ import 'test_supabase_config.dart';
 /// the real GetIt graph (smoke-test style, no network).
 ///
 /// Channel-mock lesson (see group_smoke_test): in a widget test the real
-/// flutter_secure_storage channel never completes under FakeAsync — mock it
+/// flutter_secure_storage channel never completes under FakeAsync  mock it
 /// or bootstrap() hangs forever.
 class _FakeGateway implements ChatAuthGateway {
   final ChatIdentity? restoreResult;
@@ -99,7 +99,7 @@ void main() {
     );
   }
 
-  // AdawyBottomNav renders the label only on the ACTIVE capsule — tap by
+  // AdawyBottomNav renders the label only on the ACTIVE capsule  tap by
   // the destination's icon, scoped to the bar.
   Finder chatTab() => find.descendant(
     of: find.byType(AdawyBottomNav),
@@ -116,7 +116,7 @@ void main() {
 
     await tester.pumpWidget(const GroupApp());
     await tester.pump(const Duration(milliseconds: 1800));
-    // AR is the default — flip to EN so finders use EN strings.
+    // AR is the default  flip to EN so finders use EN strings.
     await tester.tap(find.text('EN'));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 100));
@@ -140,7 +140,7 @@ void main() {
     // Login page form is on screen (email + password fields).
     expect(find.byType(TextField), findsNWidgets(2));
 
-    // Fill + submit (pump before tap — stale-closure lesson).
+    // Fill + submit (pump before tap  stale-closure lesson).
     await tester.enterText(find.byType(TextField).first, 'customer@test.dev');
     await tester.enterText(find.byType(TextField).last, 'secret123');
     await tester.pump();
@@ -193,9 +193,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
 
-    // The S-7 code renders localized — the gateway's diagnostic token and
+    // The S-7 code renders localized  the gateway's diagnostic token and
     // any raw failure text never reach the screen.
-    expect(find.text('Wrong email or password — try again'), findsOneWidget);
+    expect(find.text('Wrong email or password  try again'), findsOneWidget);
     expect(find.text('auth.invalid_credentials'), findsNothing);
   });
 
@@ -218,7 +218,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 200));
 
-    // Signed-in view (no sheet — the tap handler sees signedIn).
+    // Signed-in view (no sheet  the tap handler sees signedIn).
     expect(find.byType(BottomSheet), findsNothing);
     expect(find.text('Mustafa'), findsOneWidget);
 

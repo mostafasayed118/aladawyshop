@@ -5,16 +5,16 @@ import 'package:go_router/go_router.dart';
 
 import '../cubit/notifications_cubit.dart';
 
-/// NOTIF 2B-1: the app-bar notifications bell — ONE shared widget the three
+/// NOTIF 2B-1: the app-bar notifications bell  ONE shared widget the three
 /// tab pages (home/companies/chat) drop into their [AdawyAppBar] actions
-/// (the shop mirror's ruling — the shell itself has no AppBar, so the
+/// (the shop mirror's ruling  the shell itself has no AppBar, so the
 /// single IMPLEMENTATION point is this file, not a single insertion point).
 /// Tap pushes /notifications.
 ///
-/// Rebuild-isolation: the [BlocBuilder] scopes to the bell only — the page
+/// Rebuild-isolation: the [BlocBuilder] scopes to the bell only  the page
 /// around it never rebuilds on unread ticks (NAV N3 lesson). Unread state:
 /// filled icon + the error pill (EXACT mirror of AdawyBottomNav's badge
-/// shape — PositionedDirectional over a Stack, 99+ cap, scheme.error pill —
+/// shape  PositionedDirectional over a Stack, 99+ cap, scheme.error pill —
 /// mirrored locally; NO kit edits). Read state: outline icon, no badge.
 class NotificationsBell extends StatelessWidget {
   const NotificationsBell({super.key});

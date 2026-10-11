@@ -8,7 +8,7 @@ import 'package:uuid/uuid.dart';
 
 import 'app_database.dart';
 
-/// REAL catalog — the 53 products of aladawyshop.com (JSON-LD 2026-09-29,
+/// REAL catalog  the 53 products of aladawyshop.com (JSON-LD 2026-09-29,
 /// owner consent), now a reviewed artifact in `assets/seed/products.json`
 /// (SEED-JSON): store code, both prices, unit, Arabic description, order
 /// floor (min_qty + multiples), bundled webp path, provenance source_url
@@ -17,7 +17,7 @@ import 'app_database.dart';
 /// website shape, pricingShape → retailOnly; never silently re-priced to
 /// retail). Website-parity mappings ride as CODE maps next to
 /// [productCategoryCodeByName] (app_database.dart): category_code →
-/// website slug + Arabic unit → website key — loader-validated below.
+/// website slug + Arabic unit → website key  loader-validated below.
 /// `options` (colour/size/scent, price-independent) is carried in the JSON
 /// since the same parity round; storage/wiring lands with schema v15.
 /// Parity: test/shop_db_test.dart.
@@ -53,7 +53,7 @@ typedef _SeedRow = ({
   String imagePath,
   String sourceUrl,
 
-  /// Website product options (colour/size/scent — README §12.4,
+  /// Website product options (colour/size/scent  README §12.4,
   /// price-independent): [{key, ar, en}] straight from the handoff shape.
   /// NULL = the product carries none (absent/empty `options` in the JSON).
   /// Storage: encoded to the canonical JSON TEXT of products.options_json
@@ -61,7 +61,7 @@ typedef _SeedRow = ({
   List<Map<String, String>>? options,
 });
 
-/// W3-DATA: options parse — strict per-entry field checks (every option
+/// W3-DATA: options parse  strict per-entry field checks (every option
 /// needs non-empty key/ar/en strings; duplicate keys are a data bug, fail
 /// loud). Absent or empty list → NULL (no options).
 List<Map<String, String>>? _parseOptions(String code, dynamic raw) {
@@ -92,7 +92,7 @@ List<Map<String, String>>? _parseOptions(String code, dynamic raw) {
   return parsed;
 }
 
-/// STRICT parse: a missing/empty field throws — never seed half-empty.
+/// STRICT parse: a missing/empty field throws  never seed half-empty.
 _SeedRow _parseRow(Map<String, dynamic> j) {
   T req<T>(String key) {
     final v = j[key];
@@ -112,7 +112,7 @@ _SeedRow _parseRow(Map<String, dynamic> j) {
     categoryCode: req<String>('category_code'),
     retail: req<num>('retail').toDouble(),
 
-    // W3-DATA: nullable on purpose — the website's retail-only products
+    // W3-DATA: nullable on purpose  the website's retail-only products
     // carry NO wholesale tier (absent/null stays null; a present value must
     // still be a number, strict as ever).
     wholesale: j['wholesale'] == null
@@ -131,9 +131,9 @@ _SeedRow _parseRow(Map<String, dynamic> j) {
 }
 
 /// Reads the catalog: production/testWidgets via the asset bundle; plain
-/// `test()` harnesses (no binding — rootBundle throws) read the file from
+/// `test()` harnesses (no binding  rootBundle throws) read the file from
 /// the package root. `cache: false`: a cache entry populated outside the
-/// test zone (setUpAll) hangs testWidgets' post-body check — read fresh.
+/// test zone (setUpAll) hangs testWidgets' post-body check  read fresh.
 Future<String> _readSeedJson() async {
   const asset = 'assets/seed/products.json';
   try {
@@ -143,7 +143,7 @@ Future<String> _readSeedJson() async {
   }
 }
 
-/// Loads + validates the bundled catalog — FAILS LOUD on any drift from the
+/// Loads + validates the bundled catalog  FAILS LOUD on any drift from the
 /// reviewed artifact: wrong count, unknown category, or a category_code that
 /// no longer matches [productCategoryCodeByName] (TINT-CODE v12 truth).
 Future<List<_SeedRow>> _loadSeedProducts() async {

@@ -1,6 +1,6 @@
 part of '../pages/product_detail_page.dart';
 
-/// CATALOG-UX round 4: the loading skeleton — verbatim from the old builder's
+/// CATALOG-UX round 4: the loading skeleton  verbatim from the old builder's
 /// wait branch (photo block + title + price card recipe).
 class _DetailSkeleton extends StatelessWidget {
   final String title;
@@ -49,7 +49,7 @@ class _DetailSkeleton extends StatelessWidget {
   }
 }
 
-/// TASK 34-S16: unknown store code — the old body rendered only the
+/// TASK 34-S16: unknown store code  the old body rendered only the
 /// raw code string: not localized, no way back. The CTA pops to the
 /// catalog the page was pushed from; go('/home') covers the
 /// deep-link case where the stack is empty.
@@ -130,7 +130,7 @@ class _DetailLoaded extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // SHOP-W4B2: identity branch first — flag OFF falls through to today's
+    // SHOP-W4B2: identity branch first  flag OFF falls through to today's
     // scaffold untouched (byte-identical rendering). The identity page owns
     // its scaffold + the page-local tier/option state (see [_IdentityPage]).
     if (_shopIdentity) {
@@ -149,7 +149,7 @@ class _DetailLoaded extends StatelessWidget {
     return Scaffold(
       appBar: AdawyAppBar(
         title: context.str.productName(p.nameAr, p.nameEn),
-        // CATALOG-UX round 2: the salesman's forward — the OS share
+        // CATALOG-UX round 2: the salesman's forward  the OS share
         // sheet carries the item as text (name + code + retail price).
         actions: [
           IconButton(
@@ -159,7 +159,7 @@ class _DetailLoaded extends StatelessWidget {
           ),
         ],
       ),
-      // UX1b: the scroll body caps at 1440 on wide — Scaffold, AppBar and
+      // UX1b: the scroll body caps at 1440 on wide  Scaffold, AppBar and
       // the pinned bottomNavigationBar CTA stay full-width by design.
       body: AdawyContentWidth(
         child: ListView(
@@ -173,14 +173,14 @@ class _DetailLoaded extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             _DetailPriceCard(p: p, accent: accent, cheaper: cheaper),
             const SizedBox(height: AppSpacing.md),
-            // CATALOG-UX round 2: same-category shelf — one hop deeper
+            // CATALOG-UX round 2: same-category shelf  one hop deeper
             // without a new search; hidden when the item is alone in its
             // category (or the deep-link repo hit failed).
             _RelatedShelf(related: related, accent: accent),
           ],
         ),
       ),
-      // CATALOG-UX round 3: the add bar is PINNED — stepper + CTA ride
+      // CATALOG-UX round 3: the add bar is PINNED  stepper + CTA ride
       // bottomNavigationBar so they stay reachable while the description
       // and related shelf scroll. Compact stepper (qty over unit) so the
       // AHEM test font never squeezes the CTA label into overflow.
@@ -196,7 +196,7 @@ class _DetailLoaded extends StatelessWidget {
   }
 }
 
-/// The photo + name + badges + description card — verbatim from the old
+/// The photo + name + badges + description card  verbatim from the old
 /// builder's first GlassCard (hero recipe, tap-to-zoom, badges, description).
 class _DetailHeaderCard extends StatelessWidget {
   final Product p;
@@ -219,12 +219,12 @@ class _DetailHeaderCard extends StatelessWidget {
       highlight: true,
       child: Column(
         children: [
-          // CATALOG-UX: the photo earns the hero treatment — square,
+          // CATALOG-UX: the photo earns the hero treatment  square,
           // same recipe as the shelf card, capped at 420 so a
           // tablet/desktop window doesn't render a giant poster;
           // the Hero flight lands on a real hero, not a thumbnail.
           // R3: the Hero wraps ONLY the image (tag scheme
-          // 'shop-product-<code>', see ProductCard.heroTag) — the
+          // 'shop-product-<code>', see ProductCard.heroTag)  the
           // tap/pinch wrappers stay outside the flight.
           Center(
             child: ConstrainedBox(
@@ -235,7 +235,7 @@ class _DetailHeaderCard extends StatelessWidget {
                 // (3x, no pan at scale 1 so the page scroll
                 // keeps winning vertical drags).
                 // CATALOG-UX round 6: a TAP opens the fullscreen
-                // viewer — pinch on a 300px square is fiddly;
+                // viewer  pinch on a 300px square is fiddly;
                 // the real inspection happens full-screen.
                 child: GestureDetector(
                   onTap: onOpenViewer,
@@ -264,7 +264,7 @@ class _DetailHeaderCard extends StatelessWidget {
                             ),
                             child: Icon(
                               // SHOP-CLIENT micro-fix: token, not
-                              // Colors.white (hard rule 2) — the
+                              // Colors.white (hard rule 2)  the
                               // gradient is scheme roles.
                               Icons.inventory_2_rounded,
                               color: scheme.onPrimary,
@@ -323,7 +323,7 @@ class _DetailHeaderCard extends StatelessWidget {
               ],
             ),
           ],
-          // CATALOG-UX: the D1 description finally renders — the
+          // CATALOG-UX: the D1 description finally renders  the
           // DB carries the site's own Arabic copy; start-aligned
           // (long centered body text reads badly in RTL).
           if ((p.description ?? '').isNotEmpty) ...[
@@ -353,7 +353,7 @@ class _DetailHeaderCard extends StatelessWidget {
 // ── SHOP-W4B2: identity pinned add bar (SHOP_IDENTITY=true only) ──────────
 
 /// The §8 QUANTITY step, PINNED: 56 px stepper (hairline box, mono 18
-/// number ≥80 wide, circle-outline icons — test pins catalog_page_test
+/// number ≥80 wide, circle-outline icons  test pins catalog_page_test
 /// :490-495) + MOQ hint + add CTA. Floors ride the page State callbacks
 /// (same math as the flag-off bar); the CTA must stay hittable while
 /// scrolled to the shelf (catalog_page_test:520). Save is DISABLED on
@@ -380,7 +380,7 @@ class _IdentityBottomBar extends StatelessWidget {
     final str = context.str;
     final c = ShopSurface.of(context);
     final isAr = Directionality.of(context) == TextDirection.rtl;
-    // The flag-off in-cart hint (same cubit read, identity styling) — watch
+    // The flag-off in-cart hint (same cubit read, identity styling)  watch
     // keeps the bar rebuilding on cart changes like the flag-off BlocBuilder.
     final inCart = context
         .watch<CartCubit>()
@@ -447,7 +447,7 @@ class _IdentityBottomBar extends StatelessWidget {
                 ],
               ),
             ),
-            // MOQ hint — the EXACT flag-off expression, exactly once.
+            // MOQ hint  the EXACT flag-off expression, exactly once.
             if (p.minQty > 1 || p.qtyMultiple > 1)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -462,7 +462,7 @@ class _IdentityBottomBar extends StatelessWidget {
               children: [
                 Expanded(
                   child: FilledButton.icon(
-                    // §8: arrow CTA, mirrored for RTL — arrow_forward always
+                    // §8: arrow CTA, mirrored for RTL  arrow_forward always
                     // (a literal back-arrow here would collide with the
                     // app-bar back icon in byIcon finders).
                     icon: Transform.flip(

@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 import 'adawy_scaffold.dart';
 
 /// Shared app root for the Adawy apps (TASK APP-SHELL): apps/pack_app and
-/// apps/group_app carried identical ~70-line app.dart clones — DemoControls
+/// apps/group_app carried identical ~70-line app.dart clones  DemoControls
 /// state (AR/EN + theme cycle) wrapped around MaterialApp.router. This widget
 /// is that clone, word for word; an app keeps only its task-switcher title
 /// and its router factory. Behavior is unchanged: Arabic-first, fresh router
@@ -14,7 +14,7 @@ import 'adawy_scaffold.dart';
 /// instances/widget tests), theme cycle system -> light -> dark, demo
 /// controls exposed to the app bar via [DemoControlsScope].
 class AdawyAppShell extends StatefulWidget {
-  /// Task-switcher title only (outside Localizations) — in-app strings all
+  /// Task-switcher title only (outside Localizations)  in-app strings all
   /// flow through context.str per HARD RULE 1.
   final String title;
 

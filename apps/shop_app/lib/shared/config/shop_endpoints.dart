@@ -16,7 +16,7 @@ class ShopEndpoints {
   /// PostgREST path for the pull RPC (`get_products_for_company`).
   final String rpcPath;
 
-  /// PostgREST table path for the quotes pull (TASK QUOTES-PULL — no read
+  /// PostgREST table path for the quotes pull (TASK QUOTES-PULL  no read
   /// RPC exists; RLS `quotes_read`/`quotes_owner_read` is the gate).
   final String quotesPath;
 

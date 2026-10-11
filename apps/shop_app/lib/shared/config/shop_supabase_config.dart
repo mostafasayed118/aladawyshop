@@ -1,7 +1,7 @@
 import 'package:adawy_core/adawy_core.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 
-/// Build-time Supabase composition for shop_app — APP-LOCAL define parsing.
+/// Build-time Supabase composition for shop_app  APP-LOCAL define parsing.
 ///
 /// shop_app does NOT use `SupabaseConfig.fromEnvironment` (adawy_core):
 /// that seam carries committed project defaults, which is demo-value
@@ -11,11 +11,11 @@ import 'package:flutter/foundation.dart' show kReleaseMode;
 /// No defaults here. A binary built without the defines FAILS CLOSED:
 /// [resolve] throws at composition time, so release boots crash loudly
 /// instead of silently pointing at a placeholder. Debug uses the same
-/// rule — dev ergonomics come from the documented command:
+/// rule  dev ergonomics come from the documented command:
 ///
 ///   flutter run --dart-define-from-file=.env
 ///
-/// (see `.env.example`; the real `.env` is gitignored — never commit it).
+/// (see `.env.example`; the real `.env` is gitignored  never commit it).
 class ShopSupabaseConfig {
   static SupabaseConfig resolve() {
     const url = String.fromEnvironment('SUPABASE_URL');
@@ -28,7 +28,7 @@ class ShopSupabaseConfig {
         'shop_app composed WITHOUT backend configuration ($where): '
         'missing SUPABASE_URL / SUPABASE_ANON_KEY dart-defines. '
         'Build/run with --dart-define-from-file=.env '
-        '(template: .env.example). Failing closed — no demo fallback.',
+        '(template: .env.example). Failing closed  no demo fallback.',
       );
     }
     return SupabaseConfig(url: url, anonKey: anonKey);

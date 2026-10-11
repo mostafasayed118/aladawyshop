@@ -1,7 +1,7 @@
 /// Fixed tenant identity for one company app.
 ///
 /// Injected once at startup (e.g. `CompanyConfig('supplies')` in shop_app).
-/// Never read from remote config, env, or user input — the app binary IS the
+/// Never read from remote config, env, or user input  the app binary IS the
 /// tenant. Validation rejects anything that is not a lowercase slug so a typo
 /// fails fast at startup instead of leaking as a 403 at sync time.
 class CompanyConfig {

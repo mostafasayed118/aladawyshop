@@ -27,7 +27,7 @@ class BagBuilderState extends Equatable {
 
   bool get isDone => submittedRef != null;
 
-  /// Gate for the Next button — every step states its own requirement
+  /// Gate for the Next button  every step states its own requirement
   /// (extras are optional; contact needs a name and a reachable address).
   bool get canProceed => switch (step) {
     0 => spec.layers != null,

@@ -2,7 +2,7 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// CORE-SERVER batch: coupon validation + discount-aware totals — pure
+/// CORE-SERVER batch: coupon validation + discount-aware totals  pure
 /// gates mirroring the server contract (token charset [A-Za-z0-9_-]{1,64},
 /// expiry inclusive-at-instant, discount capped at the gross).
 void main() {
@@ -107,7 +107,7 @@ void main() {
   });
 
   group('computeTotals', () {
-    test('no coupon — total = subtotal + fee, discount 0', () {
+    test('no coupon  total = subtotal + fee, discount 0', () {
       final t = computeTotals(subtotal: 100, deliveryFee: 15);
       expect(t.discount, 0);
       expect(t.total, 115);
@@ -131,7 +131,7 @@ void main() {
     });
 
     test(
-      'coupon larger than the gross caps at the gross — total 0, never negative',
+      'coupon larger than the gross caps at the gross  total 0, never negative',
       () {
         final t = computeTotals(
           subtotal: 30,
@@ -142,7 +142,7 @@ void main() {
       },
     );
 
-    test('cap covers the fee too — discount never inverts the net', () {
+    test('cap covers the fee too  discount never inverts the net', () {
       final t = computeTotals(
         subtotal: 30,
         deliveryFee: 20,
@@ -152,7 +152,7 @@ void main() {
       expect(t.total, 0);
     });
 
-    test('zero subtotal with fee — coupon eats the fee first', () {
+    test('zero subtotal with fee  coupon eats the fee first', () {
       final t = computeTotals(
         subtotal: 0,
         deliveryFee: 20,

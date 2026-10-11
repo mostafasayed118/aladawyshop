@@ -1,6 +1,6 @@
 part of '../pages/quote_page.dart';
 
-/// Verbatim extract of the quote page's empty-cart state (S-15 G5) — no
+/// Verbatim extract of the quote page's empty-cart state (S-15 G5)  no
 /// behavior change. The last submit error (vanish-strip message etc.) stays
 /// visible above the empty copy.
 class _QuoteEmptyState extends StatelessWidget {

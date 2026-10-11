@@ -6,7 +6,7 @@ import '../../data/print_quote_repository.dart';
 
 /// One wizard state: current step (0..4), the spec being built and the
 /// submit outcome. The step machine is ID-KEYED over [printOptionGroups]
-/// (paper → size → finish → quantity → merged contact) — behavior keys on
+/// (paper → size → finish → quantity → merged contact)  behavior keys on
 /// the group id, never on a raw index, so reordering or inserting groups
 /// (the future extraction seed) touches data, not logic.
 class PrintQuoteState extends Equatable {
@@ -33,14 +33,14 @@ class PrintQuoteState extends Equatable {
   /// Total wizard steps: the option groups + the merged contact step.
   static int get stepCount => printOptionGroups.length + 1;
 
-  /// Id of the step at [step] — the contact step trails the data-driven
+  /// Id of the step at [step]  the contact step trails the data-driven
   /// groups.
   static String stepIdAt(int step) =>
       step < printOptionGroups.length ? printOptionGroups[step].id : 'contact';
 
   String get _stepId => stepIdAt(step);
 
-  /// Per-contact-field validity — the SAME rules [canProceed] gates on,
+  /// Per-contact-field validity  the SAME rules [canProceed] gates on,
   /// exposed so the UI can flag a field the user just left (validate on
   /// leave, PRINT-R1). Unknown/optional fields are trivially valid.
   bool contactFieldValid(String field) => switch (field) {
@@ -57,7 +57,7 @@ class PrintQuoteState extends Equatable {
       spec.size != 'custom' ||
       (spec.customSizeText?.trim().isNotEmpty ?? false);
 
-  /// Gate for the Next button — every step states its own requirement,
+  /// Gate for the Next button  every step states its own requirement,
   /// composed from the per-field rules above.
   bool get canProceed => switch (_stepId) {
     'paper' => spec.paper != null,

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../shared/domain/print_models.dart';
 import '../cubit/print_quote_cubit.dart';
 
-/// Option-group steps (paper/size/finish/quantity) — single-select grid of
+/// Option-group steps (paper/size/finish/quantity)  single-select grid of
 /// option cards, data-driven over [PrintOptionGroup.options].
 class PrintChoiceStep extends StatelessWidget {
   final List<PrintOption> options;
@@ -37,7 +37,7 @@ class PrintChoiceStep extends StatelessWidget {
   }
 }
 
-/// Merged contact step — name + email + phone, optional company, optional
+/// Merged contact step  name + email + phone, optional company, optional
 /// notes (no separate about step). The phone field is explicitly LTR so
 /// digits read correctly in the RTL locale. Required fields validate on
 /// FOCUS-LOSS (PRINT-R1): typing stays quiet, leaving an invalid field
@@ -112,7 +112,7 @@ class PrintContactStep extends StatelessWidget {
 }
 
 /// PRINT-R1: field validation fires on focus-loss. The error shows only
-/// after the user LEFT the field while it was invalid — typing never
+/// after the user LEFT the field while it was invalid  typing never
 /// surfaces errors, and once raised the error clears live as soon as the
 /// value becomes valid (rebuild re-reads [valid]). [valid] carries the
 /// caller's per-field rule; this widget owns only the timing.

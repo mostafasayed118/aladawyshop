@@ -9,11 +9,11 @@ import 'quote_export_headers.dart';
 import 'quote_export_row.dart';
 import 'xlsx_writer.dart';
 
-/// Exports ALL incoming admin quotes (no filters — MVP) into a single xlsx
+/// Exports ALL incoming admin quotes (no filters  MVP) into a single xlsx
 /// sheet. An empty quote list is a SUCCESS producing a headers-only file,
 /// never a failure.
 ///
-/// PACK-GROUP-VERIFY: the fetch carries an EXPLICIT [exportRowCap] — the
+/// PACK-GROUP-VERIFY: the fetch carries an EXPLICIT [exportRowCap]  the
 /// repository default (100) silently truncated the sheet. The cap is the
 /// documented bounded-ALL contract of this MVP export.
 class ExportQuotesUseCase {

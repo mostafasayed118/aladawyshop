@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>App Anatomy — shop_app Layers</title>
+<title>App Anatomy  shop_app Layers</title>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:true});</script>
 <style>
@@ -32,7 +32,7 @@ footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid va
 <body>
 <div class="wrap">
 <a class="back" href="index.html">Back to gallery</a>
-<h1>App Anatomy — shop_app Layers</h1>
+<h1>App Anatomy  shop_app Layers</h1>
 <p class="sub">Boot order and layer ownership: main, app, injection, shared, data, features, packages.</p>
 <div class="howread"><h2>How to read</h2><ol><li>Top-down is boot order: main calls initDI then runs ShopApp.</li><li>Each layer box names the packages it consumes.</li><li>Red edges mark the primary boot and data path.</li></ol></div>
 <div class="legend"><h2>Legend</h2><ul><li>Solid: verified files and registrations.</li><li>Red: primary boot path main to shell.</li><li>No dashed nodes: all layers verified, nothing planned.</li></ul></div>

@@ -13,7 +13,7 @@ import 'package:shop_app/shared/data/pricing.dart';
 
 /// D1/Path-A gate: the card carries the real bundled photo (correct asset
 /// path, downscaled decode) and degrades to the gradient-icon fallback when
-/// a path is missing — never a red error box.
+/// a path is missing  never a red error box.
 void main() {
   late AppDatabase db;
   late List<Product> all;
@@ -58,7 +58,7 @@ void main() {
     await t.pumpAndSettle();
 
     final img = t.widget<Image>(find.byType(Image));
-    // cacheWidth wraps the provider in ResizeImage — unwrap to the asset.
+    // cacheWidth wraps the provider in ResizeImage  unwrap to the asset.
     final provider = img.image;
     final asset = provider is ResizeImage
         ? provider.imageProvider as AssetImage
@@ -78,7 +78,7 @@ void main() {
     await t.pumpWidget(harness(broken));
     await t.pumpAndSettle();
 
-    // The gradient-icon fallback replaced the photo — no crash, no red box.
+    // The gradient-icon fallback replaced the photo  no crash, no red box.
     expect(find.byIcon(Icons.inventory_2_rounded), findsOneWidget);
     // The fallback chain keeps its Image widgets mounted (failed asset leg +
     // failed network leg), only the rendered leaf is the fallback.
@@ -87,10 +87,10 @@ void main() {
 
   // ── wholesale badge (T1: DERIVED flag, never a stored column) ──
   // The rule is strictly `<`: foil 363 carries NO wholesale tier on the
-  // website (handoff catalog.json: retail 60, retail-only — the old "60/60"
+  // website (handoff catalog.json: retail 60, retail-only  the old "60/60"
   // transcription was stale site data), so it must NOT carry the badge.
   // These tests pin that rule so a future "is not null" refactor fails loud.
-  group('isWholesaleItem — derived rule', () {
+  group('isWholesaleItem  derived rule', () {
     test('is true only when wholesale is strictly below retail', () {
       final tea = all.firstWhere((p) => p.code == '59'); // 30 / 28 on the shelf
       expect(tea.retailPrice, 30);
@@ -118,7 +118,7 @@ void main() {
     });
 
     // Parity guard against the real shelf (D1: 19 of 53). If a seed edit moves
-    // this number, the badge rule changed meaning — fail loudly, review, then
+    // this number, the badge rule changed meaning  fail loudly, review, then
     // update the seed doc comment in the same commit.
     test('exactly 19 of the 53 seeded items are wholesale items', () {
       expect(all.length, 53);

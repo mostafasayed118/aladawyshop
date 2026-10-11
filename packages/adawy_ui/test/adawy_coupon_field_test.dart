@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// CORE-SERVER batch gate: AdawyCouponField — label + apply hand-off
+/// CORE-SERVER batch gate: AdawyCouponField  label + apply hand-off
 /// (button, done action), caller-driven status line (invalid in the
 /// colorScheme error color, applied in primary), empty input never
 /// fires, disabled state, and AR locale.
@@ -69,7 +69,7 @@ void main() {
     final controller = TextEditingController(text: 'SAVE5');
     await t.pumpWidget(harness(field(controller)));
 
-    // The done action targets the FOCUSED editable — focus the field first.
+    // The done action targets the FOCUSED editable  focus the field first.
     await t.tap(find.byType(TextField));
     await t.pump();
     await t.testTextInput.receiveAction(TextInputAction.done);
@@ -120,7 +120,7 @@ void main() {
     await t.pumpWidget(harness(field(controller, enabled: false)));
 
     // Disabled = the apply IconButton is structurally off (IgnorePointer
-    // makes a tap a silent no-op — assert the cause, not the silence).
+    // makes a tap a silent no-op  assert the cause, not the silence).
     final apply = t.widget<IconButton>(find.byType(IconButton));
     expect(apply.onPressed, isNull);
     expect(codes, isEmpty);

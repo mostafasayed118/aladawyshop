@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../../shared/content/group_content_models.dart';
 
-/// By-the-numbers grid for the group's five pinned site stats — the shared
+/// By-the-numbers grid for the group's five pinned site stats  the shared
 /// adawy_ui `AdawyCountUpGrid` (W4 S-2 extraction of the pack pattern this
 /// app had copied verbatim). Column count is a LOCAL decision
-/// (LayoutBuilder + adawyGridDelegate — RESPONSIVE_STANDARD): 2 on mobile,
+/// (LayoutBuilder + adawyGridDelegate  RESPONSIVE_STANDARD): 2 on mobile,
 /// 3 on tablet, 5 on desktop.
 class GroupStatsGrid extends StatelessWidget {
   final List<GroupStat> stats;

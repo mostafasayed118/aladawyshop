@@ -1,6 +1,6 @@
 # print_app
 
-Adawy Print — company app 4 (tenant `company_id='print'`). Mock-only shell
+Adawy Print  company app 4 (tenant `company_id='print'`). Mock-only shell
 phase: the shared interceptor chain is wired (injection.dart), no remote
 repositories yet.
 
@@ -8,11 +8,11 @@ repositories yet.
 
 Since CORE-HARDEN C1 / APP-CONFIG-MIGRATE M3 there are NO committed backend
 defaults: the app boots ONLY with the `SUPABASE_URL` / `SUPABASE_ANON_KEY`
-dart-defines present — `SupabaseConfig.resolve()` throws a `StateError` at
+dart-defines present  `SupabaseConfig.resolve()` throws a `StateError` at
 composition otherwise (ALL modes, dev and release; proven by
 `test/injection_test.dart`).
 
-Copy `.env.example` to `.env` (gitignored — never commit values) and pass it
+Copy `.env.example` to `.env` (gitignored  never commit values) and pass it
 on EVERY run/build:
 
 ```powershell

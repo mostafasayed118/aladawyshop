@@ -1,4 +1,4 @@
-# PACKAGES — One Section Per Package (Responsibility, Exports, Multi-App Evidence, Deps, Tests)
+# PACKAGES  One Section Per Package (Responsibility, Exports, Multi-App Evidence, Deps, Tests)
 
 Purpose: State each shared package's responsibility, public surface, multi-app evidence, pinned deps, and test count.
 

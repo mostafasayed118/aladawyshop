@@ -1,6 +1,6 @@
 part of '../pages/catalog_page.dart';
 
-/// Instant retail/wholesale switch — the tier source for the whole app
+/// Instant retail/wholesale switch  the tier source for the whole app
 /// (quote page chips + totals follow it).
 class _TierSwitchCard extends StatelessWidget {
   final bool wholesale;

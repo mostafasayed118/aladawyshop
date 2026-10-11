@@ -2,19 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
-/// Impeccable Material3 themes — full type scale, component themes,
+/// Impeccable Material3 themes  full type scale, component themes,
 /// explicit contrast in both modes. No washed-out glass in light.
 class AppTheme {
   static const _radius = 20.0;
   static const _inputRadius = 14.0;
   static const _borderLight = Color(0xFFE2DCCB);
 
-  // NO explicit `height:` anywhere — 2026-10-06 device fix: the old
+  // NO explicit `height:` anywhere  2026-10-06 device fix: the old
   // compressed values (1.2–1.6) set line boxes SMALLER than Cairo's own
-  // glyph metrics (natural leading ≈ 1.88em — the font carries tall Arabic
+  // glyph metrics (natural leading ≈ 1.88em  the font carries tall Arabic
   // ascenders), so consecutive lines painted over each other on real devices
   // (catalog card: name/c-code lines + wrapped price colliding). Flutter
-  // tests could never catch it — the test surface renders AHEM (≈1em
+  // tests could never catch it  the test surface renders AHEM (≈1em
   // natural), where 1.2–1.6 looked generous. Letting the font's native
   // metrics decide is the only collision-proof choice; card grids absorb
   // the extra leading via their Flexible photo blocks.

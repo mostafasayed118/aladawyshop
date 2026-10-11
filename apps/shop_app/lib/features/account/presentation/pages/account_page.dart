@@ -17,7 +17,7 @@ import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/theme/theme_cubit.dart';
 
-/// SHOP-W4B6 identity gate — per-file read of the SAME dart-define as
+/// SHOP-W4B6 identity gate  per-file read of the SAME dart-define as
 /// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
@@ -29,7 +29,7 @@ const bool _shopIdentity = bool.fromEnvironment(
 /// access token it carries (null for demo-gate / signed-out).
 typedef ShopSessionReader = Future<({bool supabase, String? token})> Function();
 
-/// ACCOUNT-FULL: the account tab as a HUB — identity header, profile
+/// ACCOUNT-FULL: the account tab as a HUB  identity header, profile
 /// editing, passkey registration + management, password change and sign-out
 /// around the existing SyncBanner.
 ///
@@ -38,7 +38,7 @@ typedef ShopSessionReader = Future<({bool supabase, String? token})> Function();
 /// every launch), while the persisted session kind + token are the durable
 /// truth. The offline identity comes from the JWT's `email` claim (same
 /// technique as `ShopAuthUid.uid`); the richer profile (display_name,
-/// member-since) is a BEST-EFFORT `getUserAccount()` read — any failure
+/// member-since) is a BEST-EFFORT `getUserAccount()` read  any failure
 /// (offline, absent repository) silently keeps the email-only identity.
 class AccountPage extends StatefulWidget {
   /// Test seam (house B4b-3 pattern): overrides the session read; null =
@@ -57,23 +57,23 @@ class _AccountPageState extends State<AccountPage> {
   String? _email;
 
   /// PASSKEY-AUTH: the device seam reported support (probed ONCE per mount
-  /// in [_load]). False = the register/manage tiles never render — test
+  /// in [_load]). False = the register/manage tiles never render  test
   /// harnesses register no [AuthRepository], desktop builds and fake seams
   /// fail closed.
   bool _passkeySupported = false;
 
-  /// REVIEW-FIX (F8): the repository resolved ONCE per load — false when
+  /// REVIEW-FIX (F8): the repository resolved ONCE per load  false when
   /// no [AuthRepository] is registered (degradation compositions), so the
   /// repo-dependent tiles (edit name / change password) hide instead of
   /// rendering tiles that can only ever fail.
   bool _hasRepo = false;
 
   /// ACCOUNT-FULL: the best-effort profile (null until a successful
-  /// getUserAccount — email-only identity until then).
+  /// getUserAccount  email-only identity until then).
   GoTrueUser? _user;
 
   /// ACCOUNT-FULL degradation seam: EVERY new network/UI surface resolves
-  /// the repository through here — a harness/composition without an
+  /// the repository through here  a harness/composition without an
   /// [AuthRepository] in `sl` (and any lookup throw) degrades to null and
   /// every caller falls back to the pre-account behavior (tile hidden,
   /// silent no-op, or a localized failure). Mirrors the old catch-guarded
@@ -100,7 +100,7 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   Future<void> _load() async {
-    // REVIEW-FIX (F8): repo presence is a synchronous sl lookup — capture
+    // REVIEW-FIX (F8): repo presence is a synchronous sl lookup  capture
     // it once, before the async session read, for the tile gates below.
     _hasRepo = _tryRepo((r) => true) ?? false;
     try {
@@ -111,7 +111,7 @@ class _AccountPageState extends State<AccountPage> {
         _email = session.supabase ? _decodeEmail(session.token) : null;
         _loading = false;
       });
-      // ACCOUNT-FULL: best-effort profile read — a failure (offline, no
+      // ACCOUNT-FULL: best-effort profile read  a failure (offline, no
       // repository) keeps the email-only identity silently; accountLoadFailed
       // is deliberately NOT surfaced as a blocking state on the hub.
       if (session.supabase) await _refreshAccount();
@@ -145,7 +145,7 @@ class _AccountPageState extends State<AccountPage> {
     );
   }
 
-  /// PASSKEY-AUTH support probe — the same expression the cubit reads, on
+  /// PASSKEY-AUTH support probe  the same expression the cubit reads, on
   /// the SAME sl-registered repository the login gate uses. Never throws,
   /// never hangs off Android/iOS (the real seam short-circuits to false).
   Future<bool> _passkeySupport() async {
@@ -154,7 +154,7 @@ class _AccountPageState extends State<AccountPage> {
         (repo) => repo.passkeys?.isSupported() ?? Future.value(false),
       );
       if (probe == null) return false;
-      // REVIEW-FIX (F5): the AWAIT is inside the guard too — a seam that
+      // REVIEW-FIX (F5): the AWAIT is inside the guard too  a seam that
       // throws asynchronously (not just the lookup) collapses to false,
       // making this "never throws" comment literally true.
       return await probe;
@@ -164,9 +164,9 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   /// PASSKEY-AUTH registration (signed-in surface). Plain await + snackbar
-  /// — the page outlives the ceremony, so no controller/lifecycle concern.
+  ///  the page outlives the ceremony, so no controller/lifecycle concern.
   /// A user-cancelled ceremony is a SILENT bail-out by design (the user
-  /// backed out — no confirmation, no error); every other failure speaks its
+  /// backed out  no confirmation, no error); every other failure speaks its
   /// stable code via the shared authError mapping.
   Future<void> _registerPasskey() async {
     final str = context.str;
@@ -202,7 +202,7 @@ class _AccountPageState extends State<AccountPage> {
     );
   }
 
-  /// ACCOUNT-FULL: display-name edit — the dialog speaks through the same
+  /// ACCOUNT-FULL: display-name edit  the dialog speaks through the same
   /// guarded seam; a saved name refreshes the profile afterwards.
   Future<void> _editName() async {
     final saved = await showEditNameDialog(
@@ -217,7 +217,7 @@ class _AccountPageState extends State<AccountPage> {
     if (saved == true) await _refreshAccount();
   }
 
-  /// ACCOUNT-FULL: password change — validation (non-empty / >= 6 / match)
+  /// ACCOUNT-FULL: password change  validation (non-empty / >= 6 / match)
   /// lives in the dialog; the repo guards the empty case client-side.
   Future<void> _changePassword() async {
     await showChangePasswordDialog(
@@ -230,9 +230,9 @@ class _AccountPageState extends State<AccountPage> {
     );
   }
 
-  /// ACCOUNT-FULL: sign-out — confirm first, then the app-level [AuthCubit]
+  /// ACCOUNT-FULL: sign-out  confirm first, then the app-level [AuthCubit]
   /// (verified: app.dart's BlocProvider sits ABOVE the router, so every
-  /// route — shell branches included — reaches it with context.read).
+  /// route  shell branches included  reaches it with context.read).
   /// The listener swaps to the signed-out posture on `initial` (FCM
   /// unregister side); no navigation code here. A harness without the
   /// app-level provider degrades to a silent no-op.
@@ -242,7 +242,7 @@ class _AccountPageState extends State<AccountPage> {
     try {
       await context.read<AuthCubit>().logout();
     } catch (_) {
-      return; // no app-level provider — nothing to sign out
+      return; // no app-level provider  nothing to sign out
     }
     // The store is now cleared: re-read the session so THIS mounted hub
     // flips to the signed-out posture (login CTA) without any navigation.
@@ -257,7 +257,7 @@ class _AccountPageState extends State<AccountPage> {
     );
   }
 
-  /// Offline JWT payload decode — reads ONLY the display `email` claim.
+  /// Offline JWT payload decode  reads ONLY the display `email` claim.
   /// Never throws; never logs the token.
   String? _decodeEmail(String? token) {
     if (token == null) return null;
@@ -278,7 +278,7 @@ class _AccountPageState extends State<AccountPage> {
 
   /// Identity header: display_name (profile truth) falling back to the
   /// decoded email, then the email line (when a name shows above it), then
-  /// the member-since line — manual d/M/y formatting, no intl dependency.
+  /// the member-since line  manual d/M/y formatting, no intl dependency.
   List<Widget> _identityLines(AppStrings str) {
     final name = _user?.displayName;
     final title = name != null && name.isNotEmpty ? name : _email;
@@ -331,7 +331,7 @@ class _AccountPageState extends State<AccountPage> {
       body: _loading
           ? const CircularProgressIndicator()
           // SYNC-RELOCATED (owner ruling 2026-10-06): the sync
-          // status/toggle lives here now — device-level control belongs
+          // status/toggle lives here now  device-level control belongs
           // in the account page, not the catalog's vertical budget.
           // SHOP-W4B6: flag ON renders the website-identity hub instead
           // (same scroll/spacing skeleton, same order, same callbacks).
@@ -354,7 +354,7 @@ class _AccountPageState extends State<AccountPage> {
                         ..._identityLines(str),
                         // REVIEW-FIX (F8): repo-dependent tiles hide when
                         // no AuthRepository is registered (degradation
-                        // compositions) — a repo-less hub shows neither
+                        // compositions)  a repo-less hub shows neither
                         // instead of tiles that always fail.
                         if (_supabase && _hasRepo)
                           ListTile(
@@ -379,7 +379,7 @@ class _AccountPageState extends State<AccountPage> {
                             onTap: _registerPasskey,
                           ),
                         // ACCOUNT-FULL: management page for the enrolled
-                        // credentials — same visibility gate as register.
+                        // credentials  same visibility gate as register.
                         if (_passkeySupported)
                           ListTile(
                             leading: Icon(
@@ -413,7 +413,7 @@ class _AccountPageState extends State<AccountPage> {
                     padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                     child: SyncBanner(),
                   ),
-                  // ACCOUNT-FULL: sign-out sits under the banner — the one
+                  // ACCOUNT-FULL: sign-out sits under the banner  the one
                   // destructive action separated from the management tiles.
                   if (_supabase)
                     ListTile(
@@ -431,19 +431,19 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   // ── SHOP-W4B6: website-identity account hub (SHOP_IDENTITY=true only) ────
-  // Handoff §9-16 + §8: a paper dashboard — square 1 px-line avatar tile,
+  // Handoff §9-16 + §8: a paper dashboard  square 1 px-line avatar tile,
   // display-family name with the muted email line and the spec-list
   // member-since row (label 13 muted · value mono 13, 1 px bottom rules),
   // then full-width 44 px action rows (1 px bottom rule, inkMuted icon,
   // direction-aware chevron) and the §8 empty-state anatomy for the
   // signed-out posture (64 px bordered square + 24 px inkFaint icon +
   // headline + large button). Every callback/condition/visibility gate is
-  // the flag-off one verbatim — pixels only; sign-out stays under the sync
+  // the flag-off one verbatim  pixels only; sign-out stays under the sync
   // banner (same order).
   //
   // MISSING LABELS (frozen l10n): the §8 empty-state "muted sentence" has no
   // shop-appropriate getter (groupAuthSignedOutBody speaks to the group
-  // chat) — skipped; headline + CTA reuse loginTitle/loginCta.
+  // chat)  skipped; headline + CTA reuse loginTitle/loginCta.
   Widget _identityBody(AppStrings str) {
     final c = ShopSurface.of(context);
     final gutter = ShopSpace.gutter(MediaQuery.sizeOf(context).width);
@@ -460,7 +460,7 @@ class _AccountPageState extends State<AccountPage> {
                   const _IdentityAvatarTile(),
                   ..._identityHeader(str, c),
                   // Same gates/order as the flag-off tiles (REVIEW-FIX F8
-                  // + PASSKEY-AUTH visibility) — pixels only.
+                  // + PASSKEY-AUTH visibility)  pixels only.
                   if (_supabase && _hasRepo)
                     _IdentityActionRow(
                       icon: Icons.edit_rounded,
@@ -485,7 +485,7 @@ class _AccountPageState extends State<AccountPage> {
                       label: str.changePassword,
                       onTap: _changePassword,
                     ),
-                  // SHOP-F2: the identity About page — the hub body IS the
+                  // SHOP-F2: the identity About page  the hub body IS the
                   // flag-ON branch, so the row needs no flag read of its
                   // own (flag OFF renders the other body: no entry).
                   _IdentityActionRow(
@@ -498,10 +498,10 @@ class _AccountPageState extends State<AccountPage> {
             )
           else
             _identityEmptyState(str, c),
-          // SHOP-D1: the tri-state theme switcher — a device-level control
+          // SHOP-D1: the tri-state theme switcher  a device-level control
           // (same ownership ruling as the sync toggle), so it renders in
           // BOTH postures; a composition without the app-level ThemeCubit
-          // (test harnesses) hides it — the page's silent-degradation
+          // (test harnesses) hides it  the page's silent-degradation
           // posture (cf. _signOut/_tryRepo).
           Padding(
             padding: EdgeInsets.symmetric(horizontal: gutter),
@@ -528,7 +528,7 @@ class _AccountPageState extends State<AccountPage> {
     );
   }
 
-  /// Identity header lines — the SAME data conditions as [_identityLines]
+  /// Identity header lines  the SAME data conditions as [_identityLines]
   /// (profile name → email title; email line only under a name title;
   /// member-since only when the profile read succeeded) in the identity
   /// pixel language.
@@ -607,7 +607,7 @@ class _AccountPageState extends State<AccountPage> {
 // ── SHOP-W4B6: identity leaf widgets + text helpers (SHOP_IDENTITY=true
 // only; every colour reads the ambient paper surface tokens). ───────────────
 
-/// SHOP-W4B6 identity text style — house twin of the W4B2/W4B3 helper:
+/// SHOP-W4B6 identity text style  house twin of the W4B2/W4B3 helper:
 /// the body family swaps with the language, mono = Geist Mono with tabular
 /// LATIN digits, everything reads the surface ink roles.
 TextStyle _identityText(
@@ -632,7 +632,7 @@ TextStyle _identityText(
 );
 
 /// §7.4: 44 px square primary button (the identity theme styles the theme's
-/// buttons too — this keeps the geometry identical in non-theme harnesses).
+/// buttons too  this keeps the geometry identical in non-theme harnesses).
 /// Flag OFF = null (today's default style untouched).
 ButtonStyle? _identityButtonStyle() => _shopIdentity
     ? FilledButton.styleFrom(
@@ -745,15 +745,15 @@ class _IdentityActionRow extends StatelessWidget {
   }
 }
 
-/// SHOP-D1: the tri-state theme switcher (system/light/dark) — the hub's
+/// SHOP-D1: the tri-state theme switcher (system/light/dark)  the hub's
 /// device-level preferences section, in the identity pixel language: a
 /// muted 13 px section label over three square 44 px segments (1 px `line`
 /// rules; the selected segment sits on `surfaceRaised` in `ink`, the rest
 /// in `inkMuted`). Labels are the SHARED theme getters from
-/// app_strings.dart (themeLabel/themeSystem/themeLight/themeDark — the D1
+/// app_strings.dart (themeLabel/themeSystem/themeLight/themeDark  the D1
 /// grant's copy already existed byte-identical in the base class, so
 /// REUSED, nothing appended). The cubit read degrades silently when no
-/// app-level provider exists (test harnesses) — the same posture as the
+/// app-level provider exists (test harnesses)  the same posture as the
 /// page's _signOut/_tryRepo seams; MaterialApp rebuilds the selection on
 /// every flip through the watch subscription.
 class _ThemeModeSwitcher extends StatelessWidget {
@@ -801,7 +801,7 @@ class _ThemeModeSwitcher extends StatelessWidget {
 
   /// Degradation seam: the provider lookup must NEVER crash a composition
   /// that lacks it (account_hub_test's harnesses register only the
-  /// bell/banner cubits) — no provider = the switcher stays hidden.
+  /// bell/banner cubits)  no provider = the switcher stays hidden.
   /// Catching the lookup throw is safe: it fires before any dependency is
   /// registered on the element.
   ThemeCubit? _tryWatchThemeCubit(BuildContext context) {
@@ -814,7 +814,7 @@ class _ThemeModeSwitcher extends StatelessWidget {
 }
 
 /// One square segment of [_ThemeModeSwitcher]: 44 px touch target, 1 px
-/// rule border (raised on the selected side), 13 px label — selected reads
+/// rule border (raised on the selected side), 13 px label  selected reads
 /// `ink` on `surfaceRaised`, unselected `inkMuted` on the page surface.
 /// Every colour is a Shop slot (no hardcoded colours).
 class _ThemeSegment extends StatelessWidget {

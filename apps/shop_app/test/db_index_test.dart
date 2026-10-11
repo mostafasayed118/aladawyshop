@@ -9,12 +9,12 @@ import 'package:shop_app/data/database/seed.dart';
 
 /// SHOP-DBINDEX: the drift migrator's `createTable` does NOT create
 /// @TableIndex-declared indexes (verified in drift migration.dart, GROUP-
-/// HARDEN G2) — onCreate must issue explicit `createIndex` calls or every
+/// HARDEN G2)  onCreate must issue explicit `createIndex` calls or every
 /// fresh install silently lacks ALL of them (full scans on every shelf/
 /// history/tenant query). This pins that a FRESH database actually carries
 /// every declared index in sqlite_master.
 /// SHOP-DIP-2: the set also covers core's sync_outbox_push_idx (declared on
-/// SyncOutbox in core's sync_db.dart; created here explicitly — see
+/// SyncOutbox in core's sync_db.dart; created here explicitly  see
 /// AppDatabase.onCreate).
 void main() {
   test(
@@ -44,10 +44,10 @@ void main() {
     'v10 -> v11 upgrade backfills all 4 indexes on an existing install; data survives',
     () async {
       // SHOP-DBINDEX-2 (the PM gap): every install predating SHOP-DBINDEX has
-      // a db ALREADY >= v2 — its upgrade path never hits the `from < 2` arm,
+      // a db ALREADY >= v2  its upgrade path never hits the `from < 2` arm,
       // so it reached v10 with NONE of the 4 indexes. Simulate such a device:
       // all 7 tables at the current shape, ZERO indexes, user_version = 10.
-      // (A real v10 db is table-identical to v11 — the version carries no DDL.)
+      // (A real v10 db is table-identical to v11  the version carries no DDL.)
       final tempDir = Directory(
         '${Directory.systemTemp.path}${Platform.pathSeparator}'
         'db_index_test_${DateTime.now().microsecondsSinceEpoch}',
@@ -56,7 +56,7 @@ void main() {
         try {
           tempDir.deleteSync(recursive: true);
         } on FileSystemException {
-          // Windows AV race — cleanup ≠ assert (same pattern as cart_draft_test).
+          // Windows AV race  cleanup ≠ assert (same pattern as cart_draft_test).
         }
       });
       final dbPath = '${tempDir.path}${Platform.pathSeparator}backfill.db';
@@ -121,7 +121,7 @@ void main() {
           reason: 'simulated v10 must lack $name',
         );
       }
-      // TINT-CODE (v12): category_code joins the rewind — every addColumn
+      // TINT-CODE (v12): category_code joins the rewind  every addColumn
       // migration's column must be DROPPED during the simulate-old step, else
       // the guarded add hits duplicate-column and the upgrade dies (house
       // rule, CATALOG-UX round 10).
@@ -148,7 +148,7 @@ void main() {
       final names = rows.map((r) => r.data['name'] as String).toSet();
       expect(names, containsAll(droppedIndexes));
 
-      // The upgrade touched indexes only — every seeded row survived.
+      // The upgrade touched indexes only  every seeded row survived.
       final product = await db2.select(db2.products).getSingle();
       expect(product.code, '229');
       final quote = await db2.select(db2.quotes).getSingle();
@@ -163,11 +163,11 @@ void main() {
     'v11 -> v12 upgrade backfills category_code for the 6 seeded families; unknown stays NULL',
     () async {
       // TINT-CODE: simulate a REAL v11 device (schema identical to current
-      // minus category_code, marker rewound) — the reopen performs a true
+      // minus category_code, marker rewound)  the reopen performs a true
       // v11 -> v12 onUpgrade whose arm addColumn()s + CASE-backfills from the
       // single productCategoryCodeByName map. Also proves the fresh-install
       // mechanism first: seedSupplies inserts the codes directly (ONE
-      // mechanism — no post-seed backfill pass).
+      // mechanism  no post-seed backfill pass).
       final tempDir = Directory(
         '${Directory.systemTemp.path}${Platform.pathSeparator}'
         'db_index_test_${DateTime.now().microsecondsSinceEpoch}',
@@ -176,7 +176,7 @@ void main() {
         try {
           tempDir.deleteSync(recursive: true);
         } on FileSystemException {
-          // Windows AV race — cleanup ≠ assert (same pattern as cart_draft_test).
+          // Windows AV race  cleanup ≠ assert (same pattern as cart_draft_test).
         }
       });
       final dbPath = '${tempDir.path}${Platform.pathSeparator}tint_code.db';
@@ -232,7 +232,7 @@ void main() {
           reason: '${entry.key} must backfill to ${entry.value}',
         );
       }
-      // Unknown names never invent codes — NULL, exactly as before.
+      // Unknown names never invent codes  NULL, exactly as before.
       final unknown = rows.singleWhere((p) => p.category == 'غير مصنف');
       expect(unknown.categoryCode, isNull);
     },

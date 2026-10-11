@@ -16,7 +16,7 @@ import '../widgets/our_work_section.dart';
 import '../widgets/stats_grid.dart';
 import '../widgets/timeline_section.dart';
 
-/// Home tab of the group portfolio — cinematic one-pager on the bundled
+/// Home tab of the group portfolio  cinematic one-pager on the bundled
 /// content: hero band, count-up stats, companies preview strip, the
 /// scroll-coupled timeline, plants strip, contact footer. One cubit per
 /// feature (HomeCubit via GetIt), states are Equatable.
@@ -40,7 +40,7 @@ class _HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<_HomeView> {
-  // The ONE page scroll controller — the timeline section couples its
+  // The ONE page scroll controller  the timeline section couples its
   // explode factor to it (pack_app exploder pattern).
   final ScrollController _scroll = ScrollController();
 
@@ -102,7 +102,7 @@ class _HomeBody extends StatelessWidget {
           },
         ),
         // Mid-sections (stats/companies/work/timeline/factories) plus the
-        // mission paragraph — the hero and contact footer cap themselves
+        // mission paragraph  the hero and contact footer cap themselves
         // internally (UX5), so this single cap covers exactly the uncapped
         // stretchers.
         AdawyContentWidth(

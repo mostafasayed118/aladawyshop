@@ -29,7 +29,7 @@ import 'package:shop_app/shared/utils/search_highlight.dart';
 part '../widgets/quotes_history_widgets.dart';
 part '../widgets/quotes_history_cards.dart';
 
-/// SHOP-W4B5 identity gate — per-file read of the SAME dart-define as
+/// SHOP-W4B5 identity gate  per-file read of the SAME dart-define as
 /// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
@@ -37,19 +37,19 @@ const bool _shopIdentity = bool.fromEnvironment(
   defaultValue: true,
 );
 
-/// TASK SHOP-RECEIPT (audit option B — client-only): the list of locally
+/// TASK SHOP-RECEIPT (audit option B  client-only): the list of locally
 /// persisted quotes (newest first). Each row shows its date, the
-/// submission-tier total (inferred from the stored snapshot sum — see
+/// submission-tier total (inferred from the stored snapshot sum  see
 /// [isWholesaleTier]) and the outbox sync badge; tapping pushes the receipt.
 ///
 /// SHOP-SLIM-2: decomposed into private widgets (content / status chips /
 /// window chips / group scroll view / history card) following the existing
 /// [_HistoryRow]/[_MonthHeaderDelegate]/[_StatusChip] pattern. State
 /// ownership stays in the State: children receive values + callbacks.
-/// Visual tree byte-identical (height-sensitive rows — quote_viewport_test).
+/// Visual tree byte-identical (height-sensitive rows  quote_viewport_test).
 ///
 /// B4b-1: optional constructor injection seam (house ScanPage/scannerBuilder
-/// precedent) — production resolves everything via GetIt; tests inject
+/// precedent)  production resolves everything via GetIt; tests inject
 /// fakes. Repository params are typed to the B4a contracts where they exist.
 class QuotesHistoryPage extends StatefulWidget {
   const QuotesHistoryPage({
@@ -74,13 +74,13 @@ class QuotesHistoryPage extends StatefulWidget {
 class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   // SHOP-PERF P1: the history is WINDOWED, not fetch-all. The initial page
   // loads kHistoryPageSize quotes (newest first); older history walks in
-  // one page per scroll-end via [_loadEarlier] — the composite
+  // one page per scroll-end via [_loadEarlier]  the composite
   // `(createdAt, id)` cursor keeps same-millisecond ties from skipping or
   // duplicating rows across boundaries (sync pull cursor lesson). Page size
   // mirrors CatalogCubit.kPageSize (the app's only other paging precedent).
   static const int kHistoryPageSize = 20;
 
-  // CQ-03: future hoisted out of build — theme/locale rebuilds must not
+  // CQ-03: future hoisted out of build  theme/locale rebuilds must not
   // re-fire the queries. Non-final ONLY for the QUOTES-LIFECYCLE swap below
   // (still one explicit assignment per event, never re-fired by rebuilds).
   late Future<List<_HistoryRow>> _rows = _loadInitial();
@@ -97,28 +97,28 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   int? _oldestTs;
   String? _oldestId;
 
-  // CATALOG-UX round 3: live filter over the loaded rows — the reference id
+  // CATALOG-UX round 3: live filter over the loaded rows  the reference id
   // is the only searchable key a user actually carries (copied off the
   // receipt or a WhatsApp message). Case-insensitive substring on the id.
   final _searchController = TextEditingController();
   String _query = '';
 
   // B11-9: the keystroke lands in the field immediately, the FILTER waits
-  // 250ms (same shape as the catalog shelf — TASK 34-P3) so fast typing
+  // 250ms (same shape as the catalog shelf  TASK 34-P3) so fast typing
   // re-filters once, not per character.
   Timer? _searchDebounce;
 
   /// CATALOG-UX round 6: null = show all statuses.
   QuoteSyncState? _statusFilter;
 
-  /// CATALOG-UX round 9: date window — null = all periods. Orthogonal to
+  /// CATALOG-UX round 9: date window  null = all periods. Orthogonal to
   /// the status filter; both compose in the same where-chain.
   _HistoryWindow? _window;
 
   /// Round 9: `now` is injectable for the tests.
   final DateTime Function() _now = DateTime.now;
 
-  // B4b-1: service edges — a constructor-passed instance ALWAYS wins
+  // B4b-1: service edges  a constructor-passed instance ALWAYS wins
   // (test fakes), otherwise resolve via GetIt (production).
   QuoteRepositoryContract get _quoteRepo =>
       widget.quoteRepository ?? sl<QuoteRepository>();
@@ -137,7 +137,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   }
 
   /// B11-9: debounced filter commit (catalog precedent). The clear suffix
-  /// bypasses the debounce — the user asked for a clean slate.
+  /// bypasses the debounce  the user asked for a clean slate.
   void _onSearchChanged(String v) {
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 250), () {
@@ -152,7 +152,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     // alongside the local load. It persists server lifecycle statuses into
     // the local rows; when it lands, the rows are re-derived so the badges
     // show the real states. Offline/401/no JWT = silent no-op inside the
-    // service — no error UI, no new strings.
+    // service  no error UI, no new strings.
     unawaited(_refreshLifecycle());
   }
 
@@ -164,8 +164,8 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     final fresh = await _loadWindow(pages: _pagesLoaded);
     if (!mounted) return;
     // Pre-completed future: FutureBuilder keeps showing the current list for
-    // the microtask until the swap — no spinner flash. (Block body: setState
-    // forbids a callback that returns a Future — an arrow assignment would.)
+    // the microtask until the swap  no spinner flash. (Block body: setState
+    // forbids a callback that returns a Future  an arrow assignment would.)
     setState(() {
       _loadedRows = fresh;
       _rows = Future<List<_HistoryRow>>.value(fresh);
@@ -197,7 +197,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
       (itemsByQuote[i.quoteId] ??= []).add(i);
     }
     // CATALOG-UX round 4: item NAMES ride the rows so search can match
-    // product names too — the id is a cold key a worker rarely remembers.
+    // product names too  the id is a cold key a worker rarely remembers.
     // Same join-through-CatalogCubit the receipt uses (never sl directly);
     // quote items reference the LOCAL product id (read-time join, P5).
     final shelf = {for (final p in await catalog.allProducts()) p.id: p};
@@ -224,14 +224,14 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
         _HistoryRow(
           quote: q,
           // SHOP-CLIENT (task 2): a server lifecycle status overrides the
-          // outbox badge (display-only — see quoteSyncStateForQuote).
+          // outbox badge (display-only  see quoteSyncStateForQuote).
           syncState: quoteSyncStateForQuote(
             status: q.status,
             sync: syncStates[q.id] ?? QuoteSyncState.queued,
           ),
           total: wholesale ? q.totalWholesale : q.totalRetail,
           wholesale: wholesale,
-          // Both names per item — EN queries match too.
+          // Both names per item  EN queries match too.
           names: [
             for (final i in items) ...[
               ?shelf[i.productId]?.nameAr,
@@ -268,14 +268,14 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
 
   Future<List<_HistoryRow>> _loadInitial() => _loadWindow(pages: 1);
 
-  /// SHOP-PERF P1: scroll-end load-earlier — the app's paging precedent is
+  /// SHOP-PERF P1: scroll-end load-earlier  the app's paging precedent is
   /// the catalog shelf (catalog_page.dart NotificationListener:
   /// extentAfter == 0 → loadMore; mid-list scroll-ends are no-ops and the
   /// guard re-trigger is harmless). The group-chat load-earlier BUTTON
-  /// (chat_thread_page.dart) needs its own localized tooltip — a new string
+  /// (chat_thread_page.dart) needs its own localized tooltip  a new string
   /// is out of scope here, so the scroll trigger carries the affordance.
   /// FILTER TRADEOFF (documented): search/status/date filters run over the
-  /// LOADED window only — full-filter-on-server is deferred; the CSV export
+  /// LOADED window only  full-filter-on-server is deferred; the CSV export
   /// still reads the WHOLE history.
   Future<void> _loadEarlier() async {
     if (_earlierLoading || !_hasEarlier) return;
@@ -293,7 +293,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
       });
     } catch (_) {
       // A failed earlier page keeps the current window (parity with the
-      // FutureBuilder's empty-on-error read) — the next scroll-end retries.
+      // FutureBuilder's empty-on-error read)  the next scroll-end retries.
     } finally {
       _earlierLoading = false;
     }
@@ -316,7 +316,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   ) {
     final q = _query.trim().toLowerCase();
     final needle = normalizeSearchText(q);
-    // Round 9: calendar-day start (local) — quotes submitted today or
+    // Round 9: calendar-day start (local)  quotes submitted today or
     // within the last 7 days. createdAt is wall-clock local.
     final now = _now();
     final todayStart = DateTime(now.year, now.month, now.day);
@@ -347,7 +347,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
                   ).contains(needle)),
         )
         .toList();
-    // CATALOG-UX round 10 (B10-2): month-group headers — a growing
+    // CATALOG-UX round 10 (B10-2): month-group headers  a growing
     // history reads as calendar blocks. Rows are newest-first, so a
     // month change marks a new group (headers reflect the FILTERED
     // set, never the raw one). B11-9: groups feed the SLIVER tree —
@@ -369,7 +369,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   Widget build(BuildContext context) {
     final str = context.str;
     return Scaffold(
-      // CATALOG-UX round 10 (B10-5): CSV export — the whole history (ALL
+      // CATALOG-UX round 10 (B10-5): CSV export  the whole history (ALL
       // rows, NOT the current filter) as one spreadsheet file.
       appBar: AdawyAppBar(
         title: str.shopQuotesTitle,
@@ -395,7 +395,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
               child: AdawyErrorRetryRow(
                 message: str.commonErrorTitle,
                 actionLabel: str.commonRetry,
-                // setState forbids a callback that returns a Future — the
+                // setState forbids a callback that returns a Future  the
                 // arrow assignment handed back the new future and killed
                 // every retry tap (R2 defect, caught by the R2 test gate).
                 onRetry: () => setState(() {
@@ -442,7 +442,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     );
   }
 
-  /// CATALOG-UX round 6: row re-order — same shared math as the receipt's
+  /// CATALOG-UX round 6: row re-order  same shared math as the receipt's
   /// CTA (shelf join through CatalogCubit, floors re-snapped, misses
   /// skipped). Lands on the quote page so the worker reviews before submit.
   /// Everything context-touching is captured BEFORE the repository awaits
@@ -492,7 +492,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     }
   }
 
-  /// CATALOG-UX round 7: row PDF share — same shared snapshot builder +
+  /// CATALOG-UX round 7: row PDF share  same shared snapshot builder +
   /// fail-silent file-share as the receipt (quote_share.dart). Snapshot
   /// prices, never live ones. CATALOG-UX round 8: double-tap guard +
   /// failure feedback (the old flow swallowed every miss silently).

@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 ///
 /// PostgREST and GoTrue both reject a request that carries no `apikey`, even
 /// one that is already authenticated with a user JWT. The value is the
-/// publishable/anon key — it is not a secret, but it must be present.
+/// publishable/anon key  it is not a secret, but it must be present.
 ///
 /// The header is only set when absent so an explicit per-request override
 /// still wins.

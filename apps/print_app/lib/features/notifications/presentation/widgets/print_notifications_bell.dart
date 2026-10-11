@@ -7,22 +7,22 @@ import 'package:go_router/go_router.dart';
 
 import '../cubit/print_notifications_cubit.dart';
 
-/// NOTIF 2B-3: the app-bar notifications bell — the shop bell's exact
+/// NOTIF 2B-3: the app-bar notifications bell  the shop bell's exact
 /// badge language (scheme.error pill, 99+ cap, PositionedDirectional over
-/// a Stack — mirrored locally; NO kit edits), scoped to the print host.
+/// a Stack  mirrored locally; NO kit edits), scoped to the print host.
 /// The bell shows ONLY the count badge; tap pushes the top-level
 /// /notifications center. Tooltip = printNotifications.
 ///
 /// Signed-out mechanism (the cheap one, disclosed): the admin session's
 /// access token is memory-only (AdminAuth), so the bell's initState fires
-/// ONE load() — a null token resolves to signedOut=true and the bell
+/// ONE load()  a null token resolves to signedOut=true and the bell
 /// renders NOTHING (no network auth calls, and NO auth.restore() from the
-/// bell — restore() is a network refresh exchange; it stays owned by the
+/// bell  restore() is a network refresh exchange; it stays owned by the
 /// console's cubit boot() when /admin is pushed). The bell appears once an
 /// in-memory admin session exists this launch (console sign-in/restore
 /// posture) or on any later About rebuild that re-fires initState.
 ///
-/// Rebuild-isolation: the [BlocBuilder] scopes to the bell only — the
+/// Rebuild-isolation: the [BlocBuilder] scopes to the bell only  the
 /// page around it never rebuilds on unread ticks (NAV N3 lesson).
 class PrintNotificationsBell extends StatefulWidget {
   const PrintNotificationsBell({super.key});

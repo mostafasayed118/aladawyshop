@@ -8,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/pack_notification.dart';
 import '../cubit/pack_notifications_cubit.dart';
 
-/// NOTIF 2B-2: the pack admin notification center — a pushed TOP-LEVEL
+/// NOTIF 2B-2: the pack admin notification center  a pushed TOP-LEVEL
 /// route ('/notifications', pack's /admin precedent: a secondary screen,
 /// not a shell branch) over the app-level [PackNotificationsCubit]
 /// (get_it lazySingleton shared with the bell via BlocProvider.value —
@@ -16,11 +16,11 @@ import '../cubit/pack_notifications_cubit.dart';
 /// scope). LIVE-READ, no cache: initState fires ONE load(), the pull
 /// re-fetches, and the mark-all-read/tap receipts are pessimistic.
 ///
-/// Day-grouped (اليوم/أمس/monthHeader — history's date language, the
+/// Day-grouped (اليوم/أمس/monthHeader  history's date language, the
 /// shop page's exact formatting approach copied, not imported); unread
 /// rows use the chat-inbox language (bold title + primaryContainer tint).
 class PackNotificationsPage extends StatefulWidget {
-  /// Injectable clock — day grouping is calendar-day local; the frozen
+  /// Injectable clock  day grouping is calendar-day local; the frozen
   /// suite never injects it, tests may pin it later.
   final DateTime Function()? clock;
 
@@ -46,7 +46,7 @@ class _PackNotificationsPageState extends State<PackNotificationsPage> {
       appBar: AdawyAppBar(
         title: str.packNotifications,
         actions: [
-          // markAllRead — visible only while something is unread; the
+          // markAllRead  visible only while something is unread; the
           // pessimistic receipt stamps every unread id in ONE RPC.
           BlocBuilder<PackNotificationsCubit, PackNotificationsState>(
             builder: (context, state) {
@@ -65,7 +65,7 @@ class _PackNotificationsPageState extends State<PackNotificationsPage> {
       body: BlocBuilder<PackNotificationsCubit, PackNotificationsState>(
         builder: (context, state) {
           if (state.rows.isEmpty) {
-            // Frozen l10n has NO failure copy (2B-0 keys only) — an offline
+            // Frozen l10n has NO failure copy (2B-0 keys only)  an offline
             // or malformed fetch surfaces as this same empty state
             // (disclosed; the pull-to-refresh is the retry affordance).
             return AdawyEmptyState(
@@ -89,7 +89,7 @@ class _PackNotificationsPageState extends State<PackNotificationsPage> {
   /// success).
   ///
   /// NOTIF 2B-2 DISCLOSURE: the payload's quote_id has NO pack detail
-  /// route today — tap intentionally navigates NOWHERE (no invented
+  /// route today  tap intentionally navigates NOWHERE (no invented
   /// navigation); the mark-read is the only behavior.
   void _open(BuildContext context, PackNotification n) {
     if (n.readAt == null) {
@@ -98,7 +98,7 @@ class _PackNotificationsPageState extends State<PackNotificationsPage> {
   }
 }
 
-/// One flat descriptor per list row — header or notification. The builder
+/// One flat descriptor per list row  header or notification. The builder
 /// indexes this list (lazy BUILD; only the cheap descriptors are eager —
 /// the eager collection-for-in-scrollable lesson).
 typedef _Entry = ({String? header, PackNotification? row});
@@ -118,9 +118,9 @@ class _NotificationsList extends StatelessWidget {
 
   /// Rows arrive newest-first (fetch ordered created_at DESC); a
   /// calendar-day boundary opens a new group. Headers: اليوم
-  /// (historyToday) / أمس (shopNotifYesterday) / monthHeader(y, m) — the
+  /// (historyToday) / أمس (shopNotifYesterday) / monthHeader(y, m)  the
   /// history's exact date language, copied from the shop page's grouping
-  /// helper (NOTIF 2B-2: same approach, pack-local copy — never import
+  /// helper (NOTIF 2B-2: same approach, pack-local copy  never import
   /// shop).
   List<_Entry> _entries(AppStrings str) {
     final n = now();
@@ -189,12 +189,12 @@ class _NotificationsList extends StatelessWidget {
   }
 }
 
-/// One notification row — chat-inbox unread language, EXACT shop tile
+/// One notification row  chat-inbox unread language, EXACT shop tile
 /// posture: bold title + primaryContainer tint, leading CircleAvatar
 /// (receipt_long_outlined for the pack_quote_submitted producer /
-/// notifications_outlined fallback — an unknown server type echoes
+/// notifications_outlined fallback  an unknown server type echoes
 /// verbatim, fail-soft). Subtitle = ref • customer • contact. Trailing =
-/// HH:mm (locale-neutral western digits — formatQuoteDate's house norm).
+/// HH:mm (locale-neutral western digits  formatQuoteDate's house norm).
 /// AHEM wrap-starvation: every row Text maxLines:1 + ellipsis.
 class _NotificationTile extends StatelessWidget {
   final PackNotification n;
@@ -209,7 +209,7 @@ class _NotificationTile extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final unread = n.readAt == null;
     // 2A2's only pack producer type; an unknown server token echoes
-    // verbatim (fail-soft, no invented copy — shop tile posture).
+    // verbatim (fail-soft, no invented copy  shop tile posture).
     final isQuote = n.type == 'pack_quote_submitted';
     final title = isQuote ? str.packNotifSubmitted : n.type;
     final payload = n.payload;
@@ -221,7 +221,7 @@ class _NotificationTile extends StatelessWidget {
     final d = n.createdAt;
     String two(int v) => v.toString().padLeft(2, '0');
     // The unread tint rides ListTile.tileColor (the ColoredBox-wrapper
-    // posture hides the Material ink surface — debug assert + real bug).
+    // posture hides the Material ink surface  debug assert + real bug).
     return ListTile(
       tileColor: unread ? scheme.primaryContainer : null,
       leading: CircleAvatar(

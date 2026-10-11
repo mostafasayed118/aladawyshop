@@ -7,7 +7,7 @@ import '../cubit/chat_send_cubit.dart';
 
 /// Customer composer (G4b): text field + send button. Disabled while
 /// sending; errors surface as a SnackBar via context.str; colors come from
-/// the theme's colorScheme only. The gateway is injectable for tests — the
+/// the theme's colorScheme only. The gateway is injectable for tests  the
 /// default resolves the DI-registered real transport
 /// (SupabaseChatSendGateway, wired in injection.dart); the
 /// MockChatSendGateway fake (test/fakes/) stays available for tests via the

@@ -8,7 +8,7 @@ class CatalogState extends Equatable {
   final CatalogStatus status;
   final CatalogContent? content;
 
-  /// Technical failure detail (debug/parity only — the UI shows the
+  /// Technical failure detail (debug/parity only  the UI shows the
   /// localized groupLoadError line, never this).
   final String? failure;
 

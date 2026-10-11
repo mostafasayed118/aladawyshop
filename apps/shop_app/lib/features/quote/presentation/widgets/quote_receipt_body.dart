@@ -2,21 +2,21 @@ part of '../pages/quote_receipt_page.dart';
 
 /// Bidi isolation for the embedded phone run (L10N-MANDATE-2): LRI…PDI
 /// keeps a grouped phone in logical order inside the RTL customer line.
-/// In-file twin of `shared/utils/bidi_isolate.dart` — part files cannot
+/// In-file twin of `shared/utils/bidi_isolate.dart`  part files cannot
 /// import, and the parent library is outside this task's file grant.
 String? _ltrPhone(String? v) => v == null ? null : '\u2066$v\u2069';
 
 class _ReceiptBody extends StatelessWidget {
   final QuoteReceiptData data;
 
-  /// Displayed sync state — usually [QuoteReceiptData.syncState], overridden
+  /// Displayed sync state  usually [QuoteReceiptData.syncState], overridden
   /// to queued while a retry runs / after one returns (SHOP-QUOTE-RETRY).
   final QuoteSyncState syncState;
 
-  /// Non-null ONLY in the failed state — the retry CTA (SHOP-QUOTE-RETRY).
+  /// Non-null ONLY in the failed state  the retry CTA (SHOP-QUOTE-RETRY).
   final VoidCallback? onRetry;
 
-  /// B11-6: non-null ONLY for a synced, still-'sent' quote — the edit-sheet
+  /// B11-6: non-null ONLY for a synced, still-'sent' quote  the edit-sheet
   /// CTA (update_quote). Null = the edit path is hidden entirely.
   final VoidCallback? onEdit;
   final VoidCallback onPreview;
@@ -31,9 +31,9 @@ class _ReceiptBody extends StatelessWidget {
     this.onEdit,
   });
 
-  /// CATALOG-UX round 5: re-order — the past quote's items go back into the
+  /// CATALOG-UX round 5: re-order  the past quote's items go back into the
   /// cart against the CURRENT shelf. The snap/skip math lives in the shared
-  /// [reorderQuoteLines] helper (the history rows reuse it — round 6).
+  /// [reorderQuoteLines] helper (the history rows reuse it  round 6).
   void _reorder(BuildContext context) {
     final cart = context.read<CartCubit>();
     final lines = reorderQuoteLines(items: data.items, shelf: data.products);
@@ -59,7 +59,7 @@ class _ReceiptBody extends StatelessWidget {
     final str = context.str;
     final tt = Theme.of(context).textTheme;
     final quote = data.quote;
-    // SHOP-W4B5: identity branch first — flag OFF falls through to today's
+    // SHOP-W4B5: identity branch first  flag OFF falls through to today's
     // body untouched (byte-identical rendering).
     if (_shopIdentity) return _buildIdentity(context);
     return ListView(
@@ -115,7 +115,7 @@ class _ReceiptBody extends StatelessWidget {
             IconButton(
               tooltip: str.copyQuoteId,
               icon: const Icon(Icons.copy_rounded, size: 20),
-              // B9-5 / round-9 lesson: do NOT await the clipboard — the
+              // B9-5 / round-9 lesson: do NOT await the clipboard  the
               // write is fire-and-forget (and in test FakeAsync the
               // channel reply would never arrive, stalling the snackbar).
               onPressed: () {
@@ -127,7 +127,7 @@ class _ReceiptBody extends StatelessWidget {
             ),
           ],
         ),
-        // B10-1: the customer identity rides the receipt when set — the
+        // B10-1: the customer identity rides the receipt when set  the
         // office knows WHO the order is for without opening the PDF.
         if (quote.customerName != null || quote.customerPhone != null)
           Padding(
@@ -202,7 +202,7 @@ class _ReceiptBody extends StatelessWidget {
               for (final i in data.items)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  // R3 text-scaling resilience: bounded lines — inflated
+                  // R3 text-scaling resilience: bounded lines  inflated
                   // fonts can't wrap a row title into a page-tall block
                   // (AHEM wrap-starvation lesson).
                   title: Text(
@@ -253,7 +253,7 @@ class _ReceiptBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        // CATALOG-UX round 5: the primary action — repeat last week's order
+        // CATALOG-UX round 5: the primary action  repeat last week's order
         // in one tap (items re-join the cart at their CURRENT floors).
         SizedBox(
           width: double.infinity,
@@ -307,17 +307,17 @@ class _ReceiptBody extends StatelessWidget {
 // price mono 10 · line total mono 14/500, 20 px vertical padding, 1 px
 // bottom rule); TOTAL = mono 24/500 via W2's formatMoney (LATIN digits —
 // §3.1/§12.3) with the currency AFTER the number (§11) and the submitted
-// tier's STORED total (no recompute — the same stored column the flag-off
+// tier's STORED total (no recompute  the same stored column the flag-off
 // card reads); the delivery line is the notes surface.
 //
-// Behavior is UNTOUCHED — pixels only: the retry/edit/reorder CTAs carry
+// Behavior is UNTOUCHED  pixels only: the retry/edit/reorder CTAs carry
 // the SAME keys/conditions/closures, the copy button the SAME tooltip/
 // fire-and-forget handler, and the PDF preview/share + history buttons are
-// the flag-off widget code verbatim (logic-adjacent — not restyled here).
+// the flag-off widget code verbatim (logic-adjacent  not restyled here).
 //
 // MISSING LABELS (frozen l10n): the §9-04 prices-note sentence has no
-// getter — skipped; the §8 "/ pack" unit sub-line is skipped (the unit
-// label rides the LIVE product while these prices are SNAPSHOTS — showing
+// getter  skipped; the §8 "/ pack" unit sub-line is skipped (the unit
+// label rides the LIVE product while these prices are SNAPSHOTS  showing
 // the snapshot qty × snapshot price only avoids mixing clocks).
 extension on _ReceiptBody {
   Widget _buildIdentity(BuildContext context) {
@@ -361,7 +361,7 @@ extension on _ReceiptBody {
             IconButton(
               tooltip: str.copyQuoteId,
               icon: const Icon(Icons.copy_rounded, size: 20),
-              // B9-5 / round-9 lesson: do NOT await the clipboard — the
+              // B9-5 / round-9 lesson: do NOT await the clipboard  the
               // write is fire-and-forget (same flag-off handler).
               onPressed: () {
                 unawaited(Clipboard.setData(ClipboardData(text: quote.id)));
@@ -384,7 +384,7 @@ extension on _ReceiptBody {
               style: _identityText(context, c, 13, color: c.inkMuted),
             ),
           ),
-        // B11-6: the delivery texts ride the receipt when set — the notes
+        // B11-6: the delivery texts ride the receipt when set  the notes
         // surface.
         if (quote.deliveryAddress != null || quote.deliverySlot != null)
           Padding(
@@ -431,7 +431,7 @@ extension on _ReceiptBody {
         ],
         const SizedBox(height: AppSpacing.md),
         // §8 quote-line anatomy (read-only): image · name + code · qty ×
-        // snapshot price · line total — 20 px vertical padding, 1 px bottom
+        // snapshot price · line total  20 px vertical padding, 1 px bottom
         // rule per row. Same products map + name join as the flag-off card.
         for (final i in data.items)
           Container(
@@ -524,7 +524,7 @@ extension on _ReceiptBody {
             ),
           ),
         const SizedBox(height: AppSpacing.md),
-        // §9-11: TOTAL (mono 24) — same Wrap recipe as the W4B3 footer
+        // §9-11: TOTAL (mono 24)  same Wrap recipe as the W4B3 footer
         // (spaceBetween, overflow-safe runs); the submitted tier's STORED
         // total + tier tag.
         Wrap(
@@ -551,7 +551,7 @@ extension on _ReceiptBody {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        // CATALOG-UX round 5: the primary action — SAME key + closure.
+        // CATALOG-UX round 5: the primary action  SAME key + closure.
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
@@ -562,7 +562,7 @@ extension on _ReceiptBody {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        // PDF preview/share + history — the flag-off widget code VERBATIM
+        // PDF preview/share + history  the flag-off widget code VERBATIM
         // (share/PDF buttons untouched; logic-adjacent).
         Row(
           children: [
@@ -599,8 +599,8 @@ extension on _ReceiptBody {
 
 // ── SHOP-W4B5: identity helpers (SHOP_IDENTITY=true only) ──────────────────
 
-/// SHOP-W4B5 identity text styles — verbatim twin of W4B3/W4B5-history's
-/// helper (private to that library — part files cannot import it), plus the
+/// SHOP-W4B5 identity text styles  verbatim twin of W4B3/W4B5-history's
+/// helper (private to that library  part files cannot import it), plus the
 /// bodyArabic fallback on mono so Arabic inside a mono row renders.
 TextStyle _identityText(
   BuildContext context,
@@ -624,9 +624,9 @@ TextStyle _identityText(
   color: color ?? c.ink,
 );
 
-/// §8 tag (mono 10, 8×4 padding, 1 px line border) — verbatim twin of
+/// §8 tag (mono 10, 8×4 padding, 1 px line border)  verbatim twin of
 /// W4B3's tag helper. `solidInk` = the §8 Bestseller tag (solid ink block,
-/// surface text — the brief's ACTIVE state); `danger` = 1 px destructive
+/// surface text  the brief's ACTIVE state); `danger` = 1 px destructive
 /// border + destructive ink. Arabic never uppercases.
 Widget _identityTag(
   BuildContext context,
@@ -660,7 +660,7 @@ Widget _identityTag(
   );
 }
 
-/// The receipt's sync state as an identity chip — the SAME QuoteSyncState →
+/// The receipt's sync state as an identity chip  the SAME QuoteSyncState →
 /// copy mapping (quoteSyncLabel); pixels only: active states (synced/
 /// confirmed/ordered) = solid ink block, queued = 1 px line tag, failed/
 /// cancelled = destructive outline.

@@ -1,10 +1,10 @@
 import 'app_strings.dart';
 
-/// Pack-app strings (apps/pack_app) — PACK-R1 builder UX.
+/// Pack-app strings (apps/pack_app)  PACK-R1 builder UX.
 ///
 /// Owned by the pack session: pack-specific getters live here as an
 /// extension so `app_strings.dart` stays shared-app neutral (PM ownership
-/// contract). Append-only — never rename/merge existing getters. Import
+/// contract). Append-only  never rename/merge existing getters. Import
 /// this file wherever `AppStrings` pack getters are used:
 ///
 /// ```dart
@@ -24,7 +24,7 @@ extension PackStrings on AppStrings {
   // ── L10N-SPLIT: the inline sections below moved here VERBATIM from app_strings.dart
   // (zero text change; same ownership contract, append-only). ──
 
-  // ── Pack (aladawypack.com — apps/pack_app) ──
+  // ── Pack (aladawypack.com  apps/pack_app) ──
   String get packAppName => isAr ? 'العدوي باك' : 'Aladawy Pack';
   String get packHeroEyebrow =>
       isAr ? 'تغليف مرن · مصر' : 'Flexible packaging · Egypt';
@@ -59,8 +59,8 @@ extension PackStrings on AppStrings {
       : 'Send us your artwork and your spec, or build your bag step by step and let us quote it.';
   String get packBuildYourBag => isAr ? 'صمّم منتجك' : 'Build your bag';
   String get packFooterTagline => isAr
-      ? 'نُغلّف المستقبل — تغليف مرن يُصنع ويُطبع في مصر منذ 1971.'
-      : 'Packaging the future — flexible packaging manufactured and printed in Egypt since 1971.';
+      ? 'نُغلّف المستقبل  تغليف مرن يُصنع ويُطبع في مصر منذ 1971.'
+      : 'Packaging the future  flexible packaging manufactured and printed in Egypt since 1971.';
   String get packNavHome => isAr ? 'الرئيسية' : 'Home';
   String get packNavCatalog => isAr ? 'المنتجات' : 'Catalog';
   String get packNavBuilder => isAr ? 'صمّم منتجك' : 'Builder';
@@ -83,8 +83,8 @@ extension PackStrings on AppStrings {
   String get packLaminateTitle =>
       isAr ? 'كل كيس هو طبقات' : 'Every bag is a stack';
   String get packLaminateSub => isAr
-      ? 'العبوة المرنة ليست فيلمًا واحدًا — بل حتى خمسة أفلام، كل منها يمنح خاصية لا يملكها أيٌّ منها منفردًا.'
-      : 'A flexible pack is not one film — it is up to five, each bonded for a property none of them has alone.';
+      ? 'العبوة المرنة ليست فيلمًا واحدًا  بل حتى خمسة أفلام، كل منها يمنح خاصية لا يملكها أيٌّ منها منفردًا.'
+      : 'A flexible pack is not one film  it is up to five, each bonded for a property none of them has alone.';
   String get packAboutStoryTitle => isAr
       ? 'شركة عائلية، 55 عامًا في الفيلم'
       : 'A family business, 55 years in film';
@@ -122,11 +122,11 @@ extension PackStrings on AppStrings {
       ? const [
           (
             'التصميم والطباعة والتحويل في مكان واحد',
-            'مورد واحد من أول بروفة تصميم إلى الرول الجاهز — مفيش حاجة بتضيع في تسليم بين تلاتة موردين.',
+            'مورد واحد من أول بروفة تصميم إلى الرول الجاهز  مفيش حاجة بتضيع في تسليم بين تلاتة موردين.',
           ),
           (
             'بنحدد المواصفات قبل ما تلتزم',
-            'التركيبة (structure) بتتحدد معاك قبل التسعير — أرخص من اكتشاف إن الحاجز غلط بعد أول تشغيلة.',
+            'التركيبة (structure) بتتحدد معاك قبل التسعير  أرخص من اكتشاف إن الحاجز غلط بعد أول تشغيلة.',
           ),
           (
             'فريق pre-press مش طابور ملفات',
@@ -134,7 +134,7 @@ extension PackStrings on AppStrings {
           ),
           (
             'تسعير على التشغيلة مش القائمة',
-            'الروتوجرافير أرخص بشكل ملموس فوق 25,000 وحدة — وهنقولها بدل ما نسعّر نفس السعر على كل حجم.',
+            'الروتوجرافير أرخص بشكل ملموس فوق 25,000 وحدة  وهنقولها بدل ما نسعّر نفس السعر على كل حجم.',
           ),
           (
             'أربعة أسواق تصدير',
@@ -146,7 +146,7 @@ extension PackStrings on AppStrings {
           ),
           (
             'المصنع بيتجدد باستمرار',
-            'سرعات طباعة حتى 350 م/د وتلدين بدون مذيبات حتى 400 م/د — حديثة، مش أصلية. قايمة المعدات في حركة دايمة.',
+            'سرعات طباعة حتى 350 م/د وتلدين بدون مذيبات حتى 400 م/د  حديثة، مش أصلية. قايمة المعدات في حركة دايمة.',
           ),
           (
             'إشراف بعد التسليم',
@@ -160,11 +160,11 @@ extension PackStrings on AppStrings {
       : const [
           (
             'Design, print and convert in one place',
-            'One supplier from the first artwork proof to the finished roll — nothing lost in a handover between three of them.',
+            'One supplier from the first artwork proof to the finished roll  nothing lost in a handover between three of them.',
           ),
           (
             'We specify before you commit',
-            'The structure gets worked out with you before anything is quoted — cheaper than discovering the barrier was wrong after the first run.',
+            'The structure gets worked out with you before anything is quoted  cheaper than discovering the barrier was wrong after the first run.',
           ),
           (
             'A pre-press team, not a file queue',
@@ -172,7 +172,7 @@ extension PackStrings on AppStrings {
           ),
           (
             'Priced against the run, not the list',
-            'Rotogravure gets materially cheaper above 25,000 units — and we say so rather than quoting the same rate at every volume.',
+            'Rotogravure gets materially cheaper above 25,000 units  and we say so rather than quoting the same rate at every volume.',
           ),
           (
             'Four export markets',
@@ -216,8 +216,8 @@ extension PackStrings on AppStrings {
   String get packBuilderFrom => isAr ? 'مستوحى من' : 'Based on';
   String get packStepLayers => isAr ? 'عدد الطبقات' : 'How many layers';
   String get packStepLayersSub => isAr
-      ? 'كل كيس عبارة عن رقائق ملحومة مع بعض — اختار العمق اللي منتجك محتاجه'
-      : 'Every bag is a stack of bonded films — pick the depth your product needs';
+      ? 'كل كيس عبارة عن رقائق ملحومة مع بعض  اختار العمق اللي منتجك محتاجه'
+      : 'Every bag is a stack of bonded films  pick the depth your product needs';
   String get packStepShape => isAr ? 'شكل الكيس' : 'Bag shape';
   String get packStepShapeSub => isAr
       ? 'الشكل بيحدد طريقة الوقوف والاستخدام على الرف'
@@ -236,8 +236,8 @@ extension PackStrings on AppStrings {
       : 'How the surface feels and how the print reads';
   String get packStepExtras => isAr ? 'إضافات' : 'Extras';
   String get packStepExtrasSub => isAr
-      ? 'اختار كل اللي ينطبق — اختياري'
-      : 'Select all that apply — optional';
+      ? 'اختار كل اللي ينطبق  اختياري'
+      : 'Select all that apply  optional';
   String get packStepQuantity => isAr ? 'الكمية' : 'Quantity';
   String get packStepQuantitySub => isAr
       ? 'التسعير بيتحسن جذريًا فوق 25,000 وحدة'
@@ -247,8 +247,8 @@ extension PackStrings on AppStrings {
       isAr ? 'عشان نعرف نرجع لك بمين' : 'So we know who to come back to';
   String get packStepContact => isAr ? 'التواصل' : 'Contact';
   String get packStepContactSub => isAr
-      ? 'راجع البيانات وابعت — هنرد خلال يوم عمل'
-      : 'Review and send — we reply within one business day';
+      ? 'راجع البيانات وابعت  هنرد خلال يوم عمل'
+      : 'Review and send  we reply within one business day';
   String get packFieldFirstName => isAr ? 'الاسم الأول' : 'First name';
   String get packFieldLastName => isAr ? 'اسم العائلة' : 'Last name';
   String get packFieldCompany =>
@@ -264,12 +264,12 @@ extension PackStrings on AppStrings {
   String get packStepOf => isAr ? 'من' : 'of';
   String get packSummaryTitle => isAr ? 'ملخص المواصفات' : 'Your spec';
   String get packSummaryEmpty => isAr
-      ? 'لسه مفيش اختيارات — ابدأ من أول خطوة'
-      : 'Nothing selected yet — start at step one';
+      ? 'لسه مفيش اختيارات  ابدأ من أول خطوة'
+      : 'Nothing selected yet  start at step one';
   String get packSubmitCta => isAr ? 'ابعت طلب عرض السعر' : 'Request a quote';
   String get packSubmitting => isAr ? 'جاري الإرسال…' : 'Sending…';
   String get packSubmitError =>
-      isAr ? 'تعذر الإرسال — جرب تاني' : 'Could not send — please try again';
+      isAr ? 'تعذر الإرسال  جرب تاني' : 'Could not send  please try again';
   String get packSuccessTitle => isAr ? 'استلمنا طلبك' : 'We have your request';
   String get packSuccessBody => isAr
       ? 'فريق العروض هيراجع المواصفات ويرجع لك بعرض سعر خلال يوم عمل.'
@@ -279,7 +279,7 @@ extension PackStrings on AppStrings {
   String get packSuccessHome => isAr ? 'الرئيسية' : 'Home';
 
   // Admin quotes screen (Task 5.7: Supabase Auth login; the demo PIN is
-  // deleted — identity is the admin's user account + RLS).
+  // deleted  identity is the admin's user account + RLS).
   String get packAdminEntry => isAr ? 'لوحة الإدارة' : 'Admin console';
   String get packAdminTitle =>
       isAr ? 'عروض الأسعار الواردة' : 'Incoming quote requests';
@@ -293,7 +293,7 @@ extension PackStrings on AppStrings {
   String get packAdminColDate => isAr ? 'التاريخ' : 'Date';
   String get packAdminColProduct => isAr ? 'المنتج' : 'Product';
   String get packAdminLoadError =>
-      isAr ? 'تعذر التحميل — جرب تاني' : 'Failed to load — try again';
+      isAr ? 'تعذر التحميل  جرب تاني' : 'Failed to load  try again';
   String get packAdminDetails => isAr ? 'تفاصيل الطلب' : 'Request details';
   String get packAdminSpecSection => isAr ? 'المواصفات' : 'Spec';
   String get packAdminContactSection => isAr ? 'بيانات التواصل' : 'Contact';
@@ -318,7 +318,7 @@ extension PackStrings on AppStrings {
   String get packContactSendCta => isAr ? 'ابعت الرسالة' : 'Send message';
   String get packContactSending => isAr ? 'جاري الإرسال…' : 'Sending…';
   String get packContactError =>
-      isAr ? 'تعذر الإرسال — جرب تاني' : 'Could not send — please try again';
+      isAr ? 'تعذر الإرسال  جرب تاني' : 'Could not send  please try again';
   String get packContactSuccessTitle =>
       isAr ? 'وصلتنا رسالتك' : 'We got your message';
   String get packContactSuccessBody => isAr
@@ -343,7 +343,7 @@ extension PackStrings on AppStrings {
   // ── Pack: builder spec summary (audit 2026-10-04 l10n hygiene) ──
   String get packSpecSeparator => isAr ? '، ' : ', ';
 
-  // ── NOTIF 2B-0 (2026-10-06): notification center — mirrors the shop
+  // ── NOTIF 2B-0 (2026-10-06): notification center  mirrors the shop
   // wording (pack-admin voice). AppBar title + empty state + mark-all CTA;
   // the quote_submitted row title is pack's producer type.
   String get packNotifications => isAr ? 'الإشعارات' : 'Notifications';
@@ -363,7 +363,7 @@ extension PackStrings on AppStrings {
           ),
           (
             'صمم كيسك في 9 خطوات',
-            'طبقات وشكل ومقاس وخامات — وكوت فوري على الموبايل.',
+            'طبقات وشكل ومقاس وخامات  وكوت فوري على الموبايل.',
           ),
           (
             'من الفكرة للإنتاج',
@@ -377,11 +377,11 @@ extension PackStrings on AppStrings {
           ),
           (
             'Design your bag in 9 steps',
-            'Layers, shape, size, materials — an instant quote on your phone.',
+            'Layers, shape, size, materials  an instant quote on your phone.',
           ),
           (
             'From idea to production',
-            'Your quote reaches sales instantly — same-day confirmation.',
+            'Your quote reaches sales instantly  same-day confirmation.',
           ),
         ];
 }

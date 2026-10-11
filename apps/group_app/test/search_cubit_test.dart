@@ -3,7 +3,7 @@ import 'package:group_app/features/search/presentation/cubit/search_cubit.dart';
 import 'package:group_app/injection.dart';
 import 'test_supabase_config.dart';
 
-/// G3 search bloc gates over the REAL bundled content (no fakes — the
+/// G3 search bloc gates over the REAL bundled content (no fakes  the
 /// content layer is the contract): hit counts, name matching in both
 /// languages, and the company filter chips.
 void main() {

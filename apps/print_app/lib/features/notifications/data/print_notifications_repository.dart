@@ -4,14 +4,14 @@ import 'package:dio/dio.dart';
 import '../../admin/data/print_admin_repository.dart';
 import 'print_notification.dart';
 
-/// NOTIF 2B-2 (pack) / 2B-3 (print) transport — the admin notification
+/// NOTIF 2B-2 (pack) / 2B-3 (print) transport  the admin notification
 /// inbox is LIVE-READ (PM-ruled architecture difference from shop/group):
 /// ONE PostgREST GET + ONE POST to the `mark_notifications_read` RPC. No
-/// Drift cache, no realtime stream — load-on-open + pull-to-refresh is
+/// Drift cache, no realtime stream  load-on-open + pull-to-refresh is
 /// the whole freshness story; the unread count rides the fetched rows
 /// (read_at is null).
 ///
-/// P4: the transport itself is shared — pack and print carried an exact
+/// P4: the transport itself is shared  pack and print carried an exact
 /// 27/27 copy-fork, now one [AdawyNotificationsRepository] in adawy_core.
 /// This adapter pins the app's identity (company, endpoint, columns, the
 /// app's own *AdminUnauthorized mapping, error prefix) and keeps the
@@ -20,7 +20,7 @@ import 'print_notification.dart';
 class PrintNotificationsRepository {
   final AdawyNotificationsRepository _impl;
 
-  /// PostgREST page bound — the feed is low-volume; the newest 200 rows
+  /// PostgREST page bound  the feed is low-volume; the newest 200 rows
   /// are the inbox.
   static const fetchLimit = AdawyNotificationsRepository.fetchLimit;
 
@@ -37,7 +37,7 @@ class PrintNotificationsRepository {
          tokenProvider: tokenProvider,
        );
 
-  /// The signed-in user's rows, newest first. Throws on any failure — the
+  /// The signed-in user's rows, newest first. Throws on any failure  the
   /// app's own unauthorized exception for a dead/non-admin session,
   /// DioException / FormatException otherwise; the cubit maps them to its
   /// failure state.

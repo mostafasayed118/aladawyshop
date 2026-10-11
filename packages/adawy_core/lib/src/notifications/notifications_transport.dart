@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
-/// Notifications server seam (NOTIF N-DATA) — ONE PostgREST GET for the
+/// Notifications server seam (NOTIF N-DATA)  ONE PostgREST GET for the
 /// cache sync + ONE RPC POST for the read receipt, faked in tests. The
 /// repository never touches Dio itself (same seam posture as the quotes
 /// lifecycle transport / the coupon catalog: paths injected, never
@@ -11,7 +11,7 @@ abstract class NotificationsTransport {
   /// The signed-in user's rows, newest first (`order=created_at.desc`).
   ///
   /// [userId] is the CLIENT filter (`user_id=eq.<uid>`), re-asserted on top
-  /// of the server's RLS (`user_id = auth.uid()`) — belt-and-braces per the
+  /// of the server's RLS (`user_id = auth.uid()`)  belt-and-braces per the
   /// task brief; null (uid unresolvable) rides RLS alone. Rows are returned
   /// RAW (the repository owns the defensive parse). Throws on any failure —
   /// the repository turns that into a silent no-op.
@@ -20,13 +20,13 @@ abstract class NotificationsTransport {
     String? userId,
   });
 
-  /// `mark_notifications_read(p_ids uuid[])` — returns the count the server
+  /// `mark_notifications_read(p_ids uuid[])`  returns the count the server
   /// marked (authenticated execute; user_id is hard-pinned inside the RPC).
-  /// Throws on failure — the pessimistic receipt flow stamps nothing.
+  /// Throws on failure  the pessimistic receipt flow stamps nothing.
   Future<int> markRead({required List<String> ids, required String token});
 }
 
-/// A read/parse attempt failed — status code when the server answered, the
+/// A read/parse attempt failed  status code when the server answered, the
 /// DioException type name otherwise (offline / timeout). Never surfaced to
 /// the user; the repository's silent no-op is the only consumer.
 class NotificationsTransportException implements Exception {
@@ -48,7 +48,7 @@ class DioNotificationsTransport implements NotificationsTransport {
   /// PostgREST RPC path (`ShopEndpoints.notificationsMarkReadPath`).
   final String rpcEndpoint;
 
-  /// Supabase publishable/anon key — the gateway rejects requests without it.
+  /// Supabase publishable/anon key  the gateway rejects requests without it.
   final String anonKey;
 
   /// Cache-bound hygiene: the mirror keeps the NEWEST page, newest first.

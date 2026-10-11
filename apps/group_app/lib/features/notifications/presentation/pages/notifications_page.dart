@@ -10,7 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../../chat/data/chat_database.dart';
 import '../cubit/notifications_cubit.dart';
 
-/// NOTIF 2B-1: the notification center — a full-screen pushed route
+/// NOTIF 2B-1: the notification center  a full-screen pushed route
 /// (/notifications, top-level so the bottom nav stays behind) reading the
 /// app-level [NotificationsCubit] (provided above the router in app.dart —
 /// the pushed route lives OUTSIDE the shell subtree, so a shell-level
@@ -18,16 +18,16 @@ import '../cubit/notifications_cubit.dart';
 /// bells and this center).
 ///
 /// Cache-driven like the bell: `items`/`unreadCount` flow from the cubit's
-/// cache watches. initState fires ONE silent load() — the first-login
+/// cache watches. initState fires ONE silent load()  the first-login
 /// catch-up (the app-level boot load() ran signed-out: no token yet →
 /// nothing fetched; THIS load syncs with the token and starts the realtime
 /// feed).
 ///
-/// Day-grouped (اليوم/أمس/monthHeader — the history's date language);
+/// Day-grouped (اليوم/أمس/monthHeader  the history's date language);
 /// unread rows use the chat-inbox language (bold title + primaryContainer
 /// tint); tap = pessimistic markRead + deep link to the chat thread.
 class NotificationsPage extends StatefulWidget {
-  /// Injectable clock — day grouping is calendar-day local; tests pin it
+  /// Injectable clock  day grouping is calendar-day local; tests pin it
   /// for deterministic groups.
   final DateTime Function()? clock;
 
@@ -53,7 +53,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       appBar: AdawyAppBar(
         title: str.groupNotifications,
         actions: [
-          // markAllRead — visible only while something is unread; the
+          // markAllRead  visible only while something is unread; the
           // pessimistic receipt stamps every unread id in ONE RPC.
           BlocBuilder<NotificationsCubit, NotificationsState>(
             builder: (context, state) {
@@ -106,7 +106,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 }
 
 /// The payload jsonb-as-text decoded defensively (a malformed payload never
-/// throws — the entity's defensive posture). Only the producers' keys are
+/// throws  the entity's defensive posture). Only the producers' keys are
 /// read (chat_message: conversation_id/sender_name/sender_role).
 Map<String, dynamic> _payloadOf(String payloadJson) {
   try {
@@ -117,7 +117,7 @@ Map<String, dynamic> _payloadOf(String payloadJson) {
   }
 }
 
-/// One flat descriptor per list row — header or notification. The builder
+/// One flat descriptor per list row  header or notification. The builder
 /// indexes this list (lazy BUILD; only the cheap descriptors are eager —
 /// the eager collection-for-in-scrollable lesson).
 typedef _Entry = ({String? header, NotificationRow? row});
@@ -137,7 +137,7 @@ class _NotificationsList extends StatelessWidget {
 
   /// Rows arrive newest-first (cache watch created_at DESC); a calendar-day
   /// boundary opens a new group. Headers: اليوم (historyToday) / أمس /
-  /// monthHeader(y, m) — the history's exact date language; createdAt is
+  /// monthHeader(y, m)  the history's exact date language; createdAt is
   /// epoch-ms (epoch-ms conversion lesson).
   List<_Entry> _entries(AppStrings str) {
     final n = now();
@@ -206,10 +206,10 @@ class _NotificationsList extends StatelessWidget {
   }
 }
 
-/// One notification row — chat-inbox unread language: bold title +
+/// One notification row  chat-inbox unread language: bold title +
 /// primaryContainer tint. Subtitle = the payload's sender_name (the
 /// chat_message producer's only human-readable key; absent → no subtitle).
-/// Trailing = HH:mm (locale-neutral western digits — the house norm;
+/// Trailing = HH:mm (locale-neutral western digits  the house norm;
 /// epoch-ms conversion). AHEM wrap-starvation: every row Text maxLines:1 +
 /// ellipsis.
 class _NotificationTile extends StatelessWidget {
@@ -225,7 +225,7 @@ class _NotificationTile extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final unread = n.readAt == null;
     // The only producer type so far; an unknown server token echoes
-    // verbatim (fail-soft, no invented copy — ConversationTile posture).
+    // verbatim (fail-soft, no invented copy  ConversationTile posture).
     final isChat = n.type == 'chat_message';
     final title = isChat ? str.groupNotifChatMessage : n.type;
     final payload = _payloadOf(n.payload);
@@ -233,7 +233,7 @@ class _NotificationTile extends StatelessWidget {
     final d = DateTime.fromMillisecondsSinceEpoch(n.createdAt);
     String two(int v) => v.toString().padLeft(2, '0');
     // The unread tint rides ListTile.tileColor (the ColoredBox-wrapper
-    // posture hides the Material ink surface — debug assert + real bug).
+    // posture hides the Material ink surface  debug assert + real bug).
     return ListTile(
       tileColor: unread ? scheme.primaryContainer : null,
       leading: CircleAvatar(

@@ -27,8 +27,8 @@ import 'notifications_test_support.dart'
 /// silent harness shapes the frozen suites use.
 ///
 /// SEAM DISCIPLINE (matches the auth package's account tests): the account
-/// surface (`getUser`/`passkeyList`/…) are EXTENSION members — statically
-/// dispatched, NOT subclass-overridable — so the repository under test is a
+/// surface (`getUser`/`passkeyList`/…) are EXTENSION members  statically
+/// dispatched, NOT subclass-overridable  so the repository under test is a
 /// REAL [AuthRepository] whose [SupabaseAuthClient] rides a hand-rolled
 /// scripted [HttpClientAdapter]. Zero platform channels.
 
@@ -40,7 +40,7 @@ const _delegates = [
 ];
 
 /// Scripted transport: records every request; each route key
-/// (`'METHOD /path'`) carries a queue of (status, body) — the LAST entry
+/// (`'METHOD /path'`) carries a queue of (status, body)  the LAST entry
 /// repeats, so the post-action list re-read can be scripted to change.
 class _ScriptedAdapter implements HttpClientAdapter {
   final List<({
@@ -90,7 +90,7 @@ class _ScriptedAdapter implements HttpClientAdapter {
 }
 
 /// Storage fake over the [SecureStorageService] seam (the facade, not the
-/// plugin — shop_app carries no flutter_secure_storage dependency of its
+/// plugin  shop_app carries no flutter_secure_storage dependency of its
 /// own). Records what the hub's flows actually do to it.
 class _FakeStore extends SecureStorageService {
   String? storedToken;
@@ -195,7 +195,7 @@ void main() {
       if (cubit != null) BlocProvider.value(value: cubit),
     ],
     child: MaterialApp.router(
-      // AdawyAppBar's auto-back reads context.canPop() — a GoRouter
+      // AdawyAppBar's auto-back reads context.canPop()  a GoRouter
       // ancestor is a hard requirement of the page (mirrors production).
       routerConfig: GoRouter(
         initialLocation: '/account',
@@ -236,7 +236,7 @@ void main() {
     ),
   );
 
-  group('AccountPage hub — identity header', () {
+  group('AccountPage hub  identity header', () {
     testWidgets(
       'signed-in + repository: display_name titles, email line + '
       'member-since render from GET /auth/v1/user',
@@ -265,7 +265,7 @@ void main() {
       'absent repository (degradation map): email-only identity, NO '
       'passkey/management tiles, no crash',
       (t) async {
-        // Nothing registered in sl — _tryRepo degrades to null.
+        // Nothing registered in sl  _tryRepo degrades to null.
         await t.pumpWidget(
           hub(
             sessionReader: () async =>
@@ -277,12 +277,12 @@ void main() {
         expect(find.textContaining(strTest('ar').memberSince), findsNothing);
         expect(find.text(strTest('ar').accountAddPasskey), findsNothing);
         expect(find.text(strTest('ar').myPasskeys), findsNothing);
-        // REVIEW-FIX (F8): the repo-dependent tiles hide too — a repo-less
+        // REVIEW-FIX (F8): the repo-dependent tiles hide too  a repo-less
         // composition renders neither instead of tiles that always fail.
         expect(find.text(strTest('ar').editName), findsNothing);
         expect(find.text(strTest('ar').changePassword), findsNothing);
         // Sign-out stays VISIBLE (disclosed choice): it needs no repository
-        // — the local sign-out speaks to the app-level AuthCubit (a missing
+        //  the local sign-out speaks to the app-level AuthCubit (a missing
         // provider degrades to the page's silent no-op); the server revoke
         // is best-effort inside the repository itself.
         expect(find.text(strTest('ar').signOut), findsOneWidget);
@@ -290,7 +290,7 @@ void main() {
     );
   });
 
-  group('AccountPage hub — sign-out flow', () {
+  group('AccountPage hub  sign-out flow', () {
     testWidgets(
       'confirm dialog renders title/body/cancel/action → confirm → '
       'AuthCubit.logout reached → hub flips to the signed-out posture',
@@ -326,7 +326,7 @@ void main() {
         // logout() reached: gate state reset + store cleared + THIS hub
         // flipped to the login CTA. The fire-and-forget server revoke is
         // covered (and its race disclosed) in the auth package's
-        // auth_account_repository_test.dart — not re-asserted here.
+        // auth_account_repository_test.dart  not re-asserted here.
         expect(cubit.state.status, AuthStatus.initial);
         expect(h.store.storedToken, isNull);
         expect(h.store.cleared, isTrue);
@@ -336,7 +336,7 @@ void main() {
     );
   });
 
-  group('PasskeysPage — management surface', () {
+  group('PasskeysPage  management surface', () {
     testWidgets(
       'ready list renders names + lastUsed/neverUsed lines',
       (t) async {
@@ -385,7 +385,7 @@ void main() {
         await t.tap(find.text(strTest('ar').passkeyRename));
         await t.pumpAndSettle();
         await t.enterText(find.byType(TextField), '  جهاز جديد  ');
-        // Stale-closure lesson: pump BEFORE tapping — the save CTA's
+        // Stale-closure lesson: pump BEFORE tapping  the save CTA's
         // onPressed reads the controller's fresh value only after a frame.
         await t.pump();
         await t.tap(find.text(strTest('ar').passkeyRenameSave));
@@ -432,7 +432,7 @@ void main() {
           findsOneWidget,
         );
         // The warning is CONCATENATED into the body Text ('body\n\nwarning')
-        // — assert via textContaining, not find.text.
+        //  assert via textContaining, not find.text.
         expect(
           find.textContaining(strTest('ar').passkeyLastWarning),
           findsOneWidget,

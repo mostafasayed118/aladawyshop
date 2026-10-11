@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// implicitly, never namespaced by core).
 ///
 /// `read()` returns null when nothing was saved OR when the prefs plugin is
-/// unavailable; `write()` swallows plugin failures — a caller that cannot
+/// unavailable; `write()` swallows plugin failures  a caller that cannot
 /// persist degrades to session-only behavior instead of crashing. Both are
 /// the deliberate fail-closed contract; callers needing louder errors should
 /// wrap, not bend, this port.
@@ -19,9 +19,9 @@ abstract class PrefsStore<T> {
 }
 
 /// SharedPreferences-backed [PrefsStore]. Static typed constructors pick
-/// the native getter/setter pair (and pin `T`) — no stringly-typed
+/// the native getter/setter pair (and pin `T`)  no stringly-typed
 /// persistence, no JSON encoding surprises. Single-key by design (the shell
-/// is single-tenant, so no per-company namespacing — same call shops make).
+/// is single-tenant, so no per-company namespacing  same call shops make).
 class SharedPrefsStore<T> implements PrefsStore<T> {
   const SharedPrefsStore._(this.key, this._access);
 
@@ -53,7 +53,7 @@ class SharedPrefsStore<T> implements PrefsStore<T> {
     try {
       return _access.read(await SharedPreferences.getInstance(), key);
     } catch (_) {
-      // fail-closed: no prefs plugin (tests) — nothing saved
+      // fail-closed: no prefs plugin (tests)  nothing saved
       return null;
     }
   }
@@ -63,7 +63,7 @@ class SharedPrefsStore<T> implements PrefsStore<T> {
     try {
       await _access.write(await SharedPreferences.getInstance(), key, value);
     } catch (_) {
-      // fail-closed: nothing to persist into — session-only value
+      // fail-closed: nothing to persist into  session-only value
     }
   }
 }

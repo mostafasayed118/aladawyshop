@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// Which action a state belongs to — one cubit serves both buttons (the
+/// Which action a state belongs to  one cubit serves both buttons (the
 /// queue tiles mount it per row), so the UI needs to know WHICH action is
 /// working to spin the right button.
 enum ThreadActionKind { assign, close }

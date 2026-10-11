@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Admin console login — email + password. The view owns its controllers
+/// Admin console login  email + password. The view owns its controllers
 /// (disposed here) and renders a PRE-MAPPED error string; it only renders
 /// and reports submits.
 ///
@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 class AdminLoginFormView extends StatefulWidget {
   final bool loading;
 
-  /// Pre-mapped sign-in failure text — null = no error line.
+  /// Pre-mapped sign-in failure text  null = no error line.
   final String? errorText;
   final bool networkError;
 
@@ -22,7 +22,7 @@ class AdminLoginFormView extends StatefulWidget {
   /// Localized retry label (str.commonRetry in both current callers).
   final String retryLabel;
 
-  /// R2 retry affordance: shown only while [networkError] is up — re-runs
+  /// R2 retry affordance: shown only while [networkError] is up  re-runs
   /// the failed quotes listload without credential re-entry. Null = no
   /// retry button.
   final VoidCallback? onRetry;

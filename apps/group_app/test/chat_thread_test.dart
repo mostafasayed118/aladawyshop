@@ -140,7 +140,7 @@ void main() {
     final cubit = await openThread('c1');
     await cubit.watchThread(service);
     // A second watcher (e.g. another open thread elsewhere) feeds c2 events
-    // into the shared messageUpdates stream — this cubit's filter drops them.
+    // into the shared messageUpdates stream  this cubit's filter drops them.
     await service.watchConversation('c2');
 
     socket.emit('messages:c2', _messageRow(id: 'm9', conversationId: 'c2'));

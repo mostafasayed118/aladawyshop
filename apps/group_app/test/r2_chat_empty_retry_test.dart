@@ -197,7 +197,7 @@ class _FakeStaffRepo implements StaffDirectoryRepository {
   Future<GroupRole?> roleForGroup() async => null;
 }
 
-/// Minimal socket double — the realtime service is constructed but never
+/// Minimal socket double  the realtime service is constructed but never
 /// started (the token-less boundary stops startForCustomer first).
 class _NoopSocket implements ChatRealtimeSocket {
   @override
@@ -229,7 +229,7 @@ class _NoopSub implements ChatRealtimeSubscription {
   Future<void> cancel() async {}
 }
 
-/// Throws on the FIRST conversations() read, then delegates — the harness
+/// Throws on the FIRST conversations() read, then delegates  the harness
 /// behind "retry re-enters load()".
 class _FlakyChatCache extends ChatCache {
   _FlakyChatCache(super.db);

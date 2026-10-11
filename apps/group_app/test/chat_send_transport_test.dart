@@ -15,7 +15,7 @@ import 'package:group_app/injection.dart';
 import 'fakes/mock_chat_send_gateway.dart';
 
 /// Fake HTTP adapter (zero live calls): scripts one response (or a throw)
-/// and records every request — options + decoded JSON body — so the tests
+/// and records every request  options + decoded JSON body  so the tests
 /// can assert the wire contract, not just the verdict.
 class _ScriptedAdapter implements HttpClientAdapter {
   _ScriptedAdapter(this._respond);
@@ -132,7 +132,7 @@ void main() {
     expect(body['conversation_id'], 'c1');
     expect(body['body'], 'hello');
     expect((body['client_message_id'] as String).isNotEmpty, isTrue);
-    // The wire field is `body` — `text` must never be sent.
+    // The wire field is `body`  `text` must never be sent.
     expect(body.containsKey('text'), isFalse);
   });
 
@@ -229,12 +229,12 @@ void main() {
     );
     addTearDown(sl.reset);
 
-    await _pumpComposer(tester); // no gateway param — the default runs
+    await _pumpComposer(tester); // no gateway param  the default runs
     await tester.enterText(find.byType(TextField), 'demo');
     await tester.pump();
     await tester.tap(find.byType(IconButton));
     // The dio request flow STARTS with a zero-timer (`Future(...)` in
-    // dio_mixin), and bare tester.pump() never elapses fake time — pump with
+    // dio_mixin), and bare tester.pump() never elapses fake time  pump with
     // an explicit duration so the FakeAsync zone fires it.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1));

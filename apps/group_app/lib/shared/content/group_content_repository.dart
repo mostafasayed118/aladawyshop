@@ -6,7 +6,7 @@ import 'group_content_models.dart';
 
 /// Loads the bundled portfolio content (assets/content/group_content.json),
 /// parses it ONCE, and hands out typed [GroupContent]. No network, no Drift
-/// — fully offline by design. Parsing is strict: a missing/mistyped key
+///  fully offline by design. Parsing is strict: a missing/mistyped key
 /// throws immediately with the offending JSON path (fail loud at dev time,
 /// never silently render half content).
 class GroupContentRepository {

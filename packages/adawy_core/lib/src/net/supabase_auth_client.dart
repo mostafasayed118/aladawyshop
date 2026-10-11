@@ -35,7 +35,7 @@ class SupabaseSession {
 /// Outcome of `POST /auth/v1/signup` (customer self-service, G4a).
 ///
 /// When the project requires email confirmation (Supabase default), the
-/// response carries the user but NO tokens — [needsEmailConfirmation] is true
+/// response carries the user but NO tokens  [needsEmailConfirmation] is true
 /// and the UI shows the "verify your email" state. With auto-confirm a full
 /// session comes back in [session] and the caller can persist it directly.
 class SupabaseSignUpResult {
@@ -50,7 +50,7 @@ class SupabaseSignUpResult {
 
 /// WebAuthn ceremony inputs for one passkey step (GoTrue experimental
 /// passkeys). [challengeId] ties the client ceremony to the server-side
-/// challenge — it must be echoed back in the matching verify call. [options]
+/// challenge  it must be echoed back in the matching verify call. [options]
 /// is the raw `PublicKeyCredentialCreationOptions` /
 /// `PublicKeyCredentialRequestOptions` JSON (base64url fields, `rp`/`user`/
 /// `challenge`…), passed through verbatim to the platform authenticator.
@@ -88,7 +88,7 @@ class SupabaseAuthException implements Exception {
 /// extra native dependency.
 ///
 /// The `anon` key rides in the `apikey` header. The `service_role` key is
-/// FORBIDDEN here — it would bypass RLS and this binary ships to devices.
+/// FORBIDDEN here  it would bypass RLS and this binary ships to devices.
 class SupabaseAuthClient {
   final Dio dio;
 
@@ -113,7 +113,7 @@ class SupabaseAuthClient {
     if (lower.contains('service_role') || lower.contains('secret')) {
       throw ArgumentError(
         'anonKey looks like a service_role/secret key. The client must only '
-        'ever carry the publishable anon key — RLS is the security boundary.',
+        'ever carry the publishable anon key  RLS is the security boundary.',
       );
     }
   }
@@ -136,10 +136,10 @@ class SupabaseAuthClient {
     return _sessionFrom(res);
   }
 
-  /// `POST /auth/v1/signup` — customer self-service (group_app G4a).
+  /// `POST /auth/v1/signup`  customer self-service (group_app G4a).
   ///
   /// [userData] lands in the user's `raw_user_meta_data` (GoTrue `data`
-  /// param) — the chat tables read `display_name` from there server-side.
+  /// param)  the chat tables read `display_name` from there server-side.
   /// Does NOT touch storage: the caller decides what a "signed up" state
   /// means (email-verification pending vs an adopted session).
   Future<SupabaseSignUpResult> signUp({
@@ -183,10 +183,10 @@ class SupabaseAuthClient {
     return _sessionFrom(res);
   }
 
-  /// `POST /auth/v1/otp` — email magic-OTP send (G3 forgot-password step 1).
+  /// `POST /auth/v1/otp`  email magic-OTP send (G3 forgot-password step 1).
   ///
   /// PROBE-VERIFIED live (Task A, 2026-10-08): unknown user → 422
-  /// `otp_disabled` (create_user: false — the send NEVER mints accounts);
+  /// `otp_disabled` (create_user: false  the send NEVER mints accounts);
   /// invalid domain → 400 `email_address_invalid`; known user → 200 and the
   /// 6-digit code is emailed.
   Future<void> sendEmailOtp({required String email}) async {
@@ -201,9 +201,9 @@ class SupabaseAuthClient {
     }
   }
 
-  /// `POST /auth/v1/verify` — email OTP verification (G3 step 2). Returns the
+  /// `POST /auth/v1/verify`  email OTP verification (G3 step 2). Returns the
   /// FULL session JSON (same shape as the password grant): a verified reset
-  /// code IS server auth — the caller persists it directly (the same
+  /// code IS server auth  the caller persists it directly (the same
   /// owner-ratified bypass class as the passkey grant).
   ///
   /// PROBE-VERIFIED live: wrong/expired code → 403 `otp_expired`.
@@ -225,13 +225,13 @@ class SupabaseAuthClient {
   }
 
   /// GoTrue OTP error bodies carry the same machine `error_code` shape as the
-  /// passkey endpoints — mapped to FIXED stable tokens (the body text is
+  /// passkey endpoints  mapped to FIXED stable tokens (the body text is
   /// untrusted; only exact machine codes match, never echoed):
   /// `otp_disabled` → `auth.gotrue_otp_disabled`,
   /// `email_address_invalid` → `auth.gotrue_email_invalid`,
   /// `otp_expired` → `auth.gotrue_otp_invalid` (ONE token for wrong AND
-  /// expired — the UI copy covers both). Anything else falls back to the
-  /// generic status-code mapping. Never rendered — logs/diagnostics only.
+  /// expired  the UI copy covers both). Anything else falls back to the
+  /// generic status-code mapping. Never rendered  logs/diagnostics only.
   static const _otpErrorTokens = <String, String>{
     'otp_disabled': 'auth.gotrue_otp_disabled',
     'email_address_invalid': 'auth.gotrue_email_invalid',
@@ -248,7 +248,7 @@ class SupabaseAuthClient {
     return _messageFor(e);
   }
 
-  /// `POST /auth/v1/logout` — revokes the refresh token server-side.
+  /// `POST /auth/v1/logout`  revokes the refresh token server-side.
   /// Best effort: a network failure here must never block a local sign-out.
   Future<void> signOut({required String accessToken}) async {
     try {
@@ -270,10 +270,10 @@ class SupabaseAuthClient {
   /// (anon → 401); `authentication/options` accepts the apikey header only;
   /// `authentication/verify` returns the same session JSON as the password
   /// grant. The ceremony itself runs on-device via the injected
-  /// `PasskeyAuthenticator` seam (adawy_auth) — this client only ships
+  /// `PasskeyAuthenticator` seam (adawy_auth)  this client only ships
   /// options/credential JSON.
 
-  /// `POST /auth/v1/passkeys/registration/options` — creation options for
+  /// `POST /auth/v1/passkeys/registration/options`  creation options for
   /// the signed-in user ([accessToken] from secure storage, never a demo
   /// token: anon gets 401).
   Future<SupabasePasskeyOptions> passkeyRegistrationOptions({
@@ -286,7 +286,7 @@ class SupabaseAuthClient {
     return _passkeyOptionsFrom(res);
   }
 
-  /// `POST /auth/v1/passkeys/registration/verify` — hands the attestation
+  /// `POST /auth/v1/passkeys/registration/verify`  hands the attestation
   /// produced by the device ceremony back to GoTrue, which stores the new
   /// credential. [credential] is the WebAuthn
   /// `PublicKeyCredential` JSON ({id, rawId, response:{…}, type}).
@@ -302,15 +302,15 @@ class SupabaseAuthClient {
     );
   }
 
-  /// `POST /auth/v1/passkeys/authentication/options` — request options for
-  /// an anonymous sign-in; apikey header ONLY (no Bearer — LIVE-VERIFIED
+  /// `POST /auth/v1/passkeys/authentication/options`  request options for
+  /// an anonymous sign-in; apikey header ONLY (no Bearer  LIVE-VERIFIED
   /// 200 with `challenge_id` + `options.rpId`).
   Future<SupabasePasskeyOptions> passkeyAuthenticationOptions() async {
     final res = await _postPasskey('authentication/options', headers: _headers);
     return _passkeyOptionsFrom(res);
   }
 
-  /// `POST /auth/v1/passkeys/authentication/verify` — exchanges the
+  /// `POST /auth/v1/passkeys/authentication/verify`  exchanges the
   /// device's assertion for a FULL session (access + refresh token). This is
   /// the passkey grant: the WebAuthn ceremony carried the user verification,
   /// so the caller persists the session directly (no pending-gate semantics).
@@ -327,7 +327,7 @@ class SupabaseAuthClient {
   }
 
   /// Shared POST for the four passkey endpoints. Errors map through
-  /// [_passkeyMessageFor] — the same DioException → SupabaseAuthException
+  /// [_passkeyMessageFor]  the same DioException → SupabaseAuthException
   /// pattern as the token grants, with passkey-shaped GoTrue bodies
   /// producing `auth.gotrue_passkey_<code>` tokens.
   Future<Response<Object>> _postPasskey(
@@ -373,7 +373,7 @@ class SupabaseAuthClient {
   /// `webauthn_verification_failed`, …). The body TEXT is untrusted, so only
   /// a snake_case machine token is echoed forward as
   /// `auth.gotrue_passkey_<code>`; anything else falls back to the generic
-  /// status-code mapping. Never rendered — logs/diagnostics only.
+  /// status-code mapping. Never rendered  logs/diagnostics only.
   static final RegExp _passkeyCodePattern = RegExp(r'^[a-z0-9_]{1,64}$');
 
   String _passkeyMessageFor(DioException e) {
@@ -391,7 +391,7 @@ class SupabaseAuthClient {
   }
 
   /// Normalizes a decoded JSON value so nested containers are plain
-  /// `Map<String, Object?>` / `List<Object?>` — Dio's decoder usually
+  /// `Map<String, Object?>` / `List<Object?>`  Dio's decoder usually
   /// produces that shape already, but the platform-authenticator factories
   /// hard-cast `rp`/`user` to `Map<String, dynamic>`, so a custom transport
   /// transformer must not be able to break that contract.
@@ -440,7 +440,7 @@ class SupabaseAuthClient {
     );
   }
 
-  /// Maps a GoTrue/Dio failure to a STABLE DIAGNOSTIC TOKEN — same
+  /// Maps a GoTrue/Dio failure to a STABLE DIAGNOSTIC TOKEN  same
   /// information the old bilingual text carried, but machine-only: no UI
   /// strings, no echo of the server's error body (its text is untrusted).
   /// AuthRepository branches on the STATUS CODE only; this token is for

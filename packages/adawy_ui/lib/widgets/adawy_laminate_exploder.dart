@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'adawy_pill.dart';
 import 'glass_card.dart';
 
-/// One laminate layer as the exploder renders it — already-resolved strings
+/// One laminate layer as the exploder renders it  already-resolved strings
 /// (the widget is locale-agnostic; apps map their own models to this VM).
 class AdawyLaminateLayer {
   final String code;
@@ -13,7 +13,7 @@ class AdawyLaminateLayer {
 }
 
 /// The "wow" laminate explainer: layers start as a tight stack and explode
-/// apart — vertical gaps open and each card fans out from center — as the
+/// apart  vertical gaps open and each card fans out from center  as the
 /// section rises through the viewport. Coupled to the page scroll
 /// controller (position listener + own RenderBox), clamped 0..1, and sized
 /// by the EXPLODED gap so no frame can overflow. Transform.translate is
@@ -64,7 +64,7 @@ class _AdawyLaminateExploderState extends State<AdawyLaminateExploder> {
     final top = box.localToGlobal(Offset.zero).dy;
     // Collapsed while the section top is still below the fold, fully
     // exploded once it rises to 45% of the viewport height. Closed form
-    // of the mirrored cubic — the bezier solver's endpoint noise broke
+    // of the mirrored cubic  the bezier solver's endpoint noise broke
     // strict monotonicity in the G2 timeline tests; 1 - t³ is exact.
     final t = ((top - viewport * 0.45) / (viewport * 0.55)).clamp(0.0, 1.0);
     final e = 1 - t * t * t;

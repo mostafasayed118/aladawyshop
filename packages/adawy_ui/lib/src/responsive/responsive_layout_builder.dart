@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'app_breakpoints.dart';
 
-/// Builds against the [WindowSize] derived from the LOCAL width — at screen
+/// Builds against the [WindowSize] derived from the LOCAL width  at screen
 /// level that equals the window width; inside a side panel it equals the
 /// panel width, so nested layouts respond to the space they actually get.
 ///
@@ -15,7 +15,7 @@ import 'app_breakpoints.dart';
 /// )
 /// ```
 ///
-/// For fine-grained control pass [builder] instead — it receives the resolved
+/// For fine-grained control pass [builder] instead  it receives the resolved
 /// [WindowSize] (mutually exclusive with the three per-window builders).
 class ResponsiveLayoutBuilder extends StatelessWidget {
   final WidgetBuilder? mobile;
@@ -40,7 +40,7 @@ class ResponsiveLayoutBuilder extends StatelessWidget {
       builder: (context, constraints) {
         assert(
           constraints.hasBoundedWidth,
-          'ResponsiveLayoutBuilder needs a bounded width — it responds to the '
+          'ResponsiveLayoutBuilder needs a bounded width  it responds to the '
           'width it is given, not the window',
         );
         final size = AppBreakpoints.windowOf(constraints.maxWidth);

@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../data/database/app_database.dart';
 
-/// NOTIF N-DATA: notifications UI state — cache-driven. `items` and
+/// NOTIF N-DATA: notifications UI state  cache-driven. `items` and
 /// `unreadCount` flow from the cache watches (live: the realtime feed
 /// upserts the cache and these tick without polling); `status` tracks the
 /// sync lifecycle only.

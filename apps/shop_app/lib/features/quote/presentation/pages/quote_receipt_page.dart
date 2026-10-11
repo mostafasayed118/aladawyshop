@@ -28,7 +28,7 @@ export '../widgets/quote_receipt_models.dart';
 
 part '../widgets/quote_receipt_body.dart';
 
-/// SHOP-W4B5 identity gate — per-file read of the SAME dart-define as
+/// SHOP-W4B5 identity gate  per-file read of the SAME dart-define as
 /// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
@@ -36,18 +36,18 @@ const bool _shopIdentity = bool.fromEnvironment(
   defaultValue: true,
 );
 
-/// TASK SHOP-RECEIPT (audit option B — client-only): the receipt for one
-/// locally persisted quote. Reads ONLY local rows — quotes via
+/// TASK SHOP-RECEIPT (audit option B  client-only): the receipt for one
+/// locally persisted quote. Reads ONLY local rows  quotes via
 /// [QuoteRepository.byId], items via [QuoteItemRepository.byQuote], product
 /// names from the shelf, and the outbox row for the sync badge. No new
 /// server surface (the quotes table has no owner column and
-/// `push_create_quote` is frozen — QUOTES-AUDIT).
+/// `push_create_quote` is frozen  QUOTES-AUDIT).
 
-/// Amiri ships as a bundled asset — load ONCE per process (audit #3, same
+/// Amiri ships as a bundled asset  load ONCE per process (audit #3, same
 /// cache pattern as the cart page). PDF output is unchanged.
 ///
 /// B4b-2: optional constructor injection seam (house ScanPage/scannerBuilder
-/// precedent) — production resolves everything via GetIt; tests inject
+/// precedent)  production resolves everything via GetIt; tests inject
 /// fakes. Repository params are typed to the B4a contracts where they exist.
 class QuoteReceiptPage extends StatefulWidget {
   final String quoteId;
@@ -72,18 +72,18 @@ class QuoteReceiptPage extends StatefulWidget {
 }
 
 class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
-  // CQ-03: future hoisted out of build — theme/locale rebuilds must not
-  // re-fire the queries. B11-6: NOT final — the edit sheet re-fires _load().
+  // CQ-03: future hoisted out of build  theme/locale rebuilds must not
+  // re-fire the queries. B11-6: NOT final  the edit sheet re-fires _load().
   late Future<QuoteReceiptData?> _data = _load();
 
-  // TASK SHOP-QUOTE-RETRY: `true` between the tap and the re-derive — the
+  // TASK SHOP-QUOTE-RETRY: `true` between the tap and the re-derive  the
   // badge is pinned to queued (the row flips to pending inside the cubit).
   // Fresh post-retry truth, resolved from the outbox row once the attempt
   // returns (synced on success / queued while offline / failed again).
   bool _retrying = false;
   QuoteSyncState? _syncOverride;
 
-  // B4b-2: service edges — a constructor-passed instance ALWAYS wins
+  // B4b-2: service edges  a constructor-passed instance ALWAYS wins
   // (test fakes), otherwise resolve via GetIt (production).
   QuoteRepositoryContract get _quoteRepo =>
       widget.quoteRepository ?? sl<QuoteRepository>();
@@ -95,7 +95,7 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
 
   Future<QuoteReceiptData?> _load() async {
     // TASK 34-P5: the shelf rows come through the shell-scoped CatalogCubit
-    // — the page no longer reaches into the service locator for products.
+    //  the page no longer reaches into the service locator for products.
     // Read BEFORE the first await (no BuildContext across async gaps).
     final shelf = await context.read<CatalogCubit>().allProducts();
     final db = _database;
@@ -120,9 +120,9 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
   }
 
   /// Re-renders the printable PDF from the STORED snapshots (not live
-  /// prices — prices move, receipts don't). Tier label comes from
+  /// prices  prices move, receipts don't). Tier label comes from
   /// [QuoteReceiptData.wholesale]. Round 7: the builder is the SHARED
-  /// snapshot helper — the history-row share reuses it verbatim.
+  /// snapshot helper  the history-row share reuses it verbatim.
   Future<Uint8List?> _buildPdf(QuoteReceiptData data) =>
       buildQuotePdfFromSnapshot(
         quote: data.quote,
@@ -132,7 +132,7 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
         str: context.str,
       );
 
-  /// CATALOG-UX round 8: double-tap guard — the PDF buttons disable into
+  /// CATALOG-UX round 8: double-tap guard  the PDF buttons disable into
   /// `_pdfBusy` while a build/share runs, so a second tap never queues a
   /// second file.
   bool _pdfBusy = false;
@@ -176,7 +176,7 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
 
   /// TASK SHOP-QUOTE-RETRY: the only exit from a stranded receipt. Delegates
   /// to [SyncCubit.retryFailed] via context (no new cubit, no engine change);
-  /// double-tap safe — the button hides itself on the first frame. When the
+  /// double-tap safe  the button hides itself on the first frame. When the
   /// attempt returns, the badge re-derives from the outbox row.
   Future<void> _retry() async {
     if (_retrying) return;
@@ -196,7 +196,7 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
   }
 
   /// B11-6: the quote-level edit sheet (update_quote). Reachable ONLY from a
-  /// synced, still-'sent' receipt — the server's `quote_not_editable` backstop
+  /// synced, still-'sent' receipt  the server's `quote_not_editable` backstop
   /// stays unreachable from this UI. Save → [QuoteService.updateQuote]
   /// (optimistic local write + one update outbox row) → snackbar + reload.
   Future<void> _openEditSheet(QuoteReceiptData data) async {
@@ -222,7 +222,7 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
       deliverySlot: saved.slot.trim().isEmpty ? null : saved.slot.trim(),
     );
     // SYNC-LIVE-HARDEN commit 2: the edit path uses the SAME trigger-4
-    // debounce as the submit path (quote_page.dart _send) — without this the
+    // debounce as the submit path (quote_page.dart _send)  without this the
     // update_quote row waited for the next UNRELATED trigger.
     if (!mounted) return;
     context.read<SyncCubit>().syncAfterWrite();
@@ -248,7 +248,7 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
           }
           final data = snap.data;
           if (data == null) {
-            // Deep link to an unknown/local-absent quote — shop 404 copy +
+            // Deep link to an unknown/local-absent quote  shop 404 copy +
             // back CTA, same shape as the product detail miss.
             return Center(
               child: Column(
@@ -276,7 +276,7 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
                 syncState: syncState,
                 onRetry: syncState == QuoteSyncState.failed ? _retry : null,
                 // B11-6: the edit path exists ONLY for a synced quote that is
-                // still 'sent' server-side — anything else can't be edited.
+                // still 'sent' server-side  anything else can't be edited.
                 onEdit:
                     syncState == QuoteSyncState.synced &&
                         data.quote.status == 'sent'
@@ -293,7 +293,7 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
   }
 }
 
-/// B1-C3: the edit sheet's result — the four RAW controller texts (untrimmed);
+/// B1-C3: the edit sheet's result  the four RAW controller texts (untrimmed);
 /// the opening method applies the trim/blank->null mapping after the pop.
 class _QuoteEditResult {
   final String name;
@@ -305,7 +305,7 @@ class _QuoteEditResult {
 }
 
 /// B1-C3: the controllers are owned HERE so Flutter disposes them AFTER the
-/// route fully unmounts (end of the exit animation) — the outer method no
+/// route fully unmounts (end of the exit animation)  the outer method no
 /// longer disposes while the exiting TextFields are still mounted.
 class _QuoteEditSheet extends StatefulWidget {
   final String initialName;
@@ -360,7 +360,7 @@ class _QuoteEditSheetState extends State<_QuoteEditSheet> {
       ),
       child: SingleChildScrollView(
         // UXD2 (SH-5): @2.0 + keyboard the 4-field sheet's static Column
-        // clipped (audit static-clip risk) — the sheet now scrolls; at 1.0
+        // clipped (audit static-clip risk)  the sheet now scrolls; at 1.0
         // everything fits so the scroll view is inert.
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -375,7 +375,7 @@ class _QuoteEditSheetState extends State<_QuoteEditSheet> {
               key: const Key('quote_edit_name'),
               controller: _nameCtrl,
               maxLength: maxDeliveryFieldLength,
-              // UXD2 (SH-5): keyboard flow — next/done chain, the last
+              // UXD2 (SH-5): keyboard flow  next/done chain, the last
               // field's done submits (same pop path as the save button).
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(labelText: str.quoteCustomerName),
@@ -415,7 +415,7 @@ class _QuoteEditSheetState extends State<_QuoteEditSheet> {
     );
   }
 
-  // UXD2 (SH-5): the single save path — the button and the last field's
+  // UXD2 (SH-5): the single save path  the button and the last field's
   // done action both pop with the same result object (behavior identical
   // to the previous inline closure).
   void _save() {

@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
-/// Product image with an offline-first fallback chain — ONE copy for the
+/// Product image with an offline-first fallback chain  ONE copy for the
 /// monorepo (replaces the pack_app widget + two inline copies in shop_app).
 ///
 /// Resolution order for [imageUrl]:
-/// 1. Bundled asset — a non-network path is used directly; an http(s) URL
+/// 1. Bundled asset  a non-network path is used directly; an http(s) URL
 ///    is first looked up in [assetPrefixes] (pack's URL→asset table; shop
 ///    passes none because it already holds asset paths).
-/// 2. Network (`Image.network`) — cold fallback for unbundled URLs, or
+/// 2. Network (`Image.network`)  cold fallback for unbundled URLs, or
 ///    when a mapped asset fails to load.
-/// 3. [errorWidget] (else [fallback]) — never raw exceptions, no `$e`.
+/// 3. [errorWidget] (else [fallback])  never raw exceptions, no `$e`.
 ///
 /// Decode size: explicit [cacheWidth]/[cacheHeight] win (shop cards pass a
-/// fixed 300 — the bundled webp is 600px); otherwise derived from
+/// fixed 300  the bundled webp is 600px); otherwise derived from
 /// width/height × devicePixelRatio, exactly like the old copies did.
 /// No new deps: plain [Image] only (the network leg is a cold fallback —
 /// the hot grid paths are all bundled assets).

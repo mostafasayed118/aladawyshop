@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/features/quote/services/coupon_catalog.dart';
 import 'package:shop_app/features/quote/services/coupon_engine.dart';
 
-/// SHOP-CLOSE-LOOP: the server coupon catalog seam — wire shape, row
+/// SHOP-CLOSE-LOOP: the server coupon catalog seam  wire shape, row
 /// mapping, and the SILENT-EMPTY contract (any failure ⇒ empty list, never
 /// throws, no request after a missing token).
 /// Captures the outgoing request, answers with a canned status + body.

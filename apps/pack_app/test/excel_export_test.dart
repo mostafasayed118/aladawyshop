@@ -53,7 +53,7 @@ const _headers = QuoteExportHeaders(
   return (dio, adapter);
 }
 
-/// Records the rows it was asked to encode — lets use-case tests assert the
+/// Records the rows it was asked to encode  lets use-case tests assert the
 /// mapping without depending on xlsx bytes.
 class _RecordingWriter implements XlsxWriter {
   List<QuoteExportRow>? lastRows;
@@ -153,7 +153,7 @@ void main() {
 
     test('multi-line/tab notes survive a real unzip intact '
         '(EXCEL-VERIFY: openpyxl 3.1.5 opens the generated file and the cell '
-        'decodes to the exact original — xlsx analog of the RFC-4180 '
+        'decodes to the exact original  xlsx analog of the RFC-4180 '
         'comma+quote/newline case; pack exports xlsx, no CSV path exists)', () {
       final notes = 'سطر أول\nسطر\tثانٍ  مع مسافات, و"اقتباس" & رموز <خاصة>';
       final multiline = QuoteExportRow(
@@ -254,7 +254,7 @@ void main() {
     });
 
     test(
-      'the fetch carries the FULL bounded-ALL cap — limit=10000, not the '
+      'the fetch carries the FULL bounded-ALL cap  limit=10000, not the '
       '100-row repository default (PACK-GROUP-VERIFY truncation fix)',
       () async {
         final (dio, adapter) = _mockedHttp();

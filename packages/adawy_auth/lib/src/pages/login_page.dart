@@ -17,7 +17,7 @@ class LoginPage extends StatefulWidget {
   final String initialEmail;
   final String initialPassword;
 
-  /// REVIEW-FIX (F1): app-owned navigation out on passkey success — the
+  /// REVIEW-FIX (F1): app-owned navigation out on passkey success  the
   /// passkey grant lands a FULL session with no intermediate layer, so the
   /// router must `go` home itself (mirrors BiometricPage.onAuthenticated).
   /// Null (group/legacy callers) = no navigation on success, zero break.
@@ -32,7 +32,7 @@ class LoginPage extends StatefulWidget {
   /// SHOP-BRAND: caller-owned brand voice. [brandTitle] replaces the header
   /// name (null = [AppStrings.brandName]); [brandMarkDark]/[brandMarkLight]
   /// are app-bundled asset paths for the logo mark per brightness (the
-  /// package never imports app assets — a missing/unbundled path falls back
+  /// package never imports app assets  a missing/unbundled path falls back
   /// to the drawn AdawyLogo tile, so tests and asset-less callers are safe).
   /// Null (default) = today's group brand everywhere, zero change.
   final String? brandTitle;
@@ -63,7 +63,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-    // PASSKEY-AUTH: probe device support ONCE per mount — fire-and-forget
+    // PASSKEY-AUTH: probe device support ONCE per mount  fire-and-forget
     // (the result lands as a state field, never a build dependency). A fake
     // seam (tests) and desktop builds report false, so the frozen harnesses
     // never see the passkey entry.
@@ -77,7 +77,7 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  /// SHOP-BRAND mark resolver — brightness picks the caller asset; any null
+  /// SHOP-BRAND mark resolver  brightness picks the caller asset; any null
   /// or unloadable path falls back to the drawn tile (same voice as the bar).
   Widget _brandMark(double size) {
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -107,17 +107,17 @@ class _LoginPageState extends State<LoginPage> {
         listener: (_, s) {
           if (s.status == AuthStatus.otpRequired) widget.onOtpRequired();
           // REVIEW-FIX (F1): passkey success bypasses the OTP/pattern/
-          // biometric layers — navigation out is the app's callback here.
+          // biometric layers  navigation out is the app's callback here.
           if (s.status == AuthStatus.authenticated) {
             widget.onAuthenticated?.call();
           }
           if (s.status == AuthStatus.error) {
             // REVIEW-FIX (F6): a user-cancelled ceremony is a SILENT
-            // bail-out (the account page's semantics) — no error snackbar;
+            // bail-out (the account page's semantics)  no error snackbar;
             // every other code keeps the existing feedback.
             if (s.code == AuthErrorCode.passkeyCancelled) return;
             // TASK T4: code-less error emits (defensive) fall back to the
-            // generic code — the SnackBar never dereferences a null code.
+            // generic code  the SnackBar never dereferences a null code.
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
@@ -207,7 +207,7 @@ class _LoginPageState extends State<LoginPage> {
                   // PASSKEY-AUTH: the ADDITIONAL (owner-ratified) sign-in
                   // grant under the password CTA. Rendered ONLY when the
                   // device seam reported support (initState probe); a
-                  // running ceremony disables it — double-tap cannot start
+                  // running ceremony disables it  double-tap cannot start
                   // a second WebAuthn ceremony. The padding lives INSIDE the
                   // conditional so the unsupported case changes nothing.
                   BlocBuilder<AuthCubit, AuthState>(
@@ -226,7 +226,7 @@ class _LoginPageState extends State<LoginPage> {
                           )
                         : const SizedBox.shrink(),
                   ),
-                  // AUTH-CYCLE Task C: the secondary flows row — rendered
+                  // AUTH-CYCLE Task C: the secondary flows row  rendered
                   // only when the app passes the callbacks (padding lives
                   // INSIDE the conditional, same idiom as the passkey entry
                   // above, so legacy compositions change nothing).

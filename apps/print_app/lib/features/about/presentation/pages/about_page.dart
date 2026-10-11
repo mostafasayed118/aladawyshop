@@ -8,7 +8,7 @@ import '../../../../injection.dart';
 import '../../../notifications/presentation/cubit/print_notifications_cubit.dart';
 import '../../../notifications/presentation/widgets/print_notifications_bell.dart';
 
-/// About tab — story + vision (short-form; the full company profile joins
+/// About tab  story + vision (short-form; the full company profile joins
 /// with a later phase, pack_app phase-2 shape is the template).
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -21,10 +21,10 @@ class AboutPage extends StatelessWidget {
       appBar: AdawyAppBar(
         title: str.printNavAbout,
         // NOTIF 2B-3: the notifications bell lives HERE (About), not on
-        // home — this page hosts the admin console's discreet entry
+        // home  this page hosts the admin console's discreet entry
         // (printAdminEntry → /admin below), so it is the admin's surface;
         // home is the public marketing page. Guard: tests compose PrintApp
-        // without initDI (router's PrintRepository precedent) — an
+        // without initDI (router's PrintRepository precedent)  an
         // unregistered locator renders nothing, the real app always has
         // the registration. The bell itself renders nothing while
         // signed-out (its own cubit posture).
@@ -36,7 +36,7 @@ class AboutPage extends StatelessWidget {
             ),
         ],
       ),
-      // Long-form page — capped at the wide breakpoint instead of stretching.
+      // Long-form page  capped at the wide breakpoint instead of stretching.
       body: AdawyContentWidth(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),

@@ -10,12 +10,12 @@ import 'chat_session_state.dart';
 export 'chat_session_state.dart';
 
 /// Owns the realtime lifecycle (G4-HARDEN): the chat page's State only
-/// sends intents — [startForCustomer] / [startForStaff] / [stop] (sign-out
-/// AND page-dispose) — while this controller resolves the access token via
+/// sends intents  [startForCustomer] / [startForStaff] / [stop] (sign-out
+/// AND page-dispose)  while this controller resolves the access token via
 /// the [ChatAuthBoundary] seam and drives [ChatRealtimeService].
 ///
 /// The PACK-GROUP-VERIFY race guards are preserved verbatim: the token
-/// fetch awaits, then the auth/staff states are re-read — a sign-out that
+/// fetch awaits, then the auth/staff states are re-read  a sign-out that
 /// landed mid-fetch never resurrects a subscription on a stale JWT.
 /// Start delegation is 1:1 with the pre-extraction page behavior (the
 /// service is idempotent; repeated intents delegate exactly as repeated
@@ -73,7 +73,7 @@ class ChatSessionController extends Cubit<ChatSessionState> {
   }
 
   /// Intent: tear the realtime session down (sign-out listener AND the
-  /// page State's dispose). Restart-safe — a later start intent re-subscribes.
+  /// page State's dispose). Restart-safe  a later start intent re-subscribes.
   Future<void> stop() async {
     await service.stop();
     if (isClosed) return;

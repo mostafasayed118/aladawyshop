@@ -13,10 +13,10 @@ import '../src/haptics/adawy_haptics.dart';
 /// render the icon only. A destination can carry a badge count (rendered as
 /// an error-colored counter over the icon's top-end, Stack+Positioned so it
 /// never shifts the icon). Taps fire [AdawyHaptics.selection] first
-/// (fire-and-forget — the helper already swallows platform failures), then
+/// (fire-and-forget  the helper already swallows platform failures), then
 /// report the index through [AdawyBottomNav.onTap].
 ///
-/// Directionality: a plain [Row] auto-mirrors in RTL — no forced LTR.
+/// Directionality: a plain [Row] auto-mirrors in RTL  no forced LTR.
 /// The bar owns its own bottom [SafeArea] (`top: false`); the parent
 /// Scaffold already handles the top inset.
 class AdawyNavDestination {
@@ -26,7 +26,7 @@ class AdawyNavDestination {
   /// Filled icon (active state); falls back to [icon] when null.
   final IconData? selectedIcon;
 
-  /// Localized label — used by the active capsule, [Semantics] and
+  /// Localized label  used by the active capsule, [Semantics] and
   /// [Tooltip].
   final String label;
 
@@ -66,7 +66,7 @@ class AdawyBottomNav extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return RepaintBoundary(
       // BUGFIX (owner-reported, device screenshot): the BackdropFilter was
-      // UNCLIPPED — blur bled over the WHOLE screen (GlassCard clips via
+      // UNCLIPPED  blur bled over the WHOLE screen (GlassCard clips via
       // ClipRRect; a full-width bar has no rounded corners to clip, so the
       // cheap ClipRect bounds the filter to the bar itself).
       child: ClipRect(

@@ -21,7 +21,7 @@ import 'package:group_app/features/chat/presentation/pages/chat_page.dart';
 import 'package:group_app/injection.dart';
 
 /// PACK-GROUP-VERIFY regression: the realtime start paths in GroupChatPage
-/// await the access token — a sign-out landing mid-fetch must never
+/// await the access token  a sign-out landing mid-fetch must never
 /// resurrect a subscription on a stale JWT after the sign-out listener
 /// already tore the service down.
 const _identity = ChatIdentity(
@@ -52,7 +52,7 @@ void main() {
       )
       ..registerSingleton<ChatAuthBoundary>(boundary)
       ..registerSingleton(
-        // G4-HARDEN: the page no longer drives the service directly — the
+        // G4-HARDEN: the page no longer drives the service directly  the
         // lifecycle intent owner joins the harness.
         ChatSessionController(
           service: sl<ChatRealtimeService>(),
@@ -116,7 +116,7 @@ void main() {
     tester,
   ) async {
     final boundary = await pumpHarness(tester, staffRole: GroupRole.admin);
-    // Staff readiness resolved synchronously (fake repo) — both starts are
+    // Staff readiness resolved synchronously (fake repo)  both starts are
     // parked on the same token gate.
     await sl<ChatAuthCubit>().signOut();
     await tester.pump(const Duration(milliseconds: 200));

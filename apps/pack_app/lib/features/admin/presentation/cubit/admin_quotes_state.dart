@@ -5,10 +5,10 @@ import '../../data/pack_admin_repository.dart';
 
 /// Which console is active inside the admin screen. TASK CONTACT-ADMIN:
 /// the contact messages console joins the quotes console under one
-/// session — same login, same JWT, two RLS-backed reads.
+/// session  same login, same JWT, two RLS-backed reads.
 enum AdminTab { quotes, messages }
 
-/// Admin console state (TASK T1 — the setState+awaits screen became a cubit).
+/// Admin console state (TASK T1  the setState+awaits screen became a cubit).
 /// One flat state: session probe, login form inputs/outcomes, the quotes
 /// list, the selected quote and the active tab.
 class AdminQuotesState extends Equatable {
@@ -18,7 +18,7 @@ class AdminQuotesState extends Equatable {
   /// A sign-in or a quotes fetch is in flight (login form spinner).
   final bool loading;
 
-  /// Typed sign-in failure — localized by the form (TASK T3: no backend
+  /// Typed sign-in failure  localized by the form (TASK T3: no backend
   /// text in the UI).
   final PackAdminAuthErrorCode? authErrorCode;
 
@@ -34,13 +34,13 @@ class AdminQuotesState extends Equatable {
 
   final AdminTab tab;
 
-  /// TASK PACK-FILTERS: in-memory date range on the quotes list — the fetch
+  /// TASK PACK-FILTERS: in-memory date range on the quotes list  the fetch
   /// stays unfiltered (no API change); filtering happens on the loaded
   /// list. Day-granularity (from 00:00 inclusive, to 23:59:59.999).
   final DateTime? filterFrom;
   final DateTime? filterTo;
 
-  /// An export (quotes or contact messages) is generating in flight — the
+  /// An export (quotes or contact messages) is generating in flight  the
   /// app-bar action shows a spinner instead of re-firing.
   final bool exporting;
 
@@ -59,7 +59,7 @@ class AdminQuotesState extends Equatable {
 
   bool get signedIn => quotes != null;
 
-  /// The quotes list AFTER the in-memory filter — the bodies render this.
+  /// The quotes list AFTER the in-memory filter  the bodies render this.
   /// No filter set = the full list (identical instance).
   List<PackAdminQuote> get filteredQuotes {
     final all = quotes;

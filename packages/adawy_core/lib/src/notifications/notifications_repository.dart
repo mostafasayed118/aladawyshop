@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_initializing_formals
 // (same as the app admin repositories this shared: named params at the
-// call-site, `_` fields — the initializer list is intentional).
+// call-site, `_` fields  the initializer list is intentional).
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -11,17 +11,17 @@ import '../net/supabase_config.dart';
 import '../security/secure_storage_service.dart';
 import 'adawy_notification.dart';
 
-/// Shared live-read notifications transport (P4 — the former pack 2B-2 /
+/// Shared live-read notifications transport (P4  the former pack 2B-2 /
 /// print 2B-3 copy-fork, identical 27/27): ONE PostgREST GET on the
 /// injected [endpoint] + ONE POST to the `mark_notifications_read` RPC.
-/// No Drift cache, no realtime stream — load-on-open + pull-to-refresh is
+/// No Drift cache, no realtime stream  load-on-open + pull-to-refresh is
 /// the whole freshness story; the unread count rides the fetched rows
 /// (read_at is null).
 ///
 /// House PostgREST shape, identical to the app admin repositories: token
 /// via an INJECTED FUNCTION (the app's `AdminAuth.accessToken` tear-off),
 /// 401/403 → the INJECTED app exception (each app keeps its own
-/// `*AdminUnauthorized` type — core cannot name it), bare-array body
+/// `*AdminUnauthorized` type  core cannot name it), bare-array body
 /// check. Row access is enforced server-side by the notifications RLS
 /// policy (user_id = auth.uid()); the client-side user filter below is
 /// belt-and-braces on top.
@@ -29,7 +29,7 @@ class AdawyNotificationsRepository {
   final Dio _dio;
   final Future<String?> Function() _tokenProvider;
 
-  /// The app's admin-unauthorized exception factory — thrown on a missing
+  /// The app's admin-unauthorized exception factory  thrown on a missing
   /// token and on 401/403 so each app's cubit keeps catching ITS type.
   final Exception Function() _unauthorized;
 
@@ -40,11 +40,11 @@ class AdawyNotificationsRepository {
   final String _endpoint;
   final String _columns;
 
-  /// PostgREST page bound — same hygiene as shop's fetchLimit: the feed is
+  /// PostgREST page bound  same hygiene as shop's fetchLimit: the feed is
   /// low-volume; the newest 200 rows are the inbox.
   static const fetchLimit = 200;
 
-  /// `mark_notifications_read(p_ids uuid[])` — user_id is hard-pinned
+  /// `mark_notifications_read(p_ids uuid[])`  user_id is hard-pinned
   /// inside the RPC; the client only supplies the ids. Shared by every
   /// company (the RPC is tenant-agnostic), so it is not injected.
   static const _markReadPath = '/rpc/mark_notifications_read';
@@ -71,7 +71,7 @@ class AdawyNotificationsRepository {
 
   /// Explicit-arg composition (APP-CONFIG-MIGRATE M2): callers pass [dio]
   /// (injection always does); a bare construction resolves the config
-  /// fail-closed — StateError without the SUPABASE_URL / SUPABASE_ANON_KEY
+  /// fail-closed  StateError without the SUPABASE_URL / SUPABASE_ANON_KEY
   /// dart-defines, never an empty base URL.
   static Dio _defaultDio(CompanyConfig company) {
     final config = SupabaseConfig.resolve();
@@ -83,7 +83,7 @@ class AdawyNotificationsRepository {
     );
   }
 
-  /// The signed-in user's rows, newest first. Throws on any failure — the
+  /// The signed-in user's rows, newest first. Throws on any failure  the
   /// injected unauthorized exception for a dead/non-admin session,
   /// DioException / FormatException otherwise; the app cubits map them to
   /// their failure state.
@@ -102,7 +102,7 @@ class AdawyNotificationsRepository {
           'select': _columns,
           'order': 'created_at.desc',
           'limit': fetchLimit,
-          // Client filter re-asserted on top of RLS — belt-and-braces;
+          // Client filter re-asserted on top of RLS  belt-and-braces;
           // a token without a decodable sub rides RLS alone.
           if (uid != null) 'user_id': 'eq.$uid',
         },
@@ -151,7 +151,7 @@ class AdawyNotificationsRepository {
       final data = res.data;
       // A scalar RETURNS int rides as a bare JSON number; tolerate a
       // single-element array shape too. Anything else is an unexpected
-      // body — fail pessimistically (nothing stamped).
+      // body  fail pessimistically (nothing stamped).
       if (data is num) return true;
       if (data is List && data.isNotEmpty && data.first is num) return true;
       return false;

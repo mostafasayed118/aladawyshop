@@ -11,7 +11,7 @@ void main() {
   final str = AppStrings('ar');
 
   // PACK-API-DEFAULT: the cubit default is now the LIVE remote repo. The
-  // router prefers a registered ContactRepository — seed the mock so these
+  // router prefers a registered ContactRepository  seed the mock so these
   // full-flow submit tests stay offline (zero live calls).
   setUp(() {
     sl.registerLazySingleton<ContactRepository>(() => MockContactRepository());
@@ -27,7 +27,7 @@ void main() {
   }
 
   // The builder tab's wizard fields share label texts with the contact form
-  // (email/phone) and stay built inside the shell IndexedStack — every
+  // (email/phone) and stay built inside the shell IndexedStack  every
   // finder is scoped to ContactScreen.
   Finder field(String label) => find.descendant(
     of: find.byType(ContactScreen),
@@ -45,7 +45,7 @@ void main() {
     await tester.pumpWidget(const PackApp());
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byIcon(Icons.mail_outline_rounded).last);
-    // Never pumpAndSettle (marquee ticker) — double-pump the tab transition.
+    // Never pumpAndSettle (marquee ticker)  double-pump the tab transition.
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
   }

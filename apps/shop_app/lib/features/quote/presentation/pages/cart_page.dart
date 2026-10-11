@@ -9,11 +9,11 @@ import 'package:shop_app/features/notifications/presentation/widgets/notificatio
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/shared/data/pricing.dart';
 
-/// NAV N3 branch 1: the minimal cart tab — the bag lines + qty steppers +
+/// NAV N3 branch 1: the minimal cart tab  the bag lines + qty steppers +
 /// the tier total, with ONE CTA into the existing quote flow (/home/quote)
 /// where coupon/delivery/customer/send live (minimal-path choice: no quote
 /// logic is duplicated here). Reads [CartCubit] for the bag and
-/// [CatalogCubit] for the tier — single sources, no new state.
+/// [CatalogCubit] for the tier  single sources, no new state.
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
 

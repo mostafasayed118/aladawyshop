@@ -7,13 +7,13 @@ import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/theme/shop_identity_type.dart';
 
-/// SHOP-F2 ABOUT — the identity-native about page (handoff README §9-13).
+/// SHOP-F2 ABOUT  the identity-native about page (handoff README §9-13).
 /// ARGS-ONLY static content: no cubit, no network. Copy mined verbatim
 /// from the handoff l10n JSON (the about* getters); the 4 photos reuse the
-/// BUNDLED catalogue assets (assets/products/{code}.webp — no new assets).
+/// BUNDLED catalogue assets (assets/products/{code}.webp  no new assets).
 /// Reachability is the flag gate at the caller: /home/about is registered
 /// but linked ONLY from the account hub behind SHOP_IDENTITY (else no
-/// entry), so inside the page there is nothing to flag-gate — no flag-off
+/// entry), so inside the page there is nothing to flag-gate  no flag-off
 /// design exists for it.
 ///
 /// Anatomy (§9-13): title block (eyebrow + display headline + lead) → the
@@ -24,7 +24,7 @@ import 'package:shop_app/shared/theme/shop_identity_type.dart';
 /// look) → the red closing CTA ([ShopSurface.brand]: on red the primary
 /// button inverts to WHITE with red text, §2.2) → the catalogue tab root.
 class AboutPage extends StatelessWidget {
-  /// The bundled product shots for the hairline grid — mirror of the §9-13
+  /// The bundled product shots for the hairline grid  mirror of the §9-13
   /// screenshot's mix (skewers · tea cup · straws · tape). Codes into
   /// assets/products/{code}.webp (all four verified bundled).
   static const List<String> _photoCodes = ['198', '59', '216', '242'];
@@ -152,8 +152,8 @@ class AboutPage extends StatelessWidget {
     );
   }
 
-  /// The two text sections — 'Built on reorders' + 'Why both prices are
-  /// published' — side by side from the handoff's md breakpoint (768),
+  /// The two text sections  'Built on reorders' + 'Why both prices are
+  /// published'  side by side from the handoff's md breakpoint (768),
   /// stacked below it. LOCAL flow decision (LayoutBuilder), per the
   /// responsive standard (grids/flows are local, not window).
   Widget _textColumns(BuildContext context, ShopType type, double width) {

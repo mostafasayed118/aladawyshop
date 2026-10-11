@@ -1,7 +1,7 @@
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:flutter/material.dart';
 
-/// TASK PRINT-R1: step progress header — "step x of N" counter (LTR
+/// TASK PRINT-R1: step progress header  "step x of N" counter (LTR
 /// numeral, RTL-safe) over a row of N segments, one filled per elapsed
 /// step. Replaces the continuous LinearProgressIndicator: filled segments
 /// read as discrete steps at a glance. Reads only the cubit state fields

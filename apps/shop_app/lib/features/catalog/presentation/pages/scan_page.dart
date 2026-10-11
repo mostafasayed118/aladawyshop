@@ -11,7 +11,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 
-/// CATALOG-UX round 4: barcode scan is a SESSION, not a hand-off — a code
+/// CATALOG-UX round 4: barcode scan is a SESSION, not a hand-off  a code
 /// resolves against the shelf and lands in the cart directly (at the item's
 /// [Product.minQty] floor), the camera keeps rolling for the next item, and
 /// the session ends with «العرض» (to the quote) or a back.
@@ -34,13 +34,13 @@ class ScanPage extends StatefulWidget {
 }
 
 class _ScanPageState extends State<ScanPage> {
-  // Lazily created ONLY when the real camera view builds — with an injected
+  // Lazily created ONLY when the real camera view builds  with an injected
   // scannerBuilder (tests) the controller never exists, so no plugin channel
   // is ever touched. The torch toggle is a no-op without it.
   MobileScannerController? _controller;
   bool _torchOn = false;
 
-  /// Last session feedback strip (added / unknown code) — null hides it.
+  /// Last session feedback strip (added / unknown code)  null hides it.
   ({String text, bool ok})? _strip;
 
   MobileScannerController get _realController =>
@@ -60,12 +60,12 @@ class _ScanPageState extends State<ScanPage> {
       if (!mounted) return;
       setState(() => _torchOn = !_torchOn);
     } on Exception {
-      // Torch unsupported on this device — the strip stays honest (nothing
+      // Torch unsupported on this device  the strip stays honest (nothing
       // breaks; the icon simply never lights up).
     }
   }
 
-  /// CATALOG-UX round 7: manual code entry — the scratched-barcode
+  /// CATALOG-UX round 7: manual code entry  the scratched-barcode
   /// fallback. Feeds the SAME _onCode path (floors, haptics, strip), so a
   /// damaged label behaves exactly like a clean scan. Always available —
   /// the camera being dead must not lock the worker out.
@@ -103,16 +103,16 @@ class _ScanPageState extends State<ScanPage> {
     final p = await context.read<CatalogCubit>().byCode(code);
     if (!mounted) return;
     if (p == null) {
-      // CATALOG-UX round 6: haptic rejection tick — eyes stay on the goods,
+      // CATALOG-UX round 6: haptic rejection tick  eyes stay on the goods,
       // the phone says "no" (mirrors the red strip).
       unawaited(HapticFeedback.vibrate());
       setState(() => _strip = (text: context.str.scanUnknown, ok: false));
       return;
     }
-    // The floor quantity lands directly — a scanned flour bag means "add a
+    // The floor quantity lands directly  a scanned flour bag means "add a
     // pack", not "add one gram".
     context.read<CartCubit>().addQty(p, p.minQty);
-    // CATALOG-UX round 6: success tick — eyes-free confirmation that the
+    // CATALOG-UX round 6: success tick  eyes-free confirmation that the
     // scan LANDED (the strip color is for the reader, the tick for the
     // worker holding the device one-handed).
     unawaited(HapticFeedback.mediumImpact());
@@ -136,9 +136,9 @@ class _ScanPageState extends State<ScanPage> {
       appBar: AdawyAppBar(
         title: str.scanTitle,
         // Torch only exists with the real camera (no controller in tests /
-        // error paths — the toggle would be a silent lie).
+        // error paths  the toggle would be a silent lie).
         actions: [
-          // CATALOG-UX round 7: manual entry — NOT gated on the controller:
+          // CATALOG-UX round 7: manual entry  NOT gated on the controller:
           // a dead camera must not lock the worker out of the session.
           IconButton(
             tooltip: str.scanManual,
@@ -186,7 +186,7 @@ class _ScanPageState extends State<ScanPage> {
                     onPressed: () => context.push('/home/quote'),
                     icon: const Icon(Icons.receipt_long_rounded, size: 18),
                     // CATALOG-UX round 5: the distinct-item count rides the
-                    // CTA — the worker never counts in his head mid-session.
+                    // CTA  the worker never counts in his head mid-session.
                     label: BlocBuilder<CartCubit, CartState>(
                       builder: (context, cart) {
                         final n = cart.lines.length;
@@ -205,7 +205,7 @@ class _ScanPageState extends State<ScanPage> {
       body: Column(
         children: [
           // The session strip: the last scan's outcome, color-coded (the
-          // camera view below stays live — scanning continues immediately).
+          // camera view below stays live  scanning continues immediately).
           AnimatedSize(
             duration: const Duration(milliseconds: 180),
             child: _strip == null
@@ -251,7 +251,7 @@ class _ScanPageState extends State<ScanPage> {
                     }
                   },
                   // Camera-less devices / denied permission degrade to an
-                  // honest message — never a black void.
+                  // honest message  never a black void.
                   errorBuilder: (context, error) => Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,

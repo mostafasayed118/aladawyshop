@@ -13,7 +13,7 @@ import 'package:local_auth/local_auth.dart';
 /// `auth_error_codes_test.dart`), storage an in-memory fake (mirrors
 /// `auth_cubit_test.dart`).
 
-/// In-memory storage — SecureStorageService needs a platform channel.
+/// In-memory storage  SecureStorageService needs a platform channel.
 class _Memory extends FlutterSecureStorage {
   final map = <String, String>{};
   @override
@@ -158,7 +158,7 @@ class _FakeBackend extends SupabaseAuthClient {
   }
 }
 
-/// Fake ceremony seam — throws on demand, records the options it received.
+/// Fake ceremony seam  throws on demand, records the options it received.
 class _FakePasskeys extends PasskeyAuthenticator {
   final List<String> calls;
   final Object? authenticateThrows;
@@ -220,7 +220,7 @@ AuthFailure _leftOf(Either<AuthFailure, Object?> r) =>
     r.fold((f) => f, (Object? _) => fail('expected Left'));
 
 void main() {
-  group('signInWithPasskey — fail-closed compositions', () {
+  group('signInWithPasskey  fail-closed compositions', () {
     test('auth == null (demo build) → Left passkey_unavailable', () async {
       final store = SecureStorageService(_Memory());
       final r = await _repo(store).signInWithPasskey();
@@ -241,10 +241,10 @@ void main() {
     });
   });
 
-  group('signInWithPasskey — success (the ratified gate bypass)', () {
+  group('signInWithPasskey  success (the ratified gate bypass)', () {
     test(
       'options → authenticate → verify in order; session persisted DIRECTLY '
-      '(saveSupabaseSession) and setOtpVerified(true) — no pending gate',
+      '(saveSupabaseSession) and setOtpVerified(true)  no pending gate',
       () async {
         final mem = _Memory();
         final store = SecureStorageService(mem);
@@ -275,7 +275,7 @@ void main() {
         expect(backend.verifyChallengeId, 'auth-challenge');
         expect(backend.verifyCredential, _FakePasskeys._assertionCredential);
         // THE critical behavior: full session on disk + OTP gate pre-verified
-        // (passkey grant lands DIRECTLY — P3 pending semantics apply to the
+        // (passkey grant lands DIRECTLY  P3 pending semantics apply to the
         // password grant only, owner-ratified 2026-10-07).
         expect(await store.isSupabaseSession(), isTrue);
         expect(await store.token(), 'passkey-access');
@@ -285,7 +285,7 @@ void main() {
     );
   });
 
-  group('signInWithPasskey — error mapping (stable codes only)', () {
+  group('signInWithPasskey  error mapping (stable codes only)', () {
     test('PasskeyCeremonyCancelled → passkeyCancelled', () async {
       final store = SecureStorageService(_Memory());
       final calls = <String>[];

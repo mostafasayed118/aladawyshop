@@ -11,9 +11,9 @@ import 'package:local_auth/local_auth.dart';
 /// channels anywhere.
 ///
 /// The backend/seam fakes mirror `passkey_repository_test.dart` (test files
-/// are self-contained in this package — house style, no test-to-test imports).
+/// are self-contained in this package  house style, no test-to-test imports).
 
-/// In-memory storage — SecureStorageService needs a platform channel.
+/// In-memory storage  SecureStorageService needs a platform channel.
 class _Memory extends FlutterSecureStorage {
   final map = <String, String>{};
   @override

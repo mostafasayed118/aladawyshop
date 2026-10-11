@@ -5,7 +5,7 @@ import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/print_models.dart';
 import '../cubit/print_quote_cubit.dart';
 
-/// Tablet/desktop side panel — the LIVE spec summary beside the wizard.
+/// Tablet/desktop side panel  the LIVE spec summary beside the wizard.
 /// Rebuilds from the same PrintQuoteState the wizard consumes, so it tracks
 /// every pick. (Mobile uses the app-bar bottom sheet below.)
 class PrintBuilderSpecPanel extends StatelessWidget {
@@ -37,7 +37,7 @@ class PrintBuilderSpecPanel extends StatelessWidget {
   }
 }
 
-/// The spec rows — shared by the mobile bottom sheet and the side panel.
+/// The spec rows  shared by the mobile bottom sheet and the side panel.
 /// Option ids resolve to localized labels through [printOptionGroups].
 class _PrintSummaryRows extends StatelessWidget {
   final PrintQuoteState state;
@@ -65,7 +65,7 @@ class _PrintSummaryRows extends StatelessWidget {
     final finish = printOptionGroups[2];
     final quantity = printOptionGroups[3];
     final sizeValue = labelOf(spec.size, size.options);
-    // Turnaround is READ-ONLY product data — shown only when the wizard
+    // Turnaround is READ-ONLY product data  shown only when the wizard
     // was entered from a catalog product (`?from=<slug>`); it is never a
     // wizard pick.
     PrintProduct? fromProduct;
@@ -122,7 +122,7 @@ class _PrintSummaryRows extends StatelessWidget {
   }
 }
 
-/// Mobile spec summary — the app-bar button opens this as a bottom sheet.
+/// Mobile spec summary  the app-bar button opens this as a bottom sheet.
 class PrintBuilderSummarySheet extends StatelessWidget {
   final PrintQuoteState state;
 

@@ -1,6 +1,6 @@
 part of 'print_builder_screen.dart';
 
-/// In-tab success view swap — the SHARED kit [SubmitSuccessView] with this
+/// In-tab success view swap  the SHARED kit [SubmitSuccessView] with this
 /// flow's icon + strings (the print fork ended PRINT-BACKEND-SEAM). Copy
 /// says only that the REQUEST was sent; nothing implies a human received it.
 class _PrintSuccessBody extends StatelessWidget {
@@ -62,7 +62,7 @@ class _PrintWizard extends StatelessWidget {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        // Desktop panes get wide — cap the form column so option cards stay
+        // Desktop panes get wide  cap the form column so option cards stay
         // card-sized instead of stretching across the screen.
         child: AdawyContentWidth(
           maxWidth: 720,
@@ -121,7 +121,7 @@ class _PrintWizard extends StatelessWidget {
                   style: tt.bodySmall?.copyWith(color: scheme.error),
                   textAlign: TextAlign.center,
                 ),
-                // Explicit retry on the existing failure surface — submit
+                // Explicit retry on the existing failure surface  submit
                 // only fires from the contact step (earlier steps keep the
                 // text-only error; next() clears it via clearFailure).
                 if (isLast)

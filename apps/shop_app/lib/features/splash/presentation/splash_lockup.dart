@@ -214,11 +214,11 @@ class _UnderlineRule extends StatelessWidget {
   }
 }
 
-/// SHOP-SPLASH-HANDOFF — the ANDROID continuity lockup: the native launch
+/// SHOP-SPLASH-HANDOFF  the ANDROID continuity lockup: the native launch
 /// screen shows ONLY the white wordmark, bottom-anchored inside a 190x143
 /// (mdpi = logical) transparent PNG box (alpha-probe: zero opaque pixels
 /// above y=84 in every density bucket), so frame 1 reproduces exactly that
-/// box — the mark slot stays empty, the wordmark lands at the native screen
+/// box  the mark slot stays empty, the wordmark lands at the native screen
 /// position, and the pass CONTINUES instead of restarting. The Ink Pass
 /// signature (the red underline) then draws beneath the wordmark as a
 /// Clip.none overlay: nothing reflows when it appears, so the lockup never

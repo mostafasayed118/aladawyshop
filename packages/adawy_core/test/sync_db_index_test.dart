@@ -16,7 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// reference it in their own migrations).
 ///
 /// The second test pins the v3 backfill: a v2-state file db (the shape every
-/// pre-fix install has — v2 `onCreate` created both tables bare) must end up
+/// pre-fix install has  v2 `onCreate` created both tables bare) must end up
 /// with the index after the onUpgrade arm runs.
 void main() {
   test('fresh install creates every @TableIndex declared in core', () async {
@@ -30,7 +30,7 @@ void main() {
 
     // CORE-ALIGNMENT: the STANDALONE instance is the shared DDL source for
     // app databases implementing SyncSchemaDb on their own generated class
-    // (shop's AppDatabase) — reachable from the barrel, same index name,
+    // (shop's AppDatabase)  reachable from the barrel, same index name,
     // and idempotent SQL (IF NOT EXISTS) so both creation paths coexist.
     expect(syncOutboxPushIdx.entityName, 'sync_outbox_push_idx');
     expect(
@@ -53,7 +53,7 @@ void main() {
 
     // Simulate a pre-fix v2 device on a db created by CURRENT code:
     // the v2 strategy (bare createTable, no index) at user_version 2.
-    // Restart tests need a FILE db — memory dies with the connection.
+    // Restart tests need a FILE db  memory dies with the connection.
     final v2 = _V2SyncDb(NativeDatabase(File(path)));
     await v2.customSelect('SELECT 1').getSingle();
     await v2.close();
@@ -67,7 +67,7 @@ void main() {
     final names = rows.map((r) => r.data['name'] as String).toSet();
     expect(names, contains('sync_outbox_push_idx'));
 
-    // The version must have advanced — else the next open re-runs the
+    // The version must have advanced  else the next open re-runs the
     // upgrade and the second CREATE INDEX crashes on the existing index.
     final versionRow = await db
         .customSelect('SELECT * FROM pragma_user_version')

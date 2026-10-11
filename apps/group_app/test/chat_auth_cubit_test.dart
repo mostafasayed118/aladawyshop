@@ -217,12 +217,12 @@ void main() {
     );
 
     test('legacy demo-email MESSAGE without the code passes through', () async {
-      // Guards the S-7 switch: string matching is gone — only f.code maps.
+      // Guards the S-7 switch: string matching is gone  only f.code maps.
       const demoEmail = 'demo@adawygroup.com';
       final gateway = AuthRepositoryChatAuthGateway(
         sharedRepository: _FakeAuthRepository(
           loginResult: const Left(
-            AuthFailure('offline — try demo@$demoEmail instead'),
+            AuthFailure('offline  try demo@$demoEmail instead'),
           ),
         ),
         sessionBoundary: _FakeBoundary(null),

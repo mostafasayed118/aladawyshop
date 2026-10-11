@@ -8,20 +8,20 @@ import 'package:pack_app/features/contact/data/contact_repository.dart';
 import 'package:pack_app/injection.dart';
 
 /// RESPONSIVE STANDARD GATE (approved matrix): sweep the four tabs + a
-/// product detail at every approved viewport — 375/430 (mobile portrait),
+/// product detail at every approved viewport  375/430 (mobile portrait),
 /// 810/1080 (tablet portrait/landscape), 1440 (desktop) and 1680 (wide,
 /// content-cap tier). Any RenderFlex overflow fails the test automatically.
 ///
 /// Structural asserts per tier:
-/// mobile   — builder keeps its app-bar summary BUTTON (sheet pattern)
-/// tablet   — builder shows the LIVE side panel (summary title visible
+/// mobile    builder keeps its app-bar summary BUTTON (sheet pattern)
+/// tablet    builder shows the LIVE side panel (summary title visible
 ///            without opening anything)
-/// desktop  — same + the layout survives; wide just caps content width.
+/// desktop   same + the layout survives; wide just caps content width.
 ///
 /// APP-CONFIG-MIGRATE M2: the contact tab's cubit default is the LIVE remote
-/// composition (fail-closed since CORE-HARDEN C1 — a bare ContactCubit()
+/// composition (fail-closed since CORE-HARDEN C1  a bare ContactCubit()
 /// throws without dart-defines). The router prefers a registered
-/// ContactRepository — seed the mock so the sweep stays offline
+/// ContactRepository  seed the mock so the sweep stays offline
 /// (contact_screen_test.dart pattern).
 void main() {
   setUp(() {
@@ -29,8 +29,8 @@ void main() {
   });
   tearDown(sl.reset);
 
-  // Never pumpAndSettle — the partner marquee ticker repeats forever.
-  // AdawyBottomNav renders the label only on the ACTIVE capsule — tap by
+  // Never pumpAndSettle  the partner marquee ticker repeats forever.
+  // AdawyBottomNav renders the label only on the ACTIVE capsule  tap by
   // the destination's icon (either state) instead.
   Future<void> sweepAllTabs(WidgetTester tester) async {
     for (final tab in [
@@ -90,7 +90,7 @@ void main() {
   ) async {
     final str = AppStrings('ar');
     await sweepAt(tester, const Size(375, 812), str: str);
-    // Mobile: NO live side panel — summary is the app-bar button.
+    // Mobile: NO live side panel  summary is the app-bar button.
     expect(find.text(str.packSummaryTitle), findsNothing);
     expect(find.byIcon(Icons.list_alt_rounded), findsOneWidget);
   });
@@ -108,7 +108,7 @@ void main() {
   ) async {
     final str = AppStrings('ar');
     await sweepAt(tester, const Size(810, 1080), str: str);
-    // Tablet: side panel replaces the sheet — the summary title is always
+    // Tablet: side panel replaces the sheet  the summary title is always
     // visible and the app-bar button is gone.
     expect(find.text(str.packSummaryTitle), findsOneWidget);
     expect(find.byIcon(Icons.list_alt_rounded), findsNothing);

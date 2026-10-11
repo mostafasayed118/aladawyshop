@@ -1,7 +1,7 @@
-// SHOP-F1 CHECKOUT — Egypt's 27 governorates, official order, AR/EN display
+// SHOP-F1 CHECKOUT  Egypt's 27 governorates, official order, AR/EN display
 // pairs. The checkout governorate dropdown's single source (handoff README
 // §8 row 12: "governorate (Egypt's governorates)"). Data only: no UI, no
-// l10n machinery — place names are proper nouns rendered by locale.
+// l10n machinery  place names are proper nouns rendered by locale.
 //
 // Pair shape mirrors the identity option record ({key, ar, en} display
 // convention of W3-DATA options_json): `ar` renders under Arabic

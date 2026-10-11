@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_initializing_formals
 // (constructor params are named for the call-site; fields keep the `_`
-// prefix per file convention — the initializer list is intentional).
+// prefix per file convention  the initializer list is intentional).
 import '../net/supabase_auth_client.dart';
 import '../security/secure_storage_service.dart';
 
@@ -20,7 +20,7 @@ class AdminAuthException implements Exception {
 /// Supabase Auth, identity = user account + RLS).
 ///
 /// The access token lives in memory only. The refresh token persists in
-/// platform secure storage — re-login is explicit and cheap, silent
+/// platform secure storage  re-login is explicit and cheap, silent
 /// background refresh across launches happens once via [restore].
 abstract class AdminAuth {
   /// Re-mints a session from the stored refresh token. True when the admin
@@ -101,7 +101,7 @@ class SupabaseAdminAuth implements AdminAuth {
   Future<void> signOut() async {
     await _auth.signOut(accessToken: _accessToken ?? '');
     _accessToken = null;
-    // The company app keeps nothing else in secure storage — the admin
+    // The company app keeps nothing else in secure storage  the admin
     // session is the only resident, so a full clear is exactly a sign-out.
     await _storage.clear();
   }

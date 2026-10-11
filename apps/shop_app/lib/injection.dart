@@ -39,14 +39,14 @@ import 'features/sync/presentation/cubit/sync_cubit.dart';
 
 final sl = GetIt.instance;
 
-/// Composition root — the ONLY place that knows concrete values:
+/// Composition root  the ONLY place that knows concrete values:
 /// tenant slug, endpoints, DB file.
 ///
 /// Backend configuration arrives ONLY via `--dart-define`
-/// (`ShopSupabaseConfig.resolve()` — no defaults, fails closed at boot);
+/// (`ShopSupabaseConfig.resolve()`  no defaults, fails closed at boot);
 /// tests pass [supabaseOverride] the same way they pass [dbOverride].
 /// Demo-gate autofill credentials are define-injected (SHOP_DEMO_*),
-/// empty by default — the Supabase client is the real sign-in path.
+/// empty by default  the Supabase client is the real sign-in path.
 ///
 /// Tests pass [dbOverride] (in-memory) so `path_provider` is never touched
 /// under `flutter test` (no platform channels there).
@@ -60,7 +60,7 @@ Future<void> initDI({
 
   sl.registerLazySingleton(SecureStorageService.new);
 
-  // Demo-gate autofill credentials — define-injected (SHOP_DEMO_EMAIL /
+  // Demo-gate autofill credentials  define-injected (SHOP_DEMO_EMAIL /
   // SHOP_DEMO_PASSWORD / SHOP_DEMO_OTP), EMPTY by default: a stock build
   // autofills nothing (fail-closed, prod-composition). The literals live
   // only in the operator's gitignored `.env`; never commit them.
@@ -70,7 +70,7 @@ Future<void> initDI({
     demoOtp: String.fromEnvironment('SHOP_DEMO_OTP'),
   );
   sl.registerSingleton<AuthConfig>(authConfig);
-  // PASSKEY-AUTH: the WebAuthn ceremony seam — the REAL plugin impl in
+  // PASSKEY-AUTH: the WebAuthn ceremony seam  the REAL plugin impl in
   // production; tests inject a fake at the repository/cubit level instead
   // (zero platform channels there). The plugin impl fails safe on
   // non-Android/iOS platforms (isSupported() = false, no channel touched).
@@ -90,20 +90,20 @@ Future<void> initDI({
     () => AuthCubit(sl<AuthRepository>(), sl<SecureStorageService>()),
   );
 
-  // CATALOG-UX round 4: the AR/EN switcher — one cubit drives MaterialApp's
+  // CATALOG-UX round 4: the AR/EN switcher  one cubit drives MaterialApp's
   // locale; the choice persists per device (fail-closed shared prefs).
   sl.registerLazySingleton(
     () => LocaleCubit(store: const SharedPrefsLocaleStore()),
   );
 
-  // SHOP-D1: the theme switcher — one cubit drives MaterialApp's themeMode
+  // SHOP-D1: the theme switcher  one cubit drives MaterialApp's themeMode
   // (system/light/dark); the choice persists per device (fail-closed
   // shared prefs, same contract as the locale store above).
   sl.registerLazySingleton(
     () => ThemeCubit(store: const SharedPrefsThemeModeStore()),
   );
 
-  // Sync stack — every endpoint from config, never hardcoded. The Supabase
+  // Sync stack  every endpoint from config, never hardcoded. The Supabase
   // config is resolved from dart-defines (fails closed when missing) and
   // the endpoints base URL comes FROM it; the anon key rides the Dio
   // `apikey` header; Supabase rejects requests without it.
@@ -111,10 +111,10 @@ Future<void> initDI({
   sl.registerSingleton<SupabaseConfig>(supabase);
   final endpoints = ShopEndpoints.supabase(supabase.url);
   sl.registerSingleton<ShopEndpoints>(endpoints);
-  // AUTH-CYCLE G2: the auth client wraps THE app dio — built inside
+  // AUTH-CYCLE G2: the auth client wraps THE app dio  built inside
   // DioFactory.create via the builder (the dio must exist first; the client
   // only needs the instance, and the interceptor chain is attached right
-  // after) — so the interceptor's single-flight refresh retry re-runs the
+  // after)  so the interceptor's single-flight refresh retry re-runs the
   // FULL chain (apikey + company headers re-applied). Registered eagerly as
   // the SAME instance the interceptor holds. onSessionDead rides the
   // [SessionDeadHub] below: the cubit does not exist yet (app.dart's
@@ -213,7 +213,7 @@ Future<void> initDI({
       company: sl<CompanyConfig>(),
     ),
   );
-  // SHOP-PERF P4: the most-ordered strip's orchestration — quote-history
+  // SHOP-PERF P4: the most-ordered strip's orchestration  quote-history
   // reads rank in quote/services, never in the catalog widget.
   sl.registerLazySingleton(() => MostOrderedQuery(quotes: sl(), items: sl()));
   sl.registerLazySingleton(
@@ -226,7 +226,7 @@ Future<void> initDI({
       resolveUid: sl<ShopAuthUid>().uid,
     ),
   );
-  // QUOTES-LIFECYCLE: silent status read-back on history-page open — DIRECT
+  // QUOTES-LIFECYCLE: silent status read-back on history-page open  DIRECT
   // PostgREST GET (`quotes_owner_read` RLS), member JWT from the auth seam.
   sl.registerLazySingleton<QuoteLifecycleTransport>(
     () => DioQuoteLifecycleTransport(
@@ -242,13 +242,13 @@ Future<void> initDI({
       resolveToken: sl<ShopAuthUid>().memberJwt,
     ),
   );
-  // S-15 G1: draft-cart durability — device-local table + fresh-shelf
+  // S-15 G1: draft-cart durability  device-local table + fresh-shelf
   // resolver handed to every CartCubit (restore at shell boot, debounced
   // saves, post-submit clear).
   sl.registerLazySingleton<CartDraftStore>(
     () => DriftCartDraftStore(sl<AppDatabase>()),
   );
-  // SHOP-CLOSE-LOOP: the SERVER coupon catalog — PostgREST GET with the
+  // SHOP-CLOSE-LOOP: the SERVER coupon catalog  PostgREST GET with the
   // member JWT (silent-empty on any failure); the cart validates applies
   // against it (the demo catalog is a test fixture now).
   sl.registerLazySingleton<DioCouponCatalog>(
@@ -268,7 +268,7 @@ Future<void> initDI({
       couponCatalog: sl<DioCouponCatalog>().fetch,
     ),
   );
-  // NOTIF N-DATA: the notifications data layer — PostgREST sync + RPC read
+  // NOTIF N-DATA: the notifications data layer  PostgREST sync + RPC read
   // receipt + Drift cache mirror + realtime feed (live badge without
   // polling). Socket/config from the SAME SupabaseConfig every other
   // transport reads; auth rides the ShopAuthUid tear-offs (functions, not
@@ -310,11 +310,11 @@ Future<void> initDI({
       resolveToken: sl<ShopAuthUid>().memberJwt,
     ),
   );
-  // 2C-2: FCM device registration — the transport rides the SAME shared Dio
+  // 2C-2: FCM device registration  the transport rides the SAME shared Dio
   // (PostgREST RPCs from the 2C-1 migration); the service rides the SAME
   // ShopAuthUid tear-offs as every other feature. Lazy in BOTH senses:
   // get_it lazy AND the boot trigger (app.dart) resolves the service only
-  // behind a REAL session — signed-out/demo (and every widget test, where
+  // behind a REAL session  signed-out/demo (and every widget test, where
   // the storage read throws) never construct it, so no firebase channel is
   // touched there. The RPC paths live on the transport (FcmRpcPaths) —
   // ShopEndpoints is outside 2C-2's ownership scope.
@@ -336,7 +336,7 @@ Future<void> initDI({
   // the REAL connectivity source (connectivity_plus) so the reconnect
   // trigger actually fires outside debug; debug/tests keep the manual
   // switch (sync_banner.dart's kDebugMode gate reads it). kDebugMode is a
-  // compile-time constant — release tree-shakes the manual branch entirely.
+  // compile-time constant  release tree-shakes the manual branch entirely.
   // The `await create()` primes isOnline from checkConnectivity BEFORE any
   // cubit exists, so app-open never misreads priming as a reconnect.
   if (kDebugMode) {

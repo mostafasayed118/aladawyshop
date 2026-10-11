@@ -13,8 +13,8 @@ import 'package:shop_app/data/repositories/quote_pull_applier.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/features/sync/services/quotes_pull_transport.dart';
 
-/// TASK QUOTES-PULL gates, executed — not trusted:
-/// 1. since-window paging (offset always 0 — T11 §10): every fetch re-queries
+/// TASK QUOTES-PULL gates, executed  not trusted:
+/// 1. since-window paging (offset always 0  T11 §10): every fetch re-queries
 ///    the window head, pages advance only through the committed cursor.
 /// 2. tie-cursor no-drop: rows sharing one `updated_at` all arrive.
 /// 3. unacked-skip: a row this device still owns is never overwritten.
@@ -39,7 +39,7 @@ void main() {
   tearDown(() async => db.close());
 
   /// Server quote row as the transport emits it (canonical cursor keys +
-  /// raw columns + embedded items — see [DioQuotesPullTransport]).
+  /// raw columns + embedded items  see [DioQuotesPullTransport]).
   Map<String, dynamic> serverQuote(
     String id, {
     required int ts,
@@ -58,11 +58,11 @@ void main() {
   };
 
   /// Since-honoring fake: composite `(updated_at, id)` window, ascending
-  /// order, `limit`-sized pages — the documented server contract.
+  /// order, `limit`-sized pages  the documented server contract.
   _ServerFake fakeFor(List<Map<String, dynamic>> records) =>
       _ServerFake(records);
 
-  group('engine — quotes scope paging', () {
+  group('engine  quotes scope paging', () {
     test(
       'since-window paging: pages advance through distinct timestamps',
       () async {
@@ -151,7 +151,7 @@ void main() {
     );
   });
 
-  group('applier — upsert by server_id, skip unacked', () {
+  group('applier  upsert by server_id, skip unacked', () {
     test('skips a row the device still owns, applies it once acked', () async {
       // This device pushed Q1: local row exists, outbox row is NOT acked.
       await db
@@ -178,7 +178,7 @@ void main() {
       ]);
 
       var q = (await QuoteRepository(db: db, company: supplies).byId('Q1'))!;
-      expect(q.totalRetail, 1.0); // untouched — local is newer until acked
+      expect(q.totalRetail, 1.0); // untouched  local is newer until acked
       expect(q.totalWholesale, 1.0);
       expect(q.serverUpdatedAt, isNull);
 
@@ -300,7 +300,7 @@ void main() {
     });
   });
 
-  group('transport — PostgREST wire contract', () {
+  group('transport  PostgREST wire contract', () {
     test(
       'page 2 builds the composite window + maps canonical cursor keys',
       () async {
@@ -373,11 +373,11 @@ void main() {
       expect(adapter.query!.containsKey('or'), isFalse);
     });
 
-    test('SHOP-PERF P2: large raw-JSON page decodes off the UI isolate — '
+    test('SHOP-PERF P2: large raw-JSON page decodes off the UI isolate  '
         'identical records, identical apply results', () async {
       // text/plain keeps Dio from pre-decoding: the body reaches the
       // transport as a String, so the compute() seam (_tryDecode) is the
-      // code under test. 300 quotes x 3 items — well past one UI-frame
+      // code under test. 300 quotes x 3 items  well past one UI-frame
       // decode budget, small enough for CI.
       final payload = <Map<String, dynamic>>[
         for (var i = 0; i < 300; i++)
@@ -415,7 +415,7 @@ void main() {
         offset: 0,
       );
 
-      // The isolate hop is invisible to the caller — the decoded records
+      // The isolate hop is invisible to the caller  the decoded records
       // match what a main-isolate jsonDecode would have yielded, with the
       // same canonical cursor keys (applied on the main isolate after the
       // boundary; nothing but maps/lists/nums/strings ever crossed).
@@ -479,7 +479,7 @@ void main() {
 }
 
 /// Models the documented quotes endpoint: composite window filter, ascending
-/// order, `limit` page size. NO offset keying (AGENTS.md) — the engine always
+/// order, `limit` page size. NO offset keying (AGENTS.md)  the engine always
 /// fetches the window head.
 class _ServerFake extends PullTransport {
   _ServerFake(this.records);
@@ -516,7 +516,7 @@ class _ServerFake extends PullTransport {
   }
 }
 
-/// In-memory Dio adapter — the suite makes ZERO live calls.
+/// In-memory Dio adapter  the suite makes ZERO live calls.
 class _FakeRestAdapter implements HttpClientAdapter {
   _FakeRestAdapter(this.body, {this.status = 200, String? contentType})
     : contentType = contentType ?? Headers.jsonContentType;

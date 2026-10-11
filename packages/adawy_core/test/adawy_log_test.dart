@@ -1,7 +1,7 @@
 import 'package:adawy_core/adawy_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// OBSERVE-SEED: the AdawyLog facade — level routing + sink capture.
+/// OBSERVE-SEED: the AdawyLog facade  level routing + sink capture.
 /// The default sink is dart:developer (unassertable in tests); tests swap
 /// in a capturing sink and MUST restore it (the sink is process-global).
 void main() {

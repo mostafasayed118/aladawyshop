@@ -7,8 +7,8 @@ import 'test_supabase_config.dart';
 
 /// PACK-API-DEFAULT: without any dart-define, the composition root wires the
 /// LIVE `pack-contact` backend. Tests/demo opt back into the mock with
-/// --dart-define=PACK_USE_CONTACT_MOCK=true (compile-time — not assertable
-/// here). Registration/construction only — never submit, never network.
+/// --dart-define=PACK_USE_CONTACT_MOCK=true (compile-time  not assertable
+/// here). Registration/construction only  never submit, never network.
 /// Config rides the supabaseOverride seam (shop SHOP-PROD 3cdb007 idiom):
 /// stock `flutter test` has no defines and resolve() must not be hit.
 void main() {

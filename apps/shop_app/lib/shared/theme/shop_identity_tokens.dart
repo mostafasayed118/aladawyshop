@@ -1,4 +1,4 @@
-// SHOP IDENTITY design tokens — 1:1 port of the website handoff
+// SHOP IDENTITY design tokens  1:1 port of the website handoff
 // (aladawy-shop-flutter-handoff/flutter/lib/theme/aladawy_tokens.dart),
 // itself ported 1:1 from the live WordPress theme
 // (wp-content/themes/aladawy/assets/css/src/app.css). Values in logical px
@@ -80,10 +80,10 @@ class ShopSurfaceColors {
   /// White paper, charcoal ink. Default: catalogue, product, forms.
   static const paper = ShopSurfaceColors(
     ink: Color(0xFF1D1D1D),
-    inkMuted: Color(0xFF5B5B5B), // oklch(0.47 0 0) — 6.8:1 on white
-    inkFaint: Color(0xFF717171), // oklch(0.55 0 0) — 4.9:1 on white
+    inkMuted: Color(0xFF5B5B5B), // oklch(0.47 0 0)  6.8:1 on white
+    inkFaint: Color(0xFF717171), // oklch(0.55 0 0)  4.9:1 on white
     line: Color(0xFFDEDEDE), // oklch(0.90 0 0)
-    lineControl: Color(0xFF8C8C8C), // oklch(0.64 0 0) — 3.4:1 on white
+    lineControl: Color(0xFF8C8C8C), // oklch(0.64 0 0)  3.4:1 on white
     lineStrong: Color(0xFF1D1D1D),
     surface: Color(0xFFFFFFFF),
     surfaceRaised: Color(0xFFF4F4F4), // oklch(0.968 0 0)
@@ -96,8 +96,8 @@ class ShopSurfaceColors {
   /// Black field, white ink. Header, footer, stats band, "how pricing works".
   static const field = ShopSurfaceColors(
     ink: Color(0xFFFFFFFF),
-    inkMuted: Color(0xFFA4A4A4), // oklch(0.72 0 0) — 8.4:1 on black
-    inkFaint: Color(0xFF808080), // oklch(0.60 0 0) — 5.3:1 on black
+    inkMuted: Color(0xFFA4A4A4), // oklch(0.72 0 0)  8.4:1 on black
+    inkFaint: Color(0xFF808080), // oklch(0.60 0 0)  5.3:1 on black
     line: Color(0x24FFFFFF), // white 14 %
     lineControl: Color(0xFF696969), // oklch(0.52 0 0)
     lineStrong: Color(0x8CFFFFFF), // white 55 %
@@ -136,7 +136,7 @@ abstract final class ShopFonts {
   // Arabic
   static const String displayArabic = 'Tajawal'; // stands in for Graphik Arabic
   static const String bodyArabic = 'Cairo'; // stands in for GE SS Two
-  // Codes, prices, quantities, eyebrows — Latin mono in BOTH languages.
+  // Codes, prices, quantities, eyebrows  Latin mono in BOTH languages.
   static const String mono = 'GeistMono';
 }
 
@@ -204,12 +204,12 @@ abstract final class ShopMotion {
   static const Duration toastWithAction = Duration(milliseconds: 8000);
   static const Duration marqueeRun = Duration(seconds: 46);
   // REDUCED MOTION (SHOP-W4A contract): MediaQuery.disableAnimations == true
-  // must render the FINAL state — reveal/imageZoom/header jump to their end
+  // must render the FINAL state  reveal/imageZoom/header jump to their end
   // values and the marquee STOPS. Enforced per-widget in W4b (W4a ships
   // tokens + gate only); these constants stay motion-agnostic.
 }
 
-/// Shadows (used sparingly — the system is flat, built from 1 px lines).
+/// Shadows (used sparingly  the system is flat, built from 1 px lines).
 abstract final class ShopShadow {
   static const List<BoxShadow> sheet = [
     BoxShadow(color: Color(0x40000000), offset: Offset(0, 10), blurRadius: 40, spreadRadius: -10),

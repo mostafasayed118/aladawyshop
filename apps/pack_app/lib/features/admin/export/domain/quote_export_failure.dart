@@ -1,4 +1,4 @@
-/// Logical failures of the quotes export — translatable later via
+/// Logical failures of the quotes export  translatable later via
 /// AppStrings, never raw exceptions leaking upward.
 sealed class QuoteExportFailure {
   const QuoteExportFailure();

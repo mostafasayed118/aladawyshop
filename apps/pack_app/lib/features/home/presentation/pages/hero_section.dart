@@ -85,7 +85,7 @@ class Hero extends StatelessWidget {
   }
 }
 
-/// The plant band — four factory photos mirroring the site hero collage
+/// The plant band  four factory photos mirroring the site hero collage
 /// (rotogravure rolls, film inspection, press operator, quality control).
 /// Asset-first via [AdawyProductImage] + [PackAssetPrefixes]: bundled webp
 /// offline, network fallback for unmapped URLs, icon last resort. No text →
@@ -121,7 +121,7 @@ class PlantCollage extends StatelessWidget {
   }
 }
 
-/// The animated hero copy + CTAs — shared by the stacked (mobile) and
+/// The animated hero copy + CTAs  shared by the stacked (mobile) and
 /// side-by-side (tablet/desktop) hero layouts.
 class HeroContent extends StatelessWidget {
   const HeroContent({super.key});
@@ -196,7 +196,7 @@ class HeroContent extends StatelessWidget {
   }
 }
 
-/// By-the-numbers grid — the shared adawy_ui `AdawyCountUpGrid` (W4 S-2
+/// By-the-numbers grid  the shared adawy_ui `AdawyCountUpGrid` (W4 S-2
 /// extraction of the former app-local stateful copy) fed this app's four
 /// site stats. Fixed 2-column shell (the narrow side-by-side hero pane
 /// passes a taller cell via [aspectRatio]; 1.85 is the tuned mobile value).
@@ -204,7 +204,7 @@ class NumbersGrid extends StatelessWidget {
   final SiteNumbers numbers;
 
   /// Cell aspect (w/h). Test-font AHEM glyphs exaggerate overflow, but the
-  /// layout must still survive them — AGENTS lesson.
+  /// layout must still survive them  AGENTS lesson.
   final double aspectRatio;
   const NumbersGrid({
     super.key,

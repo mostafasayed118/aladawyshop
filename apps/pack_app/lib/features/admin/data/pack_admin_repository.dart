@@ -44,7 +44,7 @@ class PackAdminQuote {
   factory PackAdminQuote.fromMap(Map<String, dynamic> m) {
     // Defensive parsing: PostgREST shapes drift (extras as string, created_at
     // as ISO-8601). Never let a malformed row throw a raw TypeError into the
-    // UI — normalize here so callers only handle FormatException/DioException.
+    // UI  normalize here so callers only handle FormatException/DioException.
     List<String> extrasOf(Object? v) {
       if (v == null) return const [];
       if (v is List) return v.map((e) => e.toString()).toList();
@@ -90,7 +90,7 @@ class PackAdminQuote {
 }
 
 /// No usable admin session (signed out, expired, or non-admin): the UI
-/// falls back to the login form. Task 5.7 replaced the PIN gate — there is
+/// falls back to the login form. Task 5.7 replaced the PIN gate  there is
 /// no shared secret anymore; identity is the Supabase user + RLS.
 class PackAdminUnauthorized implements Exception {
   const PackAdminUnauthorized();
@@ -99,7 +99,7 @@ class PackAdminUnauthorized implements Exception {
 /// Reads incoming quotes straight from PostgREST (`pack_quotes`) with the
 /// admin's own user JWT. Row access is enforced server-side by the
 /// `pack_quotes_admin_select` RLS policy (admins read their own company's
-/// rows; everyone else reads nothing) — the PIN Edge Function is retired.
+/// rows; everyone else reads nothing)  the PIN Edge Function is retired.
 ///
 /// B2: the fetch skeleton (token gate -> GET -> bare-array check ->
 /// 401/403 -> unauthorized -> FormatException normalize) is shared in
@@ -108,7 +108,7 @@ class PackAdminUnauthorized implements Exception {
 /// app-local 17-field model (the print twin parses a genuinely different
 /// 12-field table contract).
 class PackAdminRepository extends AdminQuotesRepository<PackAdminQuote> {
-  /// Columns rendered by the admin console — exactly what [PackAdminQuote]
+  /// Columns rendered by the admin console  exactly what [PackAdminQuote]
   /// parses, nothing more (PII is already the point of this screen; no
   /// wider select).
   static const _columns =
@@ -116,11 +116,11 @@ class PackAdminRepository extends AdminQuotesRepository<PackAdminQuote> {
       'finish,extras,quantity,first_name,last_name,company,country,'
       'email,phone,notes,created_at';
 
-  /// PostgREST page bound — [AdminQuotesRepository] owns the fetch.
+  /// PostgREST page bound  [AdminQuotesRepository] owns the fetch.
   static const defaultPageSize = AdminQuotesRepository.defaultPageSize;
 
   // (dio is app-defaulted and company is app-pinned in the explicit super
-  // call — super parameters cannot combine with a superinitializer, and
+  // call  super parameters cannot combine with a superinitializer, and
   // the fail-closed default Dio must resolve at CONSTRUCTION time.)
   // ignore: use_super_parameters
   PackAdminRepository({

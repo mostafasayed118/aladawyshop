@@ -1,20 +1,20 @@
-# تقرير شامل — موقع aladawypack.com
+# تقرير شامل  موقع aladawypack.com
 
 > مصدر: تحليل مباشر للموقع (2026-09-29). المرجع لبناء `apps/pack_app`.
-> مختلف عن aladawyshop.com — ده **المصنع الأم** (B2B Factory) مش الشوب.
+> مختلف عن aladawyshop.com  ده **المصنع الأم** (B2B Factory) مش الشوب.
 
 ## 1) نظرة عامة
 
 | البند | التفاصيل |
 |---|---|
-| الاسم | العدوي باك (Aladawy Pack) — Aladawy Pack for Printing & Packaging |
-| الوصف | مصنع **تغليف مرن (Flexible Packaging)** — تصنيع وطباعة أفلام التغليف |
+| الاسم | العدوي باك (Aladawy Pack)  Aladawy Pack for Printing & Packaging |
+| الوصف | مصنع **تغليف مرن (Flexible Packaging)**  تصنيع وطباعة أفلام التغليف |
 | السلوجان | "Packaging the future" / **"نُغلّف المستقبل"** |
-| التأسيس | **1971** — المؤسس: ثروت العدوي (الجيل الثاني بيشغّله دلوقتي) |
-| النموذج | **B2B بالكامل** — كتالوج قدرات + Configurator لطلب عرض سعر. **مفيش أسعار، مفيش سلة، مفيش حساب** |
+| التأسيس | **1971**  المؤسس: ثروت العدوي (الجيل الثاني بيشغّله دلوقتي) |
+| النموذج | **B2B بالكامل**  كتالوج قدرات + Configurator لطلب عرض سعر. **مفيش أسعار، مفيش سلة، مفيش حساب** |
 | اللغات | EN افتراضي `/` + عربي `/ar/` |
 | التقنية | WordPress + **ثيم مخصص** `aladawy-pack` (Tailwind-style classes، dark theme) |
-| الثيم | `theme-color: #0B0C10` — **دارك مود** — تصميم editorial فخم |
+| الثيم | `theme-color: #0B0C10`  **دارك مود**  تصميم editorial فخم |
 | التواصل | +20 100 099 6057 · info@aladawypack.com · FB (share/1LEYpKUDbn) · IG `@aladawypack` |
 
 ## 2) الأرقام الأساسية
@@ -36,7 +36,7 @@
 ### أ) الرئيسية
 Hero بصور مصنع (rotogravure rolls, film inspection, press operator, quality control) → الأرقام → 3 قيم (تقنية متقدمة / 55 سنة / تصدير) → شريط 50 عميل → القصة → خط الإنتاج 4 خطوات → شرح طبقات اللامينيت التفاعلي → معاينة منتجات → القيادة → CTA.
 
-**طبقات اللامينيت (7):** `BOPP` سطح الطباعة · `PET` متانة ميكانيكية · `ALU` حاجز أكسجين وضوء · `BOPA` مقاومة ثقب · `LDPE/LLDPE/HDPE` لحام حراري — "كل كيس stack لحد 5 طبقات".
+**طبقات اللامينيت (7):** `BOPP` سطح الطباعة · `PET` متانة ميكانيكية · `ALU` حاجز أكسجين وضوء · `BOPA` مقاومة ثقب · `LDPE/LLDPE/HDPE` لحام حراري  "كل كيس stack لحد 5 طبقات".
 
 ### ب) About
 - القصة: من مصنع واحد لـ3، من المنصورة لأسواق التصدير.
@@ -46,7 +46,7 @@ Hero بصور مصنع (rotogravure rolls, film inspection, press operator, qual
 
 **الـ 9 أسباب (USPs):** سقف واحد · تحديد الـ structure قبل التسعير · فريق pre-press · تسعير حسب التشغيلة (rotogravure أرخص فوق 25,000 وحدة) · 4 أسواق تصدير · 55 سنة · إعادة تأهيل مستمرة (350 م/د طباعة، 400 م/د تلدين) · إشراف بعد التسليم · تسمية الموردين.
 
-**القيادة:** ثروت العدوي (مؤسس ورئيس) · م. محمد ثروت العدوي (Group CEO) · أحمد ثروت العدوي (نائب الرئيس — تسويق/مبيعات/تصدير).
+**القيادة:** ثروت العدوي (مؤسس ورئيس) · م. محمد ثروت العدوي (Group CEO) · أحمد ثروت العدوي (نائب الرئيس  تسويق/مبيعات/تصدير).
 **الإدارة (8):** د. طارق النشار (GM) · إبراهيم أبو الخير (CFO) · علي سمير (مبيعات) · ياسر إبراهيم (تسويق) · م. محمد أياد (جودة) · عماد السيد (تصدير) · محمد يونس (supply chain) · خالد حجازي (إنتاج).
 
 ### ج) Capabilities
@@ -55,7 +55,7 @@ Hero بصور مصنع (rotogravure rolls, film inspection, press operator, qual
 |---|---|---|
 | الألوان | 10+ | 6+ |
 | العرض | 1270 mm | 1270 mm |
-| السرعة | 350 م/د | — |
+| السرعة | 350 م/د |  |
 
 | العملية | المواصفات |
 |---|---|
@@ -67,13 +67,13 @@ Hero بصور مصنع (rotogravure rolls, film inspection, press operator, qual
 
 **الخامات:** BOPP, CPP, WCPP, LDPE, LLDPE, HDPE · PET, BOPA, PVC shrink · ALU ناعم/صلب · METPET, METBOPP · Paper, Paper/ALU, Paper/PE/ALU, Paper/PE/ALU/PE.
 
-**الموردون:** عالمي (12): Gindal, Uflex Films, GBA, Coime, Morcheme, Henkel, Sun Chemicals, Sigwerk, Shenhuo, Xiamen, Wanji, Yantai Donghai — مصري (12): Uflex Egypt, Ico Pack, Egywrap, Taghleeph (TI), Convipack, Egy-Plast, Sofi Pack, Alkodes, BCI, Egel, Inkana, Misr Italia.
+**الموردون:** عالمي (12): Gindal, Uflex Films, GBA, Coime, Morcheme, Henkel, Sun Chemicals, Sigwerk, Shenhuo, Xiamen, Wanji, Yantai Donghai  مصري (12): Uflex Egypt, Ico Pack, Egywrap, Taghleeph (TI), Convipack, Egy-Plast, Sofi Pack, Alkodes, BCI, Egel, Inkana, Misr Italia.
 
 **القطاعات (12):** أغذية (بهارات، مجمّدات، خضار، قهوة ومكسرات) · آيس كريم (خامات، أكمام كون) · منزلي وشخصي (منظفات، home care، personal care) · صحة (أدوية، مبيدات، حفاضات).
 
 **رحلة الطلب (6):** اتصال → اختيار الحل → تصميم → تنفيذ (بعد الموافقة) → **إشراف عند المطبعة** → تخصيص.
 
-### د) Products — 15 منتج في 3 فئات
+### د) Products  15 منتج في 3 فئات
 
 | # | المنتج | المواصفات | الفئة |
 |---|---|---|---|
@@ -95,7 +95,7 @@ Hero بصور مصنع (rotogravure rolls, film inspection, press operator, qual
 
 صور: `wp-content/uploads/2026/09/{slug}.webp` (600×600 تقريبًا).
 
-### هـ) Build your bag — Configurator 9 خطوات
+### هـ) Build your bag  Configurator 9 خطوات
 
 | الخطوة | السؤال | الخيارات |
 |---|---|---|
@@ -116,7 +116,7 @@ UX: progress bar 01/9 · honeypot · لوحة Spec Summary live · صفحة خط
 
 ## 4) اكتشافات تقنية
 
-### REST API — namespace `ap/v1`:
+### REST API  namespace `ap/v1`:
 ```
 POST /wp-json/ap/v1/contact
 POST /wp-json/ap/v1/quote
@@ -129,9 +129,9 @@ founder Tharwat Aladawy · CEO Mohamed Tharwat Aladawy · Vice Ahmed Tharwat Ala
 ### الأصول:
 - صور مصنع (6) webp من الثيم · صور منتجات (15) webp · شعارات عملاء (~48) · صور قيادة (3) · logo `assets/brand/lockup.png`.
 - `/links/` في الـ sitemap لكن 404.
-- الموقع static — الفورمين هما الوظيفة الديناميكية الوحيدة.
+- الموقع static  الفورمين هما الوظيفة الديناميكية الوحيدة.
 
-## 5) خريطة pack_app (Flutter — monorepo)
+## 5) خريطة pack_app (Flutter  monorepo)
 
 | الشاشة | المصدر |
 |---|---|

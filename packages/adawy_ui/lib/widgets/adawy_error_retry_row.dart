@@ -8,7 +8,7 @@ import '../theme/app_tokens.dart';
 /// message + retry button in one compact row, for inline failure surfaces
 /// (sync banners, load errors, auth snackbar replacements).
 ///
-/// Strings stay caller-owned (HARD RULE 1) — this widget renders only. The
+/// Strings stay caller-owned (HARD RULE 1)  this widget renders only. The
 /// canonical shared copy lives in adawy_l10n: `str.commonErrorTitle`,
 /// `str.commonRetry`, `str.commonDiagnosticCode`.
 ///
@@ -29,7 +29,7 @@ class AdawyErrorRetryRow extends StatelessWidget {
   /// renders without the button.
   final String? actionLabel;
 
-  /// Retry handler — pairs with [actionLabel].
+  /// Retry handler  pairs with [actionLabel].
   final VoidCallback? onRetry;
 
   /// Stable failure code shown debug-only next to the message.
@@ -77,7 +77,7 @@ class AdawyErrorRetryRow extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm),
         if (actionLabel != null)
           // Unflexed but CLAMPED: a flexed slot would steal half the free
-          // space from the message's Expanded (both flex:1 — proven by the
+          // space from the message's Expanded (both flex:1  proven by the
           // golden). The maxWidth clamp + single-line ellipsis is what keeps
           // the row overflow-safe at large textScale: the label truncates
           // instead of blowing the row on narrow surfaces.
@@ -91,7 +91,7 @@ class AdawyErrorRetryRow extends StatelessWidget {
                       onRetry!();
                     },
               // 48x48 minimum hit target (R3 touch-target audit; M3 default
-              // is 64x40 — the height fell 8px short of the 48 floor).
+              // is 64x40  the height fell 8px short of the 48 floor).
               style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
               child: Text(
                 actionLabel!,

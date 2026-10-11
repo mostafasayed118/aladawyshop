@@ -10,13 +10,13 @@ import '../../../../shared/domain/pack_models.dart';
 import '../cubit/catalog_cubit.dart';
 import '../widgets/product_card.dart';
 
-/// Catalog tab — the 15-format catalogue with category chips + search,
+/// Catalog tab  the 15-format catalogue with category chips + search,
 /// mirroring aladawypack.com/products filters.
 ///
 /// Responsive (approved standard):
-/// mobile   — search + chips inline, grid 2 columns
-/// tablet   — filters in an endDrawer (AppBar tune button), grid 3 columns
-/// desktop  — permanent sidebar filters + grid 4 columns
+/// mobile    search + chips inline, grid 2 columns
+/// tablet    filters in an endDrawer (AppBar tune button), grid 3 columns
+/// desktop   permanent sidebar filters + grid 4 columns
 class CatalogPage extends StatelessWidget {
   const CatalogPage({super.key});
 
@@ -35,10 +35,10 @@ class _CatalogView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    // Structural decision (drawer vs sidebar) is a WINDOW decision — the
+    // Structural decision (drawer vs sidebar) is a WINDOW decision  the
     // grid itself re-resolves from its local width below. The shell owns
     // the sidebar/drawer placements; the inline filters ride the content
-    // on every non-desktop window (this file is the lift source — the
+    // on every non-desktop window (this file is the lift source  the
     // rendered tree is identical to the pre-shell hand-rolled structure).
     final window = AppBreakpoints.windowOf(MediaQuery.sizeOf(context).width);
     final desktop = window == WindowSize.desktop;
@@ -58,7 +58,7 @@ class _CatalogView extends StatelessWidget {
   }
 }
 
-/// Search field + category chips — shared by the inline (mobile), drawer
+/// Search field + category chips  shared by the inline (mobile), drawer
 /// (tablet) and sidebar (desktop) placements.
 /// TASK 34-P3: search keystrokes are debounced 250ms (the field updates
 /// live; the cubit filter fires once after typing settles).
@@ -140,7 +140,7 @@ class _FiltersPanelState extends State<_FiltersPanel> {
 }
 
 /// Product grid: 2 / 3 / 4 columns stretching with the LOCAL width (on
-/// desktop the sidebar already took its share — the grid responds to the
+/// desktop the sidebar already took its share  the grid responds to the
 /// space it actually gets).
 class _ResultsGrid extends StatelessWidget {
   const _ResultsGrid();
@@ -151,7 +151,7 @@ class _ResultsGrid extends StatelessWidget {
     return BlocBuilder<CatalogCubit, CatalogState>(
       builder: (context, state) {
         if (state.results.isEmpty) {
-          // R2 empty state: shared-kit adoption — the noResults copy stays
+          // R2 empty state: shared-kit adoption  the noResults copy stays
           // caller-owned (pack getter); the CTA clears the active
           // search/category filters back to the full catalogue.
           return AdawyEmptyState(

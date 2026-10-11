@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quote Lifecycle — States and Transitions</title>
+<title>Quote Lifecycle  States and Transitions</title>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:true});</script>
 <style>
@@ -32,7 +32,7 @@ footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid va
 <body>
 <div class="wrap">
 <a class="back" href="index.html">Back to gallery</a>
-<h1>Quote Lifecycle — States and Transitions</h1>
+<h1>Quote Lifecycle  States and Transitions</h1>
 <p class="sub">Local draft to outbox queue to server states, with retry, edit, reorder and read-only history paths.</p>
 <div class="howread"><h2>How to read</h2><ol><li>Red path is draft to queued to sent, the primary submit flow.</li><li>Outbox failed is terminal until the user retries from the receipt.</li><li>Dashed read arrows never mutate rows; they refresh badges only.</li></ol></div>
 <div class="legend"><h2>Legend</h2><ul><li>Solid states: verified status strings in code and migrations.</li><li>Red transitions: primary submit path.</li><li>Dashed arrows: read-only refresh (receipt and history).</li></ul></div>

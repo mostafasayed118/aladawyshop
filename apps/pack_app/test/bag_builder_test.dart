@@ -154,7 +154,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    // GOTCHA: a ticker starts counting at its FIRST frame — the pump right
+    // GOTCHA: a ticker starts counting at its FIRST frame  the pump right
     // after a tap only starts the page animation (t=0). Every animated
     // transition needs a second pump to actually advance past its duration.
     Future<void> pickAndNext(WidgetTester tester, String label) async {
@@ -262,7 +262,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('01'), findsOneWidget);
 
-      // Answer step 1 and advance — dot 0 is now completed.
+      // Answer step 1 and advance  dot 0 is now completed.
       await pickAndNext(tester, 'طبقتان');
       expect(find.text('02'), findsOneWidget);
 
@@ -296,12 +296,12 @@ void main() {
         expect(find.text(str.packErrRequired), findsOneWidget);
 
         // While the error is showing, typing re-validates live: typing into
-        // first name clears ITS error, but moves focus — so the now-left
+        // first name clears ITS error, but moves focus  so the now-left
         // empty last name takes over the single error slot (count stays 1).
         await tester.enterText(aboutFields.at(0), 'أحمد');
         await tester.pump(const Duration(milliseconds: 100));
         expect(find.text(str.packErrRequired), findsOneWidget);
-        // Filling last name clears it too — both fields valid, no errors.
+        // Filling last name clears it too  both fields valid, no errors.
         await tester.enterText(aboutFields.at(1), 'سيد');
         await tester.pump(const Duration(milliseconds: 100));
         expect(find.text(str.packErrRequired), findsNothing);
@@ -364,11 +364,11 @@ void main() {
       'state retention: tab round-trip keeps step, gate and selection',
       (tester) async {
         // INVESTIGATION (PACK-R1 commit 3): the builder branch lives in a
-        // StatefulShellRoute.indexedStack — branch Navigators stay mounted
+        // StatefulShellRoute.indexedStack  branch Navigators stay mounted
         // (offstage) across tab switches, the route's BlocProvider creates
         // the cubit once per branch, and the shell holds the GoRouter in a
         // late final (locale/theme rebuilds never recreate it). Retention is
-        // therefore structural, not incidental — this test pins it.
+        // therefore structural, not incidental  this test pins it.
         await pumpBuilder(tester);
         await pickAndNext(tester, 'طبقتان');
         expect(find.text('02'), findsOneWidget);
@@ -381,7 +381,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         await tester.pump(const Duration(milliseconds: 100));
 
-        // Draft survived: same step, same title — and stepping BACK shows
+        // Draft survived: same step, same title  and stepping BACK shows
         // the gate still open (the layers pick is intact; on the shape step
         // itself Next is correctly disabled until a shape is chosen).
         expect(find.text('02'), findsOneWidget);

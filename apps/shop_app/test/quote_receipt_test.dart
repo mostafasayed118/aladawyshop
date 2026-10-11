@@ -29,7 +29,7 @@ import 'notifications_test_support.dart';
 
 /// TASK SHOP-QUOTE-RETRY: records retry taps and holds the retry open on
 /// [gate] so the queued-while-retrying badge is observable. Engine
-/// transports stay the shared fakes and retryFailed is overridden — the
+/// transports stay the shared fakes and retryFailed is overridden  the
 /// engine seam is never reached, so the suite makes ZERO live calls.
 class _FakeSyncCubit extends SyncCubit {
   final Completer<void> gate;
@@ -59,7 +59,7 @@ class _FakeSyncCubit extends SyncCubit {
 }
 
 /// TASK SHOP-RECEIPT: client-only receipt + history over the locally
-/// persisted quotes/quote_items/outbox rows (audit option B — no server).
+/// persisted quotes/quote_items/outbox rows (audit option B  no server).
 void main() {
   late AppDatabase db;
   final str = AppStrings('ar');
@@ -76,8 +76,8 @@ void main() {
     );
   }
 
-  // AdawyAppBar reads context.canPop() — a Router must wrap every page.
-  // TASK 34-P5: the receipt's shelf join reads through CatalogCubit — the
+  // AdawyAppBar reads context.canPop()  a Router must wrap every page.
+  // TASK 34-P5: the receipt's shelf join reads through CatalogCubit  the
   // harness provides it exactly like the real shell does.
   // CATALOG-UX round 5: the cart rides too (re-order CTA), and /home/quote
   // exists as a marker target the CTA can push.
@@ -250,7 +250,7 @@ void main() {
       // SHOP-FLIP: the identity receipt renders the submitted tier total
       // ONLY by design; sibling 1,560 passes.
       expect(find.textContaining('1,472 ج.م'), findsNothing);
-      // The submit enqueued the outbox row in the same tx — still unacked.
+      // The submit enqueued the outbox row in the same tx  still unacked.
       expect(find.text(str.shopQuoteReceiptQueued), findsOneWidget);
       // History entry point lives on the receipt.
       expect(find.text(str.shopQuotesTitle), findsOneWidget);
@@ -287,7 +287,7 @@ void main() {
   ) async {
     final id = await submit(code: '229', qty: 24);
     // Tall viewport: the CTA sits below the items/totals cards (lazy
-    // ListView child) — no drag loop needed at this surface.
+    // ListView child)  no drag loop needed at this surface.
     t.view.physicalSize = const Size(1170, 6300);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
@@ -317,7 +317,7 @@ void main() {
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
     // CATALOG-UX round 8: path_provider's channel has NO handler in widget
-    // tests — an unhandled channel future NEVER COMPLETES under FakeAsync
+    // tests  an unhandled channel future NEVER COMPLETES under FakeAsync
     // (no MissingPluginException, just a silent stall). A null-reply mock
     // makes invokeMethod throw, so the share helper fail-closes instantly
     // and the failure snackbar is assertable.
@@ -338,9 +338,9 @@ void main() {
 
     expect(find.text(id), findsOneWidget);
     // CATALOG-UX round 7: the row carries the shelf names (229 = بكرة
-    // لاصق...) — orders tell themselves apart without opening the receipt.
+    // لاصق...)  orders tell themselves apart without opening the receipt.
     expect(find.textContaining('بكرة لاصق'), findsOneWidget);
-    // CATALOG-UX round 7/8: row PDF share — share_plus throws
+    // CATALOG-UX round 7/8: row PDF share  share_plus throws
     // MissingPluginException in tests; the helper returns false and the
     // page SURFACES the failure (pdfShareFail snackbar) instead of the old
     // silent swallow.
@@ -362,7 +362,7 @@ void main() {
       await t.pumpAndSettle();
     }
     expect(find.text(str.pdfShareFail), findsOneWidget);
-    // The chips strip is a lazy horizontal ListView — later chips are laid
+    // The chips strip is a lazy horizontal ListView  later chips are laid
     // out inside cacheExtent but NOT painted (finders call them offstage).
     // ensureVisible works on the laid-out render box, then the chip is
     // hittable.
@@ -372,11 +372,11 @@ void main() {
     );
     await t.ensureVisible(failedChip);
     await t.pumpAndSettle();
-    // Filter to the failed slice — this quote is queued, so it disappears.
+    // Filter to the failed slice  this quote is queued, so it disappears.
     await t.tap(failedChip);
     await t.pumpAndSettle();
     expect(find.text(id), findsNothing);
-    // Back to the queued slice — the row returns.
+    // Back to the queued slice  the row returns.
     final queuedChip = find.text(
       str.shopQuoteReceiptQueued,
       skipOffstage: false,
@@ -398,7 +398,7 @@ void main() {
     await t.pumpWidget(wrap(const QuotesHistoryPage()));
     await t.pumpAndSettle();
 
-    // The tier pill rides the row — a mixed retail/wholesale history tells
+    // The tier pill rides the row  a mixed retail/wholesale history tells
     // apart without opening the receipt. The badge copy is EXACTLY
     // str.wholesale ('جملة'); the retail row shows none.
     expect(find.text(str.wholesale), findsOneWidget);
@@ -410,7 +410,7 @@ void main() {
     (t) async {
       final freshId = await submit(code: '229', qty: 24);
       final oldId = await submit(code: '136', qty: 3);
-      // Backdate one row by 3 days (drift column = epoch-ms int) — it must
+      // Backdate one row by 3 days (drift column = epoch-ms int)  it must
       // leave TODAY but stay inside THIS WEEK.
       final db = sl<AppDatabase>();
       final threeDaysAgo = DateTime.now().subtract(const Duration(days: 3));
@@ -446,7 +446,7 @@ void main() {
       expect(find.text(freshId), findsOneWidget);
       expect(find.text(oldId), findsOneWidget);
 
-      // Long-press copies the reference id — the WhatsApp key.
+      // Long-press copies the reference id  the WhatsApp key.
       await t.longPress(find.text(freshId));
       await t.pumpAndSettle();
       expect(find.text(str.quoteIdCopied), findsOneWidget);
@@ -485,7 +485,7 @@ void main() {
   });
 
   testWidgets(
-    'B11-6: synced sent receipt offers the edit sheet — save enqueues update_quote',
+    'B11-6: synced sent receipt offers the edit sheet  save enqueues update_quote',
     (t) async {
       final id = await submit(code: '229', qty: 24);
       final outbox = sl<OutboxService>();
@@ -501,9 +501,9 @@ void main() {
       await t.tap(find.byKey(const Key('quote_receipt_edit')));
       await t.pumpAndSettle();
 
-      // Prefilled from the stored row (empty here) — type a name, save.
+      // Prefilled from the stored row (empty here)  type a name, save.
       await t.enterText(find.byKey(const Key('quote_edit_name')), 'محمود');
-      // The sheet may overflow on the small test surface — G5 pattern.
+      // The sheet may overflow on the small test surface  G5 pattern.
       await t.ensureVisible(find.byKey(const Key('quote_edit_save')));
       await t.pump();
       await t.tap(find.byKey(const Key('quote_edit_save')));
@@ -523,7 +523,7 @@ void main() {
       expect(payload['type'], 'update_quote');
       expect(payload['customer_name'], 'محمود');
 
-      // Manual close + flush (wrapWithSync contract — see its doc).
+      // Manual close + flush (wrapWithSync contract  see its doc).
       await sync.close();
       await t.pump(const Duration(milliseconds: 200));
     },
@@ -544,7 +544,7 @@ void main() {
       final outbox = sl<OutboxService>();
       await outbox.markAcked((await outbox.nextBatch(10)).single.id);
 
-      // The REAL 2s production debounce — the window under test is the
+      // The REAL 2s production debounce  the window under test is the
       // behavior, not a shrunk stand-in. Payload capture rides the real
       // engine path (pushBatch -> transport.push).
       final pushT = FakePushTransport();
@@ -553,7 +553,7 @@ void main() {
         debounce: const Duration(seconds: 2),
       );
 
-      // TALL viewport: the receipt is a lazy ListView — build it all.
+      // TALL viewport: the receipt is a lazy ListView  build it all.
       t.view.physicalSize = const Size(1170, 6300);
       t.view.devicePixelRatio = 3.0;
       addTearDown(t.view.reset);
@@ -570,7 +570,7 @@ void main() {
       await t.pump();
       await t.tap(find.byKey(const Key('quote_edit_save')));
 
-      // Sheet pop + snackbar, bounded pumps (NO pumpAndSettle here — its
+      // Sheet pop + snackbar, bounded pumps (NO pumpAndSettle here  its
       // 100ms steps could eat into the 2s window and fire the debounce).
       await t.pump();
       await t.pump(const Duration(milliseconds: 400));
@@ -606,7 +606,7 @@ void main() {
     final id = await submit(code: '229', qty: 24);
     final outbox = sl<OutboxService>();
     final batch = await outbox.nextBatch(10);
-    // Terminal rejection (markFailed bounces below maxAttempts) — the
+    // Terminal rejection (markFailed bounces below maxAttempts)  the
     // receipt badge models the parked state.
     await outbox.markFailedFinal(batch.single.id, 'boom');
 
@@ -650,11 +650,11 @@ void main() {
     final id1 = await submit(code: '198', qty: 10);
     final id2 = await submit(code: '212', qty: 10);
     // CATALOG-UX round 4: a third quote whose ITEM NAME differs from the
-    // codes — the name needle below must reach it (229 = بكرة لاصق).
+    // codes  the name needle below must reach it (229 = بكرة لاصق).
     final id3 = await submit(code: '229', qty: 24);
 
     // SHOP-FLIP: identity rows are stacked label/value blocks (taller than
-    // the flag-off compact rows) — the tall viewport builds all rows
+    // the flag-off compact rows)  the tall viewport builds all rows
     // without drag loops (viewport-size adjustment ONLY in test setup;
     // zero assertion-logic change).
     t.view.physicalSize = const Size(1170, 6300);
@@ -670,14 +670,14 @@ void main() {
     // A distinctive slice of id2 → only that row survives.
     final needle = id2.substring(id2.length - 4);
     await t.enterText(find.byType(TextField), needle);
-    // B11-9: the filter commits on a 250ms debounce — pump past it.
+    // B11-9: the filter commits on a 250ms debounce  pump past it.
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text(id2), findsOneWidget);
     expect(find.text(id1), findsNothing);
     expect(find.text(id3), findsNothing);
 
     // CATALOG-UX round 4: an ITEM NAME matches too (id2's 212 has none of
-    // it) — Arabic name needle surfaces the quote that contains the item.
+    // it)  Arabic name needle surfaces the quote that contains the item.
     await t.enterText(find.byType(TextField), 'بكرة');
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text(id3), findsOneWidget);
@@ -726,7 +726,7 @@ void main() {
     expect(find.text(id1), findsOneWidget);
     expect(find.text(id2), findsOneWidget);
 
-    // Type the id2 needle: at +100ms the debounce has NOT fired — the list
+    // Type the id2 needle: at +100ms the debounce has NOT fired  the list
     // is still unfiltered (fast typing must not thrash the list).
     await t.enterText(find.byType(TextField), id2.substring(id2.length - 4));
     await t.pump(const Duration(milliseconds: 100));
@@ -750,7 +750,7 @@ void main() {
             GoRoute(
               path: '/home/quotes',
               // CATALOG-UX round 4: the page's name join reads through
-              // CatalogCubit — the harness provides it like the shell does.
+              // CatalogCubit  the harness provides it like the shell does.
               builder: (_, _) => MultiBlocProvider(
                 providers: [
                   BlocProvider(
@@ -807,7 +807,7 @@ void main() {
       final gate = Completer<void>();
       final sync = _FakeSyncCubit(gate, outbox: outbox);
 
-      // TALL viewport lesson: the receipt is a lazy ListView — build it all.
+      // TALL viewport lesson: the receipt is a lazy ListView  build it all.
       t.view.physicalSize = const Size(1170, 6300);
       t.view.devicePixelRatio = 3.0;
       addTearDown(t.view.reset);
@@ -819,7 +819,7 @@ void main() {
             routes: [
               GoRoute(
                 path: '/',
-                // BlocProvider<SyncCubit>.value — NOT bare .value: `sync` is a
+                // BlocProvider<SyncCubit>.value  NOT bare .value: `sync` is a
                 // _FakeSyncCubit, and bare inference would provide that subtype,
                 // which context.read<SyncCubit>() can never find.
                 // TASK 34-P5: CatalogCubit rides along for the shelf join.
@@ -860,7 +860,7 @@ void main() {
 
       gate.complete(); // the push attempt returns
       await t.pumpAndSettle();
-      // The fake never flipped the row — the honest re-derive lands on failed
+      // The fake never flipped the row  the honest re-derive lands on failed
       // and the way out reappears.
       expect(find.text(str.shopQuoteReceiptFailed), findsOneWidget);
       expect(retryButton, findsOneWidget);
@@ -868,7 +868,7 @@ void main() {
       expect(sync.pushT.calls, 0);
       expect(sync.pullT.calls, 0);
 
-      // SyncCubit is provided by value (never auto-closed) — close + flush.
+      // SyncCubit is provided by value (never auto-closed)  close + flush.
       await sync.close();
       await t.pump(const Duration(milliseconds: 200));
     },
@@ -907,7 +907,7 @@ void main() {
     await submit(code: '229', qty: 24);
     final oldId = await submit(code: '136', qty: 3);
     // Backdate one row ~2 months (61 days crosses at least one month
-    // boundary from ANY anchor day) — two calendar groups must render.
+    // boundary from ANY anchor day)  two calendar groups must render.
     final db = sl<AppDatabase>();
     final twoMonthsAgo = DateTime.now().subtract(const Duration(days: 61));
     await (db.update(db.quotes)..where((tbl) => tbl.id.equals(oldId))).write(
@@ -968,7 +968,7 @@ void main() {
   );
 
   testWidgets(
-    'CATALOG-UX round 10 (B10-1): customer fields stay null when absent — '
+    'CATALOG-UX round 10 (B10-1): customer fields stay null when absent  '
     'no identity line on the receipt, nulls in the payload',
     (t) async {
       final id = await submit(code: '229', qty: 24);
@@ -987,12 +987,12 @@ void main() {
   );
 
   testWidgets('CATALOG-UX round 10 (B10-5): the export action shares the CSV '
-      '(path_provider mocked — round-8 lesson) and surfaces the failure', (
+      '(path_provider mocked  round-8 lesson) and surfaces the failure', (
     t,
   ) async {
     await submit(code: '229', qty: 24);
 
-    // The share helper hits getTemporaryDirectory() — unmocked, the
+    // The share helper hits getTemporaryDirectory()  unmocked, the
     // FakeAsync channel NEVER completes (silent stall). Mock it to a
     // null reply → the helper catches → false → snackbar is assertable.
     const channel = MethodChannel('plugins.flutter.io/path_provider');
@@ -1036,7 +1036,7 @@ void main() {
       await t.pumpWidget(wrap(const QuotesHistoryPage()));
       await t.pumpAndSettle();
 
-      // The name — not the id, not a product name — finds the row.
+      // The name  not the id, not a product name  finds the row.
       await t.enterText(find.byType(TextField), 'محمود');
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text(id), findsOneWidget);
@@ -1057,7 +1057,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text(id1), findsOneWidget);
 
-      // A second quote lands while the page is open — the analogue of data
+      // A second quote lands while the page is open  the analogue of data
       // that arrived server-side since the window was loaded.
       final id2 = await submit(code: '59', qty: 20);
       expect(find.text(id2), findsNothing);

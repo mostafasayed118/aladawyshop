@@ -12,7 +12,7 @@ import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'package:uuid/uuid.dart';
 
-/// LIVE push against the real Supabase project — OFF by default so the
+/// LIVE push against the real Supabase project  OFF by default so the
 /// normal suite (`melos run test`) never touches the cloud:
 ///
 ///   flutter test test/push_live_test.dart --dart-define=RUN_LIVE_PUSH=true
@@ -30,7 +30,7 @@ import 'package:uuid/uuid.dart';
 /// sign-in) -> QuoteService (real Drift file DB, seeded catalog) -> SyncEngine
 /// + DioSyncTransport -> the deployed `push_outbox_batch` Edge Function. The
 /// ONLY shortcut vs the running app is the bearer injection (an inline
-/// interceptor instead of SecureStorage->AuthInterceptor — that chain is
+/// interceptor instead of SecureStorage->AuthInterceptor  that chain is
 /// covered by dio_factory tests). Leaves its quote in the cloud deliberately:
 /// it is the evidence of the first real push.
 void main() {
@@ -73,7 +73,7 @@ void main() {
     );
 
     // 1. REAL sign-in (the same client the app's AuthRepository delegates to).
-    // SEC-07: no committed credential — operator passes both via dart-define.
+    // SEC-07: no committed credential  operator passes both via dart-define.
     const testEmail = String.fromEnvironment(
       'TEST_USER_EMAIL',
       defaultValue: 'test@adawy.local',
@@ -114,7 +114,7 @@ void main() {
       products: products,
       outbox: outbox,
       company: company,
-      // B11-8: the update leg mirrors the real app — owner attribution rides.
+      // B11-8: the update leg mirrors the real app  owner attribution rides.
       resolveUid: () async => session.userId,
     );
     final quoteId = await quoteService.submitQuote(
@@ -125,7 +125,7 @@ void main() {
       wholesale: true,
     );
 
-    // Hold the immutable outbox row BEFORE the push — resending it afterwards
+    // Hold the immutable outbox row BEFORE the push  resending it afterwards
     // simulates a lost ack (same Idempotency-Key, same payload).
     final pending = await outbox.nextBatch(SyncEngine.batchSize);
     expect(pending, hasLength(1));
@@ -162,12 +162,12 @@ void main() {
       resend.serverUpdatedAt,
       report.acked.single.serverUpdatedAt,
       reason:
-          'the dedup answer must carry the original updated_at — '
+          'the dedup answer must carry the original updated_at  '
           'a different one would mean the updated_at trigger fired '
           'outside the idempotent path',
     );
 
-    // 6. B11-6/B11-8: the update_quote leg — quote-level edit (customer +
+    // 6. B11-6/B11-8: the update_quote leg  quote-level edit (customer +
     //    delivery) rides the engine through the v2 batch dispatcher
     //    (payload->>'type' = 'update_quote' -> public.push_update_quote).
     await quoteService.updateQuote(
@@ -203,7 +203,7 @@ void main() {
     expect(qRow['status'], 'sent');
 
     // 8. The backstop: an update against a NONEXISTENT quote answers the
-    //    FINAL `quote_not_editable` verdict — through the REAL batch path
+    //    FINAL `quote_not_editable` verdict  through the REAL batch path
     //    (the engine's route), classified FINAL by the client mirror regex.
     final doomedId = const Uuid().v4();
     await quoteService.updateQuote(quoteId: doomedId, customerName: 'x');

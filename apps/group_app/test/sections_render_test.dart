@@ -13,7 +13,7 @@ import 'fakes/fake_unread_chat_cache.dart';
 import 'test_supabase_config.dart';
 
 /// G2 section render gates on the REAL bundled content (rootBundle serves
-/// the pubspec assets inside widget tests — proven in content_test.dart).
+/// the pubspec assets inside widget tests  proven in content_test.dart).
 /// §2 lessons applied: tall phone viewport so the lazy ListView/SliverGrid
 /// build every section, double-pump after animated transitions, scope
 /// tab-label finders to the NavigationBar (duplicates exist as headings),
@@ -28,9 +28,9 @@ void main() {
   });
 
   Future<void> pumpToEN(WidgetTester tester) async {
-    // 390x3000 logical — tall enough that even the contact footer (last
+    // 390x3000 logical  tall enough that even the contact footer (last
     // ListView child) is built by the lazy list at phone width. G3 added
-    // the our-work strip (~300px) — was 2600 logical and the contact CTAs
+    // the our-work strip (~300px)  was 2600 logical and the contact CTAs
     // fell below the fold again.
     tester.view.physicalSize = const Size(1170, 9000);
     tester.view.devicePixelRatio = 3.0;
@@ -46,7 +46,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1700));
   }
 
-  // AdawyBottomNav renders the label only on the ACTIVE capsule — tap by
+  // AdawyBottomNav renders the label only on the ACTIVE capsule  tap by
   // the destination's icon, scoped to the bar (page content can repeat it).
   Finder navTab(IconData icon) => find.descendant(
     of: find.byType(AdawyBottomNav),

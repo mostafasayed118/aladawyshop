@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/print_models.dart';
 
-/// Pushed detail screen for one catalogue product — category pill, spec
+/// Pushed detail screen for one catalogue product  category pill, spec
 /// rows and a "get a quote" CTA into the builder tab. Unknown slug renders
 /// the localized not-found view (shop TASK 34-S16 shape).
 class ProductDetailPage extends StatelessWidget {
@@ -60,7 +60,7 @@ class _DetailBody extends StatelessWidget {
       appBar: AdawyAppBar(
         title: product.name(Localizations.localeOf(context).languageCode),
       ),
-      // Sticky CTA on every window class — AdawyContentWidth caps it on
+      // Sticky CTA on every window class  AdawyContentWidth caps it on
       // ultra-wide so the button never stretches across the screen.
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -84,7 +84,7 @@ class _DetailBody extends StatelessWidget {
             first: Column(
               children: [
                 // Mock phase: no imagery yet (bundled assets are a future
-                // task) — a theme-owned icon panel stands in.
+                // task)  a theme-owned icon panel stands in.
                 AspectRatio(
                   aspectRatio: 1.6,
                   child: Container(

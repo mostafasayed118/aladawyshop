@@ -5,7 +5,7 @@ import 'package:uuid/uuid.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repository_contracts.dart';
 
-/// Domain repositories — tenant filter comes from the injected
+/// Domain repositories  tenant filter comes from the injected
 /// [CompanyConfig] BY CONSTRUCTION (every query filters `company_id`),
 /// never by caller discipline (multitenancy.md §5).
 
@@ -42,7 +42,7 @@ class ProductRepository implements ProductRepositoryContract {
   /// SYNC-PERF: ONE scoped set-query for a batch of store codes (the quote
   /// money path resolves the whole cart in a single query instead of one
   /// `byCode` per line). Same tenant scoping BY CONSTRUCTION (`_scoped()`).
-  /// Empty input short-circuits — no db hit.
+  /// Empty input short-circuits  no db hit.
   @override
   Future<List<Product>> byCodes(List<String> codes) async {
     if (codes.isEmpty) return const [];
@@ -71,7 +71,7 @@ class QuoteRepository implements QuoteRepositoryContract {
   Future<List<Quote>> all() =>
       (db.select(
               db.quotes,
-              // B11-7: newest first — the recent-customer autocomplete ranks by recency.
+              // B11-7: newest first  the recent-customer autocomplete ranks by recency.
             )
             ..where((t) => t.companyId.equals(company.companyId))
             ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
@@ -84,10 +84,10 @@ class QuoteRepository implements QuoteRepositoryContract {
           ))
           .getSingleOrNull();
 
-  /// SHOP-PERF P1: windowed history — ONE newest-first page of [limit]
+  /// SHOP-PERF P1: windowed history  ONE newest-first page of [limit]
   /// quotes, strictly BEFORE the composite cursor `(createdAt, id)` when
   /// given. Same total-order lesson as the sync pull cursor (sync_pull.dart
-  /// / chat paging): `createdAt` alone is not unique — a batch of same-ms
+  /// / chat paging): `createdAt` alone is not unique  a batch of same-ms
   /// submissions would skip or duplicate rows across page boundaries, so
   /// the tie breaks on the id. `page(limit: n + 1)` is the has-more probe.
   @override
@@ -114,7 +114,7 @@ class QuoteRepository implements QuoteRepositoryContract {
         .get();
   }
 
-  /// B11-7: distinct non-blank customer names, NEWEST quote first — the
+  /// B11-7: distinct non-blank customer names, NEWEST quote first  the
   /// quote page's recent-customer suggestions. In-memory dedup (history is
   /// small; a groupBy query buys nothing at this size).
   @override
@@ -129,7 +129,7 @@ class QuoteRepository implements QuoteRepositoryContract {
   }
 
   /// QUOTES-LIFECYCLE (R2): persists server lifecycle statuses onto the local
-  /// rows — ONLY ids present in [statuses]; rows the server did not return
+  /// rows  ONLY ids present in [statuses]; rows the server did not return
   /// (incl. outbox `failed` rows whose server row may not exist) stay
   /// untouched. Status values are pre-filtered by [QuoteLifecycleService];
   /// this method trusts them. Never touches the outbox table.
@@ -189,14 +189,14 @@ class QuoteItemRepository implements QuoteItemRepositoryContract {
           ))
           .get();
 
-  /// Every quote item for the company — the batched input for list pages
+  /// Every quote item for the company  the batched input for list pages
   /// (TASK 34-P2: history groups this in memory instead of 1 query/quote).
   @override
   Future<List<QuoteItem>> all() => (db.select(
     db.quoteItems,
   )..where((t) => t.companyId.equals(company.companyId))).get();
 
-  /// SHOP-PERF P1: the batched input for ONE history window — items of ONLY
+  /// SHOP-PERF P1: the batched input for ONE history window  items of ONLY
   /// the loaded quotes via a single `IN` query (the same batched shape the
   /// outbox read in [resolveQuoteSyncStates] uses). Empty ids = empty page.
   @override

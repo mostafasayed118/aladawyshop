@@ -7,11 +7,11 @@ import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
 part 'splash_lockup.dart';
 
-// SHOP-SPLASH-A — the approved Ink Pass timing table: ONE 1800ms controller;
+// SHOP-SPLASH-A  the approved Ink Pass timing table: ONE 1800ms controller;
 // every animated element owns a [start, end] interval inside it. The exit
 // (fade + 14px rise) rides 1600–1800ms; tap-to-skip jumps into the exit
 // window and plays its 200ms tail; reduced motion retimes the whole pass to
-// 600ms. (The wordmark itself is static by implementation — only the mark
+// 600ms. (The wordmark itself is static by implementation  only the mark
 // wipe, the red hairline and the underline carry intervals.)
 const int _totalMs = 1800;
 const int _markInMs = 200;
@@ -25,12 +25,12 @@ const int _reducedTotalMs = 600;
 const int _reducedFadeMs = 200;
 const int _skipTailMs = 200;
 
-// SHOP-SPLASH-HANDOFF — the ANDROID continuity timing table (the brief's four
+// SHOP-SPLASH-HANDOFF  the ANDROID continuity timing table (the brief's four
 // explicit intervals: 200ms hold, 300ms underline draw, 150ms settle, 300ms
 // exit; the wipe intervals are skipped on this path). The same ONE controller
-// carries both interval sets — selection happens at state init, at build.
+// carries both interval sets  selection happens at state init, at build.
 // (The brief's stated "~1.25s" total does not follow from its own four
-// intervals — they sum to 950ms; the explicit intervals win. See report.)
+// intervals  they sum to 950ms; the explicit intervals win. See report.)
 const int _contTotalMs = 950;
 const int _contRuleInMs = 200;
 const int _contRuleOutMs = 500;
@@ -46,11 +46,11 @@ const double _markWordGap = 24;
 const double _wordRuleGap = 12;
 const double _exitRise = 14;
 
-// SHOP-SPLASH-HANDOFF — the native splash_lockup.png geometry, reproduced:
+// SHOP-SPLASH-HANDOFF  the native splash_lockup.png geometry, reproduced:
 // 190x143 mdpi (= logical) with the wordmark painted in the bottom rows
 // (alpha-probe: opaque pixels only from y=84; the mark slot above is fully
 // transparent). The continuity box is the mark-slot height + gap + wordmark
-// height, dead-centered on both axes — the wordmark therefore lands at the
+// height, dead-centered on both axes  the wordmark therefore lands at the
 // native screen position to the pixel.
 const double _contBoxHeight = _markHeight + _markWordGap + _wordHeight;
 const double _contSlotHeight = _markHeight;
@@ -58,7 +58,7 @@ const double _contSlotHeight = _markHeight;
 const String _markAsset = 'assets/brand/logo-mark-white.png';
 const String _wordAsset = 'assets/brand/logo-wordmark-white.png';
 
-/// Public seams for the upcoming splash test session — the lockup elements
+/// Public seams for the upcoming splash test session  the lockup elements
 /// are found by key, not by fragile asset/type finders.
 const Key splashMarkKey = ValueKey<String>('splashMarkKey');
 const Key splashWordmarkKey = ValueKey<String>('splashWordmarkKey');
@@ -69,7 +69,7 @@ const Key splashRuleKey = ValueKey<String>('splashRuleKey');
 /// visible from frame 1 (no wipe, no clip) inside it.
 const Key splashLockupKey = ValueKey<String>('splashLockupKey');
 
-/// SHOP-SPLASH-B: the splash is a COLD-START affordance — a normal root
+/// SHOP-SPLASH-B: the splash is a COLD-START affordance  a normal root
 /// boot enters '/' (some hosts report an empty default route) and gets the
 /// overlay; a cold-start deep link (any other default route) goes straight
 /// to its destination with no splash. Pure predicate, unit-tested standalone.
@@ -78,9 +78,9 @@ bool splashForColdEntry(String defaultRouteName) =>
 
 /// The wipe-reveal math as a PUBLIC pure seam (asserted directly by the
 /// splash tests): at wipe progress [t] the visible region is the t-fraction
-/// of the asset — growing from the RIGHT edge leftward in RTL, mirrored from
+/// of the asset  growing from the RIGHT edge leftward in RTL, mirrored from
 /// the LEFT edge in LTR. [_WipeClipper] delegates here (same math, same
-/// call path — rendered output unchanged).
+/// call path  rendered output unchanged).
 Rect splashWipeRect({
   required double t,
   required bool rtl,
@@ -90,14 +90,14 @@ Rect splashWipeRect({
     : Rect.fromLTRB(0, 0, t * size.width, size.height);
 
 /// SHOP-SPLASH-HANDOFF: decode-warms the two splash brand PNGs BEFORE the
-/// first Flutter frame — the native launch screen still owns the display
+/// first Flutter frame  the native launch screen still owns the display
 /// until that frame, so the decode latency hides under it and frame 1 paints
 /// the wordmark instantly (the continuity requirement: no blank frame at the
 /// handoff). Called from main() before runApp, where no BuildContext exists
-/// yet: resolves against the root bundle with an empty configuration — its
+/// yet: resolves against the root bundle with an empty configuration  its
 /// cache key matches the in-widget AssetImage lookups (each brand asset ships
 /// as a single variant, so device pixel ratio does not change the key).
-/// Best-effort: any failure is swallowed — the overlay still plays, worst
+/// Best-effort: any failure is swallowed  the overlay still plays, worst
 /// case with one decode frame (today's behavior).
 Future<void> prewarmSplashBrand() async {
   const providers = <AssetImage>[
@@ -129,7 +129,7 @@ Future<void> prewarmSplashBrand() async {
   }
 }
 
-/// The Ink Pass splash as a BOOT OVERLAY (SHOP-SPLASH-B — no route, no
+/// The Ink Pass splash as a BOOT OVERLAY (SHOP-SPLASH-B  no route, no
 /// navigation): the router boots straight to the real destination, which
 /// builds BENEATH this overlay while the pass plays. The overlay fades
 /// itself away over the now-live surface and only then reports [onCompleted]
@@ -139,7 +139,7 @@ Future<void> prewarmSplashBrand() async {
 /// SHOP-SPLASH-HANDOFF: the overlay plays ONE of two sequences off the same
 /// single controller. Android = CONTINUITY: the native launch screen's exact
 /// wordmark surface (see [_ContinuityLockup]) holds, the red underline draws
-/// beneath it, the exit fades the whole overlay — the wipe intervals are
+/// beneath it, the exit fades the whole overlay  the wipe intervals are
 /// skipped, so nothing blanks and nothing restarts from zero. Every other
 /// platform (iOS, desktop, the Windows test harness) = the full Ink Pass
 /// wipe, byte-identical to the pre-handoff behavior.
@@ -153,7 +153,7 @@ class SplashOverlay extends StatefulWidget {
   final VoidCallback onCompleted;
 
   /// SHOP-SPLASH-HANDOFF probe seam: null (production) lets the platform
-  /// decide — Android → continuity, everything else → the full wipe.
+  /// decide  Android → continuity, everything else → the full wipe.
   /// true/false force one path so the scratch probe (and a future splash
   /// test session) can pin each sequence on any host. Never set in app code.
   final bool? debugForceContinuity;
@@ -202,7 +202,7 @@ class _SplashOverlayState extends State<SplashOverlay>
     curve: Interval(0, _reducedFadeMs / _reducedTotalMs, curve: Curves.easeOut),
   );
 
-  // SPLASH-LAG: pre-derived 1→0 opacity tracks — FadeTransition reads these
+  // SPLASH-LAG: pre-derived 1→0 opacity tracks  FadeTransition reads these
   // directly, so no per-frame `1 - x` math in builders and no Opacity-widget
   // saveLayer churn. Derived animations need no dispose.
   late final Animation<double> _exitFade =
@@ -215,11 +215,11 @@ class _SplashOverlayState extends State<SplashOverlay>
   bool _completed = false;
 
   // SHOP-SPLASH-HANDOFF: the sequence is a cold-start constant read ONCE in
-  // initState — Android carries the native lockup (continuity); iOS, desktop
+  // initState  Android carries the native lockup (continuity); iOS, desktop
   // and the Windows test harness play the full wipe (the pinned behavior).
   late bool _continuity;
 
-  // SHOP-SPLASH-HANDOFF: the ACTIVE timing table — the shared controller's
+  // SHOP-SPLASH-HANDOFF: the ACTIVE timing table  the shared controller's
   // intervals pick between the continuity table (Android) and the full-wipe
   // table (today's values, byte-identical). Read after initState pins
   // [_continuity]; the wipe-path tracks below stay hardcoded to the full-wipe
@@ -246,14 +246,14 @@ class _SplashOverlayState extends State<SplashOverlay>
       milliseconds: _reduced ? _reducedTotalMs : _tTotalMs,
     );
     // SPLASH-LAG: warm the two tiny brand PNGs concurrently with the first
-    // frames — their first decode must never land mid-wipe (the classic
+    // frames  their first decode must never land mid-wipe (the classic
     // cold-start jank frame). Fire-and-forget: playback timing unchanged.
     unawaited(_precacheBrand(context));
     unawaited(_controller.forward());
   }
 
   /// Best-effort brand warm-up: a cache miss or failed decode must never
-  /// break boot — the overlay still plays, worst case with one decode frame.
+  /// break boot  the overlay still plays, worst case with one decode frame.
   Future<void> _precacheBrand(BuildContext context) async {
     try {
       await Future.wait(<Future<void>>[
@@ -301,7 +301,7 @@ class _SplashOverlayState extends State<SplashOverlay>
     );
   }
 
-  /// Completion does NOT navigate — the host (app.dart) owns the boot
+  /// Completion does NOT navigate  the host (app.dart) owns the boot
   /// surface; this only reports so the host can drop the overlay. The exit
   /// fade has already finished when the controller completes (and the skip
   /// path plays the same tail first), so the unmount is never visible.
@@ -327,7 +327,7 @@ class _SplashOverlayState extends State<SplashOverlay>
           animation: _reduced ? _reducedFade : _exit,
           builder: (context, child) {
             final exitT = _reduced ? 0.0 : _exit.value;
-            // The WHOLE overlay leaves — the approved lockup exit fade now
+            // The WHOLE overlay leaves  the approved lockup exit fade now
             // carries the charcoal surface with it, so the live boot surface
             // shows through as the pass ends (the lockup keeps its own rise).
             return ColoredBox(

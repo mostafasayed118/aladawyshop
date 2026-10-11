@@ -1,5 +1,5 @@
 name: group_app
-description: Adawy Group — group portfolio app 3 of 10 (tenant company_id='group').
+description: Adawy Group  group portfolio app 3 of 10 (tenant company_id='group').
 publish_to: none
 version: 0.1.0+1
 
@@ -16,7 +16,7 @@ dependencies:
   adawy_ui: 0.1.0
   adawy_auth: 0.1.0
   adawy_l10n: 0.1.0
-  # Exact pin — proven to break compatibility (monorepo AGENTS §4.2).
+  # Exact pin  proven to break compatibility (monorepo AGENTS §4.2).
   go_router: 18.0.2
   flutter_bloc: ^9.1.1
   get_it: ^9.3.0
@@ -42,7 +42,7 @@ dev_dependencies:
 # the auth token arrives via the SENTRY_AUTH_TOKEN env var, NEVER in git).
 # Key set verified against plugin 3.4.0 source: upload_native_symbols is a
 # deprecated alias of upload_debug_symbols; upload_proguard_mapping does not
-# exist in 3.4.0 — both omitted.
+# exist in 3.4.0  both omitted.
 sentry:
   org: aladawy
   project: group-app

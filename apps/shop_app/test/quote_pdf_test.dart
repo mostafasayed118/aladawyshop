@@ -37,7 +37,7 @@ void main() {
 
   test('AR quote embeds Amiri subset + ToUnicode on one page', () async {
     final raw = await rawPdf(const AppStrings('ar'));
-    // Subsetted embedded font (only used glyphs — full TTF stays in assets).
+    // Subsetted embedded font (only used glyphs  full TTF stays in assets).
     expect(raw, contains('Amiri'));
     expect(raw, contains('/FontFile2'));
     // Text stays extractable: shaping is glyph-level, mapping is preserved.
@@ -179,7 +179,7 @@ void main() {
         issuedAt: DateTime(2026, 9, 29),
         couponCode: 'WELCOME10',
         discount: 17,
-        deliveryAddress: '١٥ شارع التحرير — المنصورة',
+        deliveryAddress: '١٥ شارع التحرير  المنصورة',
         deliverySlotNote: 'الأحد صباحا',
         deliveryFee: 15,
         compress: false,

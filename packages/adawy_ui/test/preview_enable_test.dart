@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// adawyPreview ON path under device_preview 3.0.0: installs the
-/// DevicePreview binding and returns the app object itself — the binding
+/// DevicePreview binding and returns the app object itself  the binding
 /// wraps the root at runApp time (wrapWithDefaultView → DevicePreviewFrame),
 /// so there is no widget to pump here.
 ///

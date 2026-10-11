@@ -26,11 +26,11 @@ class PrintQuoteCubit extends Cubit<PrintQuoteState> {
     emit(state.copyWith(spec: spec));
   }
 
-  /// Size step — the free-text follow-up for the 'custom' option.
+  /// Size step  the free-text follow-up for the 'custom' option.
   void setCustomSizeText(String text) =>
       emit(state.copyWith(spec: state.spec.copyWith(customSizeText: text)));
 
-  /// Contact step — free text fields.
+  /// Contact step  free text fields.
   void updateSpec(PrintQuoteSpec spec) => emit(state.copyWith(spec: spec));
 
   /// Coming from a product detail page ("Get a quote like this").

@@ -2,7 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../theme/app_tokens.dart';
 
-/// Glassmorphism card — matches adawygroup.com glass header aesthetic.
+/// Glassmorphism card  matches adawygroup.com glass header aesthetic.
 /// Light mode uses a SOLID surface (readable), dark keeps the blur glass.
 /// v2: token radii, soft shadow, optional gradient-border highlight.
 class GlassCard extends StatelessWidget {
@@ -31,7 +31,7 @@ class GlassCard extends StatelessWidget {
     final dark = theme.brightness == Brightness.dark;
     Widget card;
     if (dark) {
-      // 6.6: isolate the saveLayer — without this every scroll frame
+      // 6.6: isolate the saveLayer  without this every scroll frame
       // repaints all blurred cards on the page.
       card = RepaintBoundary(
         child: ClipRRect(

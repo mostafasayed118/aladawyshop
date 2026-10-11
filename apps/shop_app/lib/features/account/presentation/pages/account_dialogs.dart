@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
-/// SHOP-W4B6 identity gate — per-file read of the SAME dart-define as
+/// SHOP-W4B6 identity gate  per-file read of the SAME dart-define as
 /// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
@@ -13,7 +13,7 @@ const bool _shopIdentity = bool.fromEnvironment(
   defaultValue: true,
 );
 
-/// ACCOUNT-FULL (2026-10-07): the account hub's dialogs — split out of
+/// ACCOUNT-FULL (2026-10-07): the account hub's dialogs  split out of
 /// account_page.dart for the 500-line cap (house rule §8). The hub owns the
 /// ONE sl-guarded repository seam and hands each dialog a plain [onSave]
 /// callback (null result = success, [AuthFailure] = the stable token to
@@ -37,7 +37,7 @@ Future<bool?> showEditNameDialog(
 );
 
 /// Change password: new + confirm fields. Local validity (non-empty, >= 6,
-/// matching — mirroring the sign-up rules) is expressed ONLY through the
+/// matching  mirroring the sign-up rules) is expressed ONLY through the
 /// disabled save CTA: no validation-copy getters exist and inventing labels
 /// is banned.
 Future<bool?> showChangePasswordDialog(
@@ -48,7 +48,7 @@ Future<bool?> showChangePasswordDialog(
   builder: (_) => _ChangePasswordDialog(onSave: onSave),
 );
 
-/// Sign-out confirmation. Resolves true only on the confirm action — the
+/// Sign-out confirmation. Resolves true only on the confirm action  the
 /// cancel TextButton and a barrier dismissal both resolve false (silent).
 Future<bool> showSignOutConfirmDialog(BuildContext context) async =>
     await showDialog<bool>(
@@ -102,7 +102,7 @@ Future<void> _finishSave(
   AuthFailure? failure, {
   required String successText,
 }) async {
-  // REVIEW-FIX (F9): the mounted guard comes FIRST — context.str reads a
+  // REVIEW-FIX (F9): the mounted guard comes FIRST  context.str reads a
   // defunct Element's dependencies when the dialog unmounted mid-save.
   if (!context.mounted) return;
   final str = context.str;
@@ -159,7 +159,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
   Widget build(BuildContext context) {
     final str = context.str;
     return AlertDialog(
-      // SHOP-W4B6: identity branch only — square + 1 px lineStrong border.
+      // SHOP-W4B6: identity branch only  square + 1 px lineStrong border.
       shape: _identityDialogShape(context),
       title: Text(str.editName),
       content: TextField(
@@ -181,7 +181,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
           builder: (_, value, _) => FilledButton(
             style: _identityButtonStyle(),
             // Empty names fail closed client-side (the repo's empty-update
-            // guard) — the disabled CTA mirrors that rule in the dialog.
+            // guard)  the disabled CTA mirrors that rule in the dialog.
             onPressed: _saving || value.text.trim().isEmpty ? null : _save,
             child: Text(str.passkeyRenameSave),
           ),
@@ -241,7 +241,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
   Widget build(BuildContext context) {
     final str = context.str;
     return AlertDialog(
-      // SHOP-W4B6: identity branch only — square + 1 px lineStrong border.
+      // SHOP-W4B6: identity branch only  square + 1 px lineStrong border.
       shape: _identityDialogShape(context),
       title: Text(str.changePassword),
       content: Column(
@@ -293,7 +293,7 @@ class _SignOutConfirmDialog extends StatelessWidget {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     return AlertDialog(
-      // SHOP-W4B6: identity branch only — square + 1 px lineStrong border.
+      // SHOP-W4B6: identity branch only  square + 1 px lineStrong border.
       shape: _identityDialogShape(context),
       title: Text(str.signOutConfirmTitle),
       content: Text(str.signOutConfirmBody),

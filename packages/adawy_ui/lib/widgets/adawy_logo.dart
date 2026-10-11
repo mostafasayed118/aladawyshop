@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 
-/// Premium Adawy mark — ink/bronze gradient tile + wordmark.
+/// Premium Adawy mark  ink/bronze gradient tile + wordmark.
 /// Used in AppBar, splash, login, onboarding for one brand voice.
 ///
 /// TODO(TASK 1): migrate to SVG via AdawySvgIcon once a vector brand asset
-/// exists — no .svg logo shipped in the repo today, so the drawn mark stays.
+/// exists  no .svg logo shipped in the repo today, so the drawn mark stays.
 class AdawyLogo extends StatelessWidget {
   final double size;
   final bool showWordmark;

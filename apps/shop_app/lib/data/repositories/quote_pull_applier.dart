@@ -6,14 +6,14 @@ import 'package:shop_app/data/database/app_database.dart';
 
 /// Transactional merge for the `quotes` pull scope (sync-design §5, TASK
 /// QUOTES-PULL). Server rows land in the SAME local `quotes`/`quote_items`
-/// tables the receipt + history pages read — a pulled quote shows up in
+/// tables the receipt + history pages read  a pulled quote shows up in
 /// history with no UI change.
 ///
 /// Merge rule (§5 transactional): UPSERT BY `server_id`, SKIPPING anything
-/// [OutboxService.hasPendingOutbox] flags as unacked — local is newer until
+/// [OutboxService.hasPendingOutbox] flags as unacked  local is newer until
 /// the server acks this device's push. Twin resolution, in order:
 ///   1. `quotes.server_id == <server id>` (hard link),
-///   2. `quotes.id == <server id>` — the push path creates the server row
+///   2. `quotes.id == <server id>`  the push path creates the server row
 ///      with the payload's `quote_id`, so a quote pushed from THIS device
 ///      matches by primary key even before `server_id` is backfilled.
 ///
@@ -25,7 +25,7 @@ import 'package:shop_app/data/database/app_database.dart';
 /// falling back to the raw server id (the receipt renders those as '—').
 ///
 /// Runs inside the pull engine's transaction (cursor + apply commit as one)
-/// — plain statements, no tx here.
+///  plain statements, no tx here.
 Future<void> applyQuoteRecords(
   AppDatabase db,
   CompanyConfig company,
@@ -33,13 +33,13 @@ Future<void> applyQuoteRecords(
   List<Map<String, dynamic>> records,
 ) async {
   if (records.isEmpty) return;
-  // TASK 34-P1: ONE products scan per BATCH — the server→local id map used
+  // TASK 34-P1: ONE products scan per BATCH  the server→local id map used
   // to be rebuilt inside every _replaceItems (a full products re-read per
   // quote; an N-quote page paid N shelf scans).
   final byServerProductId = await _loadServerProductIdMap(db, company);
 
   // audit 2026-10-05: ONE quotes existence select per key-set per PAGE
-  // (was: two indexed SELECTs per row — a ~100-row page paid ~200 selects).
+  // (was: two indexed SELECTs per row  a ~100-row page paid ~200 selects).
   // Twin resolution order per row is unchanged: hard server link first,
   // then the push-path id match.
   final serverIds = <String>{
@@ -61,7 +61,7 @@ Future<void> applyQuoteRecords(
       if (byServerId.containsKey(sid)) {
         throw StateError(
           'quote_pull_applier: duplicate local quotes.server_id '
-          '"$sid" — data-model assumption broken',
+          '"$sid"  data-model assumption broken',
         );
       }
       byServerId[sid] = row;
@@ -74,7 +74,7 @@ Future<void> applyQuoteRecords(
       if (byId.containsKey(row.id)) {
         throw StateError(
           'quote_pull_applier: duplicate local quotes.id '
-          '"${row.id}" — data-model assumption broken',
+          '"${row.id}"  data-model assumption broken',
         );
       }
       byId[row.id] = row;
@@ -89,7 +89,7 @@ Future<void> applyQuoteRecords(
     // Local twin from the batch maps (hard server link, then push-path id).
     var existing = byServerId[serverId] ?? byId[serverId];
 
-    // §5: local is newer until acked — never overwrite a row this device
+    // §5: local is newer until acked  never overwrite a row this device
     // still owns (its pending/failed/syncing push would be clobbered).
     if (existing != null &&
         await outbox.hasPendingOutbox(
@@ -124,7 +124,7 @@ Future<void> applyQuoteRecords(
             (((r['total_wholesale'] as num?) ?? 0)).toDouble(),
           ),
           deletedAt: Value((r['deleted_at'] as num?)?.toInt()),
-          // B10-1: customer identity — ABSENT-SAFE: a page from a
+          // B10-1: customer identity  ABSENT-SAFE: a page from a
           // pre-migration server row (key missing) must NOT wipe a local
           // value; only a PRESENT key (null or string) overwrites.
           customerName: r.containsKey('customer_name')
@@ -133,7 +133,7 @@ Future<void> applyQuoteRecords(
           customerPhone: r.containsKey('customer_phone')
               ? Value(r['customer_phone'] as String?)
               : const Value.absent(),
-          // B11-6: delivery texts — same absent-safe rule as customer.
+          // B11-6: delivery texts  same absent-safe rule as customer.
           deliveryAddress: r.containsKey('delivery_address')
               ? Value(r['delivery_address'] as String?)
               : const Value.absent(),
@@ -194,7 +194,7 @@ Future<void> _insertServerQuote(
               (r['created_at'] as num?)?.toInt() ??
               DateTime.now().millisecondsSinceEpoch,
           // B10-1: customer identity rides the insert (absent key -> null
-          // — a fresh insert has nothing local to protect).
+          //  a fresh insert has nothing local to protect).
           customerName: Value(r['customer_name'] as String?),
           customerPhone: Value(r['customer_phone'] as String?),
           // B11-6: delivery texts ride the insert (absent key -> null).
@@ -249,7 +249,7 @@ Future<void> _replaceItems(
             qty: Value(((raw['qty'] as num?) ?? 1).toInt()),
             priceSnapshot: (((raw['price_snapshot'] as num?) ?? 0)).toDouble(),
             // T2a: optional per-line note rides the pull page verbatim
-            // (absent key -> null — legacy pages keep working).
+            // (absent key -> null  legacy pages keep working).
             note: Value(raw['note'] as String?),
           ),
         );

@@ -1,7 +1,7 @@
 // SHOP-TRIM (Session J): the PUBLIC sync/model surface of
 // quote_receipt_page.dart moved VERBATIM into this library (sync enum +
 // mappers + outbox resolvers + date formatter + receipt data + sync badge)
-// — no behavior change. The page file re-exports this library, so every
+//  no behavior change. The page file re-exports this library, so every
 // existing import site keeps compiling unedited.
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
@@ -17,15 +17,15 @@ import 'package:shop_app/features/quote/domain/quote_tier.dart';
 /// `acked` → synced, `failed` → push failed, anything else → queued.
 /// TASK SHOP-QUOTE-RETRY: `failed` additionally renders a retry CTA that
 /// hands the stranded row back to [SyncCubit.retryFailed] (manualRetry →
-/// one push; offline-safe — rows wait as `pending` for the reconnect
+/// one push; offline-safe  rows wait as `pending` for the reconnect
 /// trigger). While the retry runs the badge reads queued (the row IS
 /// pending), and on return it re-derives from the row.
 
 /// SHOP-CLIENT (task 2): `confirmed`/`ordered`/`cancelled` extend the
-/// display mapping — UI badge ONLY. The local `quotes.status` column is
+/// display mapping  UI badge ONLY. The local `quotes.status` column is
 /// client-written ('sent') and no quotes pull exists yet, so real rows still
 /// resolve through the outbox; these states activate when the server exposes
-/// a status column for pull (SERVER-NEEDED in the task report — no Drift
+/// a status column for pull (SERVER-NEEDED in the task report  no Drift
 /// schema change was made).
 enum QuoteSyncState { queued, synced, failed, confirmed, ordered, cancelled }
 
@@ -35,7 +35,7 @@ QuoteSyncState quoteSyncStateFor(OutboxStatus? status) => switch (status) {
   _ => QuoteSyncState.queued,
 };
 
-/// CATALOG-UX round 6: the badge copy for a sync state — shared with the
+/// CATALOG-UX round 6: the badge copy for a sync state  shared with the
 /// history filter chips so the chips and badges never diverge.
 String quoteSyncLabel(QuoteSyncState state, AppStrings str) => switch (state) {
   QuoteSyncState.synced => str.shopQuoteReceiptSynced,
@@ -47,8 +47,8 @@ String quoteSyncLabel(QuoteSyncState state, AppStrings str) => switch (state) {
 };
 
 /// Server-side quote lifecycle values (exact strings proposed in the task
-/// report's SERVER-NEEDED entry). Anything else — including the
-/// client-written 'sent' — falls back to the outbox-derived [sync] state.
+/// report's SERVER-NEEDED entry). Anything else  including the
+/// client-written 'sent'  falls back to the outbox-derived [sync] state.
 QuoteSyncState quoteSyncStateForQuote({
   required String? status,
   required QuoteSyncState sync,
@@ -61,7 +61,7 @@ QuoteSyncState quoteSyncStateForQuote({
 
 /// Resolves the outbox state of one local quote. A missing row still maps to
 /// queued (drafts never enqueued; the submit flow always does). B11-6: a
-/// quote can carry MULTIPLE outbox rows now (create + update ops) — the
+/// quote can carry MULTIPLE outbox rows now (create + update ops)  the
 /// NEWEST row wins (getSingleOrNull would throw on the second op).
 Future<QuoteSyncState> resolveQuoteSyncState(
   AppDatabase db,
@@ -134,7 +134,7 @@ class QuoteReceiptData {
   );
 }
 
-/// Outbox status chip — colorScheme-only surfaces (hard rule 2).
+/// Outbox status chip  colorScheme-only surfaces (hard rule 2).
 class QuoteSyncBadge extends StatelessWidget {
   final QuoteSyncState state;
 

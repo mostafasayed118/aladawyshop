@@ -39,7 +39,7 @@ Future<ChatCache> _seededCache() async {
 Future<void> _pumpThread(WidgetTester tester, Locale locale) async {
   sl.registerSingleton<ChatCache>(await _seededCache());
   sl.registerLazySingleton<ChatSendGateway>(() => MockChatSendGateway());
-  // AdawyAppBar reads context.canPop() — a minimal GoRouter satisfies it
+  // AdawyAppBar reads context.canPop()  a minimal GoRouter satisfies it
   // without dragging the production shell (auth gate, tabs) into the test.
   final router = GoRouter(
     initialLocation: '/t',
@@ -98,7 +98,7 @@ void main() {
     await tester.tap(find.byTooltip(tooltip));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-    // All 55 messages now loaded — no earlier history left, the
+    // All 55 messages now loaded  no earlier history left, the
     // affordance (and its tooltip) is gone.
     expect(find.byTooltip(tooltip), findsNothing);
     expect(find.text('body 0'), findsOneWidget);

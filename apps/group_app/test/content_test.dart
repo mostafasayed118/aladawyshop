@@ -113,7 +113,7 @@ void main() {
       expect(stats[id]!.value, expected.$1, reason: id);
       expect(stats[id]!.plus, expected.$2, reason: id);
     });
-    // The Profile PDF carries 65+ years / 100+ clients — must never leak in.
+    // The Profile PDF carries 65+ years / 100+ clients  must never leak in.
     final values = stats.values.map((s) => s.value).toSet();
     expect(values.contains(65), isFalse, reason: 'Profile-PDF years leaked');
     expect(values.contains(100), isFalse, reason: 'Profile-PDF clients leaked');

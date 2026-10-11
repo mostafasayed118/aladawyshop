@@ -1,7 +1,7 @@
-// Mock data for pack_app — extracted from aladawypack.com (2026-09-29,
+// Mock data for pack_app  extracted from aladawypack.com (2026-09-29,
 // owner-consented mirror; provenance docs/aladawypack-analysis.md).
 // Images are the site's own webp assets; bundling (offline-first, like
-// shop_app D1) is a separate approved task — until then load via network.
+// shop_app D1) is a separate approved task  until then load via network.
 //
 // The 15-format catalogue (site order). Split out of mock_data.dart (TASK 35).
 
@@ -17,9 +17,9 @@ final products = <PackProduct>[
     slug: 'flexible-rolls',
     nameAr: 'رولات مرنة',
     nameEn: 'Flexible rolls',
-    descAr: 'لامينيت متعدد الطبقات على الرول — جاهز لخط التعبئة لديك.',
+    descAr: 'لامينيت متعدد الطبقات على الرول  جاهز لخط التعبئة لديك.',
     descEn:
-        'Multi-layer laminate on the reel — ready for your form-fill-seal line.',
+        'Multi-layer laminate on the reel  ready for your form-fill-seal line.',
     category: ProductCategory.rolls,
     imageUrl: _productImage('flexible-rolls'),
     layers: '1–5',
@@ -54,9 +54,9 @@ final products = <PackProduct>[
     slug: 'soft-handle-bag',
     nameAr: 'كيس بمقبض ناعم',
     nameEn: 'Soft handle bag',
-    descAr: 'حلقة ناعمة ملحومة لا تجرح اليد — خيار التجارة والملابس الفاخرة.',
+    descAr: 'حلقة ناعمة ملحومة لا تجرح اليد  خيار التجارة والملابس الفاخرة.',
     descEn:
-        'A premium carrier with a soft welded loop handle — apparel and specialty retail.',
+        'A premium carrier with a soft welded loop handle  apparel and specialty retail.',
     category: ProductCategory.bags,
     imageUrl: _productImage('soft-handle-bag'),
     materials: 'LDPE · LLDPE',
@@ -78,9 +78,9 @@ final products = <PackProduct>[
     slug: 'stand-up-pouch',
     nameAr: 'كيس واقف',
     nameEn: 'Stand-up pouch',
-    descAr: 'دويباك واقف على الرف وحده — الافتراضي للصوص والسناكس والقهوة.',
+    descAr: 'دويباك واقف على الرف وحده  الافتراضي للصوص والسناكس والقهوة.',
     descEn:
-        'A gusseted doypack that stands unaided — the default for sauces, snacks, coffee.',
+        'A gusseted doypack that stands unaided  the default for sauces, snacks, coffee.',
     category: ProductCategory.specialty,
     imageUrl: _productImage('stand-up-pouch'),
     layers: '3–4',
@@ -91,9 +91,9 @@ final products = <PackProduct>[
     slug: 'stand-up-pouch-with-zipper',
     nameAr: 'كيس واقف بسحّاب',
     nameEn: 'Stand-up pouch with zipper',
-    descAr: 'دويباك بسحّاب press-to-close — لكل حاجة العميل مش بيكملها في مرة.',
+    descAr: 'دويباك بسحّاب press-to-close  لكل حاجة العميل مش بيكملها في مرة.',
     descEn:
-        'The doypack with an integral press-to-close zipper — resealable after opening.',
+        'The doypack with an integral press-to-close zipper  resealable after opening.',
     category: ProductCategory.specialty,
     imageUrl: _productImage('stand-up-pouch-with-zipper'),
     layers: '3–4',
@@ -105,7 +105,7 @@ final products = <PackProduct>[
     nameAr: 'كيس بوكس بسحّاب جيبي',
     nameEn: 'Box bag with pocket zipper',
     descAr:
-        'قاع مسطح أو بوكس بخمسة أوجه طباعة وسحّاب جيبي — الشكل الفاخر للقهوة والرز.',
+        'قاع مسطح أو بوكس بخمسة أوجه طباعة وسحّاب جيبي  الشكل الفاخر للقهوة والرز.',
     descEn:
         'Flat- or box-bottom pouch with five printable panels and a pocket zipper.',
     category: ProductCategory.specialty,
@@ -118,7 +118,7 @@ final products = <PackProduct>[
     slug: 'three-side-bag-with-zipper',
     nameAr: 'كيس ثلاثي الغلق بسحّاب',
     nameEn: 'Three side seal bag with zipper',
-    descAr: 'بوش flat بثلاث حواف مسدولة وسحّاب — اقتصادي في الفيلم والرف.',
+    descAr: 'بوش flat بثلاث حواف مسدولة وسحّاب  اقتصادي في الفيلم والرف.',
     descEn: 'A flat three-edge-sealed pouch with a press-to-close zipper.',
     category: ProductCategory.specialty,
     imageUrl: _productImage('three-side-bag-with-zipper'),
@@ -129,7 +129,7 @@ final products = <PackProduct>[
     slug: 'die-cut-bag',
     nameAr: 'كيس مقصوص',
     nameEn: 'Die cut bag',
-    descAr: 'مقبض مقصوص من الكيس نفسه — الحامل الحديث النظيف للتجارة.',
+    descAr: 'مقبض مقصوص من الكيس نفسه  الحامل الحديث النظيف للتجارة.',
     descEn: 'A punched-handle carrier with no applied handle to delaminate.',
     category: ProductCategory.bags,
     imageUrl: _productImage('die-cut-bag'),
@@ -141,9 +141,9 @@ final products = <PackProduct>[
     nameAr: 'كيس غلق وسطي',
     nameEn: 'Centre seal bag',
     descAr:
-        'كيس pillow بخياطة خلفية — الأسرع على خط التعبئة الرأسي والأرخص وحدة.',
+        'كيس pillow بخياطة خلفية  الأسرع على خط التعبئة الرأسي والأرخص وحدة.',
     descEn:
-        'The back-seam pillow bag — fastest on a vertical filling line, cheapest per unit.',
+        'The back-seam pillow bag  fastest on a vertical filling line, cheapest per unit.',
     category: ProductCategory.bags,
     imageUrl: _productImage('center-seal-bag'),
     layers: '1–3',
@@ -154,9 +154,9 @@ final products = <PackProduct>[
     nameAr: 'كيس بسحّاب سلايدر',
     nameEn: 'Slider zipper lock bag',
     descAr:
-        'غلق بمسطرة منزلقة أسهل في الفتح — شكل المجمّدات والمنتجات الطازجة.',
+        'غلق بمسطرة منزلقة أسهل في الفتح  شكل المجمّدات والمنتجات الطازجة.',
     descEn:
-        'Closed by a moulded slider — easier to open, obviously resealed; frozen and fresh.',
+        'Closed by a moulded slider  easier to open, obviously resealed; frozen and fresh.',
     category: ProductCategory.specialty,
     imageUrl: _productImage('slider-zipper-lock-bag'),
     closure: 'slider',
@@ -180,9 +180,9 @@ final products = <PackProduct>[
     nameAr: 'كيس بصنبور',
     nameEn: 'Spout pouch',
     descAr:
-        'كيس واقف بصنبور وغطاء — للعصير والصوص والمنظفات السائلة؛ أخف من الزجاجة.',
+        'كيس واقف بصنبور وغطاء  للعصير والصوص والمنظفات السائلة؛ أخف من الزجاجة.',
     descEn:
-        'A stand-up pouch with a welded spout and screw cap — juice, sauce, liquid detergent.',
+        'A stand-up pouch with a welded spout and screw cap  juice, sauce, liquid detergent.',
     category: ProductCategory.specialty,
     imageUrl: _productImage('spout-pouch'),
     layers: '3–4',

@@ -1,4 +1,4 @@
-# TESTING — Gate Order, Frozen Ledger, Scoped Runs, Clocks, Worktrees, Goldens
+# TESTING  Gate Order, Frozen Ledger, Scoped Runs, Clocks, Worktrees, Goldens
 
 Purpose: Run the exact gate order, hold the frozen per-package ledger, and follow scoped-run, clock, worktree, and golden discipline.
 
@@ -33,7 +33,7 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 
 ## 2. Frozen ledger table (copy from the latest push-window close-out, cited)
 
-Source: `E:\adawy_work\docs\remediation-plan.md`, entry `2026-10-08 — BIG PUSH close-out: 10 identity commits PUSHED` (gates fresh in-window, `melos test` exit 0).
+Source: `E:\adawy_work\docs\remediation-plan.md`, entry `2026-10-08  BIG PUSH close-out: 10 identity commits PUSHED` (gates fresh in-window, `melos test` exit 0).
 
 | Package | Count |
 |---|---|

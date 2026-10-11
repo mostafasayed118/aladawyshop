@@ -5,7 +5,7 @@ import 'auth_repository.dart';
 export 'auth_repository.dart' show AuthErrorCode;
 
 /// TASK 34-S7: the ONLY place auth codes become user-visible text.
-/// Pages render [authError] — never the raw [AuthFailure.message], which is
+/// Pages render [authError]  never the raw [AuthFailure.message], which is
 /// a diagnostic-only token free of backend text and credentials.
 extension AuthErrorL10n on AppStrings {
   String authError(AuthErrorCode code) => switch (code) {
@@ -24,7 +24,7 @@ extension AuthErrorL10n on AppStrings {
     AuthErrorCode.passkeyFailed => authPasskeyFailed,
     AuthErrorCode.accountUpdateFailed => accountUpdateFailed,
     AuthErrorCode.accountLoadFailed => accountLoadFailed,
-    // AUTH-CYCLE G3/G2 (2026-10-08) — APPEND-ONLY.
+    // AUTH-CYCLE G3/G2 (2026-10-08)  APPEND-ONLY.
     AuthErrorCode.otpSendFailed => otpSendFailed,
     AuthErrorCode.otpInvalid => otpInvalid,
     AuthErrorCode.sessionExpired => sessionExpired,

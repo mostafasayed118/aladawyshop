@@ -82,7 +82,7 @@ void main() {
       expect(row.retryCount, 1);
       expect(row.lastError, 'HTTP 500');
 
-      // Same trigger instant: backoff (2s) not elapsed — no new transport call.
+      // Same trigger instant: backoff (2s) not elapsed  no new transport call.
       await engine.runPush();
       expect(transport.calls.length, 1);
 

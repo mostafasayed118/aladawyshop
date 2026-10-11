@@ -6,7 +6,7 @@ import 'catalog_state.dart';
 
 export 'catalog_state.dart';
 
-/// Loads the bundled catalogs once (G3) — same loading/ready/error contract
+/// Loads the bundled catalogs once (G3)  same loading/ready/error contract
 /// as HomeCubit/CompaniesCubit. Consumers: search screen, product detail
 /// pages, home "our work" strip, company-detail product sections.
 class CatalogCubit extends Cubit<CatalogState> {

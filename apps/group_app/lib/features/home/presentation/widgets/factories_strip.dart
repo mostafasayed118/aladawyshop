@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../../shared/content/group_content_models.dart';
 import '../../../../../shared/utils/launch_external.dart';
 
-/// Plants + headquarters strip — one row per [GroupLocation] with a map CTA
+/// Plants + headquarters strip  one row per [GroupLocation] with a map CTA
 /// (Google Maps at the location's pinned coordinates, via url_launcher).
 class FactoriesStrip extends StatelessWidget {
   final List<GroupLocation> locations;
@@ -28,7 +28,7 @@ class FactoriesStrip extends StatelessWidget {
             // overflow the card Row at high text scale (audit probe: 55px
             // overflow @375 @2.0). High scale only: the map action drops to
             // its own line under the info. Scale 1.0 renders the original
-            // single Row — pixel-identical.
+            // single Row  pixel-identical.
             child: MediaQuery.textScalerOf(context).scale(1.0) > 1.4
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +62,7 @@ class FactoriesStrip extends StatelessWidget {
     );
   }
 
-  // UXD2 (GR-2): shared row members — the same widgets both layouts
+  // UXD2 (GR-2): shared row members  the same widgets both layouts
   // compose; only the arrangement differs (mechanism-only refactor).
 
   Widget _iconBadge(ColorScheme scheme, GroupLocation loc) => Container(

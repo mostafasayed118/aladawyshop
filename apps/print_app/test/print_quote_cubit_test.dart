@@ -41,7 +41,7 @@ void main() {
       expect(PrintQuoteState.stepIdAt(1), 'size');
     });
 
-    test('gate-per-step — size group blocks until a size is picked', () {
+    test('gate-per-step  size group blocks until a size is picked', () {
       final cubit = PrintQuoteCubit();
       cubit.goTo(1);
       expect(cubit.state.canProceed, isFalse);
@@ -53,7 +53,7 @@ void main() {
       expect(cubit.state.step, 2);
     });
 
-    test('gate-per-step — finish group blocks until a finish is picked', () {
+    test('gate-per-step  finish group blocks until a finish is picked', () {
       final cubit = PrintQuoteCubit();
       cubit.goTo(2);
       expect(cubit.state.canProceed, isFalse);
@@ -66,7 +66,7 @@ void main() {
     });
 
     test(
-      'gate-per-step — quantity group blocks until a quantity is picked',
+      'gate-per-step  quantity group blocks until a quantity is picked',
       () {
         final cubit = PrintQuoteCubit();
         cubit.goTo(3);
@@ -113,7 +113,7 @@ void main() {
       );
       expect(cubit.state.canProceed, isFalse); // email missing
       cubit.updateSpec(cubit.state.spec.copyWith(email: 'ahmed(at)test.com'));
-      expect(cubit.state.canProceed, isFalse); // not an address — no '@'
+      expect(cubit.state.canProceed, isFalse); // not an address  no '@'
       cubit.updateSpec(cubit.state.spec.copyWith(email: 'ahmed@test.com'));
       expect(cubit.state.canProceed, isFalse); // phone missing
       cubit.updateSpec(cubit.state.spec.copyWith(phone: '+2010'));

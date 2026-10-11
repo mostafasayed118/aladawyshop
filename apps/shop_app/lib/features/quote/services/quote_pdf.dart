@@ -4,7 +4,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:shop_app/shared/data/pricing.dart';
 
-/// One printable quote line — plain snapshot data, decoupled from the Drift
+/// One printable quote line  plain snapshot data, decoupled from the Drift
 /// [Product] row so the builder (and its tests) never touch the database.
 /// Prices are already tier-resolved by the caller ([PriceStrategy]).
 class QuotePdfLine {
@@ -13,7 +13,7 @@ class QuotePdfLine {
   final int qty;
   final double unitPrice;
 
-  /// Optional per-line free-text note (T2a) — rendered UNDER the line item
+  /// Optional per-line free-text note (T2a)  rendered UNDER the line item
   /// when non-blank; null/blank keeps the plain string cell (existing
   /// output is byte-shape-identical for note-less lines).
   final String? note;
@@ -35,29 +35,29 @@ class QuotePdfLine {
 /// Builds the printable quote PDF (T11 final merge, phase 1).
 ///
 /// Arabic rendering: the caller passes the bundled Amiri TTF bytes
-/// (`assets/fonts/Amiri-Regular.ttf`, OFL — see `OFL-Amiri.txt` next to it),
+/// (`assets/fonts/Amiri-Regular.ttf`, OFL  see `OFL-Amiri.txt` next to it),
 /// so the document renders offline with zero runtime download. RTL shaping +
 /// bidi ordering come from the `pdf` package itself (`bidi` dep), activated
-/// via [pw.Directionality] rtl — verified by the raster gate, not by trust.
+/// via [pw.Directionality] rtl  verified by the raster gate, not by trust.
 ///
 /// Font subsetting is automatic inside `pdf` (only used glyphs are embedded);
-/// there is no opt-out API, so "no subsetting to disable" — the full TTF stays
+/// there is no opt-out API, so "no subsetting to disable"  the full TTF stays
 /// in assets, the PDF carries the subset.
 ///
 /// [compress] is true in production; tests pass false to assert structure
 /// (ToUnicode map, font name, page count) on the uncompressed stream.
 ///
 /// SHOP-CLIENT (tasks 1+3): the coupon discount and the delivery draft ride
-/// as OPTIONAL display fields with neutral defaults — existing callers
+/// as OPTIONAL display fields with neutral defaults  existing callers
 /// (receipt re-render, old tests) keep byte-identical output. The totals
 /// row shows the payable (subtotal − discount + fee) and a muted footer
 /// block carries the delivery lines. All labels are data-only (coupon code,
-/// user-typed address/slot note) or dedicated `str.*` getters — the footer
+/// user-typed address/slot note) or dedicated `str.*` getters  the footer
 /// labels landed in L10N-GAPS (str.couponCode / deliveryAddress /
 /// deliverySlot / deliveryFee).
 /// SHOP-PERF P3: the whole `pw.Document` build + save runs OFF the UI
 /// isolate (pdf/pw generation is pure Dart). The isolate boundary is
-/// [_buildQuotePdfJob] — every argument is SENDABLE DATA: the
+/// [_buildQuotePdfJob]  every argument is SENDABLE DATA: the
 /// already-loaded font [ByteData] (never a live `pw.Font`), the plain
 /// [AppStrings] strings, the snapshot [QuotePdfLine]s and scalars. Nothing
 /// platform-backed (no drift rows, no contexts) crosses; the bytes come
@@ -74,7 +74,7 @@ Future<Uint8List> buildQuotePdf({
   String? deliverySlotNote,
   double? deliveryFee,
 
-  /// B10-1: optional customer identity — renders under the date/tier row;
+  /// B10-1: optional customer identity  renders under the date/tier row;
   /// null keeps the existing output byte-shape-identical.
   String? customerName,
   String? customerPhone,
@@ -172,7 +172,7 @@ Future<Uint8List> _buildQuotePdfJob(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
             // B10-3: the bronze 'ع' medallion (same glyph the app icon
-            // renders) — the quote carries a visual mark, not just text.
+            // renders)  the quote carries a visual mark, not just text.
             pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.center,
               children: [
@@ -307,14 +307,14 @@ Future<Uint8List> _buildQuotePdfJob(
               cellAlignment: pw.Alignment.centerRight,
               headerAlignment: pw.Alignment.centerRight,
               // Cells do NOT inherit the ambient Directionality (null falls
-              // back to LTR inside fromTextArray) — pass rtl explicitly so
+              // back to LTR inside fromTextArray)  pass rtl explicitly so
               // "48 ج.م" orders number-first like the Flutter UI.
               headerDirection: pw.TextDirection.rtl,
               tableDirection: pw.TextDirection.rtl,
             ),
             pw.SizedBox(height: 12),
             // L10N-FOLLOWUP (2026-10-02): the coupon row carries the
-            // localized couponCode label — the code stays data, the engine
+            // localized couponCode label  the code stays data, the engine
             // already clamped the discount to the subtotal.
             if (discount > 0)
               pw.Padding(
@@ -339,7 +339,7 @@ Future<Uint8List> _buildQuotePdfJob(
               ],
             ),
             // SHOP-CLIENT task 3: the in-memory delivery draft renders as a
-            // muted footer UNDER the totals — address + slot note are
+            // muted footer UNDER the totals  address + slot note are
             // user-typed data (rtl, like the rest of the document) and the
             // fee rides as a signed amount. Nothing renders when unset.
             if (hasFooter)

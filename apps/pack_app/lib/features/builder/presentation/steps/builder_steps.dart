@@ -39,7 +39,7 @@ class ChoiceStep extends StatelessWidget {
   }
 }
 
-/// Step 6 (extras) — multi-select.
+/// Step 6 (extras)  multi-select.
 class ExtrasStep extends StatelessWidget {
   final List<String> selected;
   final ValueChanged<String> onToggle;
@@ -61,7 +61,7 @@ class ExtrasStep extends StatelessWidget {
   }
 }
 
-/// Step 8 (about you) — free-text fields.
+/// Step 8 (about you)  free-text fields.
 class AboutStep extends StatelessWidget {
   final BuildSpec spec;
   final ValueChanged<BuildSpec> onChanged;
@@ -71,7 +71,7 @@ class AboutStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    // Validators mirror the cubit's canProceed for step 7 exactly — the
+    // Validators mirror the cubit's canProceed for step 7 exactly  the
     // inline error and the Next gate can never disagree.
     String? required(String v) => v.trim().isEmpty ? str.packErrRequired : null;
     return Column(
@@ -107,7 +107,7 @@ class AboutStep extends StatelessWidget {
   }
 }
 
-/// Step 9 (contact) — email + phone + notes.
+/// Step 9 (contact)  email + phone + notes.
 class ContactStep extends StatelessWidget {
   final BuildSpec spec;
   final ValueChanged<BuildSpec> onChanged;
@@ -149,7 +149,7 @@ class ContactStep extends StatelessWidget {
   }
 }
 
-/// PACK-R1 validate-on-leave: the gate contract for one field — mirrors
+/// PACK-R1 validate-on-leave: the gate contract for one field  mirrors
 /// [BagBuilderState.canProceed] so the inline error and the Next gate can
 /// never disagree. null = valid/optional.
 typedef _SpecFieldValidator = String? Function(String value);
@@ -163,7 +163,7 @@ class _SpecTextField extends StatefulWidget {
   final TextDirection? textDirection;
 
   /// Evaluated when focus LEAVES the field (and on every change while an
-  /// error is showing) — never on first build, so untouched fields stay
+  /// error is showing)  never on first build, so untouched fields stay
   /// quiet until the user has actually been there.
   final _SpecFieldValidator? validator;
 
@@ -184,7 +184,7 @@ class _SpecTextField extends StatefulWidget {
 class _SpecTextFieldState extends State<_SpecTextField> {
   late final FocusNode _focus = FocusNode()..addListener(_onFocusChanged);
 
-  /// Latest text — [TextFormField] keeps its edit state internally
+  /// Latest text  [TextFormField] keeps its edit state internally
   /// (initialValue is only read once), so onChanged is the source of truth.
   late String _latest = widget.value;
 
@@ -198,7 +198,7 @@ class _SpecTextFieldState extends State<_SpecTextField> {
 
   void _onFocusChanged() {
     if (_focus.hasFocus) return;
-    // Focus LEFT the field — the "leave" moment. Validate now: early but
+    // Focus LEFT the field  the "leave" moment. Validate now: early but
     // honest feedback while the invalid value is still on screen.
     setState(() => _error = widget.validator?.call(_latest));
   }

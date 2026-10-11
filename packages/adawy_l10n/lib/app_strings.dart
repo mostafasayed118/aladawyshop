@@ -6,12 +6,12 @@
 /// / `app_strings_group.dart`; auth error getters in `auth_error_l10n.dart`
 /// (packages/adawy_auth). Usage: `context.str.login` via [L10nX] (reads the
 /// MaterialApp locale, so the AR/EN floating button rebuilds every screen
-/// automatically + RTL) — l10n_x re-exports every extension, so one import
+/// automatically + RTL)  l10n_x re-exports every extension, so one import
 /// sees the full getter surface.
 library;
 
 // L10N-SPLIT stability contract, part 2: direct-file importers of THIS file
-// also see every getter with zero edits — the extensions are re-exported
+// also see every getter with zero edits  the extensions are re-exported
 // here (cycle-safe, same pattern as l10n_x.dart).
 export 'app_strings_group.dart';
 export 'app_strings_pack.dart';
@@ -42,7 +42,7 @@ class AppStrings {
 
   // ── Auth ──
   String get loginTitle =>
-      isAr ? 'دخول آمن — Layer 1' : 'Secure Login — Layer 1';
+      isAr ? 'دخول آمن  Layer 1' : 'Secure Login  Layer 1';
   String get email => isAr ? 'الإيميل' : 'Email';
   String get password => isAr ? 'كلمة السر' : 'Password';
   String get loginCta => isAr ? 'دخول → إرسال OTP' : 'Login → Send OTP';
@@ -50,7 +50,7 @@ class AppStrings {
   // never hardcode credentials here (T6: demoHint/otpHint are templates).
   String demoHint(String email, String password) => 'Demo: $email / $password';
   String get otpTitle =>
-      isAr ? 'تحقق بخطوتين — Layer 2' : 'Two-Factor — Layer 2';
+      isAr ? 'تحقق بخطوتين  Layer 2' : 'Two-Factor  Layer 2';
   String get otpSubtitle => isAr
       ? 'دخل كود الـ OTP المرسل لموبايلك'
       : 'Enter the OTP sent to your phone';
@@ -58,20 +58,20 @@ class AppStrings {
       isAr ? 'الكود التجريبي: $code' : 'Demo code: $code';
   String get otpResend => isAr ? 'إعادة إرسال الكود' : 'Resend code';
   String get otpSecureNote => isAr
-      ? 'الكود صالح لدقائق — لا تشاركه مع أي حد'
-      : 'Code expires in minutes — never share it';
+      ? 'الكود صالح لدقائق  لا تشاركه مع أي حد'
+      : 'Code expires in minutes  never share it';
   String get patternDots => isAr ? 'النقاط' : 'Dots';
   String get patternSetupTitle =>
-      isAr ? 'إنشاء نمط القفل — Layer 3' : 'Create Pattern — Layer 3';
+      isAr ? 'إنشاء نمط القفل  Layer 3' : 'Create Pattern  Layer 3';
   String get patternSetupHint => isAr
-      ? 'ارسم نمط من ٤ نقط على الأقل — هيستخدم في كل الموديولات الحساسة'
-      : 'Draw a 4+ dot pattern — used in every sensitive module';
+      ? 'ارسم نمط من ٤ نقط على الأقل  هيستخدم في كل الموديولات الحساسة'
+      : 'Draw a 4+ dot pattern  used in every sensitive module';
   String get patternLockTitle =>
-      isAr ? 'أكد النمط — Layer 3' : 'Confirm Pattern — Layer 3';
+      isAr ? 'أكد النمط  Layer 3' : 'Confirm Pattern  Layer 3';
   String get patternLockHint =>
       isAr ? 'ارسم نفس النمط للمتابعة' : 'Redraw the same pattern';
   String get bioTitle =>
-      isAr ? 'Passkey / بصمة — Layer 4' : 'Passkey / Biometric — Layer 4';
+      isAr ? 'Passkey / بصمة  Layer 4' : 'Passkey / Biometric  Layer 4';
   String get bioSubtitle => isAr
       ? 'فعّل الدخول بالبصمة أو Passkey للحماية الكاملة'
       : 'Enable biometric or Passkey for full protection';
@@ -79,22 +79,22 @@ class AppStrings {
       isAr ? 'تحقق بالبصمة / Passkey' : 'Verify with Biometric / Passkey';
   String get bioSkip => isAr ? 'تخطي (وضع الديمو)' : 'Skip (demo mode)';
   // Auth failure codes (TASK 34-S7): the repository/cubit emit stable codes;
-  // pages map them here — backend text and credentials never reach the UI.
+  // pages map them here  backend text and credentials never reach the UI.
   String get authInvalidCredentials => isAr
-      ? 'البريد الإلكتروني أو كلمة السر غلط — حاول تاني'
-      : 'Wrong email or password — try again';
+      ? 'البريد الإلكتروني أو كلمة السر غلط  حاول تاني'
+      : 'Wrong email or password  try again';
   String get authSignupUnavailable =>
       isAr ? 'التسجيل غير متاح الآن' : 'Sign-up unavailable right now';
   String get authSignupFailed => isAr
-      ? 'تعذر إنشاء الحساب — راجع البيانات وحاول تاني'
-      : "Couldn't create the account — check the details and try again";
+      ? 'تعذر إنشاء الحساب  راجع البيانات وحاول تاني'
+      : "Couldn't create the account  check the details and try again";
   String get authNetworkFallback => isAr
-      ? 'مفيش اتصال بالسيرفر — اتأكد من الإنترنت وحاول تاني'
-      : 'No server connection — check your internet and try again';
+      ? 'مفيش اتصال بالسيرفر  اتأكد من الإنترنت وحاول تاني'
+      : 'No server connection  check your internet and try again';
   String get authOtpWrong => isAr ? 'كود OTP غلط' : 'Wrong OTP code';
   String get authOtpLocked => isAr
-      ? 'كود OTP مقفول مؤقتاً بسبب المحاولات الخاطئة — حاول بعد شوية'
-      : 'Too many wrong attempts — OTP locked temporarily. Try again shortly';
+      ? 'كود OTP مقفول مؤقتاً بسبب المحاولات الخاطئة  حاول بعد شوية'
+      : 'Too many wrong attempts  OTP locked temporarily. Try again shortly';
   String get authPatternTooShort =>
       isAr ? 'ارسم ٤ نقط على الأقل' : 'Draw at least 4 dots';
   String get authPatternWrong => isAr ? 'النمط غلط' : 'Wrong pattern';
@@ -114,8 +114,8 @@ class AppStrings {
   String get authPasskeyCancelled =>
       isAr ? 'تم إلغاء عملية الـ Passkey' : 'The passkey flow was cancelled';
   String get authPasskeyFailed => isAr
-      ? 'تعذر إتمام عملية الـ Passkey — حاول تاني'
-      : "Couldn't complete the passkey flow — try again";
+      ? 'تعذر إتمام عملية الـ Passkey  حاول تاني'
+      : "Couldn't complete the passkey flow  try again";
   String get accountAddPasskey => isAr ? 'إضافة Passkey' : 'Add a passkey';
   String get accountPasskeyAdded =>
       isAr ? 'تمت إضافة الـ Passkey' : 'Passkey added';
@@ -142,8 +142,8 @@ class AppStrings {
       ? 'مش هتقدر تدخل بالبصمة دي تاني.'
       : 'You will not be able to sign in with this passkey again.';
   String get passkeyLastWarning => isAr
-      ? 'دي آخر بصمة مسجلة — حذفها يقفل الدخول بالبصمة لحد ما تضيف واحدة جديدة.'
-      : 'This is your last passkey — deleting it disables passkey sign-in until you add a new one.';
+      ? 'دي آخر بصمة مسجلة  حذفها يقفل الدخول بالبصمة لحد ما تضيف واحدة جديدة.'
+      : 'This is your last passkey  deleting it disables passkey sign-in until you add a new one.';
   String get passkeyDeleted => isAr ? 'اتحذفت البصمة' : 'Passkey deleted';
   String get passkeyRenamed => isAr ? 'اتغير الاسم' : 'Passkey renamed';
   String get changePassword =>
@@ -159,7 +159,7 @@ class AppStrings {
   String get nameSaved => isAr ? 'تم حفظ الاسم' : 'Name saved';
   String get memberSince => isAr ? 'عضو منذ' : 'Member since';
   String get accountUpdateFailed =>
-      isAr ? 'حصل خطأ — حاول تاني' : 'Something went wrong — try again';
+      isAr ? 'حصل خطأ  حاول تاني' : 'Something went wrong  try again';
   String get accountLoadFailed =>
       isAr ? 'مش قادر نحمّل بيانات الحساب' : 'Could not load account data';
 
@@ -190,30 +190,30 @@ class AppStrings {
   String get newPasswordTitle =>
       isAr ? 'كلمة مرور جديدة' : 'New password';
   String get otpSendFailed => isAr
-      ? 'مش قادرين نبعت الكود — اتأكد من الإيميل وحاول تاني'
-      : 'Could not send the code — check the email and try again';
+      ? 'مش قادرين نبعت الكود  اتأكد من الإيميل وحاول تاني'
+      : 'Could not send the code  check the email and try again';
   String get otpInvalid => isAr
       ? 'الكود غلط أو انتهت صلاحيته'
       : 'The code is wrong or expired';
   String get sessionExpired => isAr
-      ? 'انتهت الجلسة — سجل دخول تاني'
-      : 'Session expired — sign in again';
+      ? 'انتهت الجلسة  سجل دخول تاني'
+      : 'Session expired  sign in again';
   String get signUpAction => isAr ? 'إنشاء الحساب' : 'Create account';
   String get signUpSuccessNote =>
-      isAr ? 'اتعمل الحساب — أهلاً بيك!' : 'Account created — welcome!';
+      isAr ? 'اتعمل الحساب  أهلاً بيك!' : 'Account created  welcome!';
   String get passwordMismatch =>
       isAr ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match';
   String get passwordTooShort =>
       isAr ? 'كلمة المرور 6 أحرف على الأقل' : 'Password must be at least 6 characters';
   String get invalidEmail => isAr ? 'الإيميل غير صالح' : 'Invalid email';
   // AUTH-CYCLE Task C (2026-10-08, append-only): the shop pages' remaining
-  // copy — the sign-up check-inbox state, the reset-flow verify CTA and the
+  // copy  the sign-up check-inbox state, the reset-flow verify CTA and the
   // required-field validation message. The resend countdown is a
   // PARAMETERIZED METHOD (outside the parity net's getter scan, same
   // documented blind spot as demoHint/otpHint), not a getter.
   String get signUpCheckInbox => isAr
-      ? 'اتعمل الحساب — راجع بريدك لتأكيد الإيميل وسجّل دخولك بعدها'
-      : 'Account created — check your inbox to confirm your email, then sign in';
+      ? 'اتعمل الحساب  راجع بريدك لتأكيد الإيميل وسجّل دخولك بعدها'
+      : 'Account created  check your inbox to confirm your email, then sign in';
   String get verifyCode => isAr ? 'تحقق من الكود' : 'Verify code';
   String get fieldRequired =>
       isAr ? 'الحق ده مطلوب' : 'This field is required';
@@ -227,7 +227,7 @@ class AppStrings {
             'One Ecosystem',
             'براند + تغليف + طباعة + ماركتنج + AI في مكان واحد.',
           ),
-          ('AlAdawy Shop B2B', 'قطاعي وجملة — نفس كود المحل، نفس سعر القائمة.'),
+          ('AlAdawy Shop B2B', 'قطاعي وجملة  نفس كود المحل، نفس سعر القائمة.'),
           ('Factory Offline', 'QC و QR يشتغلوا من غير نت ويعملوا Sync بعدين.'),
         ]
       : const [
@@ -237,13 +237,13 @@ class AppStrings {
           ),
           (
             'AlAdawy Shop B2B',
-            'Retail & wholesale — same store code, same list price.',
+            'Retail & wholesale  same store code, same list price.',
           ),
           ('Factory Offline', 'QC & QR work offline and sync later.'),
         ];
 
   // ONBOARDING-S2c (2026-10-11, append-only): the shared AdawyOnboardingPage's
-  // own chrome labels (adawy_ui). Slide copy stays app-owned — the per-app
+  // own chrome labels (adawy_ui). Slide copy stays app-owned  the per-app
   // `onboardingSlides` extension getters.
   String get skip => isAr ? 'تخطي' : 'Skip';
   String get next => isAr ? 'التالي' : 'Next';
@@ -252,12 +252,12 @@ class AppStrings {
   // ── Ecosystem ──
   String projects(int n) => isAr ? '$n مشروع' : '$n projects';
   String companyRole(String ar, String en) => isAr
-      ? '$ar داخل الإيكوسيستم: تستلم من الشركة اللي قبلها وتسلم للي بعدها — من الاستراتيجية لحد التوسع.'
-      : '$en in the ecosystem: receives from the previous company and hands off to the next — from strategy to expansion.';
+      ? '$ar داخل الإيكوسيستم: تستلم من الشركة اللي قبلها وتسلم للي بعدها  من الاستراتيجية لحد التوسع.'
+      : '$en in the ecosystem: receives from the previous company and hands off to the next  from strategy to expansion.';
   String executed(int n) => isAr ? 'مشاريع منفذة: $n' : 'Delivered: $n';
 
   // ── Shared multi-app labels (L10N-SPLIT keep: used by >=2 apps or shared
-  // packages — the rest of the old inline Shop section moved to
+  // packages  the rest of the old inline Shop section moved to
   // app_strings_shop.dart) ──
   String get wholesale => isAr ? 'جملة' : 'Wholesale';
   String get retail => isAr ? 'قطاعي' : 'Retail';
@@ -275,14 +275,14 @@ class AppStrings {
       isAr ? 'تعذر تصدير الـCSV' : 'Could not export the CSV';
 
   // ── Coach marks (TASK T1) ──
-  // AdawyCoachMark chrome — the widget resolves these itself via
+  // AdawyCoachMark chrome  the widget resolves these itself via
   // context.str. Per-mark hint copy stays caller-owned.
 
   String get coachDontShowAgain => isAr ? 'لا تظهر تاني' : "Don't show again";
   String get coachDismiss => isAr ? 'إغلاق' : 'Dismiss';
 
   // ── Coupons / delivery / order status (CORE-SERVER batch, append-only) ──
-  // OPTIONAL-key features the app sessions adopt later — nothing above is
+  // OPTIONAL-key features the app sessions adopt later  nothing above is
   // renamed or re-worded. All coupon rejections (malformed/unknown/expired)
   // share one user-facing line; the applied state gets its own.
   String get couponCode => isAr ? 'كود الخصم' : 'Coupon code';
@@ -294,7 +294,7 @@ class AppStrings {
 
   // ── UI kit shared chrome (TASK UI-KIT-R1, append-only) ──
   // Canonical copy for the shared adawy_ui widgets (AdawyErrorRetryRow,
-  // AdawyEmptyState). NO consumers yet — R2 adopts at call sites; the
+  // AdawyEmptyState). NO consumers yet  R2 adopts at call sites; the
   // getters are exercised by the l10n parity net + the ui widget tests.
   String get commonErrorTitle => isAr ? 'حصل خطأ' : 'Something went wrong';
   String get commonRetry => isAr ? 'إعادة المحاولة' : 'Retry';

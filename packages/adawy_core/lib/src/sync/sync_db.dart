@@ -4,16 +4,16 @@ import 'sync_schema.dart';
 
 part 'sync_db.g.dart';
 
-/// Local operation kind — stored as text (`create` | `update` | `delete`).
+/// Local operation kind  stored as text (`create` | `update` | `delete`).
 enum SyncOperation { create, update, delete }
 
-/// Outbox row lifecycle — stored as text.
+/// Outbox row lifecycle  stored as text.
 /// `pending` → `syncing` → `acked`, or `syncing` → `pending`/`failed`.
 enum OutboxStatus { pending, syncing, failed, acked }
 
 /// Offline-first outbox (sync-design.md §2): one row per local write,
 /// created in the SAME transaction as the write itself. The push engine
-/// (a later task) drains it; this file owns storage only — no networking.
+/// (a later task) drains it; this file owns storage only  no networking.
 @TableIndex(
   name: 'sync_outbox_push_idx',
   columns: {#companyId, #status, #createdAt},
@@ -22,7 +22,7 @@ class SyncOutbox extends Table {
   /// Local uuid v4.
   TextColumn get id => text()();
 
-  /// Tenant owner — every query filters on it (multitenancy.md §5).
+  /// Tenant owner  every query filters on it (multitenancy.md §5).
   TextColumn get companyId => text()();
 
   /// E.g. quote, qc_check, order_note.
@@ -36,7 +36,7 @@ class SyncOutbox extends Table {
   /// Snapshot of the record at write time.
   TextColumn get payloadJson => text()();
 
-  /// uuid v4, generated once at enqueue, never changes — server dedupes on it.
+  /// uuid v4, generated once at enqueue, never changes  server dedupes on it.
   TextColumn get idempotencyKey => text().unique()();
 
   TextColumn get status => textEnum<OutboxStatus>()();
@@ -54,7 +54,7 @@ class SyncOutbox extends Table {
 }
 
 /// Pull cursors (sync-design.md §5): `scope` e.g. `quotes:supplies`.
-/// Lives in Drift next to the data — never in shared_preferences.
+/// Lives in Drift next to the data  never in shared_preferences.
 ///
 /// [lastPullId] is the SECOND half of the cursor. `lastPullAt` alone is not a
 /// unique sort key in practice: every row seeded or bulk-updated in one
@@ -67,7 +67,7 @@ class SyncMeta extends Table {
   IntColumn get lastPullAt => integer()();
 
   /// Tie-breaker half of the composite cursor (server row id). Empty string
-  /// means "no id yet" — it sorts before every uuid text, so a fresh cursor
+  /// means "no id yet"  it sorts before every uuid text, so a fresh cursor
   /// still matches from the very beginning.
   TextColumn get lastPullId => text().withDefault(const Constant(''))();
 
@@ -80,7 +80,7 @@ class SyncDb extends _$SyncDb implements SyncSchemaDb {
   SyncDb(super.executor);
 
   /// v2 adds `sync_meta.last_pull_id` (composite pull cursor).
-  /// v3 creates `sync_outbox_push_idx` explicitly (CORE-DBINDEX) — the
+  /// v3 creates `sync_outbox_push_idx` explicitly (CORE-DBINDEX)  the
   /// migrator's `createTable` does NOT create @TableIndex indexes (drift
   /// 2.35.1), so every db created through the v2 strategy lacked it; the
   /// upgrade arm backfills it on existing v2 devices (core convention:
@@ -95,7 +95,7 @@ class SyncDb extends _$SyncDb implements SyncSchemaDb {
       await m.createTable(syncMeta);
       // CORE-DBINDEX: the migrator's createTable does NOT create
       // @TableIndex-declared indexes (verified in drift 2.35.1
-      // migration.dart) — fresh installs silently lacked the outbox push
+      // migration.dart)  fresh installs silently lacked the outbox push
       // index (full scans on every tenant outbox query).
       await m.createIndex(syncOutboxPushIdx);
     },
@@ -104,7 +104,7 @@ class SyncDb extends _$SyncDb implements SyncSchemaDb {
         await m.addColumn(syncMeta, syncMeta.lastPullId);
       }
       // CORE-DBINDEX: v2 devices were created without the index (the
-      // createTable gap above) — backfill on the way to v3. Plain
+      // createTable gap above)  backfill on the way to v3. Plain
       // CREATE INDEX is safe: no v2 db can already have it.
       if (from < 3) {
         await m.createIndex(syncOutboxPushIdx);

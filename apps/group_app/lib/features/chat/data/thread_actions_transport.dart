@@ -6,7 +6,7 @@ import 'authed_headers.dart';
 
 /// Real staff thread-actions transport (G4b-STAFF-REAL): PATCHes the
 /// conversation row over PostgREST under the signed-in staff account's
-/// access token from [ChatAuthBoundary] — the server enforces the update
+/// access token from [ChatAuthBoundary]  the server enforces the update
 /// via `conversations_staff_update` (admin/manager only) + the messages
 /// RLS, so a non-staff caller gets 403 and the UI surfaces the ONE generic
 /// message (groupChatStaffActionError).
@@ -16,7 +16,7 @@ import 'authed_headers.dart';
 ///
 /// Every failure collapses into [ThreadActionsFailed]: non-2xx (Dio raises
 /// for them), transport throws, and a signed-out boundary (the shared guard
-/// in authed_headers.dart fails fast with zero HTTP traffic — same gate as
+/// in authed_headers.dart fails fast with zero HTTP traffic  same gate as
 /// the send transport). The queue view surfaces ONE generic message
 /// (groupChatStaffActionError) and no new l10n ships in this task.
 class SupabaseThreadActionsGateway implements ThreadActionsGateway {
@@ -30,7 +30,7 @@ class SupabaseThreadActionsGateway implements ThreadActionsGateway {
     required this.authBoundary,
   });
 
-  /// Relative like the staff repo's `/rest/v1/...` — the shared Dio's
+  /// Relative like the staff repo's `/rest/v1/...`  the shared Dio's
   /// baseUrl is the project root.
   static const _endpoint = '/rest/v1/conversations';
 
@@ -51,8 +51,8 @@ class SupabaseThreadActionsGateway implements ThreadActionsGateway {
     return _patch(conversationId, const {'status': 'closed'}, headers);
   }
 
-  /// 2xx resolves → [ThreadActionsSent]; anything else — Dio raises for
-  /// non-2xx statuses, the transport throws — collapses into
+  /// 2xx resolves → [ThreadActionsSent]; anything else  Dio raises for
+  /// non-2xx statuses, the transport throws  collapses into
   /// [ThreadActionsFailed]. Internals never leak past this boundary.
   Future<ThreadActionsVerdict> _patch(
     String conversationId,

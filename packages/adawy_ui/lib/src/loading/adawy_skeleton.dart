@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-/// Monorepo-wide skeleton gate (TASK 1 — shimmer is banned, this is the only
+/// Monorepo-wide skeleton gate (TASK 1  shimmer is banned, this is the only
 /// loading-shimmer entry point).
 ///
 /// Prod passes real content with [enabled] true while loading; widget tests

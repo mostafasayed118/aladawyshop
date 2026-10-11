@@ -1,7 +1,7 @@
 import 'package:adawy_core/adawy_core.dart';
 
 /// CATALOG-UX round 8 (2026-10-03): persists the chosen category filter per
-/// device — the worker filtering to one shelf every launch should not
+/// device  the worker filtering to one shelf every launch should not
 /// re-pick it. Same fail-closed spirit as the sort/tier stores. The value
 /// is the raw category key (seed AR string); a saved key that no longer
 /// exists in the loaded catalog is ignored by the cubit.

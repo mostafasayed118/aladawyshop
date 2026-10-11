@@ -7,7 +7,7 @@ import '../domain/quote_export_row.dart';
 import '../domain/xlsx_writer.dart';
 
 /// Minimal OOXML (.xlsx) writer on top of `archive`: ONE sheet, header row
-/// + one row per quote, inline strings only — no sharedStrings, no styles,
+/// + one row per quote, inline strings only  no sharedStrings, no styles,
 /// no formulas, no merged cells (deliberate MVP scope). The produced parts
 /// are the minimal set Excel/LibreOffice require. Every text node is
 /// XML-escaped, so arbitrary quote content cannot break the sheet.
@@ -33,7 +33,7 @@ class ArchiveXlsxWriter implements XlsxWriter {
     rows: [for (final r in rows) r.cells],
   );
 
-  /// The generic single-sheet build the quote export delegates to — reused
+  /// The generic single-sheet build the quote export delegates to  reused
   /// verbatim by the contact-messages export (TASK PACK-EXPORT-WIRING).
   /// Same minimal-OOXML contract: one sheet, header + data rows, inline
   /// escaped strings.

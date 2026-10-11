@@ -40,7 +40,7 @@ class _Wizard extends StatelessWidget {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        // Desktop panes get wide — cap the form column so option cards stay
+        // Desktop panes get wide  cap the form column so option cards stay
         // card-sized instead of stretching across the screen.
         child: AdawyContentWidth(
           maxWidth: 720,
@@ -214,7 +214,7 @@ class _Wizard extends StatelessWidget {
   }
 }
 
-/// Tappable progress dots under the 01/09 bar — the visual twin of the
+/// Tappable progress dots under the 01/09 bar  the visual twin of the
 /// counter. A COMPLETED dot jumps back via [BagBuilderCubit.goTo] (that
 /// method's documented use) so the user can review earlier answers —
 /// selections persist in the spec, so returning forward re-passes the
@@ -250,7 +250,7 @@ class _StepDots extends StatelessWidget {
             elongated: i == current,
             color: i <= current ? scheme.secondary : scheme.outlineVariant,
             label: labels[i],
-            // RTL lesson: dots are positional — the Row mirrors in Arabic
+            // RTL lesson: dots are positional  the Row mirrors in Arabic
             // the same way the progress bar fills, direction-neutral.
             onTap: i < current ? () => onDotTap(i) : null,
           ),

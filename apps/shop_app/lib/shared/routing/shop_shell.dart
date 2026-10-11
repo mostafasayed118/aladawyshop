@@ -8,7 +8,7 @@ import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
-/// SHOP-W4B6 identity gate — per-file read of the SAME dart-define as
+/// SHOP-W4B6 identity gate  per-file read of the SAME dart-define as
 /// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
@@ -16,7 +16,7 @@ const bool _shopIdentity = bool.fromEnvironment(
   defaultValue: true,
 );
 
-/// NAV N3: the shop bottom-nav shell — [AdawyBottomNav] over the
+/// NAV N3: the shop bottom-nav shell  [AdawyBottomNav] over the
 /// [StatefulNavigationShell] (IndexedStack, tab state kept). Mirrors
 /// pack_app's `_PackShell`.
 ///
@@ -62,7 +62,7 @@ class ShopShell extends StatelessWidget {
         return Scaffold(
           body: shell,
           bottomNavigationBar: _shopIdentity
-              // SHOP-W4B6: the §8 app bottom-nav note — black field surface
+              // SHOP-W4B6: the §8 app bottom-nav note  black field surface
               // with the same icons and red badges (handoff README §8).
               ? _IdentityShellBar(
                   currentIndex: shell.currentIndex,
@@ -84,17 +84,17 @@ class ShopShell extends StatelessWidget {
 
 // ── SHOP-W4B6: website-identity shell bar (SHOP_IDENTITY=true only) ────────
 // The bar IS a field surface: wrapped in [ShopSurface.field] (self-contained
-// black band — paints its background + ink slots, no app-level wrapper
+// black band  paints its background + ink slots, no app-level wrapper
 // needed), so the same widget reads the right slots in production and in
 // non-theme test harnesses alike.
 //
 // Anatomy (handoff §8 header / app bottom-nav note): the brand mark rides
 // the start side (the kit's [AdawyLogo] inside a dark local theme so its
-// dark variant — bronze tile — renders legibly on black); 4 icon-only
+// dark variant  bronze tile  renders legibly on black); 4 icon-only
 // destinations, 18 px glyphs (§5 header-icon size) on 44 px touch slots;
 // inactive = outlined icon in `inkMuted`, active = filled icon in `ink`
 // over a 1 px underline (the website's active-nav language). The bag badge
-// speaks the §8 CountBadge language — red block, white mono 10, fully
+// speaks the §8 CountBadge language  red block, white mono 10, fully
 // round, min 18×18, offset −2 px at the top-end corner (no heart
 // destination exists in this shell, so the ink-tone heart badge has no
 // carrier here).
@@ -106,7 +106,7 @@ class _IdentityShellBar extends StatelessWidget {
   final ValueChanged<int> onTap;
   final List<AdawyNavDestination> destinations;
 
-  /// The kit logo's dark variant (bronze tile) — the legible rendering on a
+  /// The kit logo's dark variant (bronze tile)  the legible rendering on a
   /// black band; hoisted so bar rebuilds (live badge) never re-allocate a
   /// ThemeData.
   static final ThemeData _logoTheme = ThemeData.dark();

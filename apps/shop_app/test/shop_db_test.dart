@@ -14,7 +14,7 @@ import 'package:shop_app/features/quote/services/quote_service.dart';
 /// T7 gates: tenant isolation per table, demo seed parity, price integrity,
 /// sync-link columns, and the company_id checklist question answered in code:
 /// every query below filters `company_id` BY CONSTRUCTION (repos take
-/// CompanyConfig) — a `pack` row must never surface through any repository.
+/// CompanyConfig)  a `pack` row must never surface through any repository.
 void main() {
   late AppDatabase db;
   late CompanyConfig supplies;
@@ -48,7 +48,7 @@ void main() {
         ),
       );
 
-  group('seed parity (53 real aladawyshop.com rows — JSON-LD 2026-09-29)', () {
+  group('seed parity (53 real aladawyshop.com rows  JSON-LD 2026-09-29)', () {
     test('53 products, real category distribution, all supplies', () async {
       expect(await products.count(), demoSeedProductCount);
       expect(demoSeedProductCount, 53);
@@ -72,7 +72,7 @@ void main() {
         );
       }
       // REAL shelf flags: 6 bestSellers, 7 جديد, 19 with a TRUE wholesale
-      // tier (gap 1.2–25%, no fixed range) — bestSeller does NOT imply one.
+      // tier (gap 1.2–25%, no fixed range)  bestSeller does NOT imply one.
       expect(all.where((p) => p.bestSeller).length, 6);
       expect(all.where((p) => p.isNew).length, 7);
       expect(
@@ -201,7 +201,7 @@ void main() {
     });
   });
 
-  group('isolation — pack rows invisible everywhere', () {
+  group('isolation  pack rows invisible everywhere', () {
     test('products: all/count/byCategory/byCode ignore pack', () async {
       await insertPackProduct();
       expect(await products.count(), demoSeedProductCount);
@@ -305,7 +305,7 @@ void main() {
 
         // S-15 G8: quotes are born via cart submit (status 'sent', both totals).
         // NOTE: '59' was just soft-deleted above to prove the products
-        // sync-link — the submit uses survivor '136' (S-15 G4 blocks deleted).
+        // sync-link  the submit uses survivor '136' (S-15 G4 blocks deleted).
         final svc = QuoteService(
           quotes: quotes,
           items: items,
@@ -329,7 +329,7 @@ void main() {
     );
   });
 
-  group('union proof — outbox works on the same connection', () {
+  group('union proof  outbox works on the same connection', () {
     test(
       'OutboxService enqueues against AppDatabase via SyncSchemaDb',
       () async {

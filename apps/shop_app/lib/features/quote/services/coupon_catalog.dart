@@ -5,15 +5,15 @@ import 'package:dio/dio.dart';
 import 'coupon_engine.dart';
 
 /// Server coupon catalog seam (SHOP-CLOSE-LOOP): the PRODUCTION source of
-/// applicable coupons — one PostgREST GET over the `coupons` table, member
-/// JWT + RLS as the gate — replacing the old client-only demo catalog.
+/// applicable coupons  one PostgREST GET over the `coupons` table, member
+/// JWT + RLS as the gate  replacing the old client-only demo catalog.
 ///
 /// Seam shape mirrors `ShopAuthUid`/`QuoteLifecycleService`: FUNCTIONS are
 /// injected (the token resolver), never the storage object, so tests fake
 /// the whole thing without platform channels.
 ///
 /// SILENT-EMPTY contract: ANY failure (no session, offline, HTTP error,
-/// non-list body, malformed rows) returns an empty list — never throws, no
+/// non-list body, malformed rows) returns an empty list  never throws, no
 /// error UI. The consumer degrades gracefully: a coupon apply against an
 /// empty catalog is the typed [CouponFailure.invalid] → the existing
 /// `str.couponInvalid` line, and submission never blocks on catalog health.
@@ -24,7 +24,7 @@ abstract class CouponCatalog {
 /// Direct PostgREST GET
 /// `…/coupons?company_id=eq.<company>&deleted_at=is.null&select=code,amount,expires_at`.
 /// The `apikey` (publishable anon key) + `Authorization: Bearer <member JWT>`
-/// headers ride the request — same header discipline as the quotes
+/// headers ride the request  same header discipline as the quotes
 /// lifecycle transport.
 class DioCouponCatalog implements CouponCatalog {
   final Dio dio;
@@ -32,14 +32,14 @@ class DioCouponCatalog implements CouponCatalog {
   /// PostgREST table path (`ShopEndpoints.couponsPath` = `/rest/v1/coupons`).
   final String endpoint;
 
-  /// Supabase publishable/anon key — the gateway rejects requests without it.
+  /// Supabase publishable/anon key  the gateway rejects requests without it.
   final String anonKey;
 
-  /// The signed-in member JWT resolver (`ShopAuthUid.memberJwt`) — null
+  /// The signed-in member JWT resolver (`ShopAuthUid.memberJwt`)  null
   /// (demo/offline gate) short-circuits to an empty catalog, no request.
   final Future<String?> Function() resolveToken;
 
-  /// Tenant filter (`company_id=eq.<companyId>`) — the same tenant identity
+  /// Tenant filter (`company_id=eq.<companyId>`)  the same tenant identity
   /// every other shop request carries via `X-Company-ID`.
   final String companyId;
 
@@ -86,7 +86,7 @@ class DioCouponCatalog implements CouponCatalog {
     }
   }
 
-  /// Server rows are AMOUNT-ONLY — [CouponKind.fixed]. The engine keeps
+  /// Server rows are AMOUNT-ONLY  [CouponKind.fixed]. The engine keeps
   /// percent support, but the server registry never sends one (the discount
   /// is computed SERVER-side as `least(coupon.amount, chosen-tier gross)`).
   /// `expires_at` is a PostgREST timestamptz ISO string (null = no expiry).

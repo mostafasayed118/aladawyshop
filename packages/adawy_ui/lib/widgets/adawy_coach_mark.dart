@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../theme/app_tokens.dart';
 
-/// Persistence contract for coach marks — "don't show again" state.
+/// Persistence contract for coach marks  "don't show again" state.
 /// Faked in widget tests; the production implementation is
 /// [SharedPreferencesCoachMarkStore].
 abstract class CoachMarkStore {
@@ -16,7 +16,7 @@ abstract class CoachMarkStore {
 }
 
 /// SharedPreferences-backed [CoachMarkStore]. Keys are namespaced per mark
-/// id — ids carry the app prefix (`shop.categorySwitcher`,
+/// id  ids carry the app prefix (`shop.categorySwitcher`,
 /// `pack.builderIntro`), so multiple apps sharing one prefs file never
 /// collide: `adawy_coach_mark.<markId>` → `true`.
 class SharedPreferencesCoachMarkStore implements CoachMarkStore {
@@ -45,7 +45,7 @@ class SharedPreferencesCoachMarkStore implements CoachMarkStore {
 /// the current build only; "Don't show again" persists through
 /// [CoachMarkStore] so the next app build never shows the mark again.
 ///
-/// Strings: [message] is caller-owned localized copy (HARD RULE 1 — each
+/// Strings: [message] is caller-owned localized copy (HARD RULE 1  each
 /// app names its own mark + string); the bubble chrome resolves itself via
 /// `context.str`. Colors: colorScheme surfaces only (HARD RULE 2) —
 /// `inverseSurface`/`onInverseSurface` flip correctly in Light and Dark.
@@ -103,17 +103,17 @@ class _AdawyCoachMarkState extends State<AdawyCoachMark> {
       dismissed = await _store.isDismissed(widget.markId);
     } catch (_) {
       // Fail-closed: a broken store must never block the UI (also keeps
-      // plugin-less test environments deterministic — the mark stays hidden).
+      // plugin-less test environments deterministic  the mark stays hidden).
       dismissed = true;
     }
     if (!mounted) return;
     setState(() => _bubbleVisible = !dismissed);
   }
 
-  /// ✕ — hide this build only; the store is untouched.
+  /// ✕  hide this build only; the store is untouched.
   void _dismissForNow() => setState(() => _bubbleVisible = false);
 
-  /// "Don't show again" — hide AND persist.
+  /// "Don't show again"  hide AND persist.
   Future<void> _dismissForever() async {
     setState(() => _bubbleVisible = false);
     try {
@@ -186,7 +186,7 @@ class _AdawyCoachMarkState extends State<AdawyCoachMark> {
   }
 }
 
-/// The bubble's pointer — a small triangle pointing down at the anchor.
+/// The bubble's pointer  a small triangle pointing down at the anchor.
 class _DownTrianglePainter extends CustomPainter {
   _DownTrianglePainter({required this.color});
 

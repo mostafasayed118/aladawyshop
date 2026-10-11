@@ -3,7 +3,7 @@ import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/services/most_ordered.dart';
 
 /// SHOP-PERF P4 (audit#5 seam): the most-ordered orchestration lives HERE,
-/// not in the catalog widget — pages read through a seam (TASK 34-P5 rule:
+/// not in the catalog widget  pages read through a seam (TASK 34-P5 rule:
 /// "pages never touch `sl<Repository>` directly"). The widget hands in the
 /// shelf join because that read is sanctioned ONLY through CatalogCubit
 /// (a widget-tree concern a service cannot reach); the quote-history reads

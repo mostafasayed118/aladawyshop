@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../src/responsive/adawy_grid.dart';
 
-/// One selectable option rendered by [AdawyOptionCardGrid] — the minimal
+/// One selectable option rendered by [AdawyOptionCardGrid]  the minimal
 /// shared shape both wizard option models map onto. [hint] is optional
 /// secondary copy shown under the label (single-select mode only).
 class AdawyOptionCardData {
@@ -15,12 +15,12 @@ class AdawyOptionCardData {
 
 /// Single/multi-select grid of option cards (WIZARD-GRID extraction, 2026-10-04):
 /// 2 columns on mobile, 3 from tablet up (the wizard side panel already took
-/// its share of the window — LOCAL pane decision via adawyGridColumns).
+/// its share of the window  LOCAL pane decision via adawyGridColumns).
 ///
 /// Selection = membership in [selectedIds]; in `multi` mode selected cards
 /// show a leading check icon on one row, otherwise the card is a label-over-
 /// hint column. Every card text is maxLines:1 + ellipsis (AHEM wrap-starvation
-/// lesson: test fonts render each char at full fontSize width — squeezed texts
+/// lesson: test fonts render each char at full fontSize width  squeezed texts
 /// must ellipsize instead of wrapping into tall rows; no visual change on real
 /// devices).
 class AdawyOptionCardGrid extends StatelessWidget {

@@ -21,7 +21,7 @@ import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart
 part '../widgets/product_detail_widgets.dart';
 part '../widgets/product_detail_cards.dart';
 
-/// SHOP-W4B2 identity gate — per-file read of the SAME dart-define as
+/// SHOP-W4B2 identity gate  per-file read of the SAME dart-define as
 /// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
@@ -29,7 +29,7 @@ const bool _shopIdentity = bool.fromEnvironment(
   defaultValue: true,
 );
 
-/// Product detail — reached by `push` from the catalog card, so Back returns
+/// Product detail  reached by `push` from the catalog card, so Back returns
 /// to the grid (HARD RULES). Loads its row by store [code]; both tiers shown.
 ///
 /// SHOP-SLIM-2: decomposed into private widgets (skeleton / not-found / loaded
@@ -45,7 +45,7 @@ class ProductDetailPage extends StatefulWidget {
 }
 
 class _ProductDetailPageState extends State<ProductDetailPage> {
-  // CQ-03: future hoisted out of build — rebuilding (theme toggle, cart
+  // CQ-03: future hoisted out of build  rebuilding (theme toggle, cart
   // badge, locale) must not re-fire the query.
   // TASK 34-P5: the row resolves through the shell-scoped CatalogCubit —
   // the page no longer reaches into the service locator directly.
@@ -54,7 +54,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   // CATALOG-UX round 2: the same-category row resolves once, same pattern.
   late final _related = context.read<CatalogCubit>().related(widget.code);
 
-  /// CATALOG-UX round 2: chosen quantity — null until the user touches the
+  /// CATALOG-UX round 2: chosen quantity  null until the user touches the
   /// stepper, so a fresh page always opens at the item's B2B floor.
   int? _qty;
 
@@ -66,13 +66,13 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
           // CATALOG-UX round 4: a skeleton mirroring the real layout (photo
-          // block + title + price card) instead of a bare spinner — same
+          // block + title + price card) instead of a bare spinner  same
           // recipe as the catalog grid skeleton.
           return _DetailSkeleton(title: str.shopTitle);
         }
         final p = snap.data;
         if (p == null) {
-          // TASK 34-S16: unknown store code — see [_DetailNotFound].
+          // TASK 34-S16: unknown store code  see [_DetailNotFound].
           return _DetailNotFound(title: str.shopTitle, code: widget.code);
         }
         final scheme = Theme.of(context).colorScheme;
@@ -106,7 +106,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   }
 
   /// CATALOG-UX round 2: OS share sheet with the item as text. The catch is
-  /// deliberate — no share target (desktop tests, plugin-less env) keeps the
+  /// deliberate  no share target (desktop tests, plugin-less env) keeps the
   /// button a silent no-op instead of crashing the page.
   Future<void> _shareProduct(BuildContext context, Product p) async {
     final str = context.str;
@@ -121,11 +121,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         ),
       );
     } catch (_) {
-      // no share target available — fail silently
+      // no share target available  fail silently
     }
   }
 
-  /// CATALOG-UX round 6: fullscreen photo viewer — contain-fit on the
+  /// CATALOG-UX round 6: fullscreen photo viewer  contain-fit on the
   /// scheme surface (hard rule 2), free pinch+pan up to 5x, X to leave.
   /// Pinch on a 300px square is fiddly; the real inspection happens here.
   void _openViewer(BuildContext context, Product p) {
@@ -178,7 +178,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 // ONE Hero, circle-outline stepper icons, ONE qty text, CTA hittable while
 // scrolled to the shelf, each flag-off string once INSIDE the first paint
 // range (below-fold lazy children are finder-offstage). MISSING LABELS
-// (frozen l10n — skipped, never hardcoded): the one-price box sentence, the
+// (frozen l10n  skipped, never hardcoded): the one-price box sentence, the
 // TOTAL note, the retail tier description, an options heading, the
 // Category/Unit/Min-order spec labels.
 
@@ -253,7 +253,7 @@ class _IdentityOptionChips extends StatelessWidget {
   }
 }
 
-/// The identity product page — owns the PAGE-LOCAL tier/option selections
+/// The identity product page  owns the PAGE-LOCAL tier/option selections
 /// (visual only; quote-line identity + cart wiring = later wave).
 class _IdentityPage extends StatefulWidget {
   final Product p;
@@ -283,7 +283,7 @@ class _IdentityPage extends StatefulWidget {
 }
 
 class _IdentityPageState extends State<_IdentityPage> {
-  /// Tier (false = retail default) + option key — page-local, visual only.
+  /// Tier (false = retail default) + option key  page-local, visual only.
   bool _wholesale = false;
   String? _option;
 
@@ -345,7 +345,7 @@ class _IdentityPageState extends State<_IdentityPage> {
             const SizedBox(height: 16),
             _identityTotalSpec(context, p, unitPrice, widget.qty),
             const SizedBox(height: 24),
-            // "Also in category" — logic + cells untouched (identity cells
+            // "Also in category"  logic + cells untouched (identity cells
             // would add per-cell Heroes → breaks the one-hero pin).
             _RelatedShelf(related: widget.related, accent: c.signal),
           ],
@@ -452,8 +452,8 @@ class _IdentityPageState extends State<_IdentityPage> {
 
 /// §8 tail: the live TOTAL row (top rule, mono 30 = unit price × qty at
 /// the tier) + the code spec row (bottom rule; only the code label has a
-/// frozen getter — Category/Unit/Min-order labels = MISSING LABELS). The
-/// TOTAL note = MISSING LABEL — skipped.
+/// frozen getter  Category/Unit/Min-order labels = MISSING LABELS). The
+/// TOTAL note = MISSING LABEL  skipped.
 Widget _identityTotalSpec(BuildContext context, Product p, num price, int qty) {
   final str = context.str;
   final c = ShopSurface.of(context);

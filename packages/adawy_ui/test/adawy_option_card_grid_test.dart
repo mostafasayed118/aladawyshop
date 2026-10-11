@@ -2,7 +2,7 @@ import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// WIZARD-GRID extraction: AdawyOptionCardGrid — single-select tap fires
+/// WIZARD-GRID extraction: AdawyOptionCardGrid  single-select tap fires
 /// onSelect with the card id, multi mode shows the check icon on selected
 /// cards only, and membership in selectedIds drives the selection visuals.
 void main() {
@@ -68,7 +68,7 @@ void main() {
     expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(2));
     await t.tap(find.text('Beta'));
     await t.pump();
-    // Selection set is the caller's — tapping fires the id, no local state.
+    // Selection set is the caller's  tapping fires the id, no local state.
     expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(2));
   });
 

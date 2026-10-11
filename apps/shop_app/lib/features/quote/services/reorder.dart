@@ -1,7 +1,7 @@
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/features/quote/services/cart_line.dart';
 
-/// CATALOG-UX round 5/6: shared re-order math — a past quote's lines go
+/// CATALOG-UX round 5/6: shared re-order math  a past quote's lines go
 /// back into the cart against the CURRENT shelf (fresh prices at submit;
 /// snapshots stay frozen on the paper). Items that left the shelf are
 /// skipped, never fail; quantities re-snap to the item's CURRENT floors
@@ -20,7 +20,7 @@ List<CartLine> reorderQuoteLines({
   final lines = <CartLine>[];
   for (final i in items) {
     final p = shelf[i.productId];
-    if (p == null) continue; // left the shelf — skip, not fail
+    if (p == null) continue; // left the shelf  skip, not fail
     var qty = i.qty;
     if (qty < p.minQty) qty = p.minQty;
     final mult = p.qtyMultiple;

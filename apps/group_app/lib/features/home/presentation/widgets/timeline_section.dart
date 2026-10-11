@@ -6,10 +6,10 @@ import '../../../../../shared/content/group_content_models.dart';
 
 /// Pure reveal math, extracted for the clamp test (G2 DoD): the section's
 /// top edge (viewport-relative) and the viewport height map to an explode
-/// factor in 0..1 — collapsed while the section is still below the fold,
+/// factor in 0..1  collapsed while the section is still below the fold,
 /// fully exploded once its top rises to 45% of the viewport. Never throws
 /// for degenerate viewports (clamped both ways). The ease is the exact
-/// easeOutCubic formula (1-(1-t)^3) computed inline — Curves.easeOutCubic's
+/// easeOutCubic formula (1-(1-t)^3) computed inline  Curves.easeOutCubic's
 /// bezier SOLVER has endpoint noise (transform(0.9999) can dip BELOW
 /// transform(1.0)), which broke a strict monotonicity assertion; the closed
 /// form is perfectly monotone and identical at the pinned endpoints.
@@ -23,8 +23,8 @@ double timelineExplodeFactor(double sectionTopDy, double viewportHeight) {
 }
 
 /// The laminate-exploder spirit applied to the 1971→today story: the six
-/// milestones start as a tight stack and explode apart — vertical gaps open
-/// and each card fans out from center — as the section rises through the
+/// milestones start as a tight stack and explode apart  vertical gaps open
+/// and each card fans out from center  as the section rises through the
 /// viewport. Coupled to the page ScrollController (position listener + own
 /// RenderBox), clamped 0..1 via [timelineExplodeFactor], and sized by the
 /// EXPLODED gap so no frame can overflow. Transform.translate with a

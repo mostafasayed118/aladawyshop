@@ -2,7 +2,7 @@ part of '../pages/quote_page.dart';
 
 /// Verbatim extract of the quote page footer (coupon entry + customer
 /// identity + delivery entry + tier chip + totals + applied rows + send
-/// CTA) — no behavior change. Controllers/focus stay page-owned; they are
+/// CTA)  no behavior change. Controllers/focus stay page-owned; they are
 /// passed in and mutated exactly as before.
 class _QuoteFooter extends StatelessWidget {
   final CartState cart;
@@ -48,7 +48,7 @@ class _QuoteFooter extends StatelessWidget {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    // SHOP-W4B3: identity branch first — flag OFF falls through to today's
+    // SHOP-W4B3: identity branch first  flag OFF falls through to today's
     // GlassCard footer untouched (byte-identical rendering).
     if (_shopIdentity) return _identityFooter(context);
     return Padding(
@@ -56,7 +56,7 @@ class _QuoteFooter extends StatelessWidget {
       child: GlassCard(
         child: Column(
           children: [
-            // SHOP-CLOSE-LOOP: coupon ENTRY — the typed code goes
+            // SHOP-CLOSE-LOOP: coupon ENTRY  the typed code goes
             // through the cubit's SERVER catalog seam (validated
             // apply); the field's own status line carries the
             // applied/invalid copy.
@@ -69,12 +69,12 @@ class _QuoteFooter extends StatelessWidget {
                         : CouponFieldStatus.none),
               onSubmitted: (code) => onApplyCoupon(code),
             ),
-            // B10-1: optional customer identity — rides the
+            // B10-1: optional customer identity  rides the
             // payload + PDF + history + the quote draft. Above the
             // delivery block: WHO the order is for comes before
             // WHERE it goes.
             // B11-7: RawAutocomplete over the local history's
-            // distinct names — a repeat customer is one tap away.
+            // distinct names  a repeat customer is one tap away.
             // Empty history = zero options = behaves as a plain
             // field (the overlay never opens).
             Padding(
@@ -112,7 +112,7 @@ class _QuoteFooter extends StatelessWidget {
                     elevation: 4,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                     // Docs pattern: bounded box, NOT
-                    // shrinkWrap/IntrinsicWidth — a ListView
+                    // shrinkWrap/IntrinsicWidth  a ListView
                     // cannot compute intrinsic dimensions.
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(
@@ -155,10 +155,10 @@ class _QuoteFooter extends StatelessWidget {
                 border: const OutlineInputBorder(),
               ),
             ),
-            // SHOP-CLOSE-LOOP: delivery draft entry — address +
+            // SHOP-CLOSE-LOOP: delivery draft entry  address +
             // slot note ride the payload; both capped at the
             // server's 280 (maxLength + the service guard). No
-            // fee entry — no fee schedule exists client-side.
+            // fee entry  no fee schedule exists client-side.
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: TextField(
@@ -187,7 +187,7 @@ class _QuoteFooter extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            // CATALOG-UX round 2: Wrap, not Row — at phone width
+            // CATALOG-UX round 2: Wrap, not Row  at phone width
             // (390) the label + tier chip + money refused to fit
             // one line and overflowed; now the money wraps to its
             // own line instead of painting off-card. spaceBetween
@@ -199,7 +199,7 @@ class _QuoteFooter extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 // UXD1: the total group used to be a Row(min)
-                // INSIDE this Wrap — a Wrap hands its children
+                // INSIDE this Wrap  a Wrap hands its children
                 // UNBOUNDED width, so the inner Row could never
                 // wrap and its min-content overflowed the run
                 // limit by 109px @375 @2.0. The elements are now
@@ -232,7 +232,7 @@ class _QuoteFooter extends StatelessWidget {
                 ),
               ],
             ),
-            // SHOP-CLIENT task 1: the applied coupon row — the CODE
+            // SHOP-CLIENT task 1: the applied coupon row  the CODE
             // is the label (data, not a string literal); tapping the
             // X reverts the display total to the plain subtotal.
             // SHOP-CLOSE-LOOP: application now goes through the
@@ -263,7 +263,7 @@ class _QuoteFooter extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: str.remove,
-                      // R3 a11y: drop the compact density — the
+                      // R3 a11y: drop the compact density  the
                       // coupon-clear X keeps a 48dp tap target.
                       icon: const Icon(Icons.cancel_outlined),
                       onPressed: () => cubit.clearCoupon(),
@@ -272,7 +272,7 @@ class _QuoteFooter extends StatelessWidget {
                 ),
               ),
             // SHOP-CLIENT task 3: the delivery fee shows beside the
-            // payable (data-only — the amount is the information).
+            // payable (data-only  the amount is the information).
             if (cart.deliveryFee != null && cart.deliveryFee! > 0)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -316,20 +316,20 @@ class _QuoteFooter extends StatelessWidget {
   // the identity field contract), TOTAL renders mono 24 via W2's formatMoney
   // (LATIN digits) with the currency AFTER the number (§11), the tier rides
   // a bordered §8 tag, and the send CTA is a full-width 44 px primary
-  // (square, red — the identity FilledButton style) with the exact flag-off
+  // (square, red  the identity FilledButton style) with the exact flag-off
   // icon/spinner/label logic.
   //
-  // Behavior is UNTOUCHED — pixels only: the same controllers, the same
+  // Behavior is UNTOUCHED  pixels only: the same controllers, the same
   // callbacks (onApplyCoupon/onSetCustomer/onSetDelivery/onSend), the same
-  // composed money strings ('72 ج.م', '-8 ج.م', '+15 ج.م' — number-only
+  // composed money strings ('72 ج.م', '-8 ج.م', '+15 ج.م'  number-only
   // Latin via formatMoney + str.egp after), the same coupon X icon.
   //
-  // MISSING LABELS (frozen l10n — rows SKIPPED, never hardcoded): the
+  // MISSING LABELS (frozen l10n  rows SKIPPED, never hardcoded): the
   // screen-11 "Send the request" TITLE block (str.quoteSend IS the CTA
-  // label — no separate title getter), the "No account needed…" sentence,
-  // the prices-note sentence, and the "N LINE(S)" eyebrow — no getters.
+  // label  no separate title getter), the "No account needed…" sentence,
+  // the prices-note sentence, and the "N LINE(S)" eyebrow  no getters.
   //
-  // AdawyCouponField has no decoration API — it rides the ambient theme
+  // AdawyCouponField has no decoration API  it rides the ambient theme
   // (identity in production via app.dart's builder; default in the bare
   // test harness). Validators: none exist today (no Form on this page) —
   // unchanged by design (the W2 mobile-regex wiring is a legitimate skip).
@@ -394,7 +394,7 @@ class _QuoteFooter extends StatelessWidget {
                     elevation: 4,
                     borderRadius: BorderRadius.zero,
                     // Docs pattern: bounded box, NOT
-                    // shrinkWrap/IntrinsicWidth — a ListView
+                    // shrinkWrap/IntrinsicWidth  a ListView
                     // cannot compute intrinsic dimensions.
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(
@@ -439,9 +439,9 @@ class _QuoteFooter extends StatelessWidget {
                 focusedBorder: fieldBorder(c.ink, 2),
               ),
             ),
-            // SHOP-CLOSE-LOOP: delivery draft entry — address + slot note
+            // SHOP-CLOSE-LOOP: delivery draft entry  address + slot note
             // ride the payload; both capped at the server's 280. No fee
-            // entry — no fee schedule exists client-side.
+            // entry  no fee schedule exists client-side.
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: TextField(
@@ -474,7 +474,7 @@ class _QuoteFooter extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            // §9 screen 11: TOTAL (mono 24) — same Wrap recipe as the
+            // §9 screen 11: TOTAL (mono 24)  same Wrap recipe as the
             // flag-off footer (spaceBetween, overflow-safe runs); the tier
             // rides a bordered §8 tag with the SAME wholesale/retail copy.
             Wrap(
@@ -500,7 +500,7 @@ class _QuoteFooter extends StatelessWidget {
                 ),
               ],
             ),
-            // SHOP-CLIENT task 1: the applied coupon row — the CODE is the
+            // SHOP-CLIENT task 1: the applied coupon row  the CODE is the
             // label; tapping the X reverts the total (same icon/tooltip).
             if (cart.coupon != null && cart.discount(strategy) > 0)
               Padding(

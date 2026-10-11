@@ -211,7 +211,7 @@ void main() {
     expect(convSub.cancelled, isTrue);
     expect(msgSub.cancelled, isTrue);
     expect(socket.authTokens.last, isNull); // stop() ran inside dispose
-    // Both broadcast controllers are closed — a late listener gets onDone.
+    // Both broadcast controllers are closed  a late listener gets onDone.
     final messagesDone = Completer<void>();
     service.messageUpdates.listen((_) {}, onDone: messagesDone.complete);
     await messagesDone.future;
@@ -237,7 +237,7 @@ void main() {
   });
 
   test('a cache write failure never kills the realtime stream', () async {
-    // Slam the db shut behind the service's back — the emit must not throw.
+    // Slam the db shut behind the service's back  the emit must not throw.
     await db.close();
     await service.startForCustomer(customerId: 'cust-1', accessToken: 'jwt-a');
     final received = <ConversationEntity>[];
@@ -316,7 +316,7 @@ void main() {
   });
 }
 
-/// watchConversation returns void — grab the fake's subscription record via
+/// watchConversation returns void  grab the fake's subscription record via
 /// the ordered subscriptions list (index n = the n-th subscribe call).
 Future<FakeSubscription> _watch(
   ChatRealtimeService service,

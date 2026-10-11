@@ -1,6 +1,6 @@
-# scripts/check_function_drift.ps1 — TASK 19 drift gate (audit #2 #4).
+# scripts/check_function_drift.ps1  TASK 19 drift gate (audit #2 #4).
 #
-# WHY: TASK 18 proved the worst case — migration 20260930120000 carried a
+# WHY: TASK 18 proved the worst case  migration 20260930120000 carried a
 # WRONG push_create_quote body while live was fixed out-of-band. This gate
 # makes repo the single truth: for each protected RPC declared in
 # supabase/functions/_sql/canonical/, the NEWEST migration definition
@@ -9,7 +9,7 @@
 #
 # Exit 0 = all newest definitions keep their invariants (or none exist).
 # Exit 1 = drift: prints newest-file:line + the missing invariant.
-# Wire-in: `melos run check:sql` — DoD for any migration touching a
+# Wire-in: `melos run check:sql`  DoD for any migration touching a
 # protected RPC (AGENTS.md §6 single-writer rule).
 #
 # PS 5.1 compatible (no PS7-only syntax).
@@ -26,17 +26,17 @@ $canonicalDir  = Join-Path $RepoRoot 'supabase\functions\_sql\canonical'
 $migrationsDir = Join-Path $RepoRoot 'supabase\migrations'
 
 if (-not (Test-Path -LiteralPath $canonicalDir)) {
-    Write-Host "check:sql FAILED — canonical dir not found: $canonicalDir"
+    Write-Host "check:sql FAILED  canonical dir not found: $canonicalDir"
     exit 1
 }
 if (-not (Test-Path -LiteralPath $migrationsDir)) {
-    Write-Host "check:sql FAILED — migrations dir not found: $migrationsDir"
+    Write-Host "check:sql FAILED  migrations dir not found: $migrationsDir"
     exit 1
 }
 
 $canonicalFiles = @(Get-ChildItem -LiteralPath $canonicalDir -Filter '*.sql' | Sort-Object Name)
 if ($canonicalFiles.Count -eq 0) {
-    Write-Host "check:sql FAILED — no canonical files in $canonicalDir"
+    Write-Host "check:sql FAILED  no canonical files in $canonicalDir"
     exit 1
 }
 
@@ -55,7 +55,7 @@ foreach ($canon in $canonicalFiles) {
         }
     }
     if ($markers.Count -eq 0) {
-        Write-Warning "check:sql — $($canon.Name) declares no INVARIANT markers; skipped"
+        Write-Warning "check:sql  $($canon.Name) declares no INVARIANT markers; skipped"
         continue
     }
 
@@ -66,11 +66,11 @@ foreach ($canon in $canonicalFiles) {
     })
 
     if ($defs.Count -eq 0) {
-        Write-Warning "check:sql — $fn is not defined in any migration; nothing to gate (fresh replays get it from nowhere!)"
+        Write-Warning "check:sql  $fn is not defined in any migration; nothing to gate (fresh replays get it from nowhere!)"
         continue
     }
 
-    # Last CREATE OR REPLACE wins — only the NEWEST definition is live-shaped.
+    # Last CREATE OR REPLACE wins  only the NEWEST definition is live-shaped.
     $newest = $defs[$defs.Count - 1]
     $newestText  = Get-Content -LiteralPath $newest.FullName -Raw
     $newestLines = @(Get-Content -LiteralPath $newest.FullName)
@@ -86,7 +86,7 @@ foreach ($canon in $canonicalFiles) {
 
     if ($missing.Count -gt 0) {
         foreach ($m in $missing) {
-            $failures += ("DRIFT: {0} — newest definition {1}:{2} is missing invariant '{3}' (canonical: {4})" -f `
+            $failures += ("DRIFT: {0}  newest definition {1}:{2} is missing invariant '{3}' (canonical: {4})" -f `
                 $fn, $newest.Name, $defLine, $m, $canon.Name)
         }
     } else {
@@ -95,12 +95,12 @@ foreach ($canon in $canonicalFiles) {
 }
 
 if ($failures.Count -gt 0) {
-    Write-Host 'check:sql FAILED — protected function drift detected:'
+    Write-Host 'check:sql FAILED  protected function drift detected:'
     $failures | ForEach-Object { Write-Host "  $_" }
     Write-Host 'Fix the newest migration definition (or add a newer one) to restore the canonical invariants.'
     exit 1
 }
 
-Write-Host 'check:sql OK — newest definitions keep all canonical invariants:'
+Write-Host 'check:sql OK  newest definitions keep all canonical invariants:'
 $checked | ForEach-Object { Write-Host $_ }
 exit 0

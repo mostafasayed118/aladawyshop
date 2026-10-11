@@ -15,7 +15,7 @@ class SearchState extends Equatable {
   final CatalogCompanyFilter company;
   final List<CatalogHit> results;
 
-  /// Technical failure detail (debug/parity only — the UI shows the
+  /// Technical failure detail (debug/parity only  the UI shows the
   /// localized groupLoadError line, never this).
   final String? failure;
 

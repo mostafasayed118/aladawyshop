@@ -8,7 +8,7 @@ import 'package:group_app/shared/content/catalog_repository.dart';
 /// counts match the source apps exactly (pack 15 formats, shop 53 items,
 /// 7 laminate layers), identifiers are unique, every referenced image
 /// exists on disk, and the shop price/qty fields are sane. The source of
-/// truth is the SOURCE APPS' data (COPY rule) — these pins make any
+/// truth is the SOURCE APPS' data (COPY rule)  these pins make any
 /// silent drift loud.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -17,13 +17,13 @@ import 'cubit/admin_quotes_cubit.dart';
 /// full-screen route. Entry is a real Supabase Auth login (email +
 /// password); row access is the `print_quotes_admin_select` RLS policy.
 ///
-/// LEAN Task-5.7-shape console — pack's later contact/export/filter layers
+/// LEAN Task-5.7-shape console  pack's later contact/export/filter layers
 /// are out of scope until print grows a contact form.
 ///
 /// Responsive (approved standard):
-/// mobile   — card list, tap opens a details bottom sheet
-/// tablet   — list + live details side panel (tap = select, no sheet)
-/// desktop  — quote TABLE + details side panel
+/// mobile    card list, tap opens a details bottom sheet
+/// tablet    list + live details side panel (tap = select, no sheet)
+/// desktop   quote TABLE + details side panel
 class PrintAdminQuotesScreen extends StatelessWidget {
   final PrintAdminRepository repo;
   final PrintAdminAuth auth;
@@ -47,7 +47,7 @@ class _PrintAdminQuotesView extends StatelessWidget {
   const _PrintAdminQuotesView();
 
   void _copy(BuildContext context, String value) {
-    // Fire-and-forget — awaiting the channel in a snackbar flow stalls
+    // Fire-and-forget  awaiting the channel in a snackbar flow stalls
     // tests (CATALOG-UX round 9 lesson); the confirmation lands now.
     unawaited(Clipboard.setData(ClipboardData(text: value)));
     ScaffoldMessenger.of(context)
@@ -56,7 +56,7 @@ class _PrintAdminQuotesView extends StatelessWidget {
   }
 
   /// Structural decision (sheet vs panel vs table) is a WINDOW decision;
-  /// selection (panel update) is cubit state — the mobile sheet never
+  /// selection (panel update) is cubit state  the mobile sheet never
   /// touches it.
   void _onSelect(
     BuildContext context,

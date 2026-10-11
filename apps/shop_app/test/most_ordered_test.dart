@@ -41,7 +41,7 @@ void main() {
         totalWholesale: 0,
         createdAt: fresh,
       ),
-      // Fresh CANCELLED: would carry 229 x100 — must not count.
+      // Fresh CANCELLED: would carry 229 x100  must not count.
       Quote(
         id: 'q2',
         companyId: 'supplies',
@@ -50,7 +50,7 @@ void main() {
         totalWholesale: 0,
         createdAt: fresh,
       ),
-      // OLD active: would carry 229 x50 — outside the 30-day window.
+      // OLD active: would carry 229 x50  outside the 30-day window.
       Quote(
         id: 'q3',
         companyId: 'supplies',

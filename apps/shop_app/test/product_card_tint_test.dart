@@ -5,7 +5,7 @@ import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart
 
 /// TINT-CODE (schema v12): the tint ladder keys off the stable
 /// `products.category_code` column. This pins PARITY with the retired
-/// Arabic-name map — each of the 5 coded families must resolve to the SAME
+/// Arabic-name map  each of the 5 coded families must resolve to the SAME
 /// role pair its Arabic key carried, while 'home_care' (never mapped) and
 /// NULL/unknown ride the same default fallback as before. The Arabic name
 /// is NO LONGER a key.
@@ -26,7 +26,7 @@ void main() {
     );
 
     // Transcribed from the retired _tintByCategory map (pre-v12
-    // product_card.dart) — the parity contract, not a style choice.
+    // product_card.dart)  the parity contract, not a style choice.
     expect(ProductCard.tintFor('tableware', scheme), [
       scheme.primary,
       scheme.tertiary,
@@ -54,7 +54,7 @@ void main() {
       scheme.primary,
     ]);
     // NULL (pull-applied row / unknown future category) and a raw Arabic
-    // name both ride the default — the name is not a key anymore.
+    // name both ride the default  the name is not a key anymore.
     expect(ProductCard.tintFor(null, scheme), [
       scheme.tertiary,
       scheme.primary,

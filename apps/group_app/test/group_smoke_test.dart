@@ -22,7 +22,7 @@ import 'test_supabase_config.dart';
 /// the G2 pages pull cubits from GetIt.
 ///
 /// G4a lesson: in a widget test (FakeAsync) the real flutter_secure_storage
-/// channel never completes — ChatAuthCubit.bootstrap() would hang forever.
+/// channel never completes  ChatAuthCubit.bootstrap() would hang forever.
 /// Mock the channel so reads resolve to null (= signed out, instantly).
 void main() {
   setUpAll(() async {
@@ -39,7 +39,7 @@ void main() {
     sl.registerLazySingleton<NotificationsCache>(() => FakeUnreadNotificationsCache(sl<ChatDatabase>()));
   });
 
-  // AdawyBottomNav renders the label only on the ACTIVE capsule — tap by
+  // AdawyBottomNav renders the label only on the ACTIVE capsule  tap by
   // the destination's icon (either state), scoped to the bar (page content
   // can repeat the same icons).
   Future<void> sweepTabs(WidgetTester tester) async {

@@ -43,7 +43,7 @@ void main() {
         ),
       );
 
-  // AdawyAppBar reads context.canPop() — a Router must wrap every page.
+  // AdawyAppBar reads context.canPop()  a Router must wrap every page.
   // '/home' is a probe: the empty-state CTA must land there (tab = go).
   Widget wrap(Widget child) => MaterialApp.router(
     routerConfig: GoRouter(
@@ -117,7 +117,7 @@ void main() {
     (t) async {
       await insertQuote('q-1');
       // Parked lifecycle gate: refreshStatuses stays in flight so the ONLY
-      // repo.page caller is the page's own window load — the failure
+      // repo.page caller is the page's own window load  the failure
       // surface cannot be swapped away by the silent refresh.
       final gate = Completer<Map<String, String>>();
       transport.onFetch = (_) => gate.future;
@@ -144,7 +144,7 @@ void main() {
     t,
   ) async {
     // No quotes: the lifecycle refresh skips the transport and the window
-    // load returns an empty page — the R2 empty state is the body.
+    // load returns an empty page  the R2 empty state is the body.
     await t.pumpWidget(wrap(const QuotesHistoryPage()));
     await t.pumpAndSettle();
 
@@ -164,7 +164,7 @@ void main() {
     await insertQuote('q-1');
     final gate = Completer<Map<String, String>>();
     transport.onFetch = (_) => gate.future;
-    // Consume the scripted FIRST-call failure — this test rides the success
+    // Consume the scripted FIRST-call failure  this test rides the success
     // path (the failure surface has its own test above).
     try {
       await (sl<QuoteRepository>() as _FlakyQuoteRepository).page(limit: 1);
@@ -181,7 +181,7 @@ void main() {
 
     expect(find.byType(AdawyEmptyState), findsOneWidget);
     expect(find.text(str.shopNoResults), findsOneWidget);
-    // The filtered-empty adoption is title+icon only — no CTA.
+    // The filtered-empty adoption is title+icon only  no CTA.
     expect(
       find.descendant(
         of: find.byType(AdawyEmptyState),

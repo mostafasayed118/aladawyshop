@@ -8,7 +8,7 @@ import '../theme/app_tokens.dart';
 import 'adawy_logo.dart';
 
 /// One pre-localized slide of [AdawyOnboardingPage]: title, body and the
-/// tile icon. Copy is caller-owned (HARD RULE 1 — each app's l10n extension
+/// tile icon. Copy is caller-owned (HARD RULE 1  each app's l10n extension
 /// builds these); the widget resolves only its own chrome labels
 /// (skip / next / CTA) via `context.str` base getters.
 class AdawyOnboardingSlide {
@@ -23,13 +23,13 @@ class AdawyOnboardingSlide {
   });
 }
 
-/// Shared cold-entry onboarding (ONBOARDING-S2c) — ONE widget for all Adawy
+/// Shared cold-entry onboarding (ONBOARDING-S2c)  ONE widget for all Adawy
 /// apps; content is injected pre-localized per app, so the widget itself
 /// never touches app-specific l10n.
 ///
 /// Adapted from the frozen demo's OnboardingPage (pattern source, never
-/// edited): same anatomy — logo + skip row, paged slide column, dots,
-/// full-width CTA — with two disclosed divergences:
+/// edited): same anatomy  logo + skip row, paged slide column, dots,
+/// full-width CTA  with two disclosed divergences:
 /// (1) the dots indicator is HAND-ROLLED (AnimatedContainer) so the kit
 /// carries no smooth_page_indicator dependency, and (2) the CTA on
 /// non-last slides ADVANCES the pager (`str.next`) instead of leaving the
@@ -40,22 +40,22 @@ class AdawyOnboardingSlide {
 /// every entrance ≤300ms on the ease-out family, stagger ≤80ms, entrances
 /// start at scale 0.95 + fade 0); reduced motion
 /// (`MediaQuery.maybeDisableAnimationsOf`, the count-up grid's house
-/// gating) renders the identical layout fully static — no effects, and
+/// gating) renders the identical layout fully static  no effects, and
 /// page changes jump instead of animating.
 /// RTL: the CTA arrow flips via Transform.flip (direction-aware affordance).
-/// Wide screens: the slide column caps at 480 — content-cap only, never a
+/// Wide screens: the slide column caps at 480  content-cap only, never a
 /// second layout (responsive standard).
 class AdawyOnboardingPage extends StatefulWidget {
   /// Pre-localized slides (the widget never calls app-specific l10n).
   final List<AdawyOnboardingSlide> slides;
 
-  /// Skip OR last-slide CTA — the caller persists the seen-version and
+  /// Skip OR last-slide CTA  the caller persists the seen-version and
   /// navigates to the app's post-entry destination.
   final VoidCallback onDone;
 
   /// ONBOARDING-QA (F4): optional caller-owned leading brand for the top
   /// row (shop = mark + title in the login gate's brand voice). Null =
-  /// the group's default [AdawyLogo] wordmark — every existing composition
+  /// the group's default [AdawyLogo] wordmark  every existing composition
   /// unchanged. The leading entrance (fade + 6px rise) wraps whichever
   /// renders, gated by reduced motion like every other effect.
   final Widget? leading;

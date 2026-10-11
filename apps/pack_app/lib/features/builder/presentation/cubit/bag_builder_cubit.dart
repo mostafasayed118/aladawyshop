@@ -28,14 +28,14 @@ class BagBuilderCubit extends Cubit<BagBuilderState> {
     emit(state.copyWith(spec: spec));
   }
 
-  /// Step 5 — extras are multi-select.
+  /// Step 5  extras are multi-select.
   void toggleExtra(String optionId) {
     final extras = [...state.spec.extras];
     extras.contains(optionId) ? extras.remove(optionId) : extras.add(optionId);
     emit(state.copyWith(spec: state.spec.copyWith(extras: extras)));
   }
 
-  /// Contact steps (7-8) — free text fields.
+  /// Contact steps (7-8)  free text fields.
   void updateSpec(BuildSpec spec) => emit(state.copyWith(spec: spec));
 
   /// Coming from a product detail page ("Build yours like this").

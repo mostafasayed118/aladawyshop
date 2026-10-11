@@ -26,13 +26,13 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<!-- TASK T3: voice search (speech_to_text) — both prompts fire when the
+	<!-- TASK T3: voice search (speech_to_text)  both prompts fire when the
 	     user taps the mic (recognition + the mic itself). -->
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>AlAdawy Shop uses speech recognition to search the catalog by voice.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>AlAdawy Shop uses the microphone to search the catalog by voice.</string>
-	<!-- CATALOG-UX round 3: barcode scanner (mobile_scanner) — the prompt
+	<!-- CATALOG-UX round 3: barcode scanner (mobile_scanner)  the prompt
 	     fires when the user opens the scan screen. -->
 	<key>NSCameraUsageDescription</key>
 	<string>AlAdawy Shop uses the camera to scan product barcodes.</string>

@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
-/// QUOTES-LIFECYCLE (R5): injectable read-back transport seam — ONE PostgREST
+/// QUOTES-LIFECYCLE (R5): injectable read-back transport seam  ONE PostgREST
 /// GET per refresh, faked in tests. The service never touches Dio itself.
 abstract class QuoteLifecycleTransport {
   /// Current server statuses for the given local quote ids → `{id: status}`.
   ///
-  /// [token] is the signed-in member JWT (R1) — the transport is otherwise
+  /// [token] is the signed-in member JWT (R1)  the transport is otherwise
   /// stateless so tests can fake the whole seam. Implementations throw on any
   /// failure (the service turns that into a silent no-op, R3) and skip
   /// malformed rows instead of failing the whole page.
@@ -17,7 +17,7 @@ abstract class QuoteLifecycleTransport {
   });
 }
 
-/// A read-back attempt failed — status code when the server answered, the
+/// A read-back attempt failed  status code when the server answered, the
 /// DioException type name otherwise (offline / timeout). Never surfaced to
 /// the user (R3); the exception only shapes the silent no-op.
 class QuoteLifecycleReadException implements Exception {
@@ -28,7 +28,7 @@ class QuoteLifecycleReadException implements Exception {
 }
 
 /// Direct PostgREST GET `…/quotes?select=id,status&id=in.(…)`, RLS
-/// `quotes_owner_read` being the gate — no new RPC, no edge function (R1).
+/// `quotes_owner_read` being the gate  no new RPC, no edge function (R1).
 /// Same posture as [DioQuotesPullTransport] (`quotesPath` endpoint injected,
 /// never hardcoded): `apikey` + `Authorization: Bearer <member JWT>` ride the
 /// request headers.
@@ -38,7 +38,7 @@ class DioQuoteLifecycleTransport implements QuoteLifecycleTransport {
   /// PostgREST table path (`ShopEndpoints.quotesPath` = `/rest/v1/quotes`).
   final String endpoint;
 
-  /// Supabase publishable/anon key — the gateway rejects requests without it.
+  /// Supabase publishable/anon key  the gateway rejects requests without it.
   final String anonKey;
 
   DioQuoteLifecycleTransport({
@@ -54,7 +54,7 @@ class DioQuoteLifecycleTransport implements QuoteLifecycleTransport {
   }) async {
     if (ids.isEmpty) return const {};
     try {
-      // `in.(uuid,uuid)` — uuids carry no reserved characters; the same
+      // `in.(uuid,uuid)`  uuids carry no reserved characters; the same
       // queryParameters encoding style as the quotes pull transport.
       final res = await dio.get<Object>(
         endpoint,

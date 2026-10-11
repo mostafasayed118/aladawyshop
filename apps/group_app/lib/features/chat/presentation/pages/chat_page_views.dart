@@ -132,10 +132,10 @@ class _SignedInBody extends StatelessWidget {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     // R1 pull-to-refresh: this body hosts the group app's two REMOTE-BACKED
-    // lists (conversation inbox + staff queue — both read ChatInboxState),
+    // lists (conversation inbox + staff queue  both read ChatInboxState),
     // so a pull re-reads them through the honest refresh() path. Bundled/
     // static screens (home, companies, catalog, search) SKIP the affordance
-    // (shop skip-rule: only sync-backed lists get it — a refresh there is a
+    // (shop skip-rule: only sync-backed lists get it  a refresh there is a
     // guaranteed no-op). AlwaysScrollable so a pull works even when the
     // content is shorter than the viewport.
     return RefreshIndicator(
@@ -171,7 +171,7 @@ class _SignedInBody extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          // Staff chip — G4a scope 4 (StaffDirectory); the inbox consumes it
+          // Staff chip  G4a scope 4 (StaffDirectory); the inbox consumes it
           // in G4c.
           BlocBuilder<StaffDirectoryCubit, StaffDirectoryState>(
             builder: (context, staff) {
@@ -232,7 +232,7 @@ class _InboxSection extends StatelessWidget {
           ),
           ChatInboxStatus.failure => Center(
             // R2 adoption: shared retry affordance (UI-KIT-R1) on the
-            // chat.inbox_load_failed path — the exact code the cubit's
+            // chat.inbox_load_failed path  the exact code the cubit's
             // diagnostic log emits when the Drift cache read throws
             // (debug-only display). Retry re-enters the honest load().
             child: Padding(
@@ -246,9 +246,9 @@ class _InboxSection extends StatelessWidget {
             ),
           ),
           ChatInboxStatus.ready when state.conversations.isEmpty => Center(
-            // R2 adoption: shared empty state (UI-KIT-R1) — existing group
+            // R2 adoption: shared empty state (UI-KIT-R1)  existing group
             // getter + common CTA routed to the home tab (existing route,
-            // tab switch = go — HARD RULE 3).
+            // tab switch = go  HARD RULE 3).
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: AdawyEmptyState(
@@ -259,7 +259,7 @@ class _InboxSection extends StatelessWidget {
             ),
           ),
           _ =>
-            // CHAT-INBOX-VIRTUALIZE: lazy build — the outer ListView stays the
+            // CHAT-INBOX-VIRTUALIZE: lazy build  the outer ListView stays the
             // pull-to-refresh scroll surface (drag test targets
             // byType(ListView).first).
             ListView.builder(

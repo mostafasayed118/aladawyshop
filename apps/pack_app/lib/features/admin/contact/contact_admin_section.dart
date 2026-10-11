@@ -7,19 +7,19 @@ import '../presentation/admin_quote_details.dart' show formatQuoteDate;
 import 'contact_admin_repository.dart';
 
 /// Contact messages console INSIDE the admin screen (TASK CONTACT-ADMIN).
-/// Reads `pack_contact_messages` with the admin's own user JWT — the same
+/// Reads `pack_contact_messages` with the admin's own user JWT  the same
 /// session boundary as the quotes console; row access is enforced
 /// server-side by the `pack_contact_admin_select` RLS policy.
 ///
 /// Responsive (mirrors the host quotes console's window decision):
-/// mobile   — card list, tap opens a details bottom sheet
-/// tablet   — list + live details side panel (tap = select, no sheet)
-/// desktop  — same as tablet (messages are two-line cards; the quotes
+/// mobile    card list, tap opens a details bottom sheet
+/// tablet    list + live details side panel (tap = select, no sheet)
+/// desktop   same as tablet (messages are two-line cards; the quotes
 ///            table stays the host screen's desktop view).
 class ContactAdminSection extends StatefulWidget {
   final ContactAdminRepository repo;
 
-  /// Fired on 401/403 — the host signs the session out and returns to the
+  /// Fired on 401/403  the host signs the session out and returns to the
   /// login form (same handling as a quotes read).
   final VoidCallback? onUnauthorized;
 
@@ -59,7 +59,7 @@ class _ContactAdminSectionState extends State<ContactAdminSection> {
         _loading = false;
       });
     } on ContactAdminUnauthorized {
-      // Session died (or the user is not an admin) — let the host fall
+      // Session died (or the user is not an admin)  let the host fall
       // back to the login form; standalone (no handler) shows the error.
       if (!mounted) return;
       if (widget.onUnauthorized != null) {
@@ -101,7 +101,7 @@ class _ContactAdminSectionState extends State<ContactAdminSection> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error) {
       // R2 retry affordance: the failure surface carries the retry action
-      // (the fetch is re-callable — same _load, fresh loading state).
+      // (the fetch is re-callable  same _load, fresh loading state).
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -115,7 +115,7 @@ class _ContactAdminSectionState extends State<ContactAdminSection> {
     }
     final messages = _messages!;
     if (messages.isEmpty) {
-      // R2 empty state: shared-kit adoption — the no-message copy stays
+      // R2 empty state: shared-kit adoption  the no-message copy stays
       // the existing pack getter (l10n frozen).
       return AdawyEmptyState(title: str.packContactAdminEmpty);
     }
@@ -244,7 +244,7 @@ class _ContactAdminSectionState extends State<ContactAdminSection> {
   }
 }
 
-/// The message detail rows — shared by the mobile bottom sheet and the
+/// The message detail rows  shared by the mobile bottom sheet and the
 /// tablet/desktop side panel (mirrors quoteDetailChildren).
 List<Widget> contactDetailChildren(
   ContactAdminMessage m,
@@ -280,7 +280,7 @@ List<Widget> contactDetailChildren(
   ];
 }
 
-/// Copy phone/email actions — shared by the mobile bottom sheet and the
+/// Copy phone/email actions  shared by the mobile bottom sheet and the
 /// side panel (mirrors AdminQuoteCopyActions).
 class ContactAdminCopyActions extends StatelessWidget {
   final ContactAdminMessage message;

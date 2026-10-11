@@ -1,4 +1,4 @@
-// ThemeData + the surface system for the shop identity — 1:1 port of the
+// ThemeData + the surface system for the shop identity  1:1 port of the
 // website handoff (aladawy-shop-flutter-handoff/flutter/lib/theme/
 // aladawy_theme.dart), renamed Aladawy* -> Shop* (SHOP-OWNED, SHOP-W4A).
 //
@@ -51,14 +51,14 @@ class ShopSurface extends InheritedWidget {
 }
 
 abstract final class ShopTheme {
-  /// The LIGHT identity — white paper. The handoff's default theme.
+  /// The LIGHT identity  white paper. The handoff's default theme.
   static ThemeData build({required bool isArabic}) => _identity(
         ShopSurfaceColors.paper,
         isArabic: isArabic,
         bottomSheetBackground: ShopBrand.white,
       );
 
-  /// SHOP-D1: the DARK identity — the handoff's own documented Field
+  /// SHOP-D1: the DARK identity  the handoff's own documented Field
   /// column (shop_identity_tokens.dart `ShopSurfaceColors.field`, the
   /// header/footer/stats band surface) mapped into the SAME ThemeData
   /// slots as [build], value-by-value. Nothing invented: every slot reads
@@ -67,7 +67,7 @@ abstract final class ShopTheme {
   static ThemeData buildDark({required bool isArabic}) => _identity(
         ShopSurfaceColors.field,
         isArabic: isArabic,
-        // D1 FIX (needs-fix #1): the sheet stops hardwiring white — it
+        // D1 FIX (needs-fix #1): the sheet stops hardwiring white  it
         // reads the Field raised slot like every other raised container.
         bottomSheetBackground: ShopSurfaceColors.field.surfaceRaised,
       );

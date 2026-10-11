@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../shared/domain/print_models.dart';
 
 /// Grid card for the catalog. Mock phase: no product imagery yet (bundled
-/// assets are a future task, shop_app D1 path) — a theme-owned icon block
+/// assets are a future task, shop_app D1 path)  a theme-owned icon block
 /// stands in; text ellipsizes (AHEM wrap-starvation lesson).
 class ProductCard extends StatelessWidget {
   final PrintProduct product;
@@ -28,7 +28,7 @@ class ProductCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Flexible icon block: wider window classes fit more columns →
-            // shorter cells — the block absorbs the squeeze so the text
+            // shorter cells  the block absorbs the squeeze so the text
             // never overflows.
             Flexible(
               child: Container(

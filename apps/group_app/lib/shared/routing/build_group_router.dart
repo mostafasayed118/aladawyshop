@@ -22,7 +22,7 @@ import '../../features/search/presentation/pages/search_page.dart';
 import '../../injection.dart';
 import '../widgets/auth_gate_sheet.dart';
 
-/// ONBOARDING-S2c: versioned seen-flag — app-owned key over core's
+/// ONBOARDING-S2c: versioned seen-flag  app-owned key over core's
 /// [SharedPrefsStore] (fail-closed: null on fresh install or plugin-less
 /// environment). main() reads before the router exists; the route's onDone
 /// writes. Bump [kOnboardingVersion] to re-show once per install.
@@ -31,7 +31,7 @@ final onboardingVersionStore = SharedPrefsStore.ofInt(
   'group_onboarding_version',
 );
 
-/// The three onboarding slide icons — app-side constants (icons are NOT
+/// The three onboarding slide icons  app-side constants (icons are NOT
 /// l10n; copy comes from the l10n extension).
 const _onboardingSlideIcons = [
   Icons.hub_rounded,
@@ -41,13 +41,13 @@ const _onboardingSlideIcons = [
 
 /// Factory function, not a global: each GroupApp owns its own GoRouter so
 /// navigation state never leaks between instances (widget tests included).
-/// 3 shell branches — Home / Companies / Chat — plus pushed routes:
+/// 3 shell branches  Home / Companies / Chat  plus pushed routes:
 /// company detail (/company/:id), unified product detail
 /// (/product/:companyId/:slug) and search (/search). Detail = push, tab
-/// switches = go — HARD RULE 3. G4a adds pushed /auth/login + /auth/signup
+/// switches = go  HARD RULE 3. G4a adds pushed /auth/login + /auth/signup
 /// (customer auth, no gate layers).
 GoRouter buildGroupRouter({bool onboardingPending = false}) => GoRouter(
-  // ONBOARDING-S2c: cold entry (root boot only — go_router gives the
+  // ONBOARDING-S2c: cold entry (root boot only  go_router gives the
   // platform deep link precedence over initialLocation) with an unwritten
   // seen-version (decided in main() before the router exists) boots at
   // /onboarding; onDone writes the version and lands /home.
@@ -96,7 +96,7 @@ GoRouter buildGroupRouter({bool onboardingPending = false}) => GoRouter(
       ],
     ),
     // Pushed full-screen on top of the shell (pack's /catalog/:slug
-    // precedent) — back returns to the tab it was opened from.
+    // precedent)  back returns to the tab it was opened from.
     GoRoute(
       path: '/company/:id',
       pageBuilder: (_, state) => pushTransition(
@@ -120,7 +120,7 @@ GoRouter buildGroupRouter({bool onboardingPending = false}) => GoRouter(
       path: '/search',
       pageBuilder: (_, state) => pushTransition(state, const SearchPage()),
     ),
-    // G4c inbox thread — pushed full-screen on top of the shell (read
+    // G4c inbox thread  pushed full-screen on top of the shell (read
     // path; back returns to the chat tab).
     GoRoute(
       path: '/chat/thread/:id',
@@ -129,7 +129,7 @@ GoRouter buildGroupRouter({bool onboardingPending = false}) => GoRouter(
         ChatThreadPage(conversationId: state.pathParameters['id']!),
       ),
     ),
-    // NOTIF 2B-1: the notification center — a TOP-LEVEL pushed route
+    // NOTIF 2B-1: the notification center  a TOP-LEVEL pushed route
     // (full-screen: the bottom nav stays behind; back returns to the tab
     // it was opened from) reading the app-level NotificationsCubit
     // provided above the router (app.dart).
@@ -138,7 +138,7 @@ GoRouter buildGroupRouter({bool onboardingPending = false}) => GoRouter(
       pageBuilder: (_, state) =>
           pushTransition(state, const NotificationsPage()),
     ),
-    // G4a customer auth — pushed full-screen on top of the shell.
+    // G4a customer auth  pushed full-screen on top of the shell.
     GoRoute(
       path: '/auth/login',
       pageBuilder: (_, state) => pushTransition(state, const GroupLoginPage()),
@@ -149,7 +149,7 @@ GoRouter buildGroupRouter({bool onboardingPending = false}) => GoRouter(
     ),
   ],
   // TASK 34-S8 shape (shop/pack): unknown routes used to land on a bare
-  // '404' — localized guidance with a way home now (shared AdawyNotFoundView).
+  // '404'  localized guidance with a way home now (shared AdawyNotFoundView).
   errorBuilder: (context, _) {
     final str = context.str;
     return Scaffold(
@@ -163,7 +163,7 @@ GoRouter buildGroupRouter({bool onboardingPending = false}) => GoRouter(
   },
 );
 
-/// Unknown tenant in a product deep link — same not-found view as the
+/// Unknown tenant in a product deep link  same not-found view as the
 /// router's errorBuilder (localized, with a way home; no lookup to hang on).
 class _UnknownProductView extends StatelessWidget {
   const _UnknownProductView();
@@ -183,7 +183,7 @@ class _UnknownProductView extends StatelessWidget {
 }
 
 /// Shared pushed-route transition: `pushTransition` from adawy_ui
-/// (TASK ROUTER-UNIFY) — fade + upward slide, 250ms/200ms, easeOutCubic
+/// (TASK ROUTER-UNIFY)  fade + upward slide, 250ms/200ms, easeOutCubic
 /// (group adopted pack's values; the 50ms reverse diff is imperceptible).
 
 class _GroupShell extends StatelessWidget {
@@ -193,7 +193,7 @@ class _GroupShell extends StatelessWidget {
   static const _chatBranchIndex = 2;
 
   /// G4a scope 3: tapping the Chat tab while signed out greets the user with
-  /// the auth bottom sheet. The tap is the precise trigger moment — the chat
+  /// the auth bottom sheet. The tap is the precise trigger moment  the chat
   /// page's own listeners can't distinguish "user arrived on the tab" from
   /// "IndexedStack pre-built the branch at app start". bootstrap() is
   /// idempotent (settles instantly when already resolved), so awaiting it
@@ -217,7 +217,7 @@ class _GroupShell extends StatelessWidget {
     return Scaffold(
       body: shell,
       // GROUP-BADGE: StreamBuilder scopes the unread rebuild to the nav bar
-      // ONLY — the shell body (IndexedStack branches) never rebuilds on
+      // ONLY  the shell body (IndexedStack branches) never rebuilds on
       // unread changes. Signed-out state yields an empty map from the cache
       // (per-device, cleared on sign-out) so the badge is simply absent.
       bottomNavigationBar: StreamBuilder<Map<String, int>>(
@@ -246,7 +246,7 @@ class _GroupShell extends StatelessWidget {
                 icon: Icons.chat_bubble_outline_rounded,
                 selectedIcon: Icons.chat_bubble_rounded,
                 label: str.groupNavChat,
-                // null when 0 — AdawyNavDestination renders the badge only
+                // null when 0  AdawyNavDestination renders the badge only
                 // when != null && > 0; pass null, never 0.
                 badge: total != null && total > 0 ? total : null,
               ),

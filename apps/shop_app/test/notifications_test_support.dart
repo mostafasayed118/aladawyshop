@@ -35,7 +35,7 @@ export 'notifications_repository_test.dart'
 /// requirement of every AppBar harness pumping a bell-carrying page (the
 /// CATALOG-UX round-7 harness lesson: add the provider to the harness,
 /// never a guard in the widget). [silentCubit] is the frozen-harness shape:
-/// fully fake-backed and SILENT (uid/token → null — the signed-out gate:
+/// fully fake-backed and SILENT (uid/token → null  the signed-out gate:
 /// zero fetch, realtime never starts, badge stays 0) so frozen page-behavior
 /// tests are untouched by notifications entirely.
 NotificationsCubit silentCubit(AppDatabase db) {
@@ -91,7 +91,7 @@ class NotificationsHarness {
   Future<void> dispose() => cubit.close();
 }
 
-/// Harness-grade silent cubit that owns its own throwaway db — for frozen
+/// Harness-grade silent cubit that owns its own throwaway db  for frozen
 /// harnesses whose page pumps have no db in scope. Call from INSIDE the
 /// testWidgets body (the cubit must be born in the test's fake zone);
 /// tearDown closes the cubit before the db (LIFO).
@@ -107,7 +107,7 @@ NotificationsCubit silentCubitWithOwnDb() {
 
 /// SYNC-RELOCATED harness support: the Account page's SyncBanner needs a
 /// SyncCubit provider in harnesses that pump [ShopShell] directly. A REAL
-/// cubit over the caller's memory db + fakes — its state sources are the
+/// cubit over the caller's memory db + fakes  its state sources are the
 /// same singleton-stream shapes production listens to; silent (no timers
 /// beyond the outbox watches; connectivity starts online).
 SyncCubit silentSyncCubit(AppDatabase db, CompanyConfig company) {
@@ -136,7 +136,7 @@ Future<void> pumpUntil(WidgetTester t, Finder finder) async {
 }
 
 /// Host for the center page: the cubit provider sits ABOVE the router —
-/// the production shape (app.dart) — with a pushed receipt-marker route so
+/// the production shape (app.dart)  with a pushed receipt-marker route so
 /// the deep link is assertable.
 Widget centerHost(NotificationsCubit cubit, {DateTime Function()? clock}) =>
     MultiBlocProvider(

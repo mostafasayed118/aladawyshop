@@ -24,34 +24,34 @@ import 'cubit/admin_quotes_cubit.dart';
 part 'admin_quotes_view.dart';
 
 /// Admin console: hidden entry from the About tab, pushed as a full-screen
-/// route. Task 5.7 — entry is a real Supabase Auth login (email + password).
+/// route. Task 5.7  entry is a real Supabase Auth login (email + password).
 /// TASK CONTACT-ADMIN: a segmented toggle adds the contact messages
 /// console under the SAME session.
 ///
 /// TASK T1: the old setState+awaits body is cubit-driven ([AdminQuotesCubit])
-/// and split — [AdminQuoteList]/[AdminQuoteTable] (this package),
+/// and split  [AdminQuoteList]/[AdminQuoteTable] (this package),
 /// [AdminQuoteDetailsPanel] and [AdminLoginForm] keep their own files. No
 /// behavior change.
 ///
 /// Responsive (approved standard):
-/// mobile   — card list, tap opens a details bottom sheet
-/// tablet   — list + live details side panel (tap = select, no sheet)
-/// desktop  — quote TABLE + details side panel
+/// mobile    card list, tap opens a details bottom sheet
+/// tablet    list + live details side panel (tap = select, no sheet)
+/// desktop   quote TABLE + details side panel
 class AdminQuotesScreen extends StatelessWidget {
   final PackAdminRepository repo;
   final PackAdminAuth auth;
 
-  /// Contact messages read — defaults to a [ContactAdminRepository] on the
+  /// Contact messages read  defaults to a [ContactAdminRepository] on the
   /// SAME [auth] boundary (the /admin route injects auth from sl). Tests
   /// inject a dio-backed fake here; router/injection stay untouched.
   final ContactAdminRepository? contactRepo;
 
-  /// TASK PACK-EXPORT-WIRING: the quotes export use case — defaults to the
+  /// TASK PACK-EXPORT-WIRING: the quotes export use case  defaults to the
   /// DI-registered one; tests inject a fake. Null-aware: the cubit carries
   /// whatever the screen got.
   final ExportQuotesUseCase? quotesExport;
 
-  /// The contact-messages export — defaults to a use case over this
+  /// The contact-messages export  defaults to a use case over this
   /// screen's [contactRepo] + [ArchiveXlsxWriter]; tests inject a fake.
   final ExportContactMessagesUseCase? contactExport;
   const AdminQuotesScreen({
@@ -97,7 +97,7 @@ class _AdminLoginFormSection extends StatelessWidget {
   }
 }
 
-/// Quotes / messages toggle — visible only once signed in.
+/// Quotes / messages toggle  visible only once signed in.
 class _AdminTabBar extends StatelessWidget {
   final AdminQuotesState state;
   const _AdminTabBar({required this.state});
@@ -142,11 +142,11 @@ class _QuotesBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    // TASK PACK-FILTERS: bodies render the in-memory FILTERED list — the
+    // TASK PACK-FILTERS: bodies render the in-memory FILTERED list  the
     // raw fetch stays untouched (no API change).
     final quotes = state.filteredQuotes;
     if (quotes.isEmpty) {
-      // R2 empty state: shared-kit adoption — the no-quote copy stays the
+      // R2 empty state: shared-kit adoption  the no-quote copy stays the
       // existing pack getter (l10n frozen).
       return AdawyEmptyState(title: str.packAdminEmpty);
     }

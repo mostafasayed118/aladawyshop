@@ -3,28 +3,28 @@ import 'package:equatable/equatable.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/shared/data/pricing.dart';
 
-/// One cart line — the [Product] row is snapshotted at add-time, so the
+/// One cart line  the [Product] row is snapshotted at add-time, so the
 /// submitted `price_snapshot` is the price the user saw. Tier switches
 /// recompute from the snapshot's two prices (same result, no reload).
-/// S-15: the snapshot is display-only now — restore re-resolves FRESH rows
+/// S-15: the snapshot is display-only now  restore re-resolves FRESH rows
 /// and submit re-resolves fresh money (CART-SUBMIT), so a line held open
 /// across a pull may briefly show a stale price (accepted, display-only).
 ///
 /// SHOP-DIP (S1): moved verbatim from the presentation cubit into
-/// services/ (P5 — out of domain/, it imports the Drift row). The
+/// services/ (P5  out of domain/, it imports the Drift row). The
 /// cubit re-exports it for existing call sites.
 class CartLine extends Equatable {
   /// Per-line free-text note cap (T2a). The server answers 422 FINAL for a
   /// longer note (push_outbox_batch `invalid_lines`), so the client enforces
-  /// the cap BEFORE submit — the UI field (T2b) reads this for `maxLength`.
+  /// the cap BEFORE submit  the UI field (T2b) reads this for `maxLength`.
   static const maxNoteLength = 280;
 
   final Product product;
   final int qty;
 
-  /// Optional per-line note — null = none (the payload key is ALWAYS emitted,
+  /// Optional per-line note  null = none (the payload key is ALWAYS emitted,
   /// null when empty: MNT-09 key-set stays stable). The cap is enforced HERE
-  /// (not an assert — release-safe too): the server answers 422 FINAL for a
+  /// (not an assert  release-safe too): the server answers 422 FINAL for a
   /// longer note, so an oversized one must never leave the client.
   final String? note;
   CartLine({required this.product, required this.qty, this.note}) {

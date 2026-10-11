@@ -11,7 +11,7 @@ import 'passkey_authenticator.dart';
 /// surface is allowed to appear: requests are built from the GoTrue options
 /// JSON verbatim (the plugin's factories already accept standard WebAuthn
 /// shapes), and the plugin's response objects are re-shaped to the GoTrue
-/// verify credential body. Everything is base64url — no re-encoding needed
+/// verify credential body. Everything is base64url  no re-encoding needed
 /// in either direction.
 ///
 /// Tests never construct this class (platform channels); they inject a fake
@@ -25,7 +25,7 @@ class PluginPasskeyAuthenticator implements PasskeyAuthenticator {
   @override
   Future<bool> isSupported() async {
     // Non-Android/iOS builds (incl. flutter_test) must not touch any
-    // channel — the plugin's availability call would throw there anyway.
+    // channel  the plugin's availability call would throw there anyway.
     if (!(Platform.isAndroid || Platform.isIOS)) return false;
     try {
       final availability = _plugin.getAvailability();
@@ -74,7 +74,7 @@ class PluginPasskeyAuthenticator implements PasskeyAuthenticator {
   /// cases: user-cancel → cancelled; device/platform genuinely cannot run
   /// ceremonies → unavailable; everything else (no credentials enrolled,
   /// timeout, domain-not-associated, transport faults, …) → failure.
-  /// Plugin messages/details are intentionally dropped — they are
+  /// Plugin messages/details are intentionally dropped  they are
   /// untrusted device text and must never travel toward the UI.
   static Exception _mapPluginException(Object e) {
     if (e is pk.PasskeyAuthCancelledException) {
@@ -89,7 +89,7 @@ class PluginPasskeyAuthenticator implements PasskeyAuthenticator {
 
   /// Plugin attestation → GoTrue registration/verify `credential` body:
   /// `{id, rawId, response: {clientDataJSON, attestationObject, transports?},
-  /// type: 'public-key'}` (base64url). `transports` is optional — GoTrue
+  /// type: 'public-key'}` (base64url). `transports` is optional  GoTrue
   /// accepts its absence, so it is included only when non-empty.
   static Map<String, Object?> _registrationCredential(
     pk.RegisterResponseType r,

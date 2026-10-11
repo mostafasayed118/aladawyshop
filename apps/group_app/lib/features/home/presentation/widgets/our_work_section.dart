@@ -12,7 +12,7 @@ import '../../../catalog/presentation/cubit/catalog_cubit.dart';
 import '../../../catalog/presentation/widgets/product_card.dart';
 
 /// Home "our work" strip (G3): featured products from both businesses —
-/// the first 4 pack formats + the first 4 shop best sellers — plus the
+/// the first 4 pack formats + the first 4 shop best sellers  plus the
 /// search entry that opens the global search screen. Company names come
 /// from the group content (content, not l10n).
 class OurWorkSection extends StatelessWidget {

@@ -32,7 +32,7 @@ part '../widgets/quote_empty_state.dart';
 part '../widgets/quote_footer.dart';
 part '../widgets/quote_pdf_helpers.dart';
 
-/// SHOP-W4B3 identity gate — per-file read of the SAME dart-define as
+/// SHOP-W4B3 identity gate  per-file read of the SAME dart-define as
 /// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
@@ -40,11 +40,11 @@ const bool _shopIdentity = bool.fromEnvironment(
   defaultValue: true,
 );
 
-/// Quote cart — add/remove/quantities + **send without payment**.
+/// Quote cart  add/remove/quantities + **send without payment**.
 /// The tier follows the catalog switch (single source: [CatalogCubit]).
 ///
 /// B4b-3: optional constructor injection seam (house ScanPage/scannerBuilder
-/// precedent) — production resolves everything via GetIt; tests inject
+/// precedent)  production resolves everything via GetIt; tests inject
 /// fakes. Repository params are typed to the B4a contracts where they exist.
 class QuotePage extends StatefulWidget {
   final QuoteRepositoryContract? quoteRepository;
@@ -57,7 +57,7 @@ class QuotePage extends StatefulWidget {
 }
 
 class _QuotePageState extends State<QuotePage> {
-  // B4b-3: service edges — a constructor-passed instance ALWAYS wins
+  // B4b-3: service edges  a constructor-passed instance ALWAYS wins
   // (test fakes), otherwise resolve via GetIt (production).
   QuoteRepositoryContract get _quoteRepo =>
       widget.quoteRepository ?? sl<QuoteRepository>();
@@ -71,23 +71,23 @@ class _QuotePageState extends State<QuotePage> {
   /// live on the PAGE state (one per process, like the note maps); the
   /// delivery texts seed once from the cart state (restore may have
   /// resurrected a draft before the page opened) and stay the input source
-  /// afterwards — every change mirrors into the cubit via `_setDelivery`.
+  /// afterwards  every change mirrors into the cubit via `_setDelivery`.
   final TextEditingController _couponCtrl = TextEditingController();
   final TextEditingController _addressCtrl = TextEditingController();
   final TextEditingController _slotCtrl = TextEditingController();
 
-  /// B10-1: optional customer identity — page-owned like the delivery
+  /// B10-1: optional customer identity  page-owned like the delivery
   /// draft, read at _send time. B11-1: every keystroke ALSO mirrors into
   /// the cubit (the quote-draft save) via `_setCustomer`.
   final TextEditingController _customerNameCtrl = TextEditingController();
   final TextEditingController _customerPhoneCtrl = TextEditingController();
 
-  /// B11-7: recent-customer suggestions — distinct names off the local
+  /// B11-7: recent-customer suggestions  distinct names off the local
   /// quote history, newest first, loaded once per page mount.
   final FocusNode _customerNameFocus = FocusNode();
   List<String> _recentCustomers = const [];
 
-  /// Last apply failed against the catalog — the field shows the invalid
+  /// Last apply failed against the catalog  the field shows the invalid
   /// line until a successful apply (or an applied coupon) supersedes it.
   bool _couponRejected = false;
 
@@ -105,14 +105,14 @@ class _QuotePageState extends State<QuotePage> {
   }
 
   /// B11-7: distinct customer names off the local history. Silent on any
-  /// failure — suggestions are a convenience, never a blocking surface.
+  /// failure  suggestions are a convenience, never a blocking surface.
   Future<void> _loadRecentCustomers() async {
     try {
       final names = await _quoteRepo.distinctCustomerNames();
       if (!mounted) return;
       setState(() => _recentCustomers = names);
     } catch (_) {
-      // offline/early-shutdown — the field just has no suggestions.
+      // offline/early-shutdown  the field just has no suggestions.
     }
   }
 
@@ -123,7 +123,7 @@ class _QuotePageState extends State<QuotePage> {
 
   /// T2b: per-line note editing state, keyed by store code. Controllers and
   /// focus nodes live on the PAGE state (not the item widget) so ListView
-  /// recycling and cubit rebuilds reuse them — typed text is never lost.
+  /// recycling and cubit rebuilds reuse them  typed text is never lost.
   /// Pruned with the line so a re-added code starts empty after submit-clear.
   final Map<String, TextEditingController> _noteControllers = {};
   final Map<String, FocusNode> _noteFocus = {};
@@ -179,7 +179,7 @@ class _QuotePageState extends State<QuotePage> {
 
   /// SHOP-CLOSE-LOOP: applies the typed code through the cubit's SERVER
   /// catalog seam. A typed [CouponFailure] flips the field to its invalid
-  /// line (str.couponInvalid — the field owns the copy); success clears the
+  /// line (str.couponInvalid  the field owns the copy); success clears the
   /// entry (the applied-code row below becomes the label) and drops the
   /// invalid state.
   Future<void> _applyCoupon(CartCubit cubit, String code) async {
@@ -198,7 +198,7 @@ class _QuotePageState extends State<QuotePage> {
   }
 
   /// SHOP-CLOSE-LOOP: mirrors BOTH delivery texts into the cubit on every
-  /// keystroke (setDelivery replaces the whole draft — passing the sibling
+  /// keystroke (setDelivery replaces the whole draft  passing the sibling
   /// prevents one field from clearing the other). The fee rides through
   /// unchanged; nothing here ever sets one (no fee schedule exists).
   void _setDelivery(CartCubit cubit) {
@@ -212,7 +212,7 @@ class _QuotePageState extends State<QuotePage> {
   }
 
   /// B11-1: mirrors BOTH customer texts into the cubit on every keystroke
-  /// (same sibling pattern as [_setDelivery]) — that's what rides the
+  /// (same sibling pattern as [_setDelivery])  that's what rides the
   /// debounced quote-draft save now.
   void _setCustomer(CartCubit cubit) {
     final name = _customerNameCtrl.text;
@@ -273,7 +273,7 @@ class _QuotePageState extends State<QuotePage> {
   }
 
   /// Shares the quote PDF via the system share sheet (WhatsApp included).
-  /// share_plus v13 needs a real file on disk — bytes go to the temp dir
+  /// share_plus v13 needs a real file on disk  bytes go to the temp dir
   /// first; the cover text rides along in [ShareParams].
   Future<void> _sharePdf(CartCubit cart, bool wholesale) async {
     final bytes = await _buildPdf(cart, wholesale);
@@ -301,28 +301,28 @@ class _QuotePageState extends State<QuotePage> {
       _error = null;
     });
     try {
-      // TASK 33-S2: snapshot the outbox BEFORE the local write — a fresh row
+      // TASK 33-S2: snapshot the outbox BEFORE the local write  a fresh row
       // is always "pending" (push is debounced 2s), so reading pending after
       // the write would make queued/sent meaningless. Pre-write pending>0
       // means this quote joins a queue that has not drained; offline means
       // nothing will move until reconnect. Either way: no "sent" promise.
       final drainedBefore = (await _outbox.pendingCount()) == 0;
-      // S-15 G7: stable id across retries — same id until success (dedupe).
+      // S-15 G7: stable id across retries  same id until success (dedupe).
       // TASK 34-P5: the submit goes through the cart cubit (the page never
       // touches sl<QuoteService> directly).
       _pendingQuoteId ??= const Uuid().v4();
       final quoteId = await cart.submitQuote(
         wholesale: wholesale,
         quoteId: _pendingQuoteId,
-        // B10-1: optional customer identity — trimmed + null-when-blank.
+        // B10-1: optional customer identity  trimmed + null-when-blank.
         customerName: _blankNull(_customerNameCtrl.text),
         customerPhone: _blankNull(_customerPhoneCtrl.text),
       );
-      // Success closes the attempt cycle — the next send mints a fresh id.
+      // Success closes the attempt cycle  the next send mints a fresh id.
       _pendingQuoteId = null;
       cart.clear();
       _clearEntryFields();
-      // R3: success beat — fires ONLY on the success path above (every
+      // R3: success beat  fires ONLY on the success path above (every
       // failure branch returns before this line).
       AdawyHaptics.success();
       if (!mounted) return;
@@ -336,7 +336,7 @@ class _QuotePageState extends State<QuotePage> {
           content: Text(
             queued ? context.str.quoteSentQueued : context.str.quoteSent,
           ),
-          // TASK SHOP-RECEIPT: success handoff — the local quote id opens the
+          // TASK SHOP-RECEIPT: success handoff  the local quote id opens the
           // receipt (/home/quotes/:id). Submit flow itself is unchanged.
           action: SnackBarAction(
             label: context.str.shopQuoteReceiptTitle,
@@ -345,7 +345,7 @@ class _QuotePageState extends State<QuotePage> {
         ),
       );
     } on QuoteVanishedException catch (e) {
-      // S-15 G5: auto-strip vanished codes, NO submit — the cart keeps the
+      // S-15 G5: auto-strip vanished codes, NO submit  the cart keeps the
       // rest and the message names the stripped codes for review.
       for (final code in e.codes) {
         cart.remove(code);
@@ -355,20 +355,20 @@ class _QuotePageState extends State<QuotePage> {
         () => _error = context.str.quoteStrippedVanished(e.codes.join(', ')),
       );
     } on QuoteSoftDeletedException catch (e) {
-      // S-15 G4: soft-deleted lines block the whole submit — cart retained.
+      // S-15 G4: soft-deleted lines block the whole submit  cart retained.
       if (!mounted) return;
       setState(
         () => _error = context.str.quoteBlockedDeleted(e.codes.join(', ')),
       );
     } on QuoteFloorException catch (e) {
-      // S-15: minQty/qtyMultiple floors block — each line names code + floor.
+      // S-15: minQty/qtyMultiple floors block  each line names code + floor.
       if (!mounted) return;
       final msg = e.violations
           .map((v) => context.str.quoteFloor(v.code, v.minQty, v.qtyMultiple))
           .join('\n');
       setState(() => _error = msg);
     } on QuoteDeliveryException catch (e) {
-      // SHOP-CLOSE-LOOP: the 280 caps are mirrored client-side — an
+      // SHOP-CLOSE-LOOP: the 280 caps are mirrored client-side  an
       // oversized draft blocks the submit naming each offending field.
       if (!mounted) return;
       final msg = e.fields
@@ -389,7 +389,7 @@ class _QuotePageState extends State<QuotePage> {
     }
   }
 
-  /// B11-1: the entry controllers reset WITH the cubit's clear() — the draft
+  /// B11-1: the entry controllers reset WITH the cubit's clear()  the draft
   /// store row is gone, so the visible texts must not linger (they would
   /// re-persist stale values on the next keystroke via the mirror methods).
   void _clearEntryFields() {
@@ -417,7 +417,7 @@ class _QuotePageState extends State<QuotePage> {
           onPressed: () {
             for (final l in snapshot) {
               cart.addQty(l.product, l.qty);
-              // CATALOG-UX round 8: addQty can't carry the note — restore
+              // CATALOG-UX round 8: addQty can't carry the note  restore
               // it explicitly or the undo silently loses it.
               if (l.note != null) cart.setNote(l.product.code, l.note);
             }
@@ -428,7 +428,7 @@ class _QuotePageState extends State<QuotePage> {
   }
 
   /// CATALOG-UX round 8: single-line delete with the SAME one-tap undo as
-  /// the S-11 clear-all — a mis-tap on the row's trash icon is recoverable.
+  /// the S-11 clear-all  a mis-tap on the row's trash icon is recoverable.
   void _removeLineWithUndo(CartCubit cart, CartLine l) {
     cart.remove(l.product.code);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -475,14 +475,14 @@ class _QuotePageState extends State<QuotePage> {
           final cubit = context.read<CartCubit>();
           _pruneNoteState(cart.lines);
           if (cart.lines.isEmpty) {
-            // S-15 G5: a vanish-strip may empty the cart — the stripped-codes
+            // S-15 G5: a vanish-strip may empty the cart  the stripped-codes
             // message must stay visible above the empty state.
             return _QuoteEmptyState(error: _error);
           }
           final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
           // 2026-10-06 device fix: with the on-screen keyboard up the body
           // shrinks to ~433px on a 360dp phone, where the coupon/delivery/
-          // totals footer no longer fits under the list — the Column overflowed
+          // totals footer no longer fits under the list  the Column overflowed
           // (yellow-stripes assertion). Page-level scroll keeps the footer
           // reachable (standard form-page behavior); the row list itself
           // never scrolls (shrinkWrap + NeverScrollable physics).
@@ -529,7 +529,7 @@ class _QuotePageState extends State<QuotePage> {
                       onSetCustomer: () => _setCustomer(cubit),
                       onSetDelivery: () => _setDelivery(cubit),
                       // SHOP-F1: identity ON routes the CTA to the checkout
-                      // page (the submit handoff lives THERE — same
+                      // page (the submit handoff lives THERE  same
                       // cart.submitQuote call); flag OFF = today's direct
                       // _send, byte-identical.
                       onSend: _shopIdentity
@@ -557,7 +557,7 @@ class _QuotePageState extends State<QuotePage> {
     final p = l.product;
     final price = strategy.price(p);
     final code = p.code;
-    // T2b: controller/focus are page-owned, seeded ONCE per code — rebuilds
+    // T2b: controller/focus are page-owned, seeded ONCE per code  rebuilds
     // and list recycling reuse them, so the field keeps its text.
     final noteCtrl = _noteControllers.putIfAbsent(
       code,
@@ -565,7 +565,7 @@ class _QuotePageState extends State<QuotePage> {
     );
     final noteFocus = _noteFocus.putIfAbsent(code, FocusNode.new);
     final note = l.note;
-    // SHOP-W4B3: identity branch first — flag OFF falls through to today's
+    // SHOP-W4B3: identity branch first  flag OFF falls through to today's
     // GlassCard row untouched (byte-identical rendering). The controller/
     // focus seeding above runs in BOTH branches (page-owned state contract).
     if (_shopIdentity) {
@@ -598,7 +598,7 @@ class _QuotePageState extends State<QuotePage> {
                       '#${p.code} • ${formatEgp(price)} ${str.egp}',
                       style: tt.bodySmall,
                     ),
-                    // B9-1: preemptive floor hint — the worker should not
+                    // B9-1: preemptive floor hint  the worker should not
                     // discover the min order at submit time (S-15 block).
                     // Same copy/style as the detail page; hidden when it
                     // doesn't constrain (minQty/qtyMultiple == 1 is noise).
@@ -614,7 +614,7 @@ class _QuotePageState extends State<QuotePage> {
                 ),
               ),
               IconButton(
-                // CATALOG-UX round 8: was str.remove — the minus button is
+                // CATALOG-UX round 8: was str.remove  the minus button is
                 // NOT delete; the wrong a11y label read "delete" to screen
                 // readers and sighted users hovering it.
                 tooltip: str.qtyDecrease,
@@ -622,7 +622,7 @@ class _QuotePageState extends State<QuotePage> {
                 onPressed: () => cubit.setQty(p.code, l.qty - 1),
               ),
               Text('${l.qty}', style: tt.titleMedium),
-              // B9-5: the plus twin of the minus tooltip — screen readers
+              // B9-5: the plus twin of the minus tooltip  screen readers
               // announce the action, not an unlabeled icon.
               IconButton(
                 tooltip: str.qtyIncrease,
@@ -636,7 +636,7 @@ class _QuotePageState extends State<QuotePage> {
               ),
             ],
           ),
-          // T2b: per-line note — open editor, collapsed preview, or affordance.
+          // T2b: per-line note  open editor, collapsed preview, or affordance.
           if (_noteOpen.contains(code))
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -690,20 +690,20 @@ class _QuotePageState extends State<QuotePage> {
   // hairline box, mono number), line total on the end side (mono 14/500 +
   // currency, with the unit price "30 / pack" in mono 10 below) · 20 px
   // vertical padding · 1 px bottom rule. Every money/qty figure routes
-  // through W2's formatMoney (LATIN digits — the §3.1/§12.3 verdict).
+  // through W2's formatMoney (LATIN digits  the §3.1/§12.3 verdict).
   //
-  // Behavior is UNTOUCHED — pixels only: the same page-owned controller/
+  // Behavior is UNTOUCHED  pixels only: the same page-owned controller/
   // focus seeding runs above, the callbacks are the SAME closures (setQty,
   // _removeLineWithUndo, _toggleNote, setNote), the floor hint keeps the
   // exact flag-off expression, and the note section below is the flag-off
-  // code verbatim (ambient styling — not part of the handoff anatomy).
+  // code verbatim (ambient styling  not part of the handoff anatomy).
   //
   // The per-line tier/option tags are DESCRIPTIVE: the cart carries one
   // cart-wide tier and no per-line option selection yet (W4B2 precedent —
   // cart option wiring = later wave); the tags render the line's tier and
   // the product's W3-DATA option labels.
   //
-  // MISSING LABELS (frozen l10n): none — tags reuse str.wholesale/str.retail;
+  // MISSING LABELS (frozen l10n): none  tags reuse str.wholesale/str.retail;
   // option labels are options_json data.
   Widget _identityLine(
     BuildContext context,
@@ -791,7 +791,7 @@ class _QuotePageState extends State<QuotePage> {
                             _identityTag(context, o.label),
                       ],
                     ),
-                    // B9-1: preemptive floor hint — the EXACT flag-off
+                    // B9-1: preemptive floor hint  the EXACT flag-off
                     // expression, exactly once (test-pinned copy).
                     if (p.minQty > 1 || p.qtyMultiple > 1)
                       Padding(
@@ -823,9 +823,9 @@ class _QuotePageState extends State<QuotePage> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               // §8 quantity stepper (small, 40 px): hairline box, mono
-              // number, internal 1 px separators — the SAME callbacks and
+              // number, internal 1 px separators  the SAME callbacks and
               // tooltips as the flag-off row (minus never disabled; floors
-              // block at submit — logic unchanged).
+              // block at submit  logic unchanged).
               Container(
                 height: ShopSize.stepper,
                 decoration: BoxDecoration(border: Border.all(color: c.line)),
@@ -905,7 +905,7 @@ class _QuotePageState extends State<QuotePage> {
               ),
             ],
           ),
-          // T2b: per-line note — open editor, collapsed preview, or
+          // T2b: per-line note  open editor, collapsed preview, or
           // affordance (verbatim flag-off branches; same controllers).
           if (_noteOpen.contains(code))
             Padding(
@@ -972,7 +972,7 @@ class _QuotePageState extends State<QuotePage> {
 // ── SHOP-W4B3: identity helpers (SHOP_IDENTITY=true only) ──────────────────
 
 /// SHOP-W4B3 identity text styles (mono = tabular LATIN digits; the body
-/// family swaps with the language) — all reading the surface ink roles.
+/// family swaps with the language)  all reading the surface ink roles.
 /// Verbatim twin of W4B2's product-page helper (private to that library —
 /// part files cannot import it, so the quote page carries its own copy).
 TextStyle _identityText(
@@ -998,7 +998,7 @@ TextStyle _identityText(
 
 /// W3-DATA options_json (canonical [{key, ar, en}] TEXT) → display pairs
 /// for the identity tags. Verbatim twin of W4B2's parser: type-guards,
-/// never hard casts — any malformed payload → null (tags skipped).
+/// never hard casts  any malformed payload → null (tags skipped).
 List<({String key, String label})>? _identityOptions(String? raw, bool isAr) {
   if (raw == null || raw.isEmpty) return null;
   try {
@@ -1019,7 +1019,7 @@ List<({String key, String label})>? _identityOptions(String? raw, bool isAr) {
   }
 }
 
-/// §8 tag (mono 10, 8×4 padding, 1 px line border) — the tier/option tags
+/// §8 tag (mono 10, 8×4 padding, 1 px line border)  the tier/option tags
 /// on an identity quote line. Mirror of W4B1's card chip on paper.
 Widget _identityTag(BuildContext context, String label) {
   final c = ShopSurface.of(context);

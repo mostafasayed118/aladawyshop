@@ -1,4 +1,4 @@
-// Shop identity type scale — 1:1 port of the website handoff
+// Shop identity type scale  1:1 port of the website handoff
 // (aladawy-shop-flutter-handoff/flutter/lib/theme/aladawy_type.dart),
 // renamed Aladawy* -> Shop* (SHOP-OWNED, SHOP-W4A). The whole family pair
 // swaps with the language:
@@ -32,7 +32,7 @@ class ShopType {
   static const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
 
   // ── Display scale ──────────────────────────────────────────────────────
-  // Hero headline, 404 "Not here." — 44 px on a phone, up to 136 px.
+  // Hero headline, 404 "Not here."  44 px on a phone, up to 136 px.
   TextStyle get display {
     final size = _fluid(44, 19.2, 7.2, 136);
     return TextStyle(
@@ -44,7 +44,7 @@ class ShopType {
     );
   }
 
-  // Section headings, page titles — 32 px on a phone, up to 68 px.
+  // Section headings, page titles  32 px on a phone, up to 68 px.
   TextStyle get headline {
     final size = _fluid(32, 16, 3.6, 68);
     return TextStyle(
@@ -56,7 +56,7 @@ class ShopType {
     );
   }
 
-  // Product name on the product page, category names, sub-headings — 22 → 34 px.
+  // Product name on the product page, category names, sub-headings  22 → 34 px.
   TextStyle get title {
     final size = _fluid(22, 16, 1.3, 34);
     return TextStyle(
@@ -68,7 +68,7 @@ class ShopType {
     );
   }
 
-  /// Small mono caps label above headings ("CATALOGUE — 53", "PRICE").
+  /// Small mono caps label above headings ("CATALOGUE  53", "PRICE").
   /// Falls back to Cairo for Arabic text.
   TextStyle get eyebrow => TextStyle(
         fontFamily: ShopFonts.mono,
@@ -94,15 +94,15 @@ class ShopType {
   TextStyle get menuItem => TextStyle(fontFamily: _display, fontSize: 30, fontWeight: FontWeight.w700, height: isArabic ? 1.45 : 1.2);
   TextStyle get stat => TextStyle(fontFamily: _display, fontSize: screenWidth >= 1024 ? 60 : 48, fontWeight: FontWeight.w700, height: 1, fontFeatures: _tabular);
 
-  // ── Mono (codes, money, quantities) — always tabular figures ───────────
+  // ── Mono (codes, money, quantities)  always tabular figures ───────────
   //
-  // DIGITS DECISION (SHOP-W4A — recorded here, NOT wired): the website
-  // contract (§3.1) mandates LATIN digits ALWAYS — prices/codes/quantities
+  // DIGITS DECISION (SHOP-W4A  recorded here, NOT wired): the website
+  // contract (§3.1) mandates LATIN digits ALWAYS  prices/codes/quantities
   // render "59" even under the AR locale. The current display layer
   // (UI-KIT-R1) localizes to Arabic-Indic (٥٩) in AR instead. Identity GO
   // implies LATIN WINS. W4b MUST route every money/qty display through
   // W2's `formatMoney` (the pure function) so the digit policy lives in ONE
-  // place — W4a is foundation-only: no widget is edited here, and these
+  // place  W4a is foundation-only: no widget is edited here, and these
   // styles are consumed by W4b widgets (tabular figures pinned per the
   // handoff on every mono style below).
   TextStyle get code => const TextStyle(fontFamily: ShopFonts.mono, fontSize: 11, height: 1.5, fontFeatures: _tabular); // "59" on a card

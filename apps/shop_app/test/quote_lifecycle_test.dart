@@ -48,7 +48,7 @@ void main() {
     return {for (final r in rows) r.id: r.status};
   }
 
-  // AdawyAppBar reads context.canPop() — a Router must wrap every page.
+  // AdawyAppBar reads context.canPop()  a Router must wrap every page.
   Widget wrap(Widget child) => MaterialApp.router(
     routerConfig: GoRouter(
       initialLocation: '/home/quotes',
@@ -56,7 +56,7 @@ void main() {
         GoRoute(
           path: '/home/quotes',
           // CATALOG-UX round 4: the page's name join reads through
-          // CatalogCubit — the harness provides it like the shell does.
+          // CatalogCubit  the harness provides it like the shell does.
           builder: (_, _) => MultiBlocProvider(
             providers: [
               BlocProvider(
@@ -138,7 +138,7 @@ void main() {
           onFetch: (_) async => {
             'q-1': 'confirmed',
             'q-2': 'ordered',
-            'q-9': 'cancelled', // not a local id — the write matches 0 rows
+            'q-9': 'cancelled', // not a local id  the write matches 0 rows
           },
         );
         final svc = QuoteLifecycleService(
@@ -152,7 +152,7 @@ void main() {
         final s = await statuses();
         expect(s['q-1'], 'confirmed');
         expect(s['q-2'], 'ordered');
-        // Not returned by the server — untouched (R2).
+        // Not returned by the server  untouched (R2).
         expect(s['q-3'], 'sent');
         // One request per refresh; every local id goes out; the member JWT
         // rides along (R1).
@@ -165,7 +165,7 @@ void main() {
     );
 
     test(
-      'unknown status strings are ignored — the row stays local (R2)',
+      'unknown status strings are ignored  the row stays local (R2)',
       () async {
         await insertQuote('q-1');
         await insertQuote('q-2');
@@ -239,7 +239,7 @@ void main() {
 
   group('QuotesHistoryPage (read-back trigger, R3/R7b)', () {
     Future<String> submitSeed() async {
-      // '229' has an order floor — 24 clears it (same shape as the receipt
+      // '229' has an order floor  24 clears it (same shape as the receipt
       // suite's submissions).
       final p = (await sl<ProductRepository>().byCode('229'))!;
       return sl<QuoteService>().submitQuote(
@@ -256,8 +256,8 @@ void main() {
       transport.onFetch = (_) => gate.future;
 
       await t.pumpWidget(wrap(const QuotesHistoryPage()));
-      await t.pumpAndSettle(); // parked gate — local render only
-      // CATALOG-UX round 6: history chips share the badge copy — badge
+      await t.pumpAndSettle(); // parked gate  local render only
+      // CATALOG-UX round 6: history chips share the badge copy  badge
       // assertions scope to the scroll view (identity rows render the same
       // copy in a surface chip, not a QuoteSyncBadge) so the chips never
       // skew them.
@@ -280,7 +280,7 @@ void main() {
       expect(badge(str.shopQuoteReceiptQueued), findsNothing);
     });
 
-    testWidgets('a failed refresh is silent — the local list keeps working', (
+    testWidgets('a failed refresh is silent  the local list keeps working', (
       t,
     ) async {
       await submitSeed();
@@ -296,7 +296,7 @@ void main() {
       expect(badge(str.shopQuoteReceiptQueued), findsOneWidget);
 
       gate.completeError(StateError('offline'));
-      await t.pumpAndSettle(); // swallowed by the service — no error UI
+      await t.pumpAndSettle(); // swallowed by the service  no error UI
 
       expect(badge(str.shopQuoteReceiptQueued), findsOneWidget);
       expect(badge(str.orderConfirmed), findsNothing);

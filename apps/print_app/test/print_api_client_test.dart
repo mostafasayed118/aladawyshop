@@ -108,7 +108,7 @@ void main() {
       final result = await repo.submitQuote(_spec);
       expect(result, isA<PrintQuoteFailure>());
       final failure = result as PrintQuoteFailure;
-      // CQ-07: generic message only — backend internals never leak out.
+      // CQ-07: generic message only  backend internals never leak out.
       expect(failure.detail, isNot(contains('insert_failed')));
       expect(failure.detail, isNotEmpty);
       expect(failure.code, EdgeSubmitErrorCode.server);
@@ -130,7 +130,7 @@ void main() {
 
     test('429 maps to the rateLimited code', () async {
       final (dio, adapter) = _mockedHttp();
-      // NOTE: no custom headers on this reply — http_mock_adapter delivers
+      // NOTE: no custom headers on this reply  http_mock_adapter delivers
       // a header-carrying 429 as a response-less `unknown` DioException
       // (adapter quirk), which would test the network branch instead.
       adapter.onPost(
@@ -152,7 +152,7 @@ void main() {
       final (dio, adapter) = _mockedHttp();
       // Exact-match the request body: if PrintQuotePayload.of drifts from
       // the Edge Function contract (Wave C TS twin), the adapter 404s and
-      // this fails — the three-places rule fires loudly.
+      // this fails  the three-places rule fires loudly.
       adapter.onPost(
         '/print-quote',
         (server) => server.reply(201, {'reference': 'PT-2026-1'}),

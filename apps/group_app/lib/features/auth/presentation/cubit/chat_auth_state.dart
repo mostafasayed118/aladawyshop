@@ -12,7 +12,7 @@ class ChatAuthState extends Equatable {
   /// The email a verification link was sent to (verifyEmail state).
   final String? pendingEmail;
 
-  /// Stable failure code (G-4 — parity with adawy_auth's AuthState.code).
+  /// Stable failure code (G-4  parity with adawy_auth's AuthState.code).
   /// Pages render it localized via [chatAuthErrorText]; the raw failure
   /// text never crosses into the UI.
   final AuthErrorCode? code;

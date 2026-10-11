@@ -2,10 +2,10 @@ part of 'auth_repository.dart';
 
 // ── Account wrappers (ACCOUNT-FULL, 2026-10-07) ──
 //
-// Part of the auth_repository library — not a standalone file — so the
+// Part of the auth_repository library  not a standalone file  so the
 // extension shares the library's scope while the 500-line cap (house rule
 // §8) stays honest. Discipline mirrors the passkey wrappers verbatim:
-// stable-token AuthFailures only — no backend text, no credential echo,
+// stable-token AuthFailures only  no backend text, no credential echo,
 // nothing ever thrown out of the Either contract.
 
 extension AccountRepository on AuthRepository {
@@ -42,7 +42,7 @@ extension AccountRepository on AuthRepository {
     ),
   );
 
-  /// ACCOUNT-FULL profile read — id / email / display_name / member-since.
+  /// ACCOUNT-FULL profile read  id / email / display_name / member-since.
   Future<Either<AuthFailure, GoTrueUser>> getUserAccount() => _accountCall(
     (backend, accessToken) => backend.getUser(accessToken: accessToken),
     failToken: 'auth.account_load_failed',
@@ -62,7 +62,7 @@ extension AccountRepository on AuthRepository {
     );
   }
 
-  /// Display-name edit (PUT /auth/v1/user {data:{display_name}} — the
+  /// Display-name edit (PUT /auth/v1/user {data:{display_name}}  the
   /// chat-convention field), trimmed + non-empty.
   Future<Either<AuthFailure, void>> updateDisplayName(String name) {
     final trimmed = name.trim();
@@ -78,7 +78,7 @@ extension AccountRepository on AuthRepository {
     );
   }
 
-  /// Enrolled passkeys (GET /auth/v1/passkeys — an empty array is valid).
+  /// Enrolled passkeys (GET /auth/v1/passkeys  an empty array is valid).
   Future<Either<AuthFailure, List<PasskeyInfo>>> listPasskeys() =>
       _accountCall(
         (backend, accessToken) =>
@@ -112,17 +112,17 @@ extension AccountRepository on AuthRepository {
 
   // ── Password reset (AUTH-CYCLE G3, 2026-10-08, email-OTP flow) ──
   //
-  // NOTE: these run BEFORE login (no session yet) — they deliberately do NOT
+  // NOTE: these run BEFORE login (no session yet)  they deliberately do NOT
   // use [_accountCall] (which fails closed on a missing token). Same
   // discipline though: stable-token AuthFailures only, nothing ever thrown
   // out of the Either contract.
   //
   // verifyPasswordResetCode persists the session DIRECTLY
-  // (`saveSupabaseSession` + `setOtpVerified(true)`) — a verified reset code
+  // (`saveSupabaseSession` + `setOtpVerified(true)`)  a verified reset code
   // IS server auth, the same owner-ratified bypass class as the passkey
   // grant (P3's held-session semantics apply to the password grant only).
 
-  /// G3 step 1: `POST /auth/v1/otp {email, create_user: false}` — the 6-digit
+  /// G3 step 1: `POST /auth/v1/otp {email, create_user: false}`  the 6-digit
   /// code is emailed. Trim + non-empty guard; any backend failure collapses
   /// to ONE stable failure (the probe's otp_disabled/email_address_invalid
   /// distinction stays in the client's diagnostic token, not the UI).
@@ -146,7 +146,7 @@ extension AccountRepository on AuthRepository {
 
   /// G3 step 2: verify the emailed code → FULL session, persisted directly
   /// (see the section note). Wrong/expired code → otpInvalid (ONE code for
-  /// both — the UI copy covers them together).
+  /// both  the UI copy covers them together).
   Future<Either<AuthFailure, SupabaseSession>> verifyPasswordResetCode(
     String email,
     String code,
@@ -175,7 +175,7 @@ extension AccountRepository on AuthRepository {
     }
   }
 
-  /// G3 step 3 alias — the reset flow's final step IS the password change
+  /// G3 step 3 alias  the reset flow's final step IS the password change
   /// (PUT /auth/v1/user {password}); one vocabulary for the forgot-password
   /// pages, ZERO duplicate logic (delegates to [updatePassword]).
   Future<Either<AuthFailure, void>> completePasswordReset(String newPassword) =>
@@ -184,10 +184,10 @@ extension AccountRepository on AuthRepository {
   /// Best-effort SERVER-side revoke of the real session (POST
   /// /auth/v1/logout inside the client). TOKEN-IN-HAND contract: the caller
   /// (AuthCubit.logout) reads the live token BEFORE its store.clear() and
-  /// hands it over — this method NEVER touches storage, so the racing wipe
+  /// hands it over  this method NEVER touches storage, so the racing wipe
   /// can no longer starve the revoke. A null/empty token (nothing to
   /// revoke), the demo-gate `demo_jwt_` prefix (not a JWT), or a null
-  /// backend (demo build) = a silent no-op. NEVER THROWS — backend
+  /// backend (demo build) = a silent no-op. NEVER THROWS  backend
   /// surprises collapse to a no-op.
   Future<void> signOutServer({String? token}) async {
     try {
@@ -196,7 +196,7 @@ extension AccountRepository on AuthRepository {
       if (token.startsWith(SecureStorageService.demoTokenPrefix)) return;
       await backend.signOut(accessToken: token);
     } catch (_) {
-      // Best-effort by contract — the local logout proceeds regardless.
+      // Best-effort by contract  the local logout proceeds regardless.
     }
   }
 }

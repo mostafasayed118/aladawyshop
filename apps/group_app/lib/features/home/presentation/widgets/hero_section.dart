@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../shared/content/group_content_models.dart';
 
-/// Home hero band — brand + the group tagline from the bundled content.
+/// Home hero band  brand + the group tagline from the bundled content.
 /// Mobile: full-bleed stacked band (like pack_app's home hero).
 /// Tablet/desktop: same band, content capped at 1440.
 /// One-shot entrance: TweenAnimationBuilder fade + 12px rise, 500ms —

@@ -18,18 +18,18 @@ import 'package:shop_app/features/account/presentation/pages/forgot_password_pag
 
 import 'notifications_test_support.dart' show strTest;
 
-/// AUTH-CYCLE G3 (Task D): the forgot-password flow — email → 6-digit code →
-/// new password — through the REAL [ForgotPasswordPage] pumped DIRECTLY
+/// AUTH-CYCLE G3 (Task D): the forgot-password flow  email → 6-digit code →
+/// new password  through the REAL [ForgotPasswordPage] pumped DIRECTLY
 /// (no router, no shell: the page needs only `sl<AuthRepository>` + an
 /// AuthCubit provider). The repository is the REAL [AuthRepository] composed
 /// with a fake [SupabaseAuthClient] so the session-persist-at-verify behavior
 /// is exercised for real.
 ///
-/// Flush rule (probed 2026-10-08): small 20ms steps only — a single big elapse
+/// Flush rule (probed 2026-10-08): small 20ms steps only  a single big elapse
 /// hangs the zone; every test ends unmounted (dispose cancels the page-local
 /// resend periodic).
 
-/// In-memory storage — SecureStorageService needs a platform channel.
+/// In-memory storage  SecureStorageService needs a platform channel.
 class _Memory extends FlutterSecureStorage {
   final Map<String, String> map = <String, String>{};
   @override
@@ -179,7 +179,7 @@ void main() {
     final repo = AuthRepository(store, _config, null, backend);
     sl.registerSingleton<AuthRepository>(repo);
     final cubit = AuthCubit(repo, store);
-    // A MINIMAL router (two stub routes, zero animation timers) — the pages'
+    // A MINIMAL router (two stub routes, zero animation timers)  the pages'
     // AdawyAppBar reads GoRouter via context.canPop(). No refreshListenable:
     // redirect coverage is the (separately unit-tested) gateRedirect.
     final router = GoRouter(
@@ -288,7 +288,7 @@ void main() {
 
     expect(find.text(str.authError(AuthErrorCode.otpInvalid)), findsOneWidget);
     expect(h.backend.verifyCalls, 1);
-    // Still on the code step — and NOTHING was persisted.
+    // Still on the code step  and NOTHING was persisted.
     expect(find.widgetWithText(TextField, str.resetCodeHint), findsOneWidget);
     expect(await SecureStorageService(h.mem).isSupabaseSession(), isFalse);
     await finish(t);
@@ -301,7 +301,7 @@ void main() {
     await driveToPasswordStep(t, str);
 
     expect(h.backend.verifiedCode, _FakeResetBackend.correctCode);
-    // The verified code IS server auth — the session landed persisted.
+    // The verified code IS server auth  the session landed persisted.
     expect(await SecureStorageService(h.mem).isSupabaseSession(), isTrue);
     expect(find.widgetWithText(TextField, str.newPassword), findsOneWidget);
     await finish(t);
@@ -324,7 +324,7 @@ void main() {
     expect(find.text(str.passwordTooShort), findsOneWidget);
     expect(h.backend.updateCalls, 0);
 
-    // Snackbars QUEUE (the new one waits out the previous one) — retire the
+    // Snackbars QUEUE (the new one waits out the previous one)  retire the
     // first before the second attempt. Small steps only: a single pump(4s)
     // elapse MISSES the auto-dismiss timer due exactly at its boundary.
     for (var i = 0; i < 250; i++) {
@@ -359,7 +359,7 @@ void main() {
     );
     await t.pump();
     await t.tap(find.widgetWithText(FilledButton, str.changePasswordSave));
-    // The account PUT rides the factory dio — its pipeline advances on
+    // The account PUT rides the factory dio  its pipeline advances on
     // real-duration pumps, so give the fake clock real time here.
     await t.pump(const Duration(milliseconds: 300));
     await t.pump(const Duration(milliseconds: 300));

@@ -1,10 +1,10 @@
 part of 'checkout_page.dart';
 
-// ── SHOP-F1: the §8 checkout anatomy pieces (SHOP-TRIM-2 precedent — part
+// ── SHOP-F1: the §8 checkout anatomy pieces (SHOP-TRIM-2 precedent  part
 // of the checkout page library; 500L cap AGENTS §4.8). Identity-native:
 // ShopSurface tokens only, no hardcoded strings/colors. ────────────────────
 
-/// W2 (handoff README §12 item 5): Egyptian mobile — spaces and dashes
+/// W2 (handoff README §12 item 5): Egyptian mobile  spaces and dashes
 /// stripped FIRST, then the full-shape match.
 final RegExp _egyptMobileRe = RegExp(r'^(?:(?:\+|00)?20)?0?1[0125]\d{8}$');
 
@@ -20,8 +20,8 @@ String? _blankNull(String v) {
   return t.isEmpty ? null : t;
 }
 
-/// §8 payment pair — ordering IS a quote request; COD is the alternative
-/// marker. Neither rides the submit payload (no payment key exists — same
+/// §8 payment pair  ordering IS a quote request; COD is the alternative
+/// marker. Neither rides the submit payload (no payment key exists  same
 /// call, same shape).
 enum _CheckoutPayment { quote, cod }
 
@@ -37,7 +37,7 @@ class _CheckoutFieldRow extends StatelessWidget {
   final String? hint;
   final ValueChanged<String> onChanged;
 
-  /// false = the optional §8 rows (email/business/notes) — no red mark.
+  /// false = the optional §8 rows (email/business/notes)  no red mark.
   final bool isRequired;
 
   const _CheckoutFieldRow({
@@ -80,7 +80,7 @@ class _CheckoutFieldRow extends StatelessWidget {
   }
 }
 
-/// The governorate dropdown row — the 27 Egypt pairs render by locale. A
+/// The governorate dropdown row  the 27 Egypt pairs render by locale. A
 /// plain DropdownButton (NOT the deprecated DropdownButtonFormField.value)
 /// so a submit-clear resets the visible value and the 1 px lineControl
 /// fence is ours.
@@ -139,7 +139,7 @@ class _CheckoutGovRow extends StatelessWidget {
   }
 }
 
-/// §8 "Your order" summary — lines count + TOTAL (mono LATIN via W2's
+/// §8 "Your order" summary  lines count + TOTAL (mono LATIN via W2's
 /// formatMoney, currency AFTER the number §11), read-only from the cart.
 class _CheckoutSummary extends StatelessWidget {
   final AppStrings str;
@@ -197,9 +197,9 @@ class _CheckoutSummary extends StatelessWidget {
   }
 }
 
-/// §8 payment radio pair — the tier-selector row pattern (label + control
+/// §8 payment radio pair  the tier-selector row pattern (label + control
 /// in bordered rows); neither option rides the payload today. One
-/// [RadioGroup] manages the pair (the 3.32+ API — per-radio groupValue/
+/// [RadioGroup] manages the pair (the 3.32+ API  per-radio groupValue/
 /// onChanged are deprecated).
 class _CheckoutPaymentSection extends StatelessWidget {
   final _CheckoutPayment payment;
@@ -287,7 +287,7 @@ class _CheckoutLabel extends StatelessWidget {
   }
 }
 
-/// Square 44 px field: 1 px lineControl border, 2 px ink focus — twin of
+/// Square 44 px field: 1 px lineControl border, 2 px ink focus  twin of
 /// W4B6's `_identityFieldDeco` with the error borders from the identity
 /// input theme.
 InputDecoration _checkoutFieldDeco(

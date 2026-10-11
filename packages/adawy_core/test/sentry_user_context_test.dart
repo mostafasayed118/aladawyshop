@@ -4,23 +4,23 @@ import 'package:adawy_core/adawy_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
-/// SENTRY-S2a — additive tests for the PII-free Sentry user context
+/// SENTRY-S2a  additive tests for the PII-free Sentry user context
 /// (`sentry_user_context.dart`). Plain `test()` ONLY (the binding-slot
 /// lesson: no `testWidgets`, no binding, no flutter channels).
 ///
 /// `Sentry.init` here is the DART-CORE init: `SentryFlutter` re-exports
 /// `package:sentry/sentry.dart` (sentry_flutter.dart:5), so `Sentry` IS the
-/// pure-Dart class — its static `init` builds a `Hub(options)` with no
+/// pure-Dart class  its static `init` builds a `Hub(options)` with no
 /// flutter channels (verified against the pinned sentry 10.0.0 source:
 /// sentry.dart:57-98, only dart:io's `IsolateErrorIntegration` runs, and
-/// `close()` resets the hub to `NoOpHub` — sentry.dart:297-301).
+/// `close()` resets the hub to `NoOpHub`  sentry.dart:297-301).
 ///
 /// FILE ORDER CONTRACT: the enabled-path test runs FIRST and closes the hub
 /// in `finally`; the disabled-safety tests run AFTER it and pin
 /// `Sentry.isEnabled == false` as a precondition, so a leaked hub would fail
 /// loudly instead of silently testing the wrong path.
 void main() {
-  // Syntactically valid, obviously fake — no secrets (house rule).
+  // Syntactically valid, obviously fake  no secrets (house rule).
   const fakeDsn = 'https://fakeKey@o0.ingest.sentry.io/0';
 
   String seg(Object json) =>

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// SHOP-D1: the theme mode persists per device — the same fail-closed
+/// SHOP-D1: the theme mode persists per device  the same fail-closed
 /// contract as the locale store (any storage failure falls back to
 /// ThemeMode.system, never throws).
 abstract class ThemeModeStore {
@@ -38,7 +38,7 @@ class SharedPrefsThemeModeStore implements ThemeModeStore {
   }
 }
 
-/// SHOP-D1: drives MaterialApp's `themeMode` — the LocaleCubit pattern
+/// SHOP-D1: drives MaterialApp's `themeMode`  the LocaleCubit pattern
 /// (seed() on create, persist on change): system (fail-closed default) /
 /// light / dark. A flip rebuilds every screen through the resolved
 /// ThemeData; the identity's dark face is ShopTheme.buildDark.
@@ -54,7 +54,7 @@ class ThemeCubit extends Cubit<ThemeMode> {
     _ => ThemeMode.system,
   };
 
-  /// Boot seed: the persisted choice (fire-and-forget — the shell paints
+  /// Boot seed: the persisted choice (fire-and-forget  the shell paints
   /// in the system mode first, same one-frame policy as the locale seed).
   /// The initial system state needs no emit, only a stored override does.
   void seed() {

@@ -36,7 +36,7 @@ void main() {
   Product byCode(String code) => shelf.firstWhere((p) => p.code == code);
 
   /// HYGIENE-F2: fixed `Future.delayed` waits race the (10ms) debounced save on
-  /// slow machines. Poll until [done] is satisfied, deadline-bounded — if the
+  /// slow machines. Poll until [done] is satisfied, deadline-bounded  if the
   /// deadline passes, the LAST snapshot is returned and the caller's expect
   /// fails naturally (a slow machine slows the test; it never silently passes).
   Future<T> pollFor<T>(
@@ -60,7 +60,7 @@ void main() {
     setUp(() {
       // SYNC temp-dir creation: `await Directory.systemTemp.createTemp()`
       // hangs forever inside flutter_tester on this machine (async
-      // IO-service stall — same lesson as quote_page_test.dart).
+      // IO-service stall  same lesson as quote_page_test.dart).
       tempDir = Directory(
         '${Directory.systemTemp.path}${Platform.pathSeparator}'
         'cart_draft_test_${DateTime.now().microsecondsSinceEpoch}',
@@ -72,7 +72,7 @@ void main() {
       try {
         tempDir.deleteSync(recursive: true);
       } on FileSystemException {
-        // Windows AV race — leave for the OS temp cleaner (cleanup ≠ assert).
+        // Windows AV race  leave for the OS temp cleaner (cleanup ≠ assert).
       }
     });
 
@@ -114,7 +114,7 @@ void main() {
           products: ProductRepository(db: db2, company: company),
           saveDebounce: const Duration(milliseconds: 10),
         );
-        // CATALOG-UX round 3: restore returns the restored count — the boot
+        // CATALOG-UX round 3: restore returns the restored count  the boot
         // snackbar's contract (1 line kept here).
         final restored = await cart2.restore();
         expect(restored, 1);
@@ -131,9 +131,9 @@ void main() {
       // Simulate a REAL v4 device: current schema minus every later addition
       // (v4-tail cursor, v5 draft table, T2a note column, B10-1 customer
       // columns, B11-1 quote_draft), with drift's version marker
-      // (user_version pragma) rewound — so the reopen performs a true
+      // (user_version pragma) rewound  so the reopen performs a true
       // v4 → v11 onUpgrade, not onCreate. The v4 path CREATES cart_draft
-      // fresh (note included) — the T2b column add is for v5/v6 devices only.
+      // fresh (note included)  the T2b column add is for v5/v6 devices only.
       final db1 = AppDatabase(NativeDatabase(File(dbPath)));
       await seedSupplies(db1, company);
       await db1.customStatement('DROP TABLE cart_draft');
@@ -183,7 +183,7 @@ void main() {
       await db2.close();
     });
 
-    test('unknown codes prune silently — and the table converges', () async {
+    test('unknown codes prune silently  and the table converges', () async {
       final db1 = AppDatabase(NativeDatabase(File(dbPath)));
       await seedSupplies(db1, company);
       final store = DriftCartDraftStore(db1);
@@ -247,7 +247,7 @@ void main() {
       () async {
         // Simulate a REAL v6 device (T2a shipped it): note column absent from
         // cart_draft, B10-1 customer columns absent from quotes, B11-1
-        // quote_draft absent, version marker rewound — the reopen performs a
+        // quote_draft absent, version marker rewound  the reopen performs a
         // true v6 → v11 onUpgrade, and the pre-note row must load with note
         // null.
         final db1 = AppDatabase(NativeDatabase(File(dbPath)));
@@ -319,7 +319,7 @@ void main() {
         await cart1.applyCoupon('SAVE25');
         cart1.setDelivery(address: 'مدينة نصر', slotNote: 'بعد 5');
         cart1.setCustomer(name: 'أحمد', phone: '01000000000');
-        // One debounced timer writes BOTH tables — the quote row is the
+        // One debounced timer writes BOTH tables  the quote row is the
         // laggard signal that the save fired.
         await pollFor(store1.loadQuote, (q) => q != null);
         await cart1.close();
@@ -354,7 +354,7 @@ void main() {
         );
         await cart3.restore();
         cart3.clear();
-        // clear() deletes via an unawaited async hook — poll until it lands.
+        // clear() deletes via an unawaited async hook  poll until it lands.
         final remaining = await pollFor(store3.loadQuote, (q) => q == null);
         expect(remaining, isNull);
         await cart3.close();
@@ -428,7 +428,7 @@ void main() {
       );
       cart.add(byCode('229'));
       await Future<void>.delayed(const Duration(milliseconds: 80));
-      // No clear() — a throwing submit (soft-deleted/floor/network) leaves
+      // No clear()  a throwing submit (soft-deleted/floor/network) leaves
       // the draft intact so the user can retry or edit.
       final after = await store.load();
       expect(after, hasLength(1));
@@ -479,12 +479,12 @@ void main() {
   });
 }
 
-/// Counts persistence calls without a database — the collapse assertions are
+/// Counts persistence calls without a database  the collapse assertions are
 /// about HOW OFTEN the cubit writes, not what Drift does with the write.
 class CountingDraftStore implements CartDraftStore {
   int saves = 0;
 
-  /// B11-1: quote-level writes counted SEPARATELY — the collapse assertions
+  /// B11-1: quote-level writes counted SEPARATELY  the collapse assertions
   /// are about line-table writes; the quote snapshot rides the same timer.
   int quoteSaves = 0;
   int clears = 0;

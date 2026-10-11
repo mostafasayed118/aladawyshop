@@ -1,4 +1,4 @@
-/// Server row shape for the notifications cache (NOTIF N-DATA) — snake_case
+/// Server row shape for the notifications cache (NOTIF N-DATA)  snake_case
 /// PostgREST / realtime payload maps parsed defensively (same discipline as
 /// group chat's entities: a malformed row never throws a raw TypeError).
 library;
@@ -14,7 +14,7 @@ class NotificationEntity {
   final String userId;
   final String type;
 
-  /// The jsonb payload's JSON text ('{}' when absent/malformed — the server
+  /// The jsonb payload's JSON text ('{}' when absent/malformed  the server
   /// default). The consumer decodes per `type`.
   final String payloadJson;
   final int? readAt;
@@ -47,7 +47,7 @@ class NotificationEntity {
     return null;
   }
 
-  /// jsonb arrives DECODED (an object) from PostgREST and realtime — store
+  /// jsonb arrives DECODED (an object) from PostgREST and realtime  store
   /// its JSON text; a pre-encoded string rides through; anything else
   /// (null/absent/malformed) falls back to the server's '{}' default.
   static String _payloadText(Object? v) {

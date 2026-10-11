@@ -1,7 +1,7 @@
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:flutter/material.dart';
 
-/// Custom 3x3 pattern lock — no extra dependency, animated.
+/// Custom 3x3 pattern lock  no extra dependency, animated.
 /// Theme-aware dots so it stays visible in light & dark modes.
 class PatternLock extends StatefulWidget {
   final ValueChanged<List<int>> onCompleted;

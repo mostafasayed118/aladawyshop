@@ -9,7 +9,7 @@ import 'package:pack_app/shared/data/mock_data.dart';
 /// R3 test session: two a11y contracts from the pack R3 pass —
 /// 1. the catalog->detail Hero tag (`pack-product-<slug>`) exists at BOTH
 ///    flight ends (card photo start, detail photo end);
-/// 2. the bag-builder step dots carry Semantics(button) labels — completed
+/// 2. the bag-builder step dots carry Semantics(button) labels  completed
 ///    dots are announced as buttons, current/upcoming dots are NOT (forward
 ///    navigation stays gated).
 void main() {

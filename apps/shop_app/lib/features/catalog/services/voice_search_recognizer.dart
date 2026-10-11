@@ -1,13 +1,13 @@
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
-/// One recognized utterance — partial while speaking, terminal when [isFinal].
+/// One recognized utterance  partial while speaking, terminal when [isFinal].
 class VoiceUtterance {
   final String words;
   final bool isFinal;
   const VoiceUtterance(this.words, this.isFinal);
 }
 
-/// A recognition failure. [code] is the raw platform error marker — never
+/// A recognition failure. [code] is the raw platform error marker  never
 /// displayed; the cubit routes permission-shaped codes to the no-permission
 /// state and everything else to the generic voice-error state.
 class VoiceRecognitionError {
@@ -20,12 +20,12 @@ class VoiceRecognitionError {
       code.contains('permission') || code.contains('authorized');
 }
 
-/// TASK T3 seam — the ONLY surface a test fakes. Mirrors the speech_to_text
+/// TASK T3 seam  the ONLY surface a test fakes. Mirrors the speech_to_text
 /// calls voice search needs; plugin types never cross this file, so a fake
 /// recognizer needs no platform channels.
 abstract class VoiceSearchRecognizer {
   /// Requests mic + speech permissions and warms the platform recognizer.
-  /// [onError]/[onStatus] receive events for the whole session — the plugin
+  /// [onError]/[onStatus] receive events for the whole session  the plugin
   /// delivers listen-time errors through the initialize-time handler.
   Future<bool> initialize({
     required void Function(VoiceRecognitionError error) onError,
@@ -42,7 +42,7 @@ abstract class VoiceSearchRecognizer {
     String? localeId,
   });
 
-  /// Ends the session — the platform then delivers the terminal result.
+  /// Ends the session  the platform then delivers the terminal result.
   Future<void> stop();
 
   bool get isListening;

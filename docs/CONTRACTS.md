@@ -1,4 +1,4 @@
-# CONTRACTS — Push Payloads, Verdict Tokens, RPC Inventory, Quote Fields, CSV
+# CONTRACTS  Push Payloads, Verdict Tokens, RPC Inventory, Quote Fields, CSV
 
 Purpose: Pin the wire contracts (payload versions, verdict mirrors, RPC posture, quote fields, CSV headers) with zero drift.
 

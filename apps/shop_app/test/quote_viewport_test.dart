@@ -23,7 +23,7 @@ import 'package:shop_app/injection.dart';
 import 'fakes.dart';
 import 'notifications_test_support.dart';
 
-/// CATALOG-UX round 3: viewport sweep — the money pages (quote, receipt,
+/// CATALOG-UX round 3: viewport sweep  the money pages (quote, receipt,
 /// history) render with zero overflows at the real phone sizes (390, 430)
 /// and the 810 tablet band. A RenderFlex overflow throws in the test
 /// framework, so "pumpAndSettle survives + a full scroll pass" IS the gate.
@@ -109,7 +109,7 @@ void main() {
     ],
   );
 
-  /// A drag in SCREEN coordinates — works on every page regardless of which
+  /// A drag in SCREEN coordinates  works on every page regardless of which
   /// scrollable type it uses (ListView vs CustomScrollView).
   Future<void> sweepScroll(WidgetTester t) async {
     await t.dragFrom(const Offset(200, 500), const Offset(0, -2500));

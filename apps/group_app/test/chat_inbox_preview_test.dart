@@ -93,14 +93,14 @@ void main() {
   tearDown(() => db.close());
 
   group('latestMessages (cache query)', () {
-    test('composite (createdAt, id) order picks the true latest — insert '
+    test('composite (createdAt, id) order picks the true latest  insert '
         'order irrelevant', () async {
       // c1: the newest stamp is inserted FIRST (highest-inserted ≠ latest).
       await cache.upsertConversation(_conversationEntity(id: 'c1'));
       await cache.upsertMessage(_message(id: 'm-new', createdAt: 9000));
       await cache.upsertMessage(_message(id: 'm-old', createdAt: 1000));
       // c2: the newest stamp is inserted LAST (the naive ORDER BY rowid
-      // would still look right here — the pair with c1 is the proof).
+      // would still look right here  the pair with c1 is the proof).
       await cache.upsertConversation(_conversationEntity(id: 'c2'));
       await cache.upsertMessage(
         _message(id: 'm-old2', conversationId: 'c2', createdAt: 1000),
@@ -127,7 +127,7 @@ void main() {
         await cache.upsertMessage(
           _message(id: 'zz', conversationId: 'c-tie-a', createdAt: 5000),
         );
-        // c-tie-b: higher id ('zz2') inserted FIRST — a naive
+        // c-tie-b: higher id ('zz2') inserted FIRST  a naive
         // last-inserted-wins read would pick 'aa2' here; id DESC picks 'zz2'.
         await cache.upsertConversation(_conversationEntity(id: 'c-tie-b'));
         await cache.upsertMessage(
@@ -203,7 +203,7 @@ void main() {
       tester,
     ) async {
       // Out-of-constraint tokens (schema: status ∈ open|queued|active|
-      // closed, mode ∈ ai|human) — injected straight into the db, bypassing
+      // closed, mode ∈ ai|human)  injected straight into the db, bypassing
       // any entity helper, then read back and rendered.
       await db
           .into(db.chatConversations)
@@ -223,7 +223,7 @@ void main() {
 
       await _pumpTile(tester, conversation: rows.single);
 
-      // Both unknown tokens echo verbatim in the subtitle — no invented
+      // Both unknown tokens echo verbatim in the subtitle  no invented
       // copy, no crash.
       expect(find.text('pending-review • bot'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -250,7 +250,7 @@ void main() {
   });
 }
 
-/// Deterministic preview failure: only the UX3b lookup throws — the rest of
+/// Deterministic preview failure: only the UX3b lookup throws  the rest of
 /// the cache (conversations read) stays real, isolating the fail-soft path
 /// the cubit must survive.
 class _ThrowingLatestCache extends ChatCache {

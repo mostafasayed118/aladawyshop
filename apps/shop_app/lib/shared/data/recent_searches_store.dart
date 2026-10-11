@@ -1,7 +1,7 @@
 import 'package:adawy_core/adawy_core.dart';
 
 /// CATALOG-UX round 7 (2026-10-03): the last successful searches persist
-/// per device — the worker re-searching the same weekly items taps a chip
+/// per device  the worker re-searching the same weekly items taps a chip
 /// instead of re-typing. Same fail-closed spirit as the tier store.
 abstract class RecentSearchesStore {
   /// The saved searches, newest first (max [_maxEntries]).

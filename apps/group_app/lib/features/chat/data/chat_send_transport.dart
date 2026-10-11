@@ -7,12 +7,12 @@ import 'authed_headers.dart';
 
 /// Real chat-send transport (G4b-WIRE): POSTs the deployed `chat-send` Edge
 /// Function (verify_jwt=true) with the signed-in chat account's access token
-/// from [ChatAuthBoundary] — the same boundary the realtime feed rides on.
+/// from [ChatAuthBoundary]  the same boundary the realtime feed rides on.
 ///
 /// PM-probed contract: `POST {conversation_id, body: 1..2000,
 /// client_message_id?}` → 200 `{id, server_updated_at}` | 401 | 422
 /// invalid_text | 403 not_a_member/conversation_closed | 429. The message
-/// field is `body` — never `text`.
+/// field is `body`  never `text`.
 ///
 /// Every failure collapses into [ChatSendFailed]: non-2xx (Dio raises for
 /// them), transport throws, and a signed-out boundary (the shared guard in
@@ -31,7 +31,7 @@ class SupabaseChatSendGateway implements ChatSendGateway {
     required this.authBoundary,
   });
 
-  /// Relative like the staff repo's `/rest/v1/...` — the shared Dio's
+  /// Relative like the staff repo's `/rest/v1/...`  the shared Dio's
   /// baseUrl is the project root.
   static const _endpoint = '/functions/v1/chat-send';
 

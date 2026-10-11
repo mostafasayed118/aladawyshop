@@ -41,7 +41,7 @@ class MemorySecureStorage extends FlutterSecureStorage {
   }
 }
 
-/// Test fixture mirroring the OLD (pre-C3) algorithm — the legacy stored
+/// Test fixture mirroring the OLD (pre-C3) algorithm  the legacy stored
 /// format is public knowledge on any upgraded install.
 String legacyPolynomialHash(List<int> p) {
   var h = 7;

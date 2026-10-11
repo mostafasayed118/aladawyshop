@@ -12,11 +12,11 @@
 .swiftpm/
 migrate_working_dir/
 
-# Secrets — never commit
+# Secrets  never commit
 .env
 .env.*
 !.env.example
-# Firebase Android config (2C-2) — build input carrying the project's API
+# Firebase Android config (2C-2)  build input carrying the project's API
 # key; copied per machine from the secrets dir, never committed.
 apps/shop_app/android/app/google-services.json
 

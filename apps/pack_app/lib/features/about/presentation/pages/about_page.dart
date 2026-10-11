@@ -13,7 +13,7 @@ import '../../../notifications/presentation/widgets/pack_notifications_bell.dart
 
 part 'about_page_cards.dart';
 
-/// About tab — mirrors aladawypack.com/about: the 1971 story, vision,
+/// About tab  mirrors aladawypack.com/about: the 1971 story, vision,
 /// four ISO certifications, leadership + management, the nine USPs,
 /// plant footprint, export markets and direct contact.
 class AboutPage extends StatelessWidget {
@@ -28,10 +28,10 @@ class AboutPage extends StatelessWidget {
       appBar: AdawyAppBar(
         title: str.packNavAbout,
         // NOTIF 2B-2: the notifications bell lives HERE (About), not on
-        // home — this page hosts the admin console's discreet entry
+        // home  this page hosts the admin console's discreet entry
         // (packAdminEntry → /admin below), so it is the admin's surface;
         // home is the public marketing page. Guard: tests compose PackApp
-        // without initDI (router's PackRepository precedent) — a
+        // without initDI (router's PackRepository precedent)  a
         // unregistered locator renders nothing, the real app always has
         // the registration. The bell itself renders nothing while
         // signed-out (its own cubit posture).
@@ -43,7 +43,7 @@ class AboutPage extends StatelessWidget {
             ),
         ],
       ),
-      // Long-form page — capped at the wide breakpoint instead of stretching.
+      // Long-form page  capped at the wide breakpoint instead of stretching.
       body: AdawyContentWidth(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -101,7 +101,7 @@ class AboutPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Flexible, not bare: grid cells shrink as columns
-                          // grow (2/3) — the card truncates instead of
+                          // grow (2/3)  the card truncates instead of
                           // overflowing (flutter_test AHEM worst case).
                           Flexible(
                             child: Text(
@@ -132,7 +132,7 @@ class AboutPage extends StatelessWidget {
                 count: str.packUsps.length,
               ),
               const SizedBox(height: 10),
-              // PERF2: ONE blur for the whole USP + persons area — the
+              // PERF2: ONE blur for the whole USP + persons area  the
               // per-card glass moved to this section wrapper; the cards
               // inside are solid (_SolidCard). Glass identity stays on
               // this wrapper + the story card + the nav blur.

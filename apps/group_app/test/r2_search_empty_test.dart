@@ -10,7 +10,7 @@ import 'test_supabase_config.dart';
 
 /// R2 wiring gate (UI-KIT-R1 adoption) for the search page: the
 /// no-results surface carries the shared AdawyEmptyState whose CTA routes
-/// the home tab (existing route, tab switch = go — HARD RULE 3).
+/// the home tab (existing route, tab switch = go  HARD RULE 3).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -48,7 +48,7 @@ void main() {
         ),
       );
       // Bundled content loads a few frames after the first pump (rootBundle
-      // serves pubspec assets inside widget tests — content_test precedent).
+      // serves pubspec assets inside widget tests  content_test precedent).
       for (
         var i = 0;
         i < 10 && find.byType(TextField).evaluate().isEmpty;

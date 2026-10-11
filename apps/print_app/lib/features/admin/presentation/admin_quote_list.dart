@@ -6,16 +6,16 @@ import '../data/print_admin_repository.dart';
 import 'admin_quote_details.dart';
 
 /// Mobile/tablet quote list: tap selects (tablet shows the selection radio
-/// + side panel) or opens the details sheet (mobile — the parent decides
+/// + side panel) or opens the details sheet (mobile  the parent decides
 /// via [onSelect]).
 ///
-/// DEDUP-B1: thin wrapper over the shared [AdminQuotesListView] — the
+/// DEDUP-B1: thin wrapper over the shared [AdminQuotesListView]  the
 /// print accessors are injected; zero behavior change.
 class PrintAdminQuoteList extends StatelessWidget {
   final List<PrintAdminQuote> quotes;
   final PrintAdminQuote? selected;
 
-  /// Selection radio color — null on mobile (no visible selection state).
+  /// Selection radio color  null on mobile (no visible selection state).
   final Color? selectedColor;
   final ValueChanged<PrintAdminQuote> onSelect;
 
@@ -41,10 +41,10 @@ class PrintAdminQuoteList extends StatelessWidget {
   }
 }
 
-/// Desktop table — scannable columns, tap a row to load its details in the
+/// Desktop table  scannable columns, tap a row to load its details in the
 /// side panel.
 ///
-/// DEDUP-B1: thin wrapper over the shared [AdminQuotesTableView] — the
+/// DEDUP-B1: thin wrapper over the shared [AdminQuotesTableView]  the
 /// header labels are the print getters and the product em-dash fallback
 /// stays in the adapter; the lazy-viewport lesson (6.6) lives in the
 /// shared table.

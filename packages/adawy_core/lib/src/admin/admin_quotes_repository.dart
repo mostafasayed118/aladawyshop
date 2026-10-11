@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_initializing_formals
 // (same as the app admin repositories this shared: named params at the
-// call-site, `_` fields — the initializer list is intentional).
+// call-site, `_` fields  the initializer list is intentional).
 import 'package:dio/dio.dart';
 
 import '../net/company_config.dart';
@@ -8,11 +8,11 @@ import '../net/dio_factory.dart';
 import '../net/supabase_config.dart';
 import '../security/secure_storage_service.dart';
 
-/// Shared admin-quotes fetch skeleton (B2 — the former pack/print
+/// Shared admin-quotes fetch skeleton (B2  the former pack/print
 /// copy-fork): token gate -> PostgREST GET -> bare-array check -> 401/403
 /// -> unauthorized -> FormatException normalization. The MODELS stay
 /// app-local (pack's 17-column PackAdminQuote vs print's 14-column
-/// PrintAdminQuote are genuinely different table contracts) — this base
+/// PrintAdminQuote are genuinely different table contracts)  this base
 /// carries only the FLOW, parameterized by each app's own [endpoint],
 /// [columns], [errorContext], [unauthorized] and [parseRow].
 ///
@@ -27,7 +27,7 @@ abstract class AdminQuotesRepository<T> {
   final Future<String?> Function() _tokenProvider;
   final CompanyConfig _company;
 
-  /// Default page size for [fetchQuotes] — PostgREST `limit`. Callers
+  /// Default page size for [fetchQuotes]  PostgREST `limit`. Callers
   /// needing more use [fetchQuotesPage] with an explicit offset.
   static const defaultPageSize = 100;
 
@@ -45,7 +45,7 @@ abstract class AdminQuotesRepository<T> {
 
   /// Explicit-arg composition (APP-CONFIG-MIGRATE M2): callers pass [dio]
   /// (injection/tests always do); a bare construction resolves the config
-  /// fail-closed — StateError without the SUPABASE_URL / SUPABASE_ANON_KEY
+  /// fail-closed  StateError without the SUPABASE_URL / SUPABASE_ANON_KEY
   /// dart-defines, never an empty base URL.
   static Dio _defaultDio(CompanyConfig company) {
     final config = SupabaseConfig.resolve();
@@ -60,7 +60,7 @@ abstract class AdminQuotesRepository<T> {
   /// PostgREST table path, e.g. '/pack_quotes'.
   String get endpoint;
 
-  /// Columns the admin console renders — exactly what [parseRow] consumes,
+  /// Columns the admin console renders  exactly what [parseRow] consumes,
   /// nothing more.
   String get columns;
 
@@ -68,18 +68,18 @@ abstract class AdminQuotesRepository<T> {
   /// ('pack-admin' / 'print-admin').
   String get errorContext;
 
-  /// The app's admin-unauthorized exception factory — thrown on a missing
+  /// The app's admin-unauthorized exception factory  thrown on a missing
   /// token and on 401/403 so each app's cubit keeps catching ITS type.
   Exception unauthorized();
 
-  /// App-local row parser — each app's own model fromMap; a malformed row
+  /// App-local row parser  each app's own model fromMap; a malformed row
   /// must surface as FormatException, never a raw TypeError.
   T parseRow(Map<String, Object?> row);
 
   Future<List<T>> fetchQuotes({int limit = defaultPageSize}) =>
       fetchQuotesPage(limit: limit, offset: 0);
 
-  /// Paged read — `limit`/`offset` map straight to PostgREST so the 100-row
+  /// Paged read  `limit`/`offset` map straight to PostgREST so the 100-row
   /// eager table can grow into infinite scroll without a new repository.
   Future<List<T>> fetchQuotesPage({
     int limit = defaultPageSize,

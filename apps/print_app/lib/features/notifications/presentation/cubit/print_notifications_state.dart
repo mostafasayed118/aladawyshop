@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../data/print_notification.dart';
 
-/// NOTIF 2B-3: print notifications UI state — LIVE-READ, no cache layer
+/// NOTIF 2B-3: print notifications UI state  LIVE-READ, no cache layer
 /// (PM-ruled architecture, same as pack's 2B-2: no Drift, no realtime
 /// stream). `rows` is the fetched page; `unreadCount` is DERIVED
 /// client-side (rows whose read_at is null); `status` tracks the load

@@ -1,4 +1,4 @@
-// TASK L10N-PARITY (audit 2026-10-04b) — mechanical safety net over the
+// TASK L10N-PARITY (audit 2026-10-04b)  mechanical safety net over the
 // l10n monolith. APPEND-ONLY governance: this net never renames/merges
 // getters; it only detects drift.
 //
@@ -9,7 +9,7 @@
 //      app_strings_shop.dart) are read from disk (cwd = package root under
 //      `flutter test`/melos) and scanned with regexes for `String get x =>`
 //      and `List<...> get x =>`.
-//   2. Found names must EXACTLY equal the pinned sets below — any
+//   2. Found names must EXACTLY equal the pinned sets below  any
 //      add/remove/rename shows as a set-difference failure.
 //   3. Pinned per-file totals double as a count drift detector (append-only
 //      => counts may only grow, and only with a deliberate pin bump).
@@ -25,13 +25,13 @@
 // BLIND SPOTS (documented for the audit):
 //   - Parameterized METHODS (demoHint, projects, savePercent, aiBrain,
 //     monthHeader, categoryLabel, unitLabel, ...) are not getters and cannot
-//     be invoked generically — their literals are NOT covered by this net.
+//     be invoked generically  their literals are NOT covered by this net.
 //   - auth_error_l10n.dart physically lives in packages/adawy_auth
-//     (lib/src/auth_error_l10n.dart), NOT in adawy_l10n — reported, not
+//     (lib/src/auth_error_l10n.dart), NOT in adawy_l10n  reported, not
 //     moved (ownership). It is getter-less: a single authError(AuthErrorCode)
 //     routing method whose 9 underlying getters live in app_strings.dart and
 //     ARE covered below. Asserting the switch-completeness of authError()
-//     itself would need a cross-package dev-dependency (banned) — it stays
+//     itself would need a cross-package dev-dependency (banned)  it stays
 //     covered by adawy_auth's own suite.
 //   - The scan assumes house format `Type get name =>`; a differently
 //     declared getter (e.g. `String? get`) is caught by the count pinning,
@@ -98,7 +98,7 @@ const _pinnedAppStringGetters = <String>{
   // validation copy on the sign-up form).
   'fieldRequired',
   // AUTH-CYCLE (2026-10-08): forgot-password + sign-up + otp/session error
-  // getters joined — owner-granted append-only pin bump (94 -> 109).
+  // getters joined  owner-granted append-only pin bump (94 -> 109).
   'forgotPassword',
   'forgotPasswordEmailHint',
   'forgotPasswordTitle',
@@ -112,9 +112,9 @@ const _pinnedAppStringGetters = <String>{
   'newItem',
   'newPassword',
   // AUTH-CYCLE (2026-10-08): newPasswordTitle joined (distinct from
-  // newPassword's AR copy — see the count-comment bump note).
+  // newPassword's AR copy  see the count-comment bump note).
   'newPasswordTitle',
-  // ONBOARDING-S2c (2026-10-11): next/onboardingCta joined — the shared
+  // ONBOARDING-S2c (2026-10-11): next/onboardingCta joined  the shared
   // AdawyOnboardingPage's CTA labels, owner-granted append-only pin bump.
   'next',
   'onboardingCta',
@@ -146,7 +146,7 @@ const _pinnedAppStringGetters = <String>{
   'resendCode',
   'resetCodeHint',
   // AUTH-CYCLE (2026-10-08): otpSendFailed/otpInvalid joined (PM completing
-  // the credit-interrupted Task B — the two pinned-name omissions).
+  // the credit-interrupted Task B  the two pinned-name omissions).
   'otpInvalid',
   'otpSendFailed',
   'retail',
@@ -163,8 +163,8 @@ const _pinnedAppStringGetters = <String>{
   // code-step CTA).
   'verifyCode',
   // AUTH-CYCLE (2026-10-08): signUpAction/signUpSuccessNote joined.
-  // signUpTitle itself is REUSED (groupAuthCreateAccountCta — byte-identical
-  // copy), signUpName/signUpEmail/signUpPassword reused too — see the count
+  // signUpTitle itself is REUSED (groupAuthCreateAccountCta  byte-identical
+  // copy), signUpName/signUpEmail/signUpPassword reused too  see the count
   // comment. Only the genuinely-missing getters joined.
   'signUpAction',
   // AUTH-CYCLE Task C (2026-10-08): signUpCheckInbox joined (the
@@ -517,13 +517,13 @@ const _pinnedPrintGetters = <String>{
 
 /// Pinned string getters in lib/app_strings_shop.dart (ShopStrings
 /// extension). The parameterized methods (shopLastSyncAgo, shopAgoMin,
-/// shopAgoHours, shopAgoDays) are NOT getters — they stay in the net's
+/// shopAgoHours, shopAgoDays) are NOT getters  they stay in the net's
 /// documented parameterized-method blind spot.
 const _pinnedShopGetters = <String>{
   // SHOP-F2 THANK YOU + ABOUT (2026-10-08): 24 getters joined, owner-granted
   // append-only pin bump (117 -> 141, see _pinnedCountShop). The pages'
   // thankYouCounterCall(String,String)/thankYouShareText(String) are
-  // parameterized METHODS — the net's documented blind spot, like
+  // parameterized METHODS  the net's documented blind spot, like
   // checkoutLinesCount(int).
   'aboutCtaBody',
   'aboutCtaButton',
@@ -552,7 +552,7 @@ const _pinnedShopGetters = <String>{
   'cartNoteHint',
   // SHOP-F1 CHECKOUT (2026-10-08): 13 checkout-page getters joined,
   // owner-granted append-only pin bump (104 -> 117). The page's
-  // checkoutLinesCount(int) is a parameterized METHOD — the net's
+  // checkoutLinesCount(int) is a parameterized METHOD  the net's
   // documented blind spot, like draftRestored/quoteFloor.
   'checkoutBusinessOptional',
   'checkoutEmailOptional',
@@ -579,7 +579,7 @@ const _pinnedShopGetters = <String>{
   'historyWeek',
   // SHOP-F3 MARKETING HOME (2026-10-08): 37 home-page getters joined,
   // owner-granted append-only pin bump (141 -> 178, see _pinnedCountShop).
-  // The page's homeCategoriesEyebrow(int) is a parameterized METHOD — the
+  // The page's homeCategoriesEyebrow(int) is a parameterized METHOD  the
   // net's documented blind spot, like checkoutLinesCount(int).
   'homeBrowseCta',
   'homeCategoriesHeadline',
@@ -639,7 +639,7 @@ const _pinnedShopGetters = <String>{
   'productZoom',
   'productZoomClose',
   // L10N-MANDATE-1 (2026-10-10): phoneHint joined via the owner's additive
-  // grant — append-only pin bump (178 -> 179, see _pinnedCountShop).
+  // grant  append-only pin bump (178 -> 179, see _pinnedCountShop).
   'phoneHint',
   'qtyDecrease',
   'qtyIncrease',
@@ -728,48 +728,48 @@ const _pinnedPackListGetters = <String>{
 /// ONBOARDING-S2c (2026-10-11): onboardingSlides joined (cold-entry copy).
 const _pinnedShopListGetters = {'aiChips', 'onboardingSlides', 'qcChecks'};
 
-/// Pinned totals (drift detector — append-only means these only grow).
-/// P3 (2026-10-07): 60 -> 61 — authOtpLocked joined (OTP attempt-limit lockout).
-/// PASSKEY-AUTH (2026-10-07): 61 -> 67 — 6 passkey getters joined
+/// Pinned totals (drift detector  append-only means these only grow).
+/// P3 (2026-10-07): 60 -> 61  authOtpLocked joined (OTP attempt-limit lockout).
+/// PASSKEY-AUTH (2026-10-07): 61 -> 67  6 passkey getters joined
 /// (authPasskeySignIn/Unsupported/Cancelled/Failed + accountAddPasskey/
 /// accountPasskeyAdded), owner-granted append-only pin bump.
-/// ACCOUNT-FULL (2026-10-07): 67 -> 93 — 26 account getters joined
+/// ACCOUNT-FULL (2026-10-07): 67 -> 93  26 account getters joined
 /// (sign-out confirm, passkey management, password + profile editing,
 /// accountUpdateFailed/accountLoadFailed), owner-granted append-only pin
 /// bump (ACCOUNT-FULL Task B).
-/// ACCOUNT-FULL Task C (2026-10-07): 93 -> 94 — `cancel` joined (the shared
+/// ACCOUNT-FULL Task C (2026-10-07): 93 -> 94  `cancel` joined (the shared
 /// dialog-cancel label), owner-granted single-getter pin bump.
-  /// AUTH-CYCLE (2026-10-08): 94 -> 109 — 15 auth-cycle getters joined
+  /// AUTH-CYCLE (2026-10-08): 94 -> 109  15 auth-cycle getters joined
   /// (forgot-password email-OTP flow, sign-up form validation copy, and the
   /// otpSendFailed/otpInvalid/sessionExpired error copy), owner-granted
   /// append-only pin bump. REUSED instead of added (byte-identical copy):
   /// signUpName→displayName, signUpEmail→email, signUpConfirm→confirmPassword,
   /// signUpTitle→groupAuthCreateAccountCta, signUpPassword→groupAuthPasswordLabel.
-  /// AUTH-CYCLE Task C (2026-10-08): 109 -> 112 — signUpCheckInbox (the
+  /// AUTH-CYCLE Task C (2026-10-08): 109 -> 112  signUpCheckInbox (the
   /// needsEmailConfirmation state), verifyCode (reset code-step CTA) and
   /// fieldRequired (sign-up required-field validation) joined, owner-granted
   /// append-only pin bump. (SHOP-F1's 13 checkout getters belong to the SHOP
-  /// count below — this app count is unchanged by that wave.)
-  /// ONBOARDING-S2c (2026-10-11): 112 -> 115 — skip/next/onboardingCta
+  /// count below  this app count is unchanged by that wave.)
+  /// ONBOARDING-S2c (2026-10-11): 112 -> 115  skip/next/onboardingCta
   /// joined (the shared AdawyOnboardingPage's chrome labels), owner-granted
   /// append-only pin bump.
   const _pinnedCountAppStrings = 115;
-/// ONBOARDING-S2c (2026-10-11): 88 -> 89 — onboardingSlides joined
+/// ONBOARDING-S2c (2026-10-11): 88 -> 89  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
 const _pinnedCountGroup = 89;
-/// ONBOARDING-S2c (2026-10-11): 141 -> 142 — onboardingSlides joined
+/// ONBOARDING-S2c (2026-10-11): 141 -> 142  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
 const _pinnedCountPack = 142;
-/// ONBOARDING-S2c (2026-10-11): 89 -> 90 — onboardingSlides joined
+/// ONBOARDING-S2c (2026-10-11): 89 -> 90  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
 const _pinnedCountPrint = 90;
-// SHOP-F1 CHECKOUT (2026-10-08): 104 -> 117 — 13 checkout-page getters
+// SHOP-F1 CHECKOUT (2026-10-08): 104 -> 117  13 checkout-page getters
 // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
-// SHOP-F2 THANK YOU + ABOUT (2026-10-08): 117 -> 141 — 24 thank-you/about
+// SHOP-F2 THANK YOU + ABOUT (2026-10-08): 117 -> 141  24 thank-you/about
 // getters joined, owner-granted append-only pin bump (see _pinnedShopGetters).
-// SHOP-F3 MARKETING HOME (2026-10-08): 141 -> 178 — 37 home-page getters
+// SHOP-F3 MARKETING HOME (2026-10-08): 141 -> 178  37 home-page getters
 // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
-// ONBOARDING-S2c (2026-10-11): 179 -> 180 — onboardingSlides joined
+// ONBOARDING-S2c (2026-10-11): 179 -> 180  onboardingSlides joined
 // (cold-entry copy), owner-granted append-only pin bump.
 const _pinnedCountShop = 180;
 
@@ -797,7 +797,7 @@ const _knownDuplicatePairs = <String, Set<String>>{
     'groupGoHome',
   },
   // SHOP-F3 (2026-10-08): homeCtaButton repeats the about closing-CTA pair
-  // byte-identically (handoff json entry 6 — the hero of both bands).
+  // byte-identically (handoff json entry 6  the hero of both bands).
   'افتح الكتالوج\u0000Open the catalogue': {
     'aboutCtaButton',
     'homeCtaButton',
@@ -828,18 +828,18 @@ const _knownDuplicatePairs = <String, Set<String>>{
   'مستوحى من\u0000Based on': {'packBuilderFrom', 'printBuilderFrom'},
   'المقاس\u0000Size': {'packStepSize', 'printStepSize'},
   'الكمية\u0000Quantity': {'packStepQuantity', 'printStepQuantity'},
-  // ONBOARDING-S2c (2026-10-11): 'next' joined — the shared onboarding CTA's
+  // ONBOARDING-S2c (2026-10-11): 'next' joined  the shared onboarding CTA's
   // advance label is byte-identical to pack's and print's wizard "next".
   'التالي\u0000Next': {'next', 'packNext', 'printNext'},
   'من\u0000of': {'packStepOf', 'printStepOf'},
-  'لسه مفيش اختيارات — ابدأ من أول خطوة\u0000Nothing selected yet — start at step one':
+  'لسه مفيش اختيارات  ابدأ من أول خطوة\u0000Nothing selected yet  start at step one':
       {'packSummaryEmpty', 'printSummaryEmpty'},
   'جاري الإرسال…\u0000Sending…': {
     'packSubmitting',
     'packContactSending',
     'printSubmitting',
   },
-  'تعذر الإرسال — جرب تاني\u0000Could not send — please try again': {
+  'تعذر الإرسال  جرب تاني\u0000Could not send  please try again': {
     'packSubmitError',
     'packContactError',
     'printSubmitError',
@@ -894,7 +894,7 @@ const _knownDuplicatePairs = <String, Set<String>>{
   'مفيش طلبات لسه\u0000No requests yet': {'packAdminEmpty', 'printAdminEmpty'},
   'المرجع\u0000Reference': {'packAdminColRef', 'printAdminColRef'},
   'المنتج\u0000Product': {'packAdminColProduct', 'printAdminColProduct'},
-  'تعذر التحميل — جرب تاني\u0000Failed to load — try again': {
+  'تعذر التحميل  جرب تاني\u0000Failed to load  try again': {
     'packAdminLoadError',
     'printAdminLoadError',
   },
@@ -1468,7 +1468,7 @@ String _invoke(AppStrings s, String name) {
       // extension applies explicitly. Compile-checked mirror only: per-app
       // LIST getters never reach this switch (the PARITY/duplicate loops
       // iterate per-app .strings + the base .lists); deleting the shop
-      // getter breaks compilation — the loudest signal the net can give.
+      // getter breaks compilation  the loudest signal the net can give.
       return ShopStrings(
         s,
       ).onboardingSlides.map((e) => '${e.$1}\u0000${e.$2}').join('\u0001');
@@ -2236,7 +2236,7 @@ void main() {
       );
       expect(
         groupScan.lists,
-        // ONBOARDING-S2c (2026-10-11): was isEmpty — onboardingSlides is
+        // ONBOARDING-S2c (2026-10-11): was isEmpty  onboardingSlides is
         // group's first list getter; the empty-pin converted to a set.
         {'onboardingSlides'},
         reason: 'app_strings_group.dart list getters drifted',
@@ -2263,7 +2263,7 @@ void main() {
       );
       expect(
         printScan.lists,
-        // ONBOARDING-S2c (2026-10-11): was isEmpty — onboardingSlides is
+        // ONBOARDING-S2c (2026-10-11): was isEmpty  onboardingSlides is
         // print's first list getter; the empty-pin converted to a set.
         {'onboardingSlides'},
         reason: 'app_strings_print.dart list getters drifted',

@@ -4,7 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../src/haptics/adawy_haptics.dart';
 
 /// Section header with staggered fade/slide animation.
-/// Uses textTheme — one typographic voice across tabs.
+/// Uses textTheme  one typographic voice across tabs.
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? action;
@@ -38,7 +38,7 @@ class SectionHeader extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         // Expanded (not Flexible+Spacer): the title ellipsizes and the action
-        // always fits — long EN titles on narrow phones must never overflow.
+        // always fits  long EN titles on narrow phones must never overflow.
         Expanded(
           child: Text(
             title,
@@ -64,7 +64,7 @@ class SectionHeader extends StatelessWidget {
         if (action != null) ...[
           const SizedBox(width: 8),
           // Flexible so even fallback font metrics (tests render Ahem blocks
-          // — no bundled Cairo) can never blow the row; on device with real
+          //  no bundled Cairo) can never blow the row; on device with real
           // Cairo the button takes its natural intrinsic width.
           Flexible(
             child: TextButton(
@@ -82,7 +82,7 @@ class SectionHeader extends StatelessWidget {
                   vertical: 6,
                 ),
                 // 48 logical px minimum hit height (R3 touch-target audit):
-                // width stays intrinsic via shrinkWrap — the 48 is vertical.
+                // width stays intrinsic via shrinkWrap  the 48 is vertical.
                 minimumSize: const Size(0, 48),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
@@ -94,7 +94,7 @@ class SectionHeader extends StatelessWidget {
                   ),
                   const SizedBox(width: 2),
                   // See-all arrow mirrors in RTL (Material spec): flip the
-                  // glyph visually — IconData unchanged.
+                  // glyph visually  IconData unchanged.
                   Transform.flip(
                     flipX: Directionality.of(context) == TextDirection.rtl,
                     child: const Icon(Icons.arrow_forward_rounded, size: 14),

@@ -35,7 +35,7 @@ const _contactSeed = {
   return (dio, adapter);
 }
 
-/// In-memory auth double — no platform channels, no network.
+/// In-memory auth double  no platform channels, no network.
 class FakePackAdminAuth implements PackAdminAuth {
   bool signedIn;
   int signOuts = 0;
@@ -85,7 +85,7 @@ void main() {
           builder: (_, _) => AdminQuotesScreen(
             repo: repo,
             auth: auth,
-            // The contact console must ride the MOCKED dio — the
+            // The contact console must ride the MOCKED dio  the
             // lazily-built default resolves SupabaseConfig fail-closed in
             // tests (no dart-defines).
             contactRepo: contactRepo,
@@ -201,7 +201,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
 
-    // TASK 34-P3: search is debounced 250ms — advance the fake clock.
+    // TASK 34-P3: search is debounced 250ms  advance the fake clock.
     await tester.enterText(find.byType(TextField), 'zzzz-no-match');
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));

@@ -19,20 +19,20 @@ import 'admin_quotes_state.dart';
 export 'admin_quotes_state.dart';
 
 /// Drives the admin console: session restore, sign-in, quotes fetch and the
-/// tab/selection bookkeeping. Every async path lands somewhere — no silent
+/// tab/selection bookkeeping. Every async path lands somewhere  no silent
 /// failure, never a stuck spinner (the screen contract, unchanged).
 class AdminQuotesCubit extends Cubit<AdminQuotesState> {
   final PackAdminAuth auth;
   final PackAdminRepository repo;
 
-  /// Contact messages read — the /admin route may inject a dio-backed fake;
+  /// Contact messages read  the /admin route may inject a dio-backed fake;
   /// otherwise the console's own repo rides the SAME auth boundary (lazy,
-  /// first contact-tab open — same as the old screen).
+  /// first contact-tab open  same as the old screen).
   final ContactAdminRepository? injectedContactRepo;
   ContactAdminRepository? _contactRepo;
 
   /// TASK PACK-EXPORT-WIRING: injectable export use cases (tests pass
-  /// fakes); defaults resolve in the getters below — quotes via sl, contact
+  /// fakes); defaults resolve in the getters below  quotes via sl, contact
   /// over this console's own contact repo + the shared ArchiveXlsxWriter.
   final ExportQuotesUseCase? injectedQuotesExport;
   final ExportContactMessagesUseCase? injectedContactExport;
@@ -97,9 +97,9 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
     await _load();
   }
 
-  /// SENTRY-S2a: user context = {id: auth uid, data: {company_id}} — ZERO
+  /// SENTRY-S2a: user context = {id: auth uid, data: {company_id}}  ZERO
   /// PII beyond the opaque ids (never email/phone/name). The uid decodes
-  /// offline from the session JWT; observability side-channel — must never
+  /// offline from the session JWT; observability side-channel  must never
   /// break the console flow, so the whole block is belt-and-braces (it also
   /// covers harnesses that bypass initDI: no sl registrations there).
   Future<void> _syncSentryUser() async {
@@ -126,7 +126,7 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
         ),
       );
     } on PackAdminUnauthorized {
-      // Session died (or the user is not an admin) — back to the login
+      // Session died (or the user is not an admin)  back to the login
       // form, never a stuck spinner.
       await _signedOut();
     } catch (_) {
@@ -161,7 +161,7 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
   }
 
   /// R2 retry affordance: the listload failure surface (login form shows
-  /// the localized error + retry) re-runs ONLY the fetch — no credential
+  /// the localized error + retry) re-runs ONLY the fetch  no credential
   /// re-entry. A dead session mid-retry lands on the 401 contract
   /// ([_signedOut]); success clears the stale error flag ([_load]).
   Future<void> retryLoad() => _load();
@@ -175,7 +175,7 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
   void setTab(AdminTab tab) => emit(state.copyWith(tab: tab));
 
   /// TASK PACK-FILTERS: the caller passes picked range ends; both null
-  /// clears (the documented contract — PACK-GROUP-VERIFY: the original
+  /// clears (the documented contract  PACK-GROUP-VERIFY: the original
   /// no-op silently kept a stale filter). When one end is set and the
   /// other is null, the null end KEEPS its current value (from-only =
   /// "since day X").

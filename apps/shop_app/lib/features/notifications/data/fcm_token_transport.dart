@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 
-/// FCM device-token transport (2C-2) — the two 2C-1 SECURITY DEFINER RPCs
+/// FCM device-token transport (2C-2)  the two 2C-1 SECURITY DEFINER RPCs
 /// (`20261007000004_fcm_tokens.sql`): `register_fcm_token(p_token,
 /// p_company_id, p_platform, p_app)` (upsert on token PK) and
 /// `unregister_fcm_token(p_token)` (own-row delete). `user_id` is
-/// re-asserted SERVER-SIDE inside both — the client can never touch
+/// re-asserted SERVER-SIDE inside both  the client can never touch
 /// someone else's row.
 ///
-/// 2C-4: register carries an OPTIONAL `locale` (default 'en') — the
+/// 2C-4: register carries an OPTIONAL `locale` (default 'en')  the
 /// per-device tray-title language read by send-push (5-arg canonical RPC,
 /// 20261007000008). Optional so callers unaware of the column keep
 /// compiling; the server's own default is 'en' either way.
@@ -16,12 +16,12 @@ import 'package:dio/dio.dart';
 /// key ride the headers, the shared Dio factory carries the base URL, and
 /// the RPC paths are injected by the composition root. The paths live HERE
 /// as constants only because `ShopEndpoints` is outside this task's
-/// ownership scope — injection.dart is their only consumer.
+/// ownership scope  injection.dart is their only consumer.
 abstract class FcmTokenTransport {
-  /// `register_fcm_token` — void RPC; any 2xx is success (204 expected).
-  /// Throws [FcmTokenTransportException] on failure — the service's
+  /// `register_fcm_token`  void RPC; any 2xx is success (204 expected).
+  /// Throws [FcmTokenTransportException] on failure  the service's
   /// register is best-effort, never fatal to the session. [locale] is
-  /// OPTIONAL (default 'en') — the 2C-4 per-device tray-title language.
+  /// OPTIONAL (default 'en')  the 2C-4 per-device tray-title language.
   Future<void> register({
     required String token,
     required String jwt,
@@ -31,7 +31,7 @@ abstract class FcmTokenTransport {
     String locale = 'en',
   });
 
-  /// `unregister_fcm_token` — own-row delete. Best-effort on sign-out.
+  /// `unregister_fcm_token`  own-row delete. Best-effort on sign-out.
   Future<void> unregister({required String token, required String jwt});
 }
 
@@ -42,7 +42,7 @@ abstract final class FcmRpcPaths {
   static const unregister = '/rest/v1/rpc/unregister_fcm_token';
 }
 
-/// A register/unregister attempt failed — status code when the server
+/// A register/unregister attempt failed  status code when the server
 /// answered, the DioException type name otherwise (offline / timeout).
 /// Never surfaced to the user; the service logs the code only.
 class FcmTokenTransportException implements Exception {
@@ -58,7 +58,7 @@ class FcmTokenTransportException implements Exception {
 class DioFcmTokenTransport implements FcmTokenTransport {
   final Dio dio;
 
-  /// Supabase publishable/anon key — the gateway rejects requests without
+  /// Supabase publishable/anon key  the gateway rejects requests without
   /// it; RLS + the RPC grants are the actual gate.
   final String anonKey;
 

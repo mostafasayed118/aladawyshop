@@ -6,12 +6,12 @@ import 'package:shop_app/shared/routing/router.dart';
 /// AUTH-CYCLE G1 (Task D): the router's central auth-gate redirect matrix.
 ///
 /// [gateRedirect] is the PURE predicate behind [buildShopRouter]'s redirect
-/// closure — identical inputs, identical decisions, zero widgets pumped
+/// closure  identical inputs, identical decisions, zero widgets pumped
 /// (the full-router pump attempts hung the FakeAsync zone: flutter_animate
 /// stagger delays + an auth-cubit close order that deadlocks against the
-/// refreshListenable subscription — all documented in the PM close-out).
+/// refreshListenable subscription  all documented in the PM close-out).
 ///
-/// The predicate reads [AuthState] only — never storage, never the network.
+/// The predicate reads [AuthState] only  never storage, never the network.
 void main() {
   const public = {
     '/login',

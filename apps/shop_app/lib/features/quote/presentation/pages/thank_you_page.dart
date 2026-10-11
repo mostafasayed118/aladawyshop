@@ -9,18 +9,18 @@ import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/theme/shop_identity_type.dart';
 import 'package:shop_app/shared/utils/bidi_isolate.dart';
 
-/// SHOP-F2 THANK YOU — the identity-native post-submit screen (handoff
+/// SHOP-F2 THANK YOU  the identity-native post-submit screen (handoff
 /// README §9 'Thank you' row). ARGS-ONLY: no cubit, no network, no submit
-/// logic — the checkout success block is the only navigator here
+/// logic  the checkout success block is the only navigator here
 /// (PM-granted F2 scope: checkout is where the flag-ON submit handoff
 /// lives, F1). Reachability is the FLAG GATE at the caller (F1 pattern):
 /// the route is inert when SHOP_IDENTITY is OFF and nothing links to it,
-/// so inside the page there is nothing to flag-gate — no flag-off design
+/// so inside the page there is nothing to flag-gate  no flag-off design
 /// exists for it.
 ///
 /// Anatomy: centred `circle-check` 40 px · headline 'Request sent.' · the
 /// counter-call sentence carrying the passed name + phone · the order
-/// number in GeistMono (tabular LATIN digits — the id renders verbatim,
+/// number in GeistMono (tabular LATIN digits  the id renders verbatim,
 /// the receipt's reference-row convention) · [Send on WhatsApp] primary —
 /// composes the wa.me text and rides the EXISTING share path (share_plus,
 /// the quote-PDF share mechanism; the user picks WhatsApp from the sheet)
@@ -28,7 +28,7 @@ import 'package:shop_app/shared/utils/bidi_isolate.dart';
 /// switch, HARD RULES §3).
 ///
 /// QUEUED HONESTY (TASK 33-S2): the page promises a same-working-day call
-/// — checkout navigates here ONLY when the submit is NOT queued (online +
+///  checkout navigates here ONLY when the submit is NOT queued (online +
 /// drained outbox); the queued path keeps today's snackbar landing.
 class ThankYouPage extends StatelessWidget {
   final String quoteId;
@@ -84,10 +84,10 @@ class ThankYouPage extends StatelessWidget {
                   style: _identityMono(c, 16),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                // WhatsApp: the wa.me TEXT (order-number prefill — the cart
+                // WhatsApp: the wa.me TEXT (order-number prefill  the cart
                 // is already cleared, so no lines exist to prefill) through
                 // the EXISTING share path. A DIRECT wa.me open needs
-                // url_launcher — reported as an approved-dep need, never
+                // url_launcher  reported as an approved-dep need, never
                 // implemented here.
                 SizedBox(
                   width: double.infinity,
@@ -125,12 +125,12 @@ class ThankYouPage extends StatelessWidget {
         ShareParams(text: context.str.thankYouShareText(quoteId)),
       );
     } catch (_) {
-      // Share sheet unavailable — fail-silent (receipt convention).
+      // Share sheet unavailable  fail-silent (receipt convention).
     }
   }
 }
 
-/// The house mono style (GeistMono, tabular LATIN digits) — the per-file
+/// The house mono style (GeistMono, tabular LATIN digits)  the per-file
 /// private helper pattern of the W4b identity files.
 TextStyle _identityMono(ShopSurfaceColors c, double size) => TextStyle(
   fontFamily: ShopFonts.mono,

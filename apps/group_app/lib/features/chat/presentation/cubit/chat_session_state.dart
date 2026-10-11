@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// What the session controller last did to the realtime service. Not
-/// consumed by the UI — the pages render from ChatAuth/StaffDirectory —
+/// consumed by the UI  the pages render from ChatAuth/StaffDirectory —
 /// it exists so the lifecycle is observable in tests and future views.
 class ChatSessionState extends Equatable {
   final bool customerFeedActive;

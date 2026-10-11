@@ -5,7 +5,7 @@ enum VoiceSearchStatus { idle, listening, denied, error }
 class VoiceSearchState extends Equatable {
   final VoiceSearchStatus status;
 
-  /// Live recognized words (partials included) — the page fills the search
+  /// Live recognized words (partials included)  the page fills the search
   /// field from this; empty = nothing recognized (silent no-op on the UI).
   final String words;
 

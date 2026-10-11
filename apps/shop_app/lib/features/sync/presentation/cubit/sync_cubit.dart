@@ -10,13 +10,13 @@ import 'sync_state.dart';
 export 'sync_state.dart';
 
 /// Owns the four foreground triggers (sync-design.md §3) + the §8 UI state.
-/// No timers except the post-write debounce; no background work — every run
+/// No timers except the post-write debounce; no background work  every run
 /// is one engine call that returns.
 class SyncCubit extends Cubit<SyncState> {
   final SyncEngine push;
   final PullEngine pull;
   final OutboxService outbox;
-  // SYNC-LIVE-HARDEN: the seam, not the concrete source — release injects
+  // SYNC-LIVE-HARDEN: the seam, not the concrete source  release injects
   // PlusConnectivitySource, debug/tests inject ManualConnectivity.
   final SyncConnectivity connectivity;
   final PullApplier productsApply;
@@ -47,7 +47,7 @@ class SyncCubit extends Cubit<SyncState> {
       if (!isClosed) emit(state.copyWith(pending: n));
     });
     // TASK 33-S3: failed rows live outside the pending counter (pending-only
-    // by design) — without their own stream a stranded quote reads all-clear.
+    // by design)  without their own stream a stranded quote reads all-clear.
     _failedSub = outbox.watchFailedCount().listen((n) {
       if (!isClosed) emit(state.copyWith(failed: n));
     });
@@ -57,7 +57,7 @@ class SyncCubit extends Cubit<SyncState> {
       emit(state.copyWith(online: online));
       // Trigger 2 (§3): offline→online re-runs the app-open sequence
       // (recover + push + products pull). This subscription IS the
-      // trigger — no separate watch call needed. Guarded against
+      // trigger  no separate watch call needed. Guarded against
       // doubling a pull already in flight.
       if (reconnected && !state.syncing) initialSync();
     });
@@ -65,7 +65,7 @@ class SyncCubit extends Cubit<SyncState> {
 
   /// Trigger 1 (after auth): crash recovery once, then push + products pull
   /// + quotes pull (TASK QUOTES-PULL).
-  /// Failures land in [SyncState.lastError] — the UI never crashes on sync.
+  /// Failures land in [SyncState.lastError]  the UI never crashes on sync.
   Future<void> initialSync() async {
     try {
       await push.recover();
@@ -140,7 +140,7 @@ class SyncCubit extends Cubit<SyncState> {
     _debounce = Timer(writeDebounce, () => syncNow());
   }
 
-  /// TASK 33-S3 (§7): the only exit from terminal `failed` — reset every
+  /// TASK 33-S3 (§7): the only exit from terminal `failed`  reset every
   /// failed row to `pending` (retry_count zeroed, idempotency key unchanged),
   /// then one push attempt. Offline-safe: rows wait as `pending` for the
   /// reconnect trigger, so the button works with the switch off too.

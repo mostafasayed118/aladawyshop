@@ -3,7 +3,7 @@
 /// sum equals exactly one of the two stored totals. Wholesale <= retail per
 /// product, so the totals alone cannot disambiguate.
 ///
-/// SHOP-DIP-2: moved verbatim from the receipt page — the CSV service and
+/// SHOP-DIP-2: moved verbatim from the receipt page  the CSV service and
 /// the history page share this inference, and services code must not import
 /// presentation pages.
 bool isWholesaleTier({

@@ -1,6 +1,6 @@
 part of 'about_page.dart';
 
-/// PERF2: ONE blur for the whole USP + persons area — the glass
+/// PERF2: ONE blur for the whole USP + persons area  the glass
 /// identity lives on this section wrapper; the cards inside are
 /// solid [_SolidCard]s (no per-card BackdropFilter).
 class _UspSectionGlass extends StatelessWidget {

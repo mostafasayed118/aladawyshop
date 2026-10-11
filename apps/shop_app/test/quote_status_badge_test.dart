@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_receipt_page.dart';
 
 /// SHOP-CLIENT task 2: the QuoteSyncState display mapping extends with
-/// confirmed/ordered/cancelled — UI badge ONLY. Real local rows still write
+/// confirmed/ordered/cancelled  UI badge ONLY. Real local rows still write
 /// 'sent' and resolve through the outbox, so the new states stay inert until
 /// the server exposes a status column for pull (SERVER-NEEDED in the report).
 void main() {

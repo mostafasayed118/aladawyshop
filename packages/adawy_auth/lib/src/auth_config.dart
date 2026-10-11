@@ -1,6 +1,6 @@
 /// Per-app credentials for the demo/mock backend.
 ///
-/// Demo secrets live here — injected by the app — never hardcoded
+/// Demo secrets live here  injected by the app  never hardcoded
 /// in [AuthRepository] or any page.
 class AuthConfig {
   final String demoEmail;
@@ -15,7 +15,7 @@ class AuthConfig {
     required this.demoPassword,
     required this.demoOtp,
     // ACCEPTED DEVIATION (audit 2026-10-04b, PM): bilingual default left
-    // as-is on purpose — record lives in the audit 2026-10-04b decisions.
+    // as-is on purpose  record lives in the audit 2026-10-04b decisions.
     this.biometricReason = 'افتح التطبيق بالبصمة / Unlock with biometrics',
   });
 }

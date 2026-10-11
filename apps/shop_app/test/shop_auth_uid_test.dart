@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/shared/auth/shop_auth_uid.dart';
 
 /// QUOTES-PULL: the uid seam decodes the JWT `sub` claim OFFLINE from the
-/// stored session — same family as group_app's ChatIdentityDecoder. A
+/// stored session  same family as group_app's ChatIdentityDecoder. A
 /// demo-gate token is not a JWT and must resolve to null (ownerless quote,
 /// server writes user_id NULL-tolerantly).
 void main() {
@@ -52,7 +52,7 @@ void main() {
     expect(await seam(token: jwt({'sub': ''})).uid(), isNull);
   });
 
-  test('storage/network failures never throw — null, always', () async {
+  test('storage/network failures never throw  null, always', () async {
     expect(
       await seam(sessionThrows: true, token: jwt({'sub': 'u'})).uid(),
       isNull,
@@ -64,7 +64,7 @@ void main() {
   });
 
   // OBSERVE-SEED (audit 2026-10-04b #3): the two failure FAMILIES are now
-  // distinguishable in the diagnostic channel — storage failure = error,
+  // distinguishable in the diagnostic channel  storage failure = error,
   // malformed JWT = warning, demo-gate/missing-sub = SILENT null (normal
   // shape). The sink is process-global: assign, capture, restore.
   group('diagnostic channel', () {

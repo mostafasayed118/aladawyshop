@@ -4,7 +4,7 @@ import 'package:shop_app/features/quote/services/quote_lifecycle_transport.dart'
 /// Shared fakes for sync tests (no network, no Dio).
 class FakePushTransport extends SyncTransport {
   int calls = 0;
-  // SYNC-LIVE-HARDEN commit 2: payload capture — assertions on WHAT was
+  // SYNC-LIVE-HARDEN commit 2: payload capture  assertions on WHAT was
   // pushed (e.g. the receipt edit's update_quote) ride the real engine path.
   final List<String> pushedPayloads = [];
   PushOutcome Function(SyncOutboxData row)? onPush;
@@ -44,7 +44,7 @@ class FakePullTransport extends PullTransport {
   }
 }
 
-/// QUOTES-LIFECYCLE: fake read-back transport — records calls/ids/token and
+/// QUOTES-LIFECYCLE: fake read-back transport  records calls/ids/token and
 /// hands back a scripted map ([onFetch]) or throws [error]. [onFetch] may
 /// return a parked Future (Completer) so widget tests gate the refresh.
 class FakeQuoteLifecycleTransport implements QuoteLifecycleTransport {

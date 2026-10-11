@@ -1,10 +1,10 @@
 import 'app_strings.dart';
 
-/// Shop-app strings (apps/shop_app) — SHOP-R1.
+/// Shop-app strings (apps/shop_app)  SHOP-R1.
 ///
 /// Owned by the shop session: shop-specific NEW getters live here as an
 /// extension so `app_strings.dart` stays shared-app neutral (PM ownership
-/// contract — append-only, same pattern as `app_strings_group.dart`).
+/// contract  append-only, same pattern as `app_strings_group.dart`).
 /// Import this file wherever `AppStrings` shop getters are used:
 ///
 /// ```dart
@@ -27,23 +27,23 @@ extension ShopStrings on AppStrings {
 
   // ── Shop ──
   // No item count in the title: the shelf size is data (seed: 48, real
-  // site: 53) — a hardcoded number here would lie after every sync/seed.
+  // site: 53)  a hardcoded number here would lie after every sync/seed.
   String get shopTitle => isAr ? 'العدوي شوب' : 'AlAdawy Shop';
 
   String get quoteTitle => isAr ? 'طلب عرض سعر' : 'Request Quote';
   String get quoteEmpty => isAr
-      ? 'فاضي — ضيف أصناف من الكتالوج\nبدون حساب، بدون دفع (زي الموقع)'
-      : 'Empty — add items from the catalog\nNo account, no payment (like the site)';
+      ? 'فاضي  ضيف أصناف من الكتالوج\nبدون حساب، بدون دفع (زي الموقع)'
+      : 'Empty  add items from the catalog\nNo account, no payment (like the site)';
   String get quoteSend =>
       isAr ? 'أرسل الطلب (بدون دفع)' : 'Send request (no payment)';
   String get quoteSent => isAr
       ? 'اترسل! هنأكد التوفر ونرد في نفس يوم العمل ✅'
       : 'Sent! We confirm stock within the same business day ✅';
   // TASK 33-S2: local-first send with nothing pushed yet (offline or pending
-  // rows) — honest queue wording instead of promising an office reply.
+  // rows)  honest queue wording instead of promising an office reply.
   String get quoteSentQueued => isAr
-      ? 'تم الحفظ — هيتزامن أول ما النت يرجع'
-      : 'Saved — will sync when online';
+      ? 'تم الحفظ  هيتزامن أول ما النت يرجع'
+      : 'Saved  will sync when online';
   String get wholesaleCheaper =>
       isAr ? 'سعر الجملة أقل ✔' : 'Wholesale cheaper ✔';
 
@@ -51,13 +51,13 @@ extension ShopStrings on AppStrings {
   String get wholesaleItem => isAr ? 'صنف جملة' : 'Wholesale item';
   String get addToQuote => isAr ? 'أضف للعرض' : 'Add to quote';
 
-  // CARD-UX: retail-mode card hint — the item's real wholesale price,
+  // CARD-UX: retail-mode card hint  the item's real wholesale price,
   // advertised under the retail price without opening the detail page
   // ([price] is pre-formatted by formatEgp + str.egp at the call site).
   String wholesalePriceHint(String price) =>
       isAr ? 'سعر الجملة: $price' : 'Wholesale: $price';
 
-  /// CARD-UX: screen-reader merge for the product card — one actionable
+  /// CARD-UX: screen-reader merge for the product card  one actionable
   /// label (name + price line) instead of scattered per-Text nodes.
   String productSemanticLabel(String name, String priceLine) =>
       isAr ? '$name، $priceLine' : '$name, $priceLine';
@@ -75,18 +75,18 @@ extension ShopStrings on AppStrings {
       isAr ? 'ده كل الرف ($n)' : "That's the whole shelf ($n)";
 
   /// Detail page: B2B order floor + multiples (rendered only when they
-  /// exceed 1 — "min order: 1 pc" on every card is noise).
+  /// exceed 1  "min order: 1 pc" on every card is noise).
   String minOrder(String qty, String unit) =>
       isAr ? 'أقل أوردر: $qty $unit' : 'Min order: $qty $unit';
   String qtyMultipleOf(String n) => isAr ? 'بمضاعفات $n' : 'multiples of $n';
   String get descriptionTitle => isAr ? 'الوصف' : 'Description';
 
   // ── CATALOG-UX round 2 (2026-10-03): savings, stepper, related, share ──
-  /// The wholesale tier speaks in SAVINGS — the rounded percent the
+  /// The wholesale tier speaks in SAVINGS  the rounded percent the
   /// wholesale price folds off retail (hidden below 1%: fóil 60/60).
   String savePercent(int pct) => isAr ? 'وفّر $pct%' : 'Save $pct%';
 
-  /// Detail page quantity stepper — the value line is data ($qty + unit).
+  /// Detail page quantity stepper  the value line is data ($qty + unit).
   String get qtyDecrease => isAr ? 'أنقص الكمية' : 'Decrease quantity';
   String get qtyIncrease => isAr ? 'زود الكمية' : 'Increase quantity';
 
@@ -132,7 +132,7 @@ extension ShopStrings on AppStrings {
   String quoteLineRemoved(String name) =>
       isAr ? 'اتمسح «$name»' : 'Removed "$name"';
 
-  /// CATALOG-UX round 8: PDF generation/share failure — the old flow was
+  /// CATALOG-UX round 8: PDF generation/share failure  the old flow was
   /// fail-silent and the worker never knew the tap did nothing.
   String get pdfShareFail =>
       isAr ? 'تعذر إنشاء الـPDF' : 'Could not create the PDF';
@@ -151,8 +151,8 @@ extension ShopStrings on AppStrings {
 
   /// Scan coach mark (first use): the session contract in one line.
   String get coachScan => isAr
-      ? 'امسح كود المنتج — يتضاف للعربة لوحده، والكاميرا تفضل شغالة'
-      : 'Scan a code — it lands in the cart by itself; the camera keeps rolling';
+      ? 'امسح كود المنتج  يتضاف للعربة لوحده، والكاميرا تفضل شغالة'
+      : 'Scan a code  it lands in the cart by itself; the camera keeps rolling';
 
   /// CATALOG-UX round 6: product photo fullscreen viewer.
   String get productZoom => isAr ? 'اعرض الصورة' : 'View image';
@@ -162,14 +162,14 @@ extension ShopStrings on AppStrings {
   /// when the product isn't in the cart).
   String cartHasItem(int n) => isAr ? 'في العربة: $n' : 'In cart: $n';
 
-  /// CATALOG-UX round 7: manual code entry — the scratched-barcode
+  /// CATALOG-UX round 7: manual code entry  the scratched-barcode
   /// fallback inside the scan session.
   String get scanManual => isAr ? 'إدخال الكود' : 'Enter code';
   String get scanManualHint =>
       isAr ? 'اكتب كود المنتج' : 'Type the product code';
   String get scanManualAdd => isAr ? 'إضافة' : 'Add';
 
-  /// CATALOG-UX round 7: the search-aware empty state — the query echoes
+  /// CATALOG-UX round 7: the search-aware empty state  the query echoes
   /// back so the worker sees WHAT found nothing.
   String searchNoResultsFor(String q) =>
       isAr ? 'مفيش نتائج لـ"$q"' : 'No results for "$q"';
@@ -189,8 +189,8 @@ extension ShopStrings on AppStrings {
 
   // Catalog empty state (TASK 33-S1): zero search hits or zero products.
   String get noResults => isAr
-      ? 'مفيش نتائج مطابقة — عدّل البحث أو امسح الفلاتر'
-      : 'No matching results — adjust the search or clear the filters';
+      ? 'مفيش نتائج مطابقة  عدّل البحث أو امسح الفلاتر'
+      : 'No matching results  adjust the search or clear the filters';
   String get clearFilters => isAr ? 'مسح الفلاتر' : 'Clear filters';
 
   /// Catalog filter entry (UX2): the tablet drawer's tune button tooltip +
@@ -208,8 +208,8 @@ extension ShopStrings on AppStrings {
 
   /// Share sheet cover text accompanying the quote PDF file (share_plus).
   String get quoteShareCover => isAr
-      ? 'طلب عرض سعر من العدوي شوب — مرفق PDF بالأصناف والأسعار'
-      : 'Quote request from AlAdawy Shop — PDF attached with items and prices';
+      ? 'طلب عرض سعر من العدوي شوب  مرفق PDF بالأصناف والأسعار'
+      : 'Quote request from AlAdawy Shop  PDF attached with items and prices';
   String get online => isAr ? 'متصل' : 'Online';
   String get offline => isAr ? 'غير متصل' : 'Offline';
   String get syncNow => isAr ? 'مزامنة الآن' : 'Sync now';
@@ -217,7 +217,7 @@ extension ShopStrings on AppStrings {
   String lastSync(String time) =>
       isAr ? 'آخر مزامنة ناجحة: $time' : 'Last synced: $time';
   String get syncFailed => isAr ? 'تعذرت المزامنة' : 'Sync failed';
-  // TASK 33-S3: terminally failed outbox rows (quotes here) — shown on their
+  // TASK 33-S3: terminally failed outbox rows (quotes here)  shown on their
   // own red line in the sync banner; the retry button reuses str.retry.
   String failedSync(int n) =>
       isAr ? 'فشل مزامنة $n عنصر' : '$n item(s) failed to sync';
@@ -225,7 +225,7 @@ extension ShopStrings on AppStrings {
   // used to reuse (packNoResults/packNavHome stay for pack_app consumers —
   // values are byte-identical, only the getter names are shop-scoped).
   // CATALOG-UX round 7: renamed to match what they SAY (a "no results"
-  // message + a nav-home label) — shopNotFound/shopGoHome dropped.
+  // message + a nav-home label)  shopNotFound/shopGoHome dropped.
   String get shopNoResults =>
       isAr ? 'مفيش نتائج مطابقة' : 'No matching results';
   String get shopNavHome => isAr ? 'الرئيسية' : 'Home';
@@ -262,7 +262,7 @@ extension ShopStrings on AppStrings {
   String stageTitle(String ar, String en) => isAr ? ar : en;
 
   // ── Factory ──
-  String qrFound(String v) => 'Batch: $v — food-grade ✔';
+  String qrFound(String v) => 'Batch: $v  food-grade ✔';
   List<String> get qcChecks => isAr
       ? const [
           'نظافة المكن',
@@ -284,28 +284,28 @@ extension ShopStrings on AppStrings {
   String aiBrain(String q) {
     if (isAr) {
       if (q.contains('فين') || q.contains('أوردر')) {
-        return 'أوردر #AD-2091 في مرحلة الطباعة والتصنيع (70%) — التسليم خلال ٤ أيام ✅';
+        return 'أوردر #AD-2091 في مرحلة الطباعة والتصنيع (70%)  التسليم خلال ٤ أيام ✅';
       }
       if (q.contains('إعادة') || q.contains('طلب')) {
-        return 'بناء على استهلاكك: رول فويل ١٠م هيخلص خلال ٩ أيام — أضيفه لطلب السعر؟';
+        return 'بناء على استهلاكك: رول فويل ١٠م هيخلص خلال ٩ أيام  أضيفه لطلب السعر؟';
       }
       if (q.contains('سعر') || q.contains('جملة')) {
-        return 'اللاصق الكريستال: قطاعي ٤٨ / جملة ٤٠ — الجملة أوفر لو فوق ٢٠ قطعة.';
+        return 'اللاصق الكريستال: قطاعي ٤٨ / جملة ٤٠  الجملة أوفر لو فوق ٢٠ قطعة.';
       }
-      return 'فهمتك ✔ — حولتك لأفضل شركة في الإيكوسيستم للطلب ده (Studio → Pack → Print).';
+      return 'فهمتك ✔  حولتك لأفضل شركة في الإيكوسيستم للطلب ده (Studio → Pack → Print).';
     }
     if (q.toLowerCase().contains('where') ||
         q.toLowerCase().contains('order')) {
-      return 'Order #AD-2091 is in print & manufacturing (70%) — delivery in 4 days ✅';
+      return 'Order #AD-2091 is in print & manufacturing (70%)  delivery in 4 days ✅';
     }
     if (q.toLowerCase().contains('reorder') ||
         q.toLowerCase().contains('suggest')) {
-      return 'Based on usage: 10m foil roll runs out in 9 days — add it to the quote?';
+      return 'Based on usage: 10m foil roll runs out in 9 days  add it to the quote?';
     }
     if (q.toLowerCase().contains('price')) {
-      return 'Crystal tape: retail 48 / wholesale 40 — wholesale wins above 20 pcs.';
+      return 'Crystal tape: retail 48 / wholesale 40  wholesale wins above 20 pcs.';
     }
-    return 'Got it ✔ — routed to the best ecosystem company (Studio → Pack → Print).';
+    return 'Got it ✔  routed to the best ecosystem company (Studio → Pack → Print).';
   }
 
   // Quote receipt + local history (TASK SHOP-RECEIPT): client-only screens
@@ -319,7 +319,7 @@ extension ShopStrings on AppStrings {
   String get historyAll => isAr ? 'الكل' : 'All';
 
   // CATALOG-UX round 9: history date-window chips (orthogonal to the status
-  // chips — DISTINCT copy so find.text can never collide with historyAll).
+  // chips  DISTINCT copy so find.text can never collide with historyAll).
   String get historyToday => isAr ? 'اليوم' : 'Today';
   String get historyWeek => isAr ? 'هذا الأسبوع' : 'This week';
   String get historyAnytime => isAr ? 'كل التواريخ' : 'All dates';
@@ -360,7 +360,7 @@ extension ShopStrings on AppStrings {
   }
 
   // CATALOG-UX round 9: copy the quote reference id (history long-press +
-  // receipt copy button) — the id is the key a worker carries to WhatsApp.
+  // receipt copy button)  the id is the key a worker carries to WhatsApp.
   String get quoteIdCopied => isAr ? 'تم نسخ رقم العرض' : 'Quote id copied';
   String get copyQuoteId => isAr ? 'نسخ رقم العرض' : 'Copy quote id';
 
@@ -376,11 +376,11 @@ extension ShopStrings on AppStrings {
   String get shopQuoteReceiptSynced => isAr ? 'تم التأكيد' : 'Synced';
   String get shopQuoteReceiptFailed => isAr ? 'تعذر الإرسال' : 'Push failed';
 
-  // TASK SHOP-QUOTE-RETRY: the failed receipt's way out — hands the stranded
+  // TASK SHOP-QUOTE-RETRY: the failed receipt's way out  hands the stranded
   // outbox row back to SyncCubit.retryFailed (manualRetry → one push).
   String get shopQuoteRetry => isAr ? 'إعادة المحاولة' : 'Retry sync';
 
-  // B11-6: quote-level edit (update_quote) — the receipt's edit sheet for
+  // B11-6: quote-level edit (update_quote)  the receipt's edit sheet for
   // synced, still-'sent' quotes. Reuses str.quoteCustomerName /
   // str.quoteCustomerPhone / str.deliveryAddress / str.deliverySlot for the
   // field labels; only the sheet chrome is new.
@@ -388,18 +388,18 @@ extension ShopStrings on AppStrings {
       isAr ? 'تعديل بيانات الطلب' : 'Edit order details';
   String get quoteEditSave => isAr ? 'حفظ التعديل' : 'Save changes';
   String get quoteEditQueued =>
-      isAr ? 'تم إرسال التعديل — قيد المزامنة' : 'Edit sent — syncing';
+      isAr ? 'تم إرسال التعديل  قيد المزامنة' : 'Edit sent  syncing';
 
   // CART-SUBMIT (S-15 G3/G4/G5/G7): submit-path guards. Fresh prices are the
   // money path (CartLine snapshots may go stale across a pull); soft-deleted
   // rows block with the codes named; vanished codes are auto-stripped with
   // the stripped codes named for review; floors name code + required qty.
   String quoteBlockedDeleted(String codes) => isAr
-      ? 'تعذر الإرسال — أصناف موقوفة: $codes'
-      : 'Cannot submit — discontinued items: $codes';
+      ? 'تعذر الإرسال  أصناف موقوفة: $codes'
+      : 'Cannot submit  discontinued items: $codes';
   String quoteStrippedVanished(String codes) => isAr
-      ? 'اتشالت أصناف مش موجودة: $codes — راجع السلة قبل الإرسال'
-      : 'Removed unavailable items: $codes — review the cart before sending';
+      ? 'اتشالت أصناف مش موجودة: $codes  راجع السلة قبل الإرسال'
+      : 'Removed unavailable items: $codes  review the cart before sending';
   String quoteFloor(String code, int minQty, int multiple) => isAr
       ? 'الصنف $code محتاج $minQty على الأقل وبمضاعفات $multiple'
       : 'Item $code needs at least $minQty in multiples of $multiple';
@@ -409,15 +409,15 @@ extension ShopStrings on AppStrings {
 
   // ── Cart line notes (TASK T2b) ──
   // The 280 cap is CartLine.maxNoteLength and the counter is numeric
-  // (TextField maxLength) — deliberately no string for either.
+  // (TextField maxLength)  deliberately no string for either.
   String get cartAddNote => isAr ? 'إضافة ملاحظة' : 'Add note';
   String get cartNoteHint => isAr
-      ? 'ملاحظة للصنف — بتظهر في عرض السعر'
-      : 'Note for this item — shows on the quote';
+      ? 'ملاحظة للصنف  بتظهر في عرض السعر'
+      : 'Note for this item  shows on the quote';
 
   // ── Voice search (TASK T3) ──
   // The mic tooltip + the three inline strip states under the search field.
-  // Recognized words themselves are never a string literal — they come from
+  // Recognized words themselves are never a string literal  they come from
   // the recognizer.
   String get voiceSearchHint => isAr ? 'بحث بالصوت' : 'Search by voice';
   String get voiceSearchListening =>
@@ -426,8 +426,8 @@ extension ShopStrings on AppStrings {
       isAr ? 'صلاحية المايك مش مفعّلة' : 'Microphone permission is off';
   String get voiceSearchOpenSettings => isAr ? 'الإعدادات' : 'Open settings';
   String get voiceSearchError => isAr
-      ? 'التعرف على الصوت فشل — اكتب بدلها'
-      : 'Voice recognition failed — type instead';
+      ? 'التعرف على الصوت فشل  اكتب بدلها'
+      : 'Voice recognition failed  type instead';
 
   // L10N-FOLLOWUP (2026-10-02): label for the delivery fee line in the
   // quote PDF footer (SHOP-CLIENT task 3 left it a bare signed amount).
@@ -435,13 +435,13 @@ extension ShopStrings on AppStrings {
   String get orderConfirmed => isAr ? 'تم تأكيد الأوردر' : 'Order confirmed';
   String get orderCancelled => isAr ? 'تم إلغاء الأوردر' : 'Order cancelled';
   // L10N-FOLLOWUP (2026-10-02): dedicated badge copy for the `ordered`
-  // lifecycle state — the shop badge used the orders-tab label before.
+  // lifecycle state  the shop badge used the orders-tab label before.
   String get orderOrdered => isAr ? 'تم الطلب' : 'Order placed';
 
   // ── SHOP-CLOSE-LOOP (append-only) ──
   // The server's 280-char delivery caps are mirrored client-side: an
   // oversized draft BLOCKS the submit (zero writes) and this message names
-  // the offending field — the label itself rides in as [field]
+  // the offending field  the label itself rides in as [field]
   // (str.deliveryAddress / str.deliverySlot), so one getter covers both.
   String deliveryTooLong(String field) => isAr
       ? '$field أطول من الحد المسموح (٢٨٠ حرفًا)'
@@ -450,7 +450,7 @@ extension ShopStrings on AppStrings {
   // ── NAV N3 (2026-10-06): the shop bottom-nav destination labels ──
   // shopNavHome stays pinned ('الرئيسية'/'Home') for the error-page +
   // receipt go-home CTAs; the home TAB label is its own getter (PM ruling,
-  // option C — append-only, zero existing copy changed).
+  // option C  append-only, zero existing copy changed).
   String get shopNavStore => isAr ? 'المتجر' : 'Store';
   String get shopNavCart => isAr ? 'السلة' : 'Cart';
   String get shopNavInvoices => isAr ? 'الفواتير' : 'Invoices';
@@ -467,7 +467,7 @@ extension ShopStrings on AppStrings {
   String get shopNotifQuoteStatus => isAr ? 'تحديث عرض' : 'Quote update';
   // The quote_submitted row title (phase 1's only producer type).
   String get shopNotifQuoteSubmitted => isAr ? 'عرض جديد' : 'New quote';
-  // Day-group header — today reuses historyToday and older groups reuse
+  // Day-group header  today reuses historyToday and older groups reuse
   // monthHeader; yesterday is the one date word the grouping needs that
   // no getter carried.
   String get shopNotifYesterday => isAr ? 'أمس' : 'Yesterday';
@@ -493,20 +493,20 @@ extension ShopStrings on AppStrings {
       isAr ? 'الدفع عند الاستلام' : 'Cash on delivery';
   String get checkoutPlaceOrder => isAr ? 'إتمام الطلب' : 'Place order';
   String get checkoutInvalidMobile => isAr
-      ? 'رقم الموبايل غير صحيح — اكتب رقم مصري زي 01012345678'
-      : 'Invalid Egyptian mobile — e.g. 01012345678';
+      ? 'رقم الموبايل غير صحيح  اكتب رقم مصري زي 01012345678'
+      : 'Invalid Egyptian mobile  e.g. 01012345678';
   String get checkoutNameLength => isAr
       ? 'الاسم لازم يكون من ٢ لـ ٨٠ حرفًا'
       : 'Name must be 2–80 characters';
 
-  /// Summary lines count — the count is DATA (passed in), never a frozen
+  /// Summary lines count  the count is DATA (passed in), never a frozen
   /// number (draftRestored precedent).
   String checkoutLinesCount(int n) => isAr ? '$n أصناف' : '$n items';
 
   // ── SHOP-F2 THANK YOU (append-only, handoff README §9 'Thank you' row) ──
   // Copy mined verbatim from the handoff l10n/strings-en-ar.json (entries
   // 198/200/201/202/203). thankYouCounterCall/thankYouShareText are
-  // parameterized METHODS — the parity net's documented blind spot
+  // parameterized METHODS  the parity net's documented blind spot
   // (checkoutLinesCount precedent), so only the getters join the pins.
   String get thankYouTitle => isAr ? 'تم إرسال الطلب.' : 'Request sent.';
   String get thankYouOrderNumber => isAr ? 'رقم الطلب' : 'Order number';
@@ -518,13 +518,13 @@ extension ShopStrings on AppStrings {
       : 'We have your lines. The counter will call $name on $phone '
           'the same working day.';
 
-  /// Composed here, NOT in the handoff JSON — the website prefills the
+  /// Composed here, NOT in the handoff JSON  the website prefills the
   /// wa.me message from the live quote, but the app's cart is cleared
   /// post-submit and the page takes args only, so the prefill carries the
   /// order number (disclosed in the F2 report).
   String thankYouShareText(String orderNo) => isAr
-      ? 'طلبي من العدوي شوب — رقم الطلب $orderNo'
-      : 'My Aladawy Shop order — order number $orderNo';
+      ? 'طلبي من العدوي شوب  رقم الطلب $orderNo'
+      : 'My Aladawy Shop order  order number $orderNo';
 
   // ── SHOP-F2 ABOUT (append-only, handoff README §9-13) ──
   // Copy mined verbatim from the handoff l10n/strings-en-ar.json (entries
@@ -578,10 +578,10 @@ extension ShopStrings on AppStrings {
   String get aboutServe2Title =>
       isAr ? 'البقالات والتجزئة' : 'Groceries and retail';
   String get aboutServe2Body => isAr
-      ? 'باكوات جاهزة للرف من أصناف المنزل — مشابك، سلك، جوانتيات، مناديل — '
+      ? 'باكوات جاهزة للرف من أصناف المنزل  مشابك، سلك، جوانتيات، مناديل  '
           'بحدود دنيا منخفضة.'
-      : 'Shelf-ready packs of household lines — clothespins, scourers, '
-          'gloves, tissues — in low minimums.';
+      : 'Shelf-ready packs of household lines  clothespins, scourers, '
+          'gloves, tissues  in low minimums.';
   String get aboutServe3Title =>
       isAr ? 'المخابز والحلواني' : 'Bakeries and confectioners';
   String get aboutServe3Body => isAr
@@ -605,7 +605,7 @@ extension ShopStrings on AppStrings {
   // Copy mined verbatim from the handoff l10n/strings-en-ar.json (entries
   // 6/24/33-38/40-42/43-54/55-63/91-95). The page is identity-native (no
   // flag-off design exists) and is reachable ONLY behind SHOP_IDENTITY;
-  // homeCategoriesEyebrow(int) is a parameterized METHOD — the parity net's
+  // homeCategoriesEyebrow(int) is a parameterized METHOD  the parity net's
   // documented blind spot (checkoutLinesCount precedent); its count is DATA
   // (seed: 6 categories), never a frozen number. homeCtaButton repeats the
   // handoff's entry-6 pair byte-identically (see the duplicate allow-list).
@@ -615,9 +615,9 @@ extension ShopStrings on AppStrings {
       isAr ? 'توريد يخلّي المطبخ شغّال.' : 'Supply that keeps the kitchen moving.';
   String get homeLead => isAr
       ? 'العدوي شوب يوفّر أصناف التغليف والمطابخ التي تعيد أنشطة الأغذية في مصر '
-          'طلبها كل أسبوع. قل لنا الكمية — ونؤكد ونرد في نفس يوم العمل.'
+          'طلبها كل أسبوع. قل لنا الكمية  ونؤكد ونرد في نفس يوم العمل.'
       : 'Aladawy Shop stocks the packaging and kitchen lines Egyptian food '
-          'businesses reorder every week. Tell us the quantity — we confirm '
+          'businesses reorder every week. Tell us the quantity  we confirm '
           'and reply the same working day.';
   String get homeBrowseCta =>
       isAr ? 'تصفّح الكتالوج' : 'Browse the catalogue';
@@ -647,17 +647,17 @@ extension ShopStrings on AppStrings {
   String get homePricingLead => isAr
       ? 'كل صنف يحمل الرقم المكتوب في قائمة المحل، بالجنيه للوحدة. حيث يكون '
           'سعر الجملة أقل نعرض الاثنين وتختار. وحيث لا يكون، السعر واحد '
-          'ونقولها — نفضّل ذلك على تقديم رقم واحد في صورة اختيار.'
+          'ونقولها  نفضّل ذلك على تقديم رقم واحد في صورة اختيار.'
       : 'Every line carries the figure printed on the counter list, in EGP '
           'per unit. Where wholesale is lower, both are shown and you pick. '
-          'Where it is not, there is one price and we say so — we would '
+          'Where it is not, there is one price and we say so  we would '
           'rather state that than dress one number up as a choice.';
   String get homeStep1Title => isAr ? 'اختر الصنف' : 'Pick the line';
   String get homeStep1Body => isAr
-      ? 'صفِّ حسب القسم أو السعر أو طريقة البيع حتى تجده. كل صنف يعرض كوده — '
+      ? 'صفِّ حسب القسم أو السعر أو طريقة البيع حتى تجده. كل صنف يعرض كوده  '
           'نفس الكود المطبوع في قائمة أسعار المحل.'
       : 'Filter by category, price or how it is sold until you find it. Every '
-          'line shows its code — the same one printed on the counter price '
+          'line shows its code  the same one printed on the counter price '
           'list.';
   String get homeStep2Title => isAr ? 'راجع السعر' : 'Check the price';
   String get homeStep2Body => isAr
@@ -729,11 +729,11 @@ extension ShopStrings on AppStrings {
       ? const [
           (
             'كاتالوج Adawy كامل',
-            '53 صنف بأسعار حقيقية — قطاعي وجملة بنفس كود المحل.',
+            '53 صنف بأسعار حقيقية  قطاعي وجملة بنفس كود المحل.',
           ),
           (
             'اعمل كوت في دقيقة',
-            'حط في السلة، طبّق الخصم، وابعت — PDF جاهز للمشاركة.',
+            'حط في السلة، طبّق الخصم، وابعت  PDF جاهز للمشاركة.',
           ),
           (
             'شغال من غير نت',
@@ -743,11 +743,11 @@ extension ShopStrings on AppStrings {
       : const [
           (
             'The full Adawy catalog',
-            '53 real products with true prices — retail & wholesale under one store code.',
+            '53 real products with true prices  retail & wholesale under one store code.',
           ),
           (
             'Make a quote in a minute',
-            'Fill the cart, apply the discount, send — a ready PDF to share.',
+            'Fill the cart, apply the discount, send  a ready PDF to share.',
           ),
           (
             'Works offline',

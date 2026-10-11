@@ -7,10 +7,10 @@ import 'package:go_router/go_router.dart';
 import '../cubit/contact_cubit.dart';
 import 'contact_success_view.dart';
 
-/// Contact tab — a short message form (mirror of the site's contact page):
+/// Contact tab  a short message form (mirror of the site's contact page):
 /// name/email/phone gated by the same client rules as the wizard's contact
 /// step, one submit that lands on the in-tab success view (view swap, not a
-/// pushed route — see the quote flow's approved deviation).
+/// pushed route  see the quote flow's approved deviation).
 class ContactScreen extends StatelessWidget {
   const ContactScreen({super.key});
 
@@ -46,7 +46,7 @@ class _ContactForm extends StatelessWidget {
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        // Desktop panes get wide — cap the form column like the wizard.
+        // Desktop panes get wide  cap the form column like the wizard.
         child: AdawyContentWidth(
           maxWidth: 720,
           child: Column(

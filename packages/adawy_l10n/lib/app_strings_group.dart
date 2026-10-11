@@ -1,6 +1,6 @@
 import 'app_strings.dart';
 
-/// Group-app strings (apps/group_app) — G2/G3/G4a.
+/// Group-app strings (apps/group_app)  G2/G3/G4a.
 ///
 /// Owned by the group session: group-specific getters live here as an
 /// extension so `app_strings.dart` stays shared-app neutral (PM ownership
@@ -12,7 +12,7 @@ import 'app_strings.dart';
 /// Text(str.groupNavChat);
 /// ```
 extension GroupStrings on AppStrings {
-  // ── Group (apps/group_app — group portfolio shell) ──
+  // ── Group (apps/group_app  group portfolio shell) ──
   String get groupAppName => isAr ? 'مجموعة العدوي' : 'Adawy Group';
   String get groupNavHome => isAr ? 'الرئيسية' : 'Home';
   String get groupNavCompanies => isAr ? 'الشركات' : 'Companies';
@@ -33,8 +33,8 @@ extension GroupStrings on AppStrings {
   String get groupCompaniesSection =>
       isAr ? 'شركات المجموعة' : 'The group companies';
   String get groupCompaniesSub => isAr
-      ? 'ست شركات عامة + المجموعة — من الاستراتيجية لحد التوسع'
-      : 'Six public companies + the group — from strategy to expansion';
+      ? 'ست شركات عامة + المجموعة  من الاستراتيجية لحد التوسع'
+      : 'Six public companies + the group  from strategy to expansion';
   String get groupViewCompanies => isAr ? 'الشركات كلها' : 'All the companies';
   String get groupTimelineSection =>
       isAr ? 'من الجذور لليوم' : 'From roots to today';
@@ -47,8 +47,8 @@ extension GroupStrings on AppStrings {
   String get groupOpenMaps => isAr ? 'افتح الخريطة' : 'Open map';
   String get groupContactSection => isAr ? 'تواصل معنا' : 'Get in touch';
   String get groupContactSub => isAr
-      ? 'فريق المجموعة جاهز لطلبك — اختار الطريقة اللي تناسبك'
-      : 'The group team is ready for your request — pick the way that suits you';
+      ? 'فريق المجموعة جاهز لطلبك  اختار الطريقة اللي تناسبك'
+      : 'The group team is ready for your request  pick the way that suits you';
   String get groupContactCall => isAr ? 'اتصل بنا' : 'Call us';
   String get groupContactWhatsapp => isAr ? 'واتساب' : 'WhatsApp';
   String get groupContactEmail => isAr ? 'راسلنا' : 'Email us';
@@ -59,9 +59,9 @@ extension GroupStrings on AppStrings {
   String get groupDetailNotFound =>
       isAr ? 'الشركة غير معروفة' : 'Unknown company';
   String get groupLoadError => isAr
-      ? 'تعذر تحميل المحتوى — جرب تاني'
-      : 'Failed to load content — try again';
-  // G3 — business portfolio (pack catalogue + shop shelf + search).
+      ? 'تعذر تحميل المحتوى  جرب تاني'
+      : 'Failed to load content  try again';
+  // G3  business portfolio (pack catalogue + shop shelf + search).
   String get groupOurWorkSection => isAr ? 'أعمالنا' : 'Our work';
   String get groupSearchAll =>
       isAr ? 'استعرض كل المنتجات' : 'Browse all products';
@@ -77,7 +77,7 @@ extension GroupStrings on AppStrings {
   String get groupOrderShop =>
       isAr ? 'اطلب من العدوي شوب' : 'Order on AlAdawy Shop';
   String get groupShareProduct => isAr ? 'مشاركة المنتج' : 'Share product';
-  // ── Group G4a: chat accounts (customer auth — no 4-layer gate here) ──
+  // ── Group G4a: chat accounts (customer auth  no 4-layer gate here) ──
   String get groupAuthSignedOutTitle =>
       isAr ? 'اتكلم مع المجموعة' : 'Talk to the group';
   String get groupAuthSignedOutBody => isAr
@@ -100,14 +100,14 @@ extension GroupStrings on AppStrings {
   String get groupAuthVerifyTitle =>
       isAr ? 'أكّد إيميلك' : 'Confirm your email';
   String groupAuthVerifyBody(String email) => isAr
-      ? 'بعتنا رسالة تأكيد على $email — افتح الرابط وارجع للمحادثة.'
-      : 'We sent a confirmation link to $email — open it and come back to chat.';
+      ? 'بعتنا رسالة تأكيد على $email  افتح الرابط وارجع للمحادثة.'
+      : 'We sent a confirmation link to $email  open it and come back to chat.';
   String get groupAuthSignOut => isAr ? 'تسجيل الخروج' : 'Sign out';
   String get groupAuthStaffChip => isAr ? 'فريق المجموعة' : 'Group staff';
   String get groupAuthGenericError =>
-      isAr ? 'حصل خطأ — جرب تاني' : 'Something went wrong — try again';
+      isAr ? 'حصل خطأ  جرب تاني' : 'Something went wrong  try again';
   String get groupAuthNetworkError =>
-      isAr ? 'تعذّر الاتصال — جرب تاني' : 'Network unreachable — try again';
+      isAr ? 'تعذّر الاتصال  جرب تاني' : 'Network unreachable  try again';
   // ── Group G4c: chat inbox (read path) ──
   String get groupChatInboxTitle => isAr ? 'المحادثات' : 'Conversations';
   String get groupChatInboxEmpty =>
@@ -126,16 +126,16 @@ extension GroupStrings on AppStrings {
   String get groupChatSendHint => isAr ? 'اكتب رسالة…' : 'Write a message…';
   String get groupChatSendTooltip => isAr ? 'إرسال' : 'Send';
   String get groupChatSendError => isAr
-      ? 'تعذّر إرسال الرسالة — جرب تاني'
-      : 'Message failed to send — try again';
-  // ── Group G4b: staff thread actions (assign/close — Mock-first) ──
+      ? 'تعذّر إرسال الرسالة  جرب تاني'
+      : 'Message failed to send  try again';
+  // ── Group G4b: staff thread actions (assign/close  Mock-first) ──
   String get groupChatAssignToMe => isAr ? 'أسندها إليّ' : 'Assign to me';
   String get groupChatCloseThread => isAr ? 'إغلاق المحادثة' : 'Close thread';
   String get groupChatStaffActionDone =>
-      isAr ? 'تم التنفيذ — حدّثنا القائمة' : 'Done — queue refreshed';
+      isAr ? 'تم التنفيذ  حدّثنا القائمة' : 'Done  queue refreshed';
   String get groupChatStaffActionError =>
-      isAr ? 'تعذّر تنفيذ الإجراء — جرب تاني' : 'Action failed — try again';
-  // ── Group G3 (audit#4): not-found view copy — retires the pack*
+      isAr ? 'تعذّر تنفيذ الإجراء  جرب تاني' : 'Action failed  try again';
+  // ── Group G3 (audit#4): not-found view copy  retires the pack*
   // borrowing (build_group_router.dart errorBuilder + _UnknownProductView).
   // AR/EN byte-identical to packNoResults/packNavHome.
   String get groupNotFound =>
@@ -152,7 +152,7 @@ extension GroupStrings on AppStrings {
   // ── Group UX3b: localized inbox tiles (tile vocabulary + last-message
   // previews). Status/mode names mirror the server check constraints in
   // 20261003000006_group_chat_schema.sql (status: open/queued/active/closed;
-  // mode: ai/human) — groupChatStatus<Val>/groupChatMode<Val> per value.
+  // mode: ai/human)  groupChatStatus<Val>/groupChatMode<Val> per value.
   String get groupChatUntitled =>
       isAr ? 'محادثة بدون عنوان' : 'Untitled conversation';
   String get groupChatNoMessages => isAr ? 'لا رسائل بعد' : 'No messages yet';
@@ -163,7 +163,7 @@ extension GroupStrings on AppStrings {
   String get groupChatModeAi => isAr ? 'آلي' : 'AI';
   String get groupChatModeHuman => isAr ? 'بشري' : 'Human';
 
-  // ── NOTIF 2B-0 (2026-10-06): notification center — mirrors the shop
+  // ── NOTIF 2B-0 (2026-10-06): notification center  mirrors the shop
   // wording (group voice). AppBar title + empty state + mark-all CTA;
   // the chat_message row title is group's own producer type.
   String get groupNotifications => isAr ? 'الإشعارات' : 'Notifications';
@@ -187,18 +187,18 @@ extension GroupStrings on AppStrings {
           ),
           (
             'كل الشركات معاك',
-            'شركات عاملة كتيرة — منظومة واحدة بتتحرك كواحد.',
+            'شركات عاملة كتيرة  منظومة واحدة بتتحرك كواحد.',
           ),
         ]
       : const [
           (
             'The Adawy ecosystem',
-            'Brand, packaging, print, marketing — one place.',
+            'Brand, packaging, print, marketing  one place.',
           ),
           ('Team chat', "Reach any company's team and follow tasks from your phone."),
           (
             'Every company with you',
-            'Many working companies — one ecosystem moving as one.',
+            'Many working companies  one ecosystem moving as one.',
           ),
         ];
 }

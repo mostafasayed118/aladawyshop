@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:group_app/features/home/presentation/widgets/timeline_section.dart';
 
-/// G2 gate: the timeline explode factor must ALWAYS clamp to 0..1 — no
+/// G2 gate: the timeline explode factor must ALWAYS clamp to 0..1  no
 /// scroll position, no viewport size may push it out of range (the
 /// laminate-exploder lesson: sized/clamped so no frame can overflow).
 void main() {

@@ -23,7 +23,7 @@ class CatalogCubit extends Cubit<CatalogState> {
   final ProductRepository repo;
 
   /// CATALOG-UX round 2: persists the sort choice per device (null = the
-  /// store is absent — widget tests / plugin-less envs — and the sort is
+  /// store is absent  widget tests / plugin-less envs  and the sort is
   /// session-only; fail-closed, never blocking).
   final CatalogSortStore? sortStore;
 
@@ -61,7 +61,7 @@ class CatalogCubit extends Cubit<CatalogState> {
   /// cubit (was `sl<ProductRepository>().all()` in the page).
   Future<List<Product>> allProducts() => repo.all();
 
-  /// CATALOG-UX round 2: same-category siblings for the detail page — the
+  /// CATALOG-UX round 2: same-category siblings for the detail page  the
   /// loaded shelf when present (instant), a repo hit on the deep-link path
   /// (the cubit may never have loaded). Current row excluded, capped for
   /// the horizontal row.
@@ -75,7 +75,7 @@ class CatalogCubit extends Cubit<CatalogState> {
         .toList();
   }
 
-  /// CATALOG-UX round 2: per-category counts for the filter chips — data
+  /// CATALOG-UX round 2: per-category counts for the filter chips  data
   /// derived from the loaded rows, no extra query.
   Map<String, int> get categoryCounts {
     final counts = <String, int>{};
@@ -110,14 +110,14 @@ class CatalogCubit extends Cubit<CatalogState> {
       final category = prev.category.isNotEmpty
           ? prev.category
           : (savedCat != null && cats.contains(savedCat) ? savedCat : '');
-      // CATALOG-UX round 2: search folds Arabic variants — 'اكياس' (no
+      // CATALOG-UX round 2: search folds Arabic variants  'اكياس' (no
       // hamza) matches 'أكياس', diacritics never hide a row. The query is
       // normalized once per pass, not per row.
       final text = prev.query.trim();
       final needle = normalizeSearchText(text);
       final visible = _all.where((p) {
         // Round 8: filter by the RESOLVED category (seeded this pass), not
-        // the previous state's — a persisted seed must shape the shelf too.
+        // the previous state's  a persisted seed must shape the shelf too.
         if (category.isNotEmpty && p.category != category) {
           return false;
         }
@@ -160,10 +160,10 @@ class CatalogCubit extends Cubit<CatalogState> {
     );
   }
 
-  // 6.6: one emit per action — the old copy-then-apply emitted twice per
+  // 6.6: one emit per action  the old copy-then-apply emitted twice per
   // keystroke and rebuilt the whole CustomScrollView + 53 images per char.
   /// CATALOG-UX round 8: the category pick persists per device (fire-and-
-  /// forget, same as the sort) — the filtered shelf survives restarts.
+  /// forget, same as the sort)  the filtered shelf survives restarts.
   void pickCategory(String c) {
     _categoryTouched = true;
     _apply(category: c);
@@ -171,7 +171,7 @@ class CatalogCubit extends Cubit<CatalogState> {
   }
 
   /// CATALOG-UX round 4: the tier choice persists per device (fire-and-
-  /// forget, same as the sort) — the worker's wholesale mode survives
+  /// forget, same as the sort)  the worker's wholesale mode survives
   /// restarts; an in-session toggle still wins on the next load.
   void toggleWholesale(bool v) {
     _tierTouched = true;
@@ -181,7 +181,7 @@ class CatalogCubit extends Cubit<CatalogState> {
 
   void search(String q) => _apply(query: q);
 
-  /// CATALOG-UX: sort change — a local recompute that resets paging (a new
+  /// CATALOG-UX: sort change  a local recompute that resets paging (a new
   /// order is a new shelf, page 1 again) and persists the choice per device
   /// (fire-and-forget; a dead store never blocks the UI).
   void setSort(CatalogSort s) {
@@ -208,7 +208,7 @@ class CatalogCubit extends Cubit<CatalogState> {
       }
       return true;
     }).toList();
-    // PAGING: a new filter is a new shelf — restart the infinite scroll on
+    // PAGING: a new filter is a new shelf  restart the infinite scroll on
     // page 1 so the user isn't stranded mid-list with a shrunken result.
     emit(
       state.copyWith(

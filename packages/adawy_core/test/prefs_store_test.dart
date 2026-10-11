@@ -3,17 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// CORE-BOOTSTRAP B1: SharedPrefsStore mirrors the 4 shop stores' fail-closed
-/// shape — core owns the pattern, CALLERS own the keys.
+/// shape  core owns the pattern, CALLERS own the keys.
 ///
 /// ORDER MATTERS: the fail-closed tests must run BEFORE any
-/// `setMockInitialValues` call — the mock swaps the global platform instance
+/// `setMockInitialValues` call  the mock swaps the global platform instance
 /// for the rest of the process, and this suite does not un-swap it.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('fail-closed read: no prefs plugin -> null, never throws', () async {
     // No setMockInitialValues -> the channel is unmocked and the underlying
-    // platform call fails — exactly the shop stores' "no prefs plugin"
+    // platform call fails  exactly the shop stores' "no prefs plugin"
     // scenario. The store must degrade to session-only, not crash.
     final store = SharedPrefsStore.ofString('adawy_test.failclosed');
     expect(await store.read(), isNull);

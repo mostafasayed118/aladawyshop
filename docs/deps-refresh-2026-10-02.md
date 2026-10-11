@@ -1,9 +1,9 @@
-# TASK DEPS-REFRESH — Full dependency refresh (2026-10-02)
+# TASK DEPS-REFRESH  Full dependency refresh (2026-10-02)
 
 Goal: newest resolvable everything. One tracked task, 6 commits, **NO PUSH** (PM window pending).
-Foreign interleaved commit on master during the session: `3887e18` (supabase RLS revoke, parallel session) — not part of this task, untouched.
+Foreign interleaved commit on master during the session: `3887e18` (supabase RLS revoke, parallel session)  not part of this task, untouched.
 
-## Phase 0 — Baseline
+## Phase 0  Baseline
 
 ```
 Flutter 3.47.5 • channel stable
@@ -15,15 +15,15 @@ Baseline `flutter pub outdated`: 23 packages had newer versions incompatible wit
 4 constrained below a resolvable version (the 4 majors); `jni_flutter 1.0.4 (retracted)` flagged.
 Raw captures: `phase0_flutter_version.txt`, `phase0_pub_outdated_baseline.txt` (session temp).
 
-**Known landmines — verified NOT regressed:**
-- `workmanager`: **absent from lock** (banned forever — Windows Kotlin-cache crash).
-- `excel`: **absent from lock** (xlsx stays archived — xml<7 vs pdf xml^7 unresolvable).
+**Known landmines  verified NOT regressed:**
+- `workmanager`: **absent from lock** (banned forever  Windows Kotlin-cache crash).
+- `excel`: **absent from lock** (xlsx stays archived  xml<7 vs pdf xml^7 unresolvable).
 - SDK Flutter 3.47.5 / Dart 3.13.4; `adawy_auth` member constraint `flutter: ">=3.44.0"` untouched.
-- §4.2 proven pins (go_router 18.0.2, pdf 3.13.1, printing 5.15.1) untouched — all are still pub-latest.
+- §4.2 proven pins (go_router 18.0.2, pdf 3.13.1, printing 5.15.1) untouched  all are still pub-latest.
 
-## Phase 1 — minors/patch (commit `441a4ad`)
+## Phase 1  minors/patch (commit `441a4ad`)
 
-`flutter pub upgrade` — 14 deps moved (3 of them transitive MAJORS that were constraint-unblocked):
+`flutter pub upgrade`  14 deps moved (3 of them transitive MAJORS that were constraint-unblocked):
 
 | Package | old → new | Note |
 |---|---|---|
@@ -44,15 +44,15 @@ Raw captures: `phase0_flutter_version.txt`, `phase0_pub_outdated_baseline.txt` (
 
 Gates: `melos run analyze` 0 issues ×5 packages; `melos run test` SUCCESS (all suites).
 
-## Phase 2 — majors, one at a time
+## Phase 2  majors, one at a time
 
 | Package | old → new | Commit | Fallout |
 |---|---|---|---|
-| pinput | 6.0.2 → **7.0.0** | `8871937` | ZERO — analyze 0 + auth 24/24 + full gates; no API migration needed |
-| melos | 7.8.2 → **8.9.0** | `d6d843c` | NONE — scripts (analyze/test/codegen) verified unchanged on 8; global activation bump-locked to 8.9.0 (§4.2 rule). Side effect: melos 8.9.0's own `platform` constraint excludes 3.2.0 → lock holds platform 3.1.6 (documented in §4.2) |
-| pin comments | — | `6d6f0cf` | AGENTS.md §4.2 + §5 (melos 8.9.0), adawy_auth yaml (pinput bump note) |
+| pinput | 6.0.2 → **7.0.0** | `8871937` | ZERO  analyze 0 + auth 24/24 + full gates; no API migration needed |
+| melos | 7.8.2 → **8.9.0** | `d6d843c` | NONE  scripts (analyze/test/codegen) verified unchanged on 8; global activation bump-locked to 8.9.0 (§4.2 rule). Side effect: melos 8.9.0's own `platform` constraint excludes 3.2.0 → lock holds platform 3.1.6 (documented in §4.2) |
+| pin comments |  | `6d6f0cf` | AGENTS.md §4.2 + §5 (melos 8.9.0), adawy_auth yaml (pinput bump note) |
 
-**Already pub-latest — zero action needed** (absent from `pub outdated` entirely):
+**Already pub-latest  zero action needed** (absent from `pub outdated` entirely):
 go_router 18.0.2, pdf 3.13.1, printing 5.15.1, dio 5.11.1, drift/drift_dev 2.35.1, build_runner 2.16.1,
 flutter_bloc 9.1.1, equatable 3.0.0, flutter_animate 4.5.2, google_fonts 9.0.0, device_preview 3.0.0,
 local_auth 3.0.2, dartz 0.10.1, get_it, path_provider, sqlite3 3.7.0, flutter_secure_storage.
@@ -65,10 +65,10 @@ local_auth 3.0.2, dartz 0.10.1, get_it, path_provider, sqlite3 3.7.0, flutter_se
 | xml | 7.0.1 | 7.1.0 | held by pdf 3.13.1 + vector_graphics_compiler 1.3.0 (both latest) |
 | cross_file | 0.3.5+5 | 0.4.0 | held by share_plus 13.3.1 + share_plus_platform_interface 7.2.0 (both latest) |
 | platform | 3.1.6 | 3.2.0 | melos 8.9.0's constraint excludes 3.2.0 (tooling chain) |
-| material_color_utilities | 0.13.0 | 0.13.1 | pinned by the Flutter SDK itself — needs SDK upgrade (separate PM decision) |
-| test_api | 0.7.12 | 0.7.14 | pinned by the Flutter SDK itself — needs SDK upgrade |
+| material_color_utilities | 0.13.0 | 0.13.1 | pinned by the Flutter SDK itself  needs SDK upgrade (separate PM decision) |
+| test_api | 0.7.12 | 0.7.14 | pinned by the Flutter SDK itself  needs SDK upgrade |
 
-## Phase 3 — retracted eviction (commit `e11ed66`)
+## Phase 3  retracted eviction (commit `e11ed66`)
 
 - Parent identified: **path_provider_android 2.3.1** (pub-latest) depends on jni_flutter and demands
   `>=1.0.4`; 1.0.4 is RETRACTED, 1.0.3 is the newest good release → the solver alone cannot leave 1.0.4
@@ -85,21 +85,21 @@ melos 8.9.0 unblocked its own tooling chain: `cli_util 0.5.2 → 0.6.0`, `pub_up
 ## DoD verification
 
 1. **Final `flutter pub outdated`:** direct deps all up-to-date; dev deps all up-to-date;
-   **ZERO upgradable within constraints** — every remaining row is constraint-held (Upgradable == Current),
+   **ZERO upgradable within constraints**  every remaining row is constraint-held (Upgradable == Current),
    all listed in the KEEP table above with reasons.
-2. **Analyze:** `melos run analyze` — "No issues found!" ×7 packages (adawy_core, adawy_l10n, adawy_auth,
+2. **Analyze:** `melos run analyze`  "No issues found!" ×7 packages (adawy_core, adawy_l10n, adawy_auth,
    adawy_ui, group_app, pack_app, shop_app), re-run green after every phase.
-3. **Tests:** `melos run test` SUCCESS after every phase — final per-suite:
+3. **Tests:** `melos run test` SUCCESS after every phase  final per-suite:
    adawy_core 55, adawy_auth 24, adawy_ui 25, group_app 166, pack_app 150, shop_app 128 (total 548).
-4. **Codegen byte-identity:** `melos run codegen` after the analyzer-14 chain — 104 outputs rewritten,
+4. **Codegen byte-identity:** `melos run codegen` after the analyzer-14 chain  104 outputs rewritten,
    **zero .g.dart diff** (byte-identical). jni_flutter override cannot affect codegen (Android plugin transitive).
 5. **Landmines:** workmanager absent, excel absent, member `flutter: ">=3.44.0"` intact, §4.2 pins intact.
-6. **NO PUSH** — 6 task commits ahead of origin/master, PM review + push window pending:
+6. **NO PUSH**  6 task commits ahead of origin/master, PM review + push window pending:
    `441a4ad` → `8871937` → `d6d843c` → `6d6f0cf` → `e11ed66` → `7734ffa`.
 
 ## Follow-ups (not this task)
 
-- `dependency_overrides: jni_flutter` — remove when path_provider_android drops/loosens the constraint.
-- qr 4 / xml 7.1 / cross_file 0.4 — revisit when pdf / share_plus ship constraint-loosening releases.
-- material_color_utilities / test_api — ride the next SDK upgrade (PM decision).
-- platform 3.2.0 — rides the next melos release that loosens its constraint.
+- `dependency_overrides: jni_flutter`  remove when path_provider_android drops/loosens the constraint.
+- qr 4 / xml 7.1 / cross_file 0.4  revisit when pdf / share_plus ship constraint-loosening releases.
+- material_color_utilities / test_api  ride the next SDK upgrade (PM decision).
+- platform 3.2.0  rides the next melos release that loosens its constraint.

@@ -3,19 +3,19 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
-/// SENTRY-S1 — additive unit tests for the DSN-gated Sentry bootstrap
+/// SENTRY-S1  additive unit tests for the DSN-gated Sentry bootstrap
 /// (`adawyRunWithSentry`). Plain `test()` ONLY (the binding-slot lesson:
 /// `testWidgets` boots its binding first and holds the slot, so the helper's
 /// `SentryWidgetsFlutterBinding.ensureInitialized()` must run in plain
 /// `test()` where no other binding is installed).
 ///
 /// The real [SentryFlutter.init] touches platform channels and is NEVER run
-/// here — every test injects a fake through the helper's `initHook` seam and,
+/// here  every test injects a fake through the helper's `initHook` seam and,
 /// for the dsn-present case, replays the captured options callback against a
 /// locally constructed [SentryFlutterOptions] (constructor verified
 /// channel-free in sentry_flutter 10.0.0: pure flag sets).
 void main() {
-  // Syntactically valid, obviously fake — no secrets (house rule).
+  // Syntactically valid, obviously fake  no secrets (house rule).
   const fakeDsn = 'https://fakeKey@o0.ingest.sentry.io/0';
 
   test('empty dsn -> fail-closed: appRunner runs once, Sentry init NEVER called',

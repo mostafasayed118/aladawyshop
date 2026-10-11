@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Impeccable spacing / radius / elevation / motion tokens.
-/// Single source of truth — no magic numbers in pages.
+/// Single source of truth  no magic numbers in pages.
 class AppSpacing {
   static const double xs = 4;
   static const double sm = 8;
@@ -16,7 +16,7 @@ class AppSpacing {
   static const EdgeInsets pageLarge = EdgeInsets.all(20);
 }
 
-/// Corner-radius tokens — radii scale with the visual weight of surfaces.
+/// Corner-radius tokens  radii scale with the visual weight of surfaces.
 class AppRadius {
   static const double sm = 12;
   static const double md = 14;

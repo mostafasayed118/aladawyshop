@@ -136,7 +136,7 @@ void main() {
     expect(adapter.seen, isNull);
   });
 
-  // TASK 31: real batch wire impl — wire shape, per-row classification,
+  // TASK 31: real batch wire impl  wire shape, per-row classification,
   // batch-level statuses, never-throw guarantees.
   group('pushBatch wire (TASK 31)', batchSection);
 }
@@ -263,7 +263,7 @@ void batchSection() {
       );
     }
 
-    // Correlation BY KEY (response was shuffled) — verdicts assembled in
+    // Correlation BY KEY (response was shuffled)  verdicts assembled in
     // request order with the right server mapping.
     final v = outcome.rows;
     expect(v, hasLength(3));
@@ -310,7 +310,7 @@ void batchSection() {
           'error': 'missing_key',
           'retryable': false,
         },
-        // SHOP-CLOSE-LOOP (v14): coupon + delivery verdicts — the echoed
+        // SHOP-CLOSE-LOOP (v14): coupon + delivery verdicts  the echoed
         // code form and the bare/malformed form are BOTH final.
         {
           'key': rows[5].idempotencyKey,
@@ -406,7 +406,7 @@ void batchSection() {
       expect(
         r.retryable,
         isTrue,
-        reason: 'resending dedups — never silently ack',
+        reason: 'resending dedups  never silently ack',
       );
     }
   });
@@ -442,7 +442,7 @@ void batchSection() {
   test('batch-level network error → retryable', () async {
     final rows = await seedRows(2);
     // A plain exception from the socket layer: dio wraps it into a
-    // DioException (type=unknown, no HTTP status) — the transport must
+    // DioException (type=unknown, no HTTP status)  the transport must
     // classify it retryable and never throw.
     final network = await transportFor(
       ScriptedAdapter(StateError('connection reset mid-request')),
@@ -487,7 +487,7 @@ void batchSection() {
     final allBad = await transportFor(adapter2).pushBatch([bad]);
     expect(allBad.status, BatchPushStatus.ok);
     expect(allBad.rows.single.error, contains('bad payload_json'));
-    expect(adapter2.seen, isEmpty, reason: 'nothing sendable — no request');
+    expect(adapter2.seen, isEmpty, reason: 'nothing sendable  no request');
   });
 
   test('2xx with a non-array or unparseable body', () async {

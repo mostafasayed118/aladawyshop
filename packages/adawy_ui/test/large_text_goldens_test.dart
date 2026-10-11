@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// R3 c1 regression proof (TASK UI-KIT-R3, test session): the four widgets
 /// that received text-scaling resilience (pill maxLines+ellipsis, retry-row
 /// ConstrainedBox clamp, not-found + empty-state maxLines) must survive
-/// textScale 2.0 with ZERO overflow on a narrow surface — captured as
+/// textScale 2.0 with ZERO overflow on a narrow surface  captured as
 /// goldens so the truncation behavior is visually reviewed, not just
 /// exception-free.
 ///
@@ -70,7 +70,7 @@ void main() {
         host(
           tester,
           const AdawyErrorRetryRow(
-            message: 'No server connection — check your internet and try again',
+            message: 'No server connection  check your internet and try again',
             actionLabel: 'Retry',
             diagnosticCode: 'networkFallback',
           ),
@@ -110,7 +110,7 @@ void main() {
         host(
           tester,
           const AdawyEmptyState(
-            title: 'Nothing queued yet — start your first order below',
+            title: 'Nothing queued yet  start your first order below',
             actionLabel: 'Browse catalogue',
             onAction: _noop,
           ),
@@ -204,7 +204,7 @@ void main() {
 void _noop() {}
 
 /// Cross-OS pixel tolerance for goldens (GOLDEN-CI-FIX): goldens are authored
-/// on Windows while CI runs Linux — font rasterization differs, so
+/// on Windows while CI runs Linux  font rasterization differs, so
 /// byte-identical pixels were never achievable on CI. These goldens guard
 /// LAYOUT/overflow regressions, not pixel identity: failures above the 2%
 /// pixel-diff tolerance stay loud and print the actual diff rate.
@@ -226,7 +226,7 @@ class _TolerantGoldenComparator extends LocalFileComparator {
         'Golden "$golden" diff rate '
         '${(result.diffPercent * 100).toStringAsFixed(4)}% exceeds the '
         '${_maxDiffRate * 100}% cross-OS rasterization tolerance '
-        '(GOLDEN-CI-FIX) — layout regression, inspect the failure diff.\n'
+        '(GOLDEN-CI-FIX)  layout regression, inspect the failure diff.\n'
         '${await generateFailureOutput(result, golden, basedir)}';
     result.dispose();
     throw FlutterError(error);

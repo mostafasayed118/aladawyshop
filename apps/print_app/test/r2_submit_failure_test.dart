@@ -10,7 +10,7 @@ import 'package:print_app/shared/domain/print_models.dart';
 /// R2 wiring gate for the print builder's submit-failure surface: a
 /// failing repo leaves the localized error + the R2 retry button on the
 /// contact step (retry re-fires submit), while earlier steps keep the
-/// text-only failure — next() is what clears it.
+/// text-only failure  next() is what clears it.
 void main() {
   group('print R2 submit-failure surface', () {
     final str = AppStrings('ar');
@@ -27,7 +27,7 @@ void main() {
 
     Future<void> pumpBuilder(WidgetTester tester) async {
       useTallView(tester);
-      // The router hands the builder cubit whatever the sl carries — a
+      // The router hands the builder cubit whatever the sl carries  a
       // failing repo turns the mock submit into the R2 failure surface.
       sl.registerSingleton<PrintQuoteRepository>(_ScriptedPrintRepo());
       await tester.pumpWidget(const PrintApp());
@@ -97,7 +97,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         await tester.pump(const Duration(milliseconds: 100));
 
-        // The scripted repo succeeds on call 2 — the retry landed the quote.
+        // The scripted repo succeeds on call 2  the retry landed the quote.
         expect(find.text(str.printSuccessTitle), findsOneWidget);
         expect(find.textContaining('PT-'), findsOneWidget);
         expect((sl<PrintQuoteRepository>() as _ScriptedPrintRepo).calls, 2);
@@ -129,7 +129,7 @@ void main() {
   });
 }
 
-/// Fails the FIRST submit, then succeeds — proves the retry re-fires the
+/// Fails the FIRST submit, then succeeds  proves the retry re-fires the
 /// honest submit path (call counter rides along).
 class _ScriptedPrintRepo implements PrintQuoteRepository {
   int calls = 0;

@@ -14,12 +14,12 @@ import 'package:group_app/features/chat/data/realtime/chat_realtime_socket.dart'
 import 'package:group_app/features/chat/presentation/cubit/chat_session_controller.dart';
 
 /// G4-HARDEN: the realtime lifecycle cubit. The page State only sends
-/// intents — these tests pin the controller's contract: one intent → one
+/// intents  these tests pin the controller's contract: one intent → one
 /// service start (start-once), stop intent → one teardown, the
 /// PACK-GROUP-VERIFY race guards hold, and the state flags track the feeds.
 
 /// Recording socket: proves start-once at the REAL service level (repeated
-/// intents never re-subscribe — the service's own idempotency, driven by
+/// intents never re-subscribe  the service's own idempotency, driven by
 /// the controller's 1:1 delegation).
 class _RecordingSocket implements ChatRealtimeSocket {
   final List<String?> authTokens = [];

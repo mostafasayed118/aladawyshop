@@ -1,7 +1,7 @@
 import 'package:adawy_core/adawy_core.dart';
 
 /// ONBOARDING-S2c (2026-10-11): versioned seen-flag for the shop's
-/// cold-entry onboarding — app-owned key over core's [SharedPrefsStore]
+/// cold-entry onboarding  app-owned key over core's [SharedPrefsStore]
 /// (the catalog stores' thin-adapter pattern; key/type identity is app
 /// property, core never namespaces). `read()` fails closed (null on a
 /// fresh install OR a plugin-less environment); the boot decision treats

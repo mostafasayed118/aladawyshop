@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// LIVE RLS probe for the G4a chat schema — OFF by default so the normal
+/// LIVE RLS probe for the G4a chat schema  OFF by default so the normal
 /// suite (`melos run test`) never touches the cloud:
 ///
 ///   flutter test test/live_rls_probe_test.dart --dart-define=RUN_LIVE_RLS=true
@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 ///     --dart-define=TEST_PROBE_PASSWORD=...
 ///
 /// SEC-07 (mirrors shop push_live_test.dart): NEITHER the service_role key
-/// NOR the throwaway probe users' password lives in this file — the operator
+/// NOR the throwaway probe users' password lives in this file  the operator
 /// passes both via --dart-define (`supabase projects api-keys --project-ref
 /// luypziuvhstbqdrfdqkl` / dashboard). Probing users are throwaway
 /// (timestamped) and deleted in cleanup.
@@ -48,7 +48,7 @@ void main() {
   }
 
   // No committed URL/anon-key defaults (CORE-HARDEN C1 made them fail-closed
-  // repo-wide) — the probe is define-driven exactly like shop's live tests.
+  // repo-wide)  the probe is define-driven exactly like shop's live tests.
   const url = String.fromEnvironment('SUPABASE_URL');
   if (url.isEmpty) {
     throw StateError(
@@ -115,7 +115,7 @@ void main() {
 
       // Threads: B is a claimed human thread (staff message target), A is a
       // queued ai thread (claim + guard probes). Conversations have NO insert
-      // policy — service_role is the only client-side creator (G4b pattern).
+      // policy  service_role is the only client-side creator (G4b pattern).
       // Prefer=representation: PostgREST POSTs return an EMPTY body without
       // it, and we need the generated ids.
       final convA = await admin.post(
@@ -163,7 +163,7 @@ void main() {
 
       // ── 3. manager sees the queued pool ───────────────────────────────────
       // Scoped to this run's threads (the table may hold older probe debris
-      // — a plain length assert would break on re-runs).
+      //  a plain length assert would break on re-runs).
       final staffRows = await anon.get(
         '/rest/v1/conversations?customer_id=in.($custA,$custB)&select=id',
         options: Options(headers: {'Authorization': bearer(sJwt)}),
@@ -201,7 +201,7 @@ void main() {
           predicate((e) => e is DioException && e.response?.statusCode == 403),
         ),
       );
-      // 4c. no conversations UPDATE policy for customers — the PATCH is a
+      // 4c. no conversations UPDATE policy for customers  the PATCH is a
       // silent no-op (RLS using=false → 0 rows returned).
       final custPatch = await anon.patch(
         '/rest/v1/conversations?id=eq.$convAId',
@@ -336,7 +336,7 @@ void main() {
         reason: 'the fill trigger reads display_name from auth.users',
       );
 
-      // 6b. NOT on an unclaimed thread (conv-A is claimed — use custB's
+      // 6b. NOT on an unclaimed thread (conv-A is claimed  use custB's
       // thread minus self-assignment: post as staff on conv-A's sibling
       // state would pass; instead probe customer B cannot insert).
       await expectLater(
@@ -369,7 +369,7 @@ void main() {
       );
       expect(aSees.data, isEmpty);
 
-      // ── 7. no delete policies anywhere — LAST probe (destructive if RLS
+      // ── 7. no delete policies anywhere  LAST probe (destructive if RLS
       // were broken: it targets only this probe's rows, which cleanup
       // removes anyway). A blocked DELETE is a silent no-op: 200 + empty.
       for (final jwt in [aJwt, bJwt, sJwt]) {

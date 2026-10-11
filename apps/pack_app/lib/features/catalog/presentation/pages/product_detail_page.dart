@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../shared/data/mock_data.dart';
 import '../../../../shared/domain/pack_models.dart';
 
-/// Pushed detail screen for one catalogue format — hero image, spec rows,
+/// Pushed detail screen for one catalogue format  hero image, spec rows,
 /// the laminate explainer and a "get a quote" CTA into the builder tab.
 class ProductDetailPage extends StatelessWidget {
   final String slug;
@@ -17,7 +17,7 @@ class ProductDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final product = products.where((p) => p.slug == slug).firstOrNull;
     if (product == null) {
-      // TASK 34-S16 shape (shop): unknown slug was a bare '404' — localized
+      // TASK 34-S16 shape (shop): unknown slug was a bare '404'  localized
       // guidance now; the CTA pops when pushed, go('/home') covers the
       // deep-link case where the stack is empty.
       final str = context.str;
@@ -76,7 +76,7 @@ class _DetailBodyState extends State<_DetailBody> {
     return Scaffold(
       appBar: AdawyAppBar(title: product.name(locale)),
       // Sticky CTA on every window class (approved spec: desktop calls it
-      // out explicitly) — AdawyContentWidth caps it on ultra-wide so the
+      // out explicitly)  AdawyContentWidth caps it on ultra-wide so the
       // button never stretches across the screen.
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -145,7 +145,7 @@ class _DetailBodyState extends State<_DetailBody> {
       borderRadius: BorderRadius.circular(20),
       child: AspectRatio(
         aspectRatio: 1.6,
-        // R3: paired with the catalog ProductCard hero — same tag
+        // R3: paired with the catalog ProductCard hero  same tag
         // ('pack-product-<slug>') so the card image flies into place.
         child: Hero(
           tag: 'pack-product-${product.slug}',

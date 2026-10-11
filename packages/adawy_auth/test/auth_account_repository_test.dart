@@ -13,15 +13,15 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// SEAM DISCIPLINE: the account surface (`getUser`/`updateUser`/`passkeyList`
 /// /`passkeyRename`/`passkeyDelete`) are EXTENSION members
-/// (`SupabaseAccountApi`) — statically dispatched, so a [SupabaseAuthClient]
+/// (`SupabaseAccountApi`)  statically dispatched, so a [SupabaseAuthClient]
 /// subclass CANNOT override them (the passkey_repository_test trick only
 /// works for real class members). adawy_auth has no direct dio dependency,
 /// so the core adapter pattern is unavailable here too. The honest fake is a
 /// REAL client over a LOOPBACK [HttpServer] scripting responses per
-/// method+path and recording every request — the production Dio stack runs
+/// method+path and recording every request  the production Dio stack runs
 /// unmodified. Storage is the house in-memory fake. Self-contained file.
 
-/// In-memory storage — SecureStorageService needs a platform channel.
+/// In-memory storage  SecureStorageService needs a platform channel.
 class _Memory extends FlutterSecureStorage {
   final map = <String, String>{};
   @override
@@ -61,7 +61,7 @@ const _testConfig = AuthConfig(
   demoEmail: 'test@adawy.test', demoPassword: 'Test#1234', demoOtp: '654321',
 );
 
-/// Server error body marker — the mapping must never echo server text.
+/// Server error body marker  the mapping must never echo server text.
 const _marker = 'server-account-detail';
 class _RecordedRequest {
   final String method;
@@ -132,7 +132,7 @@ AuthRepository _repo(
   SecureStorageService store, {
   SupabaseAuthClient? backend,
   // bio = null → LocalAuthentication() default, constructed but never called
-  // (no channel touch — login_page_test.dart precedent).
+  // (no channel touch  login_page_test.dart precedent).
 }) => AuthRepository(store, _testConfig, null, backend, null);
 
 Future<(SecureStorageService, SupabaseAuthClient, _LoopbackGoTrue)>
@@ -162,7 +162,7 @@ AuthFailure _leftOf(Either<AuthFailure, Object?> r) =>
     r.fold((f) => f, (Object? _) => fail('expected Left'));
 
 void main() {
-  group('account wrappers — no-session guard (fail closed)', () {
+  group('account wrappers  no-session guard (fail closed)', () {
     test(
       'store.token() null → every wrapper Left(passkey_no_session) with its '
       'OWN failCode (fix: guard honors failCode); backend never called',
@@ -204,7 +204,7 @@ void main() {
         final f = _leftOf(await _repo(store, backend: backend).listPasskeys());
         expect(f.message, 'auth.passkey_no_session');
         // FIX (logout-revoke session): _accountCall's no-session guard now
-        // honors its failCode param — listPasskeys carries accountLoadFailed.
+        // honors its failCode param  listPasskeys carries accountLoadFailed.
         expect(f.code, AuthErrorCode.accountLoadFailed);
         expect(gotrue.requests, isEmpty);
       },
@@ -214,12 +214,12 @@ void main() {
       final store = SecureStorageService(_Memory());
       final f = _leftOf(await _repo(store).getUserAccount());
       expect(f.message, 'auth.passkey_no_session');
-      // Fix: the guard honors failCode — getUserAccount is load-flavored.
+      // Fix: the guard honors failCode  getUserAccount is load-flavored.
       expect(f.code, AuthErrorCode.accountLoadFailed);
     });
   });
 
-  group('account wrappers — happy paths (delegate with the stored token)', () {
+  group('account wrappers  happy paths (delegate with the stored token)', () {
     test(
       'getUserAccount → GET /auth/v1/user with Bearer token, maps the user',
       () async {
@@ -346,7 +346,7 @@ void main() {
       final r = await _repo(store, backend: backend).listPasskeys();
       r.fold(
         (f) => fail('expected Right: ${f.code}'),
-        // PasskeyInfo has no structural == — assert the mapped fields.
+        // PasskeyInfo has no structural ==  assert the mapped fields.
         (list) {
           expect(list, hasLength(1));
           expect(list.single.id, 'pk-1');
@@ -362,7 +362,7 @@ void main() {
     });
   });
 
-  group('account wrappers — empty-mutation guard (client-side)', () {
+  group('account wrappers  empty-mutation guard (client-side)', () {
     test('empty display name / password / rename → Left, backend never called', () async {
       final store = await _sessionStore('jwt-x');
       final (_, backend, gotrue) = await _backend({
@@ -384,7 +384,7 @@ void main() {
     });
   });
 
-  group('account wrappers — error mapping (stable tokens only)', () {
+  group('account wrappers  error mapping (stable tokens only)', () {
     test('backend load failure → Left account_load_failed / accountLoadFailed', () async {
       final store = await _sessionStore('jwt-e');
       final (_, backend, gotrue) = await _backend({
@@ -417,7 +417,7 @@ void main() {
     });
   });
 
-  group('signOutServer — best-effort token-in-hand server revoke', () {
+  group('signOutServer  best-effort token-in-hand server revoke', () {
     test(
       'real token → POST /auth/v1/logout carries the handed Bearer token '
       '(storage never touched)',
@@ -488,7 +488,7 @@ void main() {
         // Fire-and-forget flush proof: under runner load the revoke chain
         // may need several event-loop turns to land its HTTP call; poll on
         // the REAL clock (plain test, real async zone) until the request
-        // arrives, bounded by a 5s deadline. Expiry falls through — `.single`
+        // arrives, bounded by a 5s deadline. Expiry falls through  `.single`
         // then throws and a genuine contract break still fails loudly.
         final flushDeadline = DateTime.now().add(const Duration(seconds: 5));
         while (gotrue.requests.isEmpty &&
@@ -497,7 +497,7 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 10));
         }
         // FULL CONTRACT (fixed): the token was read BEFORE the clear and
-        // handed to the revoke — the server-side revoke now actually fires.
+        // handed to the revoke  the server-side revoke now actually fires.
         final req = gotrue.requests.single;
         expect(req.method, 'POST');
         expect(req.path, '/auth/v1/logout');

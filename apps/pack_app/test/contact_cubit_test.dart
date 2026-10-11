@@ -15,7 +15,7 @@ class FakeContactRepo implements ContactRepository {
 }
 
 /// Fake client for the remote-default error-mapping test: throws like a
-/// transport failure would — no Dio, no socket, zero live calls. Config is
+/// transport failure would  no Dio, no socket, zero live calls. Config is
 /// injected explicitly (fail-closed contract: stock test has no defines).
 class ThrowingContactClient extends PackContactApiClient {
   ThrowingContactClient()

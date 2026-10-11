@@ -2,12 +2,12 @@ import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// ONBOARDING-S2c — kit coverage for the shared cold-entry onboarding page.
+/// ONBOARDING-S2c  kit coverage for the shared cold-entry onboarding page.
 ///
 /// Harness discipline (splash_test house law): bounded pump steps ONLY —
 /// pumpAndSettle is forbidden near the flutter_animate effects. Every
 /// flutter_animate mount creates a zero-duration timer (Animate._restart);
-/// a pending one at teardown fails the test — so every widget-building pump
+/// a pending one at teardown fails the test  so every widget-building pump
 /// is followed by a positive-elapsed bounded flush (320 ms page animation +
 /// 550 ms one-shot effect settle). Locale is pinned EN explicitly (chrome
 /// labels 'Skip' / 'Next' / 'Get started').
@@ -133,7 +133,7 @@ void main() {
     },
   );
 
-  /// X-scale of the arrow's NEAREST Transform ancestor — the CTA's
+  /// X-scale of the arrow's NEAREST Transform ancestor  the CTA's
   /// Transform.flip wraps the Icon directly, so this reads exactly the
   /// affordance flip (framework adds unrelated Transforms elsewhere, so a
   /// tree-wide predicate is ambiguous).

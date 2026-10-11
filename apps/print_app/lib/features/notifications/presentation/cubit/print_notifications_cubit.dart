@@ -11,7 +11,7 @@ export 'print_notifications_state.dart';
 /// NOTIF 2B-3: drives the live-read admin inbox. No cache watches, no
 /// realtime feed (pack's 2B-2 architecture, PM-ruled for print too) —
 /// [load] runs on open, pull-to-refresh re-runs it, and [markRead] is the
-/// PESSIMISTIC receipt (RPC first, local flag flip on success — shop's
+/// PESSIMISTIC receipt (RPC first, local flag flip on success  shop's
 /// repository shape, but the state lives HERE, no Drift).
 class PrintNotificationsCubit extends Cubit<PrintNotificationsState> {
   final PrintNotificationsRepository repository;

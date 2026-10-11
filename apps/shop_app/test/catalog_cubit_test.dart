@@ -47,7 +47,7 @@ void main() {
     expect(cubit.state.shownCount, 40);
     cubit.loadMore();
     expect(cubit.state.shownCount, demoSeedProductCount);
-    // At the end the trigger may fire again (short last page) — no-op.
+    // At the end the trigger may fire again (short last page)  no-op.
     cubit.loadMore();
     expect(cubit.state.shownCount, demoSeedProductCount);
   });

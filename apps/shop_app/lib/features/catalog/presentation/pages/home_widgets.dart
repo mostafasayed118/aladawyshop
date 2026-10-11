@@ -1,17 +1,17 @@
 part of 'home_page.dart';
 
-// SHOP-F3 private widgets of the marketing home — zero public surface.
+// SHOP-F3 private widgets of the marketing home  zero public surface.
 // Part file per the §4.8 file-length cap: home_page.dart with everything
 // inline would exceed the 500-line target (the page carries 7 bands); the
 // marquee + the two cell types move here unchanged in behavior.
 
 /// §10 hero marquee: linear, endless, 46 s per run (ShopMotion.marqueeRun);
-/// always-left in BOTH locales — the strip is image-only, so forcing LTR
+/// always-left in BOTH locales  the strip is image-only, so forcing LTR
 /// directionality keeps the motion leftward under RTL without mirroring
 /// artifacts. STOPPED under reduced-motion (final state = a static strip,
-/// mid-session toggle honored — pack PartnersMarquee precedent).
+/// mid-session toggle honored  pack PartnersMarquee precedent).
 ///
-/// TEST-ZONE: the driver repeats FOREVER — `pumpAndSettle` never settles
+/// TEST-ZONE: the driver repeats FOREVER  `pumpAndSettle` never settles
 /// while this widget is mounted. Page tests (the throwaway probe) use
 /// bounded pump steps only.
 class _HeroMarquee extends StatefulWidget {
@@ -55,7 +55,7 @@ class _HeroMarqueeState extends State<_HeroMarquee>
 
   /// fraction(elapsed/46s) × one-copy-width. The copy width is MEASURED
   /// (total extent = 2 copies − the trailing separator), never derived from
-  /// maxScrollExtent/2 — the latter embeds the viewport width and breaks
+  /// maxScrollExtent/2  the latter embeds the viewport width and breaks
   /// the seam. jumpTo clamps safely while dimensions settle.
   void _tick() {
     if (!_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
@@ -87,7 +87,7 @@ class _HeroMarqueeState extends State<_HeroMarquee>
         child: ListView.separated(
           controller: _scroll,
           scrollDirection: Axis.horizontal,
-          // Auto-driven strip — manual drags would fight the per-tick jump.
+          // Auto-driven strip  manual drags would fight the per-tick jump.
           physics: const NeverScrollableScrollPhysics(),
           itemCount: tiles.length,
           separatorBuilder: (_, _) =>
@@ -122,9 +122,9 @@ class _HeroMarqueeState extends State<_HeroMarquee>
   }
 }
 
-/// The bestseller rail cell — the IDENTITY card's visual anatomy, HEROLESS
+/// The bestseller rail cell  the IDENTITY card's visual anatomy, HEROLESS
 /// (W4B2 lesson: per-cell Heroes break the hero-tag pin; the related-shelf
-/// precedent builds local cells instead — the identity ProductCard carries
+/// precedent builds local cells instead  the identity ProductCard carries
 /// an unconditional Hero and lives outside this session's ownership).
 /// Anatomy (§8): square photo on surfaceRaised, body padding 16, name
 /// (15/600) + bare mono code, mono formatMoney price + EGP/unit micro.
@@ -268,7 +268,7 @@ class _RailCell extends StatelessWidget {
 
 /// A category-grid cell (§8 category card): 4:3 photo on top, 24 padding,
 /// title-style name with the mono count at the end, then 'View all →'.
-/// Per-category summary copy is NOT in this session's l10n grant — the card
+/// Per-category summary copy is NOT in this session's l10n grant  the card
 /// ships without it (disclosed). Hairline §7.2 grid membership: the cell
 /// draws its end + bottom borders; [topRule]/[startRule] carry the grid's
 /// own top/start rules on the edge-most cells (identityStartRule precedent).
@@ -345,7 +345,7 @@ class _CategoryCell extends StatelessWidget {
                             str.categoryLabel(category),
                             style: TextStyle(
                               fontFamily: bodyFamily,
-                              // §8: title-style name — the page's type.title
+                              // §8: title-style name  the page's type.title
                               // at cell scale reads oversized; the handoff
                               // "title style" resolves to the display family
                               // at 700 (kept fluid via ShopType.title).

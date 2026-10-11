@@ -11,8 +11,8 @@ import 'package:pack_app/injection.dart';
 /// test automatically; every screen is pumped at a phone-sized surface.
 ///
 /// APP-CONFIG-MIGRATE M2: the cubit default is the LIVE remote composition
-/// (fail-closed since CORE-HARDEN C1 — a bare ContactCubit() throws without
-/// dart-defines). The router prefers a registered ContactRepository — seed
+/// (fail-closed since CORE-HARDEN C1  a bare ContactCubit() throws without
+/// dart-defines). The router prefers a registered ContactRepository  seed
 /// the mock so the sweep stays offline (contact_screen_test.dart pattern).
 void main() {
   setUp(() {
@@ -20,8 +20,8 @@ void main() {
   });
   tearDown(sl.reset);
 
-  // Never pumpAndSettle — the partner marquee ticker repeats forever.
-  // AdawyBottomNav renders the label only on the ACTIVE capsule — tap by
+  // Never pumpAndSettle  the partner marquee ticker repeats forever.
+  // AdawyBottomNav renders the label only on the ACTIVE capsule  tap by
   // the destination's icon (either state) instead.
   Future<void> sweepTabs(WidgetTester tester) async {
     for (final tab in [

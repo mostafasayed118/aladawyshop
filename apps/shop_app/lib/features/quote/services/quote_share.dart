@@ -10,12 +10,12 @@ import 'package:shop_app/features/quote/services/quote_pdf.dart';
 
 Future<ByteData>? _amiriFontCache;
 
-/// The bundled Amiri TTF (OFL — see assets/fonts/OFL-Amiri.txt), loaded once.
+/// The bundled Amiri TTF (OFL  see assets/fonts/OFL-Amiri.txt), loaded once.
 Future<ByteData> amiriFont() =>
     _amiriFontCache ??= rootBundle.load('assets/fonts/Amiri-Regular.ttf');
 
 /// CATALOG-UX round 7: builds the printable PDF from STORED snapshots
-/// (prices move, receipts don't) — shared by the receipt page and the
+/// (prices move, receipts don't)  shared by the receipt page and the
 /// history-row share. Null = build failure; callers stay silent (receipt
 /// convention).
 Future<Uint8List?> buildQuotePdfFromSnapshot({
@@ -53,7 +53,7 @@ Future<Uint8List?> buildQuotePdfFromSnapshot({
   }
 }
 
-/// share_plus v13 needs a real file on disk (cart-page lesson) — bytes go
+/// share_plus v13 needs a real file on disk (cart-page lesson)  bytes go
 /// to the temp dir first; the cover text rides along. An unavailable share
 /// sheet returns FALSE (the caller surfaces `pdfShareFail`) rather than a
 /// dead-end error.
@@ -71,7 +71,7 @@ Future<bool> shareQuotePdfFile(Uint8List bytes, String coverText) async {
     );
     return true;
   } catch (_) {
-    // Share sheet unavailable — caller decides the feedback.
+    // Share sheet unavailable  caller decides the feedback.
     return false;
   }
 }

@@ -20,7 +20,7 @@ import 'supabase_auth_client.dart';
 /// downstream interceptor sees a request the gateway will accept. Omit it for
 /// non-Supabase backends.
 ///
-/// Architectural rule: POST/push has NO dio-level retry — the sync outbox
+/// Architectural rule: POST/push has NO dio-level retry  the sync outbox
 /// state machine (sync-design.md §7) owns push retries with idempotency keys.
 /// Two retry layers would multiply backoff waits instead of adding safety.
 class DioFactory {
@@ -34,8 +34,8 @@ class DioFactory {
     String? baseUrl,
     String? apiKey,
     // AUTH-CYCLE G2 (2026-10-08): the refresh client must wrap THIS dio (the
-    // retried request re-runs the full chain — apikey/company headers must be
-    // re-applied), and THIS dio does not exist until the factory runs — hence
+    // retried request re-runs the full chain  apikey/company headers must be
+    // re-applied), and THIS dio does not exist until the factory runs  hence
     // a builder called inside create, not a pre-built client param. Null =
     // the interceptor's refresh path stays absent (401 behaves as before).
     SupabaseAuthClient? Function(Dio dio)? authClientBuilder,

@@ -9,7 +9,7 @@ import 'package:shop_app/features/notifications/data/notifications_transport.dar
 /// NOTIF N-DATA repository gates: the server→cache sync mirrors rows
 /// (newest first, unread counting), failures are SILENT no-ops (the cache
 /// keeps its rows; the next refresh retries), and the read receipt is
-/// PESSIMISTIC — the RPC runs first, the local stamp lands only on success.
+/// PESSIMISTIC  the RPC runs first, the local stamp lands only on success.
 void main() {
   late AppDatabase db;
   late FakeNotificationsTransport transport;
@@ -67,7 +67,7 @@ void main() {
     expect(await db.select(db.notifications).get(), isEmpty);
   });
 
-  test('syncFromServer swallows transport failures — cache keeps its rows', () async {
+  test('syncFromServer swallows transport failures  cache keeps its rows', () async {
     final cache = NotificationsCache(db);
     transport.rows = [serverRow('n1')];
     final r = repo();
@@ -96,7 +96,7 @@ void main() {
     expect(transport.lastMarkReadIds, ['n1', 'n2']);
     final unread = await cache.watchUnreadCount().first;
     expect(unread, 0);
-    // n2 was already read — its receipt is untouched (unread-only update).
+    // n2 was already read  its receipt is untouched (unread-only update).
     final rows = await db.select(db.notifications).get();
     expect(rows.firstWhere((e) => e.id == 'n2').readAt, 1500);
     expect(rows.firstWhere((e) => e.id == 'n1').readAt, isNotNull);
@@ -149,7 +149,7 @@ class FakeNotificationsTransport implements NotificationsTransport {  List<Map<S
   }
 }
 
-/// Shared server-row builder (snake_case PostgREST shape) — also imported by
+/// Shared server-row builder (snake_case PostgREST shape)  also imported by
 /// notifications_cubit_test.dart so both suites parse the SAME wire shape.
 Map<String, dynamic> serverRowForTest(
   String id, {

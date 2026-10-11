@@ -15,7 +15,7 @@ class AuthCubit extends Cubit<AuthState> {
   final AuthRepository repo;
   final SecureStorageService store;
 
-  /// AUTH-CYCLE G1: the boot seed is `restoring: true` — the router (next
+  /// AUTH-CYCLE G1: the boot seed is `restoring: true`  the router (next
   /// task) holds redirects until [restore] decides. `const AuthState()`
   /// (restoring: false) stays the FINAL signed-out state: logout emits it.
   AuthCubit(this.repo, this.store) : super(const AuthState(restoring: true));
@@ -23,12 +23,12 @@ class AuthCubit extends Cubit<AuthState> {
   /// AUTH-CYCLE G1 boot restore: called ONCE at app boot (fire-and-forget —
   /// the cubit is emitted-to, not awaited). ONLY a real Supabase session
   /// (`isSupabaseSession` + a non-empty token) emits `authenticated` with the
-  /// SAME shape the passkey success emits (message/code null) — demo-gate
-  /// sessions are per-boot flows, never restored. Anything else — including
-  /// a THROWN storage read (tests / no platform channels) — emits the
+  /// SAME shape the passkey success emits (message/code null)  demo-gate
+  /// sessions are per-boot flows, never restored. Anything else  including
+  /// a THROWN storage read (tests / no platform channels)  emits the
   /// signed-out initial state: fail closed. `restoring` flips false in BOTH
   /// endings, and the binding lesson (8a90898) holds: every read here is
-  /// awaited into a local BEFORE the emit — no re-read races a mutation.
+  /// awaited into a local BEFORE the emit  no re-read races a mutation.
   Future<void> restore() async {
     try {
       final isReal = await store.isSupabaseSession();
@@ -51,7 +51,7 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> login(String email, String pass) async {
-    // Loading RETAINS stale diagnostics by design — pages render them only
+    // Loading RETAINS stale diagnostics by design  pages render them only
     // under AuthStatus.error, and the fold below overwrites or clears.
     emit(state.copyWith(status: AuthStatus.loading));
     final r = await repo.login(email, pass);
@@ -110,7 +110,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> savePattern(List<int> p) async {
     if (p.length < 4) {
-      // D3: was hardcoded Arabic — now a stable code the page localizes.
+      // D3: was hardcoded Arabic  now a stable code the page localizes.
       emit(
         state.copyWith(
           status: AuthStatus.error,
@@ -143,7 +143,7 @@ class AuthCubit extends Cubit<AuthState> {
         ),
       );
     } else {
-      // D4: was a hardcoded bilingual literal — now a stable code.
+      // D4: was a hardcoded bilingual literal  now a stable code.
       emit(
         state.copyWith(
           status: AuthStatus.error,
@@ -153,7 +153,7 @@ class AuthCubit extends Cubit<AuthState> {
       );
       // Re-arm to patternRequired RETAINS the error diagnostics (preserve
       // default). The old bare copyWith wiped them here as a SIDE EFFECT,
-      // not intent — pages render diagnostics only under AuthStatus.error.
+      // not intent  pages render diagnostics only under AuthStatus.error.
       emit(state.copyWith(status: AuthStatus.patternRequired));
     }
   }
@@ -162,7 +162,7 @@ class AuthCubit extends Cubit<AuthState> {
     final can = await repo.canUseBiometrics();
     if (!can) {
       await store.setBio(false);
-      // P3: the whole gate passed — persist the held session BEFORE the
+      // P3: the whole gate passed  persist the held session BEFORE the
       // authenticated emit (token on disk before the UI/sync layer moves).
       await repo.commitPendingSession();
       // Success transition: explicit clear (intended wipe).
@@ -176,7 +176,7 @@ class AuthCubit extends Cubit<AuthState> {
       return;
     }
     final r = await repo.authenticateWithBiometrics();
-    // CQ-05: await the fold — the right branch is async, and without await
+    // CQ-05: await the fold  the right branch is async, and without await
     // the authenticated emit raced the caller (flaky biometric tests).
     await r.fold(
       (f) async => emit(
@@ -188,7 +188,7 @@ class AuthCubit extends Cubit<AuthState> {
       ),
       (_) async {
         await store.setBio(true);
-        // P3: the whole gate passed — persist the held session BEFORE the
+        // P3: the whole gate passed  persist the held session BEFORE the
         // authenticated emit.
         await repo.commitPendingSession();
         // Success transition: explicit clear (intended wipe).
@@ -212,18 +212,18 @@ class AuthCubit extends Cubit<AuthState> {
         code: null,
       ),
     );
-    // P3: the whole gate passed — persist the held session. Fire-and-forget
+    // P3: the whole gate passed  persist the held session. Fire-and-forget
     // keeps skipBiometrics synchronous (frozen tests assert the emit
     // synchronously); the write completes within microtasks.
     unawaited(repo.commitPendingSession());
   }
 
   Future<void> logout() async {
-    // P3: an abandoned gate leaves NO token on disk — drop the held session
+    // P3: an abandoned gate leaves NO token on disk  drop the held session
     // with everything else.
     repo.discardPendingSession();
     // ACCOUNT-FULL fix: the token is read BEFORE the wipe and HANDED to the
-    // revoke — signOutServer never touches storage, so the racing clear can
+    // revoke  signOutServer never touches storage, so the racing clear can
     // no longer starve it. Still fire-and-forget: clear + emit stay
     // byte-identical and never blocked by the network.
     final token = await store.token();
@@ -234,7 +234,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   /// PASSKEY-AUTH: probes the device seam ONCE (LoginPage initState). The
   /// seam is optional-injected, so the support read wraps the same null-safe
-  /// expression the repository surface would — no seam (test/demo
+  /// expression the repository surface would  no seam (test/demo
   /// compositions) or a failed probe = unsupported, and the login page's
   /// passkey entry never renders (frozen harnesses see no new button).
   Future<void> checkPasskeySupport() async {
@@ -247,7 +247,7 @@ class AuthCubit extends Cubit<AuthState> {
   /// the session DIRECTLY (`saveSupabaseSession` + `setOtpVerified(true)` —
   /// the owner-ratified gate bypass: the WebAuthn ceremony performs the user
   /// verification), so success maps straight to [AuthStatus.authenticated]
-  /// with the intended wipe. A failure — including a user-cancelled
+  /// with the intended wipe. A failure  including a user-cancelled
   /// ceremony, deliberately mapped to [AuthErrorCode.passkeyCancelled] —
   /// is the existing error-state shape, localized by the page's authError
   /// mapping. Never a crash. [passkeyInFlight] gates the button in BOTH ends.

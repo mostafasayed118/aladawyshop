@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Coverage for the quote-submission seam's stable error codes
-/// (PRINT-BACKEND-SEAM). Pure mapper tests — the HTTP-level behavior
+/// (PRINT-BACKEND-SEAM). Pure mapper tests  the HTTP-level behavior
 /// (statuses, unwrapping) is contract-tested in print_app
 /// (print_api_client_test.dart) where the mock adapter dev-dep lives.
 void main() {
@@ -64,7 +64,7 @@ void main() {
     test(
       'status codes win over the exception type (429 via cancel-ish type)',
       () {
-        // A limiter 429 may arrive wrapped in a non-badResponse type — the
+        // A limiter 429 may arrive wrapped in a non-badResponse type  the
         // explicit status check must fire first.
         expect(
           edgeSubmitErrorCode(

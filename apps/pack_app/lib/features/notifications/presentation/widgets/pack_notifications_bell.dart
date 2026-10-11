@@ -7,9 +7,9 @@ import 'package:go_router/go_router.dart';
 
 import '../cubit/pack_notifications_cubit.dart';
 
-/// NOTIF 2B-2: the app-bar notifications bell — the shop bell's exact
+/// NOTIF 2B-2: the app-bar notifications bell  the shop bell's exact
 /// badge language (scheme.error pill, 99+ cap, PositionedDirectional over
-/// a Stack — mirrored locally; NO kit edits), scoped to the pack host.
+/// a Stack  mirrored locally; NO kit edits), scoped to the pack host.
 /// The bell shows ONLY the count badge; tap pushes the top-level
 /// /notifications center. Tooltip = packNotifications.
 ///
@@ -21,7 +21,7 @@ import '../cubit/pack_notifications_cubit.dart';
 /// restore/sign-in posture) or on any later About rebuild that re-fires
 /// initState.
 ///
-/// Rebuild-isolation: the [BlocBuilder] scopes to the bell only — the
+/// Rebuild-isolation: the [BlocBuilder] scopes to the bell only  the
 /// page around it never rebuilds on unread ticks (NAV N3 lesson).
 class PackNotificationsBell extends StatefulWidget {
   const PackNotificationsBell({super.key});

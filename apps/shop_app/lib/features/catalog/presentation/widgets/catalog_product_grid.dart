@@ -1,6 +1,6 @@
 part of '../pages/catalog_page.dart';
 
-/// SHOP-W4B1 identity gate — per-file read of the SAME dart-define as
+/// SHOP-W4B1 identity gate  per-file read of the SAME dart-define as
 /// app.dart's `shopIdentity` (must mirror its defaultValue).
 const bool _shopIdentity = bool.fromEnvironment(
   'SHOP_IDENTITY',
@@ -13,7 +13,7 @@ class _ProductGrid extends StatelessWidget {
   final List<Product> products;
   final PriceStrategy strategy;
 
-  /// The browsed tier — the card uses it to decide whether the wholesale
+  /// The browsed tier  the card uses it to decide whether the wholesale
   /// price hint is an advertisement (retail) or noise (wholesale mode).
   final bool wholesaleTier;
 
@@ -33,14 +33,14 @@ class _ProductGrid extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       sliver: SliverLayoutBuilder(
         builder: (_, constraints) {
-          // SHOP-W4B1 (identity): the §7.2 hairline grid — NO gaps, cells
+          // SHOP-W4B1 (identity): the §7.2 hairline grid  NO gaps, cells
           // touch and share 1 px lines. Every cell (card) draws its end+
           // bottom hairline; the grid's START rule is carried by the
           // start-most column's cells (identityStartRule) and the grid's
-          // bottom edge is the last row's own bottom border — interior
+          // bottom edge is the last row's own bottom border  interior
           // lines never double. The aspect drops 0.70 → 0.58 because the
           // identity card is taller (fixed square photo + 16-padded body);
-          // 0.58 is the AHEM-safe minimum — a tighter cell shrinks the
+          // 0.58 is the AHEM-safe minimum  a tighter cell shrinks the
           // square via the card's Expanded+Align photo slot, never
           // overflows. Flag OFF → today's 10/10/0.70, byte-identical.
           final delegate = adawyGridDelegate(
@@ -59,7 +59,7 @@ class _ProductGrid extends StatelessWidget {
             gridDelegate: delegate,
             delegate: SliverChildBuilderDelegate((ctx, idx) {
               final p = products[idx];
-              // 6.6: stagger capped at 10 — uncapped (idx*40ms) held the last
+              // 6.6: stagger capped at 10  uncapped (idx*40ms) held the last
               // card ~2s on 53 rows for no benefit.
               return ProductCard(
                     product: p,

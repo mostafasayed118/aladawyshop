@@ -2,7 +2,7 @@ import 'package:realtime_client/realtime_client.dart';
 
 /// Socket seam so the chat realtime wiring is testable without a live
 /// realtime server. Production impl = the standalone `realtime_client`
-/// package — deliberately NOT `supabase_flutter` (repo rule: the monorepo
+/// package  deliberately NOT `supabase_flutter` (repo rule: the monorepo
 /// carries no supabase_flutter anywhere).
 abstract class ChatRealtimeSocket {
   /// Publishes the caller's JWT to the socket + all joined channels
@@ -22,7 +22,7 @@ abstract class ChatRealtimeSocket {
   });
 
   /// INSERT + UPDATE events on public.conversations for the signed-in STAFF
-  /// member — deliberately UNFILTERED: the customer_id eq-filter used for
+  /// member  deliberately UNFILTERED: the customer_id eq-filter used for
   /// customers cannot express the staff predicate (queued OR assigned-to-me
   /// OR admin). Realtime enforces the same `conversations_read` RLS the
   /// REST API does, so an unfiltered subscription only ever delivers rows
@@ -135,7 +135,7 @@ class SupabaseRealtimeSocket implements ChatRealtimeSocket {
   ChatRealtimeSubscription subscribeStaffConversations({
     required void Function(Map<String, dynamic> newRow) onChange,
   }) {
-    // ONE channel carrying both event kinds — INSERT (a new queued thread)
+    // ONE channel carrying both event kinds  INSERT (a new queued thread)
     // and UPDATE (assign/close/mode flips). A single unsubscribe tears the
     // whole staff feed down.
     final channel = _client.channel(

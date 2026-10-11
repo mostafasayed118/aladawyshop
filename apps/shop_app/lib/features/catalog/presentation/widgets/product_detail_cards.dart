@@ -1,11 +1,11 @@
 part of '../pages/product_detail_page.dart';
 
 /// SHOP-TRIM-2: the price/related-shelf/bottom-bar half of the product
-/// detail library — moved verbatim from product_detail_widgets.dart under
+/// detail library  moved verbatim from product_detail_widgets.dart under
 /// the 500L cap (AGENTS.md §4 rule 8). Same part library: all classes stay
 /// private and no behavior changes.
 
-/// The two-tier price card — verbatim from the old builder's second
+/// The two-tier price card  verbatim from the old builder's second
 /// GlassCard (retail/wholesale rows, cheaper hint, savings, floor hint).
 class _DetailPriceCard extends StatelessWidget {
   final Product p;
@@ -61,7 +61,7 @@ class _DetailPriceCard extends StatelessWidget {
                 ),
               ),
           ],
-          // CATALOG-UX: the B2B order floor finally renders — only
+          // CATALOG-UX: the B2B order floor finally renders  only
           // when it actually constrains ("min order: 1 pc" on
           // every card is noise).
           if (p.minQty > 1 || p.qtyMultiple > 1) ...[
@@ -105,7 +105,7 @@ class _PriceRow extends StatelessWidget {
     // @2.0 AHEM). Direct Wrap children (quote_footer UXD1 precedent): the
     // run limit applies to each, and a non-fitting price drops to its own
     // full-width run instead of overflowing. Single-run rendering (scale
-    // 1.0) keeps label at start + price at end — pixel-identical.
+    // 1.0) keeps label at start + price at end  pixel-identical.
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -130,7 +130,7 @@ class _PriceRow extends StatelessWidget {
   }
 }
 
-/// CATALOG-UX round 2: the same-category shelf — verbatim from the old
+/// CATALOG-UX round 2: the same-category shelf  verbatim from the old
 /// builder's related FutureBuilder (horizontal 150px cells).
 class _RelatedShelf extends StatelessWidget {
   final Future<List<Product>> related;
@@ -233,7 +233,7 @@ class _RelatedShelf extends StatelessWidget {
   }
 }
 
-/// The pinned bottom add bar — verbatim from the old builder's
+/// The pinned bottom add bar  verbatim from the old builder's
 /// bottomNavigationBar (in-cart hint + stepper + CTA). Quantity math
 /// flows up to the owning State via callbacks.
 class _DetailBottomBar extends StatelessWidget {
@@ -274,7 +274,7 @@ class _DetailBottomBar extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // CATALOG-UX round 7: "already in the cart" hint — the
+            // CATALOG-UX round 7: "already in the cart" hint  the
             // worker sees the running total for THIS product before
             // adding more. Hidden entirely when it's not in the cart.
             BlocBuilder<CartCubit, CartState>(
@@ -344,7 +344,7 @@ class _DetailBottomBar extends StatelessWidget {
 // ── SHOP-W4B2: identity builder pieces (SHOP_IDENTITY=true only) ──────────
 
 /// SHOP-W4B2 identity text styles (mono = tabular LATIN digits; the body
-/// family swaps with the language) — all reading the surface ink roles.
+/// family swaps with the language)  all reading the surface ink roles.
 TextStyle _identityText(
   BuildContext context,
   ShopSurfaceColors c,
@@ -366,7 +366,7 @@ TextStyle _identityText(
   color: color ?? c.ink,
 );
 
-/// The §8 price line — mono figure + "EGP / unit" micro; shared: header,
+/// The §8 price line  mono figure + "EGP / unit" micro; shared: header,
 /// tier boxes, TOTAL row.
 Widget _identityPriceWrap(
   BuildContext context,
@@ -391,7 +391,7 @@ Widget _identityPriceWrap(
 }
 
 /// One §8 rule row: 12 px vertical padding, 1 px rule (top or bottom),
-/// label start / value end (Wrap — overflow-safe). TOTAL row + code row.
+/// label start / value end (Wrap  overflow-safe). TOTAL row + code row.
 Widget _identityRow(
   BuildContext context, {
   required String label,

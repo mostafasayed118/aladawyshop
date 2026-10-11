@@ -10,9 +10,9 @@ Object? _tryDecode(String body) {
   try {
     return jsonDecode(body);
   } catch (_) {
-    // Benign probe (string bodies are the exception, not the rule) — debug.
+    // Benign probe (string bodies are the exception, not the rule)  debug.
     AdawyLog.debug(
-      'code=sync.pull_body_not_json — string body undecodable; treated as '
+      'code=sync.pull_body_not_json  string body undecodable; treated as '
       'a non-list page',
       context: 'sync.pull',
     );
@@ -35,13 +35,13 @@ class PullException implements Exception {
 }
 
 /// Fetches one page of server records newer than the cursor.
-/// Implementations own NOTHING else — no merging, no cursors.
+/// Implementations own NOTHING else  no merging, no cursors.
 ///
 /// [sinceId] is the tie-breaker half of the cursor. `since` alone is not a
 /// unique sort key: a bulk seed or bulk update stamps many rows with the same
 /// `updated_at`, and an exclusive timestamp window would then skip the entire
 /// tied group on the next page. Transports that page on a genuinely unique key
-/// may ignore it — it defaults to the empty string, which sorts before every
+/// may ignore it  it defaults to the empty string, which sorts before every
 /// row id and therefore means "no tie-breaker yet".
 abstract class PullTransport {
   Future<PullPage> fetchPage({
@@ -59,7 +59,7 @@ abstract class PullTransport {
 /// POST (not GET) because Supabase exposes Postgres functions at
 /// `/rest/v1/rpc/<name>` and those take a JSON body. `X-Company-ID` still
 /// rides on the injected Dio's interceptors; the company also travels in the
-/// body so the function can filter server-side. Endpoint injected — never
+/// body so the function can filter server-side. Endpoint injected  never
 /// hardcoded here.
 class DioRpcPullTransport implements PullTransport {
   final Dio dio;
@@ -124,7 +124,7 @@ class DioRpcPullTransport implements PullTransport {
       throw const PullException('expected a JSON list page');
     } on DioException catch (e) {
       final status = e.response?.statusCode;
-      // AUDIT 2026-10-04b #3: the pull failure used to be invisible — the
+      // AUDIT 2026-10-04b #3: the pull failure used to be invisible  the
       // caller sees only PullException. Codes only; e.message can embed a
       // URL, which stays out of the log.
       AdawyLog.warning(
@@ -161,10 +161,10 @@ typedef PullApplier = Future<void> Function(List<Map<String, dynamic>> records);
 
 /// Paged since-pull: fetches until an empty page, applies each page, and
 /// advances `last_pull_at` to the page's max `server_updated_at` IN THE SAME
-/// transaction as the apply (sync-design.md §5) — a crash between pages
+/// transaction as the apply (sync-design.md §5)  a crash between pages
 /// resumes cleanly from the last committed cursor.
 ///
-/// Paging rule (T11 §10 fix — the old code double-skipped): every fetch goes
+/// Paging rule (T11 §10 fix  the old code double-skipped): every fetch goes
 /// out with `offset: 0` against the CURRENT cursor. `since` already scopes the
 /// server window (`ts > since`), so accumulating an offset on top of an
 /// advancing cursor skips records (proven by `sync_recovery_test`: record 500
@@ -181,7 +181,7 @@ typedef PullApplier = Future<void> Function(List<Map<String, dynamic>> records);
 ///
 /// A failed page throws [PullException] WITHOUT moving the cursor past the
 /// last committed page. [maxPages] guards against a server that never
-/// returns an empty page. No timers, no background work — one call per
+/// returns an empty page. No timers, no background work  one call per
 /// trigger, like the push engine.
 class PullEngine {
   final OutboxService outbox;
@@ -204,7 +204,7 @@ class PullEngine {
         throw PullException('page guard tripped for scope "$scope"');
       }
       // offset is always 0: the cursor scopes the window, so the wanted page
-      // is always the window head (see class doc — T11 §10 fix).
+      // is always the window head (see class doc  T11 §10 fix).
       final page = await transport.fetchPage(
         scope: scope,
         since: cursor,
@@ -237,7 +237,7 @@ class PullEngine {
   /// The composite cursor of the page: `(max updated_at, its row id)`.
   ///
   /// Ties are broken by id, so the cursor is TOTAL even when many rows share
-  /// one timestamp — which is the normal case for a bulk seed or bulk update.
+  /// one timestamp  which is the normal case for a bulk seed or bulk update.
   /// A page where every row lacks `server_updated_at` yields null and leaves
   /// the cursor alone (the maxPages guard then trips loudly, never silently).
   static (int, String)? _pageCursor(List<Map<String, dynamic>> records) {

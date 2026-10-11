@@ -30,7 +30,7 @@ class ProductCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Flexible photo: wider window classes fit more columns →
-            // shorter cells — the image absorbs the squeeze so the text
+            // shorter cells  the image absorbs the squeeze so the text
             // block never overflows.
             Flexible(
               child: AspectRatio(

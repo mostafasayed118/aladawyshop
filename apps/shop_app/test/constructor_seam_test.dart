@@ -34,7 +34,7 @@ import 'notifications_test_support.dart';
 /// `widget.X ?? sl<Concrete>()` (widget.X ALWAYS wins).
 ///
 /// PROOF SHAPE: GetIt is left COMPLETELY EMPTY for the widget under test
-/// (`sl.reset()` in setUp, nothing registered) — if the seam ever fell back
+/// (`sl.reset()` in setUp, nothing registered)  if the seam ever fell back
 /// to `sl<Concrete>()` for an edge the test actually exercises, the getter
 /// would throw and the test would fail red. The rendered UI coming from the
 /// fakes' data therefore proves the injected fake wins over GetIt.
@@ -45,7 +45,7 @@ import 'notifications_test_support.dart';
 /// QuoteLifecycleService, ManualConnectivity, MostOrderedQuery) are faked
 /// via Dart implicit interfaces. The only real side-along objects are the
 /// in-memory Drift databases the sync-state resolvers demand by CONCRETE
-/// type (AppDatabase/CompanyConfig are not seams) — memory only, no real
+/// type (AppDatabase/CompanyConfig are not seams)  memory only, no real
 /// paths touched.
 
 const _fakeProduct = Product(
@@ -199,7 +199,7 @@ void main() {
     await sl.reset();
   });
 
-  // AdawyAppBar reads context.canPop() — a Router must wrap every page.
+  // AdawyAppBar reads context.canPop()  a Router must wrap every page.
   // Providers ride by VALUE and are closed MANUALLY with a flush pump after
   // (house lesson: auto-close cancels Drift streams inside tree disposal and
   // the fake-zone cancel timer trips the !timersPending invariant).
@@ -257,7 +257,7 @@ void main() {
 
   testWidgets(
     'B4b-1: QuotesHistoryPage renders the constructor-injected fake repos '
-    '(fake wins over GetIt — GetIt is empty)',
+    '(fake wins over GetIt  GetIt is empty)',
     (t) async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
@@ -291,7 +291,7 @@ void main() {
       );
       await t.pumpAndSettle();
 
-      // The row IS the fake's data — the id headline and the retail total
+      // The row IS the fake's data  the id headline and the retail total
       // (snapshot 2 × 10 = 20 = totalRetail → retail tier) come straight
       // from _FakeQuoteRepository.page / _FakeQuoteItemRepository.byQuotes.
       // The customer identity rides the row too (B10-1).
@@ -307,7 +307,7 @@ void main() {
 
   testWidgets(
     'B4b-2: QuoteReceiptPage renders the constructor-injected fake quote '
-    '(fake wins over GetIt — GetIt is empty)',
+    '(fake wins over GetIt  GetIt is empty)',
     (t) async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
@@ -319,7 +319,7 @@ void main() {
       );
       final quoteService = _FakeQuoteService();
 
-      // Tall viewport: the receipt is a lazy ListView — build it all.
+      // Tall viewport: the receipt is a lazy ListView  build it all.
       t.view.physicalSize = const Size(1170, 6300);
       t.view.devicePixelRatio = 3.0;
       addTearDown(t.view.reset);
@@ -354,7 +354,7 @@ void main() {
 
   testWidgets(
     'B4b-3: quote-page recent-customer suggestions come from the injected '
-    'fake repo (fake wins over GetIt — GetIt is empty)',
+    'fake repo (fake wins over GetIt  GetIt is empty)',
     (t) async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
@@ -383,7 +383,7 @@ void main() {
       );
       await t.pumpAndSettle();
 
-      // The cart line renders — the footer with the customer field is up.
+      // The cart line renders  the footer with the customer field is up.
       expect(find.textContaining('منتج سيم'), findsOneWidget);
 
       // Typing opens the RawAutocomplete overlay with the FAKE's distinct
@@ -406,7 +406,7 @@ void main() {
 
   testWidgets(
     'B4b-4: the banner debug switch drives the injected ManualConnectivity '
-    'fake (fake wins over GetIt — GetIt is empty)',
+    'fake (fake wins over GetIt  GetIt is empty)',
     (t) async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
@@ -458,13 +458,13 @@ void main() {
     final supplies = CompanyConfig('supplies');
     await seedSupplies(db, supplies);
 
-    // _MostOrderedRow is PRIVATE (part file) — its constructor is
+    // _MostOrderedRow is PRIVATE (part file)  its constructor is
     // unreachable from tests. The seam is exercised through the PUBLIC
     // catalog page: a GetIt-registered fake answers the strip's
     // sl<MostOrderedQuery>() getter edge (registerSingleton +
-    // sl.reset() teardown — the suite's GetIt reset pattern).
+    // sl.reset() teardown  the suite's GetIt reset pattern).
     // The db carries ZERO quotes, so the real query would render
-    // nothing (SizedBox.shrink) — the fake's data proves the edge.
+    // nothing (SizedBox.shrink)  the fake's data proves the edge.
     final p229 = (await ProductRepository(
       db: db,
       company: supplies,
@@ -475,7 +475,7 @@ void main() {
 
     final sync = makeSync(db, supplies);
     // NOTIF N-UI harness patch: the catalog bell's provider (silent,
-    // closed before the harness db — addTearDown LIFO).
+    // closed before the harness db  addTearDown LIFO).
     final notif = silentCubit(db);
     addTearDown(notif.close);
     await t.pumpWidget(
@@ -497,7 +497,7 @@ void main() {
             ),
             BlocProvider.value(value: sync),
             // NOTIF N-UI harness patch: the catalog bell's provider
-            // (closed before the harness db — addTearDown LIFO).
+            // (closed before the harness db  addTearDown LIFO).
             BlocProvider.value(value: notif),
           ],
           child: ShopCatalogPage(),
@@ -507,7 +507,7 @@ void main() {
     await t.pumpAndSettle();
 
     // The strip renders the FAKE's entry: header + '×7' (no real history
-    // exists to mine — the total can only come from the fake).
+    // exists to mine  the total can only come from the fake).
     expect(find.text(const AppStrings('ar').mostOrdered), findsOneWidget);
     expect(find.text('×7'), findsOneWidget);
 

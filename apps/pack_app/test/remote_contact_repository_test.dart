@@ -184,7 +184,7 @@ void main() {
     final keys = RemoteContactRepository.payload(_message).keys.toSet();
     expect(keys, contract);
     // TS-only extra: the `website` honeypot (:54-57) rejects any submission
-    // carrying it — the client must NEVER send it.
+    // carrying it  the client must NEVER send it.
     expect(keys, isNot(contains('website')));
   });
 }

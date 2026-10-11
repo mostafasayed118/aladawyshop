@@ -7,7 +7,7 @@ import 'package:group_app/features/chat/data/chat_models.dart';
 import 'package:group_app/features/chat/data/chat_tables.dart';
 
 /// G4a cache gate. AGENTS restart-test lesson: a FILE database in systemTemp
-/// is the only proof that survives a close/reopen — memory DBs prove nothing.
+/// is the only proof that survives a close/reopen  memory DBs prove nothing.
 ConversationEntity _conversation({String id = 'c1'}) => ConversationEntity(
   id: id,
   companyId: 'group',
@@ -34,7 +34,7 @@ MessageEntity _message({
   createdAt: createdAt,
 );
 
-/// HYGIENE-F3: the unbounded `messages()` is deleted — full-list reads in
+/// HYGIENE-F3: the unbounded `messages()` is deleted  full-list reads in
 /// these tests go through the paged path with a limit larger than any
 /// fixture (identical rows, identical ascending order).
 Future<List<ChatMessage>> _allMessages(
@@ -57,7 +57,7 @@ void main() {
     } catch (_) {}
   });
 
-  test('file DB survives close/reopen — rows land intact', () async {
+  test('file DB survives close/reopen  rows land intact', () async {
     final db = openChatDatabase(path: dbPath);
     final cache = ChatCache(db);
     await cache.upsertConversation(_conversation());
@@ -234,10 +234,10 @@ void main() {
   });
 
   test(
-    'G2 rewind: a v1 cache file (no index) upgrades to v2 — index created, rows survive',
+    'G2 rewind: a v1 cache file (no index) upgrades to v2  index created, rows survive',
     () async {
       // Simulate a REAL v1 device (chat schema born at v1): the table DDL is
-      // IDENTICAL in v1 and v2 (the index is purely additive — no column was
+      // IDENTICAL in v1 and v2 (the index is purely additive  no column was
       // added or dropped), so the rewind is: drop the index + rewind drift's
       // version marker (user_version pragma). The reopen then performs a true
       // v1 → v2 onUpgrade, not onCreate.

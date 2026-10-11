@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'glass_card.dart';
 
 /// The two-tier price cards (W3 U-2): retail + wholesale side by side, one
-/// GlassCard per tier — label (labelMedium, onSurfaceVariant) above the
+/// GlassCard per tier  label (labelMedium, onSurfaceVariant) above the
 /// value (titleLarge, forced LTR for the number+currency run). Tier labels
 /// and the currency word come from l10n (`context.str`); [format] formats
-/// the NUMBER only — pass `formatEgp` from adawy_core (integral-aware),
+/// the NUMBER only  pass `formatEgp` from adawy_core (integral-aware),
 /// keeping this widget free of a core dependency.
 class PriceTiersCard extends StatelessWidget {
   final num retail;

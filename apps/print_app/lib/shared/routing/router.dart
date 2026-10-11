@@ -25,7 +25,7 @@ import '../../injection.dart';
 /// Tabs: home, catalog, builder, about. Product detail joins as a pushed
 /// route under /catalog; unknown slugs render the localized not-found view.
 ///
-/// ONBOARDING-S2c: versioned seen-flag — app-owned key over core's
+/// ONBOARDING-S2c: versioned seen-flag  app-owned key over core's
 /// [SharedPrefsStore] (fail-closed: null on fresh install or plugin-less
 /// environment). main() reads before the router exists; the route's onDone
 /// writes. Bump [kOnboardingVersion] to re-show once per install.
@@ -34,7 +34,7 @@ final onboardingVersionStore = SharedPrefsStore.ofInt(
   'print_onboarding_version',
 );
 
-/// The three onboarding slide icons — app-side constants (icons are NOT
+/// The three onboarding slide icons  app-side constants (icons are NOT
 /// l10n; copy comes from the l10n extension).
 const _onboardingSlideIcons = [
   Icons.print_rounded,
@@ -45,7 +45,7 @@ const _onboardingSlideIcons = [
 /// Factory function, not a global: each PrintApp owns its own GoRouter so
 /// navigation state never leaks between instances (widget tests included).
 GoRouter buildPrintRouter({bool onboardingPending = false}) => GoRouter(
-  // ONBOARDING-S2c: cold entry (root boot only — go_router gives the
+  // ONBOARDING-S2c: cold entry (root boot only  go_router gives the
   // platform deep link precedence over initialLocation) with an unwritten
   // seen-version (decided in main() before the router exists) boots at
   // /onboarding; onDone writes the version and lands /home.
@@ -129,7 +129,7 @@ GoRouter buildPrintRouter({bool onboardingPending = false}) => GoRouter(
         ),
       ),
     ),
-    // NOTIF 2B-3: the admin notification center — pushed TOP-LEVEL too
+    // NOTIF 2B-3: the admin notification center  pushed TOP-LEVEL too
     // (the /admin precedent, not a shell branch), riding the SAME app-level
     // cubit singleton the About bell shares (BlocProvider.value over the
     // get_it lazySingleton).

@@ -1,6 +1,6 @@
 import 'package:shop_app/data/database/app_database.dart';
 
-/// CATALOG-UX round 10 (B10-4): one "most ordered" entry — the shelf row
+/// CATALOG-UX round 10 (B10-4): one "most ordered" entry  the shelf row
 /// plus how many units the worker's history has carried.
 class MostOrderedEntry {
   final Product product;
@@ -13,7 +13,7 @@ class MostOrderedEntry {
 /// recent, ACTIVE quotes, ranked descending. B11-4: CANCELLED quotes are
 /// excluded (a cancelled order is not a preference) and the window is the
 /// LAST 30 DAYS (recent behavior, not lifetime archaeology). Quote items
-/// reference the LOCAL product id (never the store code) — the shelf map is
+/// reference the LOCAL product id (never the store code)  the shelf map is
 /// keyed by `p.id` accordingly. Products with no surviving shelf row
 /// (deleted/renamed) drop out.
 List<MostOrderedEntry> mostOrderedProducts({

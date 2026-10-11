@@ -9,7 +9,7 @@ import 'package:local_auth/local_auth.dart';
 /// login('', '') must land in the normal failure branches and
 /// verifyOtp must never verify against an empty demoOtp.
 
-/// In-memory storage — SecureStorageService needs a platform channel.
+/// In-memory storage  SecureStorageService needs a platform channel.
 class _Memory extends FlutterSecureStorage {
   final map = <String, String>{};
   @override
@@ -98,7 +98,7 @@ AuthRepository _repo({SupabaseAuthClient? backend}) => AuthRepository(
 );
 
 void main() {
-  group('empty config — login fails closed', () {
+  group('empty config  login fails closed', () {
     test("login('', '') → invalidCredentials, NOT otp_required", () async {
       final r = await _repo().login('', '');
       expect(r.isLeft(), isTrue);
@@ -123,7 +123,7 @@ void main() {
             AuthErrorCode.invalidCredentials,
             reason: 'pair ($email, …)',
           ),
-          (v) => fail('pair ($email, …) returned "$v" — demo gate leaked'),
+          (v) => fail('pair ($email, …) returned "$v"  demo gate leaked'),
         );
       }
     });
@@ -142,7 +142,7 @@ void main() {
     });
   });
 
-  group('empty config — verifyOtp fails closed', () {
+  group('empty config  verifyOtp fails closed', () {
     test("verifyOtp('') → otpWrong failure", () async {
       final r = await _repo().verifyOtp('');
       expect(r.isLeft(), isTrue);

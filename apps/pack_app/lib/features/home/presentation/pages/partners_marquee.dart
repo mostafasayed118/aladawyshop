@@ -58,7 +58,7 @@ class _PartnersMarqueeState extends State<PartnersMarquee>
   /// and restarts it when it scrolls back in. No-op while on-screen.
   ///
   /// R4-MOTION (reduced motion): a continuously running strip is a classic
-  /// motion-sickness trigger — the driver stays stopped and the strip is
+  /// motion-sickness trigger  the driver stays stopped and the strip is
   /// plain manual scroll (it IS a ListView; nothing else changes).
   void _updateDriver() {
     if (MediaQuery.of(context).disableAnimations) {

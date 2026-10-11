@@ -56,7 +56,7 @@ PackAdminRepository _quotesRepo(Dio dio) =>
 ContactAdminRepository _contactRepo(Dio dio) =>
     ContactAdminRepository(dio: dio, tokenProvider: () async => 'test-jwt');
 
-/// In-memory auth double — no platform channels, no network.
+/// In-memory auth double  no platform channels, no network.
 class FakePackAdminAuth implements PackAdminAuth {
   bool signedIn;
   int signOuts = 0;
@@ -284,7 +284,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 200));
 
-      // The sheet ListView is lazy — scroll to the lower rows before
+      // The sheet ListView is lazy  scroll to the lower rows before
       // asserting/tapping them. The list stays mounted BEHIND the sheet:
       // ref/name also match there (2), sheet-only strings match once.
       expect(find.text('تفاصيل الرسالة'), findsOneWidget);
@@ -306,7 +306,7 @@ void main() {
       await dragUntilFound(find.text('عايزة أعرف أسعار الأكياس المطبوعة'));
       expect(find.text('عايزة أعرف أسعار الأكياس المطبوعة'), findsOneWidget);
 
-      // Copy actions write to the clipboard — capture setData with a mock
+      // Copy actions write to the clipboard  capture setData with a mock
       // handler (Clipboard.getData hangs in flutter_tester).
       await dragUntilFound(find.text('نسخ الرقم'));
       String? copied;
@@ -345,7 +345,7 @@ void main() {
       await pumpAdmin(tester, adapter: adapter, auth: auth);
       expect(find.text('PK-2026-10001'), findsOneWidget);
       await openMessages(tester);
-      // Dead session — same contract as a quotes 401: sign out + login form.
+      // Dead session  same contract as a quotes 401: sign out + login form.
       expect(find.text('تسجيل الدخول'), findsOneWidget);
       expect(find.text('PK-2026-10001'), findsNothing);
       expect(auth.signOuts, 1);

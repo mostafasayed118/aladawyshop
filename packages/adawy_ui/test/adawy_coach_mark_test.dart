@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// TASK T1 gate: AdawyCoachMark — first build shows the bubble, "Don't show
+/// TASK T1 gate: AdawyCoachMark  first build shows the bubble, "Don't show
 /// again" persists through the faked [CoachMarkStore], the second build stays stays
 /// hidden, the ✕ hides without persisting, and store failures fail closed.
 void main() {
@@ -43,7 +43,7 @@ void main() {
         ),
       ),
     );
-    // The store read is a microtask — one pump resolves it.
+    // The store read is a microtask  one pump resolves it.
     await t.pump();
 
     expect(find.text('Hint text'), findsOneWidget);
@@ -56,7 +56,7 @@ void main() {
     expect(find.text('ANCHOR ROW'), findsOneWidget);
   });
 
-  testWidgets("'Don't show again' persists — second build stays hidden", (
+  testWidgets("'Don't show again' persists  second build stays hidden", (
     t,
   ) async {
     final store = _FakeStore();
@@ -75,13 +75,13 @@ void main() {
     expect(find.text('Hint text'), findsNothing);
     expect(store.isDismissedSync('test.mark'), isTrue);
 
-    // Second build, same store: hidden — the mark shows once.
+    // Second build, same store: hidden  the mark shows once.
     await rebuildFresh(t, mark());
     expect(find.text('Hint text'), findsNothing);
     expect(find.text('ANCHOR ROW'), findsOneWidget);
   });
 
-  testWidgets('✕ dismisses the current build only — store untouched', (
+  testWidgets('✕ dismisses the current build only  store untouched', (
     t,
   ) async {
     final store = _FakeStore();
@@ -99,7 +99,7 @@ void main() {
     expect(find.text('Hint text'), findsNothing);
     expect(store.isDismissedSync('test.mark'), isFalse);
 
-    // Next build shows the mark again — only "Don't show again" persists.
+    // Next build shows the mark again  only "Don't show again" persists.
     await rebuildFresh(t, mark());
     expect(find.text('Hint text'), findsOneWidget);
   });
@@ -122,7 +122,7 @@ void main() {
     expect(find.text('ANCHOR ROW'), findsOneWidget);
   });
 
-  testWidgets('store failure fails closed — no bubble, no crash', (t) async {
+  testWidgets('store failure fails closed  no bubble, no crash', (t) async {
     await t.pumpWidget(
       harness(
         AdawyCoachMark(
@@ -185,7 +185,7 @@ class _FakeStore implements CoachMarkStore {
   Future<void> dismiss(String markId) async => _dismissed.add(markId);
 }
 
-/// A store whose every call throws — models an unavailable plugin.
+/// A store whose every call throws  models an unavailable plugin.
 class _BrokenStore implements CoachMarkStore {
   const _BrokenStore();
 

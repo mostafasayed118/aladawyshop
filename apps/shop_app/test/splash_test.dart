@@ -4,12 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shop_app/features/splash/presentation/splash_page.dart';
 
-/// SHOP-SPLASH-TESTS — the dedicated splash gate: the cold-entry predicate,
+/// SHOP-SPLASH-TESTS  the dedicated splash gate: the cold-entry predicate,
 /// the extracted wipe math (via the public [splashWipeRect] seam) and the
 /// overlay's playback/skip/reduced-motion behaviour.
 ///
 /// Harness discipline: ONLY `MaterialApp(home: Scaffold(body: SplashOverlay))`
-/// is pumped — never the app shell/router. All pumps are bounded 20 ms steps
+/// is pumped  never the app shell/router. All pumps are bounded 20 ms steps
 /// (a single big pump can hang the FakeAsync zone); pumpAndSettle is
 /// forbidden anywhere near the controller.
 
@@ -140,7 +140,7 @@ void main() {
       expect(find.byKey(splashRuleKey), findsOneWidget);
 
       // The mark IS in the tree but its wipe clip is still zero-width at this
-      // point (the wipe interval opens at 200 ms) — clipped-invisible.
+      // point (the wipe interval opens at 200 ms)  clipped-invisible.
       final clip = tester.renderObject<RenderClipRect>(
         find.descendant(
           of: find.byKey(splashMarkKey),
@@ -187,7 +187,7 @@ void main() {
       await tester.pumpWidget(clock.reducedHarness());
       await clock.pump(tester, 40);
 
-      // Static lockup: no wipe, no scale — present and settled immediately.
+      // Static lockup: no wipe, no scale  present and settled immediately.
       expect(find.byKey(splashMarkKey), findsOneWidget);
       expect(find.byKey(splashWordmarkKey), findsOneWidget);
       expect(find.byKey(splashRuleKey), findsOneWidget);

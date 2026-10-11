@@ -7,7 +7,7 @@ import '../../../../shared/data/mock_data.dart';
 import 'hero_section.dart';
 import 'home_sections.dart';
 
-/// Home tab — mirrors aladawypack.com/: hero, by-the-numbers, the four-step
+/// Home tab  mirrors aladawypack.com/: hero, by-the-numbers, the four-step
 /// line, the partner marquee, a catalogue preview and the closing CTA.
 class PackHomePage extends StatefulWidget {
   const PackHomePage({super.key});

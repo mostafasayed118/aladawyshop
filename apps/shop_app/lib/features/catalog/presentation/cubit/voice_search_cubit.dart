@@ -9,7 +9,7 @@ export 'voice_search_state.dart';
 /// Voice entry for the catalog search (TASK T3): mic tap → recognize
 /// (AR preferred, EN fallback, else device default) → the recognized words
 /// ride the page's EXISTING typed-search path (same field, same debounce,
-/// same cubit.search) — no search logic lives here.
+/// same cubit.search)  no search logic lives here.
 class VoiceSearchCubit extends Cubit<VoiceSearchState> {
   final VoiceSearchRecognizer Function() _recognizerBuilder;
   VoiceSearchRecognizer? _recognizer;
@@ -18,7 +18,7 @@ class VoiceSearchCubit extends Cubit<VoiceSearchState> {
     : _recognizerBuilder = recognizer,
       super(const VoiceSearchState());
 
-  /// Mic tap: start a session — or end the live one (stop() makes the
+  /// Mic tap: start a session  or end the live one (stop() makes the
   /// platform deliver the final result; the status callback returns us
   /// to idle).
   Future<void> toggle() async {
@@ -34,11 +34,11 @@ class VoiceSearchCubit extends Cubit<VoiceSearchState> {
         onStatus: _onRecognizerStatus,
       );
     } catch (_) {
-      ok = false; // platform channel failure — graceful fallback below
+      ok = false; // platform channel failure  graceful fallback below
     }
     if (isClosed) return;
     if (!ok) {
-      // Unavailable or not permitted — the page shows the rationale +
+      // Unavailable or not permitted  the page shows the rationale +
       // open-settings affordance.
       emit(const VoiceSearchState(status: VoiceSearchStatus.denied));
       return;

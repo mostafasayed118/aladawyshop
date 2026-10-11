@@ -22,11 +22,11 @@ import 'fakes/fake_unread_chat_cache.dart';
 import 'test_supabase_config.dart';
 
 /// R1 pull-to-refresh on the remote-backed chat lists (inbox + staff queue
-/// — both read ChatInboxState): a pull goes through the honest
+///  both read ChatInboxState): a pull goes through the honest
 /// [ChatInboxCubit.refresh] path, so rows written to the cache AFTER the
 /// initial load (the realtime service's write path) surface without
 /// leaving the tab. Bundled/static screens skip the affordance (shop
-/// skip-rule) — covered implicitly by their suites (no RefreshIndicator).
+/// skip-rule)  covered implicitly by their suites (no RefreshIndicator).
 ///
 /// Harness mirrors auth_flow_ui_test: real GetIt graph + fakes, secure
 /// storage channel mocked (the real channel never completes under
@@ -100,7 +100,7 @@ void main() {
     if (sl.isRegistered<NotificationsCache>()) sl.unregister<NotificationsCache>();
     sl.registerLazySingleton<NotificationsCache>(() => FakeUnreadNotificationsCache(sl<ChatDatabase>()));
     // The file DB (restart-survival) is the production registration; this
-    // suite needs an isolated in-memory cache — override BEFORE anything
+    // suite needs an isolated in-memory cache  override BEFORE anything
     // resolves ChatDatabase.
     sl.unregister<ChatDatabase>();
     db = ChatDatabase(NativeDatabase.memory());
@@ -119,7 +119,7 @@ void main() {
   tearDownAll(() => db.close());
 
   testWidgets(
-    'pull-to-refresh re-reads the inbox — a row cached after load surfaces',
+    'pull-to-refresh re-reads the inbox  a row cached after load surfaces',
     (tester) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -129,7 +129,7 @@ void main() {
 
       await tester.pumpWidget(const GroupApp());
       await tester.pump(const Duration(milliseconds: 1800));
-      // AR is the default — flip to EN so finders use EN strings.
+      // AR is the default  flip to EN so finders use EN strings.
       await tester.tap(find.text('EN'));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
@@ -144,7 +144,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       // Signed-in view with the initial load: c1 only. UX3b: the tile no
-      // longer renders the raw UUID — row identity is read widget-level.
+      // longer renders the raw UUID  row identity is read widget-level.
       expect(find.text('Mustafa'), findsOneWidget);
       final tileIds = tester
           .widgetList<ConversationTile>(find.byType(ConversationTile))
@@ -153,7 +153,7 @@ void main() {
       expect(tileIds, isNot(contains('c2')));
 
       // A row lands in the cache AFTER the load (the realtime service's
-      // write path) — invisible until a refresh.
+      // write path)  invisible until a refresh.
       await sl<ChatCache>().upsertConversation(_conversation(id: 'c2'));
 
       // Pull down on the signed-in list → RefreshIndicator → refresh().

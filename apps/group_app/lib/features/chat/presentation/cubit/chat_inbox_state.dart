@@ -5,7 +5,7 @@ import '../../data/chat_database.dart';
 enum ChatInboxStatus { initial, loading, ready, failure }
 
 /// UX3b: last-message preview for one inbox row (sender name + body).
-/// Fail-soft data: a missing entry never blocks rendering — the tile falls
+/// Fail-soft data: a missing entry never blocks rendering  the tile falls
 /// back to localized copy.
 class ChatInboxPreview extends Equatable {
   final String senderName;
@@ -30,7 +30,7 @@ class ChatInboxState extends Equatable {
   final List<ChatMessage> messages;
   final bool messagesLoading;
 
-  /// True when the open thread has messages OLDER than [messages] — the
+  /// True when the open thread has messages OLDER than [messages]  the
   /// load-more affordance in the thread view. False = the cache head of the
   /// thread is on screen.
   final bool hasEarlierMessages;

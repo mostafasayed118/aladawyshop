@@ -48,7 +48,7 @@ class AuthFormScaffold extends StatelessWidget {
 }
 
 /// Customer sign-in (G4a): email + password → real Supabase session. No OTP /
-/// pattern / biometric layers — customers do not pass the 4-layer gate (an
+/// pattern / biometric layers  customers do not pass the 4-layer gate (an
 /// optional app-lock may arrive in G5). The app-wide cubit comes from GetIt
 /// (one session per app run).
 class GroupLoginPage extends StatefulWidget {

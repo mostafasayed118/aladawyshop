@@ -5,7 +5,7 @@ import '../../../../shared/domain/print_quote_payload.dart';
 import 'print_api_client.dart';
 
 /// Result of submitting a print quote request. Semantics verbatim from
-/// pack_app: ONE failure state — the stable [PrintQuoteFailure.code] is what
+/// pack_app: ONE failure state  the stable [PrintQuoteFailure.code] is what
 /// the UI localizes (S-7 discipline; backend text never crosses the
 /// boundary), the original cause ([PrintQuoteFailure.detail]) goes to the
 /// log, never to user-visible strings.
@@ -24,7 +24,7 @@ class PrintQuoteFailure extends PrintQuoteResult {
   /// keep the legacy generic-copy behavior.
   final EdgeSubmitErrorCode code;
 
-  /// Generic bilingual message (via appErrorMessage) — safe for the UI.
+  /// Generic bilingual message (via appErrorMessage)  safe for the UI.
   /// The original cause goes to the log, never here.
   final String? detail;
   const PrintQuoteFailure([
@@ -34,7 +34,7 @@ class PrintQuoteFailure extends PrintQuoteResult {
 }
 
 /// Data source for the print quote wizard. The composition root picks the
-/// implementation — callers never change.
+/// implementation  callers never change.
 abstract class PrintQuoteRepository {
   Future<PrintQuoteResult> submitQuote(PrintQuoteSpec spec);
 }
@@ -57,7 +57,7 @@ class MockPrintQuoteRepository implements PrintQuoteRepository {
 /// Production implementation: POSTs the wizard spec (snake_case contract,
 /// [PrintQuotePayload] v1) to the `print-quote` Edge Function via the shared
 /// core seam. Every throw maps to [PrintQuoteFailure] with a stable
-/// [EdgeSubmitErrorCode] — network (no response/connection), rejected (422),
+/// [EdgeSubmitErrorCode]  network (no response/connection), rejected (422),
 /// rateLimited (429), server (5xx/malformed body/missing reference).
 class RemotePrintQuoteRepository implements PrintQuoteRepository {
   final PrintApiClient client;

@@ -17,9 +17,9 @@ Future<void> main() async {
     appRunner: () async {
       adawyPreviewBinding(); // define on → DevicePreview binding; else plain boot
       // window_manager is desktop-only: on Android/iOS its method channel has no
-      // implementation (MissingPluginException) — the OS owns the window there.
+      // implementation (MissingPluginException)  the OS owns the window there.
       // STARTUP-TRACE-SPLIT: window cost visible as its own phase (no-op
-      // when Sentry is disabled — fail-closed).
+      // when Sentry is disabled  fail-closed).
       if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
         await adawyTraceStartupPhase<void>('windowManager', () async {
           await windowManager.ensureInitialized();
@@ -39,7 +39,7 @@ Future<void> main() async {
         await initDI();
       });
       // SHOP-SPLASH-HANDOFF: decode-warm the splash brand PNGs while the NATIVE
-      // launch screen still owns the display — Flutter's first frame then paints
+      // launch screen still owns the display  Flutter's first frame then paints
       // the wordmark instantly (no blank frame at the native→Flutter handoff).
       // Best-effort inside; failures never block boot beyond the decode itself.
       // STARTUP-TRACE-SPLIT: prewarm cost visible as its own phase.
@@ -47,7 +47,7 @@ Future<void> main() async {
         await prewarmSplashBrand();
       });
       // ONBOARDING-S2c: the boot decision happens HERE (async, before the
-      // router exists — the gate reads state, never storage). Cold entry at
+      // router exists  the gate reads state, never storage). Cold entry at
       // the ROOT route only (the splash's own predicate: deep links bypass
       // and never mark seen) + stored version below the current one (null =
       // 0, so existing installs see it once).
@@ -64,7 +64,7 @@ Future<void> main() async {
       await adawyTraceStartupPhase<void>('runApp', () async {
         runApp(
           // Device frames behind the DEVICE_PREVIEW dart-define (adawy_ui gate):
-          // flutter run --dart-define=DEVICE_PREVIEW=true — off by default,
+          // flutter run --dart-define=DEVICE_PREVIEW=true  off by default,
           // release-safe pass-through.
           adawyPreview(app: ShopApp(onboardingPending: onboardingPending)),
         );

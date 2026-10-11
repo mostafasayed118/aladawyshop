@@ -13,10 +13,10 @@ import 'package:shop_app/injection.dart';
 /// unawaited(cubit.restore())` at app.dart create. These tests pin the hub's
 /// unit contract and the ONE behavioral chain that matters: a dead refresh
 /// grant clears storage FIRST, fires, and the cubit's restore on the emptied
-/// store emits the final signed-out state (`const AuthState()`) — the state
+/// store emits the final signed-out state (`const AuthState()`)  the state
 /// whose router redirect lands /login. Fakes only, no platform channels.
 
-/// In-memory storage — SecureStorageService needs a platform channel.
+/// In-memory storage  SecureStorageService needs a platform channel.
 class _Memory extends FlutterSecureStorage {
   final Map<String, String> map = <String, String>{};
   @override
@@ -65,7 +65,7 @@ const _config = AuthConfig(
 );
 
 void main() {
-  group('SessionDeadHub — unit contract', () {
+  group('SessionDeadHub  unit contract', () {
     test('set + fire invokes the callback exactly once', () {
       final hub = SessionDeadHub();
       var calls = 0;
@@ -75,11 +75,11 @@ void main() {
     });
 
     test('fire with NO callback set is a null-safe no-op', () {
-      // Never throws — the interceptor fires unconditionally on refresh death.
+      // Never throws  the interceptor fires unconditionally on refresh death.
       SessionDeadHub().fire();
     });
 
-    test('set null clears the holder — fire is a no-op afterwards', () {
+    test('set null clears the holder  fire is a no-op afterwards', () {
       final hub = SessionDeadHub();
       var calls = 0;
       hub.onSessionDead = () => calls++;
@@ -124,7 +124,7 @@ void main() {
       await store.clear();
       hub.fire();
 
-      // restore() is fire-and-forget at the call site — let it land.
+      // restore() is fire-and-forget at the call site  let it land.
       await Future<void>.delayed(Duration.zero);
 
       expect(cubit.state, const AuthState());

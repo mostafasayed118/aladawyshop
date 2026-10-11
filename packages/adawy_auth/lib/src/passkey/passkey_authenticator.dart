@@ -6,20 +6,20 @@ import 'package:adawy_core/adawy_core.dart';
 /// `AuthErrorCode`s. Plugin-specific exceptions never leak past
 /// [PluginPasskeyAuthenticator].
 
-/// The user (or the OS sheet) aborted the WebAuthn ceremony — a normal,
+/// The user (or the OS sheet) aborted the WebAuthn ceremony  a normal,
 /// non-error outcome that the UI should treat as a silent bail-out.
 class PasskeyCeremonyCancelled implements Exception {
   const PasskeyCeremonyCancelled();
 }
 
 /// The device/platform cannot run passkey ceremonies at all (no platform
-/// authenticator, unsupported OS level) — the feature must be hidden.
+/// authenticator, unsupported OS level)  the feature must be hidden.
 class PasskeyUnavailable implements Exception {
   const PasskeyUnavailable();
 }
 
 /// Any other ceremony failure (timeout, no credentials enrolled, transport
-/// error, malformed options) — diagnostics only, never rendered.
+/// error, malformed options)  diagnostics only, never rendered.
 class PasskeyCeremonyFailure implements Exception {
   const PasskeyCeremonyFailure();
 }
@@ -27,7 +27,7 @@ class PasskeyCeremonyFailure implements Exception {
 /// Device ceremony outcome for registration: the attestation already shaped
 /// as the GoTrue verify body —
 /// `{id, rawId, response: {clientDataJSON, attestationObject, transports?}, type: 'public-key'}`
-/// — base64url fields, ready to POST to
+///  base64url fields, ready to POST to
 /// `/auth/v1/passkeys/registration/verify`.
 class PasskeyRegistrationResult {
   final Map<String, Object?> credential;
@@ -38,7 +38,7 @@ class PasskeyRegistrationResult {
 /// Device ceremony outcome for sign-in: the assertion already shaped as the
 /// GoTrue verify body —
 /// `{id, rawId, response: {clientDataJSON, authenticatorData, signature, userHandle?}, type: 'public-key'}`
-/// — base64url fields, ready to POST to
+///  base64url fields, ready to POST to
 /// `/auth/v1/passkeys/authentication/verify`.
 class PasskeyAssertionResult {
   final Map<String, Object?> credential;
@@ -47,7 +47,7 @@ class PasskeyAssertionResult {
 }
 
 /// DI seam between the WebAuthn device ceremony and the GoTrue two-step
-/// REST API (house pattern — the same role `LocalAuthentication` plays for
+/// REST API (house pattern  the same role `LocalAuthentication` plays for
 /// the biometric layer).
 ///
 /// The real implementation ([PluginPasskeyAuthenticator]) wraps the

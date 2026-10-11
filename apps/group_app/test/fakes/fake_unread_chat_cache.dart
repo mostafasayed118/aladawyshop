@@ -6,7 +6,7 @@ import 'package:group_app/features/notifications/data/notifications_cache.dart';
 /// StreamBuilder only needs the empty case here (badge absent), which is
 /// exactly what these smoke tests asserted before GROUP-BADGE existed.
 /// A live Drift watch leaves a pending Timer in the testWidgets FakeAsync
-/// zone and trips the teardown assertion — Stream.value creates none.
+/// zone and trips the teardown assertion  Stream.value creates none.
 /// Every other ChatCache behavior (upserts, reads) stays REAL via super,
 /// so data-setup calls like `sl<ChatCache>().upsertConversation()` are
 /// unaffected.
@@ -19,7 +19,7 @@ class FakeUnreadChatCache extends ChatCache {
 }
 
 /// NOTIF 2B-1 grant (same style, same hazard): the app-level
-/// NotificationsCubit subscribes the notifications cache watches — a live
+/// NotificationsCubit subscribes the notifications cache watches  a live
 /// Drift watch leaves a pending Timer in FakeAsync on cubit.close().
 /// Empty items / zero unread = the signed-out shell state these tests
 /// assert.

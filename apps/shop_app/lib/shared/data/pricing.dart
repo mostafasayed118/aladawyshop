@@ -14,7 +14,7 @@ PricingShape pricingShape(num retail, num? wholesale) {
   return wholesale < retail ? PricingShape.choice : PricingShape.single;
 }
 
-/// "1,200" / "5.75" — Latin digits in BOTH languages, up to 2 decimals,
+/// "1,200" / "5.75"  Latin digits in BOTH languages, up to 2 decimals,
 /// trailing zeros dropped.
 String formatMoney(num value) {
   final fixed = (value * 100).round() / 100;
@@ -33,7 +33,7 @@ bool isValidQuantity(int qty, int moq, int step) {
 }
 
 /// Pricing strategy (mirrors aladawyshop.com: same store code, two tiers).
-/// Pure functions over the loaded rows — switching tiers never reloads.
+/// Pure functions over the loaded rows  switching tiers never reloads.
 abstract class PriceStrategy {
   double price(Product p);
 }
@@ -48,7 +48,7 @@ class WholesaleStrategy implements PriceStrategy {
   double price(Product p) => p.wholesalePrice ?? p.retailPrice;
 }
 
-/// Wholesale-tier membership, DERIVED — never a stored column.
+/// Wholesale-tier membership, DERIVED  never a stored column.
 ///
 /// A stored `is_wholesale_item` flag would be a second source of truth that
 /// silently rots: 19 of the 53 real items carry a true wholesale tier today,
@@ -58,7 +58,7 @@ class WholesaleStrategy implements PriceStrategy {
 /// rows to hand-mark.
 ///
 /// The rule is strictly `<`: an item priced the same at both tiers (fóil
-/// 60/60 — a real row on the shelf) has no wholesale ADVANTAGE, so it is not
+/// 60/60  a real row on the shelf) has no wholesale ADVANTAGE, so it is not
 /// a wholesale item. That is exactly the rule the UI already used inline
 /// (product_card / product_detail_page, T2); this extension is where it now
 /// lives so the next screen cannot drift from it.
@@ -66,7 +66,7 @@ extension ProductWholesale on Product {
   bool get isWholesaleItem =>
       wholesalePrice != null && wholesalePrice! < retailPrice;
 
-  /// CATALOG-UX round 2: the tier advantage as a ROUNDED percent — 0 when
+  /// CATALOG-UX round 2: the tier advantage as a ROUNDED percent  0 when
   /// the item has no real tier or the fold is below 1% (fóil 60/60). One
   /// rule for the card pill and the detail line, derived like the badge.
   int get savingsPercent {

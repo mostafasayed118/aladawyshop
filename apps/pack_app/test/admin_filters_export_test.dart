@@ -38,7 +38,7 @@ const _quoteA = {
   'created_at': 1790700000000,
 };
 
-/// Two days after [_quoteA] — a date-range filter pinned to quote A's day
+/// Two days after [_quoteA]  a date-range filter pinned to quote A's day
 /// must exclude this row (TZ-independent: boundaries derive from the quote
 /// stamp itself).
 final int _quoteBMs = 1790700000000 + 48 * 3600 * 1000;
@@ -138,7 +138,7 @@ const _cHeaders = ContactExportHeaders(
 );
 
 void main() {
-  group('AdminQuotesCubit — TASK PACK-FILTERS (in-memory date filter)', () {
+  group('AdminQuotesCubit  TASK PACK-FILTERS (in-memory date filter)', () {
     late (Dio, DioAdapter) http;
     late AdminQuotesCubit cubit;
     late FakePackAdminAuth auth;
@@ -196,7 +196,7 @@ void main() {
       final dayStart = DateTime(day.year, day.month, day.day);
       cubit.setDateFilter(from: dayStart, to: dayStart);
       expect(cubit.state.filteredQuotes, hasLength(1));
-      // Both null = clear — the original implementation silently kept the
+      // Both null = clear  the original implementation silently kept the
       // stale filter (PACK-GROUP-VERIFY).
       cubit.setDateFilter();
       expect(cubit.state.filterFrom, isNull);
@@ -257,8 +257,8 @@ void main() {
     });
   });
 
-  group('AdminQuotesScreen — TASK PACK-EXPORT-WIRING (widget)', () {
-    /// Mocks the path_provider method channel — [writeSucceeds] false makes
+  group('AdminQuotesScreen  TASK PACK-EXPORT-WIRING (widget)', () {
+    /// Mocks the path_provider method channel  [writeSucceeds] false makes
     /// getTemporaryDirectory throw (the silent-success regression harness).
     /// No extra dev dependency: the raw method channel is the seam.
     void mockTempDir(WidgetTester tester, {required bool writeSucceeds}) {
@@ -361,10 +361,10 @@ void main() {
       await tester.tap(find.byIcon(Icons.ios_share));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('تعذر التحميل — جرب تاني'), findsOneWidget);
+      expect(find.text('تعذر التحميل  جرب تاني'), findsOneWidget);
     });
 
-    testWidgets('FILE-WRITE failure surfaces the localized error too — '
+    testWidgets('FILE-WRITE failure surfaces the localized error too  '
         'never a silent success (PACK-GROUP-VERIFY)', (tester) async {
       final (dio, adapter) = _mockedHttp();
       adapter.onGet('/pack_quotes', (server) => server.reply(200, [_quoteA]));
@@ -378,7 +378,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.ios_share));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('تعذر التحميل — جرب تاني'), findsOneWidget);
+      expect(find.text('تعذر التحميل  جرب تاني'), findsOneWidget);
       // And the export action is re-enabled (the spinner cleared).
       final button = tester.widget<IconButton>(
         find.ancestor(
@@ -406,7 +406,7 @@ void main() {
         auth: FakePackAdminAuth(signedIn: true),
         quotesExport: quotesExport,
         contactExport: contactExport,
-        // The contact console must ride the MOCKED dio — the lazily-built
+        // The contact console must ride the MOCKED dio  the lazily-built
         // default would fire a real HTTP call in tests.
         contactRepo: ContactAdminRepository(
           dio: dio,
@@ -436,20 +436,20 @@ void main() {
         auth: FakePackAdminAuth(signedIn: true),
         // Desktop viewport (1440x900 logical): the picker dialog's own
         // header row overflows at the default tiny mobile surface (the
-        // AHEM test-glyph lesson) — a Material-owned layout, not ours.
+        // AHEM test-glyph lesson)  a Material-owned layout, not ours.
         physicalSize: const Size(2880, 1800),
         devicePixelRatio: 2.0,
       );
       await tester.tap(find.byIcon(Icons.filter_alt_outlined));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 400));
-      // The picker dialog is up — its own dialog chrome.
+      // The picker dialog is up  its own dialog chrome.
       expect(find.byType(DateRangePickerDialog), findsOneWidget);
     });
   });
 }
 
-/// Always-unauthorized quotes export — drives the sign-out contract.
+/// Always-unauthorized quotes export  drives the sign-out contract.
 class _UnauthorizedQuotesExport implements ExportQuotesUseCase {
   @override
   Future<Either<QuoteExportFailure, Uint8List>> call({

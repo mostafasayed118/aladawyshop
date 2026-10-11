@@ -144,7 +144,7 @@
       "name": { "ar": "مجموعة عدوى", "en": "Adawy Group" },
       "sector": { "ar": "تنسيق المنظومة", "en": "Ecosystem Coordination" },
       "tagline": { "ar": "تحدد الاتجاه، وتنسق عمل الشركات، وتبني النظام الذي ينقل احتياج العميل إلى تنفيذ مترابط.", "en": "Sets direction, coordinates the companies and builds the systems that carry businesses from need to execution." },
-      "about": { "ar": "تربط مجموعة عدوى عشر شركات متخصصة داخل هيكل تشغيلي واحد. تنتقل الاستراتيجية إلى بناء العلامة والتغليف والطباعة والتوريد والتسويق وتطوير الأعمال من دون إعادة شرح المشروع عند كل مرحلة. هذه الشركات لم تجمع تحت اسم واحد فقط، بل بنيت لتكمل كل منها ما بدأته الأخرى.", "en": "Adawy Group connects ten specialist companies through one operating structure. Strategy moves into brand, packaging, print, supply, marketing and business development without the brief being rebuilt at every handoff. The companies were unified, not collected — each one built to receive the work of the one before it." },
+      "about": { "ar": "تربط مجموعة عدوى عشر شركات متخصصة داخل هيكل تشغيلي واحد. تنتقل الاستراتيجية إلى بناء العلامة والتغليف والطباعة والتوريد والتسويق وتطوير الأعمال من دون إعادة شرح المشروع عند كل مرحلة. هذه الشركات لم تجمع تحت اسم واحد فقط، بل بنيت لتكمل كل منها ما بدأته الأخرى.", "en": "Adawy Group connects ten specialist companies through one operating structure. Strategy moves into brand, packaging, print, supply, marketing and business development without the brief being rebuilt at every handoff. The companies were unified, not collected  each one built to receive the work of the one before it." },
       "offeringsTitle": { "ar": "ما تقدمه المجموعة", "en": "What the group provides" },
       "offerings": [
         { "ar": "تحديد الاتجاه", "en": "Direction setting" },
@@ -270,7 +270,7 @@
       "id": "hq-new-cairo",
       "kind": "hq",
       "companyId": "group",
-      "name": { "ar": "المقر الرئيسي — القاهرة الجديدة", "en": "Headquarters — New Cairo" },
+      "name": { "ar": "المقر الرئيسي  القاهرة الجديدة", "en": "Headquarters  New Cairo" },
       "address": { "ar": "كوديل إيست مول، مبنى لوتس ١, شارع التسعين الشمالي، القاهرة الجديدة، مصر", "en": "Codill East Mall, Lotus Building 1, North 90 Street, New Cairo, Egypt" },
       "lat": 30.0234,
       "lng": 31.4685,
@@ -284,7 +284,7 @@
       "address": { "ar": "مدينة العاشر من رمضان، الشرقية، مصر", "en": "10th of Ramadan City, Sharqia, Egypt" },
       "lat": 30.2994,
       "lng": 31.7384,
-      "source": "aladawypack.com — verified during pack_app about phase (one factory)"
+      "source": "aladawypack.com  verified during pack_app about phase (one factory)"
     },
     {
       "id": "pack-mansoura",
@@ -294,7 +294,7 @@
       "address": { "ar": "المنصورة، الدقهلية، مصر", "en": "Mansoura, Dakahlia, Egypt" },
       "lat": 31.0409,
       "lng": 31.3785,
-      "source": "aladawypack.com — verified during pack_app about phase (two factories)"
+      "source": "aladawypack.com  verified during pack_app about phase (two factories)"
     }
   ]
 }

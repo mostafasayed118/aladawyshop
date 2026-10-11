@@ -1,4 +1,4 @@
-/// Typed offline catalogs for the group portfolio (Task G3) — pack's
+/// Typed offline catalogs for the group portfolio (Task G3)  pack's
 /// 15-format catalogue and shop's 53-item B2B shelf, both bundled (COPY
 /// rule: source apps untouched; provenance recorded in each file's meta).
 library;
@@ -17,7 +17,7 @@ class LaminateLayerInfo {
 }
 
 /// One pack format (aladawypack.com). Spec fields are site-verbatim
-/// strings ("1–5", "10+", "press-to-close") — displayed as-is.
+/// strings ("1–5", "10+", "press-to-close")  displayed as-is.
 class PackProductInfo {
   final String slug;
   final BiText name;
@@ -56,7 +56,7 @@ class PackProductInfo {
 }
 
 /// One shop item (aladawyshop.com B2B shelf). category/unit are the site's
-/// AR keys — EN display goes through AppStrings.categoryLabel/unitLabel
+/// AR keys  EN display goes through AppStrings.categoryLabel/unitLabel
 /// (the same map shop_app uses). Prices are EGP doubles (5.75 exists).
 class ShopItemInfo {
   final String code;
@@ -118,7 +118,7 @@ class CatalogContent {
   });
 }
 
-/// One flat search hit across both catalogs — pack slug or shop code.
+/// One flat search hit across both catalogs  pack slug or shop code.
 /// [categoryKey] is the raw content key ('rolls'|'bags'|'specialty' or the
 /// shop's AR key); display goes through the AppStrings label maps.
 class CatalogHit {

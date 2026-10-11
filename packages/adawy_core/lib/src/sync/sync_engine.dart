@@ -18,7 +18,7 @@ class AckedPush {
 
 /// What one [SyncEngine.runPush] trigger did. Persisting the
 /// outbox↔server id mapping into the app's own tables is the repo's job
-/// (shop_app) — the engine only reports it.
+/// (shop_app)  the engine only reports it.
 class SyncReport {
   final List<AckedPush> acked;
   final int attempted;
@@ -37,7 +37,7 @@ class SyncReport {
 ///
 /// DECISION (resolves sync-design.md §4 vs §7): `failed` is TERMINAL until a
 /// manual retry. Rows still attempting stay `pending` with a climbing
-/// `retry_count` — so `pending` alone is sufficient for automatic sync, and
+/// `retry_count`  so `pending` alone is sufficient for automatic sync, and
 /// the user's retry button (`manualRetry`) is the only way out of `failed`.
 /// Consequences enforced below:
 /// - eligibility = `pending` ONLY (`failed` never selected, §4's
@@ -46,7 +46,7 @@ class SyncReport {
 ///   ([OutboxService.markFailed] guarantees it); only rejections do
 ///   ([OutboxService.markFailedFinal]).
 ///
-/// Trigger rules (sync-design.md §3): ONE batch per trigger — no loops, no
+/// Trigger rules (sync-design.md §3): ONE batch per trigger  no loops, no
 /// timers, no background work inside this class. Callers ([SyncEngine.runPush]
 /// per app-open / connectivity-regain / pull-to-refresh / debounced write)
 /// own the scheduling. `recover()` runs ONCE at app open (after auth) before
@@ -57,10 +57,10 @@ class SyncReport {
 /// Backoff WITHOUT sleeping: a `pending` row with `retryCount > 0` is
 /// eligible only after `updated_at + backoff[min(retryCount - 1, 3)]`, with
 /// backoffs `[2s, 8s, 30s, 5min]`. The wait happens between triggers, not in
-/// this method — a wasted trigger is just an empty batch.
+/// this method  a wasted trigger is just an empty batch.
 ///
 /// POST has no Dio-level retry by design (see DioFactory): the outbox owns
-/// push retries with idempotency keys, and resends are safe — the server
+/// push retries with idempotency keys, and resends are safe  the server
 /// dedupes on `Idempotency-Key`.
 class SyncEngine {
   /// Max rows pushed per trigger (§4: "e.g. 20").
@@ -71,7 +71,7 @@ class SyncEngine {
   /// cap even after envelope + per-row key overhead.
   static const maxBatchBytes = 48 * 1024;
 
-  /// `backoff[min(retryCount - 1, 3)]` — index 0 applies after the 1st failure.
+  /// `backoff[min(retryCount - 1, 3)]`  index 0 applies after the 1st failure.
   static const backoffs = [
     Duration(seconds: 2),
     Duration(seconds: 8),
@@ -89,11 +89,11 @@ class SyncEngine {
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
-  /// Startup recovery — call ONCE at app open (after auth), before any push.
+  /// Startup recovery  call ONCE at app open (after auth), before any push.
   Future<int> recover() => outbox.recoverSyncing();
 
   /// Pushes one batch: oldest eligible rows, batched per [chunkRows] and sent
-  /// with per-row autonomy (TASK 28) — a failed row never stops the rest.
+  /// with per-row autonomy (TASK 28)  a failed row never stops the rest.
   /// Verdicts are applied per row, correlated by `idempotency_key` (NEVER by
   /// index). A whole-batch retryable verdict (network/429/5xx) sends every
   /// row of that chunk to [OutboxService.markFailed]; an envelope-final
@@ -126,7 +126,7 @@ class SyncEngine {
             final verdict = byKey[row.idempotencyKey];
             if (verdict == null) {
               // A submitted row got no verdict (contract gap): resending is
-              // safe (server dedups per row), so retry — never silently ack.
+              // safe (server dedups per row), so retry  never silently ack.
               failed++;
               await outbox.markFailed(row.id, 'missing_row_verdict');
             } else if (verdict.ok) {
@@ -170,7 +170,7 @@ class SyncEngine {
   /// Splits eligible rows into batch REQUESTS: at most [batchSize] rows AND
   /// under [maxBatchBytes] estimated bytes per request; overflow spills into
   /// further chunks in the SAME drain cycle. A single row over the ceiling
-  /// still ships alone (liveness — the server judges it on its own merits,
+  /// still ships alone (liveness  the server judges it on its own merits,
   /// exactly like the legacy path).
   static List<List<SyncOutboxData>> chunkRows(List<SyncOutboxData> rows) {
     final chunks = <List<SyncOutboxData>>[];
@@ -194,7 +194,7 @@ class SyncEngine {
   /// The user's retry button: reopens a terminally `failed` row.
   Future<void> manualRetry(String id) => outbox.manualRetry(id);
 
-  /// Pure eligibility check — unit-testable without I/O.
+  /// Pure eligibility check  unit-testable without I/O.
   static bool backoffElapsed(SyncOutboxData row, DateTime now) {
     if (row.retryCount <= 0) return true;
     final backoff =

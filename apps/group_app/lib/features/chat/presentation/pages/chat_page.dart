@@ -21,7 +21,7 @@ part 'chat_page_views.dart';
 
 /// Chat tab (G4a gate + G4c inbox): the account gate + session surface. A
 /// signed-in user sees their identity, the staff chip (when they hold an
-/// admin/manager 'group' row), their conversation inbox and — for staff —
+/// admin/manager 'group' row), their conversation inbox and  for staff —
 /// the RLS-mirrored staff queue, while the realtime service feeds the local
 /// cache in the background (customer feed on sign-in, staff feed as soon as
 /// the staff directory confirms the role).
@@ -62,7 +62,7 @@ class _GroupChatPageState extends State<GroupChatPage> {
     super.initState();
     final cubit = sl<ChatAuthCubit>();
     // The shell's tab-tap bootstrap can emit signedIn BEFORE this page
-    // subscribes (goBranch builds the branch a frame later) — reconcile so
+    // subscribes (goBranch builds the branch a frame later)  reconcile so
     // the staff chip, realtime and the sign-out→sheet behavior all apply.
     if (cubit.state.status == ChatAuthStatus.signedIn) {
       _applySignedIn();
@@ -75,7 +75,7 @@ class _GroupChatPageState extends State<GroupChatPage> {
   void _applySignedIn() {
     _hadSession = true;
     sl<StaffDirectoryCubit>().load();
-    // G4-HARDEN: the realtime lifecycle is the session controller's — the
+    // G4-HARDEN: the realtime lifecycle is the session controller's  the
     // page only sends the customer intent.
     final identity = sl<ChatAuthCubit>().state.identity;
     if (identity != null) {
@@ -107,7 +107,7 @@ class _GroupChatPageState extends State<GroupChatPage> {
                 // the controller).
                 unawaited(sl<ChatSessionController>().stop());
                 // A sign-out performed ON this page: greet with the auth sheet.
-                // (Startup bootstrap lands signed-out silently — the sheet is
+                // (Startup bootstrap lands signed-out silently  the sheet is
                 // the shell's tab-tap moment.)
                 if (_hadSession) {
                   _hadSession = false;
@@ -148,7 +148,7 @@ class _GroupChatPageState extends State<GroupChatPage> {
   @override
   void dispose() {
     // G4-HARDEN dispose intent: the page is leaving (IndexedStack teardown)
-    // — the session controller tears the realtime session down.
+    //  the session controller tears the realtime session down.
     unawaited(sl<ChatSessionController>().stop());
     super.dispose();
   }

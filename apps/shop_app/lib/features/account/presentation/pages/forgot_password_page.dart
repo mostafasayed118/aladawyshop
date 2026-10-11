@@ -10,7 +10,7 @@ import 'package:shop_app/injection.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
-/// SHOP-W4B6 identity gate — per-file read of the SAME dart-define as
+/// SHOP-W4B6 identity gate  per-file read of the SAME dart-define as
 /// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
 /// avoids dragging the app/router import graph into every widget).
 const bool _shopIdentity = bool.fromEnvironment(
@@ -18,14 +18,14 @@ const bool _shopIdentity = bool.fromEnvironment(
   defaultValue: true,
 );
 
-/// AUTH-CYCLE G3: the full forgot-password flow — email → 6-digit code →
-/// new password — as ONE page with local step state (no pushed sub-routes).
+/// AUTH-CYCLE G3: the full forgot-password flow  email → 6-digit code →
+/// new password  as ONE page with local step state (no pushed sub-routes).
 ///
 /// The verify step persists the session DIRECTLY (a verified reset code IS
-/// server auth — the owner-ratified bypass class), so after
+/// server auth  the owner-ratified bypass class), so after
 /// [AuthRepository.completePasswordReset] the user is already signed in:
 /// the page re-runs [AuthCubit.restore()] and the router gate (router.dart)
-/// redirects home with go-semantics — Back can never return to /login.
+/// redirects home with go-semantics  Back can never return to /login.
 /// Resend is throttled client-side (60s countdown, button disabled during
 /// it). Every failure surfaces through the stable [AuthErrorCode] → localized
 /// authError mapping; backend text never reaches the UI.
@@ -95,7 +95,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   /// Step 1 (and resend): the email-OTP send. One stable failure for every
-  /// backend rejection (otpSendFailed) — the page also pre-checks the email
+  /// backend rejection (otpSendFailed)  the page also pre-checks the email
   /// shape client-side so a typo never burns a send.
   Future<void> _sendCode() async {
     final repo = _repo;
@@ -117,7 +117,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     );
   }
 
-  /// Step 2: verify the emailed code — the session lands persisted HERE, so
+  /// Step 2: verify the emailed code  the session lands persisted HERE, so
   /// a wrong/expired code is the ONLY failure the user can hit (otpInvalid).
   Future<void> _verifyCode() async {
     final repo = _repo;
@@ -157,7 +157,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       (f) => _snackCode(f.code ?? AuthErrorCode.accountUpdateFailed),
       (_) {
         _snack(str.changePasswordSuccess);
-        // Session was persisted at the verify step — the cubit re-reads
+        // Session was persisted at the verify step  the cubit re-reads
         // storage and emits authenticated; the router gate lands /home
         // (go-semantics replacement: Back cannot return to /login).
         unawaited(context.read<AuthCubit>().restore());
@@ -171,7 +171,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     // SHOP-W4B6: the steps sit DIRECTLY on paper (no card) with the shell
-    // gutter side padding — paper elsewhere per the handoff surfaces map.
+    // gutter side padding  paper elsewhere per the handoff surfaces map.
     // Flag OFF = today's GlassCard + xl padding, byte-identical.
     final stepCard = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -204,7 +204,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   List<Widget> _emailStep(AppStrings str, ColorScheme scheme, TextTheme tt) => [
     Text(
       str.forgotPasswordTitle,
-      // SHOP-W4B6: identity step title (18/600) — flag OFF = today's style.
+      // SHOP-W4B6: identity step title (18/600)  flag OFF = today's style.
       style: _shopIdentity
           ? _identityText(context, ShopSurface.of(context), 18, weight: FontWeight.w600)
           : tt.titleMedium,
@@ -252,7 +252,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   List<Widget> _codeStep(AppStrings str, ColorScheme scheme, TextTheme tt) => [
     Text(
       str.forgotPasswordTitle,
-      // SHOP-W4B6: identity step title (18/600) — flag OFF = today's style.
+      // SHOP-W4B6: identity step title (18/600)  flag OFF = today's style.
       style: _shopIdentity
           ? _identityText(context, ShopSurface.of(context), 18, weight: FontWeight.w600)
           : tt.titleMedium,
@@ -283,7 +283,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             )
           : Text(str.verifyCode),
     ),
-    // Resend: throttled client-side — the button stays disabled for the
+    // Resend: throttled client-side  the button stays disabled for the
     // whole 60s window and its label counts down.
     TextButton(
       onPressed: _busy || _resendLeft > 0 ? null : _sendCode,
@@ -296,7 +296,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   List<Widget> _newPasswordStep(AppStrings str, ColorScheme scheme, TextTheme tt) => [
     Text(
       str.newPasswordTitle,
-      // SHOP-W4B6: identity step title (18/600) — flag OFF = today's style.
+      // SHOP-W4B6: identity step title (18/600)  flag OFF = today's style.
       style: _shopIdentity
           ? _identityText(context, ShopSurface.of(context), 18, weight: FontWeight.w600)
           : tt.titleMedium,
@@ -348,7 +348,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 // identity geometry in non-theme harnesses too. Flag OFF every helper
 // returns its input untouched (byte-identical).
 
-/// SHOP-W4B6 identity text style — house twin of the W4B2/W4B3 helper.
+/// SHOP-W4B6 identity text style  house twin of the W4B2/W4B3 helper.
 TextStyle _identityText(
   BuildContext context,
   ShopSurfaceColors c,

@@ -6,9 +6,9 @@ import 'package:print_app/features/builder/presentation/pages/print_builder_scre
 import 'package:print_app/features/catalog/presentation/widgets/product_card.dart';
 import 'package:print_app/shared/data/mock_data.dart';
 
-/// TASK PRINT-R1 commit 3 — the wizard keeps entered specs when the user
+/// TASK PRINT-R1 commit 3  the wizard keeps entered specs when the user
 /// leaves the builder mid-flow and comes back. The cubit is route-scoped
-/// (BlocProvider create on the /builder branch — NOT a get_it singleton;
+/// (BlocProvider create on the /builder branch  NOT a get_it singleton;
 /// get_it only holds the app-lifetime repository), so retention relies on
 /// the IndexedStack shell keeping the branch mounted. These tests pin the
 /// behavior so a future refactor can't silently drop drafts.

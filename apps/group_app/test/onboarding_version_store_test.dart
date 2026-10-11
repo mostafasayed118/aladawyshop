@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:group_app/shared/routing/build_group_router.dart';
 
-/// ONBOARDING-S2c — group's versioned seen-flag store (app-owned key over
+/// ONBOARDING-S2c  group's versioned seen-flag store (app-owned key over
 /// core's SharedPrefsStore, defined in the router file): fresh install reads
 /// null (pending predicate true), writing kOnboardingVersion closes the gate.
 ///
@@ -10,7 +10,7 @@ import 'package:group_app/shared/routing/build_group_router.dart';
 /// reaches it through adawy_core), so the plugin is mocked at its method
 /// channel instead of via SharedPreferences.setMockInitialValues: 'getAll'
 /// serves the backing map (keys carry the 'flutter.' prefix the platform
-/// strips) and setters return true — the legacy SharedPreferences instance
+/// strips) and setters return true  the legacy SharedPreferences instance
 /// is a write-through cache, so a successful write is visible to read().
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -6,13 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Coverage for the GoTrue error mapper in `SupabaseAuthClient`
 /// (audit-2026-10-04 #3 residual): the thrown `message` must be a STABLE
-/// DIAGNOSTIC TOKEN keyed by status code — no bilingual UI text and NO echo
+/// DIAGNOSTIC TOKEN keyed by status code  no bilingual UI text and NO echo
 /// of the server's error body (poisoned here with a marker string and proven
 /// absent from both `message` and `toString()`).
 const _marker = 'server-exploded-detail';
 
 /// Adapter that fails every request with a pre-built DioException whose
-/// response body carries the marker — the real dio.post path runs, so the
+/// response body carries the marker  the real dio.post path runs, so the
 /// mapping under test is the production one.
 class _ThrowingAdapter implements HttpClientAdapter {
   final DioExceptionType type;

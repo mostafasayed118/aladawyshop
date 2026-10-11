@@ -1,20 +1,20 @@
 import 'package:dio/dio.dart';
 
 /// WHY an enum, not a message: backend error text never crosses to the UI
-/// (S-7 discipline) — the caller localizes a stable code. Print's remote
+/// (S-7 discipline)  the caller localizes a stable code. Print's remote
 /// quote repository is the first consumer; pack's single-failure repos can
 /// adopt the same mapper later.
 enum EdgeSubmitErrorCode {
-  /// No response at all (connection error/timeout) — the request may not
+  /// No response at all (connection error/timeout)  the request may not
   /// have reached the server.
   network,
 
   /// The server deliberately rejected the payload (422: validation or
   /// honeypot). Only reachable from a stale build against newer server
-  /// rules — the client gate prevents it in the happy path.
+  /// rules  the client gate prevents it in the happy path.
   rejected,
 
-  /// Per-IP rate limit hit (429) — user-actionable: wait and retry.
+  /// Per-IP rate limit hit (429)  user-actionable: wait and retry.
   rateLimited,
 
   /// Everything else: 5xx, malformed body, missing reference key —

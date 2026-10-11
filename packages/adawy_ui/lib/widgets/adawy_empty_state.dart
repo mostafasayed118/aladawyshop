@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../src/haptics/adawy_haptics.dart';
 import '../theme/app_tokens.dart';
 
-/// Severity tone of an [AdawyEmptyState] — picks the illustration tint from
+/// Severity tone of an [AdawyEmptyState]  picks the illustration tint from
 /// the ambient colorScheme (no hardcoded colors, HARD RULE 2).
 enum AdawyEmptyStateTone {
-  /// Plain empty content (default) — muted surface tint.
+  /// Plain empty content (default)  muted surface tint.
   neutral,
 
   /// Informational emptiness (e.g. first-run, nothing queued yet).
@@ -18,13 +18,13 @@ enum AdawyEmptyStateTone {
 
 /// Shared empty-state pattern (TASK UI-KIT-R1): tinted illustration icon +
 /// title + optional CTA, centered in a plain body. Strings stay
-/// caller-owned (HARD RULE 1) — the canonical shared copy lives in
+/// caller-owned (HARD RULE 1)  the canonical shared copy lives in
 /// adawy_l10n: `str.commonEmptyTitle` / `str.commonEmptyCta`.
 class AdawyEmptyState extends StatelessWidget {
   /// Localized title (e.g. `str.commonEmptyTitle`).
   final String title;
 
-  /// Illustration icon — configurable per surface (inbox, search-off,
+  /// Illustration icon  configurable per surface (inbox, search-off,
   /// sync-problem, ...).
   final IconData icon;
 
@@ -35,7 +35,7 @@ class AdawyEmptyState extends StatelessWidget {
   /// renders without the CTA.
   final String? actionLabel;
 
-  /// CTA handler — pairs with [actionLabel].
+  /// CTA handler  pairs with [actionLabel].
   final VoidCallback? onAction;
 
   const AdawyEmptyState({

@@ -17,7 +17,7 @@ export 'chat_inbox_state.dart';
 /// Inbox read path (G4c): conversations + one open thread, both served from
 /// the Drift [ChatCache] the realtime service feeds. [watchThread] attaches
 /// the live message feed for the open thread; the customer SEND path is the
-/// G4b edge function (out of scope) — this cubit never writes.
+/// G4b edge function (out of scope)  this cubit never writes.
 class ChatInboxCubit extends Cubit<ChatInboxState> {
   final ChatCache _cache;
 
@@ -60,7 +60,7 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
       // bare catches in this cubit (select / loadEarlierMessages) get the
       // same treatment opportunistically in future touching-tasks.
       AdawyLog.warning(
-        'code=chat.inbox_load_failed — Drift cache read threw; inbox '
+        'code=chat.inbox_load_failed  Drift cache read threw; inbox '
         'surfaced failure',
         context: 'group.chat_inbox_cubit',
       );
@@ -70,14 +70,14 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
   }
 
   /// Opens [conversationId] and loads the NEWEST cache page of its messages
-  /// (oldest-first within the page — the cache ordering contract). Earlier
+  /// (oldest-first within the page  the cache ordering contract). Earlier
   /// history walks in through [loadEarlierMessages].
   ///
-  /// RACE GUARD (PACK-GROUP-VERIFY): both cache reads await — the user can
+  /// RACE GUARD (PACK-GROUP-VERIFY): both cache reads await  the user can
   /// open another thread meanwhile. After the awaits the selection is
   /// re-checked; a stale page never overwrites the newer selection.
   Future<void> select(String conversationId) async {
-    // earlierLoading: false — a thread switch abandons any in-flight
+    // earlierLoading: false  a thread switch abandons any in-flight
     // load-earlier; the flag must never leak into the new thread's state.
     emit(
       state.copyWith(
@@ -112,13 +112,13 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
   /// Loads the previous page of the open thread and PREPENDS it (ascending
   /// order preserved). No-op when nothing is open, a fetch is running, or
   /// the thread head is already loaded. The cursor is the loaded page's
-  /// first (createdAt, id) pair — the composite total order means a page
+  /// first (createdAt, id) pair  the composite total order means a page
   /// boundary can never duplicate or skip a row (even same-millisecond
   /// stamps).
   ///
   /// RACE GUARDS (PACK-GROUP-VERIFY): (1) the double-tap/mid-flight tap is
   /// absorbed by [ChatInboxState.earlierLoading]; (2) after the awaits the
-  /// selection is re-checked — a slow page for thread A never lands in
+  /// selection is re-checked  a slow page for thread A never lands in
   /// thread B; (3) a realtime insert that landed mid-load (already patched
   /// into [ChatInboxState.messages] by [onMessageDelivered]) is deduped by
   /// id at merge time instead of appearing twice.
@@ -166,7 +166,7 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
   /// Re-reads the list + the open thread. Used ONLY by the staff queue's
   /// post-action reconcile (an assign/close mutates conversation rows
   /// server-side, so an honest re-read is required there). The realtime
-  /// MESSAGE handler must NOT come through here — it patches state in
+  /// MESSAGE handler must NOT come through here  it patches state in
   /// place ([onMessageDelivered]); a full re-read per message was the
   /// pre-fix O(n) hot path.
   Future<void> refresh() async {
@@ -179,7 +179,7 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
   /// upsert the single [MessageEntity] as a thread row (keeping the
   /// createdAt-ascending order the cache guarantees) and patch the ONE
   /// matching conversation row's lastMessageAt (advance-only). Zero cache
-  /// reads — the cache write itself already happened in the service.
+  /// reads  the cache write itself already happened in the service.
   void onMessageDelivered(MessageEntity m) {
     final messages = [...state.messages]..removeWhere((e) => e.id == m.id);
     final row = ChatMessage(
@@ -205,7 +205,7 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
           for (final c in state.conversations)
             if (c.id == m.conversationId) _patchLastMessage(c, m) else c,
         ],
-        // UX3b: the delivered row IS the thread's newest message — refresh
+        // UX3b: the delivered row IS the thread's newest message  refresh
         // its preview in place (same data the inbox read would surface).
         previews: {
           ...state.previews,

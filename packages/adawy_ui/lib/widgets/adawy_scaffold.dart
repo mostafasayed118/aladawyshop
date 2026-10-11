@@ -5,7 +5,7 @@ import '../theme/app_colors.dart';
 import 'adawy_logo.dart';
 
 /// Demo-level controls (theme cycle + language) owned by [_AdawyAppState]-level
-/// state in app.dart — [AdawyAppBar] reads them so the buttons live in the
+/// state in app.dart  [AdawyAppBar] reads them so the buttons live in the
 /// app bar on every screen instead of a floating overlay.
 class DemoControlsScope extends InheritedWidget {
   final bool ar;
@@ -38,7 +38,7 @@ class AdawyAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool showBack;
 
   /// Caller-owned leading mark (e.g. an app-bundled brand PNG). Null keeps
-  /// the drawn AdawyLogo tile — every existing call site unchanged.
+  /// the drawn AdawyLogo tile  every existing call site unchanged.
   final Widget? mark;
   const AdawyAppBar({
     super.key,
@@ -63,7 +63,7 @@ class AdawyAppBar extends StatelessWidget implements PreferredSizeWidget {
           ? IconButton(
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               // Back in RTL must point the other way (Material spec):
-              // flip the glyph visually — IconData unchanged so tests and
+              // flip the glyph visually  IconData unchanged so tests and
               // semantics stay pinned.
               icon: Transform.flip(
                 flipX: Directionality.of(context) == TextDirection.rtl,

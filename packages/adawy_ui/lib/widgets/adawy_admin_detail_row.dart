@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 /// Provenance (KIT-PROMOTE 2026-10-04): promoted from the byte-identical
 /// pack/print admin clones (`pack_app`/`print_app`
 /// `shared/widgets/admin_detail_row.dart`, originally W4 S-4). Satisfies
-/// governance §4.1 — a package in `packages/` must serve >= 2 apps.
+/// governance §4.1  a package in `packages/` must serve >= 2 apps.
 class AdawyAdminDetailRow extends StatelessWidget {
   final String label;
   final String? value;

@@ -6,16 +6,16 @@ import '../data/pack_admin_repository.dart';
 import 'admin_quote_details.dart';
 
 /// Mobile/tablet quote list (TASK T1 split): tap selects (tablet shows the
-/// selection radio + side panel) or opens the details sheet (mobile — the
+/// selection radio + side panel) or opens the details sheet (mobile  the
 /// parent decides via [onSelect]).
 ///
-/// DEDUP-B1: thin wrapper over the shared [AdminQuotesListView] — the pack
+/// DEDUP-B1: thin wrapper over the shared [AdminQuotesListView]  the pack
 /// accessors are injected; zero behavior change.
 class AdminQuoteList extends StatelessWidget {
   final List<PackAdminQuote> quotes;
   final PackAdminQuote? selected;
 
-  /// Selection radio color — null on mobile (no visible selection state).
+  /// Selection radio color  null on mobile (no visible selection state).
   final Color? selectedColor;
   final ValueChanged<PackAdminQuote> onSelect;
 
@@ -41,10 +41,10 @@ class AdminQuoteList extends StatelessWidget {
   }
 }
 
-/// Desktop table (TASK T1 split) — scannable columns, tap a row to load its
+/// Desktop table (TASK T1 split)  scannable columns, tap a row to load its
 /// details in the side panel.
 ///
-/// DEDUP-B1: thin wrapper over the shared [AdminQuotesTableView] — the
+/// DEDUP-B1: thin wrapper over the shared [AdminQuotesTableView]  the
 /// header labels are the pack getters and the product em-dash fallback
 /// stays in the adapter; the lazy-viewport lesson (6.6) lives in the
 /// shared table.

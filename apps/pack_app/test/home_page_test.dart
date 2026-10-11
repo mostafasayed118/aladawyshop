@@ -6,7 +6,7 @@ import 'package:pack_app/app.dart';
 import 'package:pack_app/features/catalog/presentation/widgets/product_card.dart';
 import 'package:pack_app/shared/data/mock_data.dart';
 
-/// Note: the partner marquee runs a repeating ticker — never pumpAndSettle
+/// Note: the partner marquee runs a repeating ticker  never pumpAndSettle
 /// here; pump explicit durations only.
 void main() {
   Widget buildApp() => PackApp();
@@ -15,7 +15,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(buildApp());
-    // Count-up stats share one 1600ms clock — the first pump STARTS the
+    // Count-up stats share one 1600ms clock  the first pump STARTS the
     // ticker (value stays 0), the second one advances it past all intervals.
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 1800));

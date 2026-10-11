@@ -5,7 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/features/quote/domain/quote_tier.dart';
 
-/// CATALOG-UX round 10 (B10-5): CSV export of the quote history — the
+/// CATALOG-UX round 10 (B10-5): CSV export of the quote history  the
 /// office side (Excel/Sheets) gets the whole list as one data file.
 ///
 /// Pure builder (no IO) so unit tests assert the text directly. Headers are
@@ -24,7 +24,7 @@ String buildQuotesCsv({
   final sb = StringBuffer(
     'id,date,customer_name,customer_phone,tier,status,items,total\n',
   );
-  // Newest first — same order the history list shows.
+  // Newest first  same order the history list shows.
   final sorted = [...quotes]
     ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   for (final q in sorted) {
@@ -71,9 +71,9 @@ String _csvCell(Object? value) {
 }
 
 /// Same share_plus file pattern as the PDF (quote_share.dart): bytes go to
-/// the temp dir first; an unavailable share sheet returns FALSE — the
+/// the temp dir first; an unavailable share sheet returns FALSE  the
 /// caller surfaces the failure snackbar. Caller MUST fire-and-forget this
-/// in tests (getTemporaryDirectory is an unmocked channel — FakeAsync
+/// in tests (getTemporaryDirectory is an unmocked channel  FakeAsync
 /// stall, round-8 lesson).
 Future<bool> shareQuotesCsvFile(String csv, String coverText) async {
   try {

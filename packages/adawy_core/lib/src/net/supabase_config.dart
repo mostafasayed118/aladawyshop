@@ -1,4 +1,4 @@
-/// Build-time Supabase configuration — SINGLE source of truth for the
+/// Build-time Supabase configuration  SINGLE source of truth for the
 /// monorepo (multitenancy: one shared project, tenant isolated by
 /// `company_id` + RLS, not by project).
 ///
@@ -6,12 +6,12 @@
 ///
 ///   flutter run --dart-define-from-file=.env
 ///
-/// There are NO committed defaults — a binary built without the defines
+/// There are NO committed defaults  a binary built without the defines
 /// carries an EMPTY config, and [resolve] throws at composition time
 /// (fail-closed, ALL modes): a missing define must never silently point
 /// the app at a different backend than the operator intended.
 ///
-/// The service_role/secret key must NEVER appear here — the anon key is
+/// The service_role/secret key must NEVER appear here  the anon key is
 /// passed per-build via `--dart-define`, never stored in source.
 ///
 /// `.env` (gitignored) lists the values for humans and for the tooling
@@ -23,7 +23,7 @@ class SupabaseConfig {
 
   const SupabaseConfig({required this.url, required this.anonKey});
 
-  /// Raw define passthrough — NO defaults. Prefer [resolve]: this const is
+  /// Raw define passthrough  NO defaults. Prefer [resolve]: this const is
   /// kept only for const-context consumers and is UNVALIDATED (empty strings
   /// when the defines are absent).
   static const fromEnvironment = SupabaseConfig(
@@ -39,7 +39,7 @@ class SupabaseConfig {
         'adawy_core composed WITHOUT backend configuration: missing '
         'SUPABASE_URL / SUPABASE_ANON_KEY dart-defines. Build/run with '
         '--dart-define-from-file=.env (template: .env.example). '
-        'Failing closed — no committed defaults.',
+        'Failing closed  no committed defaults.',
       );
     }
     return c;

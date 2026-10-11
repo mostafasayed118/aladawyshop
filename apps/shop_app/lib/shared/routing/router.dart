@@ -36,15 +36,15 @@ import 'package:shop_app/features/notifications/presentation/pages/notifications
 import 'package:shop_app/features/sync/presentation/widgets/sync_bootstrap.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
-/// SHOP-F3 route gate — per-file read of the SAME dart-define as app.dart's
+/// SHOP-F3 route gate  per-file read of the SAME dart-define as app.dart's
 /// `shopIdentity` (must mirror its defaultValue; a per-file const avoids the
-/// app↔router import cycle — shop_shell.dart/product_card.dart precedent).
+/// app↔router import cycle  shop_shell.dart/product_card.dart precedent).
 const bool _shopIdentity = bool.fromEnvironment(
   'SHOP_IDENTITY',
   defaultValue: true,
 );
 
-/// ONBOARDING-S2c: the shop's three onboarding slide icons — app-side
+/// ONBOARDING-S2c: the shop's three onboarding slide icons  app-side
 /// constants (icons are NOT l10n; copy comes from the l10n extension).
 const _onboardingSlideIcons = [
   Icons.storefront_rounded,
@@ -52,7 +52,7 @@ const _onboardingSlideIcons = [
   Icons.cloud_off_rounded,
 ];
 
-/// ONBOARDING-QA (F4): the shop brand leads the onboarding top row — mark +
+/// ONBOARDING-QA (F4): the shop brand leads the onboarding top row  mark +
 /// title in the login gate's brand voice (LoginPage.brandTitle/
 /// brandMarkDark/Light). That resolver is private to adawy_auth, so the
 /// pattern is mirrored minimally here (disclosed in the executor report):
@@ -95,7 +95,7 @@ Widget _shopOnboardingLeading(BuildContext context) {
 /// 3 = /account. Boot draft-restore still fires EXACTLY once from the
 /// shell's [CartCubit] provider (same unawaited flow as the old ShellRoute).
 ///
-/// TASK 34-S8: unknown routes land on [shopErrorPage] — localized guidance
+/// TASK 34-S8: unknown routes land on [shopErrorPage]  localized guidance
 /// with a way home, replacing the old bare hardcoded '404'.
 Widget shopErrorPage(BuildContext context, GoRouterState state) {
   final str = context.str;
@@ -130,14 +130,14 @@ Widget shopErrorPage(BuildContext context, GoRouterState state) {
 }
 
 /// Root scaffold messenger: the boot draft-restore snackbar fires from the
-/// router (no page context yet) — the app-level key is the only scaffold
+/// router (no page context yet)  the app-level key is the only scaffold
 /// scope guaranteed to exist by the time restore resolves.
 final rootScaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
-/// AUTH-CYCLE G1: the house-standard GoRouterRefreshStream — a ChangeNotifier
+/// AUTH-CYCLE G1: the house-standard GoRouterRefreshStream  a ChangeNotifier
 /// translating the [AuthCubit] state stream into router refreshes, so every
 /// auth emit re-runs the redirect. go_router 18 only REMOVES its listener on
-/// dispose (information_provider.dart), never disposes the listenable — so
+/// dispose (information_provider.dart), never disposes the listenable  so
 /// dispose() here cancels the stream subscription.
 class GoRouterRefreshStream extends ChangeNotifier {
   GoRouterRefreshStream(Stream<dynamic> stream) {
@@ -159,7 +159,7 @@ class GoRouterRefreshStream extends ChangeNotifier {
 /// pack/group parity.
 ///
 /// AUTH-CYCLE G1 (2026-10-08): the FIRST house-wide auth gate. [auth] is the
-/// app-level [AuthCubit] (app.dart's BlocProvider instance) — its state
+/// app-level [AuthCubit] (app.dart's BlocProvider instance)  its state
 /// drives the central redirect, and its stream feeds the refreshListenable
 /// so every emit re-evaluates the gate. The redirect reads STATE, never
 /// storage (the 8a90898 boot-race lesson; `restoring` exists precisely so no
@@ -169,12 +169,12 @@ class GoRouterRefreshStream extends ChangeNotifier {
 /// in auth_gate_test.dart without pumping a single widget); the closure only
 /// adapts the GoRouter signature.
 String? gateRedirect(AuthState state, String location) {
-  // Boot restore in flight — render wherever we are, no redirect.
+  // Boot restore in flight  render wherever we are, no redirect.
   if (state.restoring) return null;
   // PUBLIC (reachable while NOT authenticated): /login + every demo-gate
   // layer + the two self-service flows. The gate's internal statuses
   // (otpRequired / patternSetup / patternRequired / biometricRequired) are
-  // NOT authenticated — the layer routes MUST stay reachable through them.
+  // NOT authenticated  the layer routes MUST stay reachable through them.
   const public = {
     '/login',
     '/otp',
@@ -184,7 +184,7 @@ String? gateRedirect(AuthState state, String location) {
     '/forgot-password',
     '/sign-up',
   };
-  // Authenticated: the auth flows are behind us — anything left open
+  // Authenticated: the auth flows are behind us  anything left open
   // (a deep link to /login, the abandoned gate stack) lands home.
   if (state.status == AuthStatus.authenticated) {
     return public.contains(location) ? '/home' : null;
@@ -194,12 +194,12 @@ String? gateRedirect(AuthState state, String location) {
 }
 
 GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
-  // ONBOARDING-S2c: cold-entry arm — main() resolves the boot decision
+  // ONBOARDING-S2c: cold-entry arm  main() resolves the boot decision
   // (splash's cold-entry predicate + stored version) BEFORE the router
   // exists, so this stays a plain bool the redirect reads (the 8a90898
   // lesson: the gate reads state, never storage). The route's onDone
   // disarms: skip/CTA wrote the seen-version and go('/login') re-enters
-  // gateRedirect — signed out stays at /login, an authenticated restore
+  // gateRedirect  signed out stays at /login, an authenticated restore
   // lands /home (the same destination the entry logic picks).
   var onboardingArmed = onboardingPending;
   return GoRouter(
@@ -216,7 +216,7 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
       return gateRedirect(auth.state, state.matchedLocation);
     },
     routes: [
-      // ONBOARDING-S2c: top-level (no shell) — skip/CTA hand back through
+      // ONBOARDING-S2c: top-level (no shell)  skip/CTA hand back through
       // onDone; the page itself navigates nowhere.
       GoRoute(
         path: '/onboarding',
@@ -254,13 +254,13 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
             initialPassword: auth.demoPassword,
             onOtpRequired: () => ctx.push('/otp'),
             // REVIEW-FIX (F1): passkey success lands a FULL session with no
-            // intermediate layer — go home exactly like BiometricPage.
+            // intermediate layer  go home exactly like BiometricPage.
             onAuthenticated: () => ctx.go('/home'),
             // AUTH-CYCLE Task C: the self-service links (secondary screens →
             // push, HARD RULES §3).
             onForgotPassword: () => ctx.push('/forgot-password'),
             onSignUp: () => ctx.push('/sign-up'),
-            // SHOP-BRAND: the login gate speaks as the shop — store name +
+            // SHOP-BRAND: the login gate speaks as the shop  store name +
             // bundled mark (white on dark, red on light; the splash pair).
             brandTitle: ctx.str.shopTitle,
             brandMarkDark: 'assets/brand/logo-mark-white.png',
@@ -291,7 +291,7 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
         builder: (ctx, _) =>
             BiometricPage(onAuthenticated: () => ctx.go('/home')),
       ),
-      // AUTH-CYCLE G3: forgot password — email → 6-digit code → new password,
+      // AUTH-CYCLE G3: forgot password  email → 6-digit code → new password,
       // ONE page (local step state, no pushed sub-routes). Success re-reads
       // the persisted session through AuthCubit.restore() and the gate above
       // redirects home.
@@ -299,17 +299,17 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
         path: '/forgot-password',
         builder: (_, _) => const ForgotPasswordPage(),
       ),
-      // AUTH-CYCLE G4: self sign-up — session lands immediately (auto-confirm
+      // AUTH-CYCLE G4: self sign-up  session lands immediately (auto-confirm
       // project) or the page swaps to the check-inbox state.
       GoRoute(path: '/sign-up', builder: (_, _) => const SignUpPage()),
-      // NOTIF N-UI: the notification center — a TOP-LEVEL pushed route
+      // NOTIF N-UI: the notification center  a TOP-LEVEL pushed route
       // (full-screen: the bottom nav stays behind) reading the app-level
       // NotificationsCubit provided above the router (app.dart).
       GoRoute(
         path: '/notifications',
         builder: (_, _) => const NotificationsPage(),
       ),
-      // ACCOUNT-FULL: passkey management — a TOP-LEVEL pushed route
+      // ACCOUNT-FULL: passkey management  a TOP-LEVEL pushed route
       // (full-screen like /notifications; the shop router carries no
       // _pushTransition helper). The PasskeysCubit is PAGE-SCOPED (house
       // §4.9): created per push, loading once on entry, closed with the page.
@@ -326,7 +326,7 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
             BlocProvider(
               create: (_) {
                 final cart = sl<CartCubit>();
-                // S-15 G1: boot restore — draft lines return from the device-local
+                // S-15 G1: boot restore  draft lines return from the device-local
                 // table resolved against the CURRENT shelf (fresh prices, unknown
                 // codes pruned silently). Fire-and-forget: the shell paints with
                 // an empty cart and the restored lines land on the next frame.
@@ -373,14 +373,14 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
           child: SyncBootstrap(child: ShopShell(shell: shell)),
         ),
         branches: [
-          // Branch 0 — the catalog scope: the old shell's routes VERBATIM
+          // Branch 0  the catalog scope: the old shell's routes VERBATIM
           // (paths unchanged for deep links).
           //
           // SHOP-F3: flag ON → /home is the identity MARKETING home and the
           // catalog moves to /home/catalog. Flag OFF (default) → today's map
           // VERBATIM: the compile-time const eliminates the other branch
           // entirely, so the flag-off route list is byte-identical. The store
-          // tab needs no edit in either state — a StatefulShellBranch's
+          // tab needs no edit in either state  a StatefulShellBranch's
           // initialLocation is its FIRST route (/home), which is exactly the
           // marketing home when the flag is on.
           StatefulShellBranch(
@@ -400,14 +400,14 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
                 path: '/home/quote',
                 builder: (_, _) => const QuotePage(),
               ),
-              // SHOP-F1: the identity-native checkout — the page is launched
+              // SHOP-F1: the identity-native checkout  the page is launched
               // by the quote-page CTA ONLY when the SHOP_IDENTITY flag is ON
               // (the route itself is inert otherwise; nothing links to it).
               GoRoute(
                 path: '/home/checkout',
                 builder: (_, _) => const CheckoutPage(),
               ),
-              // SHOP-F2: the identity-native thank-you + about pages — same
+              // SHOP-F2: the identity-native thank-you + about pages  same
               // inert-route pattern: nothing links to them when the flag is
               // OFF (thank-you's only navigator is the checkout success
               // block; about's only entry is the account hub, flag ON).
@@ -425,7 +425,7 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
                 path: '/home/about',
                 builder: (_, _) => const AboutPage(),
               ),
-              // CATALOG-UX round 3: barcode scan — pops back with the code string,
+              // CATALOG-UX round 3: barcode scan  pops back with the code string,
               // which the catalog search field adopts as its text.
               GoRoute(path: '/home/scan', builder: (_, _) => const ScanPage()),
               GoRoute(
@@ -434,7 +434,7 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
                     ProductDetailPage(code: s.pathParameters['code']!),
               ),
               // TASK SHOP-RECEIPT: local quote history + per-quote receipt. Both
-              // read ONLY the locally persisted rows (audit option B) — no server
+              // read ONLY the locally persisted rows (audit option B)  no server
               // surface. The receipt is the submit-snackbar action target.
               GoRoute(
                 path: '/home/quotes',
@@ -447,14 +447,14 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
               ),
             ],
           ),
-          // Branch 1 — the cart tab: minimal bag page; the send flow itself
+          // Branch 1  the cart tab: minimal bag page; the send flow itself
           // stays at /home/quote (CartPage's CTA pushes it).
           StatefulShellBranch(
             routes: [
               GoRoute(path: '/cart', builder: (_, _) => const CartPage()),
             ],
           ),
-          // Branch 2 — the invoices tab: the SAME history page as /home/quotes
+          // Branch 2  the invoices tab: the SAME history page as /home/quotes
           // (rows push the receipt at /home/quotes/:id in branch 0).
           StatefulShellBranch(
             routes: [
@@ -464,7 +464,7 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
               ),
             ],
           ),
-          // Branch 3 — the account tab: minimal identity / login CTA.
+          // Branch 3  the account tab: minimal identity / login CTA.
           StatefulShellBranch(
             routes: [
               GoRoute(path: '/account', builder: (_, _) => const AccountPage()),

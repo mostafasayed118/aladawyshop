@@ -1,19 +1,19 @@
-/// Pure-Dart coupon engine (SHOP-CLIENT task 1) — percent + fixed discounts
+/// Pure-Dart coupon engine (SHOP-CLIENT task 1)  percent + fixed discounts
 /// with a subtotal cap and an optional per-coupon cap, typed failures.
 ///
 /// NO Flutter / Drift / l10n imports: the engine carries no display strings —
 /// callers map [CouponFailureKind] onto the dedicated `str.*` copy
-/// (str.couponInvalid — one shared line for all rejections).
+/// (str.couponInvalid  one shared line for all rejections).
 /// `now` is always caller-supplied so expiry is deterministic and testable.
 ///
 /// SHOP-CLOSE-LOOP: the applicable-coupon CATALOG is caller-supplied (the
 /// server registry via `DioCouponCatalog`; the old client-only demo list
-/// moved to a test fixture) — the engine never invents applicable coupons.
+/// moved to a test fixture)  the engine never invents applicable coupons.
 enum CouponKind { percent, fixed }
 
 enum CouponFailureKind { invalid, expired }
 
-/// Typed coupon failure — the offending [code] + a [kind] the UI maps to
+/// Typed coupon failure  the offending [code] + a [kind] the UI maps to
 /// existing `str.*` copy. No display strings live here.
 class CouponFailure implements Exception {
   final CouponFailureKind kind;
@@ -31,7 +31,7 @@ class CouponDefinition {
   final CouponKind kind;
   final double value;
 
-  /// Optional per-coupon cap — the discount never exceeds it; the subtotal
+  /// Optional per-coupon cap  the discount never exceeds it; the subtotal
   /// clamp still applies on top.
   final double? maxDiscount;
 
@@ -49,7 +49,7 @@ class CouponDefinition {
 
 class CouponEngine {
   /// Case-insensitive trimmed lookup against [catalog]; null = unknown code.
-  /// [catalog] is REQUIRED — production passes the server catalog
+  /// [catalog] is REQUIRED  production passes the server catalog
   /// (`DioCouponCatalog.fetch`), tests pass the demo fixture.
   static CouponDefinition? find(
     String code, {
@@ -70,7 +70,7 @@ class CouponEngine {
     if (at.isAfter(until)) throw CouponFailure.expired(def.code);
   }
 
-  /// Discount for [def] against [subtotal] — an expired coupon throws
+  /// Discount for [def] against [subtotal]  an expired coupon throws
   /// [CouponFailure.expired]; otherwise the amount is clamped to the
   /// coupon's own cap (when set) and to the subtotal, and is never negative.
   static double compute({

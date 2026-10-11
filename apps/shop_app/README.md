@@ -1,9 +1,9 @@
 # shop_app
 
-AlAdawy Shop — company app 1 (tenant `company_id='supplies'`). Flutter member
+AlAdawy Shop  company app 1 (tenant `company_id='supplies'`). Flutter member
 of the adawy_monorepo workspace (see the root `AGENTS.md` for house rules).
 
-## Configuration — dart-defines, fail-closed
+## Configuration  dart-defines, fail-closed
 
 Backend composition is injected at BUILD time. There are NO committed
 defaults: a binary built without the defines **throws at boot** (release and
@@ -13,7 +13,7 @@ debug alike) instead of silently pointing at a placeholder backend.
 |---|---|
 | `SUPABASE_URL` | Live Supabase project base URL |
 | `SUPABASE_ANON_KEY` | Publishable anon key (RLS is the boundary, not key secrecy) |
-| `SHOP_DEMO_EMAIL` / `SHOP_DEMO_PASSWORD` / `SHOP_DEMO_OTP` | Demo-gate autofill, DEBUG convenience only — empty by default |
+| `SHOP_DEMO_EMAIL` / `SHOP_DEMO_PASSWORD` / `SHOP_DEMO_OTP` | Demo-gate autofill, DEBUG convenience only  empty by default |
 
 Setup: copy `.env.example` to `.env`, fill it in. `.env` is gitignored —
 **never commit real values**; secrets live only in the operator's local
@@ -26,7 +26,7 @@ Setup: copy `.env.example` to `.env`, fill it in. `.env` is gitignored —
 flutter run --dart-define-from-file=.env
 
 # scoped gates (asset-failures when run from the repo ROOT are a known
-# pre-existing issue — always run these from apps/shop_app)
+# pre-existing issue  always run these from apps/shop_app)
 flutter analyze --no-pub
 flutter test
 ```
@@ -40,7 +40,7 @@ flutter test test/push_live_test.dart --dart-define=RUN_LIVE_PUSH=true `
 
 ## Release builds
 
-The defines are mandatory for a binary that can boot — a release built
+The defines are mandatory for a binary that can boot  a release built
 without them compiles fine but fails closed at startup.
 
 ```powershell
@@ -58,10 +58,10 @@ release keystore exists; one must be provisioned + wired via
 
 ## Notes
 
-- Catalog imagery is bundled (`assets/products/`, 53 webp) — offline-first.
+- Catalog imagery is bundled (`assets/products/`, 53 webp)  offline-first.
 - Quote PDFs embed Amiri-Regular (OFL license in `assets/fonts/`).
 - shop_app resolves its own backend values via `ShopSupabaseConfig.resolve()`
   (define-parsing lives HERE, not in core).
 - DEMO-MODE INVARIANT: release `.env` must NEVER define `SHOP_DEMO_*`
-  defines — demo credentials are debug-only fixtures (AUTH-DEMO-HARDEN);
+  defines  demo credentials are debug-only fixtures (AUTH-DEMO-HARDEN);
   see the root README.

@@ -19,7 +19,7 @@ void main() {
         final result = await repo.submitQuote(const PrintQuoteSpec());
         watch.stop();
         expect(result, isA<PrintQuoteSuccess>());
-        // DEMO-ONLY latency contract — keep in sync with the class doc.
+        // DEMO-ONLY latency contract  keep in sync with the class doc.
         expect(watch.elapsed.inMilliseconds, greaterThanOrEqualTo(600));
       },
     );

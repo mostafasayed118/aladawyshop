@@ -24,7 +24,7 @@ import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/shared/data/recent_searches_store.dart';
 import 'package:shop_app/shared/locale/locale_cubit.dart';
 // SHOP-W4B4 (PM-granted deviation): identity tokens for the search/filter
-// restyle — part files cannot import, so the parent library carries these.
+// restyle  part files cannot import, so the parent library carries these.
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
@@ -43,7 +43,7 @@ part '../widgets/catalog_most_ordered_row.dart';
 /// the quote cart, the AppBar cart button `push`es the quote page.
 ///
 /// TASK 34-P6: the former 236-line build is split into the private widgets
-/// below — no behavior change. TASK 34-P3: search keystrokes are debounced
+/// below  no behavior change. TASK 34-P3: search keystrokes are debounced
 /// 250ms (each keystroke used to re-filter 53 rows + rebuild the grid live).
 class ShopCatalogPage extends StatefulWidget {
   const ShopCatalogPage({
@@ -70,13 +70,13 @@ class ShopCatalogPage extends StatefulWidget {
   State<ShopCatalogPage> createState() => _ShopCatalogPageState();
 }
 
-/// T1: the catalog's coach-mark id — namespaced `<app>.<feature>`; becomes
+/// T1: the catalog's coach-mark id  namespaced `<app>.<feature>`; becomes
 /// the prefs key `adawy_coach_mark.shop.categorySwitcher`.
 const _kCategorySwitcherMarkId = 'shop.categorySwitcher';
 
 class _ShopCatalogPageState extends State<ShopCatalogPage> {
   // TASK 33-S1: controlled field so the empty-state's clear-filters action
-  // can empty the visible text too — an uncontrolled TextField would keep
+  // can empty the visible text too  an uncontrolled TextField would keep
   // the dead query on screen while the grid restores behind it.
   final _searchController = TextEditingController();
 
@@ -85,7 +85,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
   // fast typing filters once, not per character.
   Timer? _searchDebounce;
 
-  // CATALOG-UX round 3: owned controller for the shelf — a filter change
+  // CATALOG-UX round 3: owned controller for the shelf  a filter change
   // (category/sort/query) jumps back to the top so the user sees the new
   // shelf from its head, not from wherever the old scroll landed.
   final _scrollController = ScrollController();
@@ -147,7 +147,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
   }
 
   /// CATALOG-UX round 3: the scan entry. Round 4 turned the scan into a
-  /// SESSION (codes land in the cart inside the scan page itself) — this
+  /// SESSION (codes land in the cart inside the scan page itself)  this
   /// call is now just the push; nothing is adopted back into the search.
   Future<void> _scanCode() => context.push('/home/scan');
 
@@ -167,7 +167,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
         recognizer: widget.voiceRecognizer ?? SpeechToTextRecognizer.new,
       ),
       // UX2: the drawer/sidebar PLACEMENT itself moved into the shared
-      // AdawyCatalogShell (C-CATALOG-DEDUP) — the shell resolves the
+      // AdawyCatalogShell (C-CATALOG-DEDUP)  the shell resolves the
       // WINDOW decision (tablet drawer + tune, desktop 280px sidebar);
       // the LayoutBuilder stays as the LAYOUT surface for the shelf's
       // mobile-only inline chips (the shell contract: filters render in
@@ -181,7 +181,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
               title: str.shopTitle,
               showBack: false,
               actions: [
-                // CATALOG-UX round 4: AR/EN switch — flips MaterialApp's
+                // CATALOG-UX round 4: AR/EN switch  flips MaterialApp's
                 // locale (every context.str + the RTL direction rebuild),
                 // persists.
                 IconButton(
@@ -209,9 +209,9 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
     );
   }
 
-  /// UX2: the whole scrollable shelf — inline on mobile/tablet, beside the
+  /// UX2: the whole scrollable shelf  inline on mobile/tablet, beside the
   /// permanent 280px sidebar on desktop. T3: recognized words ride the
-  /// EXISTING typed-search path — fill the controlled field and hand off to
+  /// EXISTING typed-search path  fill the controlled field and hand off to
   /// the same debounced _onSearchChanged. Empty words (no match / cleared
   /// session) = silent no-op: the field and the query are never touched.
   Widget _shelf(WindowSize window) {
@@ -227,7 +227,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
         _onSearchChanged(vs.words);
       },
       // CATALOG-UX round 3: any filter change (category/sort/query)
-      // resets the scroll to the head — the new shelf is read from its
+      // resets the scroll to the head  the new shelf is read from its
       // start, never from a stale offset. jumpTo (not animate) so the
       // reset is instant and paging can't fire mid-flight.
       child: BlocListener<CatalogCubit, CatalogState>(
@@ -263,7 +263,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
               child: NotificationListener<ScrollEndNotification>(
                 // PAGING (2026-10-06): reaching the bottom reveals the next
                 // 20. extentAfter>0 makes mid-list scroll-ends no-ops, and
-                // at the end loadMore itself is a no-op — so a last page
+                // at the end loadMore itself is a no-op  so a last page
                 // shorter than the viewport can retrigger harmlessly.
                 onNotification: (n) {
                   if (n.metrics.extentAfter == 0 &&
@@ -276,10 +276,10 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                   controller: _scrollController,
                   slivers: [
                     // SYNC-RELOCATED (owner ruling 2026-10-06): the sync
-                    // status/toggle row moved to the Account page — the
+                    // status/toggle row moved to the Account page  the
                     // catalog's vertical budget belongs to the shelf.
                     // CATALOG-UX round 6: the search field stays PINNED
-                    // under the app bar — with a shelf that only grows,
+                    // under the app bar  with a shelf that only grows,
                     // losing the filter entry mid-scroll is the #1
                     // friction. Opaque scheme.surface so the list never
                     // ghosts through; tier/chips/sort keep scrolling.
@@ -292,7 +292,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                         onScan: _scanCode,
                       ),
                     ),
-                    // CATALOG-UX round 7: recent searches — visible only
+                    // CATALOG-UX round 7: recent searches  visible only
                     // while the field is empty; a tap replays the SAME
                     // debounced path (chip re-records to the front).
                     ValueListenableBuilder<TextEditingValue>(
@@ -348,7 +348,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                               onToggle: cubit.toggleWholesale,
                             ),
                             const SizedBox(height: AppSpacing.md),
-                            // T3: live session feedback — listening / denied
+                            // T3: live session feedback  listening / denied
                             // (rationale + open-settings) / error. Shrinks
                             // away in idle so the layout is byte-identical to
                             // before.
@@ -356,7 +356,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                             const SizedBox(height: AppSpacing.sm),
                             // T1: shows-once hint pointing at the category row.
                             // UX2: the inline chips are the MOBILE
-                            // placement only — tablet hosts them in the
+                            // placement only  tablet hosts them in the
                             // endDrawer, desktop in the 280px sidebar.
                             if (window == WindowSize.mobile) ...[
                               AdawyCoachMark(
@@ -373,7 +373,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                                 ),
                               ),
                               // CATALOG-UX: the sort entry rides under the
-                              // chips — a local recompute, never a reload.
+                              // chips  a local recompute, never a reload.
                               const SizedBox(height: AppSpacing.xs),
                             ],
                             _SortBar(sort: s.sort, onPick: cubit.setSort),
@@ -396,7 +396,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
                       ),
                     // TASK 33-S1: zero search hits (or an empty shelf) must be
                     // guided, not a blank void under live chips.
-                    // CATALOG-UX round 7: the query echoes back — the
+                    // CATALOG-UX round 7: the query echoes back  the
                     // worker sees WHAT found nothing.
                     if (s.visible.isEmpty)
                       SliverToBoxAdapter(

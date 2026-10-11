@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Database — Drift ERD plus Supabase</title>
+<title>Database  Drift ERD plus Supabase</title>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:true});</script>
 <style>
@@ -33,11 +33,11 @@ footer{margin-top:24px;color:var(--muted);font-size:13px;border-top:1px solid va
 <body>
 <div class="wrap">
 <a class="back" href="index.html">Back to gallery</a>
-<h1>Database — Drift ERD plus Supabase</h1>
+<h1>Database  Drift ERD plus Supabase</h1>
 <p class="sub">Local Drift schema v15 and the server tables plus RPCs on one page.</p>
 <div class="howread"><h2>How to read</h2><ol><li>First diagram is the device database; second is the server surface.</li><li>Keys shown are the join and sync columns, not every column.</li><li>Migration note states the latest verified versions, read from source.</li></ol></div>
 <div class="legend"><h2>Legend</h2><ul><li>Solid relations: verified foreign keys and outbox links.</li><li>Red: primary quote write path (quotes to items to outbox).</li><li>Server diagram is PostgREST plus RPC, not a second Drift DB.</li></ul></div>
-<h2 class="sec">A. Device — Drift AppDatabase schema v15</h2>
+<h2 class="sec">A. Device  Drift AppDatabase schema v15</h2>
 <div class="diagram"><div class="mermaid">erDiagram
 PRODUCTS ||--o{ QUOTE_ITEMS : "productId join by local id"
 QUOTES ||--o{ QUOTE_ITEMS : "quoteId FK"
@@ -110,7 +110,7 @@ int lastPullAt
 string lastPullId
 }
 </div></div>
-<h2 class="sec">B. Server — Supabase tables and RPCs</h2>
+<h2 class="sec">B. Server  Supabase tables and RPCs</h2>
 <div class="diagram"><div class="mermaid">erDiagram
 SERVER_QUOTES ||--o{ SERVER_QUOTE_ITEMS : "quote company FK"
 SERVER_QUOTES {

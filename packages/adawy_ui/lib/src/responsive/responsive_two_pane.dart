@@ -20,7 +20,7 @@ class ResponsiveTwoPane extends StatelessWidget {
   final int firstFlex;
   final int secondFlex;
 
-  /// Gap between panes — vertical when stacked, horizontal when side-by-side.
+  /// Gap between panes  vertical when stacked, horizontal when side-by-side.
   final double gap;
   final CrossAxisAlignment crossAxisAlignment;
 

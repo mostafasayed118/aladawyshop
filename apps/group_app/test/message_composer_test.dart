@@ -8,7 +8,7 @@ import 'package:group_app/injection.dart';
 
 import 'fakes/mock_chat_send_gateway.dart';
 
-/// Recording gateway with an optional artificial round-trip delay — lets
+/// Recording gateway with an optional artificial round-trip delay  lets
 /// tests assert WHAT the composer sent and observe the sending state.
 class RecordingGateway implements ChatSendGateway {
   final List<ChatSendVerdict> script;
@@ -29,7 +29,7 @@ class RecordingGateway implements ChatSendGateway {
 }
 
 Future<void> _pumpDefault(WidgetTester tester) async {
-  // No gateway injected — the composer default resolves ChatSendGateway
+  // No gateway injected  the composer default resolves ChatSendGateway
   // from DI (production registers the real SupabaseChatSendGateway in
   // injection.dart; this suite stubs the Mock fake into the container).
   sl.registerLazySingleton<ChatSendGateway>(() => MockChatSendGateway());
@@ -109,7 +109,7 @@ void main() {
     await _pumpWithGateway(tester, gateway);
 
     await tester.enterText(find.byType(TextField), '  hi there  ');
-    // Lesson (AGENTS.md §2): pump after enterText — the button's onPressed
+    // Lesson (AGENTS.md §2): pump after enterText  the button's onPressed
     // closure is built from stale state until a frame flushes the rebuild.
     await tester.pump();
     await tester.tap(find.byType(IconButton));
@@ -146,7 +146,7 @@ void main() {
     await tester.pump(); // flush the deferred bloc 9 rebuild + entrance
 
     expect(find.byType(SnackBar), findsOneWidget);
-    expect(find.text('Message failed to send — try again'), findsOneWidget);
+    expect(find.text('Message failed to send  try again'), findsOneWidget);
     expect(
       find.text('hello'),
       findsOneWidget,
@@ -165,7 +165,7 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('default gateway (no injection) resolves via DI — registered '
+  testWidgets('default gateway (no injection) resolves via DI  registered '
       'Mock sends and clears', (tester) async {
     await _pumpDefault(tester);
     await tester.enterText(find.byType(TextField), 'demo');
@@ -184,11 +184,11 @@ void main() {
     expect(AppStrings('en').groupChatSendTooltip, 'Send');
     expect(
       AppStrings('ar').groupChatSendError,
-      'تعذّر إرسال الرسالة — جرب تاني',
+      'تعذّر إرسال الرسالة  جرب تاني',
     );
     expect(
       AppStrings('en').groupChatSendError,
-      'Message failed to send — try again',
+      'Message failed to send  try again',
     );
   });
 }

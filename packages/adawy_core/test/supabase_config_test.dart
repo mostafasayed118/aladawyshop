@@ -1,12 +1,12 @@
 import 'package:adawy_core/adawy_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Fail-closed config (TASK CORE-HARDEN C1): NO committed defaults — a build
+/// Fail-closed config (TASK CORE-HARDEN C1): NO committed defaults  a build
 /// without the dart-defines must not silently target any backend.
 ///
 /// The test run itself passes NO defines, which is exactly the
 /// define-absent case: [SupabaseConfig.fromEnvironment] resolves empty and
-/// [SupabaseConfig.resolve] throws. No secrets in this file — fake values
+/// [SupabaseConfig.resolve] throws. No secrets in this file  fake values
 /// only.
 void main() {
   test('fromEnvironment carries NO committed defaults (absent -> empty)', () {

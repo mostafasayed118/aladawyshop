@@ -41,7 +41,7 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
     try {
       await _cubit.watchThread(sl<ChatRealtimeService>());
     } catch (_) {
-      // No live feed — the cached messages still render below.
+      // No live feed  the cached messages still render below.
     }
   }
 

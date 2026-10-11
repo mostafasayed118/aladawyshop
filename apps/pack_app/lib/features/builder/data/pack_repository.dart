@@ -14,14 +14,14 @@ class QuoteSuccess extends QuoteResult {
 }
 
 class QuoteFailure extends QuoteResult {
-  /// Generic bilingual message (via appErrorMessage) — safe for the UI.
+  /// Generic bilingual message (via appErrorMessage)  safe for the UI.
   /// The original cause goes to the log, never here.
   final String? detail;
   const QuoteFailure([this.detail]);
 }
 
 /// Data source for the Bag Builder. The composition root picks between the
-/// demo mock and the Dio-backed [RemotePackRepository] — callers never change.
+/// demo mock and the Dio-backed [RemotePackRepository]  callers never change.
 abstract class PackRepository {
   Future<QuoteResult> submitQuote(BuildSpec spec);
 }
@@ -41,7 +41,7 @@ class MockPackRepository implements PackRepository {
 
 /// Production implementation: POSTs the wizard spec to the `pack-quote` Edge
 /// Function. Every throw (transport, HTTP status, validation, malformed body)
-/// collapses into [QuoteFailure] — the UI has one failure state.
+/// collapses into [QuoteFailure]  the UI has one failure state.
 class RemotePackRepository implements PackRepository {
   final PackApiClient client;
 

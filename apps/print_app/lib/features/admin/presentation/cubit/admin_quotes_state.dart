@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../data/print_admin_auth.dart';
 import '../../data/print_admin_repository.dart';
 
-/// Admin console state — the LEAN Task-5.7-shape console (pack's later
+/// Admin console state  the LEAN Task-5.7-shape console (pack's later
 /// contact/export/filter layers are out of scope: print has no contact
 /// form yet). One flat state: session probe, login form inputs/outcomes,
 /// the quotes list and the selected quote.
@@ -14,7 +14,7 @@ class PrintAdminQuotesState extends Equatable {
   /// A sign-in or a quotes fetch is in flight (login form spinner).
   final bool loading;
 
-  /// Typed sign-in failure — localized by the form (no backend text).
+  /// Typed sign-in failure  localized by the form (no backend text).
   final PrintAdminAuthErrorCode? authErrorCode;
 
   /// Network/server trouble on sign-in or load (generic localized text).

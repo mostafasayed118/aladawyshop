@@ -2,7 +2,7 @@ import 'package:realtime_client/realtime_client.dart';
 
 /// Socket seam so the notifications realtime wiring is testable without a
 /// live realtime server (same posture as group chat's ChatRealtimeSocket).
-/// Production impl = the standalone `realtime_client` package — deliberately
+/// Production impl = the standalone `realtime_client` package  deliberately
 /// NOT `supabase_flutter` (repo rule: the monorepo carries no supabase_flutter
 /// anywhere). The dependency landed in shop's pubspec via an explicit PM
 /// grant recorded in the NOTIF N-DATA session report (2026-10-06); the same
@@ -15,13 +15,13 @@ abstract class NotificationsRealtimeSocket {
   /// notifications select where user_id = auth.uid()).
   Future<void> setAuth(String? token);
 
-  /// INSERT + UPDATE events on public.notifications for ONE user — ONE
+  /// INSERT + UPDATE events on public.notifications for ONE user  ONE
   /// channel carrying both kinds (mirror of the chat staff feed): INSERT =
   /// a new notification, UPDATE = a cross-device read receipt (read_at).
   ///
   /// FILTERING: RLS does the real filtering server-side (a signed-in socket
   /// only ever receives rows the owner may select); the `user_id eq` filter
-  /// is the client-side confirmation the task brief requires — belt and
+  /// is the client-side confirmation the task brief requires  belt and
   /// braces, never the only gate.
   NotificationsRealtimeSubscription subscribeUserNotifications({
     required String userId,

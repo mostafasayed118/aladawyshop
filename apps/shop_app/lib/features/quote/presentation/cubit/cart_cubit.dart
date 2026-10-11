@@ -13,7 +13,7 @@ import 'cart_state.dart';
 
 /// SHOP-DIP (S1): the cart-line VALUE TYPE lives in
 /// `features/quote/services/cart_line.dart` (moved out of domain/ by
-/// P5 — it is data-flavored: it imports the Drift Product row);
+/// P5  it is data-flavored: it imports the Drift Product row);
 /// the cubit keeps all cart state/logic. Re-exported so the 13
 /// existing call sites (quote_page + 12 test files) keep resolving
 /// it from this import.
@@ -27,25 +27,25 @@ export 'cart_state.dart';
 /// With a store, every mutation schedules ONE debounced full-cart save
 /// (rapid stepper taps collapse into a single write); [restore] rebuilds
 /// state at boot from the persisted codes; [clear] deletes the draft
-/// immediately. Draft survives logout (PM P5) — nothing here is user-scoped.
+/// immediately. Draft survives logout (PM P5)  nothing here is user-scoped.
 class CartCubit extends Cubit<CartState> {
   final CartDraftStore? drafts;
   final ProductRepository? products;
 
-  /// TASK 34-P5 seam: submit goes through the cubit — the quote page never
+  /// TASK 34-P5 seam: submit goes through the cubit  the quote page never
   /// touches `sl<QuoteService>` directly. Null = direct-construction tests /
   /// UI harnesses that never submit.
   final QuoteService? quotes;
 
   /// SHOP-CLOSE-LOOP seam: fetches the SERVER coupon catalog (production:
-  /// `DioCouponCatalog.fetch` tear-off — PostgREST + member JWT,
+  /// `DioCouponCatalog.fetch` tear-off  PostgREST + member JWT,
   /// silent-empty on any failure). Null = tests / harnesses without a
   /// backend: every apply degrades to the typed invalid failure.
   final Future<List<CouponDefinition>> Function()? couponCatalog;
   final Duration saveDebounce;
   Timer? _saveTimer;
 
-  /// While true (boot restore), mutations skip scheduling a save — the
+  /// While true (boot restore), mutations skip scheduling a save  the
   /// restore's own re-persist (pruned set) owns the table during that window.
   bool _hydrating = false;
 
@@ -79,7 +79,7 @@ class CartCubit extends Cubit<CartState> {
       deliveryAddress: state.deliveryAddress,
       deliverySlot: state.deliverySlotNote,
       // B10-1: page-owned fields win when provided (same shape as the
-      // delivery draft — the state carries what the page typed).
+      // delivery draft  the state carries what the page typed).
       customerName: customerName ?? state.customerName,
       customerPhone: customerPhone ?? state.customerPhone,
       quoteId: quoteId,
@@ -171,7 +171,7 @@ class CartCubit extends Cubit<CartState> {
   }
 
   /// SHOP-CLOSE-LOOP: validates + applies a coupon AGAINST THE SERVER
-  /// CATALOG — one fetch per apply (silent-empty on any failure, so offline
+  /// CATALOG  one fetch per apply (silent-empty on any failure, so offline
   /// ⇒ no coupons apply and the field degrades to the typed invalid line).
   /// Throws [CouponFailure.invalid] for a code the catalog doesn't know and
   /// [CouponFailure.expired] past the validity window; both map onto the
@@ -185,7 +185,7 @@ class CartCubit extends Cubit<CartState> {
     if (def == null) throw CouponFailure.invalid(code.trim());
     CouponEngine.ensureValid(def, now: now);
     emit(state.copyWith(coupon: def));
-    // B11-1: the applied coupon now persists (its CODE — the definition is
+    // B11-1: the applied coupon now persists (its CODE  the definition is
     // re-resolved from the server catalog at restore).
     _scheduleDraftSave();
   }
@@ -193,12 +193,12 @@ class CartCubit extends Cubit<CartState> {
   /// SHOP-CLIENT: removes the applied coupon (display reverts to [CartState.total]).
   void clearCoupon() {
     emit(state.copyWith(coupon: null));
-    // B11-1: removal persists too — a restored draft must not resurrect a
+    // B11-1: removal persists too  a restored draft must not resurrect a
     // coupon the user explicitly cleared.
     _scheduleDraftSave();
   }
 
-  /// SHOP-CLIENT: sets/clears the in-memory delivery draft — null clears a
+  /// SHOP-CLIENT: sets/clears the in-memory delivery draft  null clears a
   /// field. Never persisted (no DB columns). SHOP-CLOSE-LOOP: the address +
   /// slot note DO ride the submit payload now (strings <=280 chars, capped
   /// by [QuoteService]'s mirrored guard); `fee` stays client-only display —
@@ -226,10 +226,10 @@ class CartCubit extends Cubit<CartState> {
   }
 
   /// Submit-success clear (quote_page `_send` calls this ONLY after
-  /// `submitQuote` returns — every failure handler skips it). Deletes the
+  /// `submitQuote` returns  every failure handler skips it). Deletes the
   /// persisted draft NOW, not debounced: a crash after submit must never
   /// resurrect a submitted cart. A debounced save already in flight cannot
-  /// win the race — Drift serializes statements on the single connection, so
+  /// win the race  Drift serializes statements on the single connection, so
   /// the clear's delete always lands AFTER that transaction commits.
   void clear() {
     _saveTimer?.cancel();
@@ -239,23 +239,23 @@ class CartCubit extends Cubit<CartState> {
   }
 
   /// Boot restore (S-15 G1): read the persisted (code, qty) pairs and resolve
-  /// each code against the CURRENT shelf — fresh [Product] rows, never a
+  /// each code against the CURRENT shelf  fresh [Product] rows, never a
   /// persisted price snapshot (PM P2; the server recomputes money anyway).
   /// Unknown codes are pruned silently; the pruned set is re-persisted so the
   /// table converges before the next save.
   /// SHOP-CLIENT: restore preserves the in-memory coupon + delivery draft
-  /// (copyWith, not a fresh state) — they survive a restore; the coupon
+  /// (copyWith, not a fresh state)  they survive a restore; the coupon
   /// still dies with the process (no draft column, SERVER-NEEDED).
   ///
   /// CATALOG-UX round 3: returns the restored line count (0 = nothing to
   /// restore / all pruned) so the boot caller can show the one-line
   /// "draft restored" snackbar without re-reading the state.
   /// B11-1: also restores the quote-LEVEL draft (delivery texts + customer
-  /// identity + coupon) — coupon restore RE-RESOLVES the persisted code
+  /// identity + coupon)  coupon restore RE-RESOLVES the persisted code
   /// against the server catalog via [applyCoupon]; any failure (offline,
   /// expired, deleted) is swallowed and the coupon simply doesn't restore
   /// (the server owns coupon truth). The draft row keeps the code so a
-  /// later successful apply path isn't needed — the user just retypes.
+  /// later successful apply path isn't needed  the user just retypes.
   Future<int> restore() async {
     final drafts = this.drafts;
     final products = this.products;
@@ -269,7 +269,7 @@ class CartCubit extends Cubit<CartState> {
       for (final r in rows) {
         if (r.qty <= 0) continue; // never written by us; defensive
         final p = await products.byCode(r.code);
-        if (p == null) continue; // unknown code — pruned silently (PM P2)
+        if (p == null) continue; // unknown code  pruned silently (PM P2)
         kept.add(r);
         // T2b: the draft row carries the note back into the line.
         lines.add(CartLine(product: p, qty: r.qty, note: r.note));
@@ -292,7 +292,7 @@ class CartCubit extends Cubit<CartState> {
         try {
           await applyCoupon(couponCode);
         } on CouponFailure {
-          // expired/unknown at restore time — drop silently, keep the rest.
+          // expired/unknown at restore time  drop silently, keep the rest.
         }
       }
       return lines.length;
@@ -309,7 +309,7 @@ class CartCubit extends Cubit<CartState> {
       if (isClosed) return;
       unawaited(
         drafts.replaceAll([
-          // T2b: the note rides with (code, qty) — full-cart save, same shape.
+          // T2b: the note rides with (code, qty)  full-cart save, same shape.
           for (final l in state.lines)
             (code: l.product.code, qty: l.qty, note: l.note),
         ]),

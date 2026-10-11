@@ -5,7 +5,7 @@ import 'package:adawy_core/adawy_core.dart';
 /// with no handler it echoes a success verdict per row keyed by the row's
 /// idempotency key (server_id derived from `entity_id` for assertions).
 class FakeBatchTransport extends SyncTransport {
-  /// Recorded chunks — one entry per `pushBatch` call, in call order.
+  /// Recorded chunks  one entry per `pushBatch` call, in call order.
   final List<List<SyncOutboxData>> batchCalls = [];
 
   /// Legacy single-row calls (default `pushBatch` fallback never hits this).

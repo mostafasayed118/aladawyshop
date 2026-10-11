@@ -10,7 +10,7 @@ export 'catalog_state.dart';
 class PrintCatalogCubit extends Cubit<PrintCatalogState> {
   PrintCatalogCubit() : super(PrintCatalogState());
 
-  /// `null` means "All" — emitted directly, not through
+  /// `null` means "All"  emitted directly, not through
   /// [PrintCatalogState.copyWith] (an explicit null there means "keep the
   /// old value").
   void filterBy(PrintCategory? category) => emit(

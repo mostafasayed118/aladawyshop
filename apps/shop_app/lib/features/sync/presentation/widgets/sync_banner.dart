@@ -23,18 +23,18 @@ const bool _shopIdentity = bool.fromEnvironment(
 /// a pending-changes badge driven by the outbox count stream that already
 /// feeds [SyncState.pending] (no engine changes). The prominent card —
 /// dot, pending/failed lines, retry/sync-now buttons, debug connectivity
-/// switch — survives ONLY for real failures: offline, a preserved
+/// switch  survives ONLY for real failures: offline, a preserved
 /// [SyncState.lastError], or terminally failed rows (the kept §8 failure
 /// states).
 ///
 /// B4b-4: optional constructor injection seam (house ScanPage/scannerBuilder
-/// precedent) — production resolves via GetIt; tests inject fakes.
+/// precedent)  production resolves via GetIt; tests inject fakes.
 class SyncBanner extends StatelessWidget {
   const SyncBanner({super.key, this.manualConnectivity});
 
   final ManualConnectivity? manualConnectivity;
 
-  // B4b-4: service edge — a constructor-passed instance ALWAYS wins
+  // B4b-4: service edge  a constructor-passed instance ALWAYS wins
   // (test fakes), otherwise resolve via GetIt (production).
   ManualConnectivity get _connectivity =>
       manualConnectivity ?? sl<ManualConnectivity>();
@@ -44,7 +44,7 @@ class SyncBanner extends StatelessWidget {
 
   /// SHOP-R1: relative last-synced copy. Pure ([now] is a parameter) so the
   /// now/minute/hour/day buckets are unit-testable. Sub-minute reads as
-  /// "الآن" — "قبل الآن" would be ungrammatical.
+  /// "الآن"  "قبل الآن" would be ungrammatical.
   static String agoLabel(DateTime lastSuccess, DateTime now, AppStrings str) {
     final d = now.difference(lastSuccess);
     if (d < const Duration(minutes: 1)) return str.shopSyncJustNow;
@@ -69,7 +69,7 @@ class SyncBanner extends StatelessWidget {
     );
   }
 
-  /// SHOP-R1: the calm state — one quiet row, no card. The pending badge
+  /// SHOP-R1: the calm state  one quiet row, no card. The pending badge
   /// tap IS the manual push affordance (the old banner's sync-now button,
   /// demoted): it ends in the same existing [SyncCubit.syncNow].
   Widget _calm(BuildContext context, SyncState s, SyncCubit cubit) {
@@ -79,7 +79,7 @@ class SyncBanner extends StatelessWidget {
     final label = s.lastSuccess == null
         ? null
         : agoLabel(s.lastSuccess!, DateTime.now(), str);
-    // Nothing has synced yet and nothing is waiting — the calmest state is
+    // Nothing has synced yet and nothing is waiting  the calmest state is
     // silence (the debug switch below keeps the row alive in debug builds).
     if (label == null && s.pending == 0 && !kDebugMode) {
       return const SizedBox.shrink();
@@ -142,7 +142,7 @@ class SyncBanner extends StatelessWidget {
         ],
         // TASK 34-S14: the manual connectivity switch is a diagnostic
         // tool for the DEMO-ONLY [ManualConnectivity] stand-in, not
-        // customer UI — release builds hide it entirely (kDebugMode is
+        // customer UI  release builds hide it entirely (kDebugMode is
         // a compile-time constant, so the branch tree-shakes away).
         // Tests are unaffected: the flutter test VM runs in debug mode.
         if (kDebugMode) ...[
@@ -155,7 +155,7 @@ class SyncBanner extends StatelessWidget {
 
   /// The kept §8 failure card, byte-equivalent to the old always-on banner.
   /// SHOP-D1 (needs-fix #2): under the DARK identity the card joins the
-  /// square world — the SAME row (shared [_failureRow], ambient colour
+  /// square world  the SAME row (shared [_failureRow], ambient colour
   /// reads) on a square Field-surface container over the dark identity
   /// theme, instead of the round blur-glass GlassCard that violates it
   /// (blurs + rounds under a dark ThemeData). The LIGHT identity keeps the
@@ -186,7 +186,7 @@ class SyncBanner extends StatelessWidget {
     );
   }
 
-  /// The failure card's row — one implementation for both card faces; every
+  /// The failure card's row  one implementation for both card faces; every
   /// colour reads the AMBIENT context (identity branch = the Field theme
   /// above, GlassCard branch = the page theme).
   Widget _failureRow(BuildContext context, SyncState s, SyncCubit cubit) {
@@ -217,7 +217,7 @@ class SyncBanner extends StatelessWidget {
                 style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
               // CQ-06: the preserved lastError surfaces here, localized
-              // via str — never the raw exception text.
+              // via str  never the raw exception text.
               if (s.lastError != null)
                 Text(
                   str.syncFailed,
@@ -227,7 +227,7 @@ class SyncBanner extends StatelessWidget {
                 ),
               // TASK 33-S3: terminally failed rows are invisible in the
               // pending counter (pending-only by design) and lastError
-              // is cleared by any later successful sync — so the failed
+              // is cleared by any later successful sync  so the failed
               // count renders on its own line, driven by failedCount.
               if (s.failed > 0)
                 Text(
@@ -246,7 +246,7 @@ class SyncBanner extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2),
           )
         else if (s.failed > 0)
-          // Retry replaces sync-now while failed rows exist — it ends
+          // Retry replaces sync-now while failed rows exist  it ends
           // in the same push (syncNow), so nothing is lost.
           Flexible(
             child: TextButton.icon(

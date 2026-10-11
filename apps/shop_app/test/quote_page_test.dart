@@ -100,7 +100,7 @@ void main() {
                 ),
               ),
               // SHOP-FLIP: identity ON routes the send CTA to /home/checkout
-              // (F1 design) — the stub pins checkout navigation (extended nav
+              // (F1 design)  the stub pins checkout navigation (extended nav
               // grant); no production route changes.
               GoRoute(
                 path: '/home/checkout',
@@ -122,7 +122,7 @@ void main() {
       expect(find.textContaining('بكرة لاصق'), findsOneWidget);
     expect(find.textContaining('960'), findsNWidgets(2)); // 24 × 40 retail
 
-    // B10-1: the two customer fields lengthen the footer — the send button
+    // B10-1: the two customer fields lengthen the footer  the send button
     // sits below the fold on the default test surface; scroll to it like a
     // real user (same pattern as the G5 test).
     await t.ensureVisible(find.text('أرسل الطلب (بدون دفع)'));
@@ -131,10 +131,10 @@ void main() {
     await t.pumpAndSettle();
 
     // SHOP-FLIP: identity ON routes the send CTA to /home/checkout (F1
-    // design) — pin the intended navigation, not the direct-_send effects.
+    // design)  pin the intended navigation, not the direct-_send effects.
     expect(find.text('CHECKOUT-TARGET'), findsOneWidget);
 
-    // SyncCubit is provided by value (never auto-closed) — close + flush.
+    // SyncCubit is provided by value (never auto-closed)  close + flush.
     await sync.close();
     await t.pump(const Duration(milliseconds: 200));
   });
@@ -188,7 +188,7 @@ void main() {
       );
       await t.pumpAndSettle();
 
-      // Retail is the default tier — the chip says so beside the total.
+      // Retail is the default tier  the chip says so beside the total.
       expect(find.text(const AppStrings('ar').retail), findsNWidgets(2));
 
       // Flip the catalog switch (the single tier source) → the chip relabels.
@@ -199,7 +199,7 @@ void main() {
       // Total reprices beside the relabeled chip (229: 24 × wholesale 38).
       expect(find.text('912 ج.م'), findsOneWidget);
 
-      // SyncCubit is provided by value (never auto-closed) — close + flush.
+      // SyncCubit is provided by value (never auto-closed)  close + flush.
       await sync.close();
       await t.pump(const Duration(milliseconds: 200));
     },
@@ -243,7 +243,7 @@ void main() {
                 ),
               ),
               // SHOP-FLIP: identity ON routes the send CTA to /home/checkout
-              // (F1 design) — the stub pins checkout navigation (extended nav
+              // (F1 design)  the stub pins checkout navigation (extended nav
               // grant); no production route changes.
               GoRoute(
                 path: '/home/checkout',
@@ -262,7 +262,7 @@ void main() {
       );
       await t.pumpAndSettle();
 
-      // B10-1: customer fields pushed the footer below the fold — scroll to
+      // B10-1: customer fields pushed the footer below the fold  scroll to
     // the send button first (G5 pattern).
     await t.ensureVisible(find.text('أرسل الطلب (بدون دفع)'));
     await t.pumpAndSettle();
@@ -270,10 +270,10 @@ void main() {
     await t.pumpAndSettle();
 
     // SHOP-FLIP: identity ON routes the send CTA to /home/checkout (F1
-    // design) — pin the intended navigation, not the direct-_send effects.
+    // design)  pin the intended navigation, not the direct-_send effects.
     expect(find.text('CHECKOUT-TARGET'), findsOneWidget);
 
-    // SyncCubit is provided by value (never auto-closed) — close + flush.
+    // SyncCubit is provided by value (never auto-closed)  close + flush.
     await sync.close();
     connectivity.dispose();
     await t.pump(const Duration(milliseconds: 200));
@@ -295,7 +295,7 @@ void main() {
         'quote_share_test_${DateTime.now().microsecondsSinceEpoch}',
       )..createSync(recursive: true);
       // Windows Defender race: it scans the fresh PDF and briefly holds the
-      // handle while tearDown deletes the dir — retry, then best-effort leave
+      // handle while tearDown deletes the dir  retry, then best-effort leave
       // (a stray temp dir must never fail the suite; cleanup ≠ assertion).
       addTearDown(() {
         for (var attempt = 0; attempt < 4; attempt++) {
@@ -385,7 +385,7 @@ void main() {
       // runAsync = flutter_test's escape hatch for real async: dart:io
       // completions (the PDF write) are never delivered under FakeAsync on
       // this machine, so the whole tap→write→share chain must run in real
-      // async — the mock captures the share call from the same context.
+      // async  the mock captures the share call from the same context.
       await t.runAsync(() async {
         await t.tap(find.byIcon(Icons.share_outlined));
         // Bounded real-time poll (≤4s) for the share mock to capture the call.
@@ -406,10 +406,10 @@ void main() {
       expect(shareArgs!['mimeTypes'], ['application/pdf']);
       expect(
         shareArgs!['text'],
-        'طلب عرض سعر من العدوي شوب — مرفق PDF بالأصناف والأسعار',
+        'طلب عرض سعر من العدوي شوب  مرفق PDF بالأصناف والأسعار',
       );
 
-      // Share never touches cart or the database — quote is only persisted on send.
+      // Share never touches cart or the database  quote is only persisted on send.
       expect(cart.state.lines, hasLength(1));
       expect((await sl<QuoteRepository>().all()), isEmpty);
 
@@ -443,7 +443,7 @@ void main() {
                 ),
               ),
               // SHOP-FLIP: identity ON routes the send CTA to /home/checkout
-              // (F1 design) — the stub pins checkout navigation (extended nav
+              // (F1 design)  the stub pins checkout navigation (extended nav
               // grant); no production route changes.
               GoRoute(
                 path: '/home/checkout',
@@ -492,7 +492,7 @@ void main() {
       await pumpQuotePage(t, cart: cart, catalog: catalog, sync: sync);
       expect(find.textContaining('GHOST'), findsOneWidget);
 
-      // The page scrolls (2026-10-06 keyboard-fit fix) — with two lines the
+      // The page scrolls (2026-10-06 keyboard-fit fix)  with two lines the
       // footer's send button sits below the fold on the test surface; scroll
       // it into view like a real user would, then tap.
       await t.ensureVisible(find.text('أرسل الطلب (بدون دفع)'));
@@ -501,7 +501,7 @@ void main() {
       await t.pumpAndSettle();
 
       // SHOP-FLIP: identity ON routes the send CTA to /home/checkout (F1
-      // design) — pin the intended navigation, not the direct-_send effects.
+      // design)  pin the intended navigation, not the direct-_send effects.
       expect(find.text('CHECKOUT-TARGET'), findsOneWidget);
 
       await sync.close();
@@ -532,7 +532,7 @@ void main() {
     await t.pumpAndSettle();
 
     // SHOP-FLIP: identity ON routes the send CTA to /home/checkout (F1
-    // design) — pin the intended navigation, not the direct-_send effects.
+    // design)  pin the intended navigation, not the direct-_send effects.
     expect(find.text('CHECKOUT-TARGET'), findsOneWidget);
 
     await sync.close();
@@ -557,7 +557,7 @@ void main() {
     await t.pumpAndSettle();
 
     // SHOP-FLIP: identity ON routes the send CTA to /home/checkout (F1
-    // design) — pin the intended navigation, not the direct-_send effects.
+    // design)  pin the intended navigation, not the direct-_send effects.
     expect(find.text('CHECKOUT-TARGET'), findsOneWidget);
 
     await sync.close();
@@ -584,7 +584,7 @@ void main() {
 
     // The affordance expands the field: 280 cap + numeric counter (no string).
     // SHOP-CLOSE-LOOP: the page now also carries the coupon field + the two
-    // delivery TextFields (bottom card) — scope every TextField finder to the
+    // delivery TextFields (bottom card)  scope every TextField finder to the
     // note editor (it precedes the bottom card in traversal order).
     await t.tap(find.text(const AppStrings('ar').cartAddNote));
     await t.pumpAndSettle();
@@ -604,7 +604,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 10));
     expect((await store.load()).single.note, 'تسليم الأحد قبل الجمعة');
 
-    // Kill-restart: a fresh cubit restores from the same store — the page
+    // Kill-restart: a fresh cubit restores from the same store  the page
     // shows the note collapsed and opening the editor fills the field.
     final cart2 = CartCubit(drafts: store, products: products);
     await cart2.restore();
@@ -626,7 +626,7 @@ void main() {
 
   testWidgets('B11-7: recent-customer suggestion fills the name field; '
       'B11-1: typing mirrors into the cubit for the draft save', (t) async {
-    // History carries one prior customer — the suggestion source.
+    // History carries one prior customer  the suggestion source.
     final p = (await sl<ProductRepository>().byCode('229'))!;
     await sl<QuoteService>().submitQuote(
       lines: [CartLine(product: p, qty: 24)],
@@ -644,7 +644,7 @@ void main() {
     );
     cart.add((await products.byCode('229'))!);
     // B11-1 hydration: seed the cubit BEFORE the mount (initState reads the
-    // state once) — exactly what restore() would have left behind.
+    // state once)  exactly what restore() would have left behind.
     cart.setCustomer(name: 'حسن', phone: '01111111111');
     final catalog = CatalogCubit(repo: products)..load();
     final outbox = OutboxService(db: db, company: sl<CompanyConfig>());
@@ -656,7 +656,7 @@ void main() {
     expect(nameField, findsOneWidget);
 
     // Typing 'محمد' filters the recent-customer overlay to the history name
-    // — tap it → field + cubit mirror.
+    //  tap it → field + cubit mirror.
     await t.enterText(nameField, 'محمد');
     await t.pumpAndSettle();
     await t.tap(find.text('محمد سعيد'));

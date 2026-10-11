@@ -16,7 +16,7 @@ import 'package:shop_app/features/catalog/presentation/pages/scan_page.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/injection.dart';
 
-/// CATALOG-UX round 4: the scan SESSION — decoded codes resolve against the
+/// CATALOG-UX round 4: the scan SESSION  decoded codes resolve against the
 /// shelf and land in the cart directly; the page never pops with a string.
 /// The real MobileScanner view is never built (injected seam), so no
 /// platform channel is touched.
@@ -104,7 +104,7 @@ void main() {
     await t.pumpWidget(harness());
     await t.pumpAndSettle();
 
-    // 229 (بكرة لاصق كريستال ١٥٠ متر) has minQty 24 — one decode adds that.
+    // 229 (بكرة لاصق كريستال ١٥٠ متر) has minQty 24  one decode adds that.
     await t.tap(find.text('FAKE-DECODE-KNOWN'));
     await t.pumpAndSettle();
     expect(
@@ -116,7 +116,7 @@ void main() {
     // CATALOG-UX round 5: the quote CTA carries the distinct-item count.
     expect(find.text(str.scanOpenQuoteN(1)), findsOneWidget);
 
-    // The camera stays live — a second (different) item accumulates.
+    // The camera stays live  a second (different) item accumulates.
     await t.tap(find.text('FAKE-DECODE-SECOND'));
     await t.pumpAndSettle();
     expect(find.text(str.scanOpenQuoteN(2)), findsOneWidget);
@@ -146,7 +146,7 @@ void main() {
     await t.pumpWidget(harness());
     await t.pumpAndSettle();
 
-    // The keyboard icon is NOT gated on the camera controller — it shows
+    // The keyboard icon is NOT gated on the camera controller  it shows
     // even in the plugin-less harness.
     await t.tap(find.byTooltip(str.scanManual));
     await t.pumpAndSettle();

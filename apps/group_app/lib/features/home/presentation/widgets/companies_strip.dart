@@ -7,7 +7,7 @@ import '../../../../../shared/content/group_content_models.dart';
 
 /// Horizontal preview strip of the group's companies (mobile). A card tap
 /// opens the pushed company-detail route; the section action jumps to the
-/// Companies tab (tab switch = context.go — HARD RULE 3).
+/// Companies tab (tab switch = context.go  HARD RULE 3).
 class CompaniesStrip extends StatelessWidget {
   final List<CompanyInfo> companies;
 
@@ -92,7 +92,7 @@ class _CompanyStripCard extends StatelessWidget {
 }
 
 /// Shared company avatar: the bundled product image when the company has
-/// one (pack / supplies), otherwise a themed sector icon — never a network
+/// one (pack / supplies), otherwise a themed sector icon  never a network
 /// fetch (offline-first).
 class _CompanyBadge extends StatelessWidget {
   final CompanyInfo company;
@@ -113,7 +113,7 @@ class _CompanyBadge extends StatelessWidget {
           width: size,
           height: size,
           fit: BoxFit.cover,
-          // Decode at display size (badge size × DPR) — the bundled 600×600
+          // Decode at display size (badge size × DPR)  the bundled 600×600
           // webp masters decode full-size otherwise (PERF1 P-2).
           cacheWidth: _cacheWidth(context),
           errorBuilder: (_, _, _) => _fallback(scheme),
@@ -126,7 +126,7 @@ class _CompanyBadge extends StatelessWidget {
   }
 
   /// Decode budget: display size × DPR, clamped to the bundled masters'
-  /// native 600px (house pattern — catalog product_card.dart).
+  /// native 600px (house pattern  catalog product_card.dart).
   int _cacheWidth(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     if (!dpr.isFinite || dpr <= 0) return 600;
