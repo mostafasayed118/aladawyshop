@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../logging/adawy_log.dart';
 import '../net/company_config.dart';
@@ -115,13 +116,31 @@ class DioRpcPullTransport implements PullTransport {
           offsetParam: offset,
         },
       );
+      // C-AUD-3: the decode runs OFF the main isolate via compute  same
+      // seam as the shop transport (SHOP-PERF P2): top-level pure
+      // [_tryDecode], String in / decoded JSON out, nothing else crosses
+      // the isolate boundary.
       final data = res.data is String
-          ? _tryDecode(res.data as String)
+          ? await compute(_tryDecode, res.data as String)
           : res.data;
-      if (data is List) {
-        return PullPage(data.whereType<Map<String, dynamic>>().toList());
+      if (data is! List) {
+        throw const PullException('expected a JSON list page');
       }
-      throw const PullException('expected a JSON list page');
+      // C-AUD-1: a non-map entry is a corrupt page  LOUD, never
+      // cursor-skipped. The old whereType silently dropped it: a corrupt
+      // page read as "end of data", or the cursor silently advanced past
+      // unapplied rows = permanent loss. Mirror of the shop transport's
+      // S-FIX-8 shape (same loudness class): throwing = no cursor advance =
+      // the page repeats (the maxPages guard stays the loud backstop). A
+      // genuinely-empty list remains a legitimate end-of-data.
+      final records = <Map<String, dynamic>>[];
+      for (final row in data) {
+        if (row is! Map) {
+          throw const PullException('malformed record: expected an object');
+        }
+        records.add(Map<String, dynamic>.from(row));
+      }
+      return PullPage(records);
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       // AUDIT 2026-10-04b #3: the pull failure used to be invisible  the
@@ -238,14 +257,20 @@ class PullEngine {
   ///
   /// Ties are broken by id, so the cursor is TOTAL even when many rows share
   /// one timestamp  which is the normal case for a bulk seed or bulk update.
-  /// A page where every row lacks `server_updated_at` yields null and leaves
-  /// the cursor alone (the maxPages guard then trips loudly, never silently).
+  /// A row without a non-empty String `server_id` is SKIPPED from cursor
+  /// selection (C-AUD-2 last-resort guard: the transports guarantee the
+  /// canonical keys upstream, so this never fires in practice  and the old
+  /// `(r['server_id'] ?? '') as String` let a non-String value throw a raw
+  /// TypeError that escaped the [PullException] contract). A page where
+  /// every row lacks `server_updated_at` yields null and leaves the cursor
+  /// alone (the maxPages guard then trips loudly, never silently).
   static (int, String)? _pageCursor(List<Map<String, dynamic>> records) {
     (int, String)? best;
     for (final r in records) {
       final ts = r['server_updated_at'];
       if (ts is! num) continue;
-      final id = (r['server_id'] ?? '') as String;
+      final id = r['server_id'];
+      if (id is! String || id.isEmpty) continue;
       final candidate = (ts.toInt(), id);
       if (best == null || _isAfter(candidate, best.$1, best.$2)) {
         best = candidate;
