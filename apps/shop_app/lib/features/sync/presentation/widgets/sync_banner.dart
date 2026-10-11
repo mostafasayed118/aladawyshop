@@ -96,6 +96,19 @@ class _SyncBannerState extends State<SyncBanner> {
 
   DateTime _now() => widget.now?.call() ?? DateTime.now();
 
+  /// S-FIX-7: the failure-card subtitle. First paint (nothing pending,
+  /// nothing synced yet) used to render `pendingSync(0)`  a zero-count
+  /// "pending sync" line. Existing getters only: the card shows for real
+  /// failure states (offline / lastError / failed rows), and syncFailed is
+  /// the honest line when nothing is pending and nothing has ever synced.
+  String _failureSubtitle(SyncState s, AppStrings str) {
+    if (s.pending == 0 && s.lastSuccess != null) {
+      return str.lastSync(SyncBanner.clock(s.lastSuccess!));
+    }
+    if (s.pending == 0 && s.lastSuccess == null) return str.syncFailed;
+    return str.pendingSync(s.pending);
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SyncCubit, SyncState>(
@@ -159,23 +172,29 @@ class _SyncBannerState extends State<SyncBanner> {
           const SizedBox(width: 8),
           Tooltip(
             message: str.pendingSync(s.pending),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(999),
-              onTap: s.syncing ? null : cubit.syncNow,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 3,
-                ),
-                decoration: BoxDecoration(
-                  color: scheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  '${s.pending}',
-                  style: tt.labelSmall?.copyWith(
-                    color: scheme.onSecondaryContainer,
-                    fontWeight: FontWeight.w800,
+            // S-FIX-7: the badge IS the manual push affordance  announce it
+            // as a button labelled with the existing sync-now string.
+            child: Semantics(
+              button: true,
+              label: str.syncNow,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: s.syncing ? null : cubit.syncNow,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '${s.pending}',
+                    style: tt.labelSmall?.copyWith(
+                      color: scheme.onSecondaryContainer,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
@@ -253,9 +272,7 @@ class _SyncBannerState extends State<SyncBanner> {
                 style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
               Text(
-                s.pending == 0 && s.lastSuccess != null
-                    ? str.lastSync(SyncBanner.clock(s.lastSuccess!))
-                    : str.pendingSync(s.pending),
+                _failureSubtitle(s, str),
                 style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
               // CQ-06: the preserved lastError surfaces here, localized
