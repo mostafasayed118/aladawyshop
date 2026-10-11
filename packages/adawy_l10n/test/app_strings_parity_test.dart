@@ -712,6 +712,13 @@ const _pinnedShopGetters = <String>{
   'thankYouTitle',
   'thankYouWhatsApp',
   'undo',
+  // TIPS-4 FORCE-UPDATE (2026-10-11): 5 update-gate getters joined,
+  // owner-granted append-only pin bump (185 -> 190, see _pinnedCountShop).
+  'updateAvailableBanner',
+  'updateLater',
+  'updateNow',
+  'updateRequiredBody',
+  'updateRequiredTitle',
   'voiceSearchDenied',
   'voiceSearchError',
   'voiceSearchHint',
@@ -778,9 +785,11 @@ const _pinnedCountPrint = 90;
 // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
 // ONBOARDING-S2c (2026-10-11): 179 -> 180  onboardingSlides joined
 // (cold-entry copy), owner-granted append-only pin bump.
-// TIPS-2 RATING (2026-10-11): 180 -> 185  5 rating pre-screen getters
-// joined, owner-granted append-only pin bump (see _pinnedShopGetters).
-const _pinnedCountShop = 185;
+  // TIPS-2 RATING (2026-10-11): 180 -> 185  5 rating pre-screen getters
+  // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
+  // TIPS-4 FORCE-UPDATE (2026-10-11): 185 -> 190  5 update-gate getters
+  // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
+  const _pinnedCountShop = 190;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -2209,6 +2218,18 @@ String _invoke(AppStrings s, String name) {
       return s.total;
     case 'undo':
       return s.undo;
+    // TIPS-4 FORCE-UPDATE (2026-10-11): 5 update-gate getters joined,
+    // owner-granted append-only pin bump (185 -> 190, see _pinnedCountShop).
+    case 'updateAvailableBanner':
+      return s.updateAvailableBanner;
+    case 'updateLater':
+      return s.updateLater;
+    case 'updateNow':
+      return s.updateNow;
+    case 'updateRequiredBody':
+      return s.updateRequiredBody;
+    case 'updateRequiredTitle':
+      return s.updateRequiredTitle;
     case 'verifyCode':
       return s.verifyCode;
     case 'voiceSearchDenied':

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +8,10 @@ import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/features/version/presentation/version_banner.dart';
+import 'package:shop_app/features/version/presentation/version_required_sheet.dart';
+import 'package:shop_app/features/version/version_gate.dart';
+import 'package:shop_app/injection.dart';
 import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/shared/locale/locale_cubit.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
@@ -37,7 +43,13 @@ const double _railCellWidth = 200;
 /// this session's ownership, so the rail mirrors the card's visual anatomy
 /// without per-cell Heroes (related-shelf precedent, _RelatedShelf).
 class ShopHomePage extends StatefulWidget {
-  const ShopHomePage({super.key});
+  const ShopHomePage({super.key, this.versionGate});
+
+  /// TIPS-4: the force-update gate  optional constructor seam (house
+  /// B4b-4 pattern). Null (production/router) resolves the app-lifetime
+  /// singleton via GetIt; tests inject a gate over faked seams so no
+  /// service locator and no platform channel is touched.
+  final VersionGate? versionGate;
 
   @override
   State<ShopHomePage> createState() => _ShopHomePageState();
@@ -56,6 +68,45 @@ class _ShopHomePageState extends State<ShopHomePage> {
 
   /// The hero's [How pricing works] anchor  ensureVisible target.
   final GlobalKey _pricingKey = GlobalKey();
+
+  /// TIPS-4: service edge  a constructor-passed gate ALWAYS wins (test
+  /// fakes), otherwise resolve via GetIt (production).
+  VersionGate get _gate => widget.versionGate ?? sl<VersionGate>();
+
+  /// The hard sheet is mounted ONCE per home mount  navigating away and
+  /// back re-arms it while the verdict is hard (a gate, not a suggestion).
+  bool _hardShown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // TIPS-4: the gate is an app-lifetime singleton  listen while this
+    // home mount lives; fire the single-shot load() AFTER the first frame
+    // (fire-and-forget, never blocks boot); arm the hard sheet if a
+    // previous mount already landed hard.
+    _gate.state.addListener(_onGateStateChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_gate.load());
+      _onGateStateChanged();
+    });
+  }
+
+  /// HARD verdict -> the non-dismissible sheet (soft renders through the
+  /// [VersionBanner] child; hard must not ALSO show the banner  the
+  /// banner itself hides on every non-soft state).
+  void _onGateStateChanged() {
+    if (!mounted || _hardShown) return;
+    if (_gate.state.value != VersionGateState.hard) return;
+    _hardShown = true;
+    unawaited(VersionRequiredSheet.show(context, gate: _gate));
+  }
+
+  @override
+  void dispose() {
+    _gate.state.removeListener(_onGateStateChanged);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +145,10 @@ class _ShopHomePageState extends State<ShopHomePage> {
             return ListView(
               padding: EdgeInsets.zero,
               children: [
+                // TIPS-4: the soft update banner rides the TOP of home
+                // content (sync_banner idiom); zero-height shrink unless
+                // the verdict is soft.
+                VersionBanner(gate: _gate),
                 _hero(context, type, mq, isAr, marquee),
                 _statsBand(context, type, mq, products),
                 _categoriesSection(context, type, mq, products),

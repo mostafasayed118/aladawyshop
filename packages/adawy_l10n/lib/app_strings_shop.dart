@@ -537,6 +537,19 @@ extension ShopStrings on AppStrings {
   String get ratingPromptLater => isAr ? 'مش الآن' : 'Later';
   String get ratingPromptNever => isAr ? 'مش هقيّم' : 'No thanks';
 
+  // ── TIPS-4 FORCE-UPDATE (append-only, PM grant 2026-10-11): the
+  // server-driven minimum-version gate over the home entry. 5 getters,
+  // shop pin bump 185 -> 190 (see the parity net's _pinnedCountShop).
+  String get updateAvailableBanner => isAr
+      ? 'نسخة جديدة من العدوي شوب متاحة'
+      : 'A new version of Adawy Shop is available';
+  String get updateNow => isAr ? 'حدّث الآن' : 'Update now';
+  String get updateLater => isAr ? 'لاحقًا' : 'Later';
+  String get updateRequiredTitle =>
+      isAr ? 'حدّث التطبيق للمتابعة' : 'Update required to continue';
+  String get updateRequiredBody =>
+      isAr ? 'الإصدار الحالي لم يعد مدعومًا' : 'This version is no longer supported';
+
   // ── SHOP-F2 ABOUT (append-only, handoff README §9-13) ──
   // Copy mined verbatim from the handoff l10n/strings-en-ar.json (entries
   // 6/20/101-118). aboutNav doubles as the account-hub entry label
