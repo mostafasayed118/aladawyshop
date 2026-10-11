@@ -172,7 +172,18 @@ class _AccountPageState extends State<AccountPage> {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final call = _tryRepo((repo) => repo.registerPasskey());
-    if (call == null) return;
+    // E7: a missing repository used to return silently — surface the
+    // existing passkeyFailed fallback instead (reused getter, never new
+    // copy). The cancelled-ceremony silent bail-out below is unchanged.
+    if (call == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(str.authError(AuthErrorCode.passkeyFailed)),
+        ),
+      );
+      return;
+    }
     final r = await call;
     if (!mounted) return;
     r.fold(

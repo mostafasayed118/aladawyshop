@@ -98,8 +98,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   /// backend rejection (otpSendFailed)  the page also pre-checks the email
   /// shape client-side so a typo never burns a send.
   Future<void> _sendCode() async {
+    if (_busy) return;
     final repo = _repo;
-    if (repo == null || _busy) return;
+    // E7: a missing repository used to return silently — surface the
+    // existing localized fallback instead (reused getter, never new copy).
+    if (repo == null) {
+      _snackCode(AuthErrorCode.otpSendFailed);
+      return;
+    }
     if (!_emailShape.hasMatch(_email.text.trim())) {
       _snack(context.str.invalidEmail);
       return;
@@ -120,8 +126,13 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   /// Step 2: verify the emailed code  the session lands persisted HERE, so
   /// a wrong/expired code is the ONLY failure the user can hit (otpInvalid).
   Future<void> _verifyCode() async {
+    if (_busy) return;
     final repo = _repo;
-    if (repo == null || _busy) return;
+    // E7: same no-silent-return treatment with this step's own fallback.
+    if (repo == null) {
+      _snackCode(AuthErrorCode.otpInvalid);
+      return;
+    }
     setState(() => _busy = true);
     final r = await repo.verifyPasswordResetCode(
       _email.text.trim(),
@@ -138,8 +149,13 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   /// Step 3: the password change itself (min-length guarded client-side,
   /// mirroring the account page's rule; the repo guards only the empty case).
   Future<void> _completeReset() async {
+    if (_busy) return;
     final repo = _repo;
-    if (repo == null || _busy) return;
+    // E7: same no-silent-return treatment with this step's own fallback.
+    if (repo == null) {
+      _snackCode(AuthErrorCode.accountUpdateFailed);
+      return;
+    }
     final str = context.str;
     if (_pass.text.length < 6) {
       _snack(str.passwordTooShort);
