@@ -268,6 +268,9 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> checkPasskeySupport() async {
     final supported =
         await (repo.passkeys?.isSupported() ?? Future.value(false));
+    // E9: house F2 guard (PasskeysCubit) — the page can close across the
+    // await boundary; a closed cubit must never emit.
+    if (isClosed) return;
     emit(state.copyWith(passkeySupported: supported));
   }
 
@@ -282,6 +285,9 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> signInWithPasskey() async {
     emit(state.copyWith(passkeyInFlight: true));
     final r = await repo.signInWithPasskey();
+    // E9: same F2 guard before the terminal emit — a close mid-ceremony
+    // is a silent no-op, never a StateError from emitting after close.
+    if (isClosed) return;
     r.fold(
       (f) => emit(
         state.copyWith(
