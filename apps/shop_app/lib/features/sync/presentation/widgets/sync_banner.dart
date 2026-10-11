@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -29,10 +31,31 @@ const bool _shopIdentity = bool.fromEnvironment(
 ///
 /// B4b-4: optional constructor injection seam (house ScanPage/scannerBuilder
 /// precedent)  production resolves via GetIt; tests inject fakes.
-class SyncBanner extends StatelessWidget {
-  const SyncBanner({super.key, this.manualConnectivity});
+///
+/// S-FIX-5: the relative ago label used to freeze  DateTime.now() was read
+/// only on rebuilds, so "آخر مزامنة: الآن" stuck until the NEXT sync event.
+/// A coarse stateful tick (60s default, injectable for tests) re-renders
+/// the label as buckets roll over. UI clock only  no sync-engine timers.
+class SyncBanner extends StatefulWidget {
+  const SyncBanner({
+    super.key,
+    this.manualConnectivity,
+    this.agoTickInterval = const Duration(seconds: 60),
+    this.now,
+  });
 
   final ManualConnectivity? manualConnectivity;
+
+  /// S-FIX-5: the ago-label refresh tick  coarse by production default
+  /// (the label reads in minutes). Tests inject a small interval and step
+  /// bounded 20ms pumps past ONE boundary (a single big pump misses
+  /// boundary-due timers  house lesson).
+  final Duration agoTickInterval;
+
+  /// S-FIX-5 test seam (house clock-injection precedent): the wall clock
+  /// behind the relative label, so a test crosses a bucket boundary
+  /// deterministically instead of waiting on real time.
+  final DateTime Function()? now;
 
   // B4b-4: service edge  a constructor-passed instance ALWAYS wins
   // (test fakes), otherwise resolve via GetIt (production).
@@ -58,6 +81,29 @@ class SyncBanner extends StatelessWidget {
   }
 
   @override
+  State<SyncBanner> createState() => _SyncBannerState();
+}
+
+class _SyncBannerState extends State<SyncBanner> {
+  Timer? _agoTicker;
+
+  @override
+  void initState() {
+    super.initState();
+    _agoTicker = Timer.periodic(widget.agoTickInterval, (_) {
+      if (mounted) setState(() {}); // re-render the relative ago label
+    });
+  }
+
+  @override
+  void dispose() {
+    _agoTicker?.cancel();
+    super.dispose();
+  }
+
+  DateTime _now() => widget.now?.call() ?? DateTime.now();
+
+  @override
   Widget build(BuildContext context) {
     return BlocBuilder<SyncCubit, SyncState>(
       builder: (context, s) {
@@ -78,10 +124,13 @@ class SyncBanner extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final label = s.lastSuccess == null
         ? null
-        : agoLabel(s.lastSuccess!, DateTime.now(), str);
+        : SyncBanner.agoLabel(s.lastSuccess!, _now(), str);
     // Nothing has synced yet and nothing is waiting  the calmest state is
     // silence (the debug switch below keeps the row alive in debug builds).
-    if (label == null && s.pending == 0 && !kDebugMode) {
+    // S-FIX-4: an ACTIVE first sync must render even here  the spinner
+    // below only exists while this row does; shrinking ahead of it hid a
+    // running first-launch pull in release.
+    if (label == null && s.pending == 0 && !s.syncing && !kDebugMode) {
       return const SizedBox.shrink();
     }
     return Row(
@@ -147,7 +196,7 @@ class SyncBanner extends StatelessWidget {
         // Tests are unaffected: the flutter test VM runs in debug mode.
         if (kDebugMode) ...[
           const SizedBox(width: 8),
-          Switch(value: s.online, onChanged: (v) => _connectivity.setOnline(v)),
+          Switch(value: s.online, onChanged: (v) => widget._connectivity.setOnline(v)),
         ],
       ],
     );
@@ -212,7 +261,7 @@ class SyncBanner extends StatelessWidget {
               ),
               Text(
                 s.pending == 0 && s.lastSuccess != null
-                    ? str.lastSync(clock(s.lastSuccess!))
+                    ? str.lastSync(SyncBanner.clock(s.lastSuccess!))
                     : str.pendingSync(s.pending),
                 style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
@@ -265,7 +314,7 @@ class SyncBanner extends StatelessWidget {
           ),
         // TASK 34-S14: debug-only connectivity switch (see _calm note).
         if (kDebugMode)
-          Switch(value: s.online, onChanged: (v) => _connectivity.setOnline(v)),
+          Switch(value: s.online, onChanged: (v) => widget._connectivity.setOnline(v)),
       ],
     );
   }
