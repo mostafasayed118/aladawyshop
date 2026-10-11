@@ -308,6 +308,15 @@ Future<void> initDI({
     () => SupabaseNotificationsSocket(
       supabaseUrl: sl<SupabaseConfig>().url,
       anonKey: sl<SupabaseConfig>().anonKey,
+      // NOTIF N-FIX-2: the socket's ONLY error surface is this constructor
+      // callback (a final field in core — no setter or start() param the app
+      // can reach) — a channelError/timedOut killed the feed silently for
+      // the whole process. Diagnostic wiring only; the bounded resubscribe
+      // needs a core API (CORE-BLOCKED, owner item).
+      onSubscriptionError: (error) => AdawyLog.warning(
+        'code=shop.notif.realtime_error err=${error.runtimeType}',
+        context: 'shop.notifications',
+      ),
     ),
   );
   sl.registerLazySingleton(() => NotificationsCache(sl<AppDatabase>()));
