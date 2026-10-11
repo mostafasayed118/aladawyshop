@@ -9,16 +9,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
+import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
-
-/// SHOP-D1: per-file read of the SAME dart-define as app.dart's
-/// `shopIdentity` (must mirror its defaultValue; the per-file const avoids
-/// dragging the app/router import graph into every widget).
-const bool _shopIdentity = bool.fromEnvironment(
-  'SHOP_IDENTITY',
-  defaultValue: true,
-);
 
 /// SHOP-R1: calm sync presence. The always-prominent GlassCard banner is
 /// demoted to a subtle relative last-synced line ("آخر مزامنة: قبل X") +
@@ -212,7 +205,7 @@ class _SyncBannerState extends State<SyncBanner> {
   /// does every flag-OFF composition. Field slots carry the card's own
   /// ink, so it is legible under any dark ambient.
   Widget _prominent(BuildContext context, SyncState s, SyncCubit cubit) {
-    if (_shopIdentity && Theme.of(context).brightness == Brightness.dark) {
+    if (shopIdentity && Theme.of(context).brightness == Brightness.dark) {
       return Theme(
         data: ShopTheme.buildDark(
           isArabic: Localizations.localeOf(context).languageCode == 'ar',

@@ -15,19 +15,16 @@ import 'features/splash/presentation/splash_page.dart';
 import 'shared/auth/shop_auth_uid.dart';
 import 'shared/locale/locale_cubit.dart';
 import 'shared/routing/router.dart';
+import 'shared/shop_identity.dart';
 import 'shared/theme/shop_identity_theme.dart';
 import 'shared/theme/theme_cubit.dart';
 
-/// SHOP-W4A identity gate  OPT-IN via --dart-define=SHOP_IDENTITY=true.
-/// Precedent: PACK_USE_REMOTE_API. Swapping MaterialApp's theme restyles
-/// EVERY screen at once  too wide for one gated session with frozen tests —
-/// so the website identity ships as shop-owned code (shared/theme/) that
-/// stock builds never execute: compile-time const, default false → today's
-/// AppTheme path byte-identical. W4b flips screens one by one.
-const bool shopIdentity = bool.fromEnvironment(
-  'SHOP_IDENTITY',
-  defaultValue: true,
-);
+/// SHOP-W4A identity gate  canonical const lives in shared/shop_identity.dart
+/// (S-FIX-6: ONE definition). The W4A comment used to claim "compile-time
+/// const, default false" while the code said `defaultValue: true`  stale
+/// from W4A; the flag is ON by default since W4b flipped the app. Re-exported
+/// so the historic `app.dart` symbol keeps resolving for any importer.
+export 'shared/shop_identity.dart' show shopIdentity;
 
 /// 2C-2 session-triggered start  resolves the FCM service ONLY behind a
 /// real Supabase session: false (demo gate / signed out) and a THROWN
