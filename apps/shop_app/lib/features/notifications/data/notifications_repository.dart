@@ -43,6 +43,9 @@ class NotificationsRepository {
       await cache.upsertAll([
         for (final row in rows) NotificationEntity.fromJson(row),
       ]);
+      // N-FIX-11: the mirror never outgrows the fetch page — bound it after
+      // every SUCCESSFUL sync (unread rows survive the trim).
+      await cache.trimTo(NotificationsCache.keepRecent);
     } catch (_) {
       // silent  the cache is disposable; the server is the truth.
     }
