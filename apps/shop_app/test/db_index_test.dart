@@ -132,6 +132,10 @@ void main() {
       await db1.customStatement(
         'ALTER TABLE products DROP COLUMN options_json',
       );
+      // E4-PERLINE (v16): both tier columns join the rewind (same rule  a
+      // v10 device predates per-line tier entirely).
+      await db1.customStatement('ALTER TABLE cart_draft DROP COLUMN tier');
+      await db1.customStatement('ALTER TABLE quote_items DROP COLUMN tier');
       // NOTIF N-DATA (v14): the notifications cache table joins the rewind
       // (same duplicate-table guard rule as every createTable migration).
       await db1.customStatement('DROP TABLE notifications');
@@ -213,6 +217,10 @@ void main() {
       await db1.customStatement(
         'ALTER TABLE products DROP COLUMN options_json',
       );
+      // E4-PERLINE (v16): both tier columns join the rewind (same rule  a
+      // v11 device predates per-line tier entirely).
+      await db1.customStatement('ALTER TABLE cart_draft DROP COLUMN tier');
+      await db1.customStatement('ALTER TABLE quote_items DROP COLUMN tier');
       // NOTIF N-DATA (v14): the notifications cache table joins the rewind
       // (same duplicate-table guard rule as every createTable migration).
       await db1.customStatement('DROP TABLE notifications');

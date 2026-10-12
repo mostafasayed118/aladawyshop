@@ -102,8 +102,12 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
 ///      product options (colour/size/scent, price-independent) as JSON
 ///      TEXT (mirrors notifications.payload encoding). Pure addition, no
 ///      backfill (pre-existing rows stay NULL).
+/// v16 (E4-PERLINE): additive nullable `quote_items.tier` +
+///      `cart_draft.tier`  the line's resolved tier snapshot ('retail'|
+///      'wholesale', mirrors server 20261012090000). Pure addition, no
+///      backfill (legacy rows stay NULL = inferred).
 @override
-int get schemaVersion => 15;
+int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -266,6 +270,20 @@ int get schemaVersion => 15;
       // included)  same shape as the v6/v8/v10/v12 addColumn arms.
       if (from >= 2 && from < 15) {
         await m.addColumn(products, products.optionsJson);
+      }
+      // E4-PERLINE (v16): the per-line tier  additive nullable columns on
+      // quote_items + cart_draft, no backfill (legacy rows stay NULL =
+      // inferred). Both guarded `from >= table-create version`: a device
+      // that freshly CREATES the table above gets the current def (column
+      // included)  an unguarded add would die on duplicate-column (the
+      // v6 note lesson). cart_draft rides the SAME guard shape (its
+      // else-if chain above ends at the note add; this arm is separate  a
+      // v5+ device holds the table and needs the column added).
+      if (from >= 2 && from < 16) {
+        await m.addColumn(quoteItems, quoteItems.tier);
+      }
+      if (from >= 5 && from < 16) {
+        await m.addColumn(cartDraft, cartDraft.tier);
       }
     },
   );

@@ -148,6 +148,11 @@ class CartDraft extends Table {
   /// NULL when none, so pre-T2b draft rows load unchanged.
   TextColumn get note => text().nullable()();
 
+  /// Optional per-line tier (E4-PERLINE)  additive mirror of
+  /// [QuoteItems.tier]. NULL = unstamped (pre-per-line rows load
+  /// unchanged; pricing falls back to the strategy).
+  TextColumn get tier => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {code};
 }
@@ -198,6 +203,12 @@ class QuoteItems extends Table {
   /// of server `quote_items.note` (20261006000005); the receipt PDF renders
   /// it under the line item.
   TextColumn get note => text().nullable()();
+
+  /// E4-PERLINE: the line's resolved tier snapshot ('retail'|'wholesale')
+  ///  additive mirror of server `quote_items.tier` (20261012090000).
+  /// NULL = legacy row (pre-per-line; the presentation infers from the
+  /// snapshot sum).
+  TextColumn get tier => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

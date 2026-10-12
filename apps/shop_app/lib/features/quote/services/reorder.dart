@@ -1,4 +1,5 @@
 import 'package:shop_app/data/database/app_database.dart';
+import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/services/cart_line.dart';
 
 /// CATALOG-UX round 5/6: shared re-order math  a past quote's lines go
@@ -25,7 +26,11 @@ List<CartLine> reorderQuoteLines({
     if (qty < p.minQty) qty = p.minQty;
     final mult = p.qtyMultiple;
     if (mult > 1 && qty % mult != 0) qty += mult - qty % mult;
-    lines.add(CartLine(product: p, qty: qty));
+    // E4-PERLINE: the stored line tier re-stamps the rebuilt line
+    // (null-safe  legacy rows restore unstamped, strategy-driven).
+    lines.add(
+      CartLine(product: p, qty: qty, tier: QuoteTier.tryParse(i.tier)),
+    );
   }
   return lines;
 }

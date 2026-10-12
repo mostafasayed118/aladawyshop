@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/services/cart_line.dart';
 import 'package:shop_app/shared/data/pricing.dart';
 
@@ -80,16 +81,22 @@ class _FreshLine {
   /// (always-emit key, null when empty  MNT-09 contract).
   final String? note;
 
-  /// E4-PERLINE: the line's RESOLVED tier  the wire key is ALWAYS a
-  /// concrete 'retail'|'wholesale' (B4). Until CartLine carries its own
-  /// stamp this resolves to the quote default.
-  final String tier;
+  /// E4-PERLINE: the line's RESOLVED tier  the stamp wins, the quote
+  /// default fills an unstamped line; the wire key is ALWAYS a concrete
+  /// 'retail'|'wholesale' (B4) and the line prices at ITS tier.
+  final QuoteTier tier;
   const _FreshLine({
     required this.product,
     required this.qty,
     required this.tier,
     this.note,
   });
+
+  /// The line's own pricing strategy (the resolved tier's), used for the
+  /// payload price + the local snapshot  the global strategy no longer
+  /// decides a stamped line's money (B3).
+  PriceStrategy get strategy =>
+      tier == QuoteTier.wholesale ? WholesaleStrategy() : RetailStrategy();
 }
 
 /// Quote submission  **عرض سعر بدون دفع** (like aladawyshop.com).
@@ -207,9 +214,9 @@ class QuoteService {
           product: row,
           qty: l.qty,
           note: l.note,
-          // E4-PERLINE: the quote default until CartLine carries a stamp
-          // (the stamp lands with the client-model commit).
-          tier: wholesale ? 'wholesale' : 'retail',
+          // E4-PERLINE: the line's STAMP wins; the quote default fills an
+          // unstamped line (legacy rows behave exactly as before).
+          tier: l.tier ?? (wholesale ? QuoteTier.wholesale : QuoteTier.retail),
         ),
       );
     }
@@ -241,7 +248,6 @@ class QuoteService {
 
     final id = quoteId ?? _newId();
     final uid = await resolveUid?.call();
-    final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
     final now = DateTime.now().millisecondsSinceEpoch;
     double retail = 0, whole = 0;
     for (final f in fresh) {
@@ -281,9 +287,9 @@ class QuoteService {
           {
             'code': f.product.code,
             'qty': f.qty,
-            'price': strategy.price(f.product),
+            'price': f.strategy.price(f.product),
             'note': f.note,
-            'tier': f.tier,
+            'tier': f.tier.wireName,
           },
       ],
     });
@@ -317,9 +323,12 @@ class QuoteService {
               quoteId: id,
               productId: f.product.id,
               qty: Value(f.qty),
-              priceSnapshot: strategy.price(f.product),
+              priceSnapshot: f.strategy.price(f.product),
               // T2a: the receipt PDF re-renders from THIS row.
               note: Value(f.note),
+              // E4-PERLINE: the line's resolved tier persists locally too
+              // (the mixed receipt reads it; legacy rows stay NULL).
+              tier: Value(f.tier.wireName),
             ),
           );
         }

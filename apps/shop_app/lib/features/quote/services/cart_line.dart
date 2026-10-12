@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
+import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/shared/data/pricing.dart';
 
 /// One cart line  the [Product] row is snapshotted at add-time, so the
@@ -27,7 +28,13 @@ class CartLine extends Equatable {
   /// (not an assert  release-safe too): the server answers 422 FINAL for a
   /// longer note, so an oversized one must never leave the client.
   final String? note;
-  CartLine({required this.product, required this.qty, this.note}) {
+
+  /// E4-PERLINE: the line's own tier STAMP  copied CONCRETELY from the
+  /// global tier at add time (B3) and never repriced afterwards. Null =
+  /// unstamped (legacy/restored lines): pricing falls back to the PASSED
+  /// strategy (today's behavior, byte-identical).
+  final QuoteTier? tier;
+  CartLine({required this.product, required this.qty, this.note, this.tier}) {
     final n = note;
     if (n != null && n.length > maxNoteLength) {
       throw ArgumentError(
@@ -37,8 +44,20 @@ class CartLine extends Equatable {
     }
   }
 
-  double total(PriceStrategy s) => s.price(product) * qty;
+  /// E4-PERLINE: tier-aware line total  the line prices at ITS resolved
+  /// tier (stamp wins; an unstamped line rides the passed strategy, which
+  /// still carries the quote default). WholesaleStrategy.price already
+  /// falls back to retail per-row, so a wholesale-stamped line on a
+  /// retail-only product stays honest.
+  double total(PriceStrategy s) {
+    final effective = tier ??
+        (s is WholesaleStrategy ? QuoteTier.wholesale : QuoteTier.retail);
+    final PriceStrategy line = effective == QuoteTier.wholesale
+        ? WholesaleStrategy()
+        : RetailStrategy();
+    return line.price(product) * qty;
+  }
 
   @override
-  List<Object?> get props => [product, qty, note];
+  List<Object?> get props => [product, qty, note, tier];
 }

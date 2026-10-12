@@ -81,7 +81,16 @@ class _ProductGrid extends StatelessWidget {
                     // B2B floor, so the line blocked the quote submit. The
                     // card floors at minQty (the scan-session precedent,
                     // scan_page _onCode / reorder's clamp).
-                    onAdd: () => ctx.read<CartCubit>().addQty(p, p.minQty),
+                    // E4-PERLINE: the browsed tier stamps the line
+                    // CONCRETELY at add time (B3) — the grid's [wholesaleTier]
+                    // IS the global tier (the page passes s.wholesale).
+                    onAdd: () => ctx.read<CartCubit>().addQty(
+                      p,
+                      p.minQty,
+                      tier: wholesaleTier
+                          ? QuoteTier.wholesale
+                          : QuoteTier.retail,
+                    ),
                   )
                   .animate(delay: (idx.clamp(0, 10) * 40).ms)
                   .fadeIn(duration: 300.ms);

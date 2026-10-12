@@ -572,12 +572,12 @@ class Product extends DataClass implements Insertable<Product> {
   final String nameEn;
   final String category;
 
-  /// TINT-CODE (v12): stable non-text category key — the presentation tint
+  /// TINT-CODE (v12): stable non-text category key  the presentation tint
   /// ladder keys off THIS code, never the seeded Arabic name (data-as-key
   /// coupling: a renamed category keeps its code and its tint). Nullable =
   /// additive-safe for the pull applier (it doesn't write the column, so
   /// pulled rows stay NULL); rows whose category isn't one of the six seeded
-  /// families stay NULL — unknown names never invent codes. The ONLY
+  /// families stay NULL  unknown names never invent codes. The ONLY
   /// name→code mapping lives in app_database.dart (productCategoryCodeByName),
   /// shared by the v12 upgrade arm and the fresh-install seed.
   final String? categoryCode;
@@ -586,7 +586,7 @@ class Product extends DataClass implements Insertable<Product> {
   /// pricingShape(W2) → retailOnly, never silently re-priced to retail).
   /// On the real shelf (website handoff, catalog.json) 19 of 53 items carry
   /// a true wholesale tier (1.2–25% below retail), 24 price both tiers the
-  /// same and 10 carry NO wholesale tier — bestSeller does NOT imply a lower
+  /// same and 10 carry NO wholesale tier  bestSeller does NOT imply a lower
   /// wholesale (foil 363 is retail-only).
   final double retailPrice;
   final double? wholesalePrice;
@@ -604,14 +604,14 @@ class Product extends DataClass implements Insertable<Product> {
   /// 'جديد' badge on the real shelf.
   final bool isNew;
 
-  /// Product page on aladawyshop.com — provenance reference only.
+  /// Product page on aladawyshop.com  provenance reference only.
   final String? sourceUrl;
 
   /// W3-DATA (v15): product options from the website (handoff catalog.json
-  /// `options[]`) — colour/size/scent picks, price-independent (README
+  /// `options[]`)  colour/size/scent picks, price-independent (README
   /// §12.4). JSON-array TEXT encoding (mirrors notifications.payload):
   /// `[{"key":"size-1","ar":"صغير","en":"Small"},…]`. NULL = no options.
-  /// Written by the fresh-install seed only — the pull applier carries no
+  /// Written by the fresh-install seed only  the pull applier carries no
   /// options yet (server contract out of scope), so seeded values survive
   /// pulls untouched.
   final String? optionsJson;
@@ -1609,7 +1609,7 @@ class Quote extends DataClass implements Insertable<Quote> {
   final String id;
   final String companyId;
 
-  /// `draft` | `sent` (lifecycle grows in T9 — no enum yet).
+  /// `draft` | `sent` (lifecycle grows in T9  no enum yet).
   final String status;
   final double totalRetail;
   final double totalWholesale;
@@ -2132,6 +2132,15 @@ class $QuoteItemsTable extends QuoteItems
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _tierMeta = const VerificationMeta('tier');
+  @override
+  late final GeneratedColumn<String> tier = GeneratedColumn<String>(
+    'tier',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2141,6 +2150,7 @@ class $QuoteItemsTable extends QuoteItems
     qty,
     priceSnapshot,
     note,
+    tier,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2206,6 +2216,12 @@ class $QuoteItemsTable extends QuoteItems
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('tier')) {
+      context.handle(
+        _tierMeta,
+        tier.isAcceptableOrUnknown(data['tier']!, _tierMeta),
+      );
+    }
     return context;
   }
 
@@ -2243,6 +2259,10 @@ class $QuoteItemsTable extends QuoteItems
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      tier: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tier'],
+      ),
     );
   }
 
@@ -2262,10 +2282,16 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
   /// Unit price snapshot at add time (prices move; quotes don't).
   final double priceSnapshot;
 
-  /// Optional per-line free-text note (T2a) — NULL when none. Additive mirror
+  /// Optional per-line free-text note (T2a)  NULL when none. Additive mirror
   /// of server `quote_items.note` (20261006000005); the receipt PDF renders
   /// it under the line item.
   final String? note;
+
+  /// E4-PERLINE: the line's resolved tier snapshot ('retail'|'wholesale')
+  ///  additive mirror of server `quote_items.tier` (20261012090000).
+  /// NULL = legacy row (pre-per-line; the presentation infers from the
+  /// snapshot sum).
+  final String? tier;
   const QuoteItem({
     required this.id,
     required this.companyId,
@@ -2274,6 +2300,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
     required this.qty,
     required this.priceSnapshot,
     this.note,
+    this.tier,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2287,6 +2314,9 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || tier != null) {
+      map['tier'] = Variable<String>(tier);
+    }
     return map;
   }
 
@@ -2299,6 +2329,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
       qty: Value(qty),
       priceSnapshot: Value(priceSnapshot),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      tier: tier == null && nullToAbsent ? const Value.absent() : Value(tier),
     );
   }
 
@@ -2315,6 +2346,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
       qty: serializer.fromJson<int>(json['qty']),
       priceSnapshot: serializer.fromJson<double>(json['priceSnapshot']),
       note: serializer.fromJson<String?>(json['note']),
+      tier: serializer.fromJson<String?>(json['tier']),
     );
   }
   @override
@@ -2328,6 +2360,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
       'qty': serializer.toJson<int>(qty),
       'priceSnapshot': serializer.toJson<double>(priceSnapshot),
       'note': serializer.toJson<String?>(note),
+      'tier': serializer.toJson<String?>(tier),
     };
   }
 
@@ -2339,6 +2372,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
     int? qty,
     double? priceSnapshot,
     Value<String?> note = const Value.absent(),
+    Value<String?> tier = const Value.absent(),
   }) => QuoteItem(
     id: id ?? this.id,
     companyId: companyId ?? this.companyId,
@@ -2347,6 +2381,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
     qty: qty ?? this.qty,
     priceSnapshot: priceSnapshot ?? this.priceSnapshot,
     note: note.present ? note.value : this.note,
+    tier: tier.present ? tier.value : this.tier,
   );
   QuoteItem copyWithCompanion(QuoteItemsCompanion data) {
     return QuoteItem(
@@ -2359,6 +2394,7 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
           ? data.priceSnapshot.value
           : this.priceSnapshot,
       note: data.note.present ? data.note.value : this.note,
+      tier: data.tier.present ? data.tier.value : this.tier,
     );
   }
 
@@ -2371,14 +2407,23 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
           ..write('productId: $productId, ')
           ..write('qty: $qty, ')
           ..write('priceSnapshot: $priceSnapshot, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('tier: $tier')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, companyId, quoteId, productId, qty, priceSnapshot, note);
+  int get hashCode => Object.hash(
+    id,
+    companyId,
+    quoteId,
+    productId,
+    qty,
+    priceSnapshot,
+    note,
+    tier,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2389,7 +2434,8 @@ class QuoteItem extends DataClass implements Insertable<QuoteItem> {
           other.productId == this.productId &&
           other.qty == this.qty &&
           other.priceSnapshot == this.priceSnapshot &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.tier == this.tier);
 }
 
 class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
@@ -2400,6 +2446,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
   final Value<int> qty;
   final Value<double> priceSnapshot;
   final Value<String?> note;
+  final Value<String?> tier;
   final Value<int> rowid;
   const QuoteItemsCompanion({
     this.id = const Value.absent(),
@@ -2409,6 +2456,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
     this.qty = const Value.absent(),
     this.priceSnapshot = const Value.absent(),
     this.note = const Value.absent(),
+    this.tier = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   QuoteItemsCompanion.insert({
@@ -2419,6 +2467,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
     this.qty = const Value.absent(),
     required double priceSnapshot,
     this.note = const Value.absent(),
+    this.tier = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        companyId = Value(companyId),
@@ -2433,6 +2482,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
     Expression<int>? qty,
     Expression<double>? priceSnapshot,
     Expression<String>? note,
+    Expression<String>? tier,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2443,6 +2493,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
       if (qty != null) 'qty': qty,
       if (priceSnapshot != null) 'price_snapshot': priceSnapshot,
       if (note != null) 'note': note,
+      if (tier != null) 'tier': tier,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2455,6 +2506,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
     Value<int>? qty,
     Value<double>? priceSnapshot,
     Value<String?>? note,
+    Value<String?>? tier,
     Value<int>? rowid,
   }) {
     return QuoteItemsCompanion(
@@ -2465,6 +2517,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
       qty: qty ?? this.qty,
       priceSnapshot: priceSnapshot ?? this.priceSnapshot,
       note: note ?? this.note,
+      tier: tier ?? this.tier,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2493,6 +2546,9 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (tier.present) {
+      map['tier'] = Variable<String>(tier.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2509,6 +2565,7 @@ class QuoteItemsCompanion extends UpdateCompanion<QuoteItem> {
           ..write('qty: $qty, ')
           ..write('priceSnapshot: $priceSnapshot, ')
           ..write('note: $note, ')
+          ..write('tier: $tier, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2548,8 +2605,17 @@ class $CartDraftTable extends CartDraft
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _tierMeta = const VerificationMeta('tier');
   @override
-  List<GeneratedColumn> get $columns => [code, qty, note];
+  late final GeneratedColumn<String> tier = GeneratedColumn<String>(
+    'tier',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [code, qty, note, tier];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2584,6 +2650,12 @@ class $CartDraftTable extends CartDraft
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('tier')) {
+      context.handle(
+        _tierMeta,
+        tier.isAcceptableOrUnknown(data['tier']!, _tierMeta),
+      );
+    }
     return context;
   }
 
@@ -2605,6 +2677,10 @@ class $CartDraftTable extends CartDraft
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      tier: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tier'],
+      ),
     );
   }
 
@@ -2619,10 +2695,20 @@ class CartDraftData extends DataClass implements Insertable<CartDraftData> {
   final String code;
   final int qty;
 
-  /// Optional per-line note (T2b) — additive mirror of [QuoteItems.note].
+  /// Optional per-line note (T2b)  additive mirror of [QuoteItems.note].
   /// NULL when none, so pre-T2b draft rows load unchanged.
   final String? note;
-  const CartDraftData({required this.code, required this.qty, this.note});
+
+  /// Optional per-line tier (E4-PERLINE)  additive mirror of
+  /// [QuoteItems.tier]. NULL = unstamped (pre-per-line rows load
+  /// unchanged; pricing falls back to the strategy).
+  final String? tier;
+  const CartDraftData({
+    required this.code,
+    required this.qty,
+    this.note,
+    this.tier,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2630,6 +2716,9 @@ class CartDraftData extends DataClass implements Insertable<CartDraftData> {
     map['qty'] = Variable<int>(qty);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || tier != null) {
+      map['tier'] = Variable<String>(tier);
     }
     return map;
   }
@@ -2639,6 +2728,7 @@ class CartDraftData extends DataClass implements Insertable<CartDraftData> {
       code: Value(code),
       qty: Value(qty),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      tier: tier == null && nullToAbsent ? const Value.absent() : Value(tier),
     );
   }
 
@@ -2651,6 +2741,7 @@ class CartDraftData extends DataClass implements Insertable<CartDraftData> {
       code: serializer.fromJson<String>(json['code']),
       qty: serializer.fromJson<int>(json['qty']),
       note: serializer.fromJson<String?>(json['note']),
+      tier: serializer.fromJson<String?>(json['tier']),
     );
   }
   @override
@@ -2660,6 +2751,7 @@ class CartDraftData extends DataClass implements Insertable<CartDraftData> {
       'code': serializer.toJson<String>(code),
       'qty': serializer.toJson<int>(qty),
       'note': serializer.toJson<String?>(note),
+      'tier': serializer.toJson<String?>(tier),
     };
   }
 
@@ -2667,16 +2759,19 @@ class CartDraftData extends DataClass implements Insertable<CartDraftData> {
     String? code,
     int? qty,
     Value<String?> note = const Value.absent(),
+    Value<String?> tier = const Value.absent(),
   }) => CartDraftData(
     code: code ?? this.code,
     qty: qty ?? this.qty,
     note: note.present ? note.value : this.note,
+    tier: tier.present ? tier.value : this.tier,
   );
   CartDraftData copyWithCompanion(CartDraftCompanion data) {
     return CartDraftData(
       code: data.code.present ? data.code.value : this.code,
       qty: data.qty.present ? data.qty.value : this.qty,
       note: data.note.present ? data.note.value : this.note,
+      tier: data.tier.present ? data.tier.value : this.tier,
     );
   }
 
@@ -2685,37 +2780,42 @@ class CartDraftData extends DataClass implements Insertable<CartDraftData> {
     return (StringBuffer('CartDraftData(')
           ..write('code: $code, ')
           ..write('qty: $qty, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('tier: $tier')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(code, qty, note);
+  int get hashCode => Object.hash(code, qty, note, tier);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is CartDraftData &&
           other.code == this.code &&
           other.qty == this.qty &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.tier == this.tier);
 }
 
 class CartDraftCompanion extends UpdateCompanion<CartDraftData> {
   final Value<String> code;
   final Value<int> qty;
   final Value<String?> note;
+  final Value<String?> tier;
   final Value<int> rowid;
   const CartDraftCompanion({
     this.code = const Value.absent(),
     this.qty = const Value.absent(),
     this.note = const Value.absent(),
+    this.tier = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CartDraftCompanion.insert({
     required String code,
     required int qty,
     this.note = const Value.absent(),
+    this.tier = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : code = Value(code),
        qty = Value(qty);
@@ -2723,12 +2823,14 @@ class CartDraftCompanion extends UpdateCompanion<CartDraftData> {
     Expression<String>? code,
     Expression<int>? qty,
     Expression<String>? note,
+    Expression<String>? tier,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (code != null) 'code': code,
       if (qty != null) 'qty': qty,
       if (note != null) 'note': note,
+      if (tier != null) 'tier': tier,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2737,12 +2839,14 @@ class CartDraftCompanion extends UpdateCompanion<CartDraftData> {
     Value<String>? code,
     Value<int>? qty,
     Value<String?>? note,
+    Value<String?>? tier,
     Value<int>? rowid,
   }) {
     return CartDraftCompanion(
       code: code ?? this.code,
       qty: qty ?? this.qty,
       note: note ?? this.note,
+      tier: tier ?? this.tier,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2759,6 +2863,9 @@ class CartDraftCompanion extends UpdateCompanion<CartDraftData> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (tier.present) {
+      map['tier'] = Variable<String>(tier.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2771,6 +2878,7 @@ class CartDraftCompanion extends UpdateCompanion<CartDraftData> {
           ..write('code: $code, ')
           ..write('qty: $qty, ')
           ..write('note: $note, ')
+          ..write('tier: $tier, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2956,7 +3064,7 @@ class $QuoteDraftTable extends QuoteDraft
 }
 
 class QuoteDraftData extends DataClass implements Insertable<QuoteDraftData> {
-  /// Pinned to 1 — single-row table.
+  /// Pinned to 1  single-row table.
   final int id;
   final String? couponCode;
   final String? deliveryAddress;
@@ -3411,7 +3519,7 @@ class NotificationRow extends DataClass implements Insertable<NotificationRow> {
   final String? companyId;
   final String userId;
 
-  /// 'quote_submitted' today — the string is the UI discriminator; no enum
+  /// 'quote_submitted' today  the string is the UI discriminator; no enum
   /// yet (mirrors the server's free-form type column).
   final String type;
 
@@ -4744,6 +4852,7 @@ typedef $$QuoteItemsTableCreateCompanionBuilder =
       Value<int> qty,
       required double priceSnapshot,
       Value<String?> note,
+      Value<String?> tier,
       Value<int> rowid,
     });
 typedef $$QuoteItemsTableUpdateCompanionBuilder =
@@ -4755,6 +4864,7 @@ typedef $$QuoteItemsTableUpdateCompanionBuilder =
       Value<int> qty,
       Value<double> priceSnapshot,
       Value<String?> note,
+      Value<String?> tier,
       Value<int> rowid,
     });
 
@@ -4816,6 +4926,11 @@ class $$QuoteItemsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tier => $composableBuilder(
+    column: $table.tier,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4882,6 +4997,11 @@ class $$QuoteItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get tier => $composableBuilder(
+    column: $table.tier,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$QuotesTableOrderingComposer get quoteId {
     final $$QuotesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4934,6 +5054,9 @@ class $$QuoteItemsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get tier =>
+      $composableBuilder(column: $table.tier, builder: (column) => column);
 
   $$QuotesTableAnnotationComposer get quoteId {
     final $$QuotesTableAnnotationComposer composer = $composerBuilder(
@@ -4994,6 +5117,7 @@ class $$QuoteItemsTableTableManager
                 Value<int> qty = const Value.absent(),
                 Value<double> priceSnapshot = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> tier = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuoteItemsCompanion(
                 id: id,
@@ -5003,6 +5127,7 @@ class $$QuoteItemsTableTableManager
                 qty: qty,
                 priceSnapshot: priceSnapshot,
                 note: note,
+                tier: tier,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5014,6 +5139,7 @@ class $$QuoteItemsTableTableManager
                 Value<int> qty = const Value.absent(),
                 required double priceSnapshot,
                 Value<String?> note = const Value.absent(),
+                Value<String?> tier = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuoteItemsCompanion.insert(
                 id: id,
@@ -5023,6 +5149,7 @@ class $$QuoteItemsTableTableManager
                 qty: qty,
                 priceSnapshot: priceSnapshot,
                 note: note,
+                tier: tier,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5097,6 +5224,7 @@ typedef $$CartDraftTableCreateCompanionBuilder =
       required String code,
       required int qty,
       Value<String?> note,
+      Value<String?> tier,
       Value<int> rowid,
     });
 typedef $$CartDraftTableUpdateCompanionBuilder =
@@ -5104,6 +5232,7 @@ typedef $$CartDraftTableUpdateCompanionBuilder =
       Value<String> code,
       Value<int> qty,
       Value<String?> note,
+      Value<String?> tier,
       Value<int> rowid,
     });
 
@@ -5128,6 +5257,11 @@ class $$CartDraftTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tier => $composableBuilder(
+    column: $table.tier,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5155,6 +5289,11 @@ class $$CartDraftTableOrderingComposer
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get tier => $composableBuilder(
+    column: $table.tier,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CartDraftTableAnnotationComposer
@@ -5174,6 +5313,9 @@ class $$CartDraftTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get tier =>
+      $composableBuilder(column: $table.tier, builder: (column) => column);
 }
 
 class $$CartDraftTableTableManager
@@ -5210,11 +5352,13 @@ class $$CartDraftTableTableManager
                 Value<String> code = const Value.absent(),
                 Value<int> qty = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> tier = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CartDraftCompanion(
                 code: code,
                 qty: qty,
                 note: note,
+                tier: tier,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5222,11 +5366,13 @@ class $$CartDraftTableTableManager
                 required String code,
                 required int qty,
                 Value<String?> note = const Value.absent(),
+                Value<String?> tier = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CartDraftCompanion.insert(
                 code: code,
                 qty: qty,
                 note: note,
+                tier: tier,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

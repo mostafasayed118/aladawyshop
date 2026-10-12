@@ -9,14 +9,18 @@ import 'package:shop_app/data/database/app_database.dart';
 /// tenant. Lives in its own file so the cart feature depends on this seam,
 /// never on Drift details.
 /// T2b: rows carry the optional per-line [note] too (null = none).
+/// E4-PERLINE: rows carry the optional per-line [tier] wire string as well
+/// (null = unstamped).
 abstract class CartDraftStore {
-  /// Persisted (code, qty, note) rows, insertion order.
-  Future<List<({String code, int qty, String? note})>> load();
+  /// Persisted (code, qty, note, tier) rows, insertion order.
+  Future<List<({String code, int qty, String? note, String? tier})>> load();
 
   /// Atomically replaces the whole draft with [rows] (delete-all + re-insert
   /// in one transaction)  the debounced save always writes the FULL current
   /// cart, so there is no per-line merge logic to get wrong.
-  Future<void> replaceAll(List<({String code, int qty, String? note})> rows);
+  Future<void> replaceAll(
+    List<({String code, int qty, String? note, String? tier})> rows,
+  );
 
   /// B11-1: the quote-LEVEL draft (single row): coupon CODE + delivery texts
   /// + customer identity. Null = field unset; the row itself may not exist.
@@ -48,13 +52,19 @@ class DriftCartDraftStore implements CartDraftStore {
   DriftCartDraftStore(this.db);
 
   @override
-  Future<List<({String code, int qty, String? note})>> load() async {
+  Future<List<({String code, int qty, String? note, String? tier})>>
+  load() async {
     final rows = await db.select(db.cartDraft).get();
-    return [for (final r in rows) (code: r.code, qty: r.qty, note: r.note)];
+    return [
+      for (final r in rows)
+        (code: r.code, qty: r.qty, note: r.note, tier: r.tier),
+    ];
   }
 
   @override
-  Future<void> replaceAll(List<({String code, int qty, String? note})> rows) {
+  Future<void> replaceAll(
+    List<({String code, int qty, String? note, String? tier})> rows,
+  ) {
     return db.transaction(() async {
       await db.delete(db.cartDraft).go();
       if (rows.isEmpty) return;
@@ -65,6 +75,7 @@ class DriftCartDraftStore implements CartDraftStore {
               code: r.code,
               qty: r.qty,
               note: Value(r.note),
+              tier: Value(r.tier),
             ),
         ]),
       );

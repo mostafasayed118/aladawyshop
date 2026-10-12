@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/cart_draft_repository.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/services/cart_line.dart';
 import 'package:shop_app/features/quote/services/coupon_engine.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
@@ -86,17 +87,22 @@ class CartCubit extends Cubit<CartState> {
     );
   }
 
-  void add(Product p) {
+  /// E4-PERLINE: [tier] stamps the NEW line CONCRETELY (B3  the global
+  /// tier is copied at add time, never re-read later); null = unstamped
+  /// (legacy callers), pricing falls back to the strategy. A qty-bump MERGE
+  /// keeps the line's existing stamp + note.
+  void add(Product p, {QuoteTier? tier}) {
     final lines = [...state.lines];
     final i = lines.indexWhere((l) => l.product.code == p.code);
     if (i < 0) {
-      lines.add(CartLine(product: p, qty: 1));
+      lines.add(CartLine(product: p, qty: 1, tier: tier));
     } else {
       // T2a: a qty bump keeps the line's note (same line, more units).
       lines[i] = CartLine(
         product: p,
         qty: lines[i].qty + 1,
         note: lines[i].note,
+        tier: lines[i].tier,
       );
     }
     emit(CartState(lines: lines));
@@ -107,16 +113,17 @@ class CartCubit extends Cubit<CartState> {
   /// the line lands valid against the item's minQty/qtyMultiple floors
   /// instead of failing them later in the quote page. Same note-keeping
   /// bump as [add].
-  void addQty(Product p, int qty) {
+  void addQty(Product p, int qty, {QuoteTier? tier}) {
     final lines = [...state.lines];
     final i = lines.indexWhere((l) => l.product.code == p.code);
     if (i < 0) {
-      lines.add(CartLine(product: p, qty: qty));
+      lines.add(CartLine(product: p, qty: qty, tier: tier));
     } else {
       lines[i] = CartLine(
         product: p,
         qty: lines[i].qty + qty,
         note: lines[i].note,
+        tier: lines[i].tier,
       );
     }
     emit(CartState(lines: lines));
@@ -144,7 +151,12 @@ class CartCubit extends Cubit<CartState> {
             .map(
               (l) => l.product.code == code
                   // T2a: qty edits keep the line's note.
-                  ? CartLine(product: l.product, qty: qty, note: l.note)
+                  ? CartLine(
+                      product: l.product,
+                      qty: qty,
+                      note: l.note,
+                      tier: l.tier,
+                    )
                   : l,
             )
             .toList(),
@@ -161,7 +173,35 @@ class CartCubit extends Cubit<CartState> {
         lines: state.lines
             .map(
               (l) => l.product.code == code
-                  ? CartLine(product: l.product, qty: l.qty, note: note)
+                  ? CartLine(
+                      product: l.product,
+                      qty: l.qty,
+                      note: note,
+                      tier: l.tier,
+                    )
+                  : l,
+            )
+            .toList(),
+      ),
+    );
+    _scheduleDraftSave();
+  }
+
+  /// E4-PERLINE (B2): flips one line's tier  the row's tier tag is the tap
+  /// affordance. Note-style: rebuilds just that line (the stamp is the
+  /// line's own now), unknown code is a no-op.
+  void setTier(String code, QuoteTier tier) {
+    emit(
+      CartState(
+        lines: state.lines
+            .map(
+              (l) => l.product.code == code
+                  ? CartLine(
+                      product: l.product,
+                      qty: l.qty,
+                      note: l.note,
+                      tier: tier,
+                    )
                   : l,
             )
             .toList(),
@@ -292,14 +332,23 @@ class CartCubit extends Cubit<CartState> {
           p.code: p,
       };
       final lines = <CartLine>[];
-      final kept = <({String code, int qty, String? note})>[];
+      final kept = <({String code, int qty, String? note, String? tier})>[];
       for (final r in rows) {
         if (r.qty <= 0) continue; // never written by us; defensive
         final p = shelf[r.code];
         if (p == null) continue; // unknown code  pruned silently (PM P2)
         kept.add(r);
         // T2b: the draft row carries the note back into the line.
-        lines.add(CartLine(product: p, qty: r.qty, note: r.note));
+        // E4-PERLINE: the draft tier string parses back (unknown/NULL ->
+        // null  the line falls back to the strategy, legacy behavior).
+        lines.add(
+          CartLine(
+            product: p,
+            qty: r.qty,
+            note: r.note,
+            tier: QuoteTier.tryParse(r.tier),
+          ),
+        );
       }
       final quote = await drafts.loadQuote();
       emit(
@@ -340,8 +389,14 @@ class CartCubit extends Cubit<CartState> {
         drafts
             .replaceAll([
               // T2b: the note rides with (code, qty)  full-cart save, same shape.
+              // E4-PERLINE: the line's stamp rides as its wire string.
               for (final l in state.lines)
-                (code: l.product.code, qty: l.qty, note: l.note),
+                (
+                  code: l.product.code,
+                  qty: l.qty,
+                  note: l.note,
+                  tier: l.tier?.wireName,
+                ),
             ])
             .catchError((_) {}),
       );

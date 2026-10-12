@@ -14,6 +14,7 @@ import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/theme/shop_identity_type.dart';
+import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
@@ -101,7 +102,15 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           onAddToCart: () {
             // R3: eyes-free confirmation the item landed.
             AdawyHaptics.success();
-            context.read<CartCubit>().addQty(p, qty);
+            // E4-PERLINE: the picked tier LIVES in the global cubit (the
+            // boxes above drive it) — the add stamps that same tier
+            // CONCRETELY on the line (B3, the frozen detail-tier contract).
+            final wholesale = context.read<CatalogCubit>().state.wholesale;
+            context.read<CartCubit>().addQty(
+                  p,
+                  qty,
+                  tier: wholesale ? QuoteTier.wholesale : QuoteTier.retail,
+                );
             context.push('/home/quote');
           },
           onOpenViewer: () => _openViewer(context, p),

@@ -142,6 +142,10 @@ void main() {
         'ALTER TABLE sync_meta DROP COLUMN last_pull_id',
       );
       await db1.customStatement('ALTER TABLE quote_items DROP COLUMN note');
+      // E4-PERLINE (v16): tier joins the rewind (same duplicate-column
+      // guard rule  quote_items survives the rewind, so its new column
+      // must be stripped like note).
+      await db1.customStatement('ALTER TABLE quote_items DROP COLUMN tier');
       await db1.customStatement('ALTER TABLE quotes DROP COLUMN customer_name');
       await db1.customStatement(
         'ALTER TABLE quotes DROP COLUMN customer_phone',
@@ -188,8 +192,8 @@ void main() {
       await seedSupplies(db1, company);
       final store = DriftCartDraftStore(db1);
       await store.replaceAll([
-        (code: '229', qty: 2, note: null),
-        (code: 'GONE', qty: 5, note: null),
+        (code: '229', qty: 2, note: null, tier: null),
+        (code: 'GONE', qty: 5, note: null, tier: null),
       ]);
       final cart = CartCubit(
         drafts: store,
@@ -254,8 +258,12 @@ void main() {
         await seedSupplies(db1, company);
         await DriftCartDraftStore(
           db1,
-        ).replaceAll([(code: '229', qty: 2, note: null)]);
+        ).replaceAll([(code: '229', qty: 2, note: null, tier: null)]);
         await db1.customStatement('ALTER TABLE cart_draft DROP COLUMN note');
+        // E4-PERLINE (v16): BOTH tier columns join the rewind (same
+        // duplicate-column guard rule as every addColumn migration).
+        await db1.customStatement('ALTER TABLE cart_draft DROP COLUMN tier');
+        await db1.customStatement('ALTER TABLE quote_items DROP COLUMN tier');
         await db1.customStatement(
           'ALTER TABLE quotes DROP COLUMN customer_name',
         );
@@ -488,15 +496,17 @@ class CountingDraftStore implements CartDraftStore {
   /// are about line-table writes; the quote snapshot rides the same timer.
   int quoteSaves = 0;
   int clears = 0;
-  List<({String code, int qty, String? note})> last = const [];
+  List<({String code, int qty, String? note, String? tier})> last =
+      const [];
   QuoteLevelDraft? lastQuote;
 
   @override
-  Future<List<({String code, int qty, String? note})>> load() async => last;
+  Future<List<({String code, int qty, String? note, String? tier})>>
+  load() async => last;
 
   @override
   Future<void> replaceAll(
-    List<({String code, int qty, String? note})> rows,
+    List<({String code, int qty, String? note, String? tier})> rows,
   ) async {
     saves++;
     last = rows;

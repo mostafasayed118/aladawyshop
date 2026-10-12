@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 
 /// CATALOG-UX round 4: barcode scan is a SESSION, not a hand-off  a code
@@ -121,7 +122,14 @@ class _ScanPageState extends State<ScanPage> {
     }
     // The floor quantity lands directly  a scanned flour bag means "add a
     // pack", not "add one gram".
-    context.read<CartCubit>().addQty(p, p.minQty);
+    // E4-PERLINE: the scan session rides the SAME global tier as the shelf —
+    // the current cubit tier stamps the line CONCRETELY (B3).
+    final wholesale = context.read<CatalogCubit>().state.wholesale;
+    context.read<CartCubit>().addQty(
+          p,
+          p.minQty,
+          tier: wholesale ? QuoteTier.wholesale : QuoteTier.retail,
+        );
     // CATALOG-UX round 6: success tick  eyes-free confirmation that the
     // scan LANDED (the strip color is for the reader, the tick for the
     // worker holding the device one-handed).
