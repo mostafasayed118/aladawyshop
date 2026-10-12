@@ -105,6 +105,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
   /// [VersionBanner] child; hard must not ALSO show the banner  the
   /// banner itself hides on every non-soft state).
   void _onGateStateChanged() {
+    if (!_gate.isAndroid) return;
     if (!mounted || _hardShown) return;
     if (_gate.state.value != VersionGateState.hard) return;
     _hardShown = true;
