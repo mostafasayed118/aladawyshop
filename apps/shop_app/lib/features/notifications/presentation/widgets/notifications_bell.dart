@@ -2,6 +2,7 @@ import 'package:adawy_l10n/l10n_x.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
 import '../cubit/notifications_cubit.dart';
 
@@ -68,7 +69,7 @@ class _UnreadBellBadge extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: scheme.error,
-              borderRadius: BorderRadius.circular(7),
+              borderRadius: ShopRadius.none,
             ),
             child: Text(
               count > 99 ? '99+' : '$count',
