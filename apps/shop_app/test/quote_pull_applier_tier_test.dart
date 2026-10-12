@@ -107,4 +107,134 @@ void main() {
     expect(items.firstWhere((i) => i.id == 'srv-it-num').tier, isNull);
     expect(items.firstWhere((i) => i.id == 'srv-it-garbage').tier, isNull);
   });
+
+  test('pulled quote-level tier rides the fresh insert (v17)', () async {
+    await applyQuoteRecords(db, supplies, outbox, [
+      {
+        'server_id': 'srv-qtier-1',
+        'server_updated_at': 500,
+        'tier': 'wholesale',
+        'quote_items': [
+          {
+            'id': 'srv-it-q1',
+            'product_id': 'p-1',
+            'qty': 1,
+            'price_snapshot': 10.0,
+          },
+        ],
+      },
+    ]);
+
+    final row = await QuoteRepository(
+      db: db,
+      company: supplies,
+    ).byId('srv-qtier-1');
+    expect(row, isNotNull);
+    expect(row!.tier, 'wholesale');
+  });
+
+  test('update ABSENT tier key keeps the stored local tier (v17)', () async {
+    // Fresh insert stamps the quote-level tier first.
+    await applyQuoteRecords(db, supplies, outbox, [
+      {
+        'server_id': 'srv-qtier-2',
+        'server_updated_at': 500,
+        'tier': 'wholesale',
+        'quote_items': [
+          {
+            'id': 'srv-it-q2',
+            'product_id': 'p-2',
+            'qty': 1,
+            'price_snapshot': 10.0,
+          },
+        ],
+      },
+    ]);
+    // A newer page WITHOUT the quote-level tier key (legacy-style page):
+    // absent-safe  the stored local tier must survive.
+    await applyQuoteRecords(db, supplies, outbox, [
+      {
+        'server_id': 'srv-qtier-2',
+        'server_updated_at': 600,
+        'quote_items': [
+          {
+            'id': 'srv-it-q2',
+            'product_id': 'p-2',
+            'qty': 2,
+            'price_snapshot': 10.0,
+          },
+        ],
+      },
+    ]);
+
+    final row = await QuoteRepository(
+      db: db,
+      company: supplies,
+    ).byId('srv-qtier-2');
+    expect(row!.tier, 'wholesale');
+  });
+
+  test('update PRESENT tier key overwrites (incl. present-null -> null, v17)',
+      () async {
+    // Fresh insert stamped wholesale...
+    await applyQuoteRecords(db, supplies, outbox, [
+      {
+        'server_id': 'srv-qtier-3',
+        'server_updated_at': 500,
+        'tier': 'wholesale',
+        'quote_items': [
+          {
+            'id': 'srv-it-q3',
+            'product_id': 'p-3',
+            'qty': 1,
+            'price_snapshot': 10.0,
+          },
+        ],
+      },
+    ]);
+    // ...a newer PRESENT key overwrites...
+    await applyQuoteRecords(db, supplies, outbox, [
+      {
+        'server_id': 'srv-qtier-3',
+        'server_updated_at': 600,
+        'tier': 'retail',
+        'quote_items': [
+          {
+            'id': 'srv-it-q3',
+            'product_id': 'p-3',
+            'qty': 1,
+            'price_snapshot': 10.0,
+          },
+        ],
+      },
+    ]);
+    final updated = await QuoteRepository(
+      db: db,
+      company: supplies,
+    ).byId('srv-qtier-3');
+    expect(updated!.tier, 'retail');
+
+    // ...and a PRESENT null (server legacy both-totals row) overwrites to
+    // null too  the server page is the truth; inference takes over again.
+    await applyQuoteRecords(db, supplies, outbox, [
+      {
+        'server_id': 'srv-qtier-3',
+        'server_updated_at': 700,
+        'tier': null,
+        'quote_items': [
+          {
+            'id': 'srv-it-q3',
+            'product_id': 'p-3',
+            'qty': 1,
+            'price_snapshot': 10.0,
+          },
+        ],
+      },
+    ]);
+    final nulled = await QuoteRepository(
+      db: db,
+      company: supplies,
+    ).byId('srv-qtier-3');
+    expect(nulled!.tier, isNull);
+  });
 }

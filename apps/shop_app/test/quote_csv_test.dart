@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/database/seed.dart';
+import 'package:shop_app/data/repositories/quote_pull_applier.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
+import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/quote_csv.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
@@ -73,5 +75,49 @@ void main() {
       csv,
       contains('id,date,customer_name,customer_phone,tier,status,items,total'),
     );
+  });
+
+  test('QUOTES-TIER v17: a stored tier decides while totals would infer the opposite',
+      () async {
+    final supplies = CompanyConfig('supplies');
+    // Pull-shaped quote: the stored quote-level tier is 'wholesale', but the
+    // totals WOULD infer retail (snapshotSum 10.0 == total_retail, 2.0 off
+    // the wholesale figure). The resolver must be STORED-FIRST.
+    await applyQuoteRecords(db, supplies, OutboxService(db: db, company: supplies), [
+      {
+        'server_id': 'srv-csv-tier',
+        'server_updated_at': 500,
+        'tier': 'wholesale',
+        'total_retail': 10.0,
+        'total_wholesale': 8.0,
+        'quote_items': [
+          {
+            'id': 'srv-it-csv',
+            'product_id': 'p-1',
+            'qty': 1,
+            'price_snapshot': 10.0,
+          },
+        ],
+      },
+    ]);
+
+    // Prove the premise: the inference alone says retail here.
+    expect(
+      isWholesaleTier(
+        snapshotSum: 10.0,
+        totalRetail: 10.0,
+        totalWholesale: 8.0,
+      ),
+      isFalse,
+    );
+
+    final csv = buildQuotesCsv(
+      quotes: await QuoteRepository(db: db, company: supplies).all(),
+      items: await QuoteItemRepository(db: db, company: supplies).all(),
+      products: const {},
+    );
+    final cells = csv.trim().split('\n')[1].split(',');
+    expect(cells[4], 'wholesale'); // stored tier wins over the inference
+    expect(cells[7], '8.0'); // the wholesale total rides the stored verdict
   });
 }
