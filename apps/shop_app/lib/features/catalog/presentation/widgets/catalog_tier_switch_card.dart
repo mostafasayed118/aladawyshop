@@ -28,7 +28,7 @@ class _TierSwitchCard extends StatelessWidget {
               color: wholesale
                   ? accent.withValues(alpha: 0.14)
                   : scheme.surfaceContainerHighest.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: ShopRadius.none,
             ),
             child: Icon(
               Icons.sell_rounded,

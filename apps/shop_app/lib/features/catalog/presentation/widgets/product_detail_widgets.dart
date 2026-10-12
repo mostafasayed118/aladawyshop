@@ -253,7 +253,7 @@ class _DetailHeaderCard extends StatelessWidget {
                     child: Hero(
                       tag: ProductCard.heroTag(p.code),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: ShopRadius.none,
                         child: AdawyProductImage(
                           imageUrl: p.imagePath,
                           fit: BoxFit.cover,

@@ -72,7 +72,7 @@ class _MostOrderedRowState extends State<_MostOrderedRow> {
                   itemBuilder: (_, i) {
                     final e = entries[i];
                     return InkWell(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: ShopRadius.none,
                       onTap: () => widget.onOpen(e.product),
                       child: SizedBox(
                         width: 92,
@@ -82,7 +82,7 @@ class _MostOrderedRowState extends State<_MostOrderedRow> {
                               height: 72,
                               width: 72,
                               child: ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: ShopRadius.none,
                                 child: AdawyProductImage(
                                   imageUrl: e.product.imagePath,
                                   // Decode at display size (72 thumb × DPR,
