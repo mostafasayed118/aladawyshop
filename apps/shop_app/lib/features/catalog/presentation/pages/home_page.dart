@@ -66,8 +66,8 @@ class _ShopHomePageState extends State<ShopHomePage> {
 
   /// TASK 34-P5 seam: the stats, category grid, rail and marquee all read
   /// the ONE `allProducts()` future through the cubit (pages never touch
-  /// `sl<ProductRepository>` directly). Resolved once per page mount.
-  late final Future<List<Product>> _products =
+  /// `sl<ProductRepository>`); the error branch's retry re-assigns it.
+  late Future<List<Product>> _products =
       context.read<CatalogCubit>().allProducts();
 
   /// The hero's [How pricing works] anchor  ensureVisible target.
@@ -147,6 +147,30 @@ class _ShopHomePageState extends State<ShopHomePage> {
         child: FutureBuilder<List<Product>>(
           future: _products,
           builder: (context, snap) {
+            // UX-W4: pending/failed reads no longer paint the 0-lines /
+            // 0-categories lie  the stats band (and every band below) only
+            // ever sees a COMPLETED load (receipt-page idiom, same shape).
+            if (snap.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snap.hasError) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(str.commonErrorTitle),
+                    const SizedBox(height: AppSpacing.md),
+                    FilledButton.tonal(
+                      onPressed: () => setState(
+                        () => _products =
+                            context.read<CatalogCubit>().allProducts(),
+                      ),
+                      child: Text(str.commonRetry),
+                    ),
+                  ],
+                ),
+              );
+            }
             final products = snap.data ?? const <Product>[];
             // repo.all() orders bestsellers FIRST  the rail caps at 8 and
             // the marquee leads with the same merchandising order.
