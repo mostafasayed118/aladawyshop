@@ -29,6 +29,7 @@ import 'package:shop_app/shared/shop_identity.dart';
 // restyle  part files cannot import, so the parent library carries these.
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 part '../widgets/catalog_app_bar_cart.dart';
 part '../widgets/catalog_tier_switch_card.dart';
@@ -181,6 +182,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
           return AdawyCatalogShell(
             appBar: AdawyAppBar(
               title: str.shopTitle,
+              mark: const ShopBrandMark(),
               showBack: false,
               actions: [
                 // CATALOG-UX round 4: AR/EN switch  flips MaterialApp's

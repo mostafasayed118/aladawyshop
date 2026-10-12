@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/theme/shop_identity_type.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 /// SHOP-F2 ABOUT  the identity-native about page (handoff README §9-13).
 /// ARGS-ONLY static content: no cubit, no network. Copy mined verbatim
@@ -38,7 +39,10 @@ class AboutPage extends StatelessWidget {
     final mq = MediaQuery.sizeOf(context);
     final type = ShopType(isArabic: isAr, screenWidth: mq.width);
     return Scaffold(
-      appBar: AdawyAppBar(title: str.aboutNav),
+      appBar: AdawyAppBar(
+        title: str.aboutNav,
+        mark: const ShopBrandMark(),
+      ),
       body: AdawyContentWidth(
         child: ListView(
           padding: EdgeInsets.zero,

@@ -11,6 +11,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 /// CATALOG-UX round 4: barcode scan is a SESSION, not a hand-off  a code
 /// resolves against the shelf and lands in the cart directly (at the item's
@@ -153,6 +154,7 @@ class _ScanPageState extends State<ScanPage> {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.scanTitle,
+        mark: const ShopBrandMark(),
         // Torch only exists with the real camera (no controller in tests /
         // error paths  the toggle would be a silent lie).
         actions: [

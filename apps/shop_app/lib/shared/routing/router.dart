@@ -36,6 +36,7 @@ import 'package:shop_app/features/notifications/presentation/pages/notifications
 import 'package:shop_app/features/sync/presentation/widgets/sync_bootstrap.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/shared/shop_identity.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 /// SHOP-F3 route gate — canonical const in shared/shop_identity.dart
 /// (leaf import: no app↔router cycle, drags nothing).
@@ -48,27 +49,14 @@ const _onboardingSlideIcons = [
   Icons.cloud_off_rounded,
 ];
 
-/// ONBOARDING-QA (F4): the shop brand leads the onboarding top row  mark +
-/// title in the login gate's brand voice (LoginPage.brandTitle/
-/// brandMarkDark/Light). That resolver is private to adawy_auth, so the
-/// pattern is mirrored minimally here (disclosed in the executor report):
-/// brightness picks the bundled splash/login mark pair, a failed decode
-/// falls back to the drawn kit logo, and the title rides l10n. Height ~32
-/// to match the kit default's leading mark.
+/// ONBOARDING-QA (F4): the shop brand leads the onboarding top row  the
+/// bundled mark (white on dark, red on light  the splash/login pair) via
+/// [ShopBrandMark] plus the title riding l10n.
 Widget _shopOnboardingLeading(BuildContext context) {
-  final dark = Theme.of(context).brightness == Brightness.dark;
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Image.asset(
-        dark
-            ? 'assets/brand/logo-mark-white.png'
-            : 'assets/brand/logo-mark-red.png',
-        width: 32,
-        height: 32,
-        fit: BoxFit.contain,
-        errorBuilder: (_, _, _) => const AdawyLogo(size: 32),
-      ),
+      const ShopBrandMark(size: 32),
       const SizedBox(width: AppSpacing.sm),
       Text(
         context.str.shopTitle,
@@ -98,7 +86,7 @@ Widget shopErrorPage(BuildContext context, GoRouterState state) {
   final scheme = Theme.of(context).colorScheme;
   final tt = Theme.of(context).textTheme;
   return Scaffold(
-    appBar: AdawyAppBar(title: str.shopTitle),
+    appBar: AdawyAppBar(title: str.shopTitle, mark: const ShopBrandMark()),
     body: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,

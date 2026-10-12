@@ -8,6 +8,7 @@ import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/theme/shop_identity_type.dart';
 import 'package:shop_app/shared/utils/bidi_isolate.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 /// SHOP-F2 THANK YOU  the identity-native post-submit screen (handoff
 /// README §9 'Thank you' row). ARGS-ONLY: no cubit, no network, no submit
@@ -51,7 +52,10 @@ class ThankYouPage extends StatelessWidget {
       screenWidth: MediaQuery.sizeOf(context).width,
     );
     return Scaffold(
-      appBar: AdawyAppBar(title: str.thankYouTitle),
+      appBar: AdawyAppBar(
+        title: str.thankYouTitle,
+        mark: const ShopBrandMark(),
+      ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xl),

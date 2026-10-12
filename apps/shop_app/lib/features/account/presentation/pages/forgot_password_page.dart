@@ -10,6 +10,7 @@ import 'package:shop_app/injection.dart';
 import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 /// SHOP-W4B6 identity gate — canonical const in shared/shop_identity.dart
 /// (leaf import, drags nothing).
@@ -199,7 +200,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       },
     );
     return Scaffold(
-      appBar: AdawyAppBar(title: str.forgotPasswordTitle),
+      appBar: AdawyAppBar(
+        title: str.forgotPasswordTitle,
+        mark: const ShopBrandMark(),
+      ),
       body: SafeArea(
         child: ListView(
           padding: shopIdentity

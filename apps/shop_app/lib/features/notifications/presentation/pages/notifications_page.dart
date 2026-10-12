@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
+
 import '../../../../data/database/app_database.dart';
 import '../../../../shared/data/pricing.dart';
 import '../cubit/notifications_cubit.dart';
@@ -61,6 +63,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.shopNotifications,
+        mark: const ShopBrandMark(),
         actions: [
           // markAllRead  visible only while something is unread; the
           // pessimistic receipt stamps every unread id in ONE RPC.

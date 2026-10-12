@@ -17,6 +17,7 @@ import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/theme/theme_cubit.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 part 'account_identity.dart';
 
@@ -339,6 +340,7 @@ class _AccountPageState extends State<AccountPage> {
       // NOTIF N-UI: the shared bell (cubit provided above the router).
       appBar: AdawyAppBar(
         title: str.shopNavAccount,
+        mark: const ShopBrandMark(),
         actions: const [NotificationsBell()],
       ),
       body: _loading

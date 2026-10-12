@@ -23,6 +23,7 @@ import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 import '../widgets/quote_receipt_models.dart';
 
 export '../widgets/quote_receipt_models.dart';
@@ -277,7 +278,10 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
   Widget build(BuildContext context) {
     final str = context.str;
     return Scaffold(
-      appBar: AdawyAppBar(title: str.shopQuoteReceiptTitle),
+      appBar: AdawyAppBar(
+        title: str.shopQuoteReceiptTitle,
+        mark: const ShopBrandMark(),
+      ),
       body: FutureBuilder<QuoteReceiptData?>(
         future: _data,
         builder: (context, snap) {

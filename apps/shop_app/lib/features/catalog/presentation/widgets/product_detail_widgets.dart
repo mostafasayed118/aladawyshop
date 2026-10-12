@@ -10,7 +10,10 @@ class _DetailSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AdawyAppBar(title: title),
+      appBar: AdawyAppBar(
+        title: title,
+        mark: const ShopBrandMark(),
+      ),
       body: AdawySkeleton(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.xl),
@@ -65,7 +68,10 @@ class _DetailNotFound extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AdawyAppBar(title: title),
+      appBar: AdawyAppBar(
+        title: title,
+        mark: const ShopBrandMark(),
+      ),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -149,6 +155,7 @@ class _DetailLoaded extends StatelessWidget {
     return Scaffold(
       appBar: AdawyAppBar(
         title: context.str.productName(p.nameAr, p.nameEn),
+        mark: const ShopBrandMark(),
         // CATALOG-UX round 2: the salesman's forward  the OS share
         // sheet carries the item as text (name + code + retail price).
         actions: [

@@ -18,6 +18,7 @@ import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 part '../widgets/product_detail_widgets.dart';
 part '../widgets/product_detail_cards.dart';
@@ -334,6 +335,7 @@ class _IdentityPageState extends State<_IdentityPage> {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.productName(p.nameAr, p.nameEn),
+        mark: const ShopBrandMark(),
         actions: [
           IconButton(
             tooltip: str.productShare,

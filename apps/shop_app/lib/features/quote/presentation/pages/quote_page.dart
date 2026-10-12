@@ -28,6 +28,7 @@ import 'package:shop_app/features/quote/services/coupon_engine.dart';
 import 'package:shop_app/features/quote/services/quote_pdf.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 part '../widgets/quote_app_bar_actions.dart';
 part '../widgets/quote_empty_state.dart';
@@ -486,6 +487,7 @@ class _QuotePageState extends State<QuotePage> {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.quoteTitle,
+        mark: const ShopBrandMark(),
         actions: [
           _QuoteAppBarActions(
             pdfBusy: _pdfBusy,

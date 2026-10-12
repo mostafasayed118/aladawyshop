@@ -8,6 +8,7 @@ import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart'
 import 'package:shop_app/features/notifications/presentation/widgets/notifications_bell.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 /// NAV N3 branch 1: the minimal cart tab  the bag lines + qty steppers +
 /// the tier total, with ONE CTA into the existing quote flow (/home/quote)
@@ -23,6 +24,7 @@ class CartPage extends StatelessWidget {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.shopNavCart,
+        mark: const ShopBrandMark(),
         // NOTIF N-UI: the shared bell (cubit provided above the router).
         actions: const [NotificationsBell()],
       ),

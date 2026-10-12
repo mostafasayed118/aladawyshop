@@ -336,7 +336,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
       (c) => c.state.wholesale,
     );
     return Scaffold(
-      appBar: AdawyAppBar(title: str.quoteTitle),
+      appBar: AdawyAppBar(
+        title: str.quoteTitle,
+        mark: const ShopBrandMark(),
+      ),
       body: BlocBuilder<CartCubit, CartState>(
         builder: (context, cart) {
           final cubit = context.read<CartCubit>();

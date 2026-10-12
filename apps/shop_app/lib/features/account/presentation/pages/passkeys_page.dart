@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/features/account/presentation/cubit/passkeys_cubit.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 /// ACCOUNT-FULL (2026-10-07): the enrolled-credentials management page —
 /// a TOP-LEVEL pushed route (`/account/passkeys`, full-screen like
@@ -69,7 +70,10 @@ class PasskeysPage extends StatelessWidget {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AdawyAppBar(title: str.myPasskeys),
+      appBar: AdawyAppBar(
+        title: str.myPasskeys,
+        mark: const ShopBrandMark(),
+      ),
       body: BlocConsumer<PasskeysCubit, PasskeysState>(
         listenWhen: (prev, cur) =>
             prev.feedback != cur.feedback ||

@@ -8,6 +8,7 @@ import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 /// SHOP-W4B6 identity gate — canonical const in shared/shop_identity.dart
 /// (leaf import, drags nothing).
@@ -85,8 +86,8 @@ class ShopShell extends StatelessWidget {
 // non-theme test harnesses alike.
 //
 // Anatomy (handoff §8 header / app bottom-nav note): the brand mark rides
-// the start side (the kit's [AdawyLogo] inside a dark local theme so its
-// dark variant  bronze tile  renders legibly on black); 4 icon-only
+// the start side ([ShopBrandMark] inside a dark local theme so the white
+// mark renders legibly on black); 4 icon-only
 // destinations, 18 px glyphs (§5 header-icon size) on 44 px touch slots;
 // inactive = outlined icon in `inkMuted`, active = filled icon in `ink`
 // over a 1 px underline (the website's active-nav language). The bag badge
@@ -102,7 +103,7 @@ class _IdentityShellBar extends StatelessWidget {
   final ValueChanged<int> onTap;
   final List<AdawyNavDestination> destinations;
 
-  /// The kit logo's dark variant (bronze tile)  the legible rendering on a
+  /// A dark local theme so the bundled white mark renders legibly on the
   /// black band; hoisted so bar rebuilds (live badge) never re-allocate a
   /// ThemeData.
   static final ThemeData _logoTheme = ThemeData.dark();
@@ -135,7 +136,7 @@ class _IdentityShellBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                   child: Theme(
                     data: _logoTheme,
-                    child: const AdawyLogo(size: 20),
+                    child: const ShopBrandMark(size: 20),
                   ),
                 ),
                 for (var i = 0; i < destinations.length; i++)

@@ -27,6 +27,7 @@ import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/utils/search_highlight.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 part '../widgets/quotes_history_widgets.dart';
 part '../widgets/quotes_history_cards.dart';
@@ -405,6 +406,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
       // rows, NOT the current filter) as one spreadsheet file.
       appBar: AdawyAppBar(
         title: str.shopQuotesTitle,
+        mark: const ShopBrandMark(),
         actions: [
           IconButton(
             tooltip: str.exportCsv,

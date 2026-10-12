@@ -17,6 +17,7 @@ import 'package:shop_app/shared/locale/locale_cubit.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/theme/shop_identity_type.dart';
+import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 part 'home_widgets.dart';
 
@@ -131,6 +132,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
       // label (no new getter).
       appBar: AdawyAppBar(
         title: str.shopTitle,
+        mark: const ShopBrandMark(),
         actions: [
           IconButton(
             tooltip: str.langToggle,
@@ -318,9 +320,9 @@ class _ShopHomePageState extends State<ShopHomePage> {
   }
 
   /// The big faint mark bleeding off the inline-end edge (handoff
-  /// MarkWatermark: width*0.7 clamp 448, end −12 %, opacity 0.14). The kit
-  /// [AdawyLogo] is mark-only with no variant param  the shell's dark-theme
-  /// wrap keeps it legible on the red band at watermark opacity.
+  /// MarkWatermark: width*0.7 clamp 448, end −12 %, opacity 0.14). The
+  /// bundled [ShopBrandMark] sits in the same dark local theme the hero band
+  /// speaks  the white mark renders legibly at watermark opacity.
   Widget _watermark(BuildContext context, double width) {
     final size = (width * 0.7).clamp(0.0, 448.0);
     return PositionedDirectional(
@@ -333,7 +335,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
             opacity: 0.14,
             child: Theme(
               data: _watermarkTheme,
-              child: AdawyLogo(size: size),
+              child: ShopBrandMark(size: size),
             ),
           ),
         ),
