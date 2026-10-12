@@ -3,6 +3,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_core/adawy_core.dart';
+import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -148,6 +149,12 @@ class ShopApp extends StatelessWidget {
                 child: BlocBuilder<ThemeCubit, ThemeMode>(
                   builder: (context, themeMode) => MaterialApp.router(
                     title: 'AlAdawy Shop',
+                    // N-AUD-3: the OS task-switcher/window title follows the
+                    // live locale  onGenerateTitle wins over the fallback
+                    // `title` (kept byte-identical; shopTitle's EN pair IS
+                    // the old hardcoded string). The callback's context sits
+                    // below Localizations, so context.str is legal here.
+                    onGenerateTitle: (context) => context.str.shopTitle,
                     debugShowCheckedModeBanner: false,
                     // CATALOG-UX round 3: the boot draft-restore snackbar
                     // shows through this root scope  it fires from the
