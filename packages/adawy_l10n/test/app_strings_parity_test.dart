@@ -688,6 +688,8 @@ const _pinnedShopGetters = <String>{
   'shopNoResults',
   'shopNotifQuoteStatus',
   'shopNotifQuoteSubmitted',
+  // L10N-GRANT-1 (2026-10-12): joined, owner-granted append-only pin bump.
+  'shopNotifUnread',
   'shopNotifYesterday',
   'shopNotifications',
   'shopNotificationsEmpty',
@@ -704,6 +706,8 @@ const _pinnedShopGetters = <String>{
   'sortDefault',
   'sortPriceAsc',
   'sortPriceDesc',
+  // L10N-GRANT-1 (2026-10-12): joined, owner-granted append-only pin bump.
+  'storeOpenFailed',
   'syncFailed',
   'syncNow',
   'syncRetry',
@@ -789,7 +793,8 @@ const _pinnedCountPrint = 90;
   // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
   // TIPS-4 FORCE-UPDATE (2026-10-11): 185 -> 190  5 update-gate getters
   // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
-  const _pinnedCountShop = 190;
+  // L10N-GRANT-1 (2026-10-12): 190 -> 192  shopNotifUnread/storeOpenFailed joined, owner-granted append-only pin bump.
+  const _pinnedCountShop = 192;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -2142,6 +2147,8 @@ String _invoke(AppStrings s, String name) {
       return s.shopNotifQuoteStatus;
     case 'shopNotifQuoteSubmitted':
       return s.shopNotifQuoteSubmitted;
+    case 'shopNotifUnread':
+      return s.shopNotifUnread;
     case 'shopNotifYesterday':
       return s.shopNotifYesterday;
     case 'shopNotifications':
@@ -2190,6 +2197,8 @@ String _invoke(AppStrings s, String name) {
       return s.sortPriceAsc;
     case 'sortPriceDesc':
       return s.sortPriceDesc;
+    case 'storeOpenFailed':
+      return s.storeOpenFailed;
     case 'syncFailed':
       return s.syncFailed;
     case 'syncNow':

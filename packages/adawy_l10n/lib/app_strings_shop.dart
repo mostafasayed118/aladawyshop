@@ -778,4 +778,14 @@ extension ShopStrings on AppStrings {
             'Orders queue locally and sync when the network returns.',
           ),
         ];
+
+  // ── L10N-GRANT-1 (2026-10-12, append-only): N-FIX-16 row half + R-FIX-8 ──
+  // The unread-row screen-reader label (the bold/tint alone is visual-only)
+  // and the store-launch failure copy (the hard sheet's way out). Both copy
+  // separators are the house TWO-space swept-em-dash convention
+  // (packSubmitError byte-style).
+  String get shopNotifUnread => isAr ? 'غير مقروء' : 'Unread';
+  String get storeOpenFailed => isAr
+      ? 'تعذر فتح المتجر  جرب تاني'
+      : 'Could not open the store  please try again';
 }
