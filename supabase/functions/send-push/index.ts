@@ -238,6 +238,15 @@ Deno.serve(async (req: Request) => {
   });
   if (guarded !== null) return guarded;
   const cors = corsHeaders(req, BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS);
+  // CANARY 2026-10-12: exact-match gate on SERVICE_ROLE_KEY user secret (mismatch → 403).
+  const canaryExpected = Deno.env.get("SERVICE_ROLE_KEY") ?? "";
+  const canaryAuth = req.headers.get("authorization") ?? "";
+  const canaryJwt = canaryAuth.toLowerCase().startsWith("bearer ")
+    ? canaryAuth.slice(7).trim()
+    : "";
+  if (!canaryExpected || !canaryJwt || canaryJwt !== canaryExpected) {
+    return json(cors, { error: "forbidden" }, 403);
+  }
 
   const auth = req.headers.get("authorization") ?? "";
   if (!auth.toLowerCase().startsWith("bearer ")) {
