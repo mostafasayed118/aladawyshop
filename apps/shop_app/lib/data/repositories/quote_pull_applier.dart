@@ -194,6 +194,12 @@ int? _serverInt(Object? v) => v is num ? v.toInt() : null;
 double _serverDouble(Object? v, double fallback) =>
     v is num ? v.toDouble() : fallback;
 
+/// E4-PERLINE: server-sourced per-line tier (2026-10-12)  ONLY the two
+/// canonical strings apply; absent key / JSON-null / malformed (non-string
+/// or off-value) degrades to null (unstamped), mirroring the note mapping.
+String? _serverTier(Object? v) =>
+    v is String && (v == 'retail' || v == 'wholesale') ? v : null;
+
 /// Q-FIX-23: batched shape of OutboxService.hasPendingOutbox  ONE IN-query
 /// for the page's local twin ids instead of one SELECT per row. The
 /// predicate mirrors the service exactly: same tenant, entityType 'quote',
@@ -302,6 +308,9 @@ Future<void> _replaceItems(
           // T2a: optional per-line note rides the pull page verbatim
           // (absent key -> null  legacy pages keep working).
           note: Value(_serverStr(raw['note'])),
+          // E4-PERLINE: the line's tier rides the pull  same absent-safe
+          // shape as note; ONLY 'retail'/'wholesale' accepted (else null).
+          tier: Value(_serverTier(raw['tier'])),
         ),
       );
     }

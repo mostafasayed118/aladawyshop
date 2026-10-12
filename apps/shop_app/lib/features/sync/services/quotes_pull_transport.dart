@@ -39,11 +39,13 @@ class DioQuotesPullTransport implements PullTransport {
   /// quote identity  additive; pre-migration rows return null.
   /// `delivery_address`/`delivery_slot` (B11-6, 20261006000011): optional
   /// delivery texts  additive; pre-migration rows return null.
+  /// `tier` (E4-PERLINE, 2026-10-12): the per-line tier rides the pull  the
+  /// quotes-level tier pull = deferred with schema v17.
   static const _select =
       'id,status,total_retail,total_wholesale,deleted_at,'
       'created_at,updated_at,customer_name,customer_phone,'
-      'delivery_address,delivery_slot,'
-      'quote_items(id,product_id,qty,price_snapshot,note)';
+      'delivery_address,delivery_slot,tier,'
+      'quote_items(id,product_id,qty,price_snapshot,note,tier)';
 
   DioQuotesPullTransport({
     required this.dio,
