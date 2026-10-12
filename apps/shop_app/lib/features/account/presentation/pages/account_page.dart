@@ -321,7 +321,7 @@ class _AccountPageState extends State<AccountPage> {
       lines.add(
         Text(
           '${str.memberSince} '
-          '${createdAt.day}/${createdAt.month}/${createdAt.year}',
+          '${MaterialLocalizations.of(context).formatShortDate(createdAt)}',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -342,7 +342,7 @@ class _AccountPageState extends State<AccountPage> {
         actions: const [NotificationsBell()],
       ),
       body: _loading
-          ? const CircularProgressIndicator()
+          ? const Center(child: CircularProgressIndicator())
           // SYNC-RELOCATED (owner ruling 2026-10-06): the sync
           // status/toggle lives here now  device-level control belongs
           // in the account page, not the catalog's vertical budget.
