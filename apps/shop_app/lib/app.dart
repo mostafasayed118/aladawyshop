@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show PlatformDispatcher;
 
 import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_core/adawy_core.dart';
@@ -12,12 +11,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'injection.dart';
 import 'features/notifications/data/fcm_registration_service.dart';
 import 'features/notifications/presentation/cubit/notifications_cubit.dart';
-import 'features/splash/presentation/splash_page.dart';
 import 'shared/auth/shop_auth_uid.dart';
 import 'shared/locale/locale_cubit.dart';
 import 'shared/routing/router.dart';
 import 'shared/shop_identity.dart';
 import 'shared/theme/shop_identity_theme.dart';
+import 'shared/theme/splash_prewarm_host.dart';
 import 'shared/theme/theme_cubit.dart';
 
 /// SHOP-W4A identity gate  canonical const lives in shared/shop_identity.dart
@@ -183,9 +182,11 @@ class ShopApp extends StatelessWidget {
                     // the pre-warm boot overlay (the splash plays ABOVE the
                     // booting app; no route, no navigation). Flag OFF
                     // (default) → the builder stays null  today's boot,
-                    // byte-identical.
+                    // byte-identical. C5: the host lives in its own public
+                    // file (shared/theme/splash_prewarm_host.dart) so tests
+                    // construct it; the wire is unchanged.
                     builder: shopIdentity
-                        ? (context, child) => _SplashPrewarmHost(child: child!)
+                        ? (context, child) => SplashPrewarmHost(child: child!)
                         : null,
                     locale: locale,
                     supportedLocales: const [Locale('ar'), Locale('en')],
@@ -206,52 +207,5 @@ class ShopApp extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// SHOP-SPLASH-B: the Ink Pass splash as a PRE-WARM BOOT OVERLAY  home/login
-/// builds naturally BENEATH it while it plays, and it fades away over the
-/// already-live surface (no navigation anywhere; the router is back to its
-/// pre-splash form). The visibility seed is a COLD-START constant: the
-/// platform's default route name is read ONCE at state init and never
-/// recomputed, so a cold deep link bypasses the splash entirely
-/// ([splashForColdEntry]). Flag OFF never mounts this host at all.
-class _SplashPrewarmHost extends StatefulWidget {
-  const _SplashPrewarmHost({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_SplashPrewarmHost> createState() => _SplashPrewarmHostState();
-}
-
-class _SplashPrewarmHostState extends State<_SplashPrewarmHost> {
-  // Cold-start constant: the initializer runs ONCE on first read (state
-  // init) and is never recomputed  only flipped off by the completion
-  // callback below.
-  late bool _splashVisible = splashForColdEntry(
-    PlatformDispatcher.instance.defaultRouteName,
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    // SHOP-D1 (structural fix #2): the host surface is brightness-aware —
-    // dark resolves the Field surface so the slot Text stays legible
-    // (a const paper wrap under a dark ThemeData paints white ink on
-    // white). The splash overlay itself stays charcoal: dark-native,
-    // correct in both modes. The builder context sits BELOW MaterialApp,
-    // so the resolved theme is available here.
-    final stack = Stack(
-      children: [
-        widget.child,
-        if (_splashVisible)
-          SplashOverlay(
-            onCompleted: () => setState(() => _splashVisible = false),
-          ),
-      ],
-    );
-    return Theme.of(context).brightness == Brightness.dark
-        ? ShopSurface.field(child: stack)
-        : ShopSurface.paper(child: stack);
   }
 }
