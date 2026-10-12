@@ -68,11 +68,12 @@ class PackNotificationsCubit extends Cubit<PackNotificationsState> {
     final ok = await repository.markRead(ids);
     if (!ok || isClosed) return;
     final now = DateTime.now();
+    final idSet = ids.toSet();
     emit(
       state.copyWith(
         rows: [
           for (final r in state.rows)
-            if (ids.contains(r.id) && r.readAt == null)
+            if (idSet.contains(r.id) && r.readAt == null)
               r.copyWith(readAt: now)
             else
               r,

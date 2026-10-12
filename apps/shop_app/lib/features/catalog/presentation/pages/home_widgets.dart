@@ -17,7 +17,12 @@ part of 'home_page.dart';
 class _HeroMarquee extends StatefulWidget {
   final List<Product> products;
 
-  const _HeroMarquee({required this.products});
+  /// Page-level scroll controller. When supplied, the driver pauses while
+  /// this strip is scrolled fully out of view and resumes on re-entry.
+  /// Null = always runs (back-compat; pack PartnersMarquee precedent).
+  final ScrollController? pageScroll;
+
+  const _HeroMarquee({required this.products, this.pageScroll});
 
   @override
   State<_HeroMarquee> createState() => _HeroMarqueeState();
@@ -39,6 +44,20 @@ class _HeroMarqueeState extends State<_HeroMarquee>
   void initState() {
     super.initState();
     _driver.addListener(_tick);
+    widget.pageScroll?.addListener(_updateDriver);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _updateDriver();
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _HeroMarquee oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.pageScroll != widget.pageScroll) {
+      oldWidget.pageScroll?.removeListener(_updateDriver);
+      widget.pageScroll?.addListener(_updateDriver);
+      _updateDriver();
+    }
   }
 
   @override
@@ -46,10 +65,39 @@ class _HeroMarqueeState extends State<_HeroMarquee>
     super.didChangeDependencies();
     // §10 reduced-motion contract, checked per dependency change so a
     // mid-session accessibility toggle stops/restarts the strip.
+    // Visibility gating rides the same path (pack PartnersMarquee precedent).
+    _updateDriver();
+  }
+
+  /// Pauses the driver when this strip is fully outside the page viewport
+  /// and restarts it when it scrolls back in. No-op while on-screen.
+  /// (pack PartnersMarquee._updateDriver precedent, verbatim logic; the
+  /// hero's fraction-based tick needs no _last reset on resume.)
+  void _updateDriver() {
     if (MediaQuery.of(context).disableAnimations) {
       if (_driver.isAnimating) _driver.stop();
-    } else if (!_driver.isAnimating) {
-      _driver.repeat();
+      return;
+    }
+    final pageScroll = widget.pageScroll;
+    final box = context.findRenderObject();
+    if (pageScroll == null ||
+        !pageScroll.hasClients ||
+        box is! RenderBox ||
+        !box.attached ||
+        !box.hasSize) {
+      return;
+    }
+    final top = box.localToGlobal(Offset.zero).dy;
+    final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
+    final view = View.of(context);
+    final screenH = view.physicalSize.height / view.devicePixelRatio;
+    final visible = bottom > 0 && top < screenH;
+    if (visible) {
+      if (!_driver.isAnimating) {
+        _driver.repeat();
+      }
+    } else if (_driver.isAnimating) {
+      _driver.stop();
     }
   }
 
@@ -71,6 +119,7 @@ class _HeroMarqueeState extends State<_HeroMarquee>
 
   @override
   void dispose() {
+    widget.pageScroll?.removeListener(_updateDriver);
     _driver.dispose();
     _scroll.dispose();
     super.dispose();

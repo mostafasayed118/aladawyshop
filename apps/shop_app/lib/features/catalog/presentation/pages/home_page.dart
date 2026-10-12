@@ -73,6 +73,11 @@ class _ShopHomePageState extends State<ShopHomePage> {
   /// The hero's [How pricing works] anchor  ensureVisible target.
   final GlobalKey _pricingKey = GlobalKey();
 
+  // Owned here so _HeroMarquee can pause its driver when scrolled
+  // fully offscreen (see _HeroMarquee.pageScroll; pack PartnersMarquee
+  // precedent).
+  final ScrollController _pageScroll = ScrollController();
+
   /// TIPS-4: service edge  a constructor-passed gate ALWAYS wins (test
   /// fakes), otherwise resolve via GetIt (production).
   VersionGate get _gate => widget.versionGate ?? sl<VersionGate>();
@@ -108,6 +113,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
 
   @override
   void dispose() {
+    _pageScroll.dispose();
     _gate.state.removeListener(_onGateStateChanged);
     super.dispose();
   }
@@ -147,6 +153,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
             final rail = products.where((p) => p.bestSeller).take(8).toList();
             final marquee = products.take(16).toList();
             return ListView(
+              controller: _pageScroll,
               padding: EdgeInsets.zero,
               children: [
                 // TIPS-4: the soft update banner rides the TOP of home
@@ -273,7 +280,10 @@ class _ShopHomePageState extends State<ShopHomePage> {
               bottom: 0,
               start: 0,
               end: 0,
-              child: _HeroMarquee(products: marqueeProducts),
+              child: _HeroMarquee(
+                products: marqueeProducts,
+                pageScroll: _pageScroll,
+              ),
             ),
             ],
           ),
