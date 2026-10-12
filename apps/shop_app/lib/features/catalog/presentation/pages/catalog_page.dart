@@ -252,9 +252,22 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
             }
             if (s.status == CatalogStatus.failure) {
               return Center(
-                child: FilledButton.tonal(
-                  onPressed: cubit.load,
-                  child: Text(str.retry),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.error_outline_rounded,
+                      size: 48,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(str.commonErrorTitle, style: tt.bodyLarge),
+                    const SizedBox(height: AppSpacing.md),
+                    FilledButton.tonal(
+                      onPressed: cubit.load,
+                      child: Text(str.retry),
+                    ),
+                  ],
                 ),
               );
             }
