@@ -715,6 +715,8 @@ const _pinnedShopGetters = <String>{
   'thankYouOrderNumber',
   'thankYouTitle',
   'thankYouWhatsApp',
+  // L10N-PERLINE (2026-10-12): joined, owner-granted append-only pin bump.
+  'tierMixed',
   'undo',
   // TIPS-4 FORCE-UPDATE (2026-10-11): 5 update-gate getters joined,
   // owner-granted append-only pin bump (185 -> 190, see _pinnedCountShop).
@@ -794,7 +796,8 @@ const _pinnedCountPrint = 90;
   // TIPS-4 FORCE-UPDATE (2026-10-11): 185 -> 190  5 update-gate getters
   // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
   // L10N-GRANT-1 (2026-10-12): 190 -> 192  shopNotifUnread/storeOpenFailed joined, owner-granted append-only pin bump.
-  const _pinnedCountShop = 192;
+  // L10N-PERLINE (2026-10-12): 192 -> 193  tierMixed joined, owner-granted append-only pin bump.
+  const _pinnedCountShop = 193;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -2223,6 +2226,8 @@ String _invoke(AppStrings s, String name) {
       return s.themeLight;
     case 'themeSystem':
       return s.themeSystem;
+    case 'tierMixed':
+      return s.tierMixed;
     case 'total':
       return s.total;
     case 'undo':

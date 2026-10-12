@@ -91,7 +91,9 @@ class _ReceiptBody extends StatelessWidget {
                 ),
               ),
             ),
-            if (data.wholesale)
+            // E4-PERLINE: a mixed quote's pill says tierMixed  an all-null
+            // legacy quote keeps the inference pill untouched.
+            if (data.wholesale || data.tierMixed)
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
                 child: Container(
@@ -104,7 +106,7 @@ class _ReceiptBody extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
-                    str.wholesale,
+                    data.tierMixed ? str.tierMixed : str.wholesale,
                     style: tt.labelSmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSecondaryContainer,
                       fontWeight: FontWeight.w700,
@@ -397,12 +399,17 @@ extension on _ReceiptBody {
               style: _identityText(context, c, 13, color: c.inkMuted),
             ),
           ),
-        if (data.wholesale)
+        // E4-PERLINE: mixed-aware tag  legacy all-null quotes keep the
+        // inference tag exactly as before.
+        if (data.wholesale || data.tierMixed)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: _identityTag(context, str.wholesale),
+              child: _identityTag(
+                context,
+                data.tierMixed ? str.tierMixed : str.wholesale,
+              ),
             ),
           ),
         if (onRetry != null) ...[
@@ -504,6 +511,19 @@ extension on _ReceiptBody {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      // E4-PERLINE: ONLY a mixed quote tags its rows  each
+                      // stamped line names its own tier (an unstamped/
+                      // legacy row renders no tag).
+                      if (data.tierMixed && i.tier != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: _identityTag(
+                            context,
+                            i.tier == 'wholesale'
+                                ? str.wholesale
+                                : str.retail,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -526,7 +546,9 @@ extension on _ReceiptBody {
         const SizedBox(height: AppSpacing.md),
         // §9-11: TOTAL (mono 24)  same Wrap recipe as the W4B3 footer
         // (spaceBetween, overflow-safe runs); the submitted tier's STORED
-        // total + tier tag.
+        // total + tier tag. E4-PERLINE: a mixed quote's payable line reads
+        // the snapshot sum labeled tierMixed (the stored tier total is the
+        // submit default, meaningless once the lines disagree).
         Wrap(
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.xs,
@@ -537,9 +559,14 @@ extension on _ReceiptBody {
               str.total,
               style: _identityText(context, c, 14, weight: FontWeight.w600),
             ),
-            _identityTag(context, data.wholesale ? str.wholesale : str.retail),
+            _identityTag(
+              context,
+              data.tierMixed
+                  ? str.tierMixed
+                  : (data.wholesale ? str.wholesale : str.retail),
+            ),
             Text(
-              '${formatMoney(tierTotal)} ${str.egp}',
+              '${formatMoney(data.tierMixed ? data.snapshotSum : tierTotal)} ${str.egp}',
               style: _identityText(
                 context,
                 c,

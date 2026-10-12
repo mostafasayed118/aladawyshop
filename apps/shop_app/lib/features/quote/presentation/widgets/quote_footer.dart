@@ -220,8 +220,15 @@ class _QuoteFooter extends StatelessWidget {
                 // the catalog switch (the context.select above is the
                 // single source); flipping it there reprices and
                 // relabels this chip together.
+                // E4-PERLINE: a MIXED cart (resolved line tiers disagree)
+                // labels the chip tierMixed  the payable is already
+                // honest via the per-line totals.
                 Chip(
-                  label: Text(wholesale ? str.wholesale : str.retail),
+                  label: Text(
+                    quoteLinesMixed(cart, strategy)
+                        ? str.tierMixed
+                        : (wholesale ? str.wholesale : str.retail),
+                  ),
                   visualDensity: VisualDensity.compact,
                   labelStyle: tt.labelMedium?.copyWith(
                     fontWeight: FontWeight.w700,
@@ -497,7 +504,14 @@ class _QuoteFooter extends StatelessWidget {
                   str.total,
                   style: _identityText(context, c, 14, weight: FontWeight.w600),
                 ),
-                _identityTag(context, wholesale ? str.wholesale : str.retail),
+                _identityTag(
+                  context,
+                  // E4-PERLINE: mixed carts label the tag tierMixed (same
+                  // bordered §8 tag, existing copy only).
+                  quoteLinesMixed(cart, strategy)
+                      ? str.tierMixed
+                      : (wholesale ? str.wholesale : str.retail),
+                ),
                 Text(
                   '${formatMoney(cart.payable(strategy))} ${str.egp}',
                   style: _identityText(

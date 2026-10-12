@@ -24,6 +24,10 @@ Future<Uint8List?> buildQuotePdfFromSnapshot({
   required Map<String, Product> products,
   required bool wholesale,
   required AppStrings str,
+
+  /// E4-PERLINE: mixed carts (item tiers disagree) label the PDF header
+  /// tier line str.tierMixed. Default false = unchanged output.
+  bool mixed = false,
 }) async {
   try {
     return await buildQuotePdf(
@@ -43,6 +47,7 @@ Future<Uint8List?> buildQuotePdfFromSnapshot({
           ),
       ],
       wholesale: wholesale,
+      mixed: mixed,
       issuedAt: DateTime.fromMillisecondsSinceEpoch(quote.createdAt),
       // B10-1: the customer identity rides from the stored row.
       customerName: quote.customerName,

@@ -181,6 +181,18 @@ class QuoteReceiptData {
     totalRetail: quote.totalRetail,
     totalWholesale: quote.totalWholesale,
   );
+
+  /// E4-PERLINE: the item tiers DISAGREE (both values present among the
+  /// stamped rows)  the mixed pill + snapshotSum payable. An all-null
+  /// legacy quote (pre-per-line rows) is NEVER mixed  the inference
+  /// fallback above keeps deciding, exactly as today.
+  bool get tierMixed {
+    final tiers = <String>{
+      for (final i in items)
+        if (i.tier != null) i.tier!,
+    };
+    return tiers.length > 1;
+  }
 }
 
 /// Outbox status chip  colorScheme-only surfaces (hard rule 2).

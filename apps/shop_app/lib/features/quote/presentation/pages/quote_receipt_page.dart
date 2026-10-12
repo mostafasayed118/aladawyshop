@@ -121,14 +121,16 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
 
   /// Re-renders the printable PDF from the STORED snapshots (not live
   /// prices  prices move, receipts don't). Tier label comes from
-  /// [QuoteReceiptData.wholesale]. Round 7: the builder is the SHARED
-  /// snapshot helper  the history-row share reuses it verbatim.
+  /// [QuoteReceiptData.wholesale], mixed-aware (E4-PERLINE). Round 7: the
+  /// builder is the SHARED snapshot helper  the history-row share reuses
+  /// it verbatim.
   Future<Uint8List?> _buildPdf(QuoteReceiptData data) =>
       buildQuotePdfFromSnapshot(
         quote: data.quote,
         items: data.items,
         products: data.products,
         wholesale: data.wholesale,
+        mixed: data.tierMixed,
         str: context.str,
       );
 

@@ -38,6 +38,14 @@ String buildQuotesCsv({
       totalRetail: q.totalRetail,
       totalWholesale: q.totalWholesale,
     );
+    // E4-PERLINE: the item tiers DISAGREE  machine token 'mixed' + the
+    // snapshot sum as the total (the stored quote-level totals describe the
+    // submit default). All-null legacy rows keep the inference fallback.
+    // Tokens stay UNLOCALIZED  a CSV is a machine format.
+    final tierMixed = <String>{
+      for (final i in quoteItems)
+        if (i.tier != null) i.tier!,
+    }.length > 1;
     final itemsText = [
       for (final i in quoteItems)
         '${products[i.productId]?.code ?? '—'} x${i.qty}',
@@ -50,10 +58,15 @@ String buildQuotesCsv({
         ),
         _csvCell(q.customerName),
         _csvCell(q.customerPhone),
-        wholesale ? 'wholesale' : 'retail',
+        tierMixed ? 'mixed' : (wholesale ? 'wholesale' : 'retail'),
         _csvCell(q.status),
         _csvCell(itemsText),
-        _csvCell((wholesale ? q.totalWholesale : q.totalRetail).toString()),
+        _csvCell(
+          (tierMixed
+                  ? snapshotSum
+                  : (wholesale ? q.totalWholesale : q.totalRetail))
+              .toString(),
+        ),
       ].join(','),
     );
   }

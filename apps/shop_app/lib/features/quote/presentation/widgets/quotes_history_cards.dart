@@ -141,8 +141,8 @@ class _HistoryCard extends StatelessWidget {
             ),
           // CATALOG-UX round 8: the tier rides the row  a mixed
           // retail/wholesale history tells apart without opening
-          // the receipt.
-          if (r.wholesale)
+          // the receipt. E4-PERLINE: a mixed quote's pill says tierMixed.
+          if (r.wholesale || r.tierMixed)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xs),
               child: Container(
@@ -155,7 +155,7 @@ class _HistoryCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
-                  str.wholesale,
+                  r.tierMixed ? str.tierMixed : str.wholesale,
                   style: tt.labelSmall?.copyWith(
                     color: scheme.onSecondaryContainer,
                     fontWeight: FontWeight.w700,
@@ -205,6 +205,10 @@ class _HistoryRow {
   final double total;
   final bool wholesale;
 
+  /// E4-PERLINE: the quote's item tiers disagree  the pill says tierMixed
+  /// and [total] IS the snapshot sum. Legacy all-null rows: false.
+  final bool tierMixed;
+
   /// CATALOG-UX round 4: the shelf names of the quote's items (AR + EN) —
   /// what the search field matches besides the reference id.
   final List<String> names;
@@ -214,6 +218,7 @@ class _HistoryRow {
     required this.syncState,
     required this.total,
     required this.wholesale,
+    this.tierMixed = false,
     this.names = const [],
   });
 }
@@ -492,11 +497,16 @@ extension on _HistoryCard {
                 style: _identityText(context, c, 13),
               ),
             ),
-          if (r.wholesale)
+          // E4-PERLINE: mixed-aware tag  legacy all-null rows keep the
+          // inference tag exactly as before.
+          if (r.wholesale || r.tierMixed)
             _identityLabelRow(
               context,
               c,
-              value: _identityTag(context, str.wholesale),
+              value: _identityTag(
+                context,
+                r.tierMixed ? str.tierMixed : str.wholesale,
+              ),
             ),
           // §9-16 row total  mono 14/500 LATIN via W2's formatMoney.
           _identityLabelRow(

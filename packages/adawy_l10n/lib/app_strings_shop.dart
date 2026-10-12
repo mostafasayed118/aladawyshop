@@ -47,6 +47,10 @@ extension ShopStrings on AppStrings {
   String get wholesaleCheaper =>
       isAr ? 'سعر الجملة أقل ✔' : 'Wholesale cheaper ✔';
 
+  /// E4-PERLINE (L10N-PERLINE 2026-10-12): the mixed-cart tier label  the
+  /// footer chip / receipt pill when a quote's resolved line tiers disagree.
+  String get tierMixed => isAr ? 'مختلط' : 'Mixed';
+
   /// Shelf badge: this item has a real wholesale tier (wholesale < retail).
   String get wholesaleItem => isAr ? 'صنف جملة' : 'Wholesale item';
   String get addToQuote => isAr ? 'أضف للعرض' : 'Add to quote';

@@ -17,6 +17,7 @@ import 'package:uuid/uuid.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/data/repositories/repository_contracts.dart';
+import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/shared/data/pricing.dart';
@@ -242,6 +243,10 @@ class _QuotePageState extends State<QuotePage> {
       final str = context.str;
       final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
       final fontBytes = await _amiriFont();
+      // E4-PERLINE: the PDF prices each line at ITS tier (stamp wins —
+      // same resolution the page rows use) and labels the header tier line
+      // tierMixed when the resolved tiers disagree.
+      final mixed = quoteLinesMixed(cart.state, strategy);
       // SHOP-CLOSE-LOOP: the applied coupon + delivery draft ride the
       // preview; the submit payload now carries the coupon CODE + the
       // delivery texts (the discount itself stays server-computed).
@@ -254,11 +259,17 @@ class _QuotePageState extends State<QuotePage> {
               code: l.product.code,
               name: str.productName(l.product.nameAr, l.product.nameEn),
               qty: l.qty,
-              unitPrice: strategy.price(l.product),
+              unitPrice: (l.tier ?? (strategy is WholesaleStrategy
+                          ? QuoteTier.wholesale
+                          : QuoteTier.retail)) ==
+                      QuoteTier.wholesale
+                  ? WholesaleStrategy().price(l.product)
+                  : RetailStrategy().price(l.product),
               note: l.note,
             ),
         ],
         wholesale: wholesale,
+        mixed: mixed,
         issuedAt: DateTime.now(),
         couponCode: cart.state.coupon?.code,
         discount: cart.state.discount(strategy),
@@ -747,8 +758,18 @@ class _QuotePageState extends State<QuotePage> {
     final tt = Theme.of(context).textTheme;
     final isAr = Directionality.of(context) == TextDirection.rtl;
     final p = l.product;
-    final price = strategy.price(p);
     final code = p.code;
+    // E4-PERLINE: the row is LINE-resolved  the tag, the unit price and the
+    // total read the line's OWN tier (stamp wins; unstamped follows the
+    // quote-level strategy), never the cart-wide strategy alone.
+    final resolvedTier = l.tier ??
+        (strategy is WholesaleStrategy
+            ? QuoteTier.wholesale
+            : QuoteTier.retail);
+    final lineStrategy = resolvedTier == QuoteTier.wholesale
+        ? WholesaleStrategy()
+        : RetailStrategy();
+    final price = lineStrategy.price(p);
     final options = _identityOptions(p.optionsJson, isAr);
     return Container(
       width: double.infinity,
@@ -808,11 +829,23 @@ class _QuotePageState extends State<QuotePage> {
                       spacing: 6,
                       runSpacing: 6,
                       children: [
-                        _identityTag(
-                          context,
-                          strategy is WholesaleStrategy
-                              ? str.wholesale
-                              : str.retail,
+                        // E4-PERLINE (B2): the tag IS the tap affordance 
+                        // it renders the LINE's resolved tier and cycles it
+                        // via setTier on tap. The tag's look is untouched
+                        // (existing tokens only, no new colors).
+                        GestureDetector(
+                          onTap: () => cubit.setTier(
+                            code,
+                            resolvedTier == QuoteTier.wholesale
+                                ? QuoteTier.retail
+                                : QuoteTier.wholesale,
+                          ),
+                          child: _identityTag(
+                            context,
+                            resolvedTier == QuoteTier.wholesale
+                                ? str.wholesale
+                                : str.retail,
+                          ),
                         ),
                         if (options != null)
                           for (final o in options)
@@ -1045,6 +1078,21 @@ List<({String key, String label})>? _identityOptions(String? raw, bool isAr) {
   } catch (_) {
     return null;
   }
+}
+
+/// E4-PERLINE (B2): the resolved per-line tiers DISAGREE  the mixed-cart
+/// signal (footer chip, receipt pill, history pill, CSV cell, PDF label).
+/// A line resolves to ITS stamp; an unstamped (legacy) line follows the
+/// quote-level strategy  an all-unstamped cart is never mixed (today's
+/// behavior byte-identical).
+bool quoteLinesMixed(CartState cart, PriceStrategy strategy) {
+  if (cart.lines.isEmpty) return false;
+  QuoteTier resolve(CartLine l) => l.tier ??
+      (strategy is WholesaleStrategy
+          ? QuoteTier.wholesale
+          : QuoteTier.retail);
+  final first = resolve(cart.lines.first);
+  return cart.lines.any((l) => resolve(l) != first);
 }
 
 /// §8 tag (mono 10, 8×4 padding, 1 px line border)  the tier/option tags

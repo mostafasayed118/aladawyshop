@@ -236,6 +236,14 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
         totalRetail: q.totalRetail,
         totalWholesale: q.totalWholesale,
       );
+      // E4-PERLINE: the item tiers DISAGREE  the mixed pill + the snapshot
+      // sum as the row total (the stored quote-level totals describe the
+      // submit default, not a mixed cart). All-null legacy rows: never
+      // mixed  the inference fallback decides, exactly as today.
+      final tierMixed = <String>{
+        for (final i in items)
+          if (i.tier != null) i.tier!,
+      }.length > 1;
       rows.add(
         _HistoryRow(
           quote: q,
@@ -245,8 +253,11 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
             status: q.status,
             sync: syncStates[q.id] ?? QuoteSyncState.queued,
           ),
-          total: wholesale ? q.totalWholesale : q.totalRetail,
+          total: tierMixed
+              ? snapshotSum
+              : (wholesale ? q.totalWholesale : q.totalRetail),
           wholesale: wholesale,
+          tierMixed: tierMixed,
           // Both names per item  EN queries match too.
           names: [
             for (final i in items) ...[
@@ -553,6 +564,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
         items: items,
         products: shelf,
         wholesale: r.wholesale,
+        mixed: r.tierMixed,
         str: str,
       );
       if (!mounted) return;

@@ -78,6 +78,11 @@ Future<Uint8List> buildQuotePdf({
   /// null keeps the existing output byte-shape-identical.
   String? customerName,
   String? customerPhone,
+
+  /// E4-PERLINE: a MIXED quote (per-line tiers disagree) labels the header
+  /// tier line str.tierMixed (no new column  the per-line prices already
+  /// ride the lines). Default false = byte-identical output.
+  bool mixed = false,
   bool compress = true,
 }) {
   return compute(_buildQuotePdfJob, (
@@ -93,6 +98,7 @@ Future<Uint8List> buildQuotePdf({
     deliveryFee: deliveryFee,
     customerName: customerName,
     customerPhone: customerPhone,
+    mixed: mixed,
     compress: compress,
   ));
 }
@@ -113,6 +119,7 @@ Future<Uint8List> _buildQuotePdfJob(
     double? deliveryFee,
     String? customerName,
     String? customerPhone,
+    bool mixed,
     bool compress,
   })
   args,
@@ -129,6 +136,7 @@ Future<Uint8List> _buildQuotePdfJob(
   final deliveryFee = args.deliveryFee;
   final customerName = args.customerName;
   final customerPhone = args.customerPhone;
+  final mixed = args.mixed;
   final compress = args.compress;
   final font = pw.Font.ttf(fontBytes);
   final theme = pw.ThemeData.withFont(base: font);
@@ -237,7 +245,11 @@ Future<Uint8List> _buildQuotePdfJob(
                   style: cellStyle,
                 ),
                 pw.Text(
-                  wholesale ? str.wholesale : str.retail,
+                  // E4-PERLINE: mixed carts label the header tier line
+                  // str.tierMixed (machine-honest; no new column).
+                  mixed
+                      ? str.tierMixed
+                      : (wholesale ? str.wholesale : str.retail),
                   style: pw.TextStyle(
                     font: font,
                     fontSize: 10,
