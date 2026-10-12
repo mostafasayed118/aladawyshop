@@ -211,13 +211,18 @@ Deno.serve(async (req: Request) => {
   const conversationId = conversation.id;
 
   // ── service_role insert — sender_name comes from the DB trigger.
+  // AUDIT-FIX (2026-10-12): staff replies used to land as sender_role
+  // 'customer' (their bubble rendered as the customer's own message and the
+  // push trigger skipped them). isStaffOn/role/conversation are the same
+  // membership predicate that authorized this write above; the bootstrap
+  // path (role null, customers-only) still stamps 'customer'.
   const { data: inserted, error: insertErr } = await supabase
     .from("messages")
     .insert({
       conversation_id: conversationId,
       company_id: conversation.company_id,
       sender_id: uid,
-      sender_role: "customer",
+      sender_role: isStaffOn(conversation, role, uid) ? "staff" : "customer",
       body: text,
       client_message_id: clientMessageId,
     })
