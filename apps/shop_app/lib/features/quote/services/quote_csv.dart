@@ -46,7 +46,7 @@ String buildQuotesCsv({
       [
         _csvCell(q.id),
         _csvCell(
-          DateTime.fromMillisecondsSinceEpoch(q.createdAt).toIso8601String(),
+          _isoWithOffset(DateTime.fromMillisecondsSinceEpoch(q.createdAt)),
         ),
         _csvCell(q.customerName),
         _csvCell(q.customerPhone),
@@ -68,6 +68,17 @@ String _csvCell(Object? value) {
     return '"${s.replaceAll('"', '""')}"';
   }
   return s;
+}
+
+/// Q-AUD-25: a bare local toIso8601String() emits NO timezone offset, so a
+/// spreadsheet consumer cannot tell local from UTC. The suffix is computed
+/// from the SAME DateTime being formatted: Egypt observes DST, the offset
+/// is date-dependent (never take it from DateTime.now()).
+String _isoWithOffset(DateTime dt) {
+  final off = dt.timeZoneOffset;
+  final h = off.inHours.abs().toString().padLeft(2, '0');
+  final m = (off.inMinutes.abs() % 60).toString().padLeft(2, '0');
+  return '${dt.toIso8601String()}${off.isNegative ? '-' : '+'}$h:$m';
 }
 
 /// Same share_plus file pattern as the PDF (quote_share.dart): bytes go to
