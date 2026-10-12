@@ -26,6 +26,7 @@ import 'features/rating/review_prompter.dart';
 import 'features/version/data/min_version_transport.dart';
 import 'features/version/store_launcher.dart';
 import 'features/version/version_gate.dart';
+import 'features/notifications/data/fcm_message_service.dart';
 import 'features/notifications/data/fcm_registration_service.dart';
 import 'features/notifications/data/fcm_token_transport.dart';
 import 'features/notifications/data/notifications_cache.dart';
@@ -300,7 +301,9 @@ Future<void> initDI({
       anonKey: sl<SupabaseConfig>().anonKey,
     );
   });
-  sl.registerLazySingleton<UpdateLauncher>(() => const PlatformUpdateLauncher());
+  sl.registerLazySingleton<UpdateLauncher>(
+    () => const PlatformUpdateLauncher(),
+  );
   sl.registerLazySingleton(
     () => VersionGate(
       transport: sl<MinVersionTransport>(),
@@ -393,6 +396,11 @@ Future<void> initDI({
       companyId: sl<CompanyConfig>().companyId,
     ),
   );
+  // 2C-3: FCM tray-tap navigation  same lazySingleton posture, same
+  // app.dart session gate (the service resolves only behind a REAL
+  // session). No external deps: the step-seam defaults ARE the real
+  // FirebaseMessaging calls, invoked lazily inside start().
+  sl.registerLazySingleton(FcmMessageService.new);
   // Sync UI stack (§8 + §3 triggers). SYNC-LIVE-HARDEN: release builds get
   // the REAL connectivity source (connectivity_plus) so the reconnect
   // trigger actually fires outside debug; debug/tests keep the manual
