@@ -1,6 +1,10 @@
 import 'dart:async';
 
+import 'package:adawy_l10n/l10n_x.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import '../../shared/routing/router.dart';
 
 /// TIPS-4: the store-launch seam  the ONLY platform-channel-backed code in
 /// the version feature (house pattern: channel code behind an injectable
@@ -23,7 +27,20 @@ class PlatformUpdateLauncher implements UpdateLauncher {
   void openStorePage() {
     // Fire-and-forget: the app hands off to the store and backgrounds; a
     // channel error (no handler / engine tear-down) must not crash the UI.
-    // Best-effort: a missing handler must never become an unhandled zone error.
-    unawaited(_channel.invokeMethod<void>('openStore').onError((_, _) {}));
+    // R-FIX-8: the failure is no longer SILENT  the non-dismissible hard
+    // sheet would otherwise leave the user stuck with zero feedback. The
+    // error surfaces as a snackbar through the ROOT messenger (the gate
+    // sheet guarantees no page-scoped messenger; the router.dart draft-
+    // restore pattern), read rows' guard = silent no-op. Success stays
+    // silent  the app is backgrounding into the store.
+    unawaited(
+      _channel.invokeMethod<void>('openStore').onError((_, _) {
+        final ctx = rootScaffoldMessengerKey.currentContext;
+        if (ctx == null || !ctx.mounted) return;
+        rootScaffoldMessengerKey.currentState!.showSnackBar(
+          SnackBar(content: Text(ctx.str.storeOpenFailed)),
+        );
+      }),
+    );
   }
 }
