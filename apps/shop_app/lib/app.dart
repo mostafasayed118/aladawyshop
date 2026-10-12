@@ -124,8 +124,21 @@ class ShopApp extends StatelessWidget {
     // 2C-3: the router instance is captured so the tap listener can push
     // without a go_router context (see _FcmTapListener  the InheritedGoRouter
     // sits INSIDE the delegate, below this whole tree).
+    // HOTFIX (2C-3 follow-up): this build context sits ABOVE the
+    // BlocProvider<AuthCubit> created below, so a bare context.read throws
+    // ProviderNotFoundException on cold device boot (no test mounts ShopApp,
+    // which is why the suite stayed green). Prefer an ancestor instance when
+    // one exists (harness/test embedding); otherwise fall back to the locator
+    // singleton, which is the identical object the inner provider serves
+    // (its create returns sl<AuthCubit>() itself).
+    AuthCubit routerCubit;
+    try {
+      routerCubit = context.read<AuthCubit>();
+    } on Exception {
+      routerCubit = sl<AuthCubit>();
+    }
     final router = buildShopRouter(
-      context.read<AuthCubit>(),
+      routerCubit,
       onboardingPending: onboardingPending,
     );
     return _FcmTapListener(
