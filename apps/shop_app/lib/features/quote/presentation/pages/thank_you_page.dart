@@ -54,7 +54,7 @@ class ThankYouPage extends StatelessWidget {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.thankYouTitle,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
       ),
       body: Center(
         child: SingleChildScrollView(

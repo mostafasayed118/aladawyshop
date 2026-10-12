@@ -280,7 +280,7 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.shopQuoteReceiptTitle,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
       ),
       body: FutureBuilder<QuoteReceiptData?>(
         future: _data,

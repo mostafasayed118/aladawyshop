@@ -63,7 +63,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.shopNotifications,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
         actions: [
           // markAllRead  visible only while something is unread; the
           // pessimistic receipt stamps every unread id in ONE RPC.

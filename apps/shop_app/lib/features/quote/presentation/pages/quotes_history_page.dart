@@ -406,7 +406,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
       // rows, NOT the current filter) as one spreadsheet file.
       appBar: AdawyAppBar(
         title: str.shopQuotesTitle,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
         actions: [
           IconButton(
             tooltip: str.exportCsv,

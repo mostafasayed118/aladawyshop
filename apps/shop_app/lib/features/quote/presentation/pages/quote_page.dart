@@ -487,7 +487,7 @@ class _QuotePageState extends State<QuotePage> {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.quoteTitle,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
         actions: [
           _QuoteAppBarActions(
             pdfBusy: _pdfBusy,

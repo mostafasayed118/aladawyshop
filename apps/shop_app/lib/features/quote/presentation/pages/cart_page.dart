@@ -24,7 +24,7 @@ class CartPage extends StatelessWidget {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.shopNavCart,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
         // NOTIF N-UI: the shared bell (cubit provided above the router).
         actions: const [NotificationsBell()],
       ),
