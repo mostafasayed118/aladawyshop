@@ -67,20 +67,30 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
   /// Boot load: the watches above already emitted whatever the cache holds;
   /// this syncs the server and starts the realtime feed (idempotent per
-  /// user). Failures are silent  the cache keeps its rows, the next
-  /// refresh retries.
+  /// user). A sync throw flips to failure  the cache keeps its rows and
+  /// the page offers a retry.
   Future<void> load() async {
     emit(state.copyWith(status: NotificationsStatus.loading));
-    await repository.syncFromServer();
+    try {
+      await repository.syncFromServer();
+    } catch (_) {
+      if (!isClosed) emit(state.copyWith(status: NotificationsStatus.failure));
+      return;
+    }
     if (isClosed) return;
     emit(state.copyWith(status: NotificationsStatus.ready));
     await _ensureRealtime();
   }
 
   /// Re-sync from the server (e.g. a pull-to-refresh path); keeps/repairs
-  /// the ready status.
+  /// the ready status, or flips to failure on a throw.
   Future<void> refresh() async {
-    await repository.syncFromServer();
+    try {
+      await repository.syncFromServer();
+    } catch (_) {
+      if (!isClosed) emit(state.copyWith(status: NotificationsStatus.failure));
+      return;
+    }
     if (!isClosed) emit(state.copyWith(status: NotificationsStatus.ready));
   }
 

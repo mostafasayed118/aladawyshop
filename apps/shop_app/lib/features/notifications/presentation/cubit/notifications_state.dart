@@ -6,7 +6,7 @@ import '../../../../data/database/app_database.dart';
 /// `unreadCount` flow from the cache watches (live: the realtime feed
 /// upserts the cache and these tick without polling); `status` tracks the
 /// sync lifecycle only.
-enum NotificationsStatus { loading, ready }
+enum NotificationsStatus { loading, ready, failure }
 
 class NotificationsState extends Equatable {
   final NotificationsStatus status;

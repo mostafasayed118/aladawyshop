@@ -81,15 +81,15 @@ class _NotificationsPageState extends State<NotificationsPage> {
       body: BlocBuilder<NotificationsCubit, NotificationsState>(
         builder: (context, state) {
           if (state.items.isEmpty) {
-            // N-FIX-7: loading and failure both rendered as "no
-            // notifications", and the bare empty state replaced the
-            // scrollable — RefreshIndicator unreachable (offline first-open
-            // = a lie + a dead end). Additive fix: the AdawyEmptyState still
-            // renders (frozen ui_test pin), a loading sync shows a sync
-            // glyph affordance (a spinner's endless ticker never settles the
-            // frozen harnesses' pumpAndSettle), and the region is a
-            // pull-to-refresh scrollable.
+            // N-FIX-7 (UX-W3): three-way branch — a failed sync renders the
+            // error title + retry (tone: error) instead of masquerading as
+            // "no notifications"; empty keeps the frozen AdawyEmptyState
+            // pin, loading keeps the sync glyph (a spinner's ticker never
+            // settles the frozen harnesses' pumpAndSettle), and the region
+            // stays a pull-to-refresh scrollable (the bare empty state used
+            // to replace it — offline first-open = a lie + a dead end).
             final loading = state.status == NotificationsStatus.loading;
+            final failed = state.status == NotificationsStatus.failure;
             return RefreshIndicator(
               onRefresh: () => context.read<NotificationsCubit>().refresh(),
               child: CustomScrollView(
@@ -100,12 +100,22 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        AdawyEmptyState(
-                          title: str.shopNotificationsEmpty,
-                          icon: Icons.notifications_none_rounded,
-                          actionLabel: str.commonEmptyCta,
-                          onAction: () => context.go('/home'),
-                        ),
+                        if (failed)
+                          AdawyEmptyState(
+                            title: str.commonErrorTitle,
+                            icon: Icons.error_outline_rounded,
+                            tone: AdawyEmptyStateTone.error,
+                            actionLabel: str.commonRetry,
+                            onAction: () =>
+                                context.read<NotificationsCubit>().refresh(),
+                          )
+                        else
+                          AdawyEmptyState(
+                            title: str.shopNotificationsEmpty,
+                            icon: Icons.notifications_none_rounded,
+                            actionLabel: str.commonEmptyCta,
+                            onAction: () => context.go('/home'),
+                          ),
                         if (loading) ...[
                           const SizedBox(height: AppSpacing.lg),
                           Icon(
