@@ -313,7 +313,7 @@ class _NotificationTile extends StatelessWidget {
     String two(int v) => v.toString().padLeft(2, '0');
     // The unread tint rides ListTile.tileColor (the ColoredBox-wrapper
     // posture hides the Material ink surface  debug assert + real bug).
-    return ListTile(
+    final tile = ListTile(
       tileColor: unread ? scheme.primaryContainer : null,
       leading: CircleAvatar(
         backgroundColor: unread
@@ -346,6 +346,15 @@ class _NotificationTile extends StatelessWidget {
         style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
       ),
       onTap: onTap,
+    );
+    // N-FIX-16 (row half): unread rows announce themselves  the bold title
+    // + tint are visual-only, a screen reader heard nothing. Merged
+    // semantics folds the label into the row's single accessibility node
+    // so it ACCOMPANIES the row content; read rows stay byte-identical
+    // (no wrapper).
+    if (!unread) return tile;
+    return MergeSemantics(
+      child: Semantics(label: str.shopNotifUnread, child: tile),
     );
   }
 
