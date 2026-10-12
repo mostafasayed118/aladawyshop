@@ -284,6 +284,21 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
+          if (snap.hasError) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(str.commonErrorTitle),
+                  const SizedBox(height: AppSpacing.md),
+                  FilledButton.tonal(
+                    onPressed: () => setState(() => _data = _load()),
+                    child: Text(str.commonRetry),
+                  ),
+                ],
+              ),
+            );
+          }
           final data = snap.data;
           if (data == null) {
             // Deep link to an unknown/local-absent quote  shop 404 copy +
