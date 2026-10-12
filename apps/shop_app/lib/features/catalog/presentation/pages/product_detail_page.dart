@@ -335,7 +335,7 @@ class _IdentityPageState extends State<_IdentityPage> {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.productName(p.nameAr, p.nameEn),
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
         actions: [
           IconButton(
             tooltip: str.productShare,

@@ -182,7 +182,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
           return AdawyCatalogShell(
             appBar: AdawyAppBar(
               title: str.shopTitle,
-              mark: const ShopBrandMark(),
+              mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
               showBack: false,
               actions: [
                 // CATALOG-UX round 4: AR/EN switch  flips MaterialApp's

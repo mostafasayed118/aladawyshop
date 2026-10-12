@@ -12,7 +12,7 @@ class _DetailSkeleton extends StatelessWidget {
     return Scaffold(
       appBar: AdawyAppBar(
         title: title,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
       ),
       body: AdawySkeleton(
         child: ListView(
@@ -70,7 +70,7 @@ class _DetailNotFound extends StatelessWidget {
     return Scaffold(
       appBar: AdawyAppBar(
         title: title,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
       ),
       body: Center(
         child: Column(
@@ -155,7 +155,7 @@ class _DetailLoaded extends StatelessWidget {
     return Scaffold(
       appBar: AdawyAppBar(
         title: context.str.productName(p.nameAr, p.nameEn),
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
         // CATALOG-UX round 2: the salesman's forward  the OS share
         // sheet carries the item as text (name + code + retail price).
         actions: [

@@ -41,7 +41,7 @@ class AboutPage extends StatelessWidget {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.aboutNav,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
       ),
       body: AdawyContentWidth(
         child: ListView(

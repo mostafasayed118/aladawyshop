@@ -132,7 +132,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
       // label (no new getter).
       appBar: AdawyAppBar(
         title: str.shopTitle,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
         actions: [
           IconButton(
             tooltip: str.langToggle,

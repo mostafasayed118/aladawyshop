@@ -154,7 +154,7 @@ class _ScanPageState extends State<ScanPage> {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.scanTitle,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
         // Torch only exists with the real camera (no controller in tests /
         // error paths  the toggle would be a silent lie).
         actions: [
