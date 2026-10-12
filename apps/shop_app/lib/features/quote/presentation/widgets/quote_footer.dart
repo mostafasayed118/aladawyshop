@@ -117,7 +117,7 @@ class _QuoteFooter extends StatelessWidget {
                   alignment: AlignmentDirectional.topStart,
                   child: Material(
                     elevation: 4,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    borderRadius: ShopRadius.none,
                     // Docs pattern: bounded box, NOT
                     // shrinkWrap/IntrinsicWidth  a ListView
                     // cannot compute intrinsic dimensions.

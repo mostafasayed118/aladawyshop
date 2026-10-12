@@ -152,7 +152,7 @@ class _HistoryCard extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: scheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  borderRadius: ShopRadius.none,
                 ),
                 child: Text(
                   r.tierMixed ? str.tierMixed : str.wholesale,

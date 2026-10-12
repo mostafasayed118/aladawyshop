@@ -103,7 +103,7 @@ class _ReceiptBody extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    borderRadius: ShopRadius.none,
                   ),
                   child: Text(
                     data.tierMixed ? str.tierMixed : str.wholesale,
