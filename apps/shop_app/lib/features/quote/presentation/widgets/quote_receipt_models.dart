@@ -176,7 +176,8 @@ class QuoteReceiptData {
   double get snapshotSum =>
       items.fold(0, (n, i) => n + i.priceSnapshot * i.qty);
 
-  bool get wholesale => isWholesaleTier(
+  bool get wholesale => resolveWholesale(
+    storedTier: quote.tier,
     snapshotSum: snapshotSum,
     totalRetail: quote.totalRetail,
     totalWholesale: quote.totalWholesale,

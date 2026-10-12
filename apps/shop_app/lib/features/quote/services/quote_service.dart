@@ -304,6 +304,10 @@ class QuoteService {
               status: const Value('sent'),
               totalRetail: Value(retail),
               totalWholesale: Value(whole),
+              // QUOTES-TIER (v17): the quote-level tier stamp  the SAME
+              // wire value the payload carries above, so the local row and
+              // the server row agree from birth (no inference needed).
+              tier: Value(wholesale ? 'wholesale' : 'retail'),
               // B10-1: customer identity persists locally too.
               customerName: Value(custName),
               customerPhone: Value(custPhone),

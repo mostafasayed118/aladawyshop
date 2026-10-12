@@ -231,7 +231,8 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
         0,
         (n, i) => n + i.priceSnapshot * i.qty,
       );
-      final wholesale = isWholesaleTier(
+      final wholesale = resolveWholesale(
+        storedTier: q.tier,
         snapshotSum: snapshotSum,
         totalRetail: q.totalRetail,
         totalWholesale: q.totalWholesale,

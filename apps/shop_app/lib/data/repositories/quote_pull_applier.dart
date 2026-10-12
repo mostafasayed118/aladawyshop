@@ -137,6 +137,13 @@ Future<void> applyQuoteRecords(
           totalWholesale: r.containsKey('total_wholesale')
               ? Value(_serverDouble(r['total_wholesale'], 0))
               : const Value.absent(),
+          // QUOTES-TIER (v17): the quote-level tier  same absent-safe rule
+          // as the identity mirrors: an ABSENT key keeps the local value; a
+          // PRESENT key overwrites (server-null/legacy both-totals row IS
+          // the truth  the tier falls back to inference again).
+          tier: r.containsKey('tier')
+              ? Value(_serverTier(r['tier']))
+              : const Value.absent(),
           deletedAt: Value(_serverInt(r['deleted_at'])),
           // B10-1: customer identity  ABSENT-SAFE: a page from a
           // pre-migration server row (key missing) must NOT wipe a local
@@ -243,6 +250,9 @@ Future<void> _insertServerQuote(
           status: Value(_serverStr(r['status']) ?? 'sent'),
           totalRetail: Value(_serverDouble(r['total_retail'], 0)),
           totalWholesale: Value(_serverDouble(r['total_wholesale'], 0)),
+          // QUOTES-TIER (v17): the quote-level tier rides the insert
+          // (absent key / JSON null -> null  nothing local to protect).
+          tier: Value(_serverTier(r['tier'])),
           createdAt:
               _serverInt(r['created_at']) ??
               DateTime.now().millisecondsSinceEpoch,

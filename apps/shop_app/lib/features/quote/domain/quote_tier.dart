@@ -33,3 +33,24 @@ bool isWholesaleTier({
   required double totalRetail,
   required double totalWholesale,
 }) => (snapshotSum - totalWholesale).abs() <= (snapshotSum - totalRetail).abs();
+
+/// QUOTES-TIER (schema v17): the stored-first resolver  a quote-level
+/// `tier` stamp decides WITHOUT the totals proximity guesswork (the stored
+/// value is the submit truth; the inference was only ever the fallback for
+/// rows predating the stamp). NULL / unknown spellings fall back to
+/// [isWholesaleTier] unchanged, so legacy rows (and the frozen tests pinning
+/// them) keep deciding exactly as before.
+bool resolveWholesale({
+  String? storedTier,
+  required double snapshotSum,
+  required double totalRetail,
+  required double totalWholesale,
+}) {
+  if (storedTier == 'wholesale') return true;
+  if (storedTier == 'retail') return false;
+  return isWholesaleTier(
+    snapshotSum: snapshotSum,
+    totalRetail: totalRetail,
+    totalWholesale: totalWholesale,
+  );
+}
