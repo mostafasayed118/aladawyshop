@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/theme/shop_identity_type.dart';
@@ -21,13 +22,8 @@ import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart
 part '../widgets/product_detail_widgets.dart';
 part '../widgets/product_detail_cards.dart';
 
-/// SHOP-W4B2 identity gate  per-file read of the SAME dart-define as
-/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
-/// avoids dragging the app/router import graph into every widget).
-const bool _shopIdentity = bool.fromEnvironment(
-  'SHOP_IDENTITY',
-  defaultValue: true,
-);
+/// SHOP-W4B2 identity gate — canonical const in shared/shop_identity.dart
+/// (leaf import, drags nothing).
 
 /// Product detail  reached by `push` from the catalog card, so Back returns
 /// to the grid (HARD RULES). Loads its row by store [code]; both tiers shown.

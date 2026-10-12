@@ -21,6 +21,7 @@ import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/features/quote/services/coupon_engine.dart';
@@ -33,13 +34,8 @@ part '../widgets/quote_empty_state.dart';
 part '../widgets/quote_footer.dart';
 part '../widgets/quote_pdf_helpers.dart';
 
-/// SHOP-W4B3 identity gate  per-file read of the SAME dart-define as
-/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
-/// avoids dragging the app/router import graph into every widget).
-const bool _shopIdentity = bool.fromEnvironment(
-  'SHOP_IDENTITY',
-  defaultValue: true,
-);
+/// SHOP-W4B3 identity gate — canonical const in shared/shop_identity.dart
+/// (leaf import, drags nothing).
 
 /// Quote cart  add/remove/quantities + **send without payment**.
 /// The tier follows the catalog switch (single source: [CatalogCubit]).
@@ -570,7 +566,7 @@ class _QuotePageState extends State<QuotePage> {
                         // page (the submit handoff lives THERE  same
                         // cart.submitQuote call); flag OFF = today's direct
                         // _send, byte-identical.
-                        onSend: _shopIdentity
+                        onSend: shopIdentity
                             ? () => context.push('/home/checkout')
                             : () => _send(cubit, wholesale),
                       ),
@@ -607,7 +603,7 @@ class _QuotePageState extends State<QuotePage> {
     // SHOP-W4B3: identity branch first  flag OFF falls through to today's
     // GlassCard row untouched (byte-identical rendering). The controller/
     // focus seeding above runs in BOTH branches (page-owned state contract).
-    if (_shopIdentity) {
+    if (shopIdentity) {
       return _identityLine(
         context,
         cubit,

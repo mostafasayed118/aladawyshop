@@ -6,17 +6,13 @@ import 'package:flutter/material.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/utils/search_highlight.dart';
 
-/// SHOP-W4B1 identity gate  per-file read of the SAME dart-define as
-/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
-/// avoids dragging the app/router import graph into every widget).
-const bool _shopIdentity = bool.fromEnvironment(
-  'SHOP_IDENTITY',
-  defaultValue: true,
-);
+/// SHOP-W4B1 identity gate — canonical const in shared/shop_identity.dart
+/// (leaf import, drags nothing).
 
 /// SHOP-CLIENT micro-fix: the old tint ladder was a hardcoded AR switch —
 /// the same AR category keys (DB values, mirrored by str.categoryLabel) now
@@ -145,7 +141,7 @@ class _ProductCardState extends State<ProductCard> {
   Widget build(BuildContext context) {
     // SHOP-W4B1: identity branch first  flag OFF falls through to today's
     // widget untouched (byte-identical rendering).
-    if (_shopIdentity) return _buildIdentity(context);
+    if (shopIdentity) return _buildIdentity(context);
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;

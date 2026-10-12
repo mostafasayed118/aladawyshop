@@ -12,7 +12,7 @@ class _CatalogFilterPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // ── SHOP-W4B4: website-identity panel (SHOP_IDENTITY=true only) ───────
-    if (_shopIdentity) return _buildIdentity(context);
+    if (shopIdentity) return _buildIdentity(context);
     return BlocBuilder<CatalogCubit, CatalogState>(
       builder: (context, s) {
         final cubit = context.read<CatalogCubit>();
@@ -130,7 +130,7 @@ class _CategoryChips extends StatelessWidget {
   Widget _chip(BuildContext context, String key, String label) {
     final scheme = Theme.of(context).colorScheme;
     // ── SHOP-W4B4: website-identity chip (SHOP_IDENTITY=true only) ─────────
-    if (_shopIdentity) return _identityChip(context, key, label);
+    if (shopIdentity) return _identityChip(context, key, label);
     final sel = selected == key;
     return Padding(
       // UX2: the panel's Wrap spaces the chips itself  the inline row's
@@ -205,7 +205,7 @@ class _SortBar extends StatelessWidget {
     final str = context.str;
     final tt = Theme.of(context).textTheme;
     // ── SHOP-W4B4: website-identity sort (SHOP_IDENTITY=true only) ─────────
-    if (_shopIdentity) return _buildIdentity(context, str);
+    if (shopIdentity) return _buildIdentity(context, str);
     String label(CatalogSort s) => switch (s) {
       CatalogSort.defaultOrder => str.sortDefault,
       CatalogSort.priceAsc => str.sortPriceAsc,

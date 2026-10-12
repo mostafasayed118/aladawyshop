@@ -5,16 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
-/// SHOP-W4B6 identity gate  per-file read of the SAME dart-define as
-/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
-/// avoids dragging the app/router import graph into every widget).
-const bool _shopIdentity = bool.fromEnvironment(
-  'SHOP_IDENTITY',
-  defaultValue: true,
-);
+/// SHOP-W4B6 identity gate — canonical const in shared/shop_identity.dart
+/// (leaf import, drags nothing).
 
 /// NAV N3: the shop bottom-nav shell  [AdawyBottomNav] over the
 /// [StatefulNavigationShell] (IndexedStack, tab state kept). Mirrors
@@ -61,7 +57,7 @@ class ShopShell extends StatelessWidget {
         ];
         return Scaffold(
           body: shell,
-          bottomNavigationBar: _shopIdentity
+          bottomNavigationBar: shopIdentity
               // SHOP-W4B6: the §8 app bottom-nav note  black field surface
               // with the same icons and red badges (handoff README §8).
               ? _IdentityShellBar(

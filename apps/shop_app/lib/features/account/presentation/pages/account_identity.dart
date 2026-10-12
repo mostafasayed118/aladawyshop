@@ -35,7 +35,7 @@ TextStyle _identityText(
 /// §7.4: 44 px square primary button (the identity theme styles the theme's
 /// buttons too  this keeps the geometry identical in non-theme harnesses).
 /// Flag OFF = null (today's default style untouched).
-ButtonStyle? _identityButtonStyle() => _shopIdentity
+ButtonStyle? _identityButtonStyle() => shopIdentity
     ? FilledButton.styleFrom(
         minimumSize: const Size(0, ShopSize.touchTarget),
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),

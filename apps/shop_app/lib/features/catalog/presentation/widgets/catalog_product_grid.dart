@@ -1,12 +1,5 @@
 part of '../pages/catalog_page.dart';
 
-/// SHOP-W4B1 identity gate  per-file read of the SAME dart-define as
-/// app.dart's `shopIdentity` (must mirror its defaultValue).
-const bool _shopIdentity = bool.fromEnvironment(
-  'SHOP_IDENTITY',
-  defaultValue: true,
-);
-
 /// The product grid: 2/3/4 columns stretching with the grid's LOCAL width
 /// (responsive standard), staggered fade capped at 10.
 class _ProductGrid extends StatelessWidget {
@@ -55,9 +48,9 @@ class _ProductGrid extends StatelessWidget {
             mobileColumns: 2,
             tabletColumns: 3,
             desktopColumns: 4,
-            mainAxisSpacing: _shopIdentity ? 0 : 10,
-            crossAxisSpacing: _shopIdentity ? 0 : 10,
-            childAspectRatio: _shopIdentity ? 0.58 : 0.70,
+            mainAxisSpacing: shopIdentity ? 0 : 10,
+            crossAxisSpacing: shopIdentity ? 0 : 10,
+            childAspectRatio: shopIdentity ? 0.58 : 0.70,
           );
           final columns =
               (delegate as SliverGridDelegateWithFixedCrossAxisCount)
@@ -75,7 +68,7 @@ class _ProductGrid extends StatelessWidget {
                     strategy: strategy,
                     wholesaleTier: wholesaleTier,
                     query: query,
-                    identityStartRule: _shopIdentity && idx % columns == 0,
+                    identityStartRule: shopIdentity && idx % columns == 0,
                     onTap: () => ctx.push('/home/product/${p.code}'),
                     // FIX-WAVE E-1: add() lands qty 1 — below every item's
                     // B2B floor, so the line blocked the quote submit. The

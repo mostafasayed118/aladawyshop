@@ -35,14 +35,10 @@ import 'package:shop_app/features/account/presentation/pages/passkeys_page.dart'
 import 'package:shop_app/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:shop_app/features/sync/presentation/widgets/sync_bootstrap.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
+import 'package:shop_app/shared/shop_identity.dart';
 
-/// SHOP-F3 route gate  per-file read of the SAME dart-define as app.dart's
-/// `shopIdentity` (must mirror its defaultValue; a per-file const avoids the
-/// app↔router import cycle  shop_shell.dart/product_card.dart precedent).
-const bool _shopIdentity = bool.fromEnvironment(
-  'SHOP_IDENTITY',
-  defaultValue: true,
-);
+/// SHOP-F3 route gate — canonical const in shared/shop_identity.dart
+/// (leaf import: no app↔router cycle, drags nothing).
 
 /// ONBOARDING-S2c: the shop's three onboarding slide icons  app-side
 /// constants (icons are NOT l10n; copy comes from the l10n extension).
@@ -407,7 +403,7 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
           // marketing home when the flag is on.
           StatefulShellBranch(
             routes: [
-              if (_shopIdentity) ...[
+              if (shopIdentity) ...[
                 GoRoute(path: '/home', builder: (_, _) => const ShopHomePage()),
                 GoRoute(
                   path: '/home/catalog',

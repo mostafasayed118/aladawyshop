@@ -133,7 +133,7 @@ class _DetailLoaded extends StatelessWidget {
     // SHOP-W4B2: identity branch first  flag OFF falls through to today's
     // scaffold untouched (byte-identical rendering). The identity page owns
     // its scaffold + the page-local tier/option state (see [_IdentityPage]).
-    if (_shopIdentity) {
+    if (shopIdentity) {
       return _IdentityPage(
         p: p,
         qty: qty,

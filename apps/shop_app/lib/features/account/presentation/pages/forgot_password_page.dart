@@ -7,16 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:shop_app/injection.dart';
+import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
-/// SHOP-W4B6 identity gate  per-file read of the SAME dart-define as
-/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
-/// avoids dragging the app/router import graph into every widget).
-const bool _shopIdentity = bool.fromEnvironment(
-  'SHOP_IDENTITY',
-  defaultValue: true,
-);
+/// SHOP-W4B6 identity gate — canonical const in shared/shop_identity.dart
+/// (leaf import, drags nothing).
 
 /// AUTH-CYCLE G3: the full forgot-password flow  email → 6-digit code →
 /// new password  as ONE page with local step state (no pushed sub-routes).
@@ -206,7 +202,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       appBar: AdawyAppBar(title: str.forgotPasswordTitle),
       body: SafeArea(
         child: ListView(
-          padding: _shopIdentity
+          padding: shopIdentity
               ? EdgeInsets.fromLTRB(
                   ShopSpace.gutter(MediaQuery.sizeOf(context).width),
                   AppSpacing.xl,
@@ -215,7 +211,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 )
               : const EdgeInsets.all(AppSpacing.xl),
           children: [
-            if (_shopIdentity) stepCard else GlassCard(highlight: true, child: stepCard),
+            if (shopIdentity) stepCard else GlassCard(highlight: true, child: stepCard),
           ],
         ),
       ),
@@ -226,14 +222,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     Text(
       str.forgotPasswordTitle,
       // SHOP-W4B6: identity step title (18/600)  flag OFF = today's style.
-      style: _shopIdentity
+      style: shopIdentity
           ? _identityText(context, ShopSurface.of(context), 18, weight: FontWeight.w600)
           : tt.titleMedium,
     ),
     const SizedBox(height: AppSpacing.xs),
     Text(
       str.forgotPasswordEmailHint,
-      style: _shopIdentity
+      style: shopIdentity
           ? _identityText(
               context,
               ShopSurface.of(context),
@@ -274,7 +270,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     Text(
       str.forgotPasswordTitle,
       // SHOP-W4B6: identity step title (18/600)  flag OFF = today's style.
-      style: _shopIdentity
+      style: shopIdentity
           ? _identityText(context, ShopSurface.of(context), 18, weight: FontWeight.w600)
           : tt.titleMedium,
     ),
@@ -320,7 +316,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     Text(
       str.newPasswordTitle,
       // SHOP-W4B6: identity step title (18/600)  flag OFF = today's style.
-      style: _shopIdentity
+      style: shopIdentity
           ? _identityText(context, ShopSurface.of(context), 18, weight: FontWeight.w600)
           : tt.titleMedium,
     ),
@@ -395,7 +391,7 @@ TextStyle _identityText(
 
 /// Square 44 px field: 1 px lineControl border, 2 px ink focus.
 InputDecoration _identityFieldDeco(BuildContext context, InputDecoration base) {
-  if (!_shopIdentity) return base;
+  if (!shopIdentity) return base;
   final c = ShopSurface.of(context);
   OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
     borderRadius: BorderRadius.zero,
@@ -410,7 +406,7 @@ InputDecoration _identityFieldDeco(BuildContext context, InputDecoration base) {
 }
 
 /// Square 44 px primary button. Flag OFF = null (today's default style).
-ButtonStyle? _identityButtonStyle() => _shopIdentity
+ButtonStyle? _identityButtonStyle() => shopIdentity
     ? FilledButton.styleFrom(
         minimumSize: const Size(0, ShopSize.touchTarget),
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),

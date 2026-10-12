@@ -48,7 +48,7 @@ class _HistoryContent extends StatelessWidget {
           ),
           // SHOP-W4B5: identity branch first  flag OFF renders today's
           // ambient TextField untouched (byte-identical).
-          child: _shopIdentity
+          child: shopIdentity
               ? _identitySearchField(context, str)
               : TextField(
                   controller: searchController,

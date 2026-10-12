@@ -61,7 +61,7 @@ class _ReceiptBody extends StatelessWidget {
     final quote = data.quote;
     // SHOP-W4B5: identity branch first  flag OFF falls through to today's
     // body untouched (byte-identical rendering).
-    if (_shopIdentity) return _buildIdentity(context);
+    if (shopIdentity) return _buildIdentity(context);
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.xl),
       children: [

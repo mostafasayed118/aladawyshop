@@ -24,6 +24,7 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/shared/data/recent_searches_store.dart';
 import 'package:shop_app/shared/locale/locale_cubit.dart';
+import 'package:shop_app/shared/shop_identity.dart';
 // SHOP-W4B4 (PM-granted deviation): identity tokens for the search/filter
 // restyle  part files cannot import, so the parent library carries these.
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';

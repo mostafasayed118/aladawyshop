@@ -50,7 +50,7 @@ class _QuoteFooter extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     // SHOP-W4B3: identity branch first  flag OFF falls through to today's
     // GlassCard footer untouched (byte-identical rendering).
-    if (_shopIdentity) return _identityFooter(context);
+    if (shopIdentity) return _identityFooter(context);
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: GlassCard(

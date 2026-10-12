@@ -27,7 +27,7 @@ class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   double get maxExtent =>
-      (_shopIdentity ? _identityFieldHeight : _fieldHeight) + 8;
+      (shopIdentity ? _identityFieldHeight : _fieldHeight) + 8;
 
   @override
   double get minExtent => maxExtent;
@@ -42,7 +42,7 @@ class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
     // ── SHOP-W4B4: website-identity header (SHOP_IDENTITY=true only) ──────
     // Paper surface (§2.2 catalogue surface), same 4px breathing, 40px
     // field. Callbacks unchanged  pixels only.
-    if (_shopIdentity) {
+    if (shopIdentity) {
       return Material(
         color: ShopSurface.of(context).surface,
         child: Padding(
@@ -100,7 +100,7 @@ class _SearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     final str = context.str;
     // ── SHOP-W4B4: website-identity field (SHOP_IDENTITY=true only) ───────
-    if (_shopIdentity) return _buildIdentity(context, str);
+    if (shopIdentity) return _buildIdentity(context, str);
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller,
       builder: (context, value, _) => TextField(
@@ -225,7 +225,7 @@ class _VoiceButton extends StatelessWidget {
         // SHOP-W4B4 (identity): 40×40 slot to fit the identity field;
         // listening tint = brand-red token, idle = inkMuted. Flag OFF =
         // untouched defaults (null constraints/padding, scheme.primary).
-        final identity = _shopIdentity;
+        final identity = shopIdentity;
         return IconButton(
           tooltip: str.voiceSearchHint,
           constraints: identity

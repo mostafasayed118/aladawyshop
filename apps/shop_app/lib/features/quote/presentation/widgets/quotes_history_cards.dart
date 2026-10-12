@@ -27,7 +27,7 @@ class _HistoryCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     // SHOP-W4B5: identity branch first  flag OFF falls through to today's
     // GlassCard row untouched (byte-identical rendering).
-    if (_shopIdentity) return _buildIdentity(context, str);
+    if (shopIdentity) return _buildIdentity(context, str);
     return GlassCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -279,7 +279,7 @@ class _StatusChip extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     // SHOP-W4B5: identity branch first  flag OFF renders today's
     // choice-chip look untouched (byte-identical).
-    if (_shopIdentity) return _buildIdentity(context);
+    if (shopIdentity) return _buildIdentity(context);
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
       child: InkWell(

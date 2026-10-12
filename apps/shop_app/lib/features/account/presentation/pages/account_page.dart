@@ -13,19 +13,15 @@ import 'package:shop_app/features/account/presentation/pages/account_dialogs.dar
 import 'package:shop_app/features/notifications/presentation/widgets/notifications_bell.dart';
 import 'package:shop_app/features/sync/presentation/widgets/sync_banner.dart';
 import 'package:shop_app/injection.dart';
+import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/theme/theme_cubit.dart';
 
 part 'account_identity.dart';
 
-/// SHOP-W4B6 identity gate  per-file read of the SAME dart-define as
-/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
-/// avoids dragging the app/router import graph into every widget).
-const bool _shopIdentity = bool.fromEnvironment(
-  'SHOP_IDENTITY',
-  defaultValue: true,
-);
+/// SHOP-W4B6 identity gate — canonical const in shared/shop_identity.dart
+/// (leaf import, drags nothing).
 
 /// Session reader result: whether a REAL Supabase session is stored and the
 /// access token it carries (null for demo-gate / signed-out).
@@ -352,7 +348,7 @@ class _AccountPageState extends State<AccountPage> {
           // in the account page, not the catalog's vertical budget.
           // SHOP-W4B6: flag ON renders the website-identity hub instead
           // (same scroll/spacing skeleton, same order, same callbacks).
-          : _shopIdentity
+          : shopIdentity
           ? _identityBody(str)
           : SingleChildScrollView(
               child: Column(

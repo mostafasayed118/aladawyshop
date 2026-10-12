@@ -8,16 +8,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/injection.dart';
+import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
-/// SHOP-W4B6 identity gate  per-file read of the SAME dart-define as
-/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
-/// avoids dragging the app/router import graph into every widget).
-const bool _shopIdentity = bool.fromEnvironment(
-  'SHOP_IDENTITY',
-  defaultValue: true,
-);
+/// SHOP-W4B6 identity gate — canonical const in shared/shop_identity.dart
+/// (leaf import, drags nothing).
 
 /// AUTH-CYCLE G4: self sign-up  name + email + password + confirm-password,
 /// all validation client-side (email shape, >=6 password, match). On success
@@ -154,7 +150,7 @@ class _SignUpPageState extends State<SignUpPage> {
       appBar: AdawyAppBar(title: str.signUpAction),
       body: SafeArea(
         child: ListView(
-          padding: _shopIdentity
+          padding: shopIdentity
               ? EdgeInsets.fromLTRB(
                   ShopSpace.gutter(MediaQuery.sizeOf(context).width),
                   AppSpacing.xl,
@@ -163,7 +159,7 @@ class _SignUpPageState extends State<SignUpPage> {
                 )
               : const EdgeInsets.all(AppSpacing.xl),
           children: [
-            if (_shopIdentity) card else GlassCard(highlight: true, child: card),
+            if (shopIdentity) card else GlassCard(highlight: true, child: card),
           ],
         ),
       ),
@@ -179,13 +175,13 @@ class _SignUpPageState extends State<SignUpPage> {
         Icon(
           Icons.mark_email_unread_rounded,
           size: 56,
-          color: _shopIdentity ? c.inkMuted : scheme.onSurfaceVariant,
+          color: shopIdentity ? c.inkMuted : scheme.onSurfaceVariant,
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
           str.signUpCheckInbox,
           textAlign: TextAlign.center,
-          style: _shopIdentity
+          style: shopIdentity
               ? _identityText(context, c, 14)
               : tt.bodyMedium,
         ),
@@ -209,7 +205,7 @@ class _SignUpPageState extends State<SignUpPage> {
       children: [
         Text(
           str.signUpAction,
-          style: _shopIdentity
+          style: shopIdentity
               ? _identityText(context, c, 18, weight: FontWeight.w600)
               : tt.titleMedium,
         ),
@@ -323,7 +319,7 @@ TextStyle _identityText(
 
 /// Square 44 px field: 1 px lineControl border, 2 px ink focus.
 InputDecoration _identityFieldDeco(BuildContext context, InputDecoration base) {
-  if (!_shopIdentity) return base;
+  if (!shopIdentity) return base;
   final c = ShopSurface.of(context);
   OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
     borderRadius: BorderRadius.zero,
@@ -339,7 +335,7 @@ InputDecoration _identityFieldDeco(BuildContext context, InputDecoration base) {
 
 /// Square 44 px button (primary/tonal alike). Flag OFF = null (today's
 /// default style untouched).
-ButtonStyle? _identityButtonStyle() => _shopIdentity
+ButtonStyle? _identityButtonStyle() => shopIdentity
     ? FilledButton.styleFrom(
         minimumSize: const Size(0, ShopSize.touchTarget),
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),

@@ -23,6 +23,7 @@ import 'package:shop_app/features/quote/services/quote_share.dart';
 import 'package:shop_app/features/quote/services/reorder.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/utils/search_highlight.dart';
@@ -30,13 +31,8 @@ import 'package:shop_app/shared/utils/search_highlight.dart';
 part '../widgets/quotes_history_widgets.dart';
 part '../widgets/quotes_history_cards.dart';
 
-/// SHOP-W4B5 identity gate  per-file read of the SAME dart-define as
-/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
-/// avoids dragging the app/router import graph into every widget).
-const bool _shopIdentity = bool.fromEnvironment(
-  'SHOP_IDENTITY',
-  defaultValue: true,
-);
+/// SHOP-W4B5 identity gate — canonical const in shared/shop_identity.dart
+/// (leaf import, drags nothing).
 
 /// TASK SHOP-RECEIPT (audit option B  client-only): the list of locally
 /// persisted quotes (newest first). Each row shows its date, the

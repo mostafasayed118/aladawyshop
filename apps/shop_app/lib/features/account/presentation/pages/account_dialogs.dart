@@ -2,16 +2,12 @@ import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:flutter/material.dart';
 
+import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
-/// SHOP-W4B6 identity gate  per-file read of the SAME dart-define as
-/// app.dart's `shopIdentity` (must mirror its defaultValue; a per-file const
-/// avoids dragging the app/router import graph into every widget).
-const bool _shopIdentity = bool.fromEnvironment(
-  'SHOP_IDENTITY',
-  defaultValue: true,
-);
+/// SHOP-W4B6 identity gate — canonical const in shared/shop_identity.dart
+/// (leaf import, drags nothing).
 
 /// ACCOUNT-FULL (2026-10-07): the account hub's dialogs  split out of
 /// account_page.dart for the 500-line cap (house rule §8). The hub owns the
@@ -63,7 +59,7 @@ Future<bool> showSignOutConfirmDialog(BuildContext context) async =>
 // 1 px lineControl border (2 px ink focus) and square 44 px buttons. Flag
 // OFF every helper returns its input untouched (byte-identical).
 InputDecoration _identityFieldDeco(BuildContext context, InputDecoration base) {
-  if (!_shopIdentity) return base;
+  if (!shopIdentity) return base;
   final c = ShopSurface.of(context);
   OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
     borderRadius: BorderRadius.zero,
@@ -77,7 +73,7 @@ InputDecoration _identityFieldDeco(BuildContext context, InputDecoration base) {
   );
 }
 
-ButtonStyle? _identityButtonStyle() => _shopIdentity
+ButtonStyle? _identityButtonStyle() => shopIdentity
     ? FilledButton.styleFrom(
         minimumSize: const Size(0, ShopSize.touchTarget),
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
@@ -87,7 +83,7 @@ ButtonStyle? _identityButtonStyle() => _shopIdentity
 /// §8 theme contract: square dialog with the 1 px lineStrong border.
 /// Flag OFF = null (today's M3 default shape untouched).
 RoundedRectangleBorder? _identityDialogShape(BuildContext context) =>
-    _shopIdentity
+    shopIdentity
     ? RoundedRectangleBorder(
         borderRadius: BorderRadius.zero,
         side: BorderSide(color: ShopSurface.of(context).lineStrong),
@@ -303,7 +299,7 @@ class _SignOutConfirmDialog extends StatelessWidget {
           child: Text(str.cancel),
         ),
         FilledButton(
-          style: _shopIdentity
+          style: shopIdentity
               ? _identityButtonStyle()?.copyWith(
                   backgroundColor: WidgetStatePropertyAll(scheme.error),
                   foregroundColor: WidgetStatePropertyAll(scheme.onError),
