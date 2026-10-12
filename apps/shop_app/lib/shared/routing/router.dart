@@ -86,7 +86,10 @@ Widget shopErrorPage(BuildContext context, GoRouterState state) {
   final scheme = Theme.of(context).colorScheme;
   final tt = Theme.of(context).textTheme;
   return Scaffold(
-    appBar: AdawyAppBar(title: str.shopTitle, mark: const ShopBrandMark()),
+    appBar: AdawyAppBar(
+      title: str.shopTitle,
+      mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
+    ),
     body: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,

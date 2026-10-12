@@ -136,7 +136,10 @@ class _IdentityShellBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                   child: Theme(
                     data: _logoTheme,
-                    child: const ShopBrandMark(size: 20),
+                    child: const ShopBrandMark(
+                      size: 20,
+                      variant: ShopBrandMarkVariant.onDark,
+                    ),
                   ),
                 ),
                 for (var i = 0; i < destinations.length; i++)
