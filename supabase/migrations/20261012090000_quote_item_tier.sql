@@ -36,9 +36,22 @@
 -- markers kept verbatim, new per-line markers appended) —
 -- `melos run check:sql` gates this.
 --
--- APPLIED/PENDING tombstone: PENDING — PM live window after integration
--- (dump-first, verify each statement separately, stamp APPLIED + a
--- post-apply verbatim re-capture then).
+-- APPLIED/PENDING tombstone: APPLIED 2026-10-12 (PM live window: applied
+-- via MCP apply_migration with this file's verbatim content; the MCP's
+-- own stamp 20261012082247 was repaired to the repo version 20261012090000
+-- with statements=null so remote = repo; Docker was DOWN so the dump-first
+-- was replaced by the sanctioned live-inventory artifact + the
+-- git-referenced rollback (pre-change function bodies = the canonical
+-- files at f52be17); behavioral probes ALL GREEN: mixed per-line tiers
+-- stored (23/wholesale + 245/retail), INSERT notify total = the tier-case
+-- fallback 288 (DISCLOSED LIMITATION: quote_items does not exist at
+-- INSERT-trigger time, so submitted-event totals keep the quote-level
+-- case; the exact snapshot sum holds on every UPDATE event), UPDATE
+-- notify total = the exact mixed snapshot sum (291), legacy payloads
+-- accepted with the quote-default tier, off-value line tier ->
+-- invalid_lines FINAL, resend/dedup echoes the original row with zero
+-- item duplication; probe rows deleted, counts verified back to
+-- 39/30/8/8).
 
 alter table public.quote_items add column if not exists tier text;
 
