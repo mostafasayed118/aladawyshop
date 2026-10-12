@@ -72,7 +72,7 @@ class PasskeysPage extends StatelessWidget {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.myPasskeys,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
       ),
       body: BlocConsumer<PasskeysCubit, PasskeysState>(
         listenWhen: (prev, cur) =>

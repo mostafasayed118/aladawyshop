@@ -340,7 +340,7 @@ class _AccountPageState extends State<AccountPage> {
       // NOTIF N-UI: the shared bell (cubit provided above the router).
       appBar: AdawyAppBar(
         title: str.shopNavAccount,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
         actions: const [NotificationsBell()],
       ),
       body: _loading

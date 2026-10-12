@@ -150,7 +150,7 @@ class _SignUpPageState extends State<SignUpPage> {
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.signUpAction,
-        mark: const ShopBrandMark(),
+        mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
       ),
       body: SafeArea(
         child: ListView(
