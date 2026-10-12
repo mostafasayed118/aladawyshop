@@ -58,11 +58,14 @@ Widget _shopOnboardingLeading(BuildContext context) {
     children: [
       const ShopBrandMark(size: 32),
       const SizedBox(width: AppSpacing.sm),
-      Text(
-        context.str.shopTitle,
-        style: Theme.of(
-          context,
-        ).textTheme.titleMedium?.copyWith(letterSpacing: 2.2),
+      Flexible(
+        child: Text(
+          context.str.shopTitle,
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(letterSpacing: 2.2),
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
     ],
   );
