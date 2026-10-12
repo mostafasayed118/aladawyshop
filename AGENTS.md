@@ -235,10 +235,12 @@ adawy_monorepo/
      typed per session in the UI). Remaining: Supabase Auth + RLS
      admin-role policy (Task 5.7), in a SEPARATE commit.
    - shop push totals: the client payload carries ONE total (the chosen
-     tier); `push_create_quote` writes it to that tier's column and leaves
-     the other 0 (no quotes pull exists in the demo  the columns are not
-     read anywhere yet). TODO(prod): when a quotes list/view is built,
-     extend the payload to carry both totals or recompute server-side.
+     tier) by design, golden-pinned in push_payload_golden_test.dart.
+     Since QUOTES-PUSH 2026-10-04 the server recomputes and stores BOTH
+     gross totals (the old other-column zeroing is gone) and TIER-BRIDGE
+     2026-10-07 persists the quote-level tier (`quotes.tier`). The old
+     TODO(prod) is DONE: the quotes list/view exists and
+     `notify_quote_event` reports the exact chosen-tier total.
    - **TASK SDK-EXEC (2026-10-01)  bump outcomes under Flutter 3.47.5 / Dart 3.13.4:**
      KEPT: build_runner 2.16.1 (+ analyzer 13.3, build 4.0.11, `_fe_analyzer_shared` 103 —
      solver-held), sqlite3 3.7.0 (root-declared), meta 1.19.0 + intl 0.20.3 (lock refresh).
