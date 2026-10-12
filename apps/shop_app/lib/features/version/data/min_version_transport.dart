@@ -18,6 +18,7 @@ import 'package:dio/dio.dart';
 /// never brick the app: the gate just stays inactive (idle).
 abstract class MinVersionTransport {
   /// The `app='shop'` row, or null on ANY failure (fail-open).
+  /// R-AUD-10 (2026-10-12): latest-row-wins - the query pins `order=updated_at.desc` + `limit=1`.
   Future<({String minVersion, bool hard})?> fetchShopMinVersion();
 }
 
@@ -52,6 +53,8 @@ class DioMinVersionTransport implements MinVersionTransport {
             queryParameters: <String, Object?>{
               'select': 'min_version,hard',
               'app': 'eq.shop',
+              'order': 'updated_at.desc',
+              'limit': '1',
             },
             options: Options(
               headers: <String, Object?>{'apikey': anonKey},

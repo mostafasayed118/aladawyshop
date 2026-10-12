@@ -86,6 +86,8 @@ void main() {
       expect(seen.queryParameters, {
         'select': 'min_version,hard',
         'app': 'eq.shop',
+        'order': 'updated_at.desc',
+        'limit': '1',
       });
       expect(seen.headers['apikey'], 'anon-test-key');
       // The table is anon-readable (RLS opens SELECT to anon): no member
