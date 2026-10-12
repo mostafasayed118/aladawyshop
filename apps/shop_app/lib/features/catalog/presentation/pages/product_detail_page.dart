@@ -42,11 +42,11 @@ class ProductDetailPage extends StatefulWidget {
 
 class _ProductDetailPageState extends State<ProductDetailPage> {
   // CQ-03: future hoisted out of build  rebuilding (theme toggle, cart
-  // badge, locale) must not re-fire the query.
+  // badge, locale) must not re-fire it; not final: retry re-fires it.
   // TASK 34-P5: the row resolves through the shell-scoped CatalogCubit —
   // the page no longer reaches into the service locator directly.
   late final _cubit = context.read<CatalogCubit>();
-  late final _product = _cubit.byCode(widget.code);
+  late Future<Product?> _product = _cubit.byCode(widget.code);
 
   // CATALOG-UX round 2: the same-category row resolves once, same pattern.
   // FIX-WAVE P-3: chains off [_product]  the resolved row is REUSED, one
@@ -71,6 +71,22 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           // block + title + price card) instead of a bare spinner  same
           // recipe as the catalog grid skeleton.
           return _DetailSkeleton(title: str.shopTitle);
+        }
+        if (snap.hasError) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(str.commonErrorTitle),
+                const SizedBox(height: AppSpacing.md),
+                FilledButton.tonal(
+                  onPressed: () =>
+                      setState(() => _product = _cubit.byCode(widget.code)),
+                  child: Text(str.commonRetry),
+                ),
+              ],
+            ),
+          );
         }
         final p = snap.data;
         if (p == null) {
@@ -102,10 +118,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             // CONCRETELY on the line (B3, the frozen detail-tier contract).
             final wholesale = context.read<CatalogCubit>().state.wholesale;
             context.read<CartCubit>().addQty(
-                  p,
-                  qty,
-                  tier: wholesale ? QuoteTier.wholesale : QuoteTier.retail,
-                );
+              p,
+              qty,
+              tier: wholesale ? QuoteTier.wholesale : QuoteTier.retail,
+            );
             context.push('/home/quote');
           },
           onOpenViewer: () => _openViewer(context, p),
@@ -345,8 +361,7 @@ class _IdentityPageState extends State<_IdentityPage> {
                 p: p,
                 wholesaleBox: true,
                 selected: wholesale,
-                onTap: () =>
-                    context.read<CatalogCubit>().toggleWholesale(true),
+                onTap: () => context.read<CatalogCubit>().toggleWholesale(true),
               ),
             ] else
               _IdentityTierBox(p: p),
