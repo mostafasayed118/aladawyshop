@@ -20,6 +20,7 @@ counter and are superseded here.
 | `packages/adawy_l10n/lib/app_strings_shop.dart` | 723 | append-only per-app extension (SHOP-R1, PM ownership contract); siblings: pack 344 / group 168 / print 166 |
 | `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 530 | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
 | `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 431 | under-cap watch: quote-family ledger entry (PM-directed); 1 part file extracted |
+| `apps/shop_app/lib/features/catalog/presentation/pages/product_detail_page.dart` | 505 | E-4 per-line tier stamp wiring (2026-10-12) |
 
 A listed file may drop below the cap  remove its row only after
 re-measuring. A new file crossing 500 without a row here = red CI build.
