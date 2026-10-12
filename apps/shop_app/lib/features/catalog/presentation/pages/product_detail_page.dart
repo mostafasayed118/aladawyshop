@@ -259,8 +259,9 @@ class _IdentityOptionChips extends StatelessWidget {
   }
 }
 
-/// The identity product page  owns the PAGE-LOCAL tier/option selections
-/// (visual only; quote-line identity + cart wiring = later wave).
+/// The identity product page  the tier selection drives the GLOBAL
+/// CatalogCubit tier (E-4 opt 1; owner-accepted side effects: the shelf
+/// reprices + the choice persists per device); the option stays page-local.
 class _IdentityPage extends StatefulWidget {
   final Product p;
   final int qty;
@@ -289,8 +290,7 @@ class _IdentityPage extends StatefulWidget {
 }
 
 class _IdentityPageState extends State<_IdentityPage> {
-  /// Tier (false = retail default) + option key  page-local, visual only.
-  bool _wholesale = false;
+  /// Option key stays page-local  the tier moved to the GLOBAL cubit.
   String? _option;
 
   @override
@@ -302,8 +302,12 @@ class _IdentityPageState extends State<_IdentityPage> {
     final mq = MediaQuery.sizeOf(context);
     final type = ShopType(isArabic: isAr, screenWidth: mq.width);
     final shape = pricingShape(p.retailPrice, p.wholesalePrice);
-    // The live unit price follows the tier selection (retail default).
-    final unitPrice = _wholesale && shape == PricingShape.choice
+    // E-4 opt 1: the tier boxes below DRIVE the global cubit tier.
+    final wholesale = context.select<CatalogCubit, bool>(
+      (c) => c.state.wholesale,
+    );
+    // The live unit price follows the selected (now global) tier.
+    final unitPrice = wholesale && shape == PricingShape.choice
         ? (p.wholesalePrice ?? p.retailPrice)
         : p.retailPrice;
     final options = _identityOptions(p.optionsJson, isAr);
@@ -328,15 +332,17 @@ class _IdentityPageState extends State<_IdentityPage> {
             if (shape == PricingShape.choice) ...[
               _IdentityTierBox(
                 p: p,
-                selected: !_wholesale,
-                onTap: () => setState(() => _wholesale = false),
+                selected: !wholesale,
+                onTap: () =>
+                    context.read<CatalogCubit>().toggleWholesale(false),
               ),
               const SizedBox(height: 8),
               _IdentityTierBox(
                 p: p,
                 wholesaleBox: true,
-                selected: _wholesale,
-                onTap: () => setState(() => _wholesale = true),
+                selected: wholesale,
+                onTap: () =>
+                    context.read<CatalogCubit>().toggleWholesale(true),
               ),
             ] else
               _IdentityTierBox(p: p),
