@@ -98,6 +98,82 @@ void main() {
     },
   );
 
+  test(
+    '2a. mixed outcome: row #7 quote_not_editable — only #7 final-parked, 19 acked',
+    () async {
+      final rows = [for (var i = 0; i < 20; i++) await enqueue('q$i')];
+      final badRow = rows[6]; // the 7th row, oldest-first order
+      final transport = FakeBatchTransport(
+        handler: (chunk) async {
+          return BatchPushOutcome.ok([
+            for (var i = 0; i < chunk.length; i++)
+              i == 6
+                  ? BatchRowOutcome.failure(
+                      key: chunk[i].idempotencyKey,
+                      error: 'quote_not_editable',
+                    )
+                  : BatchRowOutcome.success(
+                      key: chunk[i].idempotencyKey,
+                      serverId: 'srv-${chunk[i].entityId}',
+                      serverUpdatedAt: 7,
+                    ),
+          ]);
+        },
+      );
+
+      final report = await engineWith(transport).runPush();
+
+      expect(report.acked.length, 19);
+      expect(report.failed, 1);
+      expect(report.acked.map((e) => e.outboxId), isNot(contains(badRow.id)));
+      final bad = await rowOf(badRow.id);
+      expect(bad.status, OutboxStatus.failed);
+      expect(bad.retryCount, 0); // markFailedFinal: attempts never burned
+      expect(bad.lastError, 'quote_not_editable');
+      for (final r in rows.where((r) => r.id != badRow.id)) {
+        expect((await rowOf(r.id)).status, OutboxStatus.acked);
+      }
+    },
+  );
+
+  test(
+    '2b. mixed outcome: row #7 unsupported_type — only #7 final-parked, 19 acked',
+    () async {
+      final rows = [for (var i = 0; i < 20; i++) await enqueue('q$i')];
+      final badRow = rows[6]; // the 7th row, oldest-first order
+      final transport = FakeBatchTransport(
+        handler: (chunk) async {
+          return BatchPushOutcome.ok([
+            for (var i = 0; i < chunk.length; i++)
+              i == 6
+                  ? BatchRowOutcome.failure(
+                      key: chunk[i].idempotencyKey,
+                      error: 'unsupported_type',
+                    )
+                  : BatchRowOutcome.success(
+                      key: chunk[i].idempotencyKey,
+                      serverId: 'srv-${chunk[i].entityId}',
+                      serverUpdatedAt: 7,
+                    ),
+          ]);
+        },
+      );
+
+      final report = await engineWith(transport).runPush();
+
+      expect(report.acked.length, 19);
+      expect(report.failed, 1);
+      expect(report.acked.map((e) => e.outboxId), isNot(contains(badRow.id)));
+      final bad = await rowOf(badRow.id);
+      expect(bad.status, OutboxStatus.failed);
+      expect(bad.retryCount, 0); // markFailedFinal: attempts never burned
+      expect(bad.lastError, 'unsupported_type');
+      for (final r in rows.where((r) => r.id != badRow.id)) {
+        expect((await rowOf(r.id)).status, OutboxStatus.acked);
+      }
+    },
+  );
+
   test('3. whole-batch 429: all rows retryable + backoff respected', () async {
     final rows = [for (var i = 0; i < 5; i++) await enqueue('q$i')];
     var answer = BatchPushOutcome.retryable('HTTP 429');
