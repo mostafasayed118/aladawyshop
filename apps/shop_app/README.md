@@ -44,9 +44,11 @@ The defines are mandatory for a binary that can boot  a release built
 without them compiles fine but fails closed at startup.
 
 ```powershell
-# from apps/shop_app
-flutter build apk --release --dart-define-from-file=.env
-flutter build appbundle --release --dart-define-from-file=.env
+# from apps/shop_app  release builds take EXPLICIT defines (CI secrets),
+# never the operator's local .env (it carries non-empty stale SHOP_DEMO_*
+# values): demo defines must stay EMPTY in any store build.
+flutter build apk --release --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+flutter build appbundle --release --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
 ```
 
 Current version: `1.0.0+1` (`apps/shop_app/pubspec.yaml`).

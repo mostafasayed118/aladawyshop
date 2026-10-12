@@ -15,8 +15,9 @@ throws a `StateError` otherwise, ALL modes). Copy `.env.example` to `.env`
 cd apps\pack_app
 flutter run --dart-define-from-file=.env
 # Deliverable quote/contact path (production behavior)  remote-first AND
-# the real backend; PACK_USE_REMOTE_API must ride every deliverable build:
-flutter build apk --release --dart-define=PACK_USE_REMOTE_API=true --dart-define-from-file=.env
+# the real backend; PACK_USE_REMOTE_API must ride every deliverable build.
+# Release builds take EXPLICIT defines (CI secrets), never the local .env:
+flutter build apk --release --dart-define=PACK_USE_REMOTE_API=true --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
 ```
 
 ## Deliverables (TASK PACK-POLISH release gate, 2026-10-03)

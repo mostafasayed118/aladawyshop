@@ -18,7 +18,8 @@ on EVERY run/build:
 ```powershell
 cd apps\print_app
 flutter run --dart-define-from-file=.env
-flutter build apk --release --dart-define-from-file=.env
+# Release builds take EXPLICIT defines (CI secrets), never the local .env:
+flutter build apk --release --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
 ```
 
 ## Tests
