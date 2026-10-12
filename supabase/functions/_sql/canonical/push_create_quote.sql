@@ -59,6 +59,17 @@
 -- CONTRACT_ROW_ERROR so it parks terminally, never retries as
 -- batch_failed). Dart pull (transport select + applier) carries the
 -- columns; the update path is ABSENT-SAFE. Mirrors 20261006000010.
+-- E4-PERLINE (2026-10-12): + per-line tier — quote_items.tier
+-- (20261012090000, PENDING at capture time; the PM live window applies
+-- it and a post-apply verbatim re-capture follows): line-loop tier
+-- validation (the SAME jsonb-null cure as note — absent AND JSON null
+-- pass; non-string or off-enum -> `invalid_lines` FINAL), the items
+-- snapshot resolves the LINE's tier first (coalesce(v_line->>'tier',
+-- quote default); wholesale still falls back to retail per-row when the
+-- product carries no wholesale price), and the items INSERT gains the
+-- tier column storing the RESOLVED concrete value. Quote-level tier
+-- stays as-payload (the submit default). No new verdict tokens;
+-- `invalid_lines` is already FINAL in both TS regexes.
 -- This file is REFERENCE ONLY — never applied by `db push` (it lives outside
 -- supabase/migrations/). `melos run check:sql` (scripts/check_function_drift.ps1)
 -- fails any migration whose NEWEST definition of this function drops an
@@ -78,6 +89,7 @@ declare
   v_wholesale double precision := 0;
   v_unit double precision;
   v_snapshot double precision;
+  v_line_tier text;
   v_is_wholesale boolean;
   v_code text;
   v_offer coupons;
@@ -160,6 +172,18 @@ begin
        and char_length(v_line->>'note') > 280 then
       raise exception 'invalid_lines' using errcode = 'P0001';
     end if;
+    -- E4-PERLINE (2026-10-12): per-line tier — the SAME jsonb-null cure
+    -- as note: absent AND JSON null both pass (legacy payloads keep
+    -- working); a non-string JSON value or a string outside
+    -- ('retail','wholesale') is invalid_lines (FINAL).
+    if jsonb_typeof(v_line->'tier') is not null
+       and jsonb_typeof(v_line->'tier') not in ('string', 'null') then
+      raise exception 'invalid_lines' using errcode = 'P0001';
+    end if;
+    if v_line->>'tier' is not null
+       and v_line->>'tier' not in ('retail', 'wholesale') then
+      raise exception 'invalid_lines' using errcode = 'P0001';
+    end if;
     select * into v_prod from products
      where company_id = p_company_id and code = v_line->>'code';
     if v_prod.id is null then
@@ -220,14 +244,20 @@ begin
   for v_line in select * from jsonb_array_elements(p_payload->'lines') loop
     select * into v_prod from products
      where company_id = p_company_id and code = v_line->>'code';
-    if v_is_wholesale then
-      v_snapshot := coalesce(v_prod.wholesale_price, v_prod.retail_price);
-    else
+    -- E4-PERLINE (2026-10-12): the LINE's resolved tier decides the
+    -- snapshot — a stamped line keeps its tier (wholesale still falls
+    -- back to retail per-row when the product carries no wholesale
+    -- price, the old quote-level branch's exact posture); an unstamped
+    -- line rides the quote-level default (v_is_wholesale). The stored
+    -- tier is the RESOLVED concrete value, never null on this path.
+    v_line_tier := coalesce(v_line->>'tier', case when v_is_wholesale then 'wholesale' else 'retail' end);
+    v_snapshot := coalesce(v_prod.wholesale_price, v_prod.retail_price);
+    if v_line_tier = 'retail' then
       v_snapshot := v_prod.retail_price;
     end if;
-    insert into quote_items (company_id, quote_id, product_id, qty, price_snapshot, note)
+    insert into quote_items (company_id, quote_id, product_id, qty, price_snapshot, tier, note)
     values (p_company_id, v_quote.id, v_prod.id::text,
-            (v_line->>'qty')::int, v_snapshot, v_line->>'note');
+            (v_line->>'qty')::int, v_snapshot, v_line_tier, v_line->>'note');
   end loop;
 
   return query select v_quote.id, v_quote.updated_at;
@@ -274,3 +304,9 @@ $function$
 -- TIER-BRIDGE (2026-10-07) — the chosen tier must stay persisted on the
 -- fresh-insert path (the notification's exact-total source):
 -- INVARIANT: case when v_is_wholesale then 'wholesale' else 'retail' end
+-- E4-PERLINE (2026-10-12) — per-line tier snapshot + concrete insert:
+-- INVARIANT: v_line->>'tier' not in ('retail', 'wholesale')
+-- INVARIANT: v_line_tier := coalesce(v_line->>'tier', case when v_is_wholesale then 'wholesale' else 'retail' end)
+-- INVARIANT: if v_line_tier = 'retail' then
+-- INVARIANT: price_snapshot, tier, note)
+-- INVARIANT: v_line_tier, v_line->>'note');

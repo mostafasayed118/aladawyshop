@@ -11,6 +11,14 @@
 -- function must re-state its NEWEST live definition, and a function with
 -- multiple evolutions needs this canonical file.
 --
+-- E4-PERLINE (2026-10-12): 'total' becomes the per-quote PAYABLE —
+-- sum(price_snapshot * qty) over this quote's items, the exact payable
+-- for legacy AND mixed carts (per-line tier, 20261012090000, PENDING at
+-- capture time; the PM live window applies it and a post-apply verbatim
+-- re-capture follows) — with the existing tier-aware case as the
+-- coalesce fallback (tier-NULL legacy rows keep the old bounds
+-- behavior). The 'tier' payload key is UNCHANGED.
+--
 -- This file is REFERENCE ONLY — never applied by `db push` (it lives
 -- outside supabase/migrations/). `melos run check:sql`
 -- (scripts/check_function_drift.ps1) fails any migration whose NEWEST
@@ -31,9 +39,10 @@ begin
     'quote_id', new.id,
     'ref', new.id::text,
     'customer', new.customer_name,
-    'total', case when new.tier = 'wholesale' then new.total_wholesale
-                  when new.tier = 'retail' then new.total_retail
-                  else greatest(new.total_retail, new.total_wholesale) end,
+    'total', coalesce((select sum(price_snapshot * qty) from quote_items where quote_id = new.id),
+                      case when new.tier = 'wholesale' then new.total_wholesale
+                           when new.tier = 'retail' then new.total_retail
+                           else greatest(new.total_retail, new.total_wholesale) end),
     'tier', new.tier
   );
 
@@ -115,3 +124,7 @@ $$;
 -- legacy greatest() fallback (tier-NULL rows behave as before):
 -- INVARIANT: case when new.tier = 'wholesale' then new.total_wholesale
 -- INVARIANT: greatest(new.total_retail, new.total_wholesale)
+-- E4-PERLINE (2026-10-12) — the notification total is the per-quote
+-- payable (exact for legacy AND mixed carts), tier-aware case kept as
+-- the coalesce fallback:
+-- INVARIANT: sum(price_snapshot * qty) from quote_items where quote_id = new.id
