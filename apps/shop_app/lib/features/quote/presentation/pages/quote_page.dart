@@ -829,18 +829,24 @@ class _QuotePageState extends State<QuotePage> {
                         // it renders the LINE's resolved tier and cycles it
                         // via setTier on tap. The tag's look is untouched
                         // (existing tokens only, no new colors).
-                        GestureDetector(
-                          onTap: () => cubit.setTier(
-                            code,
-                            resolvedTier == QuoteTier.wholesale
-                                ? QuoteTier.retail
-                                : QuoteTier.wholesale,
-                          ),
-                          child: _identityTag(
-                            context,
-                            resolvedTier == QuoteTier.wholesale
-                                ? str.wholesale
-                                : str.retail,
+                        Semantics(
+                          button: true,
+                          label: resolvedTier == QuoteTier.wholesale
+                              ? str.wholesale
+                              : str.retail,
+                          child: GestureDetector(
+                            onTap: () => cubit.setTier(
+                              code,
+                              resolvedTier == QuoteTier.wholesale
+                                  ? QuoteTier.retail
+                                  : QuoteTier.wholesale,
+                            ),
+                            child: _identityTag(
+                              context,
+                              resolvedTier == QuoteTier.wholesale
+                                  ? str.wholesale
+                                  : str.retail,
+                            ),
                           ),
                         ),
                         if (options != null)
