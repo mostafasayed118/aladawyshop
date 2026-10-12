@@ -88,6 +88,28 @@ jobs:
           rm -f "$allowed"
           exit $fail
 
+      # VERSION-PARITY GUARD (R-AUD-12): apps/shop_app hand-maintains the
+      # kShopAppVersion constant next to the pubspec `version:` - version
+      # drift bricks updated users in the non-dismissible force-update
+      # sheet. Compares major.minor.patch only (the +N build number is not
+      # part of the server comparison). Pure grep/sed - no new deps.
+      - name: Enforce shop version parity (pubspec == kShopAppVersion, R-AUD-12)
+        run: |
+          set -euo pipefail
+          PUBSPEC=apps/shop_app/pubspec.yaml
+          APPVER=apps/shop_app/lib/features/version/app_version.dart
+          pubspec_ver=$(grep -E '^version:' "$PUBSPEC" | head -n1 | sed -E 's/^version:[[:space:]]*//; s/\+[0-9]+$//' || true)
+          const_ver=$(grep -oE "kShopAppVersion[[:space:]]*=[[:space:]]*'[^']+'" "$APPVER" | sed -E "s/.*'([^']+)'.*/\1/" || true)
+          if [ -z "$pubspec_ver" ] || [ -z "$const_ver" ]; then
+            echo "FAIL (R-AUD-12): could not extract both versions (pubspec '$pubspec_ver', kShopAppVersion '$const_ver')"
+            exit 1
+          fi
+          if [ "$pubspec_ver" != "$const_ver" ]; then
+            echo "FAIL (R-AUD-12): pubspec version '$pubspec_ver' != kShopAppVersion '$const_ver' - version drift bricks updated users in the non-dismissible force-update sheet; bump BOTH."
+            exit 1
+          fi
+          echo "OK: pubspec version == kShopAppVersion == $pubspec_ver (R-AUD-12)"
+
   analyze:
     runs-on: ubuntu-latest
     timeout-minutes: 30
