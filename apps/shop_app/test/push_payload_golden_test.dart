@@ -10,8 +10,8 @@ import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/services/cart_line.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 
-/// CONTRACT push_outbox_batch v16  cross-reference
-/// supabase/functions/push_outbox_batch/index.ts:74-156; a change here MUST
+/// CONTRACT push_outbox_batch v17  cross-reference
+/// supabase/functions/push_outbox_batch/index.ts; a change here MUST
 /// ship with the TS contract update + version bump in the SAME commit
 /// (AGENTS.md three-places rule).
 ///
@@ -172,8 +172,9 @@ void main() {
 
       // Each line: EXACT key set + types. `note` is ALWAYS emitted (null
       // when empty  MNT-09), so the golden shows both shapes: a noted line
-      // (String) and a note-less sibling (JSON null).
-      const lineKeys = {'code', 'qty', 'price', 'note'};
+      // (String) and a note-less sibling (JSON null). E4-PERLINE (v17):
+      // `tier` joins the always-emit key-set with a CONCRETE value.
+      const lineKeys = {'code', 'qty', 'price', 'note', 'tier'};
       final ls = payload['lines'] as List;
       for (final line in ls) {
         expect((line as Map).keys.toSet(), lineKeys);
@@ -217,6 +218,23 @@ void main() {
       final payload = await newestPayload();
       expect(payload['quote_id'], id);
       expect((await quotes.byId(id))!.id, id);
+    });
+
+    test('v17: every line ALWAYS emits a CONCRETE tier (the default)', () async {
+      // E4-PERLINE (v17): the per-line `tier` key is ALWAYS emitted with a
+      // concrete value (B4)  until lines carry their own stamp, the value
+      // is the quote-level default. Both default carts pinned.
+      await service.submitQuote(lines: await lines(), wholesale: true);
+      final wholesalePayload = await newestPayload();
+      for (final line in wholesalePayload['lines'] as List) {
+        expect((line as Map)['tier'], 'wholesale');
+      }
+
+      await service.submitQuote(lines: await lines(), wholesale: false);
+      final retailPayload = await newestPayload();
+      for (final line in retailPayload['lines'] as List) {
+        expect((line as Map)['tier'], 'retail');
+      }
     });
   });
 

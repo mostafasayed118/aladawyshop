@@ -408,12 +408,14 @@ void main() {
 
       // Every line carries EXACTLY the contract keys (no more, no less).
       // T2a: `note` is part of the lock  ALWAYS present (null when empty).
+      // E4-PERLINE (v17): `tier` joins the lock  ALWAYS a concrete value.
       for (final line in payload['lines'] as List) {
         expect((line as Map).keys.toSet(), const {
           'code',
           'qty',
           'price',
           'note',
+          'tier',
         });
       }
 

@@ -79,7 +79,17 @@ class _FreshLine {
   /// T2a per-line note  carried through the local item row AND the payload
   /// (always-emit key, null when empty  MNT-09 contract).
   final String? note;
-  const _FreshLine({required this.product, required this.qty, this.note});
+
+  /// E4-PERLINE: the line's RESOLVED tier  the wire key is ALWAYS a
+  /// concrete 'retail'|'wholesale' (B4). Until CartLine carries its own
+  /// stamp this resolves to the quote default.
+  final String tier;
+  const _FreshLine({
+    required this.product,
+    required this.qty,
+    required this.tier,
+    this.note,
+  });
 }
 
 /// Quote submission  **عرض سعر بدون دفع** (like aladawyshop.com).
@@ -192,7 +202,16 @@ class QuoteService {
         );
         continue;
       }
-      fresh.add(_FreshLine(product: row, qty: l.qty, note: l.note));
+      fresh.add(
+        _FreshLine(
+          product: row,
+          qty: l.qty,
+          note: l.note,
+          // E4-PERLINE: the quote default until CartLine carries a stamp
+          // (the stamp lands with the client-model commit).
+          tier: wholesale ? 'wholesale' : 'retail',
+        ),
+      );
     }
 
     // Guard order: vanished strips first (page removes them, keeps the rest);
@@ -256,12 +275,15 @@ class QuoteService {
         // T2a: the note key is ALWAYS emitted per line (null when empty) —
         // the MNT-09 key-set stays stable across note/no-note carts, so the
         // TS validator + SQL writer only ever see one line shape.
+        // E4-PERLINE (v17): `tier` joins the always-emit key-set with a
+        // CONCRETE value (B4)  the line's resolved snapshot tier.
         for (final f in fresh)
           {
             'code': f.product.code,
             'qty': f.qty,
             'price': strategy.price(f.product),
             'note': f.note,
+            'tier': f.tier,
           },
       ],
     });

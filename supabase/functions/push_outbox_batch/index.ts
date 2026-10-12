@@ -107,6 +107,21 @@ import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, r
 //     create-only keys — an update body skips their checks (the SQL writer
 //     ignores them). Same 2xx success shape (server_id + server_updated_at).
 //
+// v17 (E4-PERLINE, 2026-10-12): per-line tier — OPTIONAL per-line key in
+//   the exact posture of the v13 note: absent/null pass (legacy lines
+//   keep working); a PRESENT value must be EXACTLY 'retail' |
+//   'wholesale' — anything else fails validLine → the SAME `invalid_lines`
+//   422 FINAL class (FOLDED — no new verdict token; FINAL_ROW_ERROR /
+//   CONTRACT_ROW_ERROR and the Dart finalRowError are UNCHANGED). The
+//   batch path still passes rows verbatim — the SQL writer
+//   (20261012090000) enforces the same enum per line and stores the
+//   RESOLVED concrete snapshot tier. The Dart builder ALWAYS emits the
+//   key with a concrete value (B4), so the legacy + batch shapes stay
+//   single-shape. Mixed carts (retail + wholesale lines in one quote)
+//   are SUPPORTED from v17 on — the quote-level `tier`/`total` keys stay
+//   the submit default (B5); the notification total is the per-quote
+//   snapshot sum (server side, B6).
+//
 // Idempotency: one Idempotency-Key = ONE operation (legacy); in batch mode
 // one in-body key = one row, deduped server-side on `quotes.id` (the frozen
 // RPC) — resends echo the ORIGINAL row, never 409. `quotes.id` (the client
@@ -146,6 +161,12 @@ interface Line {
   // a present string must be ≤280 chars (else `invalid_lines` 422 FINAL).
   // No trimming/charset rules — same posture as the rest of this file.
   note?: string | null;
+
+  // v17 (E4-PERLINE): optional per-line tier. The Dart builder ALWAYS emits
+  // the key with a CONCRETE value (B4); absent/null still pass (legacy
+  // lines). A present value must be exactly 'retail' | 'wholesale' —
+  // anything else fails validLine → `invalid_lines` 422 FINAL (FOLDED).
+  tier?: string | null;
 }
 
 const MAX_NOTE_LENGTH = 280;
@@ -153,6 +174,12 @@ const MAX_NOTE_LENGTH = 280;
 const validNote = (n: unknown): boolean =>
   n === undefined || n === null ||
   (typeof n === "string" && n.length <= MAX_NOTE_LENGTH);
+
+// v17 (E4-PERLINE): the per-line tier enum — exact strings only (matches
+// the SQL check constraint + the resolved-snapshot semantics).
+const validTier = (t: unknown): boolean =>
+  t === undefined || t === null ||
+  t === "retail" || t === "wholesale";
 
 // v14: QUOTE-level delivery texts ride the SAME contract as the note —
 // null/absent pass, present string ≤280 chars (no charset/trim rules).
@@ -173,7 +200,8 @@ const validLine = (l: unknown): l is Line =>
   typeof (l as Line).code === "string" && (l as Line).code.trim() !== "" &&
   Number.isInteger((l as Line).qty) && (l as Line).qty > 0 &&
   typeof (l as Line).price === "number" && (l as Line).price > 0 &&
-  validNote((l as Line).note);
+  validNote((l as Line).note) &&
+  validTier((l as Line).tier);
 
 // ── Batch path (v11, TASK 30) ─────────────────────────────────────────────
 
