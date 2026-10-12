@@ -634,7 +634,7 @@ class _QuotePageState extends State<QuotePage> {
                       style: tt.titleSmall,
                     ),
                     Text(
-                      '#${p.code} • ${formatEgp(price)} ${str.egp}',
+                      '#${p.code} • ${formatMoney(price)} ${str.egp}',
                       style: tt.bodySmall,
                     ),
                     // B9-1: preemptive floor hint  the worker should not

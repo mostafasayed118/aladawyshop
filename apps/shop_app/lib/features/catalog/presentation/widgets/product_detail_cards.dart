@@ -117,7 +117,7 @@ class _PriceRow extends StatelessWidget {
           style: tt.titleSmall,
         ),
         Text(
-          '${formatEgp(value)} $currency',
+          '${formatMoney(value)} $currency',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: tt.titleMedium?.copyWith(
@@ -210,7 +210,7 @@ class _RelatedShelf extends StatelessWidget {
                               // R3: the 150px shelf cell is narrow —
                               // the price line must not wrap into
                               // the card under inflated fonts.
-                              '${formatEgp(r.retailPrice)} ${str.egp}',
+                              '${formatMoney(r.retailPrice)} ${str.egp}',
                               style: tt.labelSmall?.copyWith(
                                 color: accent,
                                 fontWeight: FontWeight.w800,
