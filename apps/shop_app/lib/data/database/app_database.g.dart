@@ -1361,6 +1361,15 @@ class $QuotesTable extends Quotes with TableInfo<$QuotesTable, Quote> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _tierMeta = const VerificationMeta('tier');
+  @override
+  late final GeneratedColumn<String> tier = GeneratedColumn<String>(
+    'tier',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1416,6 +1425,7 @@ class $QuotesTable extends Quotes with TableInfo<$QuotesTable, Quote> {
     customerPhone,
     deliveryAddress,
     deliverySlot,
+    tier,
     createdAt,
     serverId,
     serverUpdatedAt,
@@ -1506,6 +1516,12 @@ class $QuotesTable extends Quotes with TableInfo<$QuotesTable, Quote> {
         ),
       );
     }
+    if (data.containsKey('tier')) {
+      context.handle(
+        _tierMeta,
+        tier.isAcceptableOrUnknown(data['tier']!, _tierMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -1580,6 +1596,10 @@ class $QuotesTable extends Quotes with TableInfo<$QuotesTable, Quote> {
         DriftSqlType.string,
         data['${effectivePrefix}delivery_slot'],
       ),
+      tier: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tier'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -1617,6 +1637,14 @@ class Quote extends DataClass implements Insertable<Quote> {
   final String? customerPhone;
   final String? deliveryAddress;
   final String? deliverySlot;
+
+  /// QUOTES-TIER (schema v17): the quote-level tier  mirrors the server
+  /// `quotes.tier` column (TIER-BRIDGE 2026-10-07). NULL = legacy local row
+  /// / pre-migration server page / server both-totals row (the
+  /// unambiguous-only backfill skipped them)  the tier is then INFERRED
+  /// (`resolveWholesale`); a stored value decides without the totals
+  /// proximity guesswork.
+  final String? tier;
   final int createdAt;
   final String? serverId;
   final int? serverUpdatedAt;
@@ -1631,6 +1659,7 @@ class Quote extends DataClass implements Insertable<Quote> {
     this.customerPhone,
     this.deliveryAddress,
     this.deliverySlot,
+    this.tier,
     required this.createdAt,
     this.serverId,
     this.serverUpdatedAt,
@@ -1655,6 +1684,9 @@ class Quote extends DataClass implements Insertable<Quote> {
     }
     if (!nullToAbsent || deliverySlot != null) {
       map['delivery_slot'] = Variable<String>(deliverySlot);
+    }
+    if (!nullToAbsent || tier != null) {
+      map['tier'] = Variable<String>(tier);
     }
     map['created_at'] = Variable<int>(createdAt);
     if (!nullToAbsent || serverId != null) {
@@ -1688,6 +1720,7 @@ class Quote extends DataClass implements Insertable<Quote> {
       deliverySlot: deliverySlot == null && nullToAbsent
           ? const Value.absent()
           : Value(deliverySlot),
+      tier: tier == null && nullToAbsent ? const Value.absent() : Value(tier),
       createdAt: Value(createdAt),
       serverId: serverId == null && nullToAbsent
           ? const Value.absent()
@@ -1716,6 +1749,7 @@ class Quote extends DataClass implements Insertable<Quote> {
       customerPhone: serializer.fromJson<String?>(json['customerPhone']),
       deliveryAddress: serializer.fromJson<String?>(json['deliveryAddress']),
       deliverySlot: serializer.fromJson<String?>(json['deliverySlot']),
+      tier: serializer.fromJson<String?>(json['tier']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       serverId: serializer.fromJson<String?>(json['serverId']),
       serverUpdatedAt: serializer.fromJson<int?>(json['serverUpdatedAt']),
@@ -1735,6 +1769,7 @@ class Quote extends DataClass implements Insertable<Quote> {
       'customerPhone': serializer.toJson<String?>(customerPhone),
       'deliveryAddress': serializer.toJson<String?>(deliveryAddress),
       'deliverySlot': serializer.toJson<String?>(deliverySlot),
+      'tier': serializer.toJson<String?>(tier),
       'createdAt': serializer.toJson<int>(createdAt),
       'serverId': serializer.toJson<String?>(serverId),
       'serverUpdatedAt': serializer.toJson<int?>(serverUpdatedAt),
@@ -1752,6 +1787,7 @@ class Quote extends DataClass implements Insertable<Quote> {
     Value<String?> customerPhone = const Value.absent(),
     Value<String?> deliveryAddress = const Value.absent(),
     Value<String?> deliverySlot = const Value.absent(),
+    Value<String?> tier = const Value.absent(),
     int? createdAt,
     Value<String?> serverId = const Value.absent(),
     Value<int?> serverUpdatedAt = const Value.absent(),
@@ -1770,6 +1806,7 @@ class Quote extends DataClass implements Insertable<Quote> {
         ? deliveryAddress.value
         : this.deliveryAddress,
     deliverySlot: deliverySlot.present ? deliverySlot.value : this.deliverySlot,
+    tier: tier.present ? tier.value : this.tier,
     createdAt: createdAt ?? this.createdAt,
     serverId: serverId.present ? serverId.value : this.serverId,
     serverUpdatedAt: serverUpdatedAt.present
@@ -1800,6 +1837,7 @@ class Quote extends DataClass implements Insertable<Quote> {
       deliverySlot: data.deliverySlot.present
           ? data.deliverySlot.value
           : this.deliverySlot,
+      tier: data.tier.present ? data.tier.value : this.tier,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       serverId: data.serverId.present ? data.serverId.value : this.serverId,
       serverUpdatedAt: data.serverUpdatedAt.present
@@ -1821,6 +1859,7 @@ class Quote extends DataClass implements Insertable<Quote> {
           ..write('customerPhone: $customerPhone, ')
           ..write('deliveryAddress: $deliveryAddress, ')
           ..write('deliverySlot: $deliverySlot, ')
+          ..write('tier: $tier, ')
           ..write('createdAt: $createdAt, ')
           ..write('serverId: $serverId, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
@@ -1840,6 +1879,7 @@ class Quote extends DataClass implements Insertable<Quote> {
     customerPhone,
     deliveryAddress,
     deliverySlot,
+    tier,
     createdAt,
     serverId,
     serverUpdatedAt,
@@ -1858,6 +1898,7 @@ class Quote extends DataClass implements Insertable<Quote> {
           other.customerPhone == this.customerPhone &&
           other.deliveryAddress == this.deliveryAddress &&
           other.deliverySlot == this.deliverySlot &&
+          other.tier == this.tier &&
           other.createdAt == this.createdAt &&
           other.serverId == this.serverId &&
           other.serverUpdatedAt == this.serverUpdatedAt &&
@@ -1874,6 +1915,7 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
   final Value<String?> customerPhone;
   final Value<String?> deliveryAddress;
   final Value<String?> deliverySlot;
+  final Value<String?> tier;
   final Value<int> createdAt;
   final Value<String?> serverId;
   final Value<int?> serverUpdatedAt;
@@ -1889,6 +1931,7 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
     this.customerPhone = const Value.absent(),
     this.deliveryAddress = const Value.absent(),
     this.deliverySlot = const Value.absent(),
+    this.tier = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.serverId = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
@@ -1905,6 +1948,7 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
     this.customerPhone = const Value.absent(),
     this.deliveryAddress = const Value.absent(),
     this.deliverySlot = const Value.absent(),
+    this.tier = const Value.absent(),
     required int createdAt,
     this.serverId = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
@@ -1923,6 +1967,7 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
     Expression<String>? customerPhone,
     Expression<String>? deliveryAddress,
     Expression<String>? deliverySlot,
+    Expression<String>? tier,
     Expression<int>? createdAt,
     Expression<String>? serverId,
     Expression<int>? serverUpdatedAt,
@@ -1939,6 +1984,7 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
       if (customerPhone != null) 'customer_phone': customerPhone,
       if (deliveryAddress != null) 'delivery_address': deliveryAddress,
       if (deliverySlot != null) 'delivery_slot': deliverySlot,
+      if (tier != null) 'tier': tier,
       if (createdAt != null) 'created_at': createdAt,
       if (serverId != null) 'server_id': serverId,
       if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
@@ -1957,6 +2003,7 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
     Value<String?>? customerPhone,
     Value<String?>? deliveryAddress,
     Value<String?>? deliverySlot,
+    Value<String?>? tier,
     Value<int>? createdAt,
     Value<String?>? serverId,
     Value<int?>? serverUpdatedAt,
@@ -1973,6 +2020,7 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
       customerPhone: customerPhone ?? this.customerPhone,
       deliveryAddress: deliveryAddress ?? this.deliveryAddress,
       deliverySlot: deliverySlot ?? this.deliverySlot,
+      tier: tier ?? this.tier,
       createdAt: createdAt ?? this.createdAt,
       serverId: serverId ?? this.serverId,
       serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
@@ -2011,6 +2059,9 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
     if (deliverySlot.present) {
       map['delivery_slot'] = Variable<String>(deliverySlot.value);
     }
+    if (tier.present) {
+      map['tier'] = Variable<String>(tier.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -2041,6 +2092,7 @@ class QuotesCompanion extends UpdateCompanion<Quote> {
           ..write('customerPhone: $customerPhone, ')
           ..write('deliveryAddress: $deliveryAddress, ')
           ..write('deliverySlot: $deliverySlot, ')
+          ..write('tier: $tier, ')
           ..write('createdAt: $createdAt, ')
           ..write('serverId: $serverId, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
@@ -4395,6 +4447,7 @@ typedef $$QuotesTableCreateCompanionBuilder =
       Value<String?> customerPhone,
       Value<String?> deliveryAddress,
       Value<String?> deliverySlot,
+      Value<String?> tier,
       required int createdAt,
       Value<String?> serverId,
       Value<int?> serverUpdatedAt,
@@ -4412,6 +4465,7 @@ typedef $$QuotesTableUpdateCompanionBuilder =
       Value<String?> customerPhone,
       Value<String?> deliveryAddress,
       Value<String?> deliverySlot,
+      Value<String?> tier,
       Value<int> createdAt,
       Value<String?> serverId,
       Value<int?> serverUpdatedAt,
@@ -4493,6 +4547,11 @@ class $$QuotesTableFilterComposer
 
   ColumnFilters<String> get deliverySlot => $composableBuilder(
     column: $table.deliverySlot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tier => $composableBuilder(
+    column: $table.tier,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4596,6 +4655,11 @@ class $$QuotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get tier => $composableBuilder(
+    column: $table.tier,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -4664,6 +4728,9 @@ class $$QuotesTableAnnotationComposer
     column: $table.deliverySlot,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get tier =>
+      $composableBuilder(column: $table.tier, builder: (column) => column);
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -4742,6 +4809,7 @@ class $$QuotesTableTableManager
                 Value<String?> customerPhone = const Value.absent(),
                 Value<String?> deliveryAddress = const Value.absent(),
                 Value<String?> deliverySlot = const Value.absent(),
+                Value<String?> tier = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<String?> serverId = const Value.absent(),
                 Value<int?> serverUpdatedAt = const Value.absent(),
@@ -4757,6 +4825,7 @@ class $$QuotesTableTableManager
                 customerPhone: customerPhone,
                 deliveryAddress: deliveryAddress,
                 deliverySlot: deliverySlot,
+                tier: tier,
                 createdAt: createdAt,
                 serverId: serverId,
                 serverUpdatedAt: serverUpdatedAt,
@@ -4774,6 +4843,7 @@ class $$QuotesTableTableManager
                 Value<String?> customerPhone = const Value.absent(),
                 Value<String?> deliveryAddress = const Value.absent(),
                 Value<String?> deliverySlot = const Value.absent(),
+                Value<String?> tier = const Value.absent(),
                 required int createdAt,
                 Value<String?> serverId = const Value.absent(),
                 Value<int?> serverUpdatedAt = const Value.absent(),
@@ -4789,6 +4859,7 @@ class $$QuotesTableTableManager
                 customerPhone: customerPhone,
                 deliveryAddress: deliveryAddress,
                 deliverySlot: deliverySlot,
+                tier: tier,
                 createdAt: createdAt,
                 serverId: serverId,
                 serverUpdatedAt: serverUpdatedAt,

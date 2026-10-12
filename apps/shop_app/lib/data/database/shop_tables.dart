@@ -118,6 +118,14 @@ class Quotes extends Table {
   TextColumn get deliveryAddress => text().nullable()();
   TextColumn get deliverySlot => text().nullable()();
 
+  /// QUOTES-TIER (schema v17): the quote-level tier  mirrors the server
+  /// `quotes.tier` column (TIER-BRIDGE 2026-10-07). NULL = legacy local row
+  /// / pre-migration server page / server both-totals row (the
+  /// unambiguous-only backfill skipped them)  the tier is then INFERRED
+  /// (`resolveWholesale`); a stored value decides without the totals
+  /// proximity guesswork.
+  TextColumn get tier => text().nullable()();
+
   IntColumn get createdAt => integer()();
 
   // ── sync link (sync-design.md §6 transactional entity) ──

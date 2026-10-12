@@ -106,8 +106,11 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
 ///      `cart_draft.tier`  the line's resolved tier snapshot ('retail'|
 ///      'wholesale', mirrors server 20261012090000). Pure addition, no
 ///      backfill (legacy rows stay NULL = inferred).
+/// v17 (QUOTES-TIER): additive nullable `quotes.tier`  the quote-level
+///      tier mirror of server `quotes.tier` (TIER-BRIDGE 2026-10-07). Pure
+///      addition, no backfill (NULL = legacy/both-totals row  inferred).
 @override
-int get schemaVersion => 16;
+int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -284,6 +287,16 @@ int get schemaVersion => 16;
       }
       if (from >= 5 && from < 16) {
         await m.addColumn(cartDraft, cartDraft.tier);
+      }
+      // QUOTES-TIER (v17): the quote-level tier  additive nullable column
+      // mirroring server `quotes.tier` (TIER-BRIDGE 2026-10-07). Guarded
+      // `from >= 2`: quotes is created fresh in the `from < 2` arm above
+      // with the current def (column included)  an unguarded add would
+      // die on duplicate-column (the v6 note lesson). No backfill: NULL =
+      // inferred (the per-line snapshots + totals inference stay the
+      // fallback).
+      if (from >= 2 && from < 17) {
+        await m.addColumn(quotes, quotes.tier);
       }
     },
   );

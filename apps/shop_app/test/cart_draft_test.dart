@@ -146,6 +146,9 @@ void main() {
       // guard rule  quote_items survives the rewind, so its new column
       // must be stripped like note).
       await db1.customStatement('ALTER TABLE quote_items DROP COLUMN tier');
+      // QUOTES-TIER (v17): the quote-level tier joins the rewind (same rule
+      //  quotes survives the rewind, so its new column must be stripped).
+      await db1.customStatement('ALTER TABLE quotes DROP COLUMN tier');
       await db1.customStatement('ALTER TABLE quotes DROP COLUMN customer_name');
       await db1.customStatement(
         'ALTER TABLE quotes DROP COLUMN customer_phone',
@@ -264,6 +267,9 @@ void main() {
         // duplicate-column guard rule as every addColumn migration).
         await db1.customStatement('ALTER TABLE cart_draft DROP COLUMN tier');
         await db1.customStatement('ALTER TABLE quote_items DROP COLUMN tier');
+        // QUOTES-TIER (v17): the quote-level tier joins the rewind (same
+        // duplicate-column guard rule  quotes survives the rewind).
+        await db1.customStatement('ALTER TABLE quotes DROP COLUMN tier');
         await db1.customStatement(
           'ALTER TABLE quotes DROP COLUMN customer_name',
         );
