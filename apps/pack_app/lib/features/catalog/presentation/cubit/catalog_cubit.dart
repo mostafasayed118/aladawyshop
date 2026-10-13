@@ -1,3 +1,4 @@
+import 'package:adawy_core/adawy_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../shared/data/mock_data.dart';
@@ -29,14 +30,20 @@ class CatalogCubit extends Cubit<CatalogState> {
 
   /// Recomputes the visible list over the full mock catalog. [query] is
   /// already trim()+lowercase() normalized (search normalizes before both
-  /// the state write and this call).
+  /// the state write and this call). Matching logic = shared
+  /// [catalogMatches] (adawy_core, REUSE-W2 A5).
   List<PackProduct> _filter(ProductCategory? category, String query) =>
-      products.where((p) {
-        if (category != null && p.category != category) return false;
-        if (query.isEmpty) return true;
-        return p.nameAr.toLowerCase().contains(query) ||
-            p.nameEn.toLowerCase().contains(query) ||
-            p.descAr.toLowerCase().contains(query) ||
-            p.descEn.toLowerCase().contains(query);
-      }).toList();
+      products
+          .where(
+            (p) => catalogMatches(
+              activeCategory: category,
+              productCategory: p.category,
+              query: query,
+              nameAr: p.nameAr,
+              nameEn: p.nameEn,
+              descAr: p.descAr,
+              descEn: p.descEn,
+            ),
+          )
+          .toList();
 }
