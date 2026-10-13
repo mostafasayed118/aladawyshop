@@ -36,7 +36,7 @@ class OurWorkSection extends StatelessWidget {
                     state.status == CatalogStatus.loading
                 ? const Padding(
                     padding: EdgeInsets.all(16),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: AdawyLoadingView(),
                   )
                 : null,
             failureText: str.groupLoadError,

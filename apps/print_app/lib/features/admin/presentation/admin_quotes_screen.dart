@@ -119,7 +119,7 @@ class _PrintAdminQuotesView extends StatelessWidget {
         ],
       ),
       body: state.checkingSession
-          ? const Center(child: CircularProgressIndicator())
+          ? const AdawyLoadingView()
           : !state.signedIn
           ? _PrintAdminLoginFormSection(state: state)
           : _QuotesBody(

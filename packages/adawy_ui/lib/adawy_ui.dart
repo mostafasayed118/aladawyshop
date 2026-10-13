@@ -32,6 +32,7 @@ export 'widgets/adawy_count_up_grid.dart';
 export 'widgets/adawy_empty_state.dart';
 export 'widgets/adawy_error_retry_row.dart';
 export 'widgets/adawy_laminate_exploder.dart';
+export 'widgets/adawy_loading_view.dart';
 export 'widgets/adawy_logo.dart';
 export 'widgets/adawy_nav_badge.dart';
 export 'widgets/adawy_not_found.dart';

@@ -40,7 +40,7 @@ class _SearchView extends StatelessWidget {
               loading:
                   state.status == SearchStatus.initial ||
                       state.status == SearchStatus.loading
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const AdawyLoadingView()
                   : null,
               failureText: state.failure ?? str.groupLoadError,
               ready: state.status == SearchStatus.ready

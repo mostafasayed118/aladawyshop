@@ -123,7 +123,7 @@ class _GroupChatPageState extends State<GroupChatPage> {
               body: switch (state.status) {
                 ChatAuthStatus.unknown || ChatAuthStatus.busy
                     when state.identity == null =>
-                  const Center(child: CircularProgressIndicator()),
+                  const AdawyLoadingView(),
                 ChatAuthStatus.verifyEmail => _VerifyEmailView(state: state),
                 ChatAuthStatus.signedIn when state.identity != null =>
                   _SignedInView(

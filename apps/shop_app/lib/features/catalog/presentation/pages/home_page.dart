@@ -152,7 +152,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
             // 0-categories lie  the stats band (and every band below) only
             // ever sees a COMPLETED load (receipt-page idiom, same shape).
             if (snap.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
+              return const AdawyLoadingView();
             }
             if (snap.hasError) {
               return Center(

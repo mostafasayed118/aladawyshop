@@ -416,7 +416,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
         future: _rows,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return const AdawyLoadingView();
           }
           if (snap.hasError) {
             return Padding(

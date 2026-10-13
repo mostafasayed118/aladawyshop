@@ -62,7 +62,7 @@ class _HomeViewState extends State<_HomeView> {
         builder: (context, state) {
           return AsyncStatusView(
             loading: state.status == HomeStatus.loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const AdawyLoadingView()
                 : null,
             failureText: str.groupLoadError,
             failureStyle: Theme.of(context).textTheme.bodyLarge,

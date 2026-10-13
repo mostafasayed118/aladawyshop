@@ -91,9 +91,7 @@ class PasskeysPage extends StatelessWidget {
           }
         },
         builder: (context, state) => switch (state.status) {
-          PasskeysStatus.loading => const Center(
-            child: CircularProgressIndicator(),
-          ),
+          PasskeysStatus.loading => const AdawyLoadingView(),
           // The initial fetch failed  the stable load-failure copy, no
           // retry loop (a re-entry re-loads).
           PasskeysStatus.error => Center(

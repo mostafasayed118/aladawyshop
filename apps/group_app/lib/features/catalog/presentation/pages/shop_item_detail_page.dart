@@ -74,7 +74,7 @@ class _ShopDetailView extends StatelessWidget {
             loading:
                 state.status == CatalogStatus.initial ||
                     state.status == CatalogStatus.loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const AdawyLoadingView()
                 : null,
             failureText: str.groupLoadError,
             ready: state.status == CatalogStatus.ready

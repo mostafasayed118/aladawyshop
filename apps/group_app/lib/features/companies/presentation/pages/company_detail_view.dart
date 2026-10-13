@@ -19,7 +19,7 @@ class _CompanyDetailView extends StatelessWidget {
               : null;
           return AsyncStatusView(
             loading: state.status == CompaniesStatus.loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const AdawyLoadingView()
                 : null,
             failureText: str.groupLoadError,
             ready: state.status == CompaniesStatus.ready

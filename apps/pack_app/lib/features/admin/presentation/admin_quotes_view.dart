@@ -242,7 +242,7 @@ class _AdminQuotesView extends StatelessWidget {
         ],
       ),
       body: state.checkingSession
-          ? const Center(child: CircularProgressIndicator())
+          ? const AdawyLoadingView()
           : !state.signedIn
           ? _AdminLoginFormSection(state: state)
           : Column(

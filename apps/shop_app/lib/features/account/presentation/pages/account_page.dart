@@ -343,7 +343,7 @@ class _AccountPageState extends State<AccountPage> {
         actions: const [NotificationsBell()],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const AdawyLoadingView()
           // SYNC-RELOCATED (owner ruling 2026-10-06): the sync
           // status/toggle lives here now  device-level control belongs
           // in the account page, not the catalog's vertical budget.

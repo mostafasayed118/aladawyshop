@@ -102,7 +102,7 @@ class _ContactAdminSectionState extends State<ContactAdminSection> {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return const AdawyLoadingView();
     if (_error) {
       // R2 retry affordance: the failure surface carries the retry action
       // (the fetch is re-callable  same _load, fresh loading state).
