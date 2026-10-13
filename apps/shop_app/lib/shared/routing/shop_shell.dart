@@ -8,7 +8,6 @@ import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
-import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 /// SHOP-W4B6 identity gate — canonical const in shared/shop_identity.dart
 /// (leaf import, drags nothing).
@@ -85,16 +84,14 @@ class ShopShell extends StatelessWidget {
 // needed), so the same widget reads the right slots in production and in
 // non-theme test harnesses alike.
 //
-// Anatomy (handoff §8 header / app bottom-nav note): the brand mark rides
-// the start side ([ShopBrandMark] inside a dark local theme so the white
-// mark renders legibly on black); 4 icon-only
-// destinations, 18 px glyphs (§5 header-icon size) on 44 px touch slots;
-// inactive = outlined icon in `inkMuted`, active = filled icon in `ink`
-// over a 1 px underline (the website's active-nav language). The bag badge
-// speaks the §8 CountBadge language  red block, white mono 10, fully
-// round, min 18×18, offset −2 px at the top-end corner (no heart
-// destination exists in this shell, so the ink-tone heart badge has no
-// carrier here).
+// Anatomy (handoff §8 header / app bottom-nav note): 4 icon-only
+// destinations fill the Row, 18 px glyphs (§5 header-icon size) on 44 px
+// touch slots; inactive = outlined icon in `inkMuted`, active = filled
+// icon in `ink` over a 1 px underline (the website active nav language).
+// The bag badge speaks the §8 CountBadge language with red block, white
+// mono 10, fully round, min 18×18, offset -18 px at the top-end corner
+// (no heart destination exists in this shell, so the ink-tone heart badge
+// has no carrier here).
 //
 // Navigation LOGIC untouched: the SAME [shell.goBranch] closure, the SAME
 // selection haptic, the SAME Semantics/Tooltip labels per destination.
@@ -102,11 +99,6 @@ class _IdentityShellBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final List<AdawyNavDestination> destinations;
-
-  /// A dark local theme so the bundled white mark renders legibly on the
-  /// black band; hoisted so bar rebuilds (live badge) never re-allocate a
-  /// ThemeData.
-  static final ThemeData _logoTheme = ThemeData.dark();
 
   const _IdentityShellBar({
     required this.currentIndex,
@@ -132,16 +124,6 @@ class _IdentityShellBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             child: Row(
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                  child: Theme(
-                    data: _logoTheme,
-                    child: const ShopBrandMark(
-                      size: 20,
-                      variant: ShopBrandMarkVariant.onDark,
-                    ),
-                  ),
-                ),
                 for (var i = 0; i < destinations.length; i++)
                   Expanded(child: _destination(context, destinations[i], i)),
               ],
@@ -195,7 +177,7 @@ class _IdentityShellBar extends StatelessWidget {
   }
 
   /// The destination icon with the §8 CountBadge overhang (red block, white
-  /// mono 10, fully round, min 18×18, −2 px top-end offset).
+  /// mono 10, fully round, min 18×18, -18 px top-end offset clear of the icon).
   Widget _icon(
     BuildContext context,
     AdawyNavDestination destination,
@@ -214,8 +196,8 @@ class _IdentityShellBar extends StatelessWidget {
       children: [
         icon,
         PositionedDirectional(
-          top: -2,
-          end: -2,
+          top: -18,
+          end: -18,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             constraints: const BoxConstraints(
