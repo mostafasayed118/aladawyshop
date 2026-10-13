@@ -387,7 +387,6 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
         branches: [
           // Branch 0  the catalog scope: the old shell's routes VERBATIM
           // (paths unchanged for deep links).
-          //
           // SHOP-F3: flag ON → /home is the identity MARKETING home and the
           // catalog moves to /home/catalog. Flag OFF (default) → today's map
           // VERBATIM: the compile-time const eliminates the other branch
