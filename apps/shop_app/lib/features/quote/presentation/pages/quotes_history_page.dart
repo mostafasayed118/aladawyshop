@@ -116,8 +116,6 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   /// Round 9: `now` is injectable for the tests.
   final DateTime Function() _now = DateTime.now;
 
-  // B4b-1: service edges  a constructor-passed instance ALWAYS wins
-  // (test fakes), otherwise resolve via GetIt (production).
   QuoteRepositoryContract get _quoteRepo =>
       widget.quoteRepository ?? sl<QuoteRepository>();
   QuoteItemRepositoryContract get _quoteItemRepo =>
@@ -256,7 +254,6 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
               : (wholesale ? q.totalWholesale : q.totalRetail),
           wholesale: wholesale,
           tierMixed: tierMixed,
-          // Both names per item  EN queries match too.
           names: [
             for (final i in items) ...[
               ?shelf[i.productId]?.nameAr,
