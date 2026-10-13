@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -202,27 +203,19 @@ class _NotificationsList extends StatelessWidget {
   });
 
   /// Rows arrive newest-first (cache watch created_at DESC); a calendar-day
-  /// boundary opens a new group. Headers: اليوم (historyToday) / أمس /
+  /// boundary opens a new group via the shared core helper
+  /// `groupByCalendarDay` (REUSE-W4). Headers: اليوم (historyToday) / أمس /
   /// monthHeader(y, m)  the history's exact date language; createdAt is
-  /// epoch-ms (epoch-ms conversion lesson).
+  /// epoch-ms (epoch-ms conversion lesson) and the conversion stays here.
   List<_Entry> _entries(AppStrings str) {
-    final n = now();
-    final todayStart = DateTime(n.year, n.month, n.day);
-    final yesterdayStart = todayStart.subtract(const Duration(days: 1));
-    final out = <_Entry>[];
-    for (final item in items) {
-      final d = DateTime.fromMillisecondsSinceEpoch(item.createdAt);
-      final header = !d.isBefore(todayStart)
-          ? str.historyToday
-          : !d.isBefore(yesterdayStart)
-          ? str.shopNotifYesterday
-          : str.monthHeader(d.year, d.month);
-      if (out.isEmpty || out.last.header != header) {
-        out.add((header: header, row: null));
-      }
-      out.add((header: null, row: item));
-    }
-    return out;
+    return groupByCalendarDay<NotificationRow>(
+      items: items,
+      dateOf: (item) => DateTime.fromMillisecondsSinceEpoch(item.createdAt),
+      now: now(),
+      today: str.historyToday,
+      yesterday: str.shopNotifYesterday,
+      monthHeader: str.monthHeader,
+    );
   }
 
   @override

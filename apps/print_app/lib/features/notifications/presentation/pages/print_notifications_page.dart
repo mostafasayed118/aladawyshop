@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -118,28 +119,20 @@ class _NotificationsList extends StatelessWidget {
 
   /// Rows arrive newest-first (fetch ordered created_at DESC); a
   /// calendar-day boundary opens a new group. Headers: اليوم
-  /// (historyToday) / أمس (shopNotifYesterday) / monthHeader(y, m)  the
-  /// history's exact date language, copied from the shop page's grouping
-  /// helper (NOTIF 2B-3: same approach, print-local copy  never import
-  /// shop).
+  /// (historyToday) / أمس (shopNotifYesterday) / monthHeader(y, m), the
+  /// history's exact date language, now via the shared core helper
+  /// `groupByCalendarDay` (REUSE-W4 owner ruling: the NOTIF 2B-3 lock
+  /// targets app-to-app imports; a pure core helper imports no app, and
+  /// app-to-app imports stay forbidden).
   List<_Entry> _entries(AppStrings str) {
-    final n = now();
-    final todayStart = DateTime(n.year, n.month, n.day);
-    final yesterdayStart = todayStart.subtract(const Duration(days: 1));
-    final out = <_Entry>[];
-    for (final item in items) {
-      final d = item.createdAt;
-      final header = !d.isBefore(todayStart)
-          ? str.historyToday
-          : !d.isBefore(yesterdayStart)
-          ? str.shopNotifYesterday
-          : str.monthHeader(d.year, d.month);
-      if (out.isEmpty || out.last.header != header) {
-        out.add((header: header, row: null));
-      }
-      out.add((header: null, row: item));
-    }
-    return out;
+    return groupByCalendarDay<PrintNotification>(
+      items: items,
+      dateOf: (item) => item.createdAt,
+      now: now(),
+      today: str.historyToday,
+      yesterday: str.shopNotifYesterday,
+      monthHeader: str.monthHeader,
+    );
   }
 
   @override
