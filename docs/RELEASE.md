@@ -17,15 +17,16 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 
 1. Build the universal bundle for smoke:
    ```powershell
-   flutter build apk --release
+   flutter build apk --release --obfuscate --split-debug-info=build/symbols-<app>
    ```
 2. Build the shippable per-ABI set:
    ```powershell
-   flutter build apk --release --split-per-abi
+   flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols-<app>
    ```
 3. Reference sizes (pack_app phase-6 gate, `AGENTS.md`): universal 53 MB; split-per-ABI 16.2 / 18.6 / 20 MB. Split is the deliverable (universal carries 3 engine copies).
 4. Rebuild with the required dart-defines for the shippable artifact. Precedent: the animation build lacked `--dart-define=PACK_USE_REMOTE_API=true` and would have shipped the mock quote repo; the deliverable was rebuilt with the flag (split arm64 18.6 MB, verified by timestamp). Identity builds needing the new theme require `--dart-define=SHOP_IDENTITY=true`; default builds stay flag-off.
 5. Delete seed/demo rows that must not ship (precedent: `PK-2026-SEED1` deleted so the admin list starts clean).
+6. Obfuscation + symbols (standard on every release build above: `--obfuscate` raises the reverse-engineering cost of the shipped binary; it is not a substitute for backend secrets discipline). `--split-debug-info=build/symbols-<app>` (inside the gitignored `build/` tree, `<app>` = `shop`/`pack`/`group`/`print`) keeps the de-obfuscation symbols out of the APK; the `sentry_dart_plugin` auto-uploads them on release builds via the `SENTRY_AUTH_TOKEN` env var (never in git). WITHOUT the token env set, crash reports arrive obfuscated — a release cut without the token must be labeled symbol-blind. Proof/release builds must never define `SHOP_DEMO_*` (see `README.md:43-48`; not duplicated here).
 
 ## 3. PM-gated push window (pre-flight, gates, push, proof, CI list)
 

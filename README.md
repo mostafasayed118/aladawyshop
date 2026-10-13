@@ -88,7 +88,7 @@ flutter run --dart-define=PACK_USE_REMOTE_API=true
 
 ```powershell
 cd apps\pack_app
-flutter build apk --release --split-per-abi --dart-define=PACK_USE_REMOTE_API=true
+flutter build apk --release --split-per-abi --dart-define=PACK_USE_REMOTE_API=true --obfuscate --split-debug-info=build/symbols-pack
 ```
 
 Outputs in `build\app\outputs\flutter-apk\`:

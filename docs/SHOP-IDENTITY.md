@@ -26,7 +26,7 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 4. Flag ON: `ShopTheme.build(isArabic: locale.languageCode == 'ar')` wrapped in `ShopSurface.paper` (`apps/shop_app/lib/app.dart:121-132`). Build or run with:
    ```powershell
    flutter run --dart-define=SHOP_IDENTITY=true
-   flutter build apk --release --dart-define=SHOP_IDENTITY=true
+   flutter build apk --release --dart-define=SHOP_IDENTITY=true --obfuscate --split-debug-info=build/symbols-shop
    ```
 
 ## 3. Wave log (W1..F2 with commit SHAs from `git log --oneline`)
