@@ -194,7 +194,6 @@ class _ProductCardState extends State<ProductCard> {
                 // overflow (flutter_test AHEM fonts are the worst case). Badges
                 // are overlaid on the photo itself. cacheWidth: the bundled webp is
                 // 600px; a card cell never needs more than ~300 decoded px.
-                //
                 // 2026-10-06 device fix: the photo used to be a `Flexible` that
                 // split the free space 50/50 with the `Spacer` below it, so on a
                 // real device the square collapsed to a small corner photo and the
@@ -483,8 +482,7 @@ class _ProductCardState extends State<ProductCard> {
     );
   }
 
-  // ── SHOP-W4B1: website-identity branch (SHOP_IDENTITY=true only) ─────────
-  //
+  // SHOP-W4B1: website-identity branch (SHOP_IDENTITY=true only)
   // Mirror of the handoff ProductCard (aladawy-shop-flutter-handoff
   // aladawy_components.dart:197-293 + README §8) on the ShopSurface tokens:
   // square photo on surfaceRaised (BoxFit.cover), tags top-start (bestseller
@@ -496,7 +494,6 @@ class _ProductCardState extends State<ProductCard> {
   // .identityStartRule]  §7.2 "the grid itself draws a start and bottom
   // border", carried by the start-most column so interior lines never
   // double).
-  //
   // Shop-only behaviors the handoff card lacks are PRESERVED (restyle, not
   // redesign): Hero photo flight (image-only, R3), add-to-quote button
   // (feedback + haptics + motion unchanged), wholesale hint + savings lines
@@ -507,7 +504,6 @@ class _ProductCardState extends State<ProductCard> {
   // no motion (W4b contract). Text scale stays clamped (withNoTextScaling —
   // fixed-aspect cells cannot absorb scaled line stacks, same contract as
   // the flag-off card).
-  //
   // File-length note: this branch pushes the file past the 500-line cap —
   // extraction needs a new file outside this session's ownership; disclosed
   // to the PM instead of self-granting.
