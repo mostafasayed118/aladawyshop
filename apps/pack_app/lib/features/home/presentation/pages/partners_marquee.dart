@@ -152,6 +152,7 @@ class PartnerChip extends StatelessWidget {
                 imageUrl: partner.logoUrl!,
                 assetPrefixes: PackAssetPrefixes.table,
                 fit: BoxFit.contain,
+                cacheWidth: 56,
                 errorWidget: (_, _, _) => Icon(
                   Icons.storefront_rounded,
                   size: 20,
