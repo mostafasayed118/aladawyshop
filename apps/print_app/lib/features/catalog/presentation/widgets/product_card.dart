@@ -1,10 +1,12 @@
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/domain/print_models.dart';
 
-/// Grid card for the catalog. Mock phase: no product imagery yet (bundled
-/// assets are a future task, shop_app D1 path)  a theme-owned icon block
-/// stands in; text ellipsizes (AHEM wrap-starvation lesson).
+/// Grid card for the catalog. The Card/InkWell/text block is the shared
+/// [AdawyCatalogProductCard] (REUSE-W2 A6); this file owns the print media
+/// block: mock phase, no product imagery yet (bundled assets are a future
+/// task, shop_app D1 path)  a theme-owned icon block stands in.
 class ProductCard extends StatelessWidget {
   final PrintProduct product;
   final String locale;
@@ -18,53 +20,20 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Flexible icon block: wider window classes fit more columns →
-            // shorter cells  the block absorbs the squeeze so the text
-            // never overflows.
-            Flexible(
-              child: Container(
-                color: scheme.surfaceContainerHighest,
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.print_outlined,
-                  size: 40,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.name(locale),
-                    style: tt.titleSmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    product.desc(locale),
-                    style: tt.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
+    return AdawyCatalogProductCard(
+      onTap: onTap,
+      title: product.name(locale),
+      description: product.desc(locale),
+      // The shell wraps the media in a Flexible: wider window classes fit
+      // more columns -> shorter cells, the icon block absorbs the squeeze.
+      media: Container(
+        color: scheme.surfaceContainerHighest,
+        alignment: Alignment.center,
+        child: Icon(
+          Icons.print_outlined,
+          size: 40,
+          color: scheme.onSurfaceVariant,
         ),
       ),
     );
