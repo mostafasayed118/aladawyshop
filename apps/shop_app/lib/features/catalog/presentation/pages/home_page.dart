@@ -827,38 +827,44 @@ class _ShopHomePageState extends State<ShopHomePage> {
   ) {
     final str = context.str;
     final isAr = Directionality.of(context) == TextDirection.rtl;
-    final c = ShopSurface.of(context);
     return ShopSurface.brand(
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: ShopSpace.gutter(mq.size.width),
-          vertical: ShopSpace.section(mq.size.width),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(str.homeCtaHeadline, style: type.headline),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              str.homeCtaBody,
-              style: type.body.copyWith(color: c.ink),
+      // Brand slots resolve below this wrapper: the ancestor context still
+      // sees the field surface, so read them from the inner context.
+      child: Builder(
+        builder: (innerContext) {
+          final c = ShopSurface.of(innerContext);
+          return Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: ShopSpace.gutter(mq.size.width),
+              vertical: ShopSpace.section(mq.size.width),
             ),
-            const SizedBox(height: AppSpacing.xl),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                // On red the primary inverts: WHITE fill, red label (§2.2).
-                backgroundColor: c.signal,
-                foregroundColor: c.signalInk,
-                minimumSize: const Size(0, ShopSize.touchTarget),
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(str.homeCtaHeadline, style: type.headline),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  str.homeCtaBody,
+                  style: type.body.copyWith(color: c.ink),
                 ),
-              ),
-              onPressed: _openCatalog,
-              child: _ctaLabel(context, str.homeCtaButton, isAr),
+                const SizedBox(height: AppSpacing.xl),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    // On red the primary inverts: WHITE fill, red label (§2.2).
+                    backgroundColor: c.signal,
+                    foregroundColor: c.signalInk,
+                    minimumSize: const Size(0, ShopSize.touchTarget),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.zero,
+                    ),
+                  ),
+                  onPressed: _openCatalog,
+                  child: _ctaLabel(context, str.homeCtaButton, isAr),
+                ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
