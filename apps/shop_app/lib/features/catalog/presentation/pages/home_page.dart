@@ -61,8 +61,6 @@ class _ShopHomePageState extends State<ShopHomePage> {
   /// hairline)  subtracted so the hero fills full screen minus the header.
   static const double _barSlot = 57;
 
-  /// FIX-WAVE P-4: the watermark's dark wrap is theme-constant  built ONCE
-  /// instead of a fresh ThemeData.dark() on every home rebuild.
   static final ThemeData _watermarkTheme = ThemeData.dark();
 
   /// TASK 34-P5 seam: the stats, category grid, rail and marquee all read
@@ -202,7 +200,6 @@ class _ShopHomePageState extends State<ShopHomePage> {
     );
   }
 
-  // ── ① Red hero (§9-01): full screen minus header, watermark, marquee ──
   Widget _hero(
     BuildContext context,
     ShopType type,
@@ -300,13 +297,10 @@ class _ShopHomePageState extends State<ShopHomePage> {
                           style: type.eyebrow.copyWith(color: c.inkFaint),
                         ),
                       ),
-                      // The spacer pins the marquee to the hero's bottom edge
-                      // while the minHeight holds the full-screen band.
                       const Spacer(),
                     ],
                   ),
                 ),
-                // The marquee rides the hero's bottom edge, full-bleed width.
                 PositionedDirectional(
                   bottom: 0,
                   start: 0,
@@ -361,7 +355,6 @@ class _ShopHomePageState extends State<ShopHomePage> {
         ],
       );
 
-  // ── ② Black stats band (§7 stats): 53 lines · 6 categories · 24h ──
   Widget _statsBand(
     BuildContext context,
     ShopType type,
@@ -448,7 +441,6 @@ class _ShopHomePageState extends State<ShopHomePage> {
     );
   }
 
-  // ── ③ Categories (white): hairline grid from the loaded rows ──
   Widget _categoriesSection(
     BuildContext context,
     ShopType type,
@@ -554,7 +546,6 @@ class _ShopHomePageState extends State<ShopHomePage> {
     );
   }
 
-  // ── ④ Black pricing-how: 4 mono-numbered steps (§9-01 ④) ──
   Widget _pricingBand(BuildContext context, ShopType type, MediaQueryData mq) {
     final str = context.str;
     final steps = <(String, String)>[
@@ -649,7 +640,6 @@ class _ShopHomePageState extends State<ShopHomePage> {
     );
   }
 
-  // ── ⑤ Bestseller rail (white): ≤8 heroless cards + View all ──
   Widget _railSection(
     BuildContext context,
     ShopType type,
@@ -725,7 +715,6 @@ class _ShopHomePageState extends State<ShopHomePage> {
     );
   }
 
-  // ── ⑥ Trust (white): 3 points with top rules ──
   Widget _trustSection(
     BuildContext context,
     ShopType type,
@@ -819,7 +808,6 @@ class _ShopHomePageState extends State<ShopHomePage> {
     );
   }
 
-  // ── ⑦ Red closing CTA (§9-01 ⑦): Build a quote. + [Open the catalogue] ──
   Widget _closingCta(
     BuildContext context,
     ShopType type,
