@@ -36,10 +36,7 @@ class _HistoryCard extends StatelessWidget {
         // a worker carries to WhatsApp/paper without opening the receipt.
         // Fire-and-forget write (never await  see receipt copy note).
         onLongPress: () {
-          unawaited(Clipboard.setData(ClipboardData(text: r.quote.id)));
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(str.quoteIdCopied)));
+          copyToClipboard(context, r.quote.id, message: str.quoteIdCopied);
         },
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -444,10 +441,7 @@ extension on _HistoryCard {
       // CATALOG-UX round 9: long-press copies the reference id  the exact
       // flag-off handler (fire-and-forget clipboard + snackbar).
       onLongPress: () {
-        unawaited(Clipboard.setData(ClipboardData(text: r.quote.id)));
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(str.quoteIdCopied)));
+        copyToClipboard(context, r.quote.id, message: str.quoteIdCopied);
       },
       child: Column(
         children: [

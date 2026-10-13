@@ -4,10 +4,15 @@ class _AdminQuotesView extends StatelessWidget {
   const _AdminQuotesView();
 
   void _copy(BuildContext context, String value) {
-    Clipboard.setData(ClipboardData(text: value));
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(context.str.packAdminCopied)));
+    // Shared kit helper (REUSE-W1): the write is fire-and-forget (a bare
+    // Clipboard.setData could stall FakeAsync tests awaiting nothing
+    // visible), then the confirmation lands.
+    copyToClipboard(
+      context,
+      value,
+      message: context.str.packAdminCopied,
+      hideFirst: true,
+    );
   }
 
   /// TASK PACK-FILTERS: Material date-range picker (localized by the app

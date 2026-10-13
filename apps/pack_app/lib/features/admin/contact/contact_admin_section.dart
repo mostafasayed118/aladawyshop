@@ -1,7 +1,6 @@
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../presentation/admin_quote_details.dart' show formatQuoteDate;
 import 'contact_admin_repository.dart';
@@ -80,10 +79,15 @@ class _ContactAdminSectionState extends State<ContactAdminSection> {
   }
 
   void _copy(String value) {
-    Clipboard.setData(ClipboardData(text: value));
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(context.str.packAdminCopied)));
+    // Shared kit helper (REUSE-W1): the write is fire-and-forget (a bare
+    // Clipboard.setData could stall FakeAsync tests awaiting nothing
+    // visible), then the confirmation lands.
+    copyToClipboard(
+      context,
+      value,
+      message: context.str.packAdminCopied,
+      hideFirst: true,
+    );
   }
 
   void _onSelect(ContactAdminMessage m) {

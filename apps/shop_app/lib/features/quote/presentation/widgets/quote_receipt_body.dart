@@ -118,13 +118,10 @@ class _ReceiptBody extends StatelessWidget {
               tooltip: str.copyQuoteId,
               icon: const Icon(Icons.copy_rounded, size: 20),
               // B9-5 / round-9 lesson: do NOT await the clipboard  the
-              // write is fire-and-forget (and in test FakeAsync the
-              // channel reply would never arrive, stalling the snackbar).
+              // shared kit helper (REUSE-W1) is fire-and-forget, snackbar
+              // immediately.
               onPressed: () {
-                unawaited(Clipboard.setData(ClipboardData(text: quote.id)));
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(str.quoteIdCopied)));
+                copyToClipboard(context, quote.id, message: str.quoteIdCopied);
               },
             ),
           ],
@@ -363,13 +360,10 @@ extension on _ReceiptBody {
             IconButton(
               tooltip: str.copyQuoteId,
               icon: const Icon(Icons.copy_rounded, size: 20),
-              // B9-5 / round-9 lesson: do NOT await the clipboard  the
-              // write is fire-and-forget (same flag-off handler).
+              // B9-5 / round-9 lesson: do NOT await the clipboard  shared
+              // kit helper (REUSE-W1), fire-and-forget + snackbar now.
               onPressed: () {
-                unawaited(Clipboard.setData(ClipboardData(text: quote.id)));
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(str.quoteIdCopied)));
+                copyToClipboard(context, quote.id, message: str.quoteIdCopied);
               },
             ),
           ],

@@ -1,9 +1,6 @@
-import 'dart:async';
-
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/print_admin_auth.dart';
@@ -47,12 +44,15 @@ class _PrintAdminQuotesView extends StatelessWidget {
   const _PrintAdminQuotesView();
 
   void _copy(BuildContext context, String value) {
-    // Fire-and-forget  awaiting the channel in a snackbar flow stalls
-    // tests (CATALOG-UX round 9 lesson); the confirmation lands now.
-    unawaited(Clipboard.setData(ClipboardData(text: value)));
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(context.str.printAdminCopied)));
+    // Shared kit helper (REUSE-W1): fire-and-forget write  awaiting the
+    // channel in a snackbar flow stalls tests (CATALOG-UX round 9 lesson);
+    // the confirmation lands now.
+    copyToClipboard(
+      context,
+      value,
+      message: context.str.printAdminCopied,
+      hideFirst: true,
+    );
   }
 
   /// Structural decision (sheet vs panel vs table) is a WINDOW decision;
