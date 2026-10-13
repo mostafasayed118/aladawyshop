@@ -1,4 +1,3 @@
-import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -10,12 +9,9 @@ import '../cubit/catalog_cubit.dart';
 import '../widgets/product_card.dart';
 
 /// Catalog tab  the 12-product catalogue with category chips + search,
-/// mirroring the pack_app catalog structure.
-///
-/// Responsive (approved standard, §4.7):
-/// mobile    search + chips inline, grid 2 columns
-/// tablet    filters in an endDrawer (AppBar tune button), grid 3 columns
-/// desktop   permanent sidebar filters + grid 4 columns
+/// mirroring the pack_app catalog structure. The page body is the shared
+/// [AdawyCatalogPageShell] (REUSE-W2 A4); this file owns the bloc wiring
+/// and the print product card.
 class CatalogPage extends StatelessWidget {
   const CatalogPage({super.key});
 
@@ -34,146 +30,39 @@ class _CatalogView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    // Structural decision (drawer vs sidebar) is a WINDOW decision  the
-    // grid itself re-resolves from its local width below. The shell owns
-    // the sidebar/drawer placements; the inline filters ride the content
-    // on every non-desktop window (pack lift, tree-identical).
-    final window = AppBreakpoints.windowOf(MediaQuery.sizeOf(context).width);
-    final desktop = window == WindowSize.desktop;
-    return AdawyCatalogShell(
-      appBar: AdawyAppBar(title: str.printNavCatalog),
-      filters: (_) => const _FiltersPanel(inPanel: true),
-      content: desktop
-          ? const _ResultsGrid()
-          : const Column(
-              children: [
-                _FiltersPanel(inPanel: false),
-                Expanded(child: _ResultsGrid()),
-              ],
-            ),
-      tuneTooltip: str.printFilters,
-    );
-  }
-}
-
-/// Search field + category chips  shared by the inline (mobile), drawer
-/// (tablet) and sidebar (desktop) placements.
-/// Search keystrokes are debounced 250ms (pack TASK 34-P3 pattern)  the
-/// field updates live; the cubit filter fires once after typing settles.
-class _FiltersPanel extends StatefulWidget {
-  final bool inPanel;
-  const _FiltersPanel({required this.inPanel});
-
-  @override
-  State<_FiltersPanel> createState() => _FiltersPanelState();
-}
-
-class _FiltersPanelState extends State<_FiltersPanel> {
-  final _searchDebounce = Debouncer();
-
-  void _onSearchChanged(String q) {
-    _searchDebounce.run(() => context.read<PrintCatalogCubit>().search(q));
-  }
-
-  @override
-  void dispose() {
-    _searchDebounce.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final str = context.str;
-    final padding = widget.inPanel
-        ? const EdgeInsets.all(16)
-        : const EdgeInsets.fromLTRB(16, 12, 16, 4);
-    return Padding(
-      padding: padding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            onChanged: _onSearchChanged,
-            decoration: InputDecoration(
-              hintText: str.printSearchHint,
-              prefixIcon: const Icon(Icons.search_rounded),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(
-              top: widget.inPanel ? 12 : 10,
-              bottom: widget.inPanel ? 0 : 4,
-            ),
-            child: BlocBuilder<PrintCatalogCubit, PrintCatalogState>(
-              buildWhen: (a, b) => a.category != b.category,
-              builder: (_, state) => Wrap(
-                spacing: 8,
-                children: [
-                  for (final entry in {
-                    null: str.all,
-                    PrintCategory.offset: str.printCatOffset,
-                    PrintCategory.digital: str.printCatDigital,
-                    PrintCategory.signage: str.printCatSignage,
-                  }.entries)
-                    FilterChip(
-                      selected: state.category == entry.key,
-                      label: Text(entry.value),
-                      showCheckmark: false,
-                      onSelected: (_) =>
-                          context.read<PrintCatalogCubit>().filterBy(entry.key),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Product grid: 2 / 3 / 4 columns stretching with the LOCAL width (on
-/// desktop the sidebar already took its share  the grid responds to the
-/// space it actually gets).
-class _ResultsGrid extends StatelessWidget {
-  const _ResultsGrid();
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).languageCode;
     return BlocBuilder<PrintCatalogCubit, PrintCatalogState>(
       builder: (context, state) {
-        if (state.results.isEmpty) {
+        return AdawyCatalogPageShell<PrintProduct, PrintCategory>(
+          appBar: AdawyAppBar(title: str.printNavCatalog),
+          tuneTooltip: str.printFilters,
+          searchHint: str.printSearchHint,
+          chips: {
+            null: str.all,
+            PrintCategory.offset: str.printCatOffset,
+            PrintCategory.digital: str.printCatDigital,
+            PrintCategory.signage: str.printCatSignage,
+          },
+          selectedCategory: state.category,
+          results: state.results,
           // R2 empty state: shared-kit adoption mirroring pack  the
           // noResults copy stays caller-owned (print getter); the CTA
           // clears the active search/category filters.
-          return AdawyEmptyState(
-            title: context.str.printNoResults,
-            icon: Icons.search_off_rounded,
-            actionLabel: context.str.commonEmptyCta,
-            onAction: () => context.read<PrintCatalogCubit>().reset(),
-          );
-        }
-        return LayoutBuilder(
-          builder: (context, constraints) => GridView.builder(
-            padding: const EdgeInsets.all(16),
-            gridDelegate: adawyGridDelegate(
-              constraints.maxWidth,
-              mobileColumns: 2,
-              tabletColumns: 3,
-              desktopColumns: 4,
-              childAspectRatio: 0.78,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-            ),
-            itemCount: state.results.length,
-            itemBuilder: (_, i) => ProductCard(
-              product: state.results[i],
+          emptyTitle: str.printNoResults,
+          emptyActionLabel: str.commonEmptyCta,
+          onSearch: (q) => context.read<PrintCatalogCubit>().search(q),
+          onCategorySelected: (category) =>
+              context.read<PrintCatalogCubit>().filterBy(category),
+          onClear: () => context.read<PrintCatalogCubit>().reset(),
+          itemBuilder: (itemContext, product) {
+            final locale =
+                Localizations.localeOf(itemContext).languageCode;
+            return ProductCard(
+              product: product,
               locale: locale,
-              onTap: () => context.push('/catalog/${state.results[i].slug}'),
-            ),
-          ),
+              onTap: () =>
+                  itemContext.push('/catalog/${product.slug}'),
+            );
+          },
         );
       },
     );
