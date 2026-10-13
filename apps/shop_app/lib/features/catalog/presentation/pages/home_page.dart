@@ -211,110 +211,116 @@ class _ShopHomePageState extends State<ShopHomePage> {
     List<Product> marqueeProducts,
   ) {
     final str = context.str;
-    final c = ShopSurface.of(context);
     return ShopSurface.brand(
       // The ListView hands children unbounded height  IntrinsicHeight is
       // what lets the Spacer resolve: the hero lays out at exactly
       // max(minHeight, content), so the marquee pins to the band's bottom
       // edge when the copy is shorter than the viewport.
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: mq.size.height -
-              mq.padding.top -
-              ShopSpace.headerHeight -
-              _barSlot -
-              mq.padding.bottom,
-        ),
-        child: IntrinsicHeight(
-          child: Stack(
-          children: [
-            _watermark(context, mq.size.width),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                ShopSpace.gutter(mq.size.width),
-                ShopSpace.section(mq.size.width),
-                ShopSpace.gutter(mq.size.width),
-                0,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isAr ? str.homeEyebrow : str.homeEyebrow.toUpperCase(),
-                    style: type.eyebrow.copyWith(color: c.inkFaint),
+      // Brand slots resolve below this wrapper: the ancestor context still
+      // sees the field surface, so read them from the inner context.
+      child: Builder(
+        builder: (innerContext) {
+          final c = ShopSurface.of(innerContext);
+          return ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: mq.size.height -
+                  mq.padding.top -
+                  ShopSpace.headerHeight -
+                  _barSlot -
+                  mq.padding.bottom,
+            ),
+            child: IntrinsicHeight(
+              child: Stack(
+              children: [
+                _watermark(context, mq.size.width),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    ShopSpace.gutter(mq.size.width),
+                    ShopSpace.section(mq.size.width),
+                    ShopSpace.gutter(mq.size.width),
+                    0,
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(str.homeHeadline, style: type.display),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    str.homeLead,
-                    style: type.body.copyWith(color: c.ink),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  // §8: on red the primary inverts  WHITE fill, red label.
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: c.signal,
-                          foregroundColor: c.signalInk,
-                          minimumSize: const Size(0, ShopSize.touchTarget),
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.zero,
-                          ),
-                        ),
-                        onPressed: _openCatalog,
-                        child: _ctaLabel(context, str.homeBrowseCta, isAr),
+                      Text(
+                        isAr ? str.homeEyebrow : str.homeEyebrow.toUpperCase(),
+                        style: type.eyebrow.copyWith(color: c.inkFaint),
                       ),
-                      OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: c.ink,
-                          backgroundColor: Colors.transparent,
-                          side: BorderSide(color: c.lineControl),
-                          minimumSize: const Size(0, ShopSize.touchTarget),
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.zero,
-                          ),
-                        ),
-                        onPressed: () {
-                          final box = _pricingKey.currentContext;
-                          if (box == null) return;
-                          Scrollable.ensureVisible(box);
-                        },
-                        child: Text(str.homePricingCta),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(str.homeHeadline, style: type.display),
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(
+                        str.homeLead,
+                        style: type.body.copyWith(color: c.ink),
                       ),
+                      const SizedBox(height: AppSpacing.xl),
+                      // §8: on red the primary inverts  WHITE fill, red label.
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: [
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: c.signal,
+                              foregroundColor: c.signalInk,
+                              minimumSize: const Size(0, ShopSize.touchTarget),
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.zero,
+                              ),
+                            ),
+                            onPressed: _openCatalog,
+                            child: _ctaLabel(context, str.homeBrowseCta, isAr),
+                          ),
+                          OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: c.ink,
+                              backgroundColor: Colors.transparent,
+                              side: BorderSide(color: c.lineControl),
+                              minimumSize: const Size(0, ShopSize.touchTarget),
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.zero,
+                              ),
+                            ),
+                            onPressed: () {
+                              final box = _pricingKey.currentContext;
+                              if (box == null) return;
+                              Scrollable.ensureVisible(box);
+                            },
+                            child: Text(str.homePricingCta),
+                          ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.xl,
+                        ),
+                        child: Text(
+                          isAr ? str.homeScroll : str.homeScroll.toUpperCase(),
+                          style: type.eyebrow.copyWith(color: c.inkFaint),
+                        ),
+                      ),
+                      // The spacer pins the marquee to the hero's bottom edge
+                      // while the minHeight holds the full-screen band.
+                      const Spacer(),
                     ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.xl,
-                    ),
-                    child: Text(
-                      isAr ? str.homeScroll : str.homeScroll.toUpperCase(),
-                      style: type.eyebrow.copyWith(color: c.inkFaint),
-                    ),
+                ),
+                // The marquee rides the hero's bottom edge, full-bleed width.
+                PositionedDirectional(
+                  bottom: 0,
+                  start: 0,
+                  end: 0,
+                  child: _HeroMarquee(
+                    products: marqueeProducts,
+                    pageScroll: _pageScroll,
                   ),
-                  // The spacer pins the marquee to the hero's bottom edge
-                  // while the minHeight holds the full-screen band.
-                  const Spacer(),
+                ),
                 ],
               ),
             ),
-            // The marquee rides the hero's bottom edge, full-bleed width.
-            PositionedDirectional(
-              bottom: 0,
-              start: 0,
-              end: 0,
-              child: _HeroMarquee(
-                products: marqueeProducts,
-                pageScroll: _pageScroll,
-              ),
-            ),
-            ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }
