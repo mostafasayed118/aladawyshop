@@ -210,7 +210,6 @@ class _AccountPageState extends State<AccountPage> {
             ),
           ),
         );
-        // A fresh credential should appear in "my passkeys" too.
         unawaited(_refreshAccount());
       },
     );
@@ -445,17 +444,7 @@ class _AccountPageState extends State<AccountPage> {
     );
   }
 
-  // ── SHOP-W4B6: website-identity account hub (SHOP_IDENTITY=true only) ────
-  // Handoff §9-16 + §8: a paper dashboard  square 1 px-line avatar tile,
-  // display-family name with the muted email line and the spec-list
-  // member-since row (label 13 muted · value mono 13, 1 px bottom rules),
-  // then full-width 44 px action rows (1 px bottom rule, inkMuted icon,
-  // direction-aware chevron) and the §8 empty-state anatomy for the
-  // signed-out posture (64 px bordered square + 24 px inkFaint icon +
-  // headline + large button). Every callback/condition/visibility gate is
-  // the flag-off one verbatim  pixels only; sign-out stays under the sync
-  // banner (same order).
-  //
+  // SHOP-W4B6: website-identity hub.
   // MISSING LABELS (frozen l10n): the §8 empty-state "muted sentence" has no
   // shop-appropriate getter (groupAuthSignedOutBody speaks to the group
   // chat)  skipped; headline + CTA reuse loginTitle/loginCta.
