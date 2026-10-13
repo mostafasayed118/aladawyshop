@@ -248,7 +248,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     str.homeLead,
-                    style: type.body.copyWith(color: c.inkMuted),
+                    style: type.body.copyWith(color: c.ink),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   // §8: on red the primary inverts  WHITE fill, red label.
@@ -835,7 +835,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
             const SizedBox(height: AppSpacing.md),
             Text(
               str.homeCtaBody,
-              style: type.body.copyWith(color: c.inkMuted),
+              style: type.body.copyWith(color: c.ink),
             ),
             const SizedBox(height: AppSpacing.xl),
             FilledButton(
