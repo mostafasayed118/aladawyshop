@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, honeypotFilled, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
+import { isValidEmail, isValidPhone } from "../_shared/validate.ts";
 
 // print-quote: guest quote submissions from the Al Adawy Print wizard
 // (PRINT-BACKEND wave C). Structural mirror of pack-quote with print's
@@ -49,9 +50,10 @@ Deno.serve(async (req: Request) => {
   const phone = str(body.phone, 32);
 
   // Mirror the client-side PrintQuoteState.canProceed contact rules exactly.
+  // Server is the strict floor; clients catch up opportunistically.
   if (!firstName || !lastName) return json(cors, { error: "missing_name" }, 422);
-  if (!email.includes("@")) return json(cors, { error: "invalid_email" }, 422);
-  if (phone.trim().length < 6) {
+  if (!isValidEmail(email)) return json(cors, { error: "invalid_email" }, 422);
+  if (!isValidPhone(phone)) {
     return json(cors, { error: "invalid_phone" }, 422);
   }
 

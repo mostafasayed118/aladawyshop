@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, honeypotFilled, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
+import { isValidEmail, isValidPhone } from "../_shared/validate.ts";
 
 // pack-contact: guest contact-form submissions from the pack_app contact
 // screen (TASK PACK-BACKEND-2). Repeats the pack-quote pattern: the gateway
@@ -43,9 +44,10 @@ Deno.serve(async (req: Request) => {
   const message = str(body.message, 2000);
 
   // Mirror ContactState.canSubmit (contact_cubit.dart) — mock parity.
+  // Server is the strict floor; clients catch up opportunistically.
   if (!name) return json(cors, { error: "missing_name" }, 422);
-  if (!email.includes("@")) return json(cors, { error: "invalid_email" }, 422);
-  if (phone.length < 6) return json(cors, { error: "invalid_phone" }, 422);
+  if (!isValidEmail(email)) return json(cors, { error: "invalid_email" }, 422);
+  if (!isValidPhone(phone)) return json(cors, { error: "invalid_phone" }, 422);
 
   const supabase = serviceRoleClient();
 

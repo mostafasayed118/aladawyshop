@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, honeypotFilled, json, readJsonObject, serviceRoleClient, str } from "../_shared/http.ts";
+import { isValidEmail, isValidPhone } from "../_shared/validate.ts";
 
 // pack-quote: guest quote submissions from the Al Adawy Pack bag builder.
 // Gateway (verify_jwt=true) requires a valid JWT — the app sends its
@@ -17,8 +18,7 @@ import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, honeypo
 // Flutter builder; unifying them into ONE `packQuoteColumns`-style source
 // shared by Dart + TS is tracked separately.
 
-const isValidEmail = (e: string) =>
-  e.length >= 3 && e.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+// shared strict validators live in ../_shared/validate.ts (W3a).
 
 Deno.serve(async (req: Request) => {
   const guarded = await guardPost(req, {
@@ -43,9 +43,10 @@ Deno.serve(async (req: Request) => {
   const phone = str(body.phone, 32);
 
   // Mirror the client-side BagBuilderState.canProceed rules.
+  // Server is the strict floor; clients catch up opportunistically.
   if (!firstName || !lastName) return json(cors, { error: "missing_name" }, 422);
   if (!isValidEmail(email)) return json(cors, { error: "invalid_email" }, 422);
-  if (phone.replace(/\D/g, "").length < 6) {
+  if (!isValidPhone(phone)) {
     return json(cors, { error: "invalid_phone" }, 422);
   }
 
