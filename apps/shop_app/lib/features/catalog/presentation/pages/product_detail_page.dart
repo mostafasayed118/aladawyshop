@@ -14,7 +14,7 @@ import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/theme/shop_identity_type.dart';
-import 'package:shop_app/features/quote/domain/quote_tier.dart';
+import 'package:shop_app/shared/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';

@@ -13,7 +13,7 @@ import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart'
 import 'package:shop_app/features/catalog/presentation/cubit/voice_search_cubit.dart';
 import 'package:shop_app/features/catalog/services/voice_search_recognizer.dart';
 import 'package:shop_app/features/notifications/presentation/widgets/notifications_bell.dart';
-import 'package:shop_app/features/quote/domain/quote_tier.dart';
+import 'package:shop_app/shared/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/most_ordered.dart';
 import 'package:shop_app/features/quote/services/most_ordered_query.dart';
