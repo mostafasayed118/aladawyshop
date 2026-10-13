@@ -200,13 +200,12 @@ void main() {
       find.byWidgetPredicate((w) => w is Text && w.textSpan != null),
       findsNothing,
     );
-    // Two Switches on screen (wholesale + banner connectivity): the wholesale
-    // one is the only OFF switch here (banner starts online).
-    final wholesaleSwitch = find.byWidgetPredicate(
-      (w) => w is Switch && w.value == false,
-    );
-    expect(wholesaleSwitch, findsOneWidget);
-    await t.tap(wholesaleSwitch);
+    // Tier is a segmented control (retail | wholesale, same contract):
+    // retail starts selected; tapping the wholesale half flips the tier.
+    // (The remaining Switch on screen is the banner connectivity one.)
+    final wholesaleHalf = find.text(const AppStrings('ar').wholesale);
+    expect(wholesaleHalf, findsOneWidget);
+    await t.tap(wholesaleHalf);
     await t.pumpAndSettle();
     expect(find.text('242'), findsOneWidget);
     // CATALOG-UX round 2: wholesale mode speaks in SAVINGS  (245-242)/245
@@ -583,15 +582,13 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('سعر الجملة: 242 ج.م'), findsOneWidget);
 
-      // Wholesale mode FIRST  the switch sits at the top of the page;
-      // toggling AFTER the add-scroll below would leave it off-screen and
-      // the tap would silently no-op. The main price IS the wholesale
-      // price  the hint would be noise, so it disappears.
-      final wholesaleSwitch = find.byWidgetPredicate(
-        (w) => w is Switch && w.value == false,
-      );
-      expect(wholesaleSwitch, findsOneWidget);
-      await t.tap(wholesaleSwitch);
+      // Wholesale mode FIRST — the segmented tier sits at the top of the
+      // page; toggling AFTER the add-scroll below would leave it off-screen
+      // and the tap would silently no-op. The main price IS the wholesale
+      // price — the hint would be noise, so it disappears.
+      final wholesaleHalf = find.text(const AppStrings('ar').wholesale);
+      expect(wholesaleHalf, findsOneWidget);
+      await t.tap(wholesaleHalf);
       await t.pumpAndSettle();
       expect(find.text('سعر الجملة: 242 ج.م'), findsNothing);
       expect(find.text('242'), findsOneWidget);
