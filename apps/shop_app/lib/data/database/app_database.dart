@@ -150,7 +150,6 @@ int get schemaVersion => 17;
         await m.createTable(products);
         await m.createTable(quotes);
         await m.createTable(quoteItems);
-        // SHOP-DBINDEX: v1 devices upgrading here create the tables fresh —
         // the indexes must ride along (same createTable gap as onCreate).
         await m.createIndex(productsCompanyIdx);
         await m.createIndex(quotesCompanyIdx);
