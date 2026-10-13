@@ -11,7 +11,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final TextEditingController _businessCtrl = TextEditingController();
   final TextEditingController _notesCtrl = TextEditingController();
 
-  /// Every entry controller  dispose/clear loops iterate this one list.
   List<TextEditingController> get _ctrls => [
     _nameCtrl,
     _mobileCtrl,
@@ -28,7 +27,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
   /// controller refs only (the controllers own disposal).
   late final Listenable _fieldsListenable = Listenable.merge(_ctrls);
 
-  /// Governorate index into [kEgyptGovernorates]  null = not picked yet.
   int? _govIndex;
 
   /// Quote-request is the default (ordering IS a quote).
@@ -73,8 +71,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
   // ── §8 validation (inline errorText; the CTA is disabled until valid) ──
 
-  /// A typed-but-invalid value shows its inline error at once; an EMPTY
-  /// required field stays quiet (the disabled CTA is the signal).
   String? get _nameError {
     final n = _nameCtrl.text.trim();
     if (n.isEmpty) return null;
@@ -91,8 +87,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
         : context.str.checkoutInvalidMobile;
   }
 
-  /// Optional email: empty passes, a typed value must match the house
-  /// mailbox shape (else the CTA stays disabled + inline error shows).
   String? get _emailError {
     final v = _emailCtrl.text.trim();
     if (v.isEmpty) return null;
