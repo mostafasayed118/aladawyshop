@@ -97,7 +97,6 @@ class CartCubit extends Cubit<CartState> {
     if (i < 0) {
       lines.add(CartLine(product: p, qty: 1, tier: tier));
     } else {
-      // T2a: a qty bump keeps the line's note (same line, more units).
       lines[i] = CartLine(
         product: p,
         qty: lines[i].qty + 1,
@@ -150,7 +149,6 @@ class CartCubit extends Cubit<CartState> {
         lines: state.lines
             .map(
               (l) => l.product.code == code
-                  // T2a: qty edits keep the line's note.
                   ? CartLine(
                       product: l.product,
                       qty: qty,
@@ -338,7 +336,6 @@ class CartCubit extends Cubit<CartState> {
         final p = shelf[r.code];
         if (p == null) continue; // unknown code  pruned silently (PM P2)
         kept.add(r);
-        // T2b: the draft row carries the note back into the line.
         // E4-PERLINE: the draft tier string parses back (unknown/NULL ->
         // null  the line falls back to the strategy, legacy behavior).
         lines.add(
@@ -388,8 +385,6 @@ class CartCubit extends Cubit<CartState> {
       unawaited(
         drafts
             .replaceAll([
-              // T2b: the note rides with (code, qty)  full-cart save, same shape.
-              // E4-PERLINE: the line's stamp rides as its wire string.
               for (final l in state.lines)
                 (
                   code: l.product.code,
