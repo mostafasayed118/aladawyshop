@@ -1,5 +1,4 @@
-import 'dart:async';
-
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -85,8 +84,8 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
 
   // TASK 34-P3: the keystroke lands in the field immediately (the clear
   // suffix listens to the controller), but the CUBIT filter waits 250ms so
-  // fast typing filters once, not per character.
-  Timer? _searchDebounce;
+  // fast typing filters once, not per character (REUSE-W1: shared Debouncer).
+  final _searchDebounce = Debouncer();
 
   // CATALOG-UX round 3: owned controller for the shelf  a filter change
   // (category/sort/query) jumps back to the top so the user sees the new
@@ -94,9 +93,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
   final _scrollController = ScrollController();
 
   void _onSearchChanged(String q) {
-    _searchDebounce?.cancel();
-    _searchDebounce = Timer(
-      const Duration(milliseconds: 250),
+    _searchDebounce.run(
       // CATALOG-UX round 7: the COMMITTED query joins the recent-searches
       // chips (cubit + store captured before the awaits).
       () async {
@@ -143,8 +140,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
   /// Clear actions bypass the debounce: the user asked for a clean slate —
   /// cancel the pending keystroke and clear now.
   void _clearSearch() {
-    _searchDebounce?.cancel();
-    _searchDebounce = null;
+    _searchDebounce.cancel();
     _searchController.clear();
     context.read<CatalogCubit>().search('');
   }
@@ -156,7 +152,7 @@ class _ShopCatalogPageState extends State<ShopCatalogPage> {
 
   @override
   void dispose() {
-    _searchDebounce?.cancel();
+    _searchDebounce.dispose();
     _searchController.dispose();
     _scrollController.dispose();
     super.dispose();

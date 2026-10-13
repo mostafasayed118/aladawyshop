@@ -44,3 +44,4 @@ export 'src/notifications/notifications_transport.dart';
 // frozen  zero test edits). The app shims re-export these from src/ paths.
 export 'src/notifications/notifications_cache_sink.dart';
 export 'src/admin/admin_quotes_repository.dart';
+export 'src/util/debouncer.dart';

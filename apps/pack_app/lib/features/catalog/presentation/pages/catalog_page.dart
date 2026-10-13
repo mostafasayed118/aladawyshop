@@ -1,5 +1,4 @@
-import 'dart:async';
-
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -71,19 +70,15 @@ class _FiltersPanel extends StatefulWidget {
 }
 
 class _FiltersPanelState extends State<_FiltersPanel> {
-  Timer? _searchDebounce;
+  final _searchDebounce = Debouncer();
 
   void _onSearchChanged(String q) {
-    _searchDebounce?.cancel();
-    _searchDebounce = Timer(
-      const Duration(milliseconds: 250),
-      () => context.read<CatalogCubit>().search(q),
-    );
+    _searchDebounce.run(() => context.read<CatalogCubit>().search(q));
   }
 
   @override
   void dispose() {
-    _searchDebounce?.cancel();
+    _searchDebounce.dispose();
     super.dispose();
   }
 

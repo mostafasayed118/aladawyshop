@@ -103,8 +103,8 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
 
   // B11-9: the keystroke lands in the field immediately, the FILTER waits
   // 250ms (same shape as the catalog shelf  TASK 34-P3) so fast typing
-  // re-filters once, not per character.
-  Timer? _searchDebounce;
+  // re-filters once, not per character (REUSE-W1: shared Debouncer).
+  final _searchDebounce = Debouncer();
 
   /// CATALOG-UX round 6: null = show all statuses.
   QuoteSyncState? _statusFilter;
@@ -127,7 +127,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
 
   @override
   void dispose() {
-    _searchDebounce?.cancel();
+    _searchDebounce.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -135,8 +135,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   /// B11-9: debounced filter commit (catalog precedent). The clear suffix
   /// bypasses the debounce  the user asked for a clean slate.
   void _onSearchChanged(String v) {
-    _searchDebounce?.cancel();
-    _searchDebounce = Timer(const Duration(milliseconds: 250), () {
+    _searchDebounce.run(() {
       if (mounted) setState(() => _query = v);
     });
   }
@@ -452,7 +451,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
                 queryEmpty: _query.isEmpty,
                 onSearchChanged: _onSearchChanged,
                 onClearSearch: () {
-                  _searchDebounce?.cancel();
+                  _searchDebounce.cancel();
                   _searchController.clear();
                   setState(() => _query = '');
                 },
