@@ -718,8 +718,7 @@ class _QuotePageState extends State<QuotePage> {
     );
   }
 
-  // ── SHOP-W4B3: website-identity quote line (SHOP_IDENTITY=true only) ──────
-  //
+  // SHOP-W4B3: website-identity quote line (SHOP_IDENTITY=true only)
   // Mirror of the handoff README §8 "Quote line" anatomy on the ShopSurface
   // tokens: 80×80 image (1 px line fence, surfaceRaised fallback) · name
   // (14/600) + "Code <code>" (mono 11, inkFaint) · remove `x` at the end ·
@@ -728,18 +727,15 @@ class _QuotePageState extends State<QuotePage> {
   // currency, with the unit price "30 / pack" in mono 10 below) · 20 px
   // vertical padding · 1 px bottom rule. Every money/qty figure routes
   // through W2's formatMoney (LATIN digits  the §3.1/§12.3 verdict).
-  //
   // Behavior is UNTOUCHED  pixels only: the same page-owned controller/
   // focus seeding runs above, the callbacks are the SAME closures (setQty,
   // _removeLineWithUndo, _toggleNote, setNote), the floor hint keeps the
   // exact flag-off expression, and the note section below is the flag-off
   // code verbatim (ambient styling  not part of the handoff anatomy).
-  //
   // The per-line tier/option tags are DESCRIPTIVE: the cart carries one
   // cart-wide tier and no per-line option selection yet (W4B2 precedent —
   // cart option wiring = later wave); the tags render the line's tier and
   // the product's W3-DATA option labels.
-  //
   // MISSING LABELS (frozen l10n): none  tags reuse str.wholesale/str.retail;
   // option labels are options_json data.
   Widget _identityLine(
@@ -1034,7 +1030,7 @@ class _QuotePageState extends State<QuotePage> {
   );
 }
 
-// ── SHOP-W4B3: identity helpers (SHOP_IDENTITY=true only) ──────────────────
+// SHOP-W4B3: identity helpers (SHOP_IDENTITY=true only)
 
 /// SHOP-W4B3 identity text styles (mono = tabular LATIN digits; the body
 /// family swaps with the language)  all reading the surface ink roles.
