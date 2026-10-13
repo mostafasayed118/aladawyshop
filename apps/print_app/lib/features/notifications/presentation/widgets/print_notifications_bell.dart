@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -8,8 +9,8 @@ import 'package:go_router/go_router.dart';
 import '../cubit/print_notifications_cubit.dart';
 
 /// NOTIF 2B-3: the app-bar notifications bell  the shop bell's exact
-/// badge language (scheme.error pill, 99+ cap, PositionedDirectional over
-/// a Stack  mirrored locally; NO kit edits), scoped to the print host.
+/// badge language, now via the shared kit [AdawyNavBadge] (REUSE-W1
+/// adoption), scoped to the print host.
 /// The bell shows ONLY the count badge; tap pushes the top-level
 /// /notifications center. Tooltip = printNotifications.
 ///
@@ -51,7 +52,10 @@ class _PrintNotificationsBellState extends State<PrintNotificationsBell> {
           tooltip: str.printNotifications,
           onPressed: () => context.push('/notifications'),
           icon: unread > 0
-              ? _UnreadBellBadge(count: unread)
+              ? AdawyNavBadge(
+                  icon: const Icon(Icons.notifications_rounded),
+                  count: unread,
+                )
               : const Icon(Icons.notifications_none_rounded),
         );
       },
@@ -59,45 +63,3 @@ class _PrintNotificationsBellState extends State<PrintNotificationsBell> {
   }
 }
 
-/// The nav badge's pill language, mirrored locally from shop's bell
-/// (adawy_bottom_nav.dart `_icon` badge branch): scheme.error rounded
-/// pill, onError 9px w700 text, 99+ saturation, direction-aware end
-/// overhang that never shifts the icon. Theme-only colors (HARD RULE 2).
-class _UnreadBellBadge extends StatelessWidget {
-  final int count;
-
-  const _UnreadBellBadge({required this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        const Icon(Icons.notifications_rounded),
-        PositionedDirectional(
-          top: -6,
-          end: -8,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-            constraints: const BoxConstraints(minWidth: 14, minHeight: 12),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: scheme.error,
-              borderRadius: BorderRadius.circular(7),
-            ),
-            child: Text(
-              count > 99 ? '99+' : '$count',
-              style: TextStyle(
-                color: scheme.onError,
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
-                height: 1,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}

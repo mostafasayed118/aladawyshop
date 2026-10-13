@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../src/haptics/adawy_haptics.dart';
 
+import 'adawy_nav_badge.dart';
+
 /// Glass Morph bottom navigation (NAV campaign N1).
 ///
 /// Adopted design: a full-width translucent bar (surface alpha 0.85 over a
@@ -214,34 +216,7 @@ class AdawyBottomNav extends StatelessWidget {
     );
     final count = destination.badge;
     if (count == null || count <= 0) return icon;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        icon,
-        PositionedDirectional(
-          top: -6,
-          end: -8,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-            constraints: const BoxConstraints(minWidth: 14, minHeight: 12),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: scheme.error,
-              borderRadius: BorderRadius.circular(7),
-            ),
-            child: Text(
-              count > 99 ? '99+' : '$count',
-              style: TextStyle(
-                color: scheme.onError,
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
-                height: 1,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
+    return AdawyNavBadge(icon: icon, count: count);
   }
 }
 
