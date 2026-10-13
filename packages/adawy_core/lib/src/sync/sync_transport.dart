@@ -26,8 +26,7 @@ class PushFailure extends PushOutcome {
   const PushFailure({required this.message, required this.retryable});
 }
 
-// ── Batch push contract (TASK 28; TASK 27 decisions) ─────────────────────
-//
+// Batch push contract (TASK 28; TASK 27 decisions)
 // Per-row autonomy (TASK 27 §3): a valid array envelope ALWAYS answers
 // HTTP 200 with one verdict per row  sibling rows never pay for a bad one.
 // Batch-level verdicts stay reserved for request-level problems.
@@ -225,7 +224,7 @@ class DioSyncTransport extends SyncTransport {
     }
   }
 
-  // ── Batch wire impl (TASK 31; server v11 contract, proven TASK 30) ───────
+  // Batch wire impl (TASK 31; server v11 contract, proven TASK 30)
 
   /// Row-verdict error prefixes the server classifies as FINAL  the exact
   /// mirror of the v16 `FINAL_ROW_ERROR` regex in `push_outbox_batch`.
