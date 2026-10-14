@@ -147,6 +147,21 @@ GoRouter buildGroupRouter({bool onboardingPending = false}) => GoRouter(
       path: '/auth/signup',
       pageBuilder: (_, state) => pushTransition(state, const GroupSignupPage()),
     ),
+    // PRIVACY-1: the shared privacy policy (draft copy)  pushed FULL-SCREEN
+    // over the shell. Contact values mirror the bundled site content
+    // (assets/content/group_content.json "contact"  sourced from
+    // adawygroup.com/en/contact); the JSON stays the site-data source.
+    GoRoute(
+      path: '/privacy',
+      pageBuilder: (_, state) => pushTransition(
+        state,
+        const PrivacyPage(
+          companyName: 'Adawy Group',
+          contactEmail: 'info@adawygroup.com',
+          phone: '+20 100 000 2091',
+        ),
+      ),
+    ),
   ],
   // TASK 34-S8 shape (shop/pack): unknown routes used to land on a bare
   // '404'  localized guidance with a way home now (shared AdawyNotFoundView).

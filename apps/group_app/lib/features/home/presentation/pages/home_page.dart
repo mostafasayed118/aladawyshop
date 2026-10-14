@@ -3,6 +3,7 @@ import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../shared/content/group_content_models.dart';
 import '../../../../shared/widgets/async_status_view.dart';
@@ -175,6 +176,18 @@ class _HomeBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
+        // PRIVACY-1: discreet entry to the shared privacy policy (the
+        // group's about/settings equivalent is this home contact area).
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: TextButton(
+            onPressed: () => context.push('/privacy'),
+            child: Text(
+              str.privacyTitle,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        ),
         ContactFooter(contact: content.contact),
       ],
     );

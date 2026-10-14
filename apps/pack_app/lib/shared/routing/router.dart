@@ -23,6 +23,7 @@ import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/notifications/presentation/cubit/pack_notifications_cubit.dart';
 import '../../features/notifications/presentation/pages/pack_notifications_page.dart';
 import '../../injection.dart';
+import '../data/mock_site_content.dart';
 
 /// App shell: [AdawyBottomNav] over an IndexedStack (tab state kept).
 /// Tabs: home, catalog, builder, about, contact. Detail screens (product)
@@ -162,6 +163,20 @@ GoRouter buildPackRouter({bool onboardingPending = false}) => GoRouter(
         BlocProvider.value(
           value: sl<PackNotificationsCubit>(),
           child: const PackNotificationsPage(),
+        ),
+      ),
+    ),
+    // PRIVACY-1: the shared privacy policy (draft copy)  pushed FULL-SCREEN
+    // (the /admin precedent). Contact values ride the pack's public
+    // site-content constants (mock_site_content.dart  mirrored on About).
+    GoRoute(
+      path: '/privacy',
+      pageBuilder: (_, s) => pushTransition(
+        s,
+        PrivacyPage(
+          companyName: 'Aladawy Pack',
+          contactEmail: packContact.email,
+          phone: packContact.phone,
         ),
       ),
     ),
