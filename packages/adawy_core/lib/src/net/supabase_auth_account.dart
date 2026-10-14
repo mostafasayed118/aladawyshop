@@ -164,6 +164,30 @@ extension SupabaseAccountApi on SupabaseAuthClient {
     );
   }
 
+  /// DELETE-ACCT-1: `POST /functions/v1/delete-account`  user-initiated
+  /// account deletion (server side). The USER JWT is the payload authority
+  /// (the function re-verifies it; anon/service keys are not users), so the
+  /// body is deliberately an empty JSON object. EVERY failure maps to ONE
+  /// stable diagnostic token (never the server body text) with the status
+  /// code kept for logs/diagnostics, same DioException discipline as the
+  /// token grants.
+  Future<void> deleteAccount({required String accessToken}) async {
+    try {
+      await dio.post<Object>(
+        '$supabaseUrl/functions/v1/delete-account',
+        data: const <String, Object?>{},
+        options: Options(
+          headers: {..._headers, 'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+    } on DioException catch (e) {
+      throw SupabaseAuthException(
+        'auth.delete_account_failed',
+        e.response?.statusCode,
+      );
+    }
+  }
+
   /// Shared GET for the account surface. [passkeyErrors] selects the
   /// passkey-shaped error mapping (the passkey paths carry GoTrue
   /// passkey error codes; /auth/v1/user does not).
