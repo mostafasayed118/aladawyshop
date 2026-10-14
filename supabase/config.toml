@@ -65,4 +65,4 @@ enabled = true
 [auth.webauthn]
 rp_display_name = "Adawy"
 rp_id = "aladawyshop.com"
-rp_origins = ["android:apk-key-hash:uZUj2l7gDIt9Dk9uuDvr7aKXO1ktnozpSgpbNGb1lwM"]
+rp_origins = ["android:apk-key-hash:uZUj2l7gDIt9Dk9uuDvr7aKXO1ktnozpSgpbNGb1lwM", "android:apk-key-hash:xtDDW9TGicKDAmJOHldpw3THT4ohWJ_gwJbosk-5tH8"]
