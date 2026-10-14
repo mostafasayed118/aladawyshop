@@ -19,7 +19,7 @@ true library size the guard does not sum.
 | `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 1122 | 1838 (4 parts) | irreducible `_QuotePageState`  build decomposition banned by zero-behavior; 4 part files already extracted |
 | `apps/shop_app/lib/features/catalog/presentation/widgets/product_card.dart` | 810 | 810 | one cohesive catalog card contract (grid cell, image fallback, wholesale badge)  splitting scatters it |
 | `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 867 | 1307 (1 part) | home shelf slivers composition  a split scatters the catalog flow |
-| `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 622 | 883 (1 part) | account surface (profile + settings + session/danger zone) in one screen |
+| `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 688 | 949 (1 part) | account surface (profile + settings + session/danger zone) in one screen |
 | `packages/adawy_l10n/lib/app_strings_shop.dart` | 795 | 795 | append-only per-app extension (SHOP-R1, PM ownership contract); siblings: pack 387 / group 204 / print 207 |
 | `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 612 | 1517 (2 parts) | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
 | `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 497 | 1189 (1 part) | under-cap watch: quote-family ledger entry (PM-directed); 1 part file extracted |
