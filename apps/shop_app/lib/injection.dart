@@ -60,6 +60,16 @@ Future<void> initDI({
   AppDatabase? dbOverride,
   SupabaseConfig? supabaseOverride,
 }) async {
+  _registerAuthAndNetwork(supabaseOverride);
+  await _registerDataStack(
+    dbOverride,
+    sl<CompanyConfig>(),
+    sl<ShopEndpoints>(),
+  );
+  await _registerNotificationsAndSync();
+}
+
+void _registerAuthAndNetwork(SupabaseConfig? supabaseOverride) {
   // Tenant identity: this binary IS the tenant (multitenancy.md §5).
   final company = CompanyConfig('supplies');
   sl.registerSingleton<CompanyConfig>(company);
@@ -182,7 +192,13 @@ Future<void> initDI({
   sl.registerLazySingleton(
     () => ShopAuthUid.fromStorage(sl<SecureStorageService>()),
   );
+}
 
+Future<void> _registerDataStack(
+  AppDatabase? dbOverride,
+  CompanyConfig company,
+  ShopEndpoints endpoints,
+) async {
   final db =
       dbOverride ??
       AppDatabase(NativeDatabase.createInBackground(await _dbFile()));
@@ -311,6 +327,9 @@ Future<void> initDI({
       isAndroid: Platform.isAndroid,
     ),
   );
+}
+
+Future<void> _registerNotificationsAndSync() async {
   // NOTIF N-DATA: the notifications data layer  PostgREST sync + RPC read
   // receipt + Drift cache mirror + realtime feed (live badge without
   // polling). Socket/config from the SAME SupabaseConfig every other
