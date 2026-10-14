@@ -145,9 +145,8 @@ class PasskeysPage extends StatelessWidget {
       subtitle: Text(
         lastUsed == null
             ? str.passkeyNeverUsed
-            // Manual d/M/y (no intl dependency  the hub's format).
-            : '${str.passkeyLastUsed} '
-                '${lastUsed.day}/${lastUsed.month}/${lastUsed.year}',
+            // d/M/y  the shared core preset (IMP-5c; was inline).
+            : '${str.passkeyLastUsed} ${formatDateDmy(lastUsed)}',
       ),
       // REVIEW-FIX (F3): disabled while ANY action is in flight (was:
       // only the in-flight tile's own menu).

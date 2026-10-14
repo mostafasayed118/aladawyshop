@@ -569,7 +569,7 @@ class _AccountPageState extends State<AccountPage> {
       lines.add(
         _IdentityDataRow(
           label: str.memberSince,
-          value: '${createdAt.day}/${createdAt.month}/${createdAt.year}',
+          value: formatDateDmy(createdAt),
         ),
       );
     }
