@@ -35,8 +35,6 @@ melos:
       run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_function_drift.ps1
       description: Drift gate  the newest migration definition of each protected RPC must keep the canonical invariants (supabase/functions/_sql/canonical/).
 dependencies:
-  get_it: ^9.3.0
-  path_provider: ^2.1.6
   sqlite3_flutter_libs: ^0.6.0+eol
   # Declared explicitly so the transitive (via drift) is lock-managed and
   # upgradable; no member imports package:sqlite3 directly.

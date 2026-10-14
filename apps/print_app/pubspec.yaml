@@ -15,7 +15,8 @@ dependencies:
   adawy_l10n: 0.1.0
   adawy_ui: 0.1.0
   # SupabaseConfig + DioFactory live here (governance §4.3 pattern —
-  # no raw Dio, no config copies). No remote calls yet: mock-only phase.
+  # no raw Dio, no config copies). Live remote reads: the admin surface
+  # + the notifications inbox (PostgREST via the shared core repository).
   adawy_core: 0.1.0
   # Exact pin  proven to break compatibility (monorepo AGENTS §4.2).
   go_router: 18.0.2
