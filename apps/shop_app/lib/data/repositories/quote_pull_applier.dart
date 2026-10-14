@@ -92,7 +92,11 @@ Future<void> applyQuoteRecords(
   });
 
   for (final r in records) {
-    final serverId = r['server_id'] as String?;
+    // Q-FIX-22: same guard as every other server-sourced cell  a malformed
+    // server_id degrades to null and takes the skip below, instead of a cast
+    // throw killing the whole pull page (cursor never advances, pull dies
+    // on replay). Well-formed data: identical value.
+    final serverId = _serverStr(r['server_id']);
     if (serverId == null || serverId.isEmpty) continue;
     final incomingTs = _serverInt(r['server_updated_at']);
 
