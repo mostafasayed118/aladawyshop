@@ -63,7 +63,17 @@ class CheckoutPage extends StatefulWidget {
   /// never construct it.
   final ReviewPrompter? reviewPrompter;
 
-  const CheckoutPage({super.key, this.outboxService, this.reviewPrompter});
+  /// UNFREEZE-1 seam (tier-select uncoupling): null (production) reads the
+  /// live [CatalogCubit] switch exactly as before; a test passes an explicit
+  /// tier to prove pricing without toggling the global cubit.
+  final bool? wholesaleOverride;
+
+  const CheckoutPage({
+    super.key,
+    this.outboxService,
+    this.reviewPrompter,
+    this.wholesaleOverride,
+  });
 
   @override
   State<CheckoutPage> createState() => _CheckoutPageState();

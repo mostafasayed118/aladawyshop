@@ -326,9 +326,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final str = context.str;
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final wholesale = context.select<CatalogCubit, bool>(
-      (c) => c.state.wholesale,
-    );
+    // UNFREEZE-1 seam: an explicit test tier wins; null reads the live
+    // switch (byte-identical legacy path).
+    final wholesale =
+        widget.wholesaleOverride ??
+        context.select<CatalogCubit, bool>((c) => c.state.wholesale);
     return Scaffold(
       appBar: AdawyAppBar(
         title: str.quoteTitle,
