@@ -54,6 +54,11 @@ class QuoteReceiptPage extends StatefulWidget {
   final AppDatabase? database;
   final CompanyConfig? companyConfig;
 
+  /// IMP-5d (catalog<->quote decoupling): an injected shelf loader wins;
+  /// null = today's shell-scoped `CatalogCubit.allProducts()` read
+  /// (production default, byte-identical).
+  final Future<List<Product>> Function()? shelfLoader;
+
   const QuoteReceiptPage({
     super.key,
     required this.quoteId,
@@ -62,6 +67,7 @@ class QuoteReceiptPage extends StatefulWidget {
     this.quoteService,
     this.database,
     this.companyConfig,
+    this.shelfLoader,
   });
 
   @override
@@ -93,8 +99,11 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
   Future<QuoteReceiptData?> _load() async {
     // TASK 34-P5: the shelf rows come through the shell-scoped CatalogCubit
     //  the page no longer reaches into the service locator for products.
-    // Read BEFORE the first await (no BuildContext across async gaps).
-    final shelf = await context.read<CatalogCubit>().allProducts();
+    // IMP-5d: an injected loader wins; null = the cubit read. Read BEFORE
+    // the first await (no BuildContext across async gaps).
+    final readShelf =
+        widget.shelfLoader ?? context.read<CatalogCubit>().allProducts;
+    final shelf = await readShelf();
     final db = _database;
     final company = _company;
     final quote = await _quoteRepo.byId(widget.quoteId);

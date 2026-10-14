@@ -56,6 +56,7 @@ class QuotesHistoryPage extends StatefulWidget {
     this.lifecycleService,
     this.database,
     this.companyConfig,
+    this.shelfLoader,
   });
 
   final QuoteRepositoryContract? quoteRepository;
@@ -63,6 +64,11 @@ class QuotesHistoryPage extends StatefulWidget {
   final QuoteLifecycleService? lifecycleService;
   final AppDatabase? database;
   final CompanyConfig? companyConfig;
+
+  /// IMP-5d (catalog<->quote decoupling): an injected shelf loader wins;
+  /// null = today's shell-scoped `CatalogCubit.allProducts()` read
+  /// (production default, byte-identical).
+  final Future<List<Product>> Function()? shelfLoader;
 
   @override
   State<QuotesHistoryPage> createState() => _QuotesHistoryPageState();
@@ -190,8 +196,10 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     int? beforeTs,
     String? beforeId,
   }) async {
-    // Capture the cubit BEFORE any await (no BuildContext across async gaps).
-    final catalog = context.read<CatalogCubit>();
+    // IMP-5d: an injected shelf loader wins; otherwise the cubit's page
+    // reader  captured BEFORE any await (no BuildContext across async gaps).
+    final readShelf =
+        widget.shelfLoader ?? context.read<CatalogCubit>().allProducts;
     final fetched = await _quoteRepo.page(
       limit: kHistoryPageSize + 1,
       beforeCreatedAtMs: beforeTs,
@@ -209,7 +217,7 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     // product names too  the id is a cold key a worker rarely remembers.
     // Same join-through-CatalogCubit the receipt uses (never sl directly);
     // quote items reference the LOCAL product id (read-time join, P5).
-    final shelf = {for (final p in await catalog.allProducts()) p.id: p};
+    final shelf = {for (final p in await readShelf()) p.id: p};
     final syncStates = quotes.isEmpty
         ? const <String, QuoteSyncState>{}
         : await resolveQuoteSyncStates(
@@ -478,12 +486,13 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
   /// (use_build_context_synchronously).
   Future<void> _reorderFromRow(Quote q) async {
     final str = context.str;
-    final catalog = context.read<CatalogCubit>();
+    final readShelf =
+        widget.shelfLoader ?? context.read<CatalogCubit>().allProducts;
     final cart = context.read<CartCubit>();
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final items = await _quoteItemRepo.byQuote(q.id);
-    final shelf = {for (final p in await catalog.allProducts()) p.id: p};
+    final shelf = {for (final p in await readShelf()) p.id: p};
     final lines = reorderQuoteLines(items: items, shelf: shelf);
     for (final l in lines) {
       cart.addQty(l.product, l.qty);
@@ -506,11 +515,12 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     if (_exportBusy) return;
     _exportBusy = true;
     final str = context.str;
-    final catalog = context.read<CatalogCubit>();
+    final readShelf =
+        widget.shelfLoader ?? context.read<CatalogCubit>().allProducts;
     try {
       final quotes = await _quoteRepo.all();
       final items = await _quoteItemRepo.all();
-      final shelf = {for (final p in await catalog.allProducts()) p.id: p};
+      final shelf = {for (final p in await readShelf()) p.id: p};
       final csv = await compute(_buildQuotesCsvJob, (
         quotes: quotes,
         items: items,
@@ -549,10 +559,11 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
     if (_shareBusy) return;
     _shareBusy = true;
     final str = context.str;
-    final catalog = context.read<CatalogCubit>();
+    final readShelf =
+        widget.shelfLoader ?? context.read<CatalogCubit>().allProducts;
     try {
       final items = await _quoteItemRepo.byQuote(r.quote.id);
-      final shelf = {for (final p in await catalog.allProducts()) p.id: p};
+      final shelf = {for (final p in await readShelf()) p.id: p};
       final bytes = await buildQuotePdfFromSnapshot(
         quote: r.quote,
         items: items,
