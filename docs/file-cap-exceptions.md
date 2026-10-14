@@ -18,11 +18,11 @@ true library size the guard does not sum.
 |---|---|---|---|
 | `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 1122 | 1838 (4 parts) | irreducible `_QuotePageState`  build decomposition banned by zero-behavior; 4 part files already extracted |
 | `apps/shop_app/lib/features/catalog/presentation/widgets/product_card.dart` | 810 | 810 | one cohesive catalog card contract (grid cell, image fallback, wholesale badge)  splitting scatters it |
-| `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 864 | 1307 (1 part) | home shelf slivers composition  a split scatters the catalog flow |
+| `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 867 | 1307 (1 part) | home shelf slivers composition  a split scatters the catalog flow |
 | `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 612 | 873 (1 part) | account surface (profile + settings + session/danger zone) in one screen |
 | `packages/adawy_l10n/lib/app_strings_shop.dart` | 795 | 795 | append-only per-app extension (SHOP-R1, PM ownership contract); siblings: pack 387 / group 204 / print 207 |
-| `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 601 | 1517 (2 parts) | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
-| `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 488 | 1189 (1 part) | under-cap watch: quote-family ledger entry (PM-directed); 1 part file extracted |
+| `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 612 | 1517 (2 parts) | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
+| `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 497 | 1189 (1 part) | under-cap watch: quote-family ledger entry (PM-directed); 1 part file extracted |
 | `apps/shop_app/lib/features/catalog/presentation/pages/product_detail_page.dart` | 517 | 1524 (2 parts) | E-4 per-line tier stamp wiring (2026-10-12) |
 
 A listed file may drop below the cap  remove its row only after
@@ -50,3 +50,11 @@ account_page 621→612, quotes_history 604→601, receipt 469→488 (still under
 cap), product_detail 500→517 (stays listed), strings siblings
 344/168/166 → 387/204/207). Guard-parse contract kept: every row still
 starts `| \`path\`` so `ci.yml` extracts it unchanged.
+
+Re-measured 2026-10-14 (FIX-3 small-wins wave, worktree base 33c26d4,
+newline counts via `[IO.File]::ReadAllLines().Count`): home_page 864→867,
+quotes_history 601→612, receipt 488→497 (still under cap watch); all other
+rows verified unchanged live (quote_page 1122, product_card 810,
+account_page 612, app_strings_shop 795, product_detail 517; l10n siblings
+387/204/207). Guard-parse contract kept: every row still starts
+`| \`path\`` so `ci.yml` extracts it unchanged.
