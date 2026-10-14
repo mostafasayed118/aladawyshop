@@ -67,6 +67,12 @@ class AboutPage extends StatelessWidget {
                 onPressed: () => context.push('/admin'),
                 child: Text(str.printAdminEntry, style: tt.bodySmall),
               ),
+              // PRIVACY-2: the shared privacy policy (same discreet-entry
+              // shape; pushed full-screen via the top-level /privacy route).
+              TextButton(
+                onPressed: () => context.push('/privacy'),
+                child: Text(str.privacyTitle, style: tt.bodySmall),
+              ),
             ],
           ),
         ),

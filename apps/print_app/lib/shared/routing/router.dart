@@ -143,6 +143,18 @@ GoRouter buildPrintRouter({bool onboardingPending = false}) => GoRouter(
         ),
       ),
     ),
+    // PRIVACY-2: the shared privacy policy (draft copy)  pushed FULL-SCREEN
+    // (the /admin precedent). Owner-provided public contact (in-brief).
+    GoRoute(
+      path: '/privacy',
+      pageBuilder: (_, s) => pushTransition(
+        s,
+        const PrivacyPage(
+          companyName: 'Aladawy Print',
+          contactEmail: 'info@aladawyprint.com',
+        ),
+      ),
+    ),
   ],
   // TASK 34-S8 shape (shop): unknown routes never land on a bare '404' —
   // localized guidance with a way home (shared AdawyNotFoundView).
