@@ -78,6 +78,14 @@ class AppStrings {
   String get bioCta =>
       isAr ? 'تحقق بالبصمة / Passkey' : 'Verify with Biometric / Passkey';
   String get bioSkip => isAr ? 'تخطي (وضع الديمو)' : 'Skip (demo mode)';
+  // IMP-3 (2026-10-14, additive owner grant): the OS biometric-prompt reason
+  // + the login password-visibility toggle's a11y label. AuthConfig's
+  // bilingual default stays as the never-hit fallback (callers now pass
+  // biometricReason through AuthRepository).
+  String get biometricReason =>
+      isAr ? 'افتح التطبيق بالبصمة' : 'Unlock with biometrics';
+  String get passwordToggle =>
+      isAr ? 'إظهار أو إخفاء كلمة السر' : 'Show or hide password';
   // Auth failure codes (TASK 34-S7): the repository/cubit emit stable codes;
   // pages map them here  backend text and credentials never reach the UI.
   String get authInvalidCredentials => isAr
@@ -302,4 +310,10 @@ class AppStrings {
   String get commonEmptyTitle =>
       isAr ? 'لا يوجد شيء هنا بعد' : 'Nothing here yet';
   String get commonEmptyCta => isAr ? 'استعرض' : 'Browse';
+
+  // IMP-3 (2026-10-14, additive owner grant): the AdawyNavBadge pill's
+  // screen-reader label. Parameterized method (resendIn/demoHint style —
+  // outside the parity net's getter scan, like monthHeader).
+  String unreadCount(int n) =>
+      isAr ? '$n إشعار غير مقروء' : '$n unread notifications';
 }

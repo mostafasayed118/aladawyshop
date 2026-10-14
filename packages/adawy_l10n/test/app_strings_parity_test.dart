@@ -65,6 +65,10 @@ const _pinnedAppStringGetters = <String>{
   'authSignupUnavailable',
   'back',
   'bestSeller',
+  // IMP-3 (2026-10-14): biometricReason/passwordToggle joined (OS biometric
+  // prompt reason + password-visibility toggle label), owner-granted
+  // append-only pin bump.
+  'biometricReason',
   'bioCta',
   'bioSkip',
   'bioSubtitle',
@@ -125,6 +129,7 @@ const _pinnedAppStringGetters = <String>{
   'password',
   // AUTH-CYCLE (2026-10-08): passwordMismatch/passwordTooShort joined.
   'passwordMismatch',
+  'passwordToggle',
   'passwordTooShort',
   'passkeyDelete',
   'passkeyDeleteConfirmBody',
@@ -773,7 +778,10 @@ const _pinnedShopListGetters = {'aiChips', 'onboardingSlides', 'qcChecks'};
   /// ONBOARDING-S2c (2026-10-11): 112 -> 115  skip/next/onboardingCta
   /// joined (the shared AdawyOnboardingPage's chrome labels), owner-granted
   /// append-only pin bump.
-  const _pinnedCountAppStrings = 115;
+  /// IMP-3 (2026-10-14): 115 -> 117  biometricReason/passwordToggle joined
+  /// (OS biometric-prompt reason + password-visibility toggle label),
+  /// owner-granted append-only pin bump.
+  const _pinnedCountAppStrings = 117;
 /// ONBOARDING-S2c (2026-10-11): 88 -> 89  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
 const _pinnedCountGroup = 89;
@@ -1085,6 +1093,9 @@ String _invoke(AppStrings s, String name) {
       return s.bestSeller;
     case 'bioCta':
       return s.bioCta;
+    // IMP-3 (2026-10-14): biometricReason joined (owner-granted pin bump).
+    case 'biometricReason':
+      return s.biometricReason;
     case 'bioSkip':
       return s.bioSkip;
     case 'bioSubtitle':
@@ -1804,6 +1815,9 @@ String _invoke(AppStrings s, String name) {
       return s.password;
     case 'passwordMismatch':
       return s.passwordMismatch;
+    // IMP-3 (2026-10-14): passwordToggle joined (owner-granted pin bump).
+    case 'passwordToggle':
+      return s.passwordToggle;
     case 'passwordTooShort':
       return s.passwordTooShort;
     case 'passkeyDelete':
