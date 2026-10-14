@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           CONFIG=supabase/config.toml
-          EXPECTED="push_outbox_batch pack-quote pack-contact print-quote chat-send send-push"
+          EXPECTED="push_outbox_batch pack-quote pack-contact print-quote chat-send send-push delete-account"
           fail=0
           for fn in $EXPECTED; do
             got=$(awk -v header="[functions.$fn]" '

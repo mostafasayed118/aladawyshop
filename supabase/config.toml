@@ -37,6 +37,14 @@ verify_jwt = true
 enabled = true
 verify_jwt = true
 
+# DELETE-ACCT-1 (2026-10-14): user-initiated self-service account deletion.
+# verify_jwt = true (the gateway validates the USER JWT; the function then
+# re-verifies the identity server-side per SEC-03 before using the service
+# role to delete the user + its user_companies rows).
+[functions.delete-account]
+enabled = true
+verify_jwt = true
+
 # PASSKEY-AUTH (2026-10-07, owner-ratified): WebAuthn passkey sign-in for
 # the shop app. RP ID = aladawyshop.com (owner switched FROM adawygroup.com
 # BEFORE any enrollment — zero passkeys enrolled, so the change was free;
