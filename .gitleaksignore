@@ -13,3 +13,12 @@
 # Security Decisions 2026-09-30), which gitleaks 8.24.3 does NOT flag.
 b491ce4b7d2f57ed992881b4450c3437cc959191:apps/group_app/test/live_rls_probe_test.dart:jwt:75
 ebb5077da1c35e05409d0440378106239d0c5146:apps/group_app/test/live_rls_probe_test.dart:jwt:66
+# PASSKEY-RP (2026-10-14, PM-approved): the RELEASE cert SHA-256 in
+# supabase/config.toml:68 (commit a1980d2) - a PUBLIC certificate digest by
+# design: the same base64url hash ships in the hosted assetlinks.json and
+# every Android app-link/passkey setup publishes it. It authenticates the
+# app TO the server, guards nothing, and rotation is meaningless (the next
+# release cert hash is equally public). Flagged by generic-api-key on
+# entropy (43-char base64url), a false positive. The debug-cert hash on
+# the same line predates this file and was never flagged.
+a1980d241d66d39f2028a63a36ef67e396457afa:supabase/config.toml:generic-api-key:68
