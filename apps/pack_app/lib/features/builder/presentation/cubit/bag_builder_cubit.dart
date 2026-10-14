@@ -63,6 +63,7 @@ class BagBuilderCubit extends Cubit<BagBuilderState> {
     if (!state.canProceed || state.isSubmitting) return;
     emit(state.copyWith(isSubmitting: true, clearFailure: true));
     final result = await _repo.submitQuote(state.spec);
+    if (isClosed) return;
     switch (result) {
       case QuoteSuccess(:final reference):
         emit(

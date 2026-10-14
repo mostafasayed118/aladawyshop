@@ -34,6 +34,7 @@ class ContactCubit extends Cubit<ContactState> {
     if (!state.canSubmit || state.isSubmitting) return;
     emit(state.copyWith(isSubmitting: true, clearFailure: true));
     final result = await repo.submitContact(state.message);
+    if (isClosed) return;
     switch (result) {
       case ContactSuccess(:final reference):
         emit(

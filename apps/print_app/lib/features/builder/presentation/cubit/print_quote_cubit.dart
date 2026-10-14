@@ -66,6 +66,7 @@ class PrintQuoteCubit extends Cubit<PrintQuoteState> {
     if (!state.canProceed || state.isSubmitting) return;
     emit(state.copyWith(isSubmitting: true, clearFailure: true));
     final result = await _repo.submitQuote(state.spec);
+    if (isClosed) return;
     switch (result) {
       case PrintQuoteSuccess(:final reference):
         emit(

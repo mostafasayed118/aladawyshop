@@ -130,6 +130,7 @@ class CatalogCubit extends Cubit<CatalogState> {
         }
         return true;
       }).toList();
+      if (isClosed) return;
       emit(
         CatalogState(
           status: CatalogStatus.ready,
@@ -144,9 +145,11 @@ class CatalogCubit extends Cubit<CatalogState> {
         ),
       );
     } catch (e, s) {
+      if (isClosed) return;
       // E-5: the bare catch swallowed the cause. The house diagnostic-token
       // path (appErrorMessage → dev.log) records it — no print, no server
-      // detail echo; CatalogState carries no error field by design.
+      // detail echo; CatalogState carries no error field by design. A cubit
+      // closed mid-await returns early above: nothing to record or emit.
       appErrorMessage(e, stack: s);
       emit(const CatalogState(status: CatalogStatus.failure));
     }
