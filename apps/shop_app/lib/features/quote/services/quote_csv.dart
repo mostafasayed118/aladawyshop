@@ -74,10 +74,19 @@ String buildQuotesCsv({
   return sb.toString();
 }
 
+/// Spreadsheet formula-injection guard: a cell whose first (non-space)
+/// character is a formula trigger (= + - @) gets a leading apostrophe so
+/// Excel/Sheets treat it as text, never a formula. Runs BEFORE RFC-4180
+/// quoting so the quote wraps the neutralized value.
 /// RFC 4180: quote a cell that carries a comma, quote or newline; doubled
 /// quotes inside. Everything else rides verbatim.
 String _csvCell(Object? value) {
-  final s = value?.toString() ?? '';
+  var s = value?.toString() ?? '';
+  final trimmed = s.trimLeft();
+  const triggers = {'=', '+', '-', '@'};
+  if (trimmed.isNotEmpty && triggers.contains(trimmed[0])) {
+    s = "'$s";
+  }
   if (s.contains(RegExp(r'[",\r\n]'))) {
     return '"${s.replaceAll('"', '""')}"';
   }

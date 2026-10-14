@@ -61,9 +61,10 @@ class DioFactory {
       ),
       CompanyHeaderInterceptor(company),
       RetryInterceptor(dio, sleeper: retrySleeper),
-      // Debug only. PrettyDioLogger defaults keep request headers/bodies off,
-      // so the bearer token never lands in the console.
-      if (enableLogging) PrettyDioLogger(),
+      // Debug only. Defaults keep request headers/bodies off, and
+      // responseBody: false pins RESPONSE bodies off too, so bearer
+      // tokens and session payloads never land in the console.
+      if (enableLogging) PrettyDioLogger(responseBody: false),
     ]);
     return dio;
   }
