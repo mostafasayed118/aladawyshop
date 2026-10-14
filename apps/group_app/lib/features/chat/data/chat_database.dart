@@ -78,5 +78,10 @@ ChatDatabase openChatDatabase({String? path}) {
   final file = File(
     path ?? '${Directory.systemTemp.path}/group_chat_cache_v1.sqlite',
   );
-  return ChatDatabase(LazyDatabase(() async => NativeDatabase(file)));
+  // FIX-2 T-C: DB work on a background isolate (drift's documented
+  // drop-in; the shop AppDatabase does the same)  main-isolate jank from
+  // cache reads stays off the UI thread.
+  return ChatDatabase(
+    LazyDatabase(() async => NativeDatabase.createInBackground(file)),
+  );
 }
