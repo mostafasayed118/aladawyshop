@@ -1,6 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "jsr:@supabase/supabase-js@2";
-import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_RE } from "../_shared/http.ts";
+import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, readJsonObject, serviceRoleClient, UUID_RE, verifyUserJwt } from "../_shared/http.ts";
 
 // push_outbox_batch: the write target for the sync outbox (sync-design §6).
 // Contract with DioSyncTransport (adawy_core):
@@ -379,15 +378,8 @@ Deno.serve(async (req: Request) => {
 
   // SEC-03: verify the JWT against the Auth server. A forged `sub` can no
   // longer reach the membership check below.
-  const anon = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_ANON_KEY")!,
-  );
-  const { data: userData, error: userErr } = await anon.auth.getUser(jwt);
-  if (userErr || !userData.user) {
-    return json(cors, { error: "unauthorized" }, 401);
-  }
-  const sub = userData.user.id;
+  const sub = await verifyUserJwt(jwt, cors);
+  if (sub instanceof Response) return sub;
 
   const supabase = serviceRoleClient();
 

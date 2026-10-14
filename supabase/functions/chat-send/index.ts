@@ -1,6 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "jsr:@supabase/supabase-js@2";
-import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, honeypotFilled, json, readJsonObject, serviceRoleClient, UUID_RE } from "../_shared/http.ts";
+import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, honeypotFilled, json, readJsonObject, serviceRoleClient, UUID_RE, verifyUserJwt } from "../_shared/http.ts";
 
 // chat-send: the CUSTOMER send path for group chat (TASK G4b-B).
 //
@@ -96,15 +95,8 @@ Deno.serve(async (req: Request) => {
 
   // SEC-03: verify the JWT against the Auth server — the gateway check alone
   // would also accept the anon/publishable key, which is not a user.
-  const anon = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_ANON_KEY")!,
-  );
-  const { data: userData, error: userErr } = await anon.auth.getUser(jwt);
-  if (userErr || !userData.user) {
-    return json(cors, { error: "unauthorized" }, 401);
-  }
-  const uid = userData.user.id;
+  const uid = await verifyUserJwt(jwt, cors);
+  if (uid instanceof Response) return uid;
 
   const supabase = serviceRoleClient();
 

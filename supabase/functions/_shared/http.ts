@@ -228,3 +228,23 @@ export async function readJsonObject(
 export function honeypotFilled(v: unknown): boolean {
   return typeof v === "string" && v.trim() !== "";
 }
+
+/// SEC-03: verifies a request's user JWT against the Auth server via the
+/// anon client — the gateway check alone would also accept the anon/
+/// publishable key, which is not a user. Returns the verified user id, or
+/// the 401 Response the caller returns as-is (the exact pre-hoist shape:
+/// `json(cors, { error: "unauthorized" }, 401)`).
+export async function verifyUserJwt(
+  jwt: string,
+  cors: Record<string, string>,
+): Promise<string | Response> {
+  const anon = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+  );
+  const { data: userData, error: userErr } = await anon.auth.getUser(jwt);
+  if (userErr || !userData.user) {
+    return json(cors, { error: "unauthorized" }, 401);
+  }
+  return userData.user.id;
+}
