@@ -13,7 +13,18 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 /// Fire-and-forget by design: failures land in [SyncState.lastError].
 class SyncBootstrap extends StatefulWidget {
   final Widget child;
-  const SyncBootstrap({super.key, required this.child});
+
+  /// UNFREEZE-1 additive hook: fires when trigger 1 ([SyncCubit.initialSync])
+  /// completes, before the shelf reload. Null (production) is a no-op; a
+  /// throw inside the hook is swallowed by the S-FIX-2 belt below, never a
+  /// zone error. The fallback + belt are byte-identical.
+  final void Function()? onInitialSynced;
+
+  const SyncBootstrap({
+    super.key,
+    required this.child,
+    this.onInitialSynced,
+  });
 
   @override
   State<SyncBootstrap> createState() => _SyncBootstrapState();
@@ -33,6 +44,10 @@ class _SyncBootstrapState extends State<SyncBootstrap> {
       // would update rows the UI never re-reads. (Trigger 2 lives in
       // the cubit constructor  offline→online re-runs initialSync.)
       sync.initialSync().then((_) {
+        // UNFREEZE-1 hook: observes trigger-1 completion even when the
+        // reload below throws (S-FIX-2 scenario); a hook throw joins the
+        // same belt, so zone-safety is preserved either way.
+        if (mounted) widget.onInitialSynced?.call();
         if (mounted) context.read<CatalogCubit>().load();
       }).catchError((Object e, StackTrace s) {
         // S-FIX-2: fire-and-forget must never become an unhandled zone
