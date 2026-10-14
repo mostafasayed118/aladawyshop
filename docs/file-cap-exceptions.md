@@ -16,7 +16,7 @@ true library size the guard does not sum.
 
 | File | Lines (newline counts, 2026-10-14) | Library total (parent + parts) | Reason |
 |---|---|---|---|
-| `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 1122 | 1838 (4 parts) | irreducible `_QuotePageState`  build decomposition banned by zero-behavior; 4 part files already extracted |
+| `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 812 | 1847 (5 parts) | irreducible `_QuotePageState`  build decomposition banned by zero-behavior; 5 part files already extracted (ORG-1 moved the identity-line family verbatim 2026-10-14) |
 | `apps/shop_app/lib/features/catalog/presentation/widgets/product_card.dart` | 810 | 810 | one cohesive catalog card contract (grid cell, image fallback, wholesale badge)  splitting scatters it |
 | `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 867 | 1307 (1 part) | home shelf slivers composition  a split scatters the catalog flow |
 | `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 688 | 949 (1 part) | account surface (profile + settings + session/danger zone) in one screen |
@@ -58,3 +58,13 @@ rows verified unchanged live (quote_page 1122, product_card 810,
 account_page 612, app_strings_shop 795, product_detail 517; l10n siblings
 387/204/207). Guard-parse contract kept: every row still starts
 `| \`path\`` so `ci.yml` extracts it unchanged.
+
+Re-measured 2026-10-14 (ORG-1 mechanical splits, worktree base cc1ec53,
+newline counts via `.Count`): quote_page parent 1122→812 after the
+identity-line family moved verbatim to quote_identity_line.dart (5th part,
+319 lines, extension on `_QuotePageState`  zero behavior delta, shop suite
+611 exact); library total 1838→1847. All other rows verified unchanged
+live (product_card 810, home_page 867, account_page 688, app_strings_shop
+773, quotes_history 612, product_detail 517; receipt watch 497). Guard-
+parse contract kept: every row still starts `| \`path\`` so `ci.yml`
+extracts it unchanged.
