@@ -125,7 +125,7 @@ class ContactStep extends StatelessWidget {
           label: str.packFieldEmail,
           value: spec.email,
           keyboardType: TextInputType.emailAddress,
-          validator: (v) => v.contains('@') ? null : str.packErrEmail,
+          validator: (v) => _isValidEmail(v) ? null : str.packErrEmail,
           onChanged: (v) => onChanged(spec.copyWith(email: v)),
         ),
         const SizedBox(height: 12),
@@ -228,3 +228,13 @@ class _SpecTextFieldState extends State<_SpecTextField> {
     );
   }
 }
+
+/// Mirrors the server email gate: supabase/functions/_shared/validate.ts:6-9
+/// (isValidEmail) on the RAW string, exactly as the server measures it.
+/// No trim, same 3..254 length window, same ^[^@\s]+@[^@\s]+\.[^@\s]+$
+/// shape (dot-required TLD, no whitespace). Server stays the strict
+/// floor; this is the client-side catch-up.
+bool _isValidEmail(String email) =>
+    email.length >= 3 &&
+    email.length <= 254 &&
+    RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);

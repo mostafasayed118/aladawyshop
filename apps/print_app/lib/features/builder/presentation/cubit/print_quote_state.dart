@@ -46,7 +46,7 @@ class PrintQuoteState extends Equatable {
   bool contactFieldValid(String field) => switch (field) {
     'firstName' => spec.firstName.trim().isNotEmpty,
     'lastName' => spec.lastName.trim().isNotEmpty,
-    'email' => spec.email.contains('@'),
+    'email' => _isValidEmail(spec.email),
     'phone' => spec.phone.trim().length >= 6,
     _ => true,
   };
@@ -91,3 +91,13 @@ class PrintQuoteState extends Equatable {
   @override
   List<Object?> get props => [step, spec, isSubmitting, submittedRef, failure];
 }
+
+/// Mirrors the server email gate: supabase/functions/_shared/validate.ts:6-9
+/// (isValidEmail) on the RAW string, exactly as the server measures it.
+/// No trim, same 3..254 length window, same ^[^@\s]+@[^@\s]+\.[^@\s]+$
+/// shape (dot-required TLD, no whitespace). Server stays the strict
+/// floor; this is the client-side catch-up.
+bool _isValidEmail(String email) =>
+    email.length >= 3 &&
+    email.length <= 254 &&
+    RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);

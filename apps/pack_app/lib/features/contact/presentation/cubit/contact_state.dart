@@ -5,7 +5,7 @@ import '../../data/contact_repository.dart';
 
 /// One contact-form state: the message being typed and the submit outcome.
 /// Validation gates mirror the quote flow's client rules (name present,
-/// email contains '@', phone at least 6 chars).
+/// email passes the server email rule (validate.ts mirror), phone at least 6 chars).
 /// TASK T6: the submit outcome carries the TYPED failure (`failure != null`
 /// means failed) instead of a bare bool flag.
 class ContactState extends Equatable {
@@ -31,7 +31,7 @@ class ContactState extends Equatable {
   /// contact step (canProceed step 8 in BagBuilderState).
   bool get canSubmit =>
       message.name.trim().isNotEmpty &&
-      message.email.contains('@') &&
+      _isValidEmail(message.email) &&
       message.phone.trim().length >= 6;
 
   ContactState copyWith({
@@ -52,3 +52,13 @@ class ContactState extends Equatable {
   @override
   List<Object?> get props => [message, isSubmitting, submittedRef, failure];
 }
+
+/// Mirrors the server email gate: supabase/functions/_shared/validate.ts:6-9
+/// (isValidEmail) on the RAW string, exactly as the server measures it.
+/// No trim, same 3..254 length window, same ^[^@\s]+@[^@\s]+\.[^@\s]+$
+/// shape (dot-required TLD, no whitespace). Server stays the strict
+/// floor; this is the client-side catch-up.
+bool _isValidEmail(String email) =>
+    email.length >= 3 &&
+    email.length <= 254 &&
+    RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
