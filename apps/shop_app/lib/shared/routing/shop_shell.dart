@@ -27,37 +27,40 @@ class ShopShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    return BlocBuilder<CartCubit, CartState>(
-      builder: (context, cart) {
-        final lineCount = cart.lines.length;
-        // One destination list serves both bars (same icons/labels/badge —
-        // hoisting changes no widget under either flag).
-        final destinations = [
-          AdawyNavDestination(
-            icon: Icons.storefront_outlined,
-            selectedIcon: Icons.storefront_rounded,
-            label: str.shopNavStore,
-          ),
-          AdawyNavDestination(
-            icon: Icons.shopping_bag_outlined,
-            selectedIcon: Icons.shopping_bag_rounded,
-            label: str.shopNavCart,
-            badge: lineCount > 0 ? lineCount : null,
-          ),
-          AdawyNavDestination(
-            icon: Icons.receipt_long_outlined,
-            selectedIcon: Icons.receipt_long_rounded,
-            label: str.shopNavInvoices,
-          ),
-          AdawyNavDestination(
-            icon: Icons.person_outline_rounded,
-            selectedIcon: Icons.person_rounded,
-            label: str.shopNavAccount,
-          ),
-        ];
-        return Scaffold(
-          body: shell,
-          bottomNavigationBar: shopIdentity
+    // REBUILD SCOPING (2026-10-14): the Scaffold is built ONCE and the cart
+    // BlocBuilder lives INSIDE bottomNavigationBar  a cart emit rebuilds
+    // only the bar subtree (the line count is the bar's only cart input).
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: BlocBuilder<CartCubit, CartState>(
+        builder: (context, cart) {
+          final lineCount = cart.lines.length;
+          // One destination list serves both bars (same icons/labels/badge —
+          // hoisting changes no widget under either flag).
+          final destinations = [
+            AdawyNavDestination(
+              icon: Icons.storefront_outlined,
+              selectedIcon: Icons.storefront_rounded,
+              label: str.shopNavStore,
+            ),
+            AdawyNavDestination(
+              icon: Icons.shopping_bag_outlined,
+              selectedIcon: Icons.shopping_bag_rounded,
+              label: str.shopNavCart,
+              badge: lineCount > 0 ? lineCount : null,
+            ),
+            AdawyNavDestination(
+              icon: Icons.receipt_long_outlined,
+              selectedIcon: Icons.receipt_long_rounded,
+              label: str.shopNavInvoices,
+            ),
+            AdawyNavDestination(
+              icon: Icons.person_outline_rounded,
+              selectedIcon: Icons.person_rounded,
+              label: str.shopNavAccount,
+            ),
+          ];
+          return shopIdentity
               // SHOP-W4B6: the §8 app bottom-nav note  black field surface
               // with the same icons and red badges (handoff README §8).
               ? _IdentityShellBar(
@@ -71,9 +74,9 @@ class ShopShell extends StatelessWidget {
                   onTap: (i) =>
                       shell.goBranch(i, initialLocation: i == shell.currentIndex),
                   destinations: destinations,
-                ),
-        );
-      },
+                );
+        },
+      ),
     );
   }
 }
