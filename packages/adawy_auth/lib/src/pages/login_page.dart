@@ -182,6 +182,7 @@ class _LoginPageState extends State<LoginPage> {
                       labelText: str.password,
                       prefixIcon: const Icon(Icons.lock_rounded),
                       suffixIcon: IconButton(
+                        tooltip: str.passwordToggle,
                         icon: Icon(
                           _obscure
                               ? Icons.visibility_rounded

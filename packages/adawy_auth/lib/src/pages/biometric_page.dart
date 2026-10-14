@@ -90,8 +90,9 @@ class BiometricPage extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: () =>
-                          context.read<AuthCubit>().useBiometrics(),
+                      onPressed: () => context.read<AuthCubit>().useBiometrics(
+                        biometricReason: str.biometricReason,
+                      ),
                       icon: const Icon(Icons.verified_user_rounded),
                       label: Text(str.bioCta),
                     ),

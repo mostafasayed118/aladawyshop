@@ -400,10 +400,15 @@ class AuthRepository {
   }
 
   /// Passkey / biometric gate (device credential).
-  Future<Either<AuthFailure, bool>> authenticateWithBiometrics() async {
+  ///
+  /// IMP-3: [biometricReason] overrides the config's bilingual default with
+  /// the caller's locale-resolved copy; null keeps the prior behavior.
+  Future<Either<AuthFailure, bool>> authenticateWithBiometrics({
+    String? biometricReason,
+  }) async {
     try {
       final ok = await bio.authenticate(
-        localizedReason: config.biometricReason,
+        localizedReason: biometricReason ?? config.biometricReason,
         biometricOnly: false,
       );
       if (ok) return const Right(true);

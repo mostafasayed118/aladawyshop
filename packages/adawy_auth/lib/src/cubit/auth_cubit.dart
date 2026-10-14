@@ -186,7 +186,10 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> useBiometrics() async {
+  // IMP-3: pass-through of the localized OS biometric prompt (null ->
+  // repository keeps its AuthConfig default). BiometricPage passes
+  // str.biometricReason; every other caller's behavior is unchanged.
+  Future<void> useBiometrics({String? biometricReason}) async {
     final can = await repo.canUseBiometrics();
     if (!can) {
       await store.setBio(false);
@@ -203,7 +206,9 @@ class AuthCubit extends Cubit<AuthState> {
       );
       return;
     }
-    final r = await repo.authenticateWithBiometrics();
+    final r = await repo.authenticateWithBiometrics(
+      biometricReason: biometricReason,
+    );
     // CQ-05: await the fold  the right branch is async, and without await
     // the authenticated emit raced the caller (flaky biometric tests).
     await r.fold(
