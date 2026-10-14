@@ -27,6 +27,7 @@ import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/features/quote/services/coupon_engine.dart';
 import 'package:shop_app/features/quote/services/quote_pdf.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
+import 'package:shop_app/features/quote/services/quote_submit_sync.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
@@ -48,7 +49,17 @@ class QuotePage extends StatefulWidget {
   final QuoteRepositoryContract? quoteRepository;
   final OutboxService? outboxService;
 
-  const QuotePage({super.key, this.quoteRepository, this.outboxService});
+  /// UNFREEZE-1 seam (sync-trigger uncoupling, shelfLoader precedent):
+  /// null (production) reads the ambient [SyncCubit]; a test double
+  /// bypasses the provider tree and records trigger-4 fires.
+  final SyncCubit? syncCubit;
+
+  const QuotePage({
+    super.key,
+    this.quoteRepository,
+    this.outboxService,
+    this.syncCubit,
+  });
 
   @override
   State<QuotePage> createState() => _QuotePageState();
@@ -353,11 +364,15 @@ class _QuotePageState extends State<QuotePage> {
       // failure branch returns before this line).
       AdawyHaptics.success();
       if (!mounted) return;
-      // Trigger 4 (§3): debounced push 2s after the local write.
-      final sync = context.read<SyncCubit>();
-      sync.syncAfterWrite();
+      // Trigger 4 (§3): debounced push 2s after the local write
+      // (UNFREEZE-1 shared seam: the helper fires + resolves queued; an
+      // injected double bypasses the provider tree, null keeps the read).
+      final sync = widget.syncCubit ?? context.read<SyncCubit>();
+      final queued = triggerPostWriteSync(
+        sync: sync,
+        drainedBefore: drainedBefore,
+      );
       if (!mounted) return;
-      final queued = !sync.state.online || !drainedBefore;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
