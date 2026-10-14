@@ -136,12 +136,18 @@ class QuoteRepository implements QuoteRepositoryContract {
   @override
   Future<void> writeServerStatuses(Map<String, String> statuses) async {
     if (statuses.isEmpty) return;
-    await db.transaction(() async {
+    // FIX-2 T-B: the N+1 loop-UPDATE runs as ONE drift batch (single
+    // transaction, per-row `company + id` WHERE preserved  only ids present
+    // in [statuses] are written; rows the server did not return, and the
+    // outbox table, stay untouched).
+    await db.batch((batch) {
       for (final e in statuses.entries) {
-        await (db.update(db.quotes)..where(
-              (t) => t.companyId.equals(company.companyId) & t.id.equals(e.key),
-            ))
-            .write(QuotesCompanion(status: Value(e.value)));
+        batch.update(
+          db.quotes,
+          QuotesCompanion(status: Value(e.value)),
+          where: (t) =>
+              t.companyId.equals(company.companyId) & t.id.equals(e.key),
+        );
       }
     });
   }
