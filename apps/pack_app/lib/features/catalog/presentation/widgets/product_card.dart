@@ -39,6 +39,7 @@ class ProductCard extends StatelessWidget {
             imageUrl: product.imageUrl,
             assetPrefixes: PackAssetPrefixes.table,
             fit: BoxFit.cover,
+            cacheWidth: 400,
             errorWidget: (_, _, _) => Container(
               color: scheme.surfaceContainerHighest,
               child: Icon(

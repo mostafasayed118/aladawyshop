@@ -111,6 +111,7 @@ class PlantCollage extends StatelessWidget {
                   child: AdawyProductImage(
                     imageUrl: url,
                     assetPrefixes: PackAssetPrefixes.table,
+                    cacheWidth: 500,
                   ),
                 ),
               ),

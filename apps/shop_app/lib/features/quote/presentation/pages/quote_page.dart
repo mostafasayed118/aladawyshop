@@ -787,6 +787,7 @@ class _QuotePageState extends State<QuotePage> {
                 child: AdawyProductImage(
                   imageUrl: p.imagePath,
                   fit: BoxFit.cover,
+                  cacheWidth: 240,
                   errorWidget: (_, _, _) => Icon(
                     Icons.inventory_2_rounded,
                     color: c.inkMuted,
