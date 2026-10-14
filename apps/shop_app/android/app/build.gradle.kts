@@ -37,18 +37,27 @@ android {
         versionName = flutter.versionName
     }
 
+    // Release signing applies ONLY when key.properties is provisioned (release
+    // builds stay fail-closed without it: no signingConfig = loud packaging
+    // failure, never a silently debug-signed APK). Debug builds never touch
+    // this block, so a missing key.properties must not break assembleDebug
+    // (Gradle configures every build type even when only one is built).
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = file(keystoreProperties["storeFile"] as String)
-            storePassword = keystoreProperties["storePassword"] as String
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 }
