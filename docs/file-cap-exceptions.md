@@ -14,16 +14,16 @@ HEAD 563672e)  the parent column is what the guard enforces; the library
 column (parent + its `part of` files) is PM-directed context showing the
 true library size the guard does not sum.
 
-| File | Lines (wc -l, 2026-10-12) | Library total (parent + parts) | Reason |
+| File | Lines (newline counts, 2026-10-14) | Library total (parent + parts) | Reason |
 |---|---|---|---|
-| `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 1117 | 1833 (4 parts) | irreducible `_QuotePageState`  build decomposition banned by zero-behavior; 4 part files already extracted |
-| `apps/shop_app/lib/features/catalog/presentation/widgets/product_card.dart` | 814 | 814 | one cohesive catalog card contract (grid cell, image fallback, wholesale badge)  splitting scatters it |
-| `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 837 | 1280 (1 part) | home shelf slivers composition  a split scatters the catalog flow |
-| `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 621 | 882 (1 part) | account surface (profile + settings + session/danger zone) in one screen |
-| `packages/adawy_l10n/lib/app_strings_shop.dart` | 795 | 795 | append-only per-app extension (SHOP-R1, PM ownership contract); siblings: pack 344 / group 168 / print 166 |
-| `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 604 | 1526 (2 parts) | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
-| `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 469 | 1176 (1 part) | under-cap watch: quote-family ledger entry (PM-directed); 1 part file extracted |
-| `apps/shop_app/lib/features/catalog/presentation/pages/product_detail_page.dart` | 500 | 1500 (2 parts) | E-4 per-line tier stamp wiring (2026-10-12) |
+| `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 1122 | 1838 (4 parts) | irreducible `_QuotePageState`  build decomposition banned by zero-behavior; 4 part files already extracted |
+| `apps/shop_app/lib/features/catalog/presentation/widgets/product_card.dart` | 810 | 810 | one cohesive catalog card contract (grid cell, image fallback, wholesale badge)  splitting scatters it |
+| `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 864 | 1307 (1 part) | home shelf slivers composition  a split scatters the catalog flow |
+| `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 612 | 873 (1 part) | account surface (profile + settings + session/danger zone) in one screen |
+| `packages/adawy_l10n/lib/app_strings_shop.dart` | 795 | 795 | append-only per-app extension (SHOP-R1, PM ownership contract); siblings: pack 387 / group 204 / print 207 |
+| `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 601 | 1517 (2 parts) | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
+| `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 488 | 1189 (1 part) | under-cap watch: quote-family ledger entry (PM-directed); 1 part file extracted |
+| `apps/shop_app/lib/features/catalog/presentation/pages/product_detail_page.dart` | 517 | 1524 (2 parts) | E-4 per-line tier stamp wiring (2026-10-12) |
 
 A listed file may drop below the cap  remove its row only after
 re-measuring. A new file crossing 500 without a row here = red CI build.
@@ -37,4 +37,16 @@ Re-measured 2026-10-12 (audit WAVE 4, HEAD 563672e, wc -l): parent figures
 in the table above are current; the pre-wave drift came from landed waves
 that never refreshed the rows (E-4 mixed pills, tier stamp wiring, account
 surface work, l10n grants). Guard-parse contract kept: every row still
+starts `| \`path\`` so `ci.yml` extracts it unchanged.
+
+Re-measured 2026-10-14 (IMP-4 hygiene wave, worktree base ee5f5f0, newline
+counts via `[IO.File]::ReadAllLines().Count`  newline-terminated files,
+equivalent to wc -l; parts of a library counted separately for the totals
+column, exactly the guard's exclusions applied): EVERY row + the l10n
+sibling figures in the table above refreshed to these measurements. Drift
+since 2026-10-12 came from landed waves that never refreshed the rows
+(quote_page 1117→1122, product_card 814→810, home_page 837→864,
+account_page 621→612, quotes_history 604→601, receipt 469→488 (still under
+cap), product_detail 500→517 (stays listed), strings siblings
+344/168/166 → 387/204/207). Guard-parse contract kept: every row still
 starts `| \`path\`` so `ci.yml` extracts it unchanged.

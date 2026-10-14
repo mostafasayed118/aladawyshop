@@ -187,6 +187,12 @@ adawy_monorepo/
                         breaks ConvertTo-Json  wrap in "$()".)
 ```
 
+Sanctioned naming exceptions (IMP-4, 2026-10-14): pack_app and print_app
+name their page files `*_screen.dart` (shop's convention is `*_page.dart`),
+and print_app prefixes its feature cubits (`print_quote_cubit`,
+`print_notifications_cubit`). Grandfathered + sanctioned  no rename in
+drive-by tasks (the M-effort rename was explicitly declined).
+
 ## 3. HARD RULES (inherited from the demo  reject any change violating these)
 
 1. **Localization:** every user-visible string via `context.str`. No hardcoded Arabic/English.
@@ -248,14 +254,13 @@ adawy_monorepo/
       the `material_ui 1.5.0` forked-`TextTheme` collision was fixed by dropping
       `cairoTextTheme(base)` (its param/return are the fork's type, unfixable by import
       prefix) and building via `base.copyWith(...)` + the 3 remaining styles through
-      `GoogleFonts.cairo(textStyle:)`  byte-equivalent output. `device_preview` stays **1.3.1**  the OLD
-     `ui.HitTestCallback` rejection is OBSOLETE (the API now EXISTS in 3.47.5:
-     `sky_engine/lib/ui/platform_dispatcher.dart:47,1401`), but 3.0.0 fails AOT anyway with a
-     NEW break: `DevicePreview` became a no-arg `BindingBase` class  the
-     `DevicePreview(enabled:, builder:)` widget call in `adawy_ui/lib/src/preview/adawy_preview.dart:23`
-     no longer compiles (`flutter build apk --release`, `:app:compileFlutterBuildRelease` red).
-     Bumping = API migration of `adawyPreview`, separate task. Update the adawy_ui yaml
-     comment when either lands.
+      `GoogleFonts.cairo(textStyle:)`  byte-equivalent output. `device_preview` **3.0.0
+      LANDED** (TASK DP-MIGRATE  supersedes the 2026-10-01 AOT-failure analysis above,
+      whose API break upstream has since shipped fixed): `DevicePreview` became the
+      app binding, so `adawyPreview` installs it via `DevicePreview.enable(enabled:)`
+      before `runApp` and returns the app untouched  the binding itself wraps the root
+      (`wrapWithDefaultView`); the migration is documented at the top of
+      `adawy_ui/lib/src/preview/adawy_preview.dart`.
    - core auth errors = stable diagnostic tokens, no bilingual text, no server detail echo (closes audit-2026-10-04 #3).
 7. **Responsive standard (approved 2026-09-30, binding):** breakpoints
    mobile <600 / tablet 600–1023 / desktop >=1024; wide >=1440 is a
@@ -275,12 +280,13 @@ adawy_monorepo/
     Dart file targets **<= 500 lines**  the DCM `avoid-long-files`
     default (the only published Dart-community number; Effective Dart
     and the SDK linter set none). Applies to NEW code and growth; every
-    lib file is at/under the cap except the six measured exceptions in
-    `docs/file-cap-exceptions.md` (wc -l, 2026-10-10, enforced by a CI
-    guard: `quote_page.dart` 1045 (+4 part files), `product_card.dart`
-    814, `home_page.dart` 742, `account_page.dart` 736,
-    `app_strings_shop.dart` 723, `quotes_history_page.dart` 530
-    (+2 part files); under-cap watch: `quote_receipt_page.dart` 431).
+    lib file is at/under the cap except the seven measured exceptions in
+    `docs/file-cap-exceptions.md` (newline counts, 2026-10-14, enforced
+    by a CI guard: `quote_page.dart` 1122 (+4 part files), `product_card.dart`
+    810, `home_page.dart` 864, `account_page.dart` 612,
+    `app_strings_shop.dart` 795, `quotes_history_page.dart` 601,
+    `product_detail_page.dart` 517 (+2 part files); under-cap watch:
+    `quote_receipt_page.dart` 488).
     Part files (`part of`) + pure data files (theme/seed) count toward
     their parent library's readability, not as standalone violations —
     split them only when they grow their own internal complexity.

@@ -16,9 +16,9 @@ import '../cubit/print_notifications_cubit.dart';
 /// LIVE-READ, no cache: initState fires ONE load(), the pull re-fetches,
 /// and the mark-all-read/tap receipts are pessimistic.
 ///
-/// Day-grouped (اليوم/أمس/monthHeader  history's date language, the shop
-/// page's exact formatting approach copied, not imported); unread rows use
-/// the chat-inbox language (bold title + primaryContainer tint).
+/// Day-grouped (اليوم/أمس/monthHeader  history's date language, via the
+/// shared adawy_core `groupByCalendarDay` helper  no app-to-app imports);
+/// unread rows use the chat-inbox language (bold title + primaryContainer tint).
 class PrintNotificationsPage extends StatefulWidget {
   /// Injectable clock  day grouping is calendar-day local; the frozen
   /// suite never injects it, tests may pin it later.

@@ -1,8 +1,8 @@
 /// Shared core for Adawy apps.
 ///
 /// Networking (DioFactory + interceptors), SecureStorage facade,
-/// CompanyConfig tenant identity, Either-based errors (dartz).
-/// Drift + sync outbox arrive in the next task (after the Windows codegen spike).
+/// CompanyConfig tenant identity, Either-based errors (dartz),
+/// Drift + sync outbox (SyncEngine), notifications transport.
 library;
 
 export 'src/bootstrap/init_core_di.dart';

@@ -5,7 +5,7 @@ import 'package:dartz/dartz.dart';
 import 'package:local_auth/local_auth.dart';
 
 // ACCOUNT-FULL (2026-10-07): the account wrappers live in a part of this
-// library (extension on AuthRepository) so the 500-line cap (house rule §8)
+// library (extension on AuthRepository) so the 500-line cap (house rule §4.8)
 // stays honest  see auth_account_repository.dart.
 part 'auth_account_repository.dart';
 
