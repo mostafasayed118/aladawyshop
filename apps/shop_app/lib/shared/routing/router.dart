@@ -332,6 +332,15 @@ GoRouter buildShopRouter(AuthCubit auth, {bool onboardingPending = false}) {
           child: const PasskeysPage(),
         ),
       ),
+      // PRIVACY-2: the shared privacy policy  TOP-LEVEL pushed full-screen
+      // (the /notifications precedent; no pushTransition in this router).
+      GoRoute(
+        path: '/privacy',
+        builder: (_, _) => const PrivacyPage(
+          companyName: 'AlAdawy Shop',
+          contactEmail: 'info@aladawyshop.com',
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => MultiBlocProvider(
           providers: [

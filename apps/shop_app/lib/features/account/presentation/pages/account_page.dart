@@ -413,6 +413,16 @@ class _AccountPageState extends State<AccountPage> {
                             title: Text(str.changePassword),
                             onTap: _changePassword,
                           ),
+                        // PRIVACY-2: the shared privacy policy  no repo seam
+                        // needed, so unlike the tiles above it needs no gate.
+                        ListTile(
+                          leading: Icon(
+                            Icons.privacy_tip_outlined,
+                            color: scheme.primary,
+                          ),
+                          title: Text(str.privacyTitle),
+                          onTap: () => context.push('/privacy'),
+                        ),
                       ],
                     )
                   else
