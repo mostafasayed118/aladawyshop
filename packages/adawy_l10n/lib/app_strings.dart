@@ -211,8 +211,6 @@ class AppStrings {
       ? 'انتهت الجلسة  سجل دخول تاني'
       : 'Session expired  sign in again';
   String get signUpAction => isAr ? 'إنشاء الحساب' : 'Create account';
-  String get signUpSuccessNote =>
-      isAr ? 'اتعمل الحساب  أهلاً بيك!' : 'Account created  welcome!';
   String get passwordMismatch =>
       isAr ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match';
   String get passwordTooShort =>

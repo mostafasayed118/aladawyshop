@@ -184,7 +184,6 @@ const _pinnedAppStringGetters = <String>{
   // AUTH-CYCLE Task C (2026-10-08): signUpCheckInbox joined (the
   // needsEmailConfirmation state copy on the sign-up page).
   'signUpCheckInbox',
-  'signUpSuccessNote',
   // ONBOARDING-S2c (2026-10-11): skip joined (the onboarding page's top-row
   // exit label), owner-granted append-only pin bump.
   'skip',
@@ -484,7 +483,6 @@ const _pinnedPrintGetters = <String>{
   'printAppName',
   'printBack',
   'printBuilderFrom',
-  'printBuilderSoon',
   'printCatDigital',
   'printCatOffset',
   'printCatSignage',
@@ -670,7 +668,6 @@ const _pinnedShopGetters = <String>{
   'pdfShare',
   'pdfShareFail',
   'productShare',
-  'productZoom',
   'productZoomClose',
   // L10N-MANDATE-1 (2026-10-10): phoneHint joined via the owner's additive
   // grant  append-only pin bump (178 -> 179, see _pinnedCountShop).
@@ -744,7 +741,6 @@ const _pinnedShopGetters = <String>{
   'storeOpenFailed',
   'syncFailed',
   'syncNow',
-  'syncRetry',
   'thankYouBack',
   'thankYouOrderNumber',
   'thankYouTitle',
@@ -780,7 +776,9 @@ const _pinnedPackListGetters = <String>{
 
 /// Pinned list getters in lib/app_strings_shop.dart (moved sections).
 /// ONBOARDING-S2c (2026-10-11): onboardingSlides joined (cold-entry copy).
-const _pinnedShopListGetters = {'aiChips', 'onboardingSlides', 'qcChecks'};
+/// ZD-1 (2026-10-14): aiChips/qcChecks deleted (zombie list getters, zero
+/// lib usage; owner-granted deletion, pin set down 3 -> 1).
+const _pinnedShopListGetters = {'onboardingSlides'};
 
 /// Pinned totals (drift detector  append-only means these only grow).
 /// P3 (2026-10-07): 60 -> 61  authOtpLocked joined (OTP attempt-limit lockout).
@@ -814,7 +812,9 @@ const _pinnedShopListGetters = {'aiChips', 'onboardingSlides', 'qcChecks'};
   /// getters joined, owner-granted append-only pin bump.
   /// DELETE-ACCT-1 (2026-10-14): 135 -> 142  accountDeleteFailed + the 6
   /// delete-account dialog getters joined, owner-granted append-only pin bump.
-  const _pinnedCountAppStrings = 142;
+  /// ZD-1 (2026-10-14): 142 -> 141  signUpSuccessNote deleted (zombie getter,
+  /// zero lib usage; owner-granted deletion wave, pin count DOWN).
+  const _pinnedCountAppStrings = 141;
 /// ONBOARDING-S2c (2026-10-11): 88 -> 89  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
 const _pinnedCountGroup = 89;
@@ -823,7 +823,9 @@ const _pinnedCountGroup = 89;
 const _pinnedCountPack = 142;
 /// ONBOARDING-S2c (2026-10-11): 89 -> 90  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
-const _pinnedCountPrint = 90;
+/// ZD-1 (2026-10-14): 90 -> 89  printBuilderSoon deleted (zombie getter,
+/// zero lib usage; owner-granted deletion wave, pin count DOWN).
+const _pinnedCountPrint = 89;
 // SHOP-F1 CHECKOUT (2026-10-08): 104 -> 117  13 checkout-page getters
 // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
 // SHOP-F2 THANK YOU + ABOUT (2026-10-08): 117 -> 141  24 thank-you/about
@@ -838,7 +840,10 @@ const _pinnedCountPrint = 90;
   // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
   // L10N-GRANT-1 (2026-10-12): 190 -> 192  shopNotifUnread/storeOpenFailed joined, owner-granted append-only pin bump.
   // L10N-PERLINE (2026-10-12): 192 -> 193  tierMixed joined, owner-granted append-only pin bump.
-  const _pinnedCountShop = 193;
+  // ZD-1 (2026-10-14): 193 -> 189  productZoom/syncRetry/qcChecks/aiChips
+  // deleted (zombie getters, zero lib usage; owner-granted deletion wave,
+  // pin count DOWN).
+  const _pinnedCountShop = 189;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -1090,8 +1095,6 @@ String _invoke(AppStrings s, String name) {
       return s.aboutServeTitle;
     case 'addToQuote':
       return s.addToQuote;
-    case 'aiChips':
-      return s.aiChips.join('\u0001');
     case 'all':
       return s.all;
     case 'authBiometricFailed':
@@ -1968,8 +1971,6 @@ String _invoke(AppStrings s, String name) {
       return s.printBack;
     case 'printBuilderFrom':
       return s.printBuilderFrom;
-    case 'printBuilderSoon':
-      return s.printBuilderSoon;
     case 'printCatDigital':
       return s.printCatDigital;
     case 'printCatOffset':
@@ -2132,14 +2133,10 @@ String _invoke(AppStrings s, String name) {
       return s.privacyUpdatesNote;
     case 'productShare':
       return s.productShare;
-    case 'productZoom':
-      return s.productZoom;
     case 'productZoomClose':
       return s.productZoomClose;
     case 'phoneHint':
       return s.phoneHint;
-    case 'qcChecks':
-      return s.qcChecks.join('\u0001');
     case 'qtyDecrease':
       return s.qtyDecrease;
     case 'qtyIncrease':
@@ -2286,8 +2283,6 @@ String _invoke(AppStrings s, String name) {
       return s.signUpAction;
     case 'signUpCheckInbox':
       return s.signUpCheckInbox;
-    case 'signUpSuccessNote':
-      return s.signUpSuccessNote;
     case 'skip':
       return s.skip;
     case 'sortBestSellers':
@@ -2304,8 +2299,6 @@ String _invoke(AppStrings s, String name) {
       return s.syncFailed;
     case 'syncNow':
       return s.syncNow;
-    case 'syncRetry':
-      return s.syncRetry;
     case 'tabs':
       return s.tabs.join('\u0001');
     case 'thankYouBack':

@@ -56,9 +56,6 @@ extension PrintStrings on AppStrings {
   String get printFooterTagline => isAr
       ? 'جزء من مجموعة الأدوي  ستوديو · باك · برنت.'
       : 'Part of the Adawy Group  Studio · Pack · Print.';
-  String get printBuilderSoon => isAr
-      ? 'معالج عرض السعر تحت الإنشاء  استعرض الكتالوج واطلب من صفحة المنتج.'
-      : 'The quote wizard is under construction  browse the catalog and order from a product page.';
   String get printAboutStoryTitle => isAr ? 'قصتنا' : 'Our story';
   String get printAboutStoryP1 => isAr
       ? 'مطبعة الأدوي شغالة مع الشركات والمطاعم والمتاجر من أكتر من عشرين سنة  من الكارت الشخصي للّافتة الكبيرة على الواجهة.'

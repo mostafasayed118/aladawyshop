@@ -158,8 +158,6 @@ extension ShopStrings on AppStrings {
       ? 'امسح كود المنتج  يتضاف للعربة لوحده، والكاميرا تفضل شغالة'
       : 'Scan a code  it lands in the cart by itself; the camera keeps rolling';
 
-  /// CATALOG-UX round 6: product photo fullscreen viewer.
-  String get productZoom => isAr ? 'اعرض الصورة' : 'View image';
   String get productZoomClose => isAr ? 'إغلاق الصورة' : 'Close image';
 
   /// CATALOG-UX round 7: the detail's "already in the cart" hint (hidden
@@ -187,9 +185,6 @@ extension ShopStrings on AppStrings {
   /// With a non-empty cart: the distinct-item count rides the CTA.
   String scanOpenQuoteN(int n) => isAr ? 'العرض ($n)' : 'The quote ($n)';
   String get scanDone => isAr ? 'خلصت' : 'Done';
-
-  /// Sync banner retry action.
-  String get syncRetry => isAr ? 'إعادة المحاولة' : 'Retry';
 
   // Catalog empty state (TASK 33-S1): zero search hits or zero products.
   String get noResults => isAr
@@ -267,24 +262,7 @@ extension ShopStrings on AppStrings {
 
   // ── Factory ──
   String qrFound(String v) => 'Batch: $v  food-grade ✔';
-  List<String> get qcChecks => isAr
-      ? const [
-          'نظافة المكن',
-          'حرارة اللامينيشن',
-          'جودة الطباعة (روتو)',
-          'مقاس القص',
-        ]
-      : const [
-          'Machine hygiene',
-          'Lamination heat',
-          'Roto print quality',
-          'Cut size',
-        ];
-
   // ── AI ──
-  List<String> get aiChips => isAr
-      ? const ['فين الأوردر؟', 'اقترح إعادة طلب', 'أسعار الجملة']
-      : const ['Where is my order?', 'Suggest reorder', 'Wholesale prices'];
   String aiBrain(String q) {
     if (isAr) {
       if (q.contains('فين') || q.contains('أوردر')) {
