@@ -1,3 +1,4 @@
+import 'package:adawy_l10n/l10n_x.dart';
 import 'package:flutter/material.dart';
 
 /// Unread-count nav badge pill (REUSE-W1): THE single implementation of the
@@ -47,13 +48,20 @@ class AdawyNavBadge extends StatelessWidget {
               color: scheme.error,
               borderRadius: borderRadius,
             ),
-            child: Text(
-              count > 99 ? '99+' : '$count',
-              style: TextStyle(
-                color: scheme.onError,
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
-                height: 1,
+            // IMP-3: the count digit alone is invisible to screen readers;
+            // the Semantics label replaces it with the localized phrase
+            // (count <= 0 / null path above stays the bare icon, unchanged).
+            child: Semantics(
+              label: context.str.unreadCount(count),
+              excludeSemantics: true,
+              child: Text(
+                count > 99 ? '99+' : '$count',
+                style: TextStyle(
+                  color: scheme.onError,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  height: 1,
+                ),
               ),
             ),
           ),
