@@ -15,6 +15,7 @@ export 'src/responsive/adawy_grid.dart';
 export 'src/responsive/app_breakpoints.dart';
 export 'src/responsive/responsive_layout_builder.dart';
 export 'src/responsive/responsive_two_pane.dart';
+export 'src/routing/adawy_onboarding_gate.dart';
 export 'src/routing/push_transition.dart';
 export 'src/util/clipboard_copy.dart';
 export 'src/visibility/active_branch_scope.dart';

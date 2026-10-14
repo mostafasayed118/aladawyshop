@@ -56,9 +56,13 @@ Future<void> main() async {
         'onboarding-read',
         () async => await const SharedPrefsOnboardingVersionStore().read() ?? 0,
       );
-      final onboardingPending =
-          splashForColdEntry(PlatformDispatcher.instance.defaultRouteName) &&
-          seenOnboarding < kOnboardingVersion;
+      final onboardingPending = adawyOnboardingPending(
+        coldEntry: splashForColdEntry(
+          PlatformDispatcher.instance.defaultRouteName,
+        ),
+        seenVersion: seenOnboarding,
+        currentVersion: kOnboardingVersion,
+      );
       // STARTUP-TRACE-SPLIT: first-frame cost visible as its own phase
       // (runApp call; the SDK's auto app-start covers native→first-frame).
       await adawyTraceStartupPhase<void>('runApp', () async {
