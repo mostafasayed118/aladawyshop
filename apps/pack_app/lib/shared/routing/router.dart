@@ -189,7 +189,14 @@ class _PackShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final str = context.str;
     return Scaffold(
-      body: shell,
+      // IMP-5a: the shell's branch signal rides ABOVE the kept-alive branch
+      // container so hidden-branch descendants (the partners marquee) can
+      // idle. Same index the nav bar reads; the shell rebuilds on every
+      // branch switch, so the scope value follows for free.
+      body: ActiveBranchScope(
+        activeBranchIndex: shell.currentIndex,
+        child: shell,
+      ),
       bottomNavigationBar: AdawyBottomNav(
         currentIndex: shell.currentIndex,
         onTap: (i) =>

@@ -22,7 +22,18 @@ class _HeroMarquee extends StatefulWidget {
   /// Null = always runs (back-compat; pack PartnersMarquee precedent).
   final ScrollController? pageScroll;
 
-  const _HeroMarquee({required this.products, this.pageScroll});
+  /// Which shell branch this marquee lives in (IMP-5a). With a shell's
+  /// ActiveBranchScope above it, the driver idles while that scope names a
+  /// DIFFERENT branch (this one hidden under the kept-alive IndexedStack)
+  /// and runs when it matches. Null = not pinned, always runs (back-compat;
+  /// no scope above + no pin = today's behavior).
+  final int? branchIndex;
+
+  const _HeroMarquee({
+    required this.products,
+    this.pageScroll,
+    this.branchIndex,
+  });
 
   @override
   State<_HeroMarquee> createState() => _HeroMarqueeState();
@@ -31,6 +42,11 @@ class _HeroMarquee extends StatefulWidget {
 class _HeroMarqueeState extends State<_HeroMarquee>
     with SingleTickerProviderStateMixin {
   late final ScrollController _scroll = ScrollController();
+
+  /// The shell's active branch above this strip (IMP-5a); null when no
+  /// shell scope surrounds it. Refreshed per dependency change — the
+  /// re-evaluation hook on every branch switch.
+  int? _scopeBranch;
 
   /// The one shared driver: fraction 0→1 over the 46 s run maps the offset
   /// onto EXACTLY one content copy's width, so the repeat's 46 s→0 reset is
@@ -66,6 +82,10 @@ class _HeroMarqueeState extends State<_HeroMarquee>
     // §10 reduced-motion contract, checked per dependency change so a
     // mid-session accessibility toggle stops/restarts the strip.
     // Visibility gating rides the same path (pack PartnersMarquee precedent).
+    // IMP-5a: the same dependency change also re-reads the branch signal —
+    // the scope sits ABOVE the shell's IndexedStack, so a branch switch
+    // re-runs this on both the visible and the hidden drivers.
+    _scopeBranch = ActiveBranchScope.maybeOf(context);
     _updateDriver();
   }
 
@@ -75,6 +95,16 @@ class _HeroMarqueeState extends State<_HeroMarquee>
   /// hero's fraction-based tick needs no _last reset on resume.)
   void _updateDriver() {
     if (MediaQuery.of(context).disableAnimations) {
+      if (_driver.isAnimating) _driver.stop();
+      return;
+    }
+    // IMP-5a: hidden under the shell's kept-alive IndexedStack — geometry
+    // still measures "on-screen" for an unpainted branch, so the scroll-out
+    // pause cannot catch it; the branch signal does. Same mechanics as the
+    // scroll-out pause: stop here, and the visible-branch path below
+    // restarts the driver when this branch becomes active again.
+    final branch = widget.branchIndex;
+    if (_scopeBranch != null && branch != null && _scopeBranch != branch) {
       if (_driver.isAnimating) _driver.stop();
       return;
     }

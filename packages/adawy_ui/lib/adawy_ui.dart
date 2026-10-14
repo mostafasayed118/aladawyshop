@@ -17,6 +17,7 @@ export 'src/responsive/responsive_layout_builder.dart';
 export 'src/responsive/responsive_two_pane.dart';
 export 'src/routing/push_transition.dart';
 export 'src/util/clipboard_copy.dart';
+export 'src/visibility/active_branch_scope.dart';
 export 'theme/app_colors.dart';
 export 'theme/app_theme.dart';
 export 'theme/app_tokens.dart';

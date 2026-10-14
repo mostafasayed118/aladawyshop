@@ -31,7 +31,15 @@ class ShopShell extends StatelessWidget {
     // BlocBuilder lives INSIDE bottomNavigationBar  a cart emit rebuilds
     // only the bar subtree (the line count is the bar's only cart input).
     return Scaffold(
-      body: shell,
+      // IMP-5a: the shell's branch signal rides ABOVE the kept-alive branch
+      // container so hidden-branch descendants (marquee drivers) can idle.
+      // The index is the same shell.currentIndex the nav bar reads; the
+      // shell rebuilds on every branch switch (the route's builder hands
+      // over a fresh shell), so the scope value follows for free.
+      body: ActiveBranchScope(
+        activeBranchIndex: shell.currentIndex,
+        child: shell,
+      ),
       bottomNavigationBar: BlocBuilder<CartCubit, CartState>(
         builder: (context, cart) {
           final lineCount = cart.lines.length;

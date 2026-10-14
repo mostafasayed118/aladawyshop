@@ -308,6 +308,9 @@ class _ShopHomePageState extends State<ShopHomePage> {
                   child: _HeroMarquee(
                     products: marqueeProducts,
                     pageScroll: _pageScroll,
+                    // IMP-5a: this page IS shell branch 0 (router.dart) —
+                    // the driver idles while another tab shows.
+                    branchIndex: 0,
                   ),
                 ),
                 ],

@@ -9,7 +9,19 @@ class PartnersMarquee extends StatefulWidget {
   /// this strip is scrolled fully out of view and resumes on re-entry.
   /// Null = always runs (back-compat).
   final ScrollController? pageScroll;
-  const PartnersMarquee({super.key, required this.partners, this.pageScroll});
+
+  /// Which shell branch this strip lives in (IMP-5a). With the shell's
+  /// ActiveBranchScope above it, the driver idles while that scope names a
+  /// DIFFERENT branch (this one hidden under the kept-alive IndexedStack)
+  /// and runs when it matches. Null = not pinned, always runs (back-compat;
+  /// no scope above + no pin = today's behavior).
+  final int? branchIndex;
+  const PartnersMarquee({
+    super.key,
+    required this.partners,
+    this.pageScroll,
+    this.branchIndex,
+  });
 
   @override
   State<PartnersMarquee> createState() => _PartnersMarqueeState();
@@ -18,6 +30,11 @@ class PartnersMarquee extends StatefulWidget {
 class _PartnersMarqueeState extends State<PartnersMarquee>
     with SingleTickerProviderStateMixin {
   late final ScrollController _scroll = ScrollController();
+
+  /// The shell's active branch above this strip (IMP-5a); null when no
+  /// shell scope surrounds it. Refreshed per dependency change — the
+  /// re-evaluation hook on every branch switch.
+  int? _scopeBranch;
   late final AnimationController _driver = AnimationController(
     vsync: this,
     duration: const Duration(days: 365),
@@ -51,6 +68,10 @@ class _PartnersMarqueeState extends State<PartnersMarquee>
     super.didChangeDependencies();
     // Runtime accessibility toggle: stopping/starting here (not just in
     // initState) honors a mid-session reduced-motion switch.
+    // IMP-5a: the same dependency change also re-reads the branch signal —
+    // the scope sits ABOVE the shell's IndexedStack, so a branch switch
+    // re-runs this on both the visible and the hidden drivers.
+    _scopeBranch = ActiveBranchScope.maybeOf(context);
     _updateDriver();
   }
 
@@ -62,6 +83,17 @@ class _PartnersMarqueeState extends State<PartnersMarquee>
   /// plain manual scroll (it IS a ListView; nothing else changes).
   void _updateDriver() {
     if (MediaQuery.of(context).disableAnimations) {
+      if (_driver.isAnimating) _driver.stop();
+      return;
+    }
+    // IMP-5a: hidden under the shell's kept-alive IndexedStack — geometry
+    // still measures "on-screen" for an unpainted branch, so the scroll-out
+    // pause cannot catch it; the branch signal does. Same mechanics as the
+    // scroll-out pause: stop here, and the visible-branch path below
+    // restarts the driver when this branch becomes active again (with its
+    // _last reset, so the resume offset stays seamless).
+    final branch = widget.branchIndex;
+    if (_scopeBranch != null && branch != null && _scopeBranch != branch) {
       if (_driver.isAnimating) _driver.stop();
       return;
     }

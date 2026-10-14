@@ -64,6 +64,9 @@ class _PackHomePageState extends State<PackHomePage> {
               child: PartnersMarquee(
                 partners: partners,
                 pageScroll: _pageScroll,
+                // IMP-5a: this page IS shell branch 0 (router.dart) —
+                // the driver idles while another tab shows.
+                branchIndex: 0,
               ),
             ),
             Padding(
