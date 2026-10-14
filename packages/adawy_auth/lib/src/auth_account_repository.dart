@@ -205,4 +205,39 @@ extension AccountRepository on AuthRepository {
       // Best-effort by contract  the local logout proceeds regardless.
     }
   }
+
+  // ── Server-side account deletion (DELETE-ACCT-1, 2026-10-14) ──
+  //
+  // CONFIRM-FIRST contract: the caller (AuthCubit.deleteAccount) wipes the
+  // local session ONLY on Right  on Left NOTHING is cleared. Unlike
+  // [signOutServer] this is the destructive opposite of best-effort: every
+  // blocked/failed path is a visible Left (no silent no-op could trick the
+  // caller into wiping a session the server kept).
+
+  /// Token-in-hand shape (mirrors [signOutServer]): the caller reads the
+  /// live token BEFORE any wipe and hands it over  this method never
+  /// touches storage. A null/empty token, the demo-gate `demo_jwt_` prefix
+  /// (not a JWT: no server account to delete) or a null backend (demo
+  /// build) all fail CLOSED with the same stable failure  the caller keeps
+  /// the session (the shop row gates itself off demo posture anyway).
+  /// Any backend throw maps to ONE stable token; server text never echoes.
+  Future<Either<AuthFailure, void>> deleteAccountServer({String? token}) async {
+    const failure = AuthFailure(
+      'auth.account_delete_failed',
+      code: AuthErrorCode.accountDeleteFailed,
+    );
+    final backend = auth;
+    if (backend == null || token == null || token.isEmpty) {
+      return const Left(failure);
+    }
+    if (token.startsWith(SecureStorageService.demoTokenPrefix)) {
+      return const Left(failure);
+    }
+    try {
+      await backend.deleteAccount(accessToken: token);
+      return const Right(null);
+    } on SupabaseAuthException {
+      return const Left(failure);
+    }
+  }
 }

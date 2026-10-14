@@ -45,6 +45,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// Pinned string getters in lib/app_strings.dart (source-scanned name set).
 const _pinnedAppStringGetters = <String>{
   'accountAddPasskey',
+  // DELETE-ACCT-1 (2026-10-14): accountDeleteFailed + the 6 delete-account
+  // dialog getters joined, owner-granted append-only pin bump (135 -> 142).
+  'accountDeleteFailed',
   'accountLoadFailed',
   'accountPasskeyAdded',
   'accountUpdateFailed',
@@ -90,6 +93,12 @@ const _pinnedAppStringGetters = <String>{
   'couponApplied',
   'couponCode',
   'couponInvalid',
+  'deleteAccount',
+  'deleteAccountAction',
+  'deleteAccountBody',
+  'deleteAccountProgress',
+  'deleteAccountSuccess',
+  'deleteAccountTitle',
   'deliveryAddress',
   'deliverySlot',
   'displayName',
@@ -803,7 +812,9 @@ const _pinnedShopListGetters = {'aiChips', 'onboardingSlides', 'qcChecks'};
   /// owner-granted append-only pin bump.
   /// PRIVACY-1 (2026-10-14): 117 -> 135  the 18 shared privacy-policy draft
   /// getters joined, owner-granted append-only pin bump.
-  const _pinnedCountAppStrings = 135;
+  /// DELETE-ACCT-1 (2026-10-14): 135 -> 142  accountDeleteFailed + the 6
+  /// delete-account dialog getters joined, owner-granted append-only pin bump.
+  const _pinnedCountAppStrings = 142;
 /// ONBOARDING-S2c (2026-10-11): 88 -> 89  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
 const _pinnedCountGroup = 89;
@@ -1027,6 +1038,8 @@ String _invoke(AppStrings s, String name) {
   switch (name) {
     case 'accountAddPasskey':
       return s.accountAddPasskey;
+    case 'accountDeleteFailed':
+      return s.accountDeleteFailed;
     case 'accountLoadFailed':
       return s.accountLoadFailed;
     case 'accountPasskeyAdded':
@@ -1192,6 +1205,19 @@ String _invoke(AppStrings s, String name) {
       return s.confirmPassword;
     case 'copyQuoteId':
       return s.copyQuoteId;
+    // DELETE-ACCT-1 (2026-10-14): the six dialog getters joined.
+    case 'deleteAccount':
+      return s.deleteAccount;
+    case 'deleteAccountAction':
+      return s.deleteAccountAction;
+    case 'deleteAccountBody':
+      return s.deleteAccountBody;
+    case 'deleteAccountProgress':
+      return s.deleteAccountProgress;
+    case 'deleteAccountSuccess':
+      return s.deleteAccountSuccess;
+    case 'deleteAccountTitle':
+      return s.deleteAccountTitle;
     case 'couponApplied':
       return s.couponApplied;
     case 'couponCode':

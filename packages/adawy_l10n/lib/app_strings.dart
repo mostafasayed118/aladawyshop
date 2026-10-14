@@ -170,6 +170,10 @@ class AppStrings {
       isAr ? 'حصل خطأ  حاول تاني' : 'Something went wrong  try again';
   String get accountLoadFailed =>
       isAr ? 'مش قادر نحمّل بيانات الحساب' : 'Could not load account data';
+  // DELETE-ACCT-1 (2026-10-14, owner-granted L10N-ADD): the delete-failure
+  // copy, routed through auth_error_l10n's authError switch like the set above.
+  String get accountDeleteFailed =>
+      isAr ? 'تعذر حذف الحساب، حاول تاني' : 'Could not delete your account, try again';
 
   // ACCOUNT-FULL Task C (2026-10-07, owner-granted single-getter bump):
   // the shared dialog-cancel label (sign-out / passkey confirm dialogs).
@@ -227,6 +231,25 @@ class AppStrings {
       isAr ? 'الحق ده مطلوب' : 'This field is required';
   String resendIn(int seconds) =>
       isAr ? 'يمكنك الإعادة بعد $seconds ثانية' : 'You can resend in $seconds s';
+
+  // ── Delete account (DELETE-ACCT-1, 2026-10-14, owner-granted L10N-ADD) ──
+  // Server-side self-service deletion on the shop account hub: entry label,
+  // confirm dialog (the body carries the explicit irreversibility line),
+  // destructive confirm / progress / success / failure copy. Cancel reuses
+  // the existing `cancel` getter (no new getter) and the failure text is the
+  // accountDeleteFailed arm above (via authError).
+  String get deleteAccount => isAr ? 'حذف الحساب' : 'Delete account';
+  String get deleteAccountTitle =>
+      isAr ? 'حذف الحساب نهائيًا؟' : 'Delete your account permanently?';
+  String get deleteAccountBody => isAr
+      ? 'حذف الحساب خطوة نهائية مش ممكن نرجّعها. هتنمسح بياناتك وربطك بالشركات من المشروع ده، وهتخرج من حسابك فورًا.'
+      : 'Deleting your account is final and cannot be undone. Your data and company memberships in this project are removed, and you are signed out immediately.';
+  String get deleteAccountAction =>
+      isAr ? 'حذف نهائي' : 'Delete forever';
+  String get deleteAccountProgress =>
+      isAr ? 'جارٍ حذف الحساب…' : 'Deleting your account…';
+  String get deleteAccountSuccess =>
+      isAr ? 'اتحذف الحساب' : 'Account deleted';
 
   // ── Onboarding ──
   List<(String, String)> get onboarding => isAr

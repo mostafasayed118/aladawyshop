@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:adawy_auth/src/auth_repository.dart';
 import 'package:adawy_core/adawy_core.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'auth_state.dart';
@@ -272,6 +273,37 @@ class AuthCubit extends Cubit<AuthState> {
     unawaited(repo.signOutServer(token: token));
     await store.clear();
     emit(const AuthState());
+  }
+
+  /// DELETE-ACCT-1 (2026-10-14): server-side account deletion. The SERVER
+  /// confirms FIRST  the local session is wiped ONLY on Right. On Left the
+  /// session is KEPT: the emit carries the failure diagnostics with the
+  /// status PRESERVED (omitted copyWith params keep them) because an
+  /// AuthStatus.error emit provably redirects the still-authenticated user
+  /// to /login through gateRedirect (it reads status, not storage), which
+  /// would fake a sign-out the store never made. Success is the EXACT
+  /// logout ending: clear, then the final signed-out state.
+  Future<Either<AuthFailure, void>> deleteAccount() async {
+    // TOKEN-IN-HAND: the live token is read before any wipe  unlike
+    // logout's fire-and-forget revoke, the delete call completes BEFORE the
+    // store is touched, so there is no race, but the same read-before
+    // discipline keeps the shape symmetric.
+    final token = await store.token();
+    final r = await repo.deleteAccountServer(token: token);
+    final failure = r.fold((f) => f, (_) => null);
+    if (failure != null) {
+      // FIX-3 house guard: a close mid-flow must never emit  but the Left
+      // is still returned to the caller (the dialog owns the retry UX).
+      if (!isClosed) {
+        emit(state.copyWith(message: failure.message, code: failure.code));
+      }
+      return r;
+    }
+    // Server confirmed  the wipe is now safe (byte-identical logout ending).
+    await store.clear();
+    if (isClosed) return r;
+    emit(const AuthState());
+    return r;
   }
 
   /// PASSKEY-AUTH: probes the device seam ONCE (LoginPage initState). The

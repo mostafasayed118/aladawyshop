@@ -28,5 +28,7 @@ extension AuthErrorL10n on AppStrings {
     AuthErrorCode.otpSendFailed => otpSendFailed,
     AuthErrorCode.otpInvalid => otpInvalid,
     AuthErrorCode.sessionExpired => sessionExpired,
+    // DELETE-ACCT-1 (2026-10-14) - APPEND-ONLY.
+    AuthErrorCode.accountDeleteFailed => accountDeleteFailed,
   };
 }

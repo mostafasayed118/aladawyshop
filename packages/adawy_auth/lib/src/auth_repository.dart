@@ -53,6 +53,9 @@ enum AuthErrorCode {
   otpSendFailed,
   otpInvalid,
   sessionExpired,
+  // DELETE-ACCT-1 (2026-10-14) - APPEND-ONLY: server-side account deletion
+  // failure (the shop danger-zone flow; append-only like every code above).
+  accountDeleteFailed,
 }
 
 /// Typed auth error. [code] is the stable machine code the UI localizes;
