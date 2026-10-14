@@ -262,6 +262,44 @@ class _AccountPageState extends State<AccountPage> {
     if (mounted) unawaited(_load());
   }
 
+  /// DELETE-ACCT-1: server-side account deletion  confirm first, then the
+  /// app-level [AuthCubit] (the same instance the sign-out flow uses; the
+  /// sl-guard mirrors it: no app-level provider = a silent no-op). The
+  /// dialog hosts the destructive round-trip: failure keeps it open (the
+  /// session stays KEPT by the cubit contract), success wipes the session
+  /// and the initial emit drives the signed-out posture  no navigation
+  /// code here, mirroring [_signOut].
+  Future<void> _deleteAccount() async {
+    try {
+      final cubit = context.read<AuthCubit>();
+      final confirmed = await showDeleteAccountConfirmDialog(
+        context,
+        onDelete: () async {
+          final r = await cubit.deleteAccount();
+          return r.fold((f) => f, (_) => null);
+        },
+      );
+      if (confirmed != true || !mounted) return;
+      // Success copy on the surface (same anatomy as the passkey-added
+      // snackbar); the redirect to the signed-out posture proceeds around
+      // it, then the hub re-reads its (now empty) session.
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          content: Text(
+            context.str.deleteAccountSuccess,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+        ),
+      );
+      unawaited(_load());
+    } catch (_) {
+      return; // no app-level provider  nothing to delete
+    }
+  }
+
   Future<({bool supabase, String? token})> _readSession() async {
     final storage = sl<SecureStorageService>();
     return (
@@ -448,6 +486,22 @@ class _AccountPageState extends State<AccountPage> {
                       ),
                       onTap: _signOut,
                     ),
+                  // DELETE-ACCT-1: the destructive danger zone  deletion is
+                  // repo-dependent (server round-trip), so the same F8
+                  // repo gate as the edit-name/password tiles applies, and
+                  // demo postures never render it.
+                  if (_supabase && _hasRepo)
+                    ListTile(
+                      leading: Icon(
+                        Icons.delete_forever_rounded,
+                        color: scheme.error,
+                      ),
+                      title: Text(
+                        str.deleteAccount,
+                        style: TextStyle(color: scheme.error),
+                      ),
+                      onTap: _deleteAccount,
+                    ),
                 ],
               ),
             ),
@@ -535,6 +589,18 @@ class _AccountPageState extends State<AccountPage> {
                 label: str.signOut,
                 destructive: true,
                 onTap: _signOut,
+              ),
+            ),
+          // DELETE-ACCT-1: the danger-zone row in the identity pixel
+          // language (same F8 repo gate as the flag-off branch).
+          if (_supabase && _hasRepo)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: gutter),
+              child: _IdentityActionRow(
+                icon: Icons.delete_forever_rounded,
+                label: str.deleteAccount,
+                destructive: true,
+                onTap: _deleteAccount,
               ),
             ),
         ],
