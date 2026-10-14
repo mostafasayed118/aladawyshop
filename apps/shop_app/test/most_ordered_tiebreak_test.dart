@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
-import 'package:shop_app/features/quote/services/most_ordered.dart';
+import 'package:shop_app/shared/data/most_ordered.dart';
 
 /// FIX-WAVE E-6: the ranking sort was UNSTABLE — products with equal total
 /// qty scrambled between rebuilds. Ties now break by the product's

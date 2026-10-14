@@ -40,7 +40,7 @@ import 'features/sync/services/quotes_pull_transport.dart';
 import 'features/quote/services/quote_lifecycle_service.dart';
 import 'features/quote/services/quote_lifecycle_transport.dart';
 import 'features/quote/services/quote_service.dart';
-import 'features/quote/services/most_ordered_query.dart';
+import 'shared/data/most_ordered_query.dart';
 import 'features/sync/presentation/cubit/sync_cubit.dart';
 
 final sl = GetIt.instance;

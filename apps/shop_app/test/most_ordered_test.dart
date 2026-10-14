@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
-import 'package:shop_app/features/quote/services/most_ordered.dart';
+import 'package:shop_app/shared/data/most_ordered.dart';
 
 /// CATALOG-UX round 11 (B11-4): the pure most-ordered aggregation —
 /// cancelled quotes EXCLUDED and the window clamped to the last 30 days,

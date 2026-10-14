@@ -21,7 +21,7 @@ import 'package:shop_app/features/catalog/presentation/pages/catalog_page.dart';
 import 'package:shop_app/features/sync/services/connectivity.dart';
 import 'package:shop_app/features/catalog/presentation/pages/product_detail_page.dart';
 import 'package:shop_app/features/quote/presentation/pages/quote_page.dart';
-import 'package:shop_app/features/quote/services/most_ordered_query.dart';
+import 'package:shop_app/shared/data/most_ordered_query.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'fakes.dart';
 import 'notifications_test_support.dart';

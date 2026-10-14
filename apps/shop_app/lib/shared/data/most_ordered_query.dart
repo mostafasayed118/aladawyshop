@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
-import 'package:shop_app/features/quote/services/most_ordered.dart';
+import 'package:shop_app/shared/data/most_ordered.dart';
 
 /// SHOP-PERF P4 (audit#5 seam): the most-ordered orchestration lives HERE,
 /// not in the catalog widget  pages read through a seam (TASK 34-P5 rule:

@@ -14,8 +14,8 @@ import 'package:shop_app/features/catalog/services/voice_search_recognizer.dart'
 import 'package:shop_app/features/notifications/presentation/widgets/notifications_bell.dart';
 import 'package:shop_app/shared/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
-import 'package:shop_app/features/quote/services/most_ordered.dart';
-import 'package:shop_app/features/quote/services/most_ordered_query.dart';
+import 'package:shop_app/shared/data/most_ordered.dart';
+import 'package:shop_app/shared/data/most_ordered_query.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
 

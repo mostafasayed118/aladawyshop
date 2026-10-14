@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
-import 'package:shop_app/features/quote/services/most_ordered.dart';
-import 'package:shop_app/features/quote/services/most_ordered_query.dart';
+import 'package:shop_app/shared/data/most_ordered.dart';
+import 'package:shop_app/shared/data/most_ordered_query.dart';
 
 /// Q-FIX-21: the where-clause push in [MostOrderedQuery.load] must be
 /// RESULT-IDENTICAL to the old full-scan path (repo.all() for BOTH tables +
