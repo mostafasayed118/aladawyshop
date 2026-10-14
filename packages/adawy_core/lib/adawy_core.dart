@@ -24,6 +24,7 @@ export 'src/observability/sentry_bootstrap.dart';
 export 'src/observability/sentry_user_context.dart';
 export 'src/format/format_egp.dart';
 export 'src/format/app_currency.dart';
+export 'src/format/format_date.dart';
 export 'src/pricing/quote_totals.dart';
 export 'src/security/secure_storage_service.dart';
 export 'src/sync/outbox_service.dart';
