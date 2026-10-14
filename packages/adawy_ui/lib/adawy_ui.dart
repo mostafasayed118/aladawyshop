@@ -11,6 +11,7 @@ export 'src/haptics/adawy_haptics.dart';
 export 'src/loading/adawy_skeleton.dart';
 export 'src/media/adawy_product_image.dart';
 export 'src/preview/adawy_preview.dart';
+export 'src/privacy/privacy_page.dart';
 export 'src/responsive/adawy_grid.dart';
 export 'src/responsive/app_breakpoints.dart';
 export 'src/responsive/responsive_layout_builder.dart';
