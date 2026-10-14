@@ -55,6 +55,9 @@ class AuthCubit extends Cubit<AuthState> {
     // under AuthStatus.error, and the fold below overwrites or clears.
     emit(state.copyWith(status: AuthStatus.loading));
     final r = await repo.login(email, pass);
+    // E9 house F2 guard (same pattern as checkPasskeySupport/signInWithPasskey):
+    // the page can close across the await; a closed cubit must never emit.
+    if (isClosed) return;
     r.fold(
       (f) => emit(
         state.copyWith(
@@ -77,6 +80,9 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> verifyOtp(String code) async {
     emit(state.copyWith(status: AuthStatus.loading));
     final r = await repo.verifyOtp(code);
+    // E9 house F2 guard (same pattern as checkPasskeySupport/signInWithPasskey):
+    // the page can close across the await; a closed cubit must never emit.
+    if (isClosed) return;
     await r.fold(
       (f) async => emit(
         state.copyWith(
@@ -87,7 +93,11 @@ class AuthCubit extends Cubit<AuthState> {
       ),
       (_) async {
         // Success transitions: explicit clear (intended wipe).
-        if (await store.hasPattern()) {
+        final hasPattern = await store.hasPattern();
+        // Same guard after the hasPattern read: both terminal emits sit
+        // behind this boundary; a closed cubit must never emit.
+        if (isClosed) return;
+        if (hasPattern) {
           emit(
             state.copyWith(
               status: AuthStatus.patternRequired,
