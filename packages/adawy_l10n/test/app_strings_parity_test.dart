@@ -185,6 +185,26 @@ const _pinnedAppStringGetters = <String>{
   'themeSystem',
   'total',
   'wholesale',
+  // PRIVACY-1 (2026-10-14): the 18 shared privacy-policy draft getters
+  // joined, owner-granted append-only pin bump (see _pinnedCountAppStrings).
+  'privacyTitle',
+  'privacyIntroTitle',
+  'privacyIntroBody',
+  'privacyDataCollectedTitle',
+  'privacyDataCollectedBody',
+  'privacyPermissionsTitle',
+  'privacyPermissionsBody',
+  'privacyUsageTitle',
+  'privacyUsageBody',
+  'privacySharingTitle',
+  'privacySharingBody',
+  'privacyRetentionTitle',
+  'privacyRetentionBody',
+  'privacyRightsTitle',
+  'privacyRightsBody',
+  'privacyContactTitle',
+  'privacyContactBody',
+  'privacyUpdatesNote',
 };
 
 /// Pinned list getters in lib/app_strings.dart (`List<String>` /
@@ -781,7 +801,9 @@ const _pinnedShopListGetters = {'aiChips', 'onboardingSlides', 'qcChecks'};
   /// IMP-3 (2026-10-14): 115 -> 117  biometricReason/passwordToggle joined
   /// (OS biometric-prompt reason + password-visibility toggle label),
   /// owner-granted append-only pin bump.
-  const _pinnedCountAppStrings = 117;
+  /// PRIVACY-1 (2026-10-14): 117 -> 135  the 18 shared privacy-policy draft
+  /// getters joined, owner-granted append-only pin bump.
+  const _pinnedCountAppStrings = 135;
 /// ONBOARDING-S2c (2026-10-11): 88 -> 89  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
 const _pinnedCountGroup = 89;
@@ -2046,6 +2068,42 @@ String _invoke(AppStrings s, String name) {
       return s.printSummaryTitle;
     case 'printViewCatalog':
       return s.printViewCatalog;
+    case 'privacyTitle':
+      return s.privacyTitle;
+    case 'privacyIntroTitle':
+      return s.privacyIntroTitle;
+    case 'privacyIntroBody':
+      return s.privacyIntroBody;
+    case 'privacyDataCollectedTitle':
+      return s.privacyDataCollectedTitle;
+    case 'privacyDataCollectedBody':
+      return s.privacyDataCollectedBody;
+    case 'privacyPermissionsTitle':
+      return s.privacyPermissionsTitle;
+    case 'privacyPermissionsBody':
+      return s.privacyPermissionsBody;
+    case 'privacyUsageTitle':
+      return s.privacyUsageTitle;
+    case 'privacyUsageBody':
+      return s.privacyUsageBody;
+    case 'privacySharingTitle':
+      return s.privacySharingTitle;
+    case 'privacySharingBody':
+      return s.privacySharingBody;
+    case 'privacyRetentionTitle':
+      return s.privacyRetentionTitle;
+    case 'privacyRetentionBody':
+      return s.privacyRetentionBody;
+    case 'privacyRightsTitle':
+      return s.privacyRightsTitle;
+    case 'privacyRightsBody':
+      return s.privacyRightsBody;
+    case 'privacyContactTitle':
+      return s.privacyContactTitle;
+    case 'privacyContactBody':
+      return s.privacyContactBody;
+    case 'privacyUpdatesNote':
+      return s.privacyUpdatesNote;
     case 'productShare':
       return s.productShare;
     case 'productZoom':
