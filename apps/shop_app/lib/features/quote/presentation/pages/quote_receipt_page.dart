@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
@@ -422,7 +423,9 @@ class _QuoteEditSheetState extends State<_QuoteEditSheet> {
         left: AppSpacing.xl,
         right: AppSpacing.xl,
         top: AppSpacing.xl,
-        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.xl,
+        // SAFE-2 (SAFE-1 audit 2026-10-15): gesture-nav inset — see docs ledger.
+        bottom: math.max(MediaQuery.of(context).viewInsets.bottom,
+            MediaQuery.paddingOf(context).bottom) + AppSpacing.xl,
       ),
       child: SingleChildScrollView(
         // UXD2 (SH-5): @2.0 + keyboard the 4-field sheet's static Column
