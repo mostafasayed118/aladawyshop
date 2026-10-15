@@ -1,6 +1,7 @@
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/services/cart_line.dart';
+import 'package:shop_app/features/quote/services/quantity_rules.dart';
 
 /// CATALOG-UX round 5/6: shared re-order math  a past quote's lines go
 /// back into the cart against the CURRENT shelf (fresh prices at submit;
@@ -22,10 +23,11 @@ List<CartLine> reorderQuoteLines({
   for (final i in items) {
     final p = shelf[i.productId];
     if (p == null) continue; // left the shelf  skip, not fail
-    var qty = i.qty;
-    if (qty < p.minQty) qty = p.minQty;
-    final mult = p.qtyMultiple;
-    if (mult > 1 && qty % mult != 0) qty += mult - qty % mult;
+    final qty = clampQty(
+      i.qty,
+      minQty: p.minQty,
+      qtyMultiple: p.qtyMultiple,
+    );
     // E4-PERLINE: the stored line tier re-stamps the rebuilt line
     // (null-safe  legacy rows restore unstamped, strategy-driven).
     lines.add(
