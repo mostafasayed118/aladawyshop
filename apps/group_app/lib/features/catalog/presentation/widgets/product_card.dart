@@ -4,10 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../shared/content/catalog_models.dart';
 
-/// One catalog card in the strips/grids  bundled image, name, company
-/// chip. Taps push the unified product route /product/:companyId/:slug.
-/// [companyLabel] is resolved by the caller from GroupContent (names are
-/// content, not l10n).
+/// One catalog card in the strips/grids, now the shared
+/// [AdawyCatalogProductCard] shell (SWEEP-1 T-C): the shell owns the
+/// Card + InkWell + Flexible-media + text block; this wrapper owns the
+/// group specifics — bundled image with the decode budget, the company
+/// label as the description line, and the unified /product/:companyId/:slug
+/// push. [companyLabel] is resolved by the caller from GroupContent
+/// (names are content, not l10n).
 class ProductCard extends StatelessWidget {
   final CatalogHit product;
   final String companyLabel;
@@ -21,8 +24,7 @@ class ProductCard extends StatelessWidget {
   });
 
   /// Decode budget: display width × DPR, clamped to the bundled masters'
-  /// native 600px. Stretch callers pass `double.infinity`  then (and for
-  /// any degenerate DPR) the decode caps at the source resolution.
+  /// native 600px. Degenerate DPR caps at the source resolution.
   int _cacheWidth(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     if (!width.isFinite || !dpr.isFinite || dpr <= 0) return 600;
@@ -32,67 +34,30 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
-    final tt = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return SizedBox(
       width: width,
-      child: GlassCard(
-        padding: EdgeInsets.zero,
+      child: AdawyCatalogProductCard(
         onTap: () =>
             context.push('/product/${product.companyId}/${product.slug}'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Imagery must be Flexible  grid cells squeeze on shorter
-            // viewports, never overflow (RESPONSIVE_STANDARD gate rule).
-            Flexible(
-              child: ClipRRect(
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(AppRadius.lg),
-                ),
-                child: Image.asset(
-                  product.image,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  // Decode at display size (card width × DPR)  the bundled
-                  // 600×600 webp masters decode full-size otherwise.
-                  cacheWidth: _cacheWidth(context),
-                  errorBuilder: (_, _, _) => Container(
-                    color: scheme.surfaceContainerHighest,
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.inventory_2_outlined,
-                      size: 32,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ),
+        title: product.name.byLocale(locale),
+        description: companyLabel,
+        media: Image.asset(
+          product.image,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          // Decode at display size (card width × DPR)  the bundled
+          // 600×600 webp masters decode full-size otherwise.
+          cacheWidth: _cacheWidth(context),
+          errorBuilder: (_, _, _) => Container(
+            color: scheme.surfaceContainerHighest,
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.inventory_2_outlined,
+              size: 32,
+              color: scheme.onSurfaceVariant,
             ),
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.name.byLocale(locale),
-                    style: tt.titleSmall,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    companyLabel,
-                    style: tt.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
