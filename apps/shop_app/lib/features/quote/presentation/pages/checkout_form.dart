@@ -173,6 +173,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   /// not touch the dead tree) + the directionality captured before the
   /// first await (the one context read this flow owns).
   Future<void> _placeOrder(CartCubit cart, bool wholesale) async {
+    if (_sending) return;
     final isAr = Directionality.of(context) == TextDirection.rtl;
     setState(() {
       _sending = true;

@@ -336,6 +336,7 @@ class _QuotePageState extends State<QuotePage> {
   }
 
   Future<void> _send(CartCubit cart, bool wholesale) async {
+    if (_sending) return;
     setState(() {
       _sending = true;
       _error = null;
