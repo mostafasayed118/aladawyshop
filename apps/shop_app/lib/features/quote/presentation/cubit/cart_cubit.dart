@@ -8,6 +8,7 @@ import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/services/cart_line.dart';
 import 'package:shop_app/features/quote/services/coupon_engine.dart';
+import 'package:shop_app/features/quote/services/quantity_rules.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 
 import 'cart_state.dart';
@@ -138,7 +139,10 @@ class CartCubit extends Cubit<CartState> {
     _scheduleDraftSave();
   }
 
-  /// Zero or negative removes the line.
+  /// Zero or negative removes the line. QA-2 UNFREEZE (2026-10-15,
+  /// owner-ratified): any other qty clamps to the row's VALID envelope
+  /// via [clampQty] BEFORE the emit — the state can never hold a quantity
+  /// the submit floor guard would reject.
   void setQty(String code, int qty) {
     if (qty <= 0) {
       remove(code);
@@ -151,7 +155,11 @@ class CartCubit extends Cubit<CartState> {
               (l) => l.product.code == code
                   ? CartLine(
                       product: l.product,
-                      qty: qty,
+                      qty: clampQty(
+                        qty,
+                        minQty: l.product.minQty,
+                        qtyMultiple: l.product.qtyMultiple,
+                      ),
                       note: l.note,
                       tier: l.tier,
                     )
@@ -331,17 +339,29 @@ class CartCubit extends Cubit<CartState> {
       };
       final lines = <CartLine>[];
       final kept = <({String code, int qty, String? note, String? tier})>[];
+      // QA-2 UNFREEZE (2026-10-15, owner-ratified): tracks whether any
+      // restored qty healed so the persisted draft converges this boot.
+      var healedQty = false;
       for (final r in rows) {
         if (r.qty <= 0) continue; // never written by us; defensive
         final p = shelf[r.code];
         if (p == null) continue; // unknown code  pruned silently (PM P2)
-        kept.add(r);
+        // QA-2 UNFREEZE (2026-10-15, owner-ratified): a persisted qty
+        // predating a floor change (or a legacy bad value) heals to the
+        // row's valid envelope — the persisted-invalid bug closed at boot.
+        final qty = clampQty(
+          r.qty,
+          minQty: p.minQty,
+          qtyMultiple: p.qtyMultiple,
+        );
+        healedQty = healedQty || qty != r.qty;
+        kept.add((code: r.code, qty: qty, note: r.note, tier: r.tier));
         // E4-PERLINE: the draft tier string parses back (unknown/NULL ->
         // null  the line falls back to the strategy, legacy behavior).
         lines.add(
           CartLine(
             product: p,
-            qty: r.qty,
+            qty: qty,
             note: r.note,
             tier: QuoteTier.tryParse(r.tier),
           ),
@@ -357,7 +377,7 @@ class CartCubit extends Cubit<CartState> {
           customerPhone: quote?.customerPhone,
         ),
       );
-      if (kept.length != rows.length) {
+      if (kept.length != rows.length || healedQty) {
         await drafts.replaceAll(kept);
       }
       final couponCode = quote?.couponCode;

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/database/seed.dart';
+import 'package:shop_app/data/repositories/cart_draft_repository.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
@@ -98,6 +99,48 @@ void main() {
       addTearDown(cart.close);
       cart.addQty(p, p.minQty);
       expect(cart.state.lines.single.qty, 10);
+    });
+  });
+
+  group('QA-2 setQty clamp via cubit (UNFREEZE wiring)', () {
+    test('12→10, 17→15, 7→10; exact 15→15 passes through; zero still removes',
+        () async {
+      final p = (await products.byCode('198'))!; // min 10 / multiple 5
+      final cart = CartCubit();
+      addTearDown(cart.close);
+      cart.addQty(p, p.minQty); // the grid/scan landing
+      cart.setQty(p.code, 12);
+      expect(cart.state.lines.single.qty, 10);
+      cart.setQty(p.code, 17);
+      expect(cart.state.lines.single.qty, 15);
+      cart.setQty(p.code, 7);
+      expect(cart.state.lines.single.qty, 10);
+      cart.setQty(p.code, 15);
+      expect(cart.state.lines.single.qty, 15);
+      cart.setQty(p.code, 0);
+      expect(cart.state.lines, isEmpty, reason: 'remove() contract intact');
+    });
+  });
+
+  group('QA-2 restore heals via cubit (UNFREEZE wiring)', () {
+    test('a persisted 12 on a 10/5 row restores as 10 — state AND draft',
+        () async {
+      final store = DriftCartDraftStore(db);
+      await store.replaceAll([
+        (code: '198', qty: 12, note: null, tier: null),
+      ]);
+      final cart = CartCubit(
+        drafts: store,
+        products: products,
+        saveDebounce: const Duration(milliseconds: 10),
+      );
+      addTearDown(cart.close);
+      final restored = await cart.restore();
+      expect(restored, 1);
+      expect(cart.state.lines.single.qty, 10);
+      // The heal persists — the next boot starts from the healed row.
+      final after = await store.load();
+      expect(after.single.qty, 10);
     });
   });
 

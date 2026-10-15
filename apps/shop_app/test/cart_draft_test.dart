@@ -120,7 +120,10 @@ void main() {
         expect(restored, 1);
         expect(cart2.state.lines, hasLength(1));
         expect(cart2.state.lines.single.product.code, '229');
-        expect(cart2.state.lines.single.qty, 2);
+        // QA-2 UNFREEZE (2026-10-15, owner-ratified): restore heals
+        // out-of-envelope saved qtys (the persisted-invalid bug closed at
+        // boot) — the saved 2 on a 24/12 row comes back as 24.
+        expect(cart2.state.lines.single.qty, 24);
         expect(cart2.state.lines.single.product.retailPrice, 45.0); // FRESH row
         await cart2.close();
         await db2.close();
@@ -204,7 +207,10 @@ void main() {
       );
       await cart.restore();
       expect(cart.state.lines.map((l) => l.product.code), ['229']);
-      expect(cart.state.lines.single.qty, 2);
+      // QA-2 UNFREEZE (2026-10-15, owner-ratified): restore heals
+      // out-of-envelope saved qtys — the raw-stored 2 on a 24/12 row
+      // comes back as 24.
+      expect(cart.state.lines.single.qty, 24);
       // Pruned set re-persisted → the next boot starts from reality.
       final after = await store.load();
       expect(after, hasLength(1));
@@ -242,7 +248,10 @@ void main() {
           products: ProductRepository(db: db2, company: company),
         );
         await cart2.restore();
-        expect(cart2.state.lines.single.qty, 1);
+        // QA-2 UNFREEZE (2026-10-15, owner-ratified): restore heals
+        // out-of-envelope saved qtys — the add()-staged 1 on a 24/12 row
+        // comes back as 24 (same mechanism as the two pins above).
+        expect(cart2.state.lines.single.qty, 24);
         expect(cart2.state.lines.single.note, 'تسليم الأحد');
         await cart2.close();
         await db2.close();

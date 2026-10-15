@@ -45,8 +45,10 @@ void main() {
 
   test('setQty updates, zero removes', () {
     cart.add(byCode('229'));
+    // QA-2 UNFREEZE (2026-10-15, owner-ratified): setQty clamps to the
+    // valid envelope (min 24/mult 12 for 229) — was a free store of 5.
     cart.setQty('229', 5);
-    expect(cart.state.lines.single.qty, 5);
+    expect(cart.state.lines.single.qty, 24);
     cart.setQty('229', 0);
     expect(cart.state.lines, isEmpty);
   });
@@ -62,16 +64,19 @@ void main() {
     cart.add(byCode('229'));
     cart.setNote('229', 'تسليم الأحد');
     expect(cart.state.lines.single.note, 'تسليم الأحد');
+    // QA-2 UNFREEZE (2026-10-15, owner-ratified): setQty clamps to the
+    // valid envelope (min 24/mult 12 for 229) — 5 lands 24; the follow-up
+    // add is the UNCLAMPED legacy +1 bump (QA-2 ruling leg #5) → 24 + 1.
     cart.setQty('229', 5); // qty edit keeps the note
-    expect(cart.state.lines.single.qty, 5);
+    expect(cart.state.lines.single.qty, 24);
     expect(cart.state.lines.single.note, 'تسليم الأحد');
     cart.add(byCode('229')); // qty bump keeps the note
-    expect(cart.state.lines.single.qty, 6);
+    expect(cart.state.lines.single.qty, 25);
     expect(cart.state.lines.single.note, 'تسليم الأحد');
     // Equatable: note participates in line identity.
     expect(
       cart.state.lines.single,
-      isNot(CartLine(product: byCode('229'), qty: 6)),
+      isNot(CartLine(product: byCode('229'), qty: 25)),
     );
     cart.setNote('229', null); // clear
     expect(cart.state.lines.single.note, isNull);

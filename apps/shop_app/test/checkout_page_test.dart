@@ -236,9 +236,13 @@ void main() {
   testWidgets(
     'floor violation surfaces the typed message, cart retained',
     (t) async {
+      // QA-2 UNFREEZE (2026-10-15, owner-ratified): stage the INVALID qty
+      // directly through the UNCLAMPED addQty seam (was setQty('229', 2) —
+      // setQty now clamps to the envelope). The banner assertions below
+      // stay byte-identical: that is the test's intent.
       final cart = CartCubit(quotes: service)
         ..add(byCode('229'))
-        ..setQty('229', 2); // below 229's 24 floor  blocks at submit
+        ..addQty(byCode('229'), 1); // a raw held 2, below 229's 24 floor
       final catalog = CatalogCubit(repo: products)..load();
       final sync = buildSync();
       await t.pumpWidget(harness(t, cart: cart, catalog: catalog, sync: sync));

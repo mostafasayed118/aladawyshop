@@ -213,11 +213,14 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 50));
         await c.restore();
         expect(c.state.lines.single.product.code, '229');
+        // QA-2 UNFREEZE (2026-10-15, owner-ratified): the add()-staged
+        // qty 1 heals to 24 (min 24/mult 12) — payable recomputes
+        // 24×40 − 10% + 15 fee = 879.0 (was 1×40 − 4 + 15 = 51.0).
         expect(c.state.coupon?.code, 'WELCOME10');
         expect(c.state.deliveryAddress, '١٥ شارع التحرير');
         expect(c.state.deliverySlotNote, 'الأحد صباحا');
         expect(c.state.deliveryFee, 15);
-        expect(c.state.payable(RetailStrategy()), 51.0); // 40 − 4 + 15
+        expect(c.state.payable(RetailStrategy()), 879.0);
       } finally {
         await c.close();
         await db.close();
