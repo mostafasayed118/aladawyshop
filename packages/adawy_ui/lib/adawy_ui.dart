@@ -49,7 +49,6 @@ export 'widgets/adawy_submit_success_view.dart';
 export 'widgets/admin_login_form_view.dart';
 export 'widgets/admin_quote_details_view.dart';
 export 'widgets/admin_quotes_list_view.dart';
-export 'widgets/delivery_slot_tile.dart';
 export 'widgets/glass_card.dart';
 export 'widgets/price_tiers_card.dart';
 export 'widgets/section_header.dart';
