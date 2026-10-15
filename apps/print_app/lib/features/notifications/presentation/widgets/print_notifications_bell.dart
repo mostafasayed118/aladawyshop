@@ -9,10 +9,10 @@ import 'package:go_router/go_router.dart';
 import '../cubit/print_notifications_cubit.dart';
 
 /// NOTIF 2B-3: the app-bar notifications bell  the shop bell's exact
-/// badge language, now via the shared kit [AdawyNavBadge] (REUSE-W1
-/// adoption), scoped to the print host.
-/// The bell shows ONLY the count badge; tap pushes the top-level
-/// /notifications center. Tooltip = printNotifications.
+/// badge language, now via the kit [AdawyNotificationsBell] (KIT-P1 W2;
+/// previously the shared [AdawyNavBadge] REUSE-W1 adoption), scoped to the
+/// print host. Tap pushes the top-level /notifications center.
+/// Tooltip = printNotifications.
 ///
 /// Signed-out mechanism (the cheap one, disclosed): the admin session's
 /// access token is memory-only (AdminAuth), so the bell's initState fires
@@ -21,7 +21,9 @@ import '../cubit/print_notifications_cubit.dart';
 /// bell  restore() is a network refresh exchange; it stays owned by the
 /// console's cubit boot() when /admin is pushed). The bell appears once an
 /// in-memory admin session exists this launch (console sign-in/restore
-/// posture) or on any later About rebuild that re-fires initState.
+/// posture) or on any later About rebuild that re-fires initState. The
+/// hiding stays caller-side (KIT-P1: no new plumbing — the cubit already
+/// exposes [PrintNotificationsState.signedOut]).
 ///
 /// Rebuild-isolation: the [BlocBuilder] scopes to the bell only  the
 /// page around it never rebuilds on unread ticks (NAV N3 lesson).
@@ -47,19 +49,12 @@ class _PrintNotificationsBellState extends State<PrintNotificationsBell> {
     return BlocBuilder<PrintNotificationsCubit, PrintNotificationsState>(
       builder: (context, state) {
         if (state.signedOut) return const SizedBox.shrink();
-        final unread = state.unreadCount;
-        return IconButton(
+        return AdawyNotificationsBell(
+          unreadCount: state.unreadCount,
           tooltip: str.printNotifications,
-          onPressed: () => context.push('/notifications'),
-          icon: unread > 0
-              ? AdawyNavBadge(
-                  icon: const Icon(Icons.notifications_rounded),
-                  count: unread,
-                )
-              : const Icon(Icons.notifications_none_rounded),
+          onTap: () => context.push('/notifications'),
         );
       },
     );
   }
 }
-

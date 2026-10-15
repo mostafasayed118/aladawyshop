@@ -13,11 +13,16 @@ import '../cubit/notifications_cubit.dart';
 /// so the single IMPLEMENTATION point is this file, not a single insertion
 /// point). Tap pushes /notifications.
 ///
+/// KIT-P1 W2: the icon/badge/liveRegion render moved to the kit
+/// [AdawyNotificationsBell] (bloc-free); this file keeps the bloc wiring +
+/// route + the identity sharp corner.
+///
 /// Rebuild-isolation: the [BlocBuilder] scopes to the bell only  the page
-/// around it never rebuilds on unread ticks (NAV N3 lesson). Unread state:
-/// filled icon + the error pill  the shared kit [AdawyNavBadge] (REUSE-W1
-/// adoption; sharp corner kept via ShopRadius.none). Read state: outline
-/// icon, no badge.
+/// around it never rebuilds on unread ticks (NAV N3 lesson). N-FIX-16's
+/// liveRegion semantics is ABSORBED by the kit (default true  the count
+/// Text still rides the semantic tree as a LIVE REGION; the tooltip string
+/// stays untouched, frozen byTooltip pin). Read state: outline icon, no
+/// badge.
 class NotificationsBell extends StatelessWidget {
   const NotificationsBell({super.key});
 
@@ -26,27 +31,13 @@ class NotificationsBell extends StatelessWidget {
     final str = context.str;
     return BlocBuilder<NotificationsCubit, NotificationsState>(
       builder: (context, state) {
-        final unread = state.unreadCount;
-        return IconButton(
+        return AdawyNotificationsBell(
+          unreadCount: state.unreadCount,
           tooltip: str.shopNotifications,
-          onPressed: () => context.push('/notifications'),
-          icon: unread > 0
-              // N-FIX-16: the badge was visually-only semantics — the count
-              // Text rides the semantic tree as a LIVE REGION (TalkBack
-              // announces every tick). The tooltip string stays untouched
-              // (frozen byTooltip pin).
-              ? Semantics(
-                  liveRegion: true,
-                  child: AdawyNavBadge(
-                    icon: const Icon(Icons.notifications_rounded),
-                    count: unread,
-                    borderRadius: ShopRadius.none,
-                  ),
-                )
-              : const Icon(Icons.notifications_none_rounded),
+          onTap: () => context.push('/notifications'),
+          badgeBorderRadius: ShopRadius.none,
         );
       },
     );
   }
 }
-

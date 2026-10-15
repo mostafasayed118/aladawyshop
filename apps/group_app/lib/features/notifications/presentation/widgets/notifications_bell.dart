@@ -12,10 +12,13 @@ import '../cubit/notifications_cubit.dart';
 /// single IMPLEMENTATION point is this file, not a single insertion point).
 /// Tap pushes /notifications.
 ///
-/// Rebuild-isolation: the [BlocBuilder] scopes to the bell only  the page
-/// around it never rebuilds on unread ticks (NAV N3 lesson). Unread state:
-/// filled icon + the error pill  the shared kit [AdawyNavBadge] (REUSE-W1
-/// adoption). Read state: outline icon, no badge.
+/// KIT-P1 W2: the icon/badge/liveRegion render moved to the kit
+/// [AdawyNotificationsBell] (bloc-free); this file keeps the bloc wiring +
+/// route. The kit's liveRegion default (true) gives group the unread-tick
+/// announcement shop already had (N-FIX-16 parity).
+///
+/// Rebuild-isolation: the [BlocBuilder] scopes to the bell only  the
+/// page around it never rebuilds on unread ticks (NAV N3 lesson).
 class NotificationsBell extends StatelessWidget {
   const NotificationsBell({super.key});
 
@@ -24,19 +27,12 @@ class NotificationsBell extends StatelessWidget {
     final str = context.str;
     return BlocBuilder<NotificationsCubit, NotificationsState>(
       builder: (context, state) {
-        final unread = state.unreadCount;
-        return IconButton(
+        return AdawyNotificationsBell(
+          unreadCount: state.unreadCount,
           tooltip: str.groupNotifications,
-          onPressed: () => context.push('/notifications'),
-          icon: unread > 0
-              ? AdawyNavBadge(
-                  icon: const Icon(Icons.notifications_rounded),
-                  count: unread,
-                )
-              : const Icon(Icons.notifications_none_rounded),
+          onTap: () => context.push('/notifications'),
         );
       },
     );
   }
 }
-

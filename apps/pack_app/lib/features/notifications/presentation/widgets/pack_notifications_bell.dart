@@ -9,10 +9,10 @@ import 'package:go_router/go_router.dart';
 import '../cubit/pack_notifications_cubit.dart';
 
 /// NOTIF 2B-2: the app-bar notifications bell  the shop bell's exact
-/// badge language, now via the shared kit [AdawyNavBadge] (REUSE-W1
-/// adoption), scoped to the pack host.
-/// The bell shows ONLY the count badge; tap pushes the top-level
-/// /notifications center. Tooltip = packNotifications.
+/// badge language, now via the kit [AdawyNotificationsBell] (KIT-P1 W2;
+/// previously the shared [AdawyNavBadge] REUSE-W1 adoption), scoped to the
+/// pack host. Tap pushes the top-level /notifications center.
+/// Tooltip = packNotifications.
 ///
 /// Signed-out mechanism (the cheap one, disclosed): the admin session is
 /// memory-only (AdminAuth), so the bell's initState fires ONE load() —
@@ -20,7 +20,8 @@ import '../cubit/pack_notifications_cubit.dart';
 /// (no network auth calls, no restore() from the bell). The bell appears
 /// once an in-memory admin session exists this launch (console
 /// restore/sign-in posture) or on any later About rebuild that re-fires
-/// initState.
+/// initState. The hiding stays caller-side (KIT-P1: no new plumbing — the
+/// cubit already exposes [PackNotificationsState.signedOut]).
 ///
 /// Rebuild-isolation: the [BlocBuilder] scopes to the bell only  the
 /// page around it never rebuilds on unread ticks (NAV N3 lesson).
@@ -46,19 +47,12 @@ class _PackNotificationsBellState extends State<PackNotificationsBell> {
     return BlocBuilder<PackNotificationsCubit, PackNotificationsState>(
       builder: (context, state) {
         if (state.signedOut) return const SizedBox.shrink();
-        final unread = state.unreadCount;
-        return IconButton(
+        return AdawyNotificationsBell(
+          unreadCount: state.unreadCount,
           tooltip: str.packNotifications,
-          onPressed: () => context.push('/notifications'),
-          icon: unread > 0
-              ? AdawyNavBadge(
-                  icon: const Icon(Icons.notifications_rounded),
-                  count: unread,
-                )
-              : const Icon(Icons.notifications_none_rounded),
+          onTap: () => context.push('/notifications'),
         );
       },
     );
   }
 }
-
