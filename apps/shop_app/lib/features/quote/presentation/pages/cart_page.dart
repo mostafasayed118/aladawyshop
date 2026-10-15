@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/notifications/presentation/widgets/notifications_bell.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
+import 'package:shop_app/features/quote/services/quantity_rules.dart';
 import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
@@ -130,13 +131,32 @@ class _CartRow extends StatelessWidget {
           IconButton(
             tooltip: str.qtyDecrease,
             icon: const Icon(Icons.remove_circle_outline_rounded),
-            onPressed: () => cubit.setQty(p.code, line.qty - 1),
+            // QA-2 T-QTY: the minus is disabled AT the floor and jumps by
+            // the row's multiple — it can never land off-multiple or below
+            // minQty (the shared quantity-rules math).
+            onPressed: canDecrementQty(line.qty, minQty: p.minQty)
+                ? () => cubit.setQty(
+                    p.code,
+                    steppedDownQty(
+                      line.qty,
+                      minQty: p.minQty,
+                      qtyMultiple: p.qtyMultiple,
+                    ),
+                  )
+                : null,
           ),
           Text('${line.qty}', style: Theme.of(context).textTheme.titleMedium),
           IconButton(
             tooltip: str.qtyIncrease,
             icon: const Icon(Icons.add_circle_outline_rounded),
-            onPressed: () => cubit.setQty(p.code, line.qty + 1),
+            onPressed: () => cubit.setQty(
+              p.code,
+              steppedUpQty(
+                line.qty,
+                minQty: p.minQty,
+                qtyMultiple: p.qtyMultiple,
+              ),
+            ),
           ),
           IconButton(
             tooltip: str.remove,

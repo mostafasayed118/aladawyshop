@@ -172,9 +172,10 @@ extension _QuoteIdentityLine on _QuotePageState {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               // §8 quantity stepper (small, 40 px): hairline box, mono
-              // number, internal 1 px separators  the SAME callbacks and
-              // tooltips as the flag-off row (minus never disabled; floors
-              // block at submit  logic unchanged).
+              // number, internal 1 px separators  the SAME tooltips as the
+              // flag-off row. QA-2 T-QTY: the minus is disabled AT the floor
+              // and both buttons jump by the row's multiple via the shared
+              // quantity-rules clamp (never off-multiple, never below min).
               Container(
                 height: ShopSize.stepper,
                 decoration: BoxDecoration(border: Border.all(color: c.line)),
@@ -185,7 +186,16 @@ extension _QuoteIdentityLine on _QuotePageState {
                       context,
                       Icons.remove_circle_outline_rounded,
                       str.qtyDecrease,
-                      () => cubit.setQty(code, l.qty - 1),
+                      canDecrementQty(l.qty, minQty: p.minQty)
+                          ? () => cubit.setQty(
+                              code,
+                              steppedDownQty(
+                                l.qty,
+                                minQty: p.minQty,
+                                qtyMultiple: p.qtyMultiple,
+                              ),
+                            )
+                          : null,
                     ),
                     Container(
                       constraints: const BoxConstraints(minWidth: 40),
@@ -205,7 +215,14 @@ extension _QuoteIdentityLine on _QuotePageState {
                       context,
                       Icons.add_circle_outline_rounded,
                       str.qtyIncrease,
-                      () => cubit.setQty(code, l.qty + 1),
+                      () => cubit.setQty(
+                        code,
+                        steppedUpQty(
+                          l.qty,
+                          minQty: p.minQty,
+                          qtyMultiple: p.qtyMultiple,
+                        ),
+                      ),
                     ),
                   ],
                 ),

@@ -25,6 +25,7 @@ import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/features/quote/services/coupon_engine.dart';
+import 'package:shop_app/features/quote/services/quantity_rules.dart';
 import 'package:shop_app/features/quote/services/quote_pdf.dart';
 import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'package:shop_app/features/quote/services/quote_submit_sync.dart';
@@ -670,9 +671,20 @@ class _QuotePageState extends State<QuotePage> {
                 // CATALOG-UX round 8: was str.remove  the minus button is
                 // NOT delete; the wrong a11y label read "delete" to screen
                 // readers and sighted users hovering it.
+                // QA-2 T-QTY: disabled AT the floor, jumps by the row's
+                // multiple (shared quantity-rules math).
                 tooltip: str.qtyDecrease,
                 icon: const Icon(Icons.remove_circle_outline_rounded),
-                onPressed: () => cubit.setQty(p.code, l.qty - 1),
+                onPressed: canDecrementQty(l.qty, minQty: p.minQty)
+                    ? () => cubit.setQty(
+                        p.code,
+                        steppedDownQty(
+                          l.qty,
+                          minQty: p.minQty,
+                          qtyMultiple: p.qtyMultiple,
+                        ),
+                      )
+                    : null,
               ),
               Text('${l.qty}', style: tt.titleMedium),
               // B9-5: the plus twin of the minus tooltip  screen readers
@@ -680,7 +692,14 @@ class _QuotePageState extends State<QuotePage> {
               IconButton(
                 tooltip: str.qtyIncrease,
                 icon: const Icon(Icons.add_circle_outline_rounded),
-                onPressed: () => cubit.setQty(p.code, l.qty + 1),
+                onPressed: () => cubit.setQty(
+                  p.code,
+                  steppedUpQty(
+                    l.qty,
+                    minQty: p.minQty,
+                    qtyMultiple: p.qtyMultiple,
+                  ),
+                ),
               ),
               IconButton(
                 tooltip: str.remove,
