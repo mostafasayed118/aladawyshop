@@ -22,7 +22,7 @@ true library size the guard does not sum.
 | `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 696 | 957 (1 part) | account surface (profile + settings + session/danger zone) in one screen |
 | `packages/adawy_l10n/lib/app_strings_shop.dart` | 773 | 773 | append-only per-app extension (SHOP-R1, PM ownership contract); siblings: pack 387 / group 204 / print 207 |
 | `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 612 | 1517 (2 parts) | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
-| `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 497 | 1189 (1 part) | under-cap watch: quote-family ledger entry (PM-directed); 1 part file extracted |
+| `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 500 | 1201 (1 part) | under-cap watch AT the cap (SAFE-2 2026-10-15 — growth now banned); 1 part file extracted |
 | `apps/shop_app/lib/features/catalog/presentation/pages/product_detail_page.dart` | 517 | 1524 (2 parts) | E-4 per-line tier stamp wiring (2026-10-12) |
 
 A listed file may drop below the cap  remove its row only after
