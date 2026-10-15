@@ -553,6 +553,14 @@ class _AccountPageState extends State<AccountPage> {
                       label: str.changePassword,
                       onTap: _changePassword,
                     ),
+                  // PRIVACY-2: the shared privacy policy — no repo seam
+                  // needed, so unlike the tiles above it needs no gate.
+                  // Mirrors the flag-off tile: same icon/label/onTap.
+                  _IdentityActionRow(
+                    icon: Icons.privacy_tip_outlined,
+                    label: str.privacyTitle,
+                    onTap: () => context.push('/privacy'),
+                  ),
                   // SHOP-F2: the identity About page  the hub body IS the
                   // flag-ON branch, so the row needs no flag read of its
                   // own (flag OFF renders the other body: no entry).
