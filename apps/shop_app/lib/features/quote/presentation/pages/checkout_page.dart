@@ -23,6 +23,7 @@ import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_type.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
+import 'package:shop_app/shared/widgets/shop_price_text.dart';
 
 part 'checkout_sections.dart';
 part 'checkout_form.dart';

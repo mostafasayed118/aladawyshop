@@ -25,6 +25,7 @@ import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
+import 'package:shop_app/shared/widgets/shop_price_text.dart';
 import '../widgets/quote_receipt_models.dart';
 
 export '../widgets/quote_receipt_models.dart';

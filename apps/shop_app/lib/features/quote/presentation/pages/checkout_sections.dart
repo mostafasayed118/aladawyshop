@@ -187,8 +187,8 @@ class _CheckoutSummary extends StatelessWidget {
                 style: type.label.copyWith(fontWeight: FontWeight.w600),
               ),
               const Spacer(),
-              Text(
-                '${formatMoney(cart.payable(strategy))} ${str.egp}',
+              ShopPriceText(
+                amount: cart.payable(strategy),
                 style: type.totalDrawer,
               ),
             ],

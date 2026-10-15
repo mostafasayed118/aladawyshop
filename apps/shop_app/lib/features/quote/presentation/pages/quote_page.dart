@@ -24,6 +24,7 @@ import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
+import 'package:shop_app/shared/widgets/shop_price_text.dart';
 import 'package:shop_app/features/quote/services/coupon_engine.dart';
 import 'package:shop_app/features/quote/services/quantity_rules.dart';
 import 'package:shop_app/features/quote/services/quote_pdf.dart';

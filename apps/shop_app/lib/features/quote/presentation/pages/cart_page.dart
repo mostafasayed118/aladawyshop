@@ -10,6 +10,7 @@ import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/quantity_rules.dart';
 import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
+import 'package:shop_app/shared/widgets/shop_price_text.dart';
 
 /// NAV N3 branch 1: the minimal cart tab  the bag lines + qty steppers +
 /// the tier total, with ONE CTA into the existing quote flow (/home/quote)
@@ -67,8 +68,8 @@ class CartPage extends StatelessWidget {
                             str.total,
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          Text(
-                            '${formatMoney(cart.total(strategy))} ${str.egp}',
+                          ShopPriceText(
+                            amount: cart.total(strategy),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ],

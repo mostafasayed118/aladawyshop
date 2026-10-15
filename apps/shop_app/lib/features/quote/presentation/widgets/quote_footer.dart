@@ -240,8 +240,8 @@ class _QuoteFooter extends StatelessWidget {
                 // SHOP-CLIENT: display-only payable = subtotal −
                 // coupon discount + delivery fee (equals the plain
                 // total when neither is set).
-                Text(
-                  '${formatMoney(cart.payable(strategy))} ${str.egp}',
+                ShopPriceText(
+                  amount: cart.payable(strategy),
                   style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w900),
                 ),
               ],
@@ -512,8 +512,8 @@ class _QuoteFooter extends StatelessWidget {
                       ? str.tierMixed
                       : (wholesale ? str.wholesale : str.retail),
                 ),
-                Text(
-                  '${formatMoney(cart.payable(strategy))} ${str.egp}',
+                ShopPriceText(
+                  amount: cart.payable(strategy),
                   style: _identityText(
                     context,
                     c,

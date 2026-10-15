@@ -559,8 +559,8 @@ extension on _ReceiptBody {
                   ? str.tierMixed
                   : (data.wholesale ? str.wholesale : str.retail),
             ),
-            Text(
-              '${formatMoney(data.tierMixed ? data.snapshotSum : tierTotal)} ${str.egp}',
+            ShopPriceText(
+              amount: data.tierMixed ? data.snapshotSum : tierTotal,
               style: _identityText(
                 context,
                 c,
