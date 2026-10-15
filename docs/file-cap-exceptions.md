@@ -16,7 +16,7 @@ true library size the guard does not sum.
 
 | File | Lines (newline counts, 2026-10-14) | Library total (parent + parts) | Reason |
 |---|---|---|---|
-| `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 846 | 1881 (5 parts) | irreducible `_QuotePageState`  build decomposition banned by zero-behavior; 5 part files already extracted (ORG-1 identity-line family; QA-2 stepper wiring) |
+| `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 847 | 1899 (5 parts) | irreducible `_QuotePageState`  build decomposition banned by zero-behavior; 5 part files already extracted (ORG-1 identity-line family; QA-2 stepper wiring; BL-WAVE F3 double-submit guard) |
 | `apps/shop_app/lib/features/catalog/presentation/widgets/product_card.dart` | 810 | 810 | one cohesive catalog card contract (grid cell, image fallback, wholesale badge)  splitting scatters it |
 | `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 867 | 1307 (1 part) | home shelf slivers composition  a split scatters the catalog flow |
 | `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 696 | 957 (1 part) | account surface (profile + settings + session/danger zone) in one screen |
