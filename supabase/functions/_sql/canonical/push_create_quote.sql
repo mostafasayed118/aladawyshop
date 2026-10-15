@@ -70,6 +70,14 @@
 -- tier column storing the RESOLVED concrete value. Quote-level tier
 -- stays as-payload (the submit default). No new verdict tokens;
 -- `invalid_lines` is already FINAL in both TS regexes.
+-- BL-BACKEND F1 (2026-10-15): + server-side quantity floor (PENDING —
+-- the PM live window applies 20261015120000 and re-captures): inside the
+-- validation loop's existing per-line product lookup, a line below the
+-- product's min_qty, or not a multiple of its qty_multiple, raises the
+-- SAME `invalid_lines` FINAL verdict (no new token, zero TS/Dart churn).
+-- Floors are read from products.min_qty/qty_multiple at write time
+-- (never hardcoded); the batch wrapper dispatches per row through this
+-- function, so batch and single-op share the floor.
 -- This file is REFERENCE ONLY — never applied by `db push` (it lives outside
 -- supabase/migrations/). `melos run check:sql` (scripts/check_function_drift.ps1)
 -- fails any migration whose NEWEST definition of this function drops an
@@ -188,6 +196,17 @@ begin
      where company_id = p_company_id and code = v_line->>'code';
     if v_prod.id is null then
       raise exception 'unknown_product:%', v_line->>'code' using errcode = 'P0001';
+    end if;
+    -- BL-BACKEND F1 (2026-10-15): server-side quantity floor — the client
+    -- cart clamp is advisory only; the server enforces the product's own
+    -- floors READ AT WRITE TIME (never hardcoded). A line below the
+    -- product's minimum, or not a multiple of its pack multiple, fails
+    -- with the SAME `invalid_lines` FINAL verdict this function already
+    -- raises for bad lines (no new token, zero TS/Dart churn).
+    if (v_line->>'qty')::int < v_prod.min_qty
+       or (v_prod.qty_multiple > 1
+           and (v_line->>'qty')::int % v_prod.qty_multiple <> 0) then
+      raise exception 'invalid_lines' using errcode = 'P0001';
     end if;
     v_unit := (v_line->>'qty')::int::double precision;
     v_retail := v_retail + v_unit * v_prod.retail_price;
@@ -310,3 +329,9 @@ $function$
 -- INVARIANT: if v_line_tier = 'retail' then
 -- INVARIANT: price_snapshot, tier, note)
 -- INVARIANT: v_line_tier, v_line->>'note');
+-- BL-BACKEND F1 (2026-10-15) — the server-side floor must stay (read at
+-- write time from the product row; verdict stays the FINAL invalid_lines):
+-- INVARIANT: (v_line->>'qty')::int < v_prod.min_qty
+-- INVARIANT: or (v_prod.qty_multiple > 1
+-- INVARIANT: (v_line->>'qty')::int % v_prod.qty_multiple <> 0
+-- INVARIANT: raise exception 'invalid_lines' using errcode = 'P0001'
