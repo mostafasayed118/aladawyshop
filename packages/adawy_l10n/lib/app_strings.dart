@@ -339,66 +339,66 @@ class AppStrings {
       isAr ? '$n إشعار غير مقروء' : '$n unread notifications';
 
   // ── Privacy policy (PRIVACY-1, 2026-10-14, additive owner grant) ──
-  // Shared draft copy for the shared PrivacyPage. The {company}/{email}
+  // Shared provisional-demo copy for the shared PrivacyPage. The {company}/{email}
   // tokens are template sites — the page interpolates its constructor
   // params; nothing app-specific is ever hardcoded here.
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyTitle => isAr ? 'سياسة الخصوصية' : 'Privacy policy';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyIntroTitle => isAr ? 'مقدمة' : 'Introduction';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyIntroBody => isAr
-      ? 'دي سياسة الخصوصية بتاعة {company}. بنوضح البيانات اللي بنجمعها، واستخدامها إزاي، وحقوقك إيه لما تستخدم تطبيقاتنا.'
-      : 'This is the privacy policy of {company}. It explains what data we collect, how we use it, and your rights when you use our apps.';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+      ? 'في {company} خصوصيتك مسؤولية بناخدها بجدية. السياسة دي بتوضح إيه البيانات اللي بنجمعها لما تستخدم تطبيقاتنا، وبنستخدمها إزاي، ومين اللي ممكن يشوفها، والحقوق اللي عندك علشان تتحكم فيها — كل ده بلغة واضحة من غير مصطلحات معقدة.'
+      : 'At {company}, your privacy is a responsibility we take seriously. This policy explains what data we collect when you use our apps, how we use it, who can see it, and the rights you have to stay in control of it — in clear, plain language.';
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyDataCollectedTitle =>
       isAr ? 'البيانات اللي بنجمعها' : 'Data we collect';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyDataCollectedBody => isAr
-      ? 'بنجمع بس البيانات اللازمة لتشغيل الخدمة: بيانات الحساب (الاسم والإيميل)، بيانات الأوردرات والطلبات، وإعدادات الجهاز الأساسية. مفيش بيانات حساسة بتتجمع غير بإذن صريح منك.'
-      : 'We collect only the data needed to run the service: account details (name and email), order and request data, and basic device settings. Sensitive data is never collected without your explicit consent.';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+      ? 'بنجمع بس البيانات اللي ليها سبب محدد: بيانات حسابك (الاسم والإيميل) علشان نعرف مين انت ونرجعلك حسابك، بيانات أوردراتك وطلباتك علشان ننفذها ونحتفظ بنسخة منها ليك، وبيانات الجهاز الأساسية (زي مقاس الشاشة وإصدار النظام) علشان التطبيق يظهر عندك صح. مفيش أي بيانات حساسة بتتجمع غير لو انت فعّلت بنفسك ميزة محتاجاها.'
+      : 'We collect only the data that has a specific purpose: your account details (name and email) so we can identify you and restore your account; your order and request records so we can fulfil them and keep a copy available to you; and basic device information (such as screen size and OS version) so the app renders correctly. Sensitive data is never collected unless you activate a feature that needs it yourself.';
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyPermissionsTitle =>
       isAr ? 'الأذونات' : 'Permissions';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyPermissionsBody => isAr
-      ? 'التطبيق بيطلب الأذونات بس لما تفعّل الميزة اللي محتاجاها — زي الكاميرا للمسح الضوئي أو الإشعارات للتنبيهات — وبتفضل شغالة على أقل من كده لو رفضت.'
-      : 'The app asks for a permission only when you enable the feature that needs it — such as the camera for scanning or notifications for alerts — and it runs with reduced functionality if you decline.';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+      ? 'التطبيق مبيطلبش أي إذن إلا لما تفعّل بنفسك الميزة اللي محتاجاها: الكاميرا بتطلب إذن بس لما تفتح المسح الضوئي، والإشعارات بتطلب إذنها لما تختار تستلم التنبيهات. لو رفضت إذن، التطبيق يفضل شغال بوظائف أقل، وتقدر تعدّل أي إذن خدته من إعدادات جهازك في أي وقت.'
+      : 'The app never asks for a permission until you enable the feature that needs it: the camera is requested only when you open the scanner, and notifications only when you opt in to alerts. If you decline, the app keeps working with reduced functionality, and you can review any permission you granted from your device settings at any time.';
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyUsageTitle =>
       isAr ? 'استخدام البيانات' : 'How we use data';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyUsageBody => isAr
-      ? 'بنستخدم بياناتك لتشغيل الأوردرات، وتقديم الدعم، وتحسين الخدمة. من نبيع بياناتك ولا نقلها لأي حد لأغراض تسويقية.'
-      : 'We use your data to run orders, provide support, and improve the service. We do not sell your data or pass it to anyone for marketing purposes.';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+      ? 'بنستخدم بياناتك لغرض واحد واضح: تنفيذ أوردراتك ومتابعة حالتها، وتقديم الدعم لما تحتاجه، وتحسين التطبيق بناءً على الاستخدام الفعلي. كل استخدام لبياناتك بيرتبط مباشرة بالخدمة اللي بتستخدمها، ومفيش أي استخدام خارج كده.'
+      : 'We use your data for one clear purpose: fulfilling and tracking your orders, providing support when you need it, and improving the app based on how it is actually used. Every use is directly tied to the service you rely on — nothing beyond that.';
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacySharingTitle =>
       isAr ? 'مشاركة البيانات' : 'Data sharing';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacySharingBody => isAr
-      ? 'من شارك بياناتك غير مع مقدّمي الخدمة الضروريين فقط (زي الدفع والتوصيل)، وده بس لتنفيذ طلبك.'
-      : 'We share your data only with the service providers that are necessary (such as payment and delivery), and only to fulfil your order.';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+      ? 'منبيع بياناتك لأي حد ولا هنستخدمها في أي إعلان. بن شاركها فقط مع مقدّمي الخدمة الضروريين لتنفيذ طلبك — زي الدفع والتوصيل — وبأقل قدر من المعلومات اللي كل واحد محتاجاه فعلاً، وبيفضلوا ملزمين بحمايتها ومش مسموحلهم يستخدموها لأي سبب تاني.'
+      : 'We never sell your data or use it for advertising. We share it only with the service providers necessary to fulfil your request — such as payment and delivery — with the minimum information each of them actually needs, and they are bound to protect it and barred from using it for anything else.';
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyRetentionTitle =>
       isAr ? 'مدة الاحتفاظ' : 'Data retention';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyRetentionBody => isAr
-      ? 'بنحتفظ ببياناتك على قد ما الحاجة لتشغيل حسابك، وبعدها بنحذفها أو نجهّلها بحسب ما القانون يطلب.'
-      : 'We keep your data only as long as needed to operate your account, then delete or anonymise it as the law requires.';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+      ? 'بنحتفظ بسجلات الأعمال — زي الأوردرات والفواتير — على قد ما يلزم لعملياتنا التجارية، ودي سجلات بتحمي حقك وحقنا. أما بيانات هويتك الشخصية فما بتتفضل غير للمدة اللي لازمة لغرضها، وبتتمسح لما الغرض يخلص، وتقدر تطلب مسحها قبل كده في أي وقت.'
+      : 'We keep business records — such as orders and invoices — for as long as our commercial operations need them; these records protect both you and us. Personal identity data is kept only for as long as its purpose lasts, is deleted when that purpose ends, and you can ask us to erase it sooner at any time.';
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyRightsTitle => isAr ? 'حقوقك' : 'Your rights';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyRightsBody => isAr
-      ? 'حقك تسأل عن بياناتك، أو تصحح غلط فيها، أو تحذفها، أو تسحب موافقتك في أي وقت — ابعتلنا وهنرد في مدة معقولة.'
-      : 'You can ask about your data, correct it, delete it, or withdraw your consent at any time — contact us and we will respond within a reasonable time.';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+      ? 'حقك في أي وقت تسأل عن البيانات اللي عننا، وتاخد نسخة منها، وتصحح أي غلط فيها، وتطلب حذف بيانات هويتك، أو تسحب موافقتك على أي إذن سبق وصرحنا بيه. ابعتلنا من صفحة التواصل بس، وهنرد عليك في مدة معقولة وننفذ طلبك.'
+      : 'At any time you can ask what data we hold, request a copy, correct anything wrong in it, ask us to delete your identity data, or withdraw your consent for any permission you previously granted. Write to us through the contact page and we will respond within a reasonable time and act on your request.';
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyContactTitle => isAr ? 'كلمنا' : 'Contact us';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyContactBody => isAr
-      ? 'أي سؤال عن الخصوصية ابعتلنا على {email}.'
-      : 'For any privacy question, write to us at {email}.';
-  /// PRIVACY-1 DRAFT: needs owner/legal approval before release.
+      ? 'أي سؤال عن الخصوصية، أو أي طلب من الطلبات المذكورة فوق، ابعتلنا على {email} واكتبلنا تفاصيل طلبك، وفريق الدعم هيرد عليك ويساعدك خطوة بخطوة.'
+      : 'For any privacy question — or any of the requests above — write to us at {email} with the details you need help with, and our support team will get back to you step by step.';
+  /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyUpdatesNote => isAr
-      ? 'ممكن نحدّث السياسة دي من وقت للتاني، وأي تغيير هينزل على الصفحة دي مع بيان تاريخ آخر تحديث.'
-      : 'This policy may be updated from time to time; any change will be posted here with a statement of the last update date.';
+      ? 'ممكن نطوّر السياسة دي مع تطوير خدماتنا. أي تغيير هينزل على نفس الصفحة دي، وتاريخ آخر تحديث هيفضل معروض عليها علشان تعرف دايماً إصدار السياسة اللي بتقريها.'
+      : 'This policy may evolve as our services do. Any change is posted on this same page with the date of the latest update shown on it, so you always know which version you are reading.';
 }
