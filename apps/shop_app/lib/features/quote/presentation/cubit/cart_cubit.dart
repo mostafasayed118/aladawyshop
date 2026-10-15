@@ -109,19 +109,30 @@ class CartCubit extends Cubit<CartState> {
     _scheduleDraftSave();
   }
 
-  /// CATALOG-UX round 2: the detail-page stepper adds the CHOSEN quantity —
-  /// the line lands valid against the item's minQty/qtyMultiple floors
-  /// instead of failing them later in the quote page. Same note-keeping
-  /// bump as [add].
+  /// BL-WAVE T1 (owner-ratified 2026-10-15): snap-down-scoped quantity
+  /// entry — ONLY an off-multiple entry total snaps down to the nearest
+  /// multiple, and only when the snap still holds the row's minQty.
+  /// Under-min, mult-1, and on-multiple-below-min staging stays
+  /// legacy-raw; [add] remains legacy +1 per QA-2 ruling leg #5.
   void addQty(Product p, int qty, {QuoteTier? tier}) {
     final lines = [...state.lines];
     final i = lines.indexWhere((l) => l.product.code == p.code);
+    // BL-WAVE T1: the predicate runs on the ENTRY TOTAL (held + new),
+    // never per-entry, and never through clampQty (that would heal
+    // under-min UP — a frozen legacy staging shape).
+    final total = (i < 0 ? 0 : lines[i].qty) + qty;
+    var landed = total;
+    final mult = p.qtyMultiple;
+    if (mult > 1 && total % mult != 0) {
+      final floored = (total ~/ mult) * mult;
+      if (floored >= p.minQty) landed = floored;
+    }
     if (i < 0) {
-      lines.add(CartLine(product: p, qty: qty, tier: tier));
+      lines.add(CartLine(product: p, qty: landed, tier: tier));
     } else {
       lines[i] = CartLine(
         product: p,
-        qty: lines[i].qty + qty,
+        qty: landed,
         note: lines[i].note,
         tier: lines[i].tier,
       );
