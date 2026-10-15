@@ -236,7 +236,13 @@ class _ContactAdminSectionState extends State<ContactAdminSection> {
         initialChildSize: 0.7,
         builder: (_, controller) => ListView(
           controller: controller,
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          // SAFE-2 (SAFE-1 audit 2026-10-15): gesture-nav inset — see docs ledger.
+          padding: EdgeInsets.fromLTRB(
+            20,
+            0,
+            20,
+            24 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             ...contactDetailChildren(m, str, tt, scheme),
             const SizedBox(height: 16),
