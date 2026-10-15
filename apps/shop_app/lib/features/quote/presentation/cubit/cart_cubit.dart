@@ -368,6 +368,7 @@ class CartCubit extends Cubit<CartState> {
         );
       }
       final quote = await drafts.loadQuote();
+      if (isClosed) return 0;
       emit(
         state.copyWith(
           lines: lines,
