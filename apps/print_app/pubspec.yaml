@@ -50,3 +50,18 @@ resolution: workspace
 
 flutter:
   uses-material-design: true
+  # DEMO-F1: Cairo TTFs are shop's EXACT website-identity bytes (binary
+  # Copy-Item, SHA256-verified); the app theme still uses google_fonts Cairo
+  # at runtime; the official upstream OFL license sits beside the TTFs.
+  fonts:
+    - family: Cairo            # Arabic body
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+        - asset: assets/fonts/Cairo-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Cairo-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Cairo-ExtraBold.ttf
+          weight: 800
