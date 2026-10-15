@@ -89,7 +89,8 @@ class DioCouponCatalog implements CouponCatalog {
   /// Server rows are AMOUNT-ONLY  [CouponKind.fixed]. The engine keeps
   /// percent support, but the server registry never sends one (the discount
   /// is computed SERVER-side as `least(coupon.amount, chosen-tier gross)`).
-  /// `expires_at` is a PostgREST timestamptz ISO string (null = no expiry).
+  /// `expires_at` is a BIGINT epoch-ms (null = no expiry); legacy ISO
+  /// strings still parse.
   CouponDefinition? _fromRow(Map<Object?, Object?> row) {
     final code = row['code'];
     final amount = row['amount'];
@@ -100,7 +101,11 @@ class DioCouponCatalog implements CouponCatalog {
       code: code,
       kind: CouponKind.fixed,
       value: amount.toDouble(),
-      validUntil: expires is String ? DateTime.tryParse(expires) : null,
+      validUntil: expires is num
+          ? DateTime.fromMillisecondsSinceEpoch(expires.toInt())
+          : expires is String
+              ? DateTime.tryParse(expires)
+              : null,
     );
   }
 }
