@@ -39,8 +39,8 @@
 -- grant restated verbatim as an idempotent ACL guard (CREATE OR REPLACE
 -- preserves ACLs; B8 posture kept).
 --
--- APPLIED/PENDING tombstone: PENDING — live apply = PM-supervised window
--- (single-writer rule, AGENTS §6).
+-- APPLIED/PENDING tombstone: APPLIED 2026-10-15 — PM-supervised live window
+-- (single-writer rule, AGENTS §6); ledger stamped 20261015120002/quotes_pii_purge.
 
 create or replace function public.purge_expired_guest_pii()
 returns void

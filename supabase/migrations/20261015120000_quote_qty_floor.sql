@@ -34,8 +34,8 @@
 -- 20261012090000:61-248 (all 30 canonical INVARIANT markers kept verbatim,
 -- 4 new floor markers appended) — `melos run check:sql` gates this.
 --
--- APPLIED/PENDING tombstone: PENDING — live apply = PM-supervised window
--- (single-writer rule, AGENTS §6).
+-- APPLIED/PENDING tombstone: APPLIED 2026-10-15 — PM-supervised live window
+-- (single-writer rule, AGENTS §6); ledger stamped 20261015120000/quote_qty_floor.
 
 CREATE OR REPLACE FUNCTION public.push_create_quote(p_company_id text, p_payload jsonb)
  RETURNS TABLE(server_id uuid, server_updated_at bigint)

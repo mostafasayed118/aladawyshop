@@ -20,8 +20,8 @@
 --
 -- ADDITIVE discipline: no column/table/policy/index/trigger changes.
 --
--- APPLIED/PENDING tombstone: PENDING — live apply = PM-supervised window
--- (single-writer rule, AGENTS §6).
+-- APPLIED/PENDING tombstone: APPLIED 2026-10-15 — PM-supervised live window
+-- (single-writer rule, AGENTS §6); ledger stamped 20261015120001/notifications_user_cascade.
 
 alter table public.notifications
   drop constraint notifications_user_id_fkey;
