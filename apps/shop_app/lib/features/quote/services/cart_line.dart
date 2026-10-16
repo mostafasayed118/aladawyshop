@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/features/quote/domain/quote_tier.dart';
-import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/data/pricing_strategies.dart';
 
 /// One cart line  the [Product] row is snapshotted at add-time, so the
 /// submitted `price_snapshot` is the price the user saw. Tier switches

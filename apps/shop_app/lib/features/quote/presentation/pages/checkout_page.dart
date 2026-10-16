@@ -18,7 +18,7 @@ import 'package:shop_app/features/quote/services/quote_service.dart';
 import 'package:shop_app/shared/utils/bidi_isolate.dart';
 import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/shared/data/egypt_governorates.dart';
-import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/data/pricing_strategies.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_type.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';

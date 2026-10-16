@@ -8,7 +8,7 @@ import 'package:shop_app/data/repositories/cart_draft_repository.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
-import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/data/pricing_strategies.dart';
 
 /// E4-PERLINE (COMMIT 3) additive gates: the line's tier stamp is copied
 /// CONCRETELY at add time (B3), a merge NEVER reprices an existing stamp,

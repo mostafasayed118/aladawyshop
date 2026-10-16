@@ -6,7 +6,7 @@ import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
-import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/data/pricing_strategies.dart';
 
 /// T9 gate (UI state): add/remove/quantities/clear + tier totals.
 void main() {

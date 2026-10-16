@@ -9,6 +9,7 @@ import 'package:shop_app/features/notifications/presentation/widgets/notificatio
 import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/quote/services/quantity_rules.dart';
 import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/data/pricing_strategies.dart';
 import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 import 'package:shop_app/shared/widgets/shop_price_text.dart';
 

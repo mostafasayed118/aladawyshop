@@ -13,6 +13,7 @@ import 'package:shop_app/features/version/presentation/version_required_sheet.da
 import 'package:shop_app/features/version/version_gate.dart';
 import 'package:shop_app/injection.dart';
 import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/data/pricing_strategies.dart';
 import 'package:shop_app/shared/locale/locale_cubit.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';

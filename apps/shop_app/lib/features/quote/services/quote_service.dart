@@ -8,7 +8,7 @@ import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 import 'package:shop_app/features/quote/domain/quote_tier.dart';
 import 'package:shop_app/features/quote/services/cart_line.dart';
-import 'package:shop_app/shared/data/pricing.dart';
+import 'package:shop_app/shared/data/pricing_strategies.dart';
 
 part 'quote_service_guards.dart';
 /// Quote submission  **عرض سعر بدون دفع** (like aladawyshop.com).

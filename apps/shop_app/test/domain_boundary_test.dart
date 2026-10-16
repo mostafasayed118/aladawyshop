@@ -22,6 +22,7 @@ void main() {
       // P5-relocated files  their NEW paths must never be re-imported from
       // a domain/ file (that would restore the violation by proxy).
       'shared/data/pricing.dart',
+      'shared/data/pricing_strategies.dart',
       'features/quote/services/cart_line.dart',
     ];
     for (final entity in Directory('lib').listSync(recursive: true)) {
