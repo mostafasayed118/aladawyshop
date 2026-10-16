@@ -48,6 +48,7 @@ export 'widgets/adawy_option_card_grid.dart';
 export 'widgets/adawy_pill.dart';
 export 'widgets/adawy_scaffold.dart';
 export 'widgets/adawy_spec_card.dart';
+export 'widgets/adawy_status_view.dart';
 export 'widgets/adawy_submit_success_view.dart';
 export 'widgets/admin_login_form_view.dart';
 export 'widgets/admin_quote_details_view.dart';
