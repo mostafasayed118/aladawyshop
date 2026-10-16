@@ -131,9 +131,11 @@ class AdawyNotificationsList extends StatelessWidget {
   }
 }
 
-// KIT-W1 (2026-10-16): deliberate mirror of adawy_core groupByCalendarDay —
-// the kit does not depend on adawy_core; collapse this if that dependency
-// ever lands.
+// KIT-W1 (2026-10-16): deliberate local copy — the kit does not depend on
+// adawy_core. Mirrored day_groups.dart's semantics 1:1; that core twin lost
+// its consumers when this list landed (KIT-W1) and was deleted as dead in
+// AUD6-2 (2026-10-16) — this copy is now the single definition. If a
+// kit -> core dependency ever lands, move this to core instead of mirroring.
 //
 // Rows arrive NEWEST-FIRST and a calendar-day boundary opens a new group.
 // The decision runs on calendar-day STARTS (local), the exact boundary

@@ -47,5 +47,4 @@ export 'src/notifications/notifications_cache_sink.dart';
 export 'src/admin/admin_quotes_repository.dart';
 export 'src/util/debouncer.dart';
 export 'src/util/catalog_matches.dart';
-export 'src/util/day_groups.dart';
 export 'src/validation/phone.dart';
