@@ -280,13 +280,11 @@ drive-by tasks (the M-effort rename was explicitly declined).
     Dart file targets **<= 500 lines**  the DCM `avoid-long-files`
     default (the only published Dart-community number; Effective Dart
     and the SDK linter set none). Applies to NEW code and growth; every
-    lib file is at/under the cap except the seven measured exceptions in
-    `docs/file-cap-exceptions.md` (newline counts, 2026-10-14, enforced
-    by a CI guard: `quote_page.dart` 1122 (+4 part files), `product_card.dart`
-    810, `home_page.dart` 867, `account_page.dart` 612,
-    `app_strings_shop.dart` 795, `quotes_history_page.dart` 612,
-    `product_detail_page.dart` 517 (+2 part files); under-cap watch:
-    `quote_receipt_page.dart` 497).
+    lib file is at/under the cap except the measured exception rows in
+    `docs/file-cap-exceptions.md` — that table is the SINGLE source of
+    truth for current newline counts, library totals, and the per-wave
+    re-measure log (enforced by the CI guard; refresh its rows after any
+    wave that touches a listed file).
     Part files (`part of`) + pure data files (theme/seed) count toward
     their parent library's readability, not as standalone violations —
     split them only when they grow their own internal complexity.

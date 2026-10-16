@@ -31,16 +31,16 @@ the gate is green, this file is the ledger (not a debt pile).
 
 ---
 
-## ignore_for_file ledger  2026-10-10 (GOVERNANCE re-baseline)
+## ignore_for_file ledger  re-count 2026-10-16 (AUD6-3, HEAD e4fb634; supersedes the 2026-10-10 list)
 
-All 12 current `ignore_for_file` sites in the repo (PM-counted 2026-10-10;
-verified by repo scan at HEAD bf89ad6). Listed exactly as found  the rule
+All 11 current `ignore_for_file` sites in the repo (full-scan recount 2026-10-16, HEAD e4fb634;
+verified by repo scan at HEAD bf89ad6). Deltas since 2026-10-10: the print/pack admin-repo rows retired (B2 moved both apps onto the shared base) and the core base's own row added. Listed exactly as found  the rule
 named in each directive is what is silenced; reason inline where commented.
 Hand-written `prefer_initializing_formals` sites follow the lint-baseline
 pattern above (public params feed private fields); the bare ones carry no
 reason comment. The three `*.g.dart` entries are drift build_runner output.
 
-Hand-written (9):
+Hand-written (8):
 
 | File:line | Directive |
 |---|---|
@@ -48,10 +48,9 @@ Hand-written (9):
 | `packages/adawy_core/lib/src/net/retry_interceptor.dart:3` | `prefer_initializing_formals`  the public `sleeper` param |
 | `packages/adawy_core/lib/src/auth/admin_auth.dart:1` | `prefer_initializing_formals` (no reason comment) |
 | `packages/adawy_core/lib/src/notifications/notifications_repository.dart:1` | `prefer_initializing_formals` (no reason comment) |
-| `apps/print_app/lib/features/admin/data/print_admin_repository.dart:1` | `prefer_initializing_formals` (no reason comment) |
+| `packages/adawy_core/lib/src/admin/admin_quotes_repository.dart:1` | `prefer_initializing_formals` (no reason comment) |
 | `apps/pack_app/lib/features/admin/contact/contact_admin_repository.dart:1` | `prefer_initializing_formals` (no reason comment) |
 | `apps/pack_app/lib/features/admin/export/domain/export_contact_messages_usecase.dart:1` | `prefer_initializing_formals` (no reason comment) |
-| `apps/pack_app/lib/features/admin/data/pack_admin_repository.dart:1` | `prefer_initializing_formals` (no reason comment) |
 | `apps/shop_app/test/push_batch_live_test.dart:35` | `avoid_print`  the gated live run reports cleanup ids via stdout |
 
 Generated  drift build_runner (3):

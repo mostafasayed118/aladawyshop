@@ -14,16 +14,16 @@ HEAD 563672e)  the parent column is what the guard enforces; the library
 column (parent + its `part of` files) is PM-directed context showing the
 true library size the guard does not sum.
 
-| File | Lines (newline counts, 2026-10-14) | Library total (parent + parts) | Reason |
+| File | Lines (newline counts, 2026-10-16) | Library total (parent + parts) | Reason |
 |---|---|---|---|
-| `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 847 | 1899 (5 parts) | irreducible `_QuotePageState`  build decomposition banned by zero-behavior; 5 part files already extracted (ORG-1 identity-line family; QA-2 stepper wiring; BL-WAVE F3 double-submit guard) |
-| `apps/shop_app/lib/features/catalog/presentation/widgets/product_card.dart` | 810 | 810 | one cohesive catalog card contract (grid cell, image fallback, wholesale badge)  splitting scatters it |
-| `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 867 | 1307 (1 part) | home shelf slivers composition  a split scatters the catalog flow |
+| `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 852 | 1857 (4 part files) | irreducible `_QuotePageState`  build decomposition banned by zero-behavior; 4 part files currently extracted (re-derived from `part of` headers, 2026-10-16) |
+| `apps/shop_app/lib/features/catalog/presentation/widgets/product_card.dart` | 811 | 811 | one cohesive catalog card contract (grid cell, image fallback, wholesale badge)  splitting scatters it |
+| `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 868 | 1219 (1 part) | home shelf slivers composition  a split scatters the catalog flow |
 | `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 696 | 957 (1 part) | account surface (profile + settings + session/danger zone) in one screen |
-| `packages/adawy_l10n/lib/app_strings_shop.dart` | 773 | 773 | append-only per-app extension (SHOP-R1, PM ownership contract); siblings: pack 387 / group 204 / print 207 |
-| `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 612 | 1517 (2 parts) | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
-| `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 500 | 1201 (1 part) | under-cap watch AT the cap (SAFE-2 2026-10-15 — growth now banned); 1 part file extracted |
-| `apps/shop_app/lib/features/catalog/presentation/pages/product_detail_page.dart` | 517 | 1524 (2 parts) | E-4 per-line tier stamp wiring (2026-10-12) |
+| `packages/adawy_l10n/lib/app_strings_shop.dart` | 773 | 773 | append-only per-app extension (SHOP-R1, PM ownership contract); siblings: pack 388 / group 204 / print 204 |
+| `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 612 | 1528 (2 parts) | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
+| `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 501 | 1202 (1 part) | under-cap watch AT the cap (SAFE-2 2026-10-15 — growth now banned; KIT-P1 W9's ShopPriceText import +1 post-ban, re-measured 2026-10-16 at 501); 1 part file extracted |
+| `apps/shop_app/lib/features/catalog/presentation/pages/product_detail_page.dart` | 519 | 1526 (2 parts) | E-4 per-line tier stamp wiring (2026-10-12) |
 
 A listed file may drop below the cap  remove its row only after
 re-measuring. A new file crossing 500 without a row here = red CI build.
@@ -68,3 +68,16 @@ live (product_card 810, home_page 867, account_page 688, app_strings_shop
 773, quotes_history 612, product_detail 517; receipt watch 497). Guard-
 parse contract kept: every row still starts `| \`path\`` so `ci.yml`
 extracts it unchanged.
+
+Re-measured 2026-10-16 (AUD6-3 hygiene pass, HEAD e4fb634, wc -l
+replication): every row AND the library totals above refreshed. Library
+totals recomputed from `part of` headers (parent + its parts): quote_page
+1857 (4 part files), home_page 1219, account_page 957, quotes_history
+1528, receipt 1202, product_detail 1526; l10n siblings pack 388 / group
+204 / print 204. Drift since the 2026-10-14/15 rows: quote_page +5,
+product_card +1, home_page +1 (home_widgets shrank via landed waves),
+receipt +1 (KIT-P1 W9 ShopPriceText import, sanctioned wave - the SAFE-2
+ban stands: next structural touch returns it to <=500 or seeks an
+exception row), product_detail +2; pack +1, print -3. Guard-parse
+contract kept: every row still carries its backticked path in the first
+column so `ci.yml` extracts it unchanged.

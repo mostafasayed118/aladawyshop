@@ -37,8 +37,9 @@ melos run analyze   # must end: No issues found!
 melos run test      # all package + app tests green
 ```
 
-Current test ledger: shop 399 / group 216 / pack 187 / core 159 / ui 88 /
-auth 78 / print 92 / l10n 4 = 1223 (fresh 2026-10-10, local x2 + CI).
+Current test ledger: shop 634 / group 218 / pack 190 / core 203 / ui 122 /
+auth 92 / print 95 / l10n 4 = 1558 (fresh 2026-10-16: W6a push-window
+gates + a full `melos run test` re-run at HEAD e4fb634, exit 0).
 
 ## DEMO-MODE INVARIANT (production/release gate)
 

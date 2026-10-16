@@ -33,21 +33,21 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 
 ## 2. Frozen ledger table (copy from the latest push-window close-out, cited)
 
-Source: `E:\adawy_work\docs\remediation-plan.md`, entry `2026-10-08  BIG PUSH close-out: 10 identity commits PUSHED` (gates fresh in-window, `melos test` exit 0).
+Source: `E:\adawy_work\docs\remediation-plan.md`, entry `2026-10-16  PUSH WINDOW: W6a x3 pushed` (gates fresh in-window at HEAD e4fb634; plus a full `melos run test` re-run at the same HEAD, exit 0).
 
 | Package | Count |
 |---|---|
 | `adawy_l10n` | 4 |
-| `adawy_auth` | 78 |
-| `adawy_core` | 159 |
-| `adawy_ui` | 88 |
-| `print_app` | 92 |
-| `pack_app` | 187 |
-| `group_app` | 216 |
-| `shop_app` | 399 |
-| Total | 1223 |
+| `adawy_auth` | 92 |
+| `adawy_core` | 203 |
+| `adawy_ui` | 122 |
+| `print_app` | 95 |
+| `pack_app` | 190 |
+| `group_app` | 218 |
+| `shop_app` | 634 |
+| Total | 1558 |
 
-Rule: the ledger is frozen. A run that does not match exactly stops the session; do not edit tests to force green. Post-push waves (SHOP-F1/F2, 6 commits, unpushed at close-out time) do not move this baseline until the next PM-gated push window re-runs full gates.
+Rule: the ledger is frozen. A run that does not match exactly stops the session; do not edit tests to force green. The baseline refreshes only via a PM-run full `melos run test` (push-window gates or an explicit PM re-run), cited here with its close-out entry.
 
 ## 3. Scoped-run discipline
 
@@ -85,7 +85,7 @@ Rule: the ledger is frozen. A run that does not match exactly stops the session;
 |---|---|
 | Commands analyze/test/codegen/check:sql | `AGENTS.md:296-304`, `pubspec.yaml:20-36` |
 | CI trio + SDK + melos | `.github/workflows/ci.yml:32-53` |
-| Frozen ledger 4/78/159/88/92/187/216/399 = 1223 | `E:\adawy_work\docs\remediation-plan.md` (2026-10-08 BIG PUSH close-out) |
+| Frozen ledger 4/92/203/122/95/190/218/634 = 1558 | `E:\adawy_work\docs\remediation-plan.md` (2026-10-16 W6a push-window close-out) |
 | Golden contract v16 + builder lines | `apps/shop_app/test/push_payload_golden_test.dart:11-28`, `apps/shop_app/lib/features/quote/services/quote_service.dart:234-267,346-358` |
 | CSV stable headers + RFC-4180 | `apps/shop_app/lib/features/quote/services/quote_csv.dart:11-26,63-71` |
 | Test-surface, pump, finder, adapter lessons | `AGENTS.md:166-187,376-400,414-431` |
