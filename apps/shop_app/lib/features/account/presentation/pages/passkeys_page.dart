@@ -94,11 +94,9 @@ class PasskeysPage extends StatelessWidget {
           PasskeysStatus.loading => const AdawyLoadingView(),
           // The initial fetch failed  the stable load-failure copy, no
           // retry loop (a re-entry re-loads).
-          PasskeysStatus.error => Center(
-            child: Text(
-              context.str.accountLoadFailed,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
+          PasskeysStatus.error => AdawyStatusView(
+            failureText: context.str.accountLoadFailed,
+            failureStyle: Theme.of(context).textTheme.bodyLarge,
           ),
           _ => state.passkeys.isEmpty
               ? AdawyEmptyState(
