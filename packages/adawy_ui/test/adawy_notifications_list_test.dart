@@ -7,9 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// KIT-W1 W1: the shared notifications list contract  calendar-day grouping
 /// with the history's date language, the chat-inbox unread language
 /// (primaryContainer tint + w800 title + merged unread semantics), the
-/// unified leading glyph, HH:mm trailing time, pull-to-refresh, onOpen
-/// carry-back, and the empty-list-renders-nothing ruling (pages keep their
-/// own empty states).
+/// optional per-type glyph (fallback bell when null), HH:mm trailing time,
+/// pull-to-refresh, onOpen carry-back, and the empty-list-renders-nothing
+/// ruling (pages keep their own empty states).
 void main() {
   DateTime now() => DateTime(2026, 10, 6, 12);
 
@@ -18,12 +18,14 @@ void main() {
     required DateTime at,
     bool read = false,
     String? title,
+    IconData? icon,
   }) => AdawyNotificationItem(
     id: id,
     title: title ?? 'title-$id',
     body: 'body-$id',
     createdAt: at,
     read: read,
+    icon: icon,
   );
 
   Widget host({
@@ -99,6 +101,25 @@ void main() {
     );
     // KIT-W1: one shared avatar glyph for every row.
     expect(find.byIcon(Icons.notifications_outlined), findsNWidgets(2));
+  });
+
+  testWidgets('item.icon overrides the default glyph; null keeps the bell', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        items: [
+          item(
+            'n1',
+            at: DateTime(2026, 10, 6, 9),
+            icon: Icons.receipt_long_outlined,
+          ),
+          item('n2', at: DateTime(2026, 10, 6, 8), read: true),
+        ],
+      ),
+    );
+    expect(find.byIcon(Icons.receipt_long_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.notifications_outlined), findsOneWidget);
   });
 
   testWidgets('pull-to-refresh fires onRefresh', (tester) async {

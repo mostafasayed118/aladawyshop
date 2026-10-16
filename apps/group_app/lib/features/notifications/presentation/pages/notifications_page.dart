@@ -122,8 +122,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   /// KIT-W1 W1 mapping: the pre-kit tile's title/body logic VERBATIM — the
-  /// producer title ternary, the sender_name subtitle join and the epoch-ms
-  /// conversion (the conversion lesson: it stays at the mapping site).
+  /// producer title ternary, the sender_name subtitle join, the producer
+  /// leading-icon conditional and the epoch-ms conversion (the conversion
+  /// lesson: it stays at the mapping site).
   AdawyNotificationItem _toItem(NotificationRow n, AppStrings str) {
     final payload = _payloadOf(n.payload);
     final isChat = n.type == 'chat_message';
@@ -135,6 +136,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       body: body,
       createdAt: DateTime.fromMillisecondsSinceEpoch(n.createdAt),
       read: n.readAt != null,
+      icon: isChat ? Icons.chat_bubble_outline_rounded : null,
     );
   }
 }

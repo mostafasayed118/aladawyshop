@@ -184,8 +184,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   /// KIT-W1 W1 mapping: the pre-kit tile's title/body logic VERBATIM — the
   /// per-type title switch, the payload subtitle join (ref • customer •
-  /// total, formatMoney + egp) and the epoch-ms conversion (the conversion
-  /// lesson: it stays at the mapping site).
+  /// total, formatMoney + egp), the producer leading-icon conditional and
+  /// the epoch-ms conversion (the conversion lesson: it stays at the
+  /// mapping site).
   AdawyNotificationItem _toItem(NotificationRow n, AppStrings str) {
     final payload = _payloadOf(n.payload);
     final total = payload['total'];
@@ -194,6 +195,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
         : total is String
         ? num.tryParse(total)
         : null;
+    final isQuote =
+        n.type == 'quote_submitted' || n.type == 'quote_status';
     final title = switch (n.type) {
       'quote_submitted' => str.shopNotifQuoteSubmitted,
       'quote_status' => str.shopNotifQuoteStatus,
@@ -210,6 +213,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       body: body,
       createdAt: DateTime.fromMillisecondsSinceEpoch(n.createdAt),
       read: n.readAt != null,
+      icon: isQuote ? Icons.receipt_long_outlined : null,
     );
   }
 }

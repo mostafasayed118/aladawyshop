@@ -100,8 +100,9 @@ class _PackNotificationsPageState extends State<PackNotificationsPage> {
   }
 
   /// KIT-W1 W1 mapping: the pre-kit tile's title/body logic VERBATIM — the
-  /// producer title ternary and the payload subtitle join (ref • customer •
-  /// contact); the model's createdAt is already a DateTime (pass-through).
+  /// producer title ternary, the payload subtitle join (ref • customer •
+  /// contact), the producer leading-icon conditional; the model's createdAt
+  /// is already a DateTime (pass-through).
   AdawyNotificationItem _toItem(PackNotification n, AppStrings str) {
     final isQuote = n.type == 'pack_quote_submitted';
     final title = isQuote ? str.packNotifSubmitted : n.type;
@@ -117,6 +118,7 @@ class _PackNotificationsPageState extends State<PackNotificationsPage> {
       body: body,
       createdAt: n.createdAt,
       read: n.readAt != null,
+      icon: isQuote ? Icons.receipt_long_outlined : null,
     );
   }
 }

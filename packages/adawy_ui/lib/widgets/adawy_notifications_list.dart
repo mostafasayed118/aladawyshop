@@ -8,8 +8,8 @@ import '../theme/app_tokens.dart';
 /// the bloc-free view-model the four apps' notification centers map their
 /// own row models into  [title]/[body] carry the app's resolved copy (the
 /// per-type title switch, the payload subtitle join, the epoch-ms
-/// conversion), so the kit renders strings and dates only and never touches
-/// a cubit, a payload map or a route.
+/// conversion), so the kit renders strings, dates and the optional leading
+/// glyph only and never touches a cubit, a payload map or a route.
 class AdawyNotificationItem {
   final String id;
   final String title;
@@ -17,12 +17,19 @@ class AdawyNotificationItem {
   final DateTime createdAt;
   final bool read;
 
+  /// Optional per-type leading glyph (KIT-W1 resume, PM ruling): the mapping
+  /// site passes its pre-kit producer conditional (`isQuote`/`isChat` ?
+  /// glyph : null), so the tile keeps rendering the app's own type logic;
+  /// null = the historical fallback bell.
+  final IconData? icon;
+
   const AdawyNotificationItem({
     required this.id,
     required this.title,
     required this.body,
     required this.createdAt,
     required this.read,
+    this.icon,
   });
 }
 
@@ -167,12 +174,12 @@ List<({String? header, T? row})> _groupByCalendarDay<T>({
 /// tiles shared: bold title + primaryContainer tint. The tint rides
 /// [ListTile.tileColor] (the ColoredBox-wrapper posture hides the Material
 /// ink surface  debug assert + real bug). Leading = CircleAvatar carrying
-/// the shared notifications glyph (KIT-W1: the per-producer glyphs  the
-/// quote receipt in shop/pack/print, the chat bubble in group  unify to the
-/// one glyph common to all four tiles; the frozen item model has no
-/// type/icon field). Trailing = HH:mm (locale-neutral western digits  the
-/// house norm; every pre-kit tile rendered it). AHEM wrap-starvation: every
-/// row Text maxLines:1 + ellipsis.
+/// [AdawyNotificationItem.icon] (the mapping site's pre-kit producer glyph
+///  the quote receipt / chat bubble) or the historical fallback bell when
+/// null (KIT-W1 resume: the per-type glyphs restored via the optional
+/// slot). Trailing = HH:mm (locale-neutral western digits  the house norm;
+/// every pre-kit tile rendered it). AHEM wrap-starvation: every row Text
+/// maxLines:1 + ellipsis.
 ///
 /// Unread rows also announce themselves: the bold title + tint are
 /// visual-only, so a screen reader heard nothing (shop N-FIX-16). Merged
@@ -199,7 +206,7 @@ class _NotificationTile extends StatelessWidget {
             ? scheme.primary
             : scheme.surfaceContainerHighest,
         child: Icon(
-          Icons.notifications_outlined,
+          item.icon ?? Icons.notifications_outlined,
           size: 20,
           color: unread ? scheme.onPrimary : scheme.onSurfaceVariant,
         ),
