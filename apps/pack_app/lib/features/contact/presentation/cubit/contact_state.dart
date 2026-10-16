@@ -56,6 +56,8 @@ class ContactState extends Equatable {
   List<Object?> get props => [message, isSubmitting, submittedRef, failure];
 }
 
+final RegExp _emailShape = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
 /// Mirrors the server email gate: supabase/functions/_shared/validate.ts:6-9
 /// (isValidEmail) on the RAW string, exactly as the server measures it.
 /// No trim, same 3..254 length window, same ^[^@\s]+@[^@\s]+\.[^@\s]+$
@@ -64,4 +66,4 @@ class ContactState extends Equatable {
 bool _isValidEmail(String email) =>
     email.length >= 3 &&
     email.length <= 254 &&
-    RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
+    _emailShape.hasMatch(email);

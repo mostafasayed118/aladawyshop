@@ -11,6 +11,8 @@ import '../../../../shared/widgets/async_status_view.dart';
 import '../../../companies/presentation/cubit/companies_cubit.dart';
 import '../cubit/catalog_cubit.dart';
 
+final RegExp _nonDigits = RegExp(r'[^\d]');
+
 /// Pushed detail for one pack format (/product/pack/:slug): hero image,
 /// spec rows, the 7-layer laminate exploder and a WhatsApp quote CTA.
 /// The exploder is the shared adawy_ui `AdawyLaminateExploder` (W3 X-1
@@ -104,7 +106,7 @@ class _PackDetailViewState extends State<_PackDetailView> {
                   onPressed: (phone.isEmpty || productName == null)
                       ? null
                       : () => launchExternal(
-                          'https://wa.me/${phone.replaceAll(RegExp(r'[^\d]'), '')}'
+                          'https://wa.me/${phone.replaceAll(_nonDigits, '')}'
                           '?text=${Uri.encodeComponent('${str.packCtaQuote}: $productName')}',
                         ),
                   icon: const Icon(Icons.tune_rounded),

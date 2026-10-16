@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../../../shared/content/group_content_models.dart';
 import '../../../../../shared/utils/launch_external.dart';
 
+final RegExp _nonDigits = RegExp(r'[^\d]');
+
 /// Closing contact band  real CTAs straight from the bundled content:
 /// call (tel:), WhatsApp (wa.me), email (mailto:). Wrap-based so the three
 /// buttons reflow instead of overflowing on narrow phones / AHEM metrics.
@@ -18,7 +20,7 @@ class ContactFooter extends StatelessWidget {
     final str = context.str;
     final tt = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final waNumber = contact.phone.replaceAll(RegExp(r'[^\d]'), '');
+    final waNumber = contact.phone.replaceAll(_nonDigits, '');
     return Container(
       color: scheme.primary,
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),

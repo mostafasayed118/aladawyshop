@@ -48,6 +48,8 @@ class Coupon {
 /// company-scoped DB/DTO read onto this; tests use literals.
 typedef CouponBook = Map<String, CouponOffer>;
 
+final RegExp _couponCodeShape = RegExp(r'^[A-Za-z0-9_-]{1,64}$');
+
 /// Validates [rawCode] against [book] at instant [now].
 ///
 /// Order of verdicts: format first (the server token rule
@@ -62,7 +64,7 @@ Either<CouponRejection, Coupon> resolveCoupon(
   required DateTime now,
 }) {
   final code = rawCode.trim();
-  if (!RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(code)) {
+  if (!_couponCodeShape.hasMatch(code)) {
     return left(CouponRejection.malformed);
   }
   final offer = book[code];
