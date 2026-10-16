@@ -6,7 +6,6 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/content/group_content_models.dart';
-import '../../../../shared/widgets/async_status_view.dart';
 import '../../../notifications/presentation/widgets/notifications_bell.dart';
 import '../cubit/companies_cubit.dart';
 
@@ -42,7 +41,7 @@ class _CompaniesView extends StatelessWidget {
           final companies = state.status == CompaniesStatus.ready
               ? state.content!.companies
               : null;
-          return AsyncStatusView(
+          return AdawyStatusView(
             loading: state.status == CompaniesStatus.loading
                 ? const AdawyLoadingView()
                 : null,

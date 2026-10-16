@@ -17,7 +17,7 @@ class _CompanyDetailView extends StatelessWidget {
                     .where((c) => c.id == companyId)
                     .firstOrNull
               : null;
-          return AsyncStatusView(
+          return AdawyStatusView(
             loading: state.status == CompaniesStatus.loading
                 ? const AdawyLoadingView()
                 : null,

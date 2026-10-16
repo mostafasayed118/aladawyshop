@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:get_it/get_it.dart';
 
 import '../cubit/search_cubit.dart';
-import '../../../../shared/widgets/async_status_view.dart';
 import '../../../catalog/presentation/widgets/product_card.dart';
 
 /// Global product search over both catalogs (G3): free-text field +
@@ -36,7 +35,7 @@ class _SearchView extends StatelessWidget {
       body: AdawyContentWidth(
         child: BlocBuilder<SearchCubit, SearchState>(
           builder: (context, state) {
-            return AsyncStatusView(
+            return AdawyStatusView(
               loading:
                   state.status == SearchStatus.initial ||
                       state.status == SearchStatus.loading

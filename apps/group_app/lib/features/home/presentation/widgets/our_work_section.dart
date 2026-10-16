@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../shared/content/catalog_models.dart';
 import '../../../../shared/content/group_content_models.dart';
-import '../../../../shared/widgets/async_status_view.dart';
 import '../../../catalog/presentation/cubit/catalog_cubit.dart';
 import '../../../catalog/presentation/widgets/product_card.dart';
 
@@ -30,7 +29,7 @@ class OurWorkSection extends StatelessWidget {
           final catalog = state.status == CatalogStatus.ready
               ? state.content!
               : null;
-          return AsyncStatusView(
+          return AdawyStatusView(
             loading:
                 state.status == CatalogStatus.initial ||
                     state.status == CatalogStatus.loading

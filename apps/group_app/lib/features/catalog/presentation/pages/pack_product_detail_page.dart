@@ -7,7 +7,6 @@ import 'package:get_it/get_it.dart';
 import '../../../../shared/content/catalog_models.dart';
 import '../../../../shared/utils/launch_external.dart';
 import '../../../../shared/utils/share_product.dart';
-import '../../../../shared/widgets/async_status_view.dart';
 import '../../../companies/presentation/cubit/companies_cubit.dart';
 import '../cubit/catalog_cubit.dart';
 
@@ -124,7 +123,7 @@ class _PackDetailViewState extends State<_PackDetailView> {
                     .where((p) => p.slug == widget.slug)
                     .firstOrNull
               : null;
-          return AsyncStatusView(
+          return AdawyStatusView(
             loading:
                 state.status == CatalogStatus.initial ||
                     state.status == CatalogStatus.loading

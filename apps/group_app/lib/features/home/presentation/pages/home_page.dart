@@ -6,7 +6,6 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/content/group_content_models.dart';
-import '../../../../shared/widgets/async_status_view.dart';
 import '../../../notifications/presentation/widgets/notifications_bell.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/companies_strip.dart';
@@ -61,7 +60,7 @@ class _HomeViewState extends State<_HomeView> {
       ),
       body: BlocBuilder<HomeCubit, HomeState>(
         builder: (context, state) {
-          return AsyncStatusView(
+          return AdawyStatusView(
             loading: state.status == HomeStatus.loading
                 ? const AdawyLoadingView()
                 : null,

@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../shared/content/catalog_models.dart';
 import '../../../../shared/content/group_content_models.dart';
 import '../../../../shared/utils/launch_external.dart';
-import '../../../../shared/widgets/async_status_view.dart';
 import '../../../catalog/presentation/cubit/catalog_cubit.dart';
 import '../../../catalog/presentation/widgets/product_card.dart';
 import '../../../home/presentation/widgets/contact_footer.dart';

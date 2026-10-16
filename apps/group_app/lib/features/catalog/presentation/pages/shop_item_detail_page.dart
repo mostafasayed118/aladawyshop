@@ -8,7 +8,6 @@ import 'package:get_it/get_it.dart';
 import '../../../../shared/content/catalog_models.dart';
 import '../../../../shared/utils/launch_external.dart';
 import '../../../../shared/utils/share_product.dart';
-import '../../../../shared/widgets/async_status_view.dart';
 import '../cubit/catalog_cubit.dart';
 
 /// Pushed detail for one shop item (/product/supplies/:code): bundled
@@ -70,7 +69,7 @@ class _ShopDetailView extends StatelessWidget {
                     .where((s) => s.code == code)
                     .firstOrNull
               : null;
-          return AsyncStatusView(
+          return AdawyStatusView(
             loading:
                 state.status == CatalogStatus.initial ||
                     state.status == CatalogStatus.loading
