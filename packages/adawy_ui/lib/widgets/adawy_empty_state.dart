@@ -31,6 +31,11 @@ class AdawyEmptyState extends StatelessWidget {
   /// Severity tone driving the icon tint.
   final AdawyEmptyStateTone tone;
 
+  /// Optional failure detail rendered between the illustration and the
+  /// title in `scheme.error` (e.g. the load error that left the surface
+  /// empty). Null renders nothing.
+  final String? errorText;
+
   /// Localized CTA label (e.g. `str.commonEmptyCta`). When null the state
   /// renders without the CTA.
   final String? actionLabel;
@@ -43,6 +48,7 @@ class AdawyEmptyState extends StatelessWidget {
     required this.title,
     this.icon = Icons.inbox_outlined,
     this.tone = AdawyEmptyStateTone.neutral,
+    this.errorText,
     this.actionLabel,
     this.onAction,
   });
@@ -71,6 +77,14 @@ class AdawyEmptyState extends StatelessWidget {
             child: Icon(icon, size: 40, color: tint),
           ),
           const SizedBox(height: AppSpacing.lg),
+          if (errorText != null) ...[
+            Text(
+              errorText!,
+              textAlign: TextAlign.center,
+              style: tt.bodySmall?.copyWith(color: scheme.error),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           Text(
             title,
             style: tt.bodyLarge,
