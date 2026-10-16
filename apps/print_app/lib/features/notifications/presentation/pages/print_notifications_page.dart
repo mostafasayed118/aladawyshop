@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -16,9 +15,11 @@ import '../cubit/print_notifications_cubit.dart';
 /// LIVE-READ, no cache: initState fires ONE load(), the pull re-fetches,
 /// and the mark-all-read/tap receipts are pessimistic.
 ///
-/// Day-grouped (اليوم/أمس/monthHeader  history's date language, via the
-/// shared adawy_core `groupByCalendarDay` helper  no app-to-app imports);
+/// Day-grouped (اليوم/أمس/monthHeader  history's date language);
 /// unread rows use the chat-inbox language (bold title + primaryContainer tint).
+/// KIT-W1 W1: grouping + tiles now ride the shared [AdawyNotificationsList]
+///  rows map to [AdawyNotificationItem] at this page's mapping site, and
+/// the per-type copy, mark-read receipt and clock all stay app-side.
 class PrintNotificationsPage extends StatefulWidget {
   /// Injectable clock  day grouping is calendar-day local; the frozen
   /// suite never injects it, tests may pin it later.
@@ -73,8 +74,8 @@ class _PrintNotificationsPageState extends State<PrintNotificationsPage> {
               icon: Icons.notifications_none_rounded,
             );
           }
-          return _NotificationsList(
-            items: state.rows,
+          return AdawyNotificationsList(
+            items: [for (final n in state.rows) _toItem(n, str)],
             now: widget.clock ?? DateTime.now,
             onRefresh: () => context.read<PrintNotificationsCubit>().refresh(),
             onOpen: _open,
@@ -92,167 +93,37 @@ class _PrintNotificationsPageState extends State<PrintNotificationsPage> {
   /// route today  tap intentionally navigates NOWHERE (no invented
   /// navigation); the mark-read is the only behavior (pack 2B-2
   /// precedent).
-  void _open(BuildContext context, PrintNotification n) {
-    if (n.readAt == null) {
-      unawaited(context.read<PrintNotificationsCubit>().markRead([n.id]));
+  void _open(BuildContext context, AdawyNotificationItem item) {
+    if (!item.read) {
+      unawaited(context.read<PrintNotificationsCubit>().markRead([item.id]));
     }
   }
-}
 
-/// One flat descriptor per list row  header or notification. The builder
-/// indexes this list (lazy BUILD; only the cheap descriptors are eager —
-/// the eager collection-for-in-scrollable lesson).
-typedef _Entry = ({String? header, PrintNotification? row});
-
-class _NotificationsList extends StatelessWidget {
-  final List<PrintNotification> items;
-  final DateTime Function() now;
-  final Future<void> Function() onRefresh;
-  final void Function(BuildContext, PrintNotification) onOpen;
-
-  const _NotificationsList({
-    required this.items,
-    required this.now,
-    required this.onRefresh,
-    required this.onOpen,
-  });
-
-  /// Rows arrive newest-first (fetch ordered created_at DESC); a
-  /// calendar-day boundary opens a new group. Headers: اليوم
-  /// (historyToday) / أمس (shopNotifYesterday) / monthHeader(y, m), the
-  /// history's exact date language, now via the shared core helper
-  /// `groupByCalendarDay` (REUSE-W4 owner ruling: the NOTIF 2B-3 lock
-  /// targets app-to-app imports; a pure core helper imports no app, and
-  /// app-to-app imports stay forbidden).
-  List<_Entry> _entries(AppStrings str) {
-    return groupByCalendarDay<PrintNotification>(
-      items: items,
-      dateOf: (item) => item.createdAt,
-      now: now(),
-      today: str.historyToday,
-      yesterday: str.shopNotifYesterday,
-      monthHeader: str.monthHeader,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final str = context.str;
-    final entries = _entries(str);
-    return AdawyContentWidth(
-      child: RefreshIndicator(
-        // Live-read pull-to-refresh: an honest re-fetch; rows stay as they
-        // were on failure. AlwaysScrollable so a short list still accepts
-        // the pull.
-        onRefresh: onRefresh,
-        child: ListView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.md,
-            AppSpacing.xl,
-            AppSpacing.xl,
-          ),
-          itemCount: entries.length,
-          itemBuilder: (context, i) {
-            final e = entries[i];
-            final header = e.header;
-            if (header != null) {
-              return Padding(
-                padding: const EdgeInsets.only(
-                  top: AppSpacing.md,
-                  bottom: AppSpacing.sm,
-                ),
-                child: Text(
-                  header,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              );
-            }
-            final row = e.row!;
-            return _NotificationTile(n: row, onTap: () => onOpen(context, row));
-          },
-        ),
-      ),
-    );
-  }
-}
-
-/// One notification row  chat-inbox unread language, EXACT shop tile
-/// posture: bold title + primaryContainer tint, leading CircleAvatar
-/// (receipt_long_outlined for the print_quote_submitted producer /
-/// notifications_outlined fallback  an unknown server type echoes
-/// verbatim, fail-soft). Subtitle = ref • customer • contact. Trailing =
-/// HH:mm (locale-neutral western digits  formatQuoteDate's house norm).
-/// AHEM wrap-starvation: every row Text maxLines:1 + ellipsis.
-class _NotificationTile extends StatelessWidget {
-  final PrintNotification n;
-  final VoidCallback onTap;
-
-  const _NotificationTile({required this.n, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final str = context.str;
-    final scheme = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final unread = n.readAt == null;
-    // 2A2's only print producer type; an unknown server token echoes
-    // verbatim (fail-soft, no invented copy  shop tile posture).
+  /// KIT-W1 W1 mapping: the pre-kit tile's title/body logic VERBATIM — the
+  /// producer title ternary and the payload subtitle join (ref • customer •
+  /// contact); the model's createdAt is already a DateTime (pass-through).
+  AdawyNotificationItem _toItem(PrintNotification n, AppStrings str) {
     final isQuote = n.type == 'print_quote_submitted';
     final title = isQuote ? str.printNotifSubmitted : n.type;
     final payload = n.payload;
-    final subtitle = [
+    final body = [
       ?_text(payload['ref']),
       ?_text(payload['customer']),
       ?_text(payload['contact']),
     ].join(' • ');
-    final d = n.createdAt;
-    String two(int v) => v.toString().padLeft(2, '0');
-    // The unread tint rides ListTile.tileColor (the ColoredBox-wrapper
-    // posture hides the Material ink surface  debug assert + real bug).
-    return ListTile(
-      tileColor: unread ? scheme.primaryContainer : null,
-      leading: CircleAvatar(
-        backgroundColor: unread
-            ? scheme.primary
-            : scheme.surfaceContainerHighest,
-        child: Icon(
-          isQuote ? Icons.receipt_long_outlined : Icons.notifications_outlined,
-          size: 20,
-          color: unread ? scheme.onPrimary : scheme.onSurfaceVariant,
-        ),
-      ),
-      title: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: tt.titleMedium?.copyWith(
-          fontWeight: unread ? FontWeight.w800 : FontWeight.w500,
-        ),
-      ),
-      subtitle: subtitle.isEmpty
-          ? null
-          : Text(
-              subtitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-      trailing: Text(
-        '${two(d.hour)}:${two(d.minute)}',
-        style: tt.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
-      ),
-      onTap: onTap,
+    return AdawyNotificationItem(
+      id: n.id,
+      title: title,
+      body: body,
+      createdAt: n.createdAt,
+      read: n.readAt != null,
     );
   }
+}
 
-  static String? _text(Object? v) {
-    final s = v?.toString() ?? '';
-    return s.isEmpty ? null : s;
-  }
+/// The pre-kit tile's null/empty-to-null payload coercion (KIT-W1 W1:
+/// moved to the mapping site verbatim).
+String? _text(Object? v) {
+  final s = v?.toString() ?? '';
+  return s.isEmpty ? null : s;
 }
