@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'adawy_busy_indicator.dart';
+
 /// Admin console login  email + password. The view owns its controllers
 /// (disposed here) and renders a PRE-MAPPED error string; it only renders
 /// and reports submits.
@@ -120,11 +122,7 @@ class _AdminLoginFormViewState extends State<AdminLoginFormView> {
             FilledButton(
               onPressed: widget.loading ? null : _submit,
               child: widget.loading
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const AdawyBusyIndicator(size: 16)
                   : Text(widget.signInLabel),
             ),
           ],

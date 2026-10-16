@@ -308,11 +308,7 @@ class _QuoteFooter extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: sending ? null : onSend,
                 icon: sending
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const AdawyBusyIndicator(size: 18)
                     : const Icon(Icons.send_rounded),
                 label: Text(str.quoteSend),
               ),
@@ -586,11 +582,7 @@ class _QuoteFooter extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: sending ? null : onSend,
                 icon: sending
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const AdawyBusyIndicator(size: 18)
                     : const Icon(Icons.send_rounded),
                 label: Text(str.quoteSend),
               ),

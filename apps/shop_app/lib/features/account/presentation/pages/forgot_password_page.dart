@@ -261,11 +261,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       onPressed: _busy ? null : _sendCode,
       style: _identityButtonStyle(),
       child: _busy
-          ? const SizedBox(
-              height: 20,
-              width: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+          ? const AdawyBusyIndicator(size: 20)
           : Text(str.sendCode),
     ),
   ];
@@ -297,11 +293,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       onPressed: _busy ? null : _verifyCode,
       style: _identityButtonStyle(),
       child: _busy
-          ? const SizedBox(
-              height: 20,
-              width: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+          ? const AdawyBusyIndicator(size: 20)
           : Text(str.verifyCode),
     ),
     // Resend: throttled client-side  the button stays disabled for the
@@ -356,11 +348,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       onPressed: _busy ? null : _completeReset,
       style: _identityButtonStyle(),
       child: _busy
-          ? const SizedBox(
-              height: 20,
-              width: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+          ? const AdawyBusyIndicator(size: 20)
           : Text(str.changePasswordSave),
     ),
   ];

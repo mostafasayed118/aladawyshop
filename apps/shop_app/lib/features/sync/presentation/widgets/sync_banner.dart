@@ -162,11 +162,7 @@ class _SyncBannerState extends State<SyncBanner> {
         ],
         if (s.syncing) ...[
           const SizedBox(width: 8),
-          const SizedBox(
-            width: 14,
-            height: 14,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
+          const AdawyBusyIndicator(size: 14),
         ],
         if (s.pending > 0) ...[
           const SizedBox(width: 8),
@@ -299,11 +295,7 @@ class _SyncBannerState extends State<SyncBanner> {
           ),
         ),
         if (s.syncing)
-          const SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
+          const AdawyBusyIndicator(size: 20)
         else if (s.failed > 0)
           // Retry replaces sync-now while failed rows exist  it ends
           // in the same push (syncNow), so nothing is lost.

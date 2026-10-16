@@ -148,13 +148,9 @@ class _Wizard extends StatelessWidget {
                           ? Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                SizedBox(
-                                  width: 14,
-                                  height: 14,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: scheme.onPrimaryContainer,
-                                  ),
+                                AdawyBusyIndicator(
+                                  size: 14,
+                                  color: scheme.onPrimaryContainer,
                                 ),
                                 const SizedBox(width: 8),
                                 Text(str.packSubmitting),

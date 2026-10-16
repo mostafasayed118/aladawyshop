@@ -117,11 +117,7 @@ class _GroupLoginPageState extends State<GroupLoginPage> {
               FilledButton(
                 onPressed: busy ? null : _submit,
                 child: busy
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const AdawyBusyIndicator(size: 16)
                     : Text(str.groupAuthLoginCta),
               ),
               const SizedBox(height: 12),

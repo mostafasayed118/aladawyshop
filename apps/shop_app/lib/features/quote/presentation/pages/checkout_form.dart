@@ -444,13 +444,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             ? null
                             : () => _placeOrder(cubit, wholesale),
                         child: _sending
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
+                            ? const AdawyBusyIndicator(size: 18)
                             : Text(str.checkoutPlaceOrder),
                       ),
                     ),

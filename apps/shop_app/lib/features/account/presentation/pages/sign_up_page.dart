@@ -282,11 +282,7 @@ class _SignUpPageState extends State<SignUpPage> {
           onPressed: _busy ? null : _submit,
           style: _identityButtonStyle(),
           child: _busy
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
+              ? const AdawyBusyIndicator(size: 20)
               : Text(str.signUpAction),
         ),
       ],

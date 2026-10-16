@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -133,11 +134,7 @@ class _StaffTile extends StatelessWidget {
     final spinning =
         state.status == ThreadActionsStatus.working && state.kind == kind;
     return spinning
-        ? const SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
+        ? const AdawyBusyIndicator(size: 18)
         : Icon(icon);
   }
 

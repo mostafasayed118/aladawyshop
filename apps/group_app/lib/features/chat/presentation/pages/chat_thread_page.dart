@@ -83,13 +83,7 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
                           child: state.earlierLoading
                               ? const Padding(
                                   padding: EdgeInsets.all(8),
-                                  child: SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  ),
+                                  child: AdawyBusyIndicator(size: 20),
                                 )
                               : IconButton(
                                   tooltip: str.groupChatLoadEarlier,

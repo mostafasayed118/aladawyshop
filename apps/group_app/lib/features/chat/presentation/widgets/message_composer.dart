@@ -1,4 +1,5 @@
 import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -91,11 +92,7 @@ class _MessageComposerState extends State<MessageComposer> {
                             text: _controller.text,
                           ),
                     icon: sending
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const AdawyBusyIndicator(size: 18)
                         : const Icon(Icons.send),
                     tooltip: str.groupChatSendTooltip,
                   ),

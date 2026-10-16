@@ -1,4 +1,5 @@
 import 'package:adawy_l10n/l10n_x.dart';
+import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -106,11 +107,7 @@ class _GroupSignupPageState extends State<GroupSignupPage> {
               FilledButton(
                 onPressed: busy ? null : _submit,
                 child: busy
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const AdawyBusyIndicator(size: 16)
                     : Text(str.groupAuthCreateAccountCta),
               ),
               const SizedBox(height: 12),

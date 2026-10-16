@@ -209,13 +209,7 @@ class _LoginPageState extends State<LoginPage> {
                               ? null
                               : _guardedLogin,
                           child: s.status == AuthStatus.loading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
+                              ? const AdawyBusyIndicator(size: 20)
                               : Text(str.loginCta),
                         ),
                         // PASSKEY-AUTH: the ADDITIONAL (owner-ratified)

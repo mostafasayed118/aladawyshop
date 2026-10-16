@@ -229,11 +229,7 @@ class _AdminQuotesView extends StatelessWidget {
               // R3 a11y: semantic label (existing getter).
               tooltip: str.exportCsv,
               icon: state.exporting
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const AdawyBusyIndicator(size: 18)
                   : const Icon(Icons.ios_share),
               onPressed: state.exporting
                   ? null
