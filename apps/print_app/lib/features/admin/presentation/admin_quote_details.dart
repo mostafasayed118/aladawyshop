@@ -132,35 +132,3 @@ class PrintAdminQuoteCopyActions extends StatelessWidget {
     );
   }
 }
-
-/// One desktop-table row so row selection rebuilds only the tapped +
-/// untapped rows instead of the whole 100-row column (pack 6.6 lesson).
-///
-/// DEDUP-B1: thin wrapper over the shared [AdminQuotesRow].
-class PrintAdminQuoteRow extends StatelessWidget {
-  final PrintAdminQuote quote;
-  final bool selected;
-  final String date;
-  final VoidCallback onTap;
-  const PrintAdminQuoteRow({
-    super.key,
-    required this.quote,
-    required this.selected,
-    required this.date,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AdminQuotesRow(
-      cells: [
-        quote.reference,
-        quote.fullName,
-        quote.fromProduct.isEmpty ? '—' : quote.fromProduct,
-        date,
-      ],
-      selected: selected,
-      onTap: onTap,
-    );
-  }
-}
