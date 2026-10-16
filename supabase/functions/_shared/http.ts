@@ -40,7 +40,7 @@ export const BASE_ALLOW_METHODS = "POST, OPTIONS";
 /// CORS headers for this request. Allowed origins are echoed (with `Vary:
 /// Origin`); anything else gets no `Access-Control-Allow-Origin`, so a
 /// hostile browser page can neither read responses nor send the privileged
-/// headers (`x-admin-pin`, `x-company-id`, `idempotency-key`).
+/// headers (`authorization`, `x-company-id`, `idempotency-key`).
 export function corsHeaders(
   req: Request,
   allowHeaders: string,
