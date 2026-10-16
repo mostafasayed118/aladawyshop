@@ -10,6 +10,8 @@ import '../cubit/bag_builder_cubit.dart';
 /// Tablet/desktop side panel  product preview (when the wizard was entered
 /// "from" a catalog product) above the LIVE spec summary. Rebuilds from the
 /// same BagBuilderState the wizard consumes, so it tracks every pick.
+/// W6a: the scaffold rides the kit [AdawySpecPanel]; this class stays as the
+/// app-side delegate (preview + row computation stay here).
 class BuilderSpecPanel extends StatelessWidget {
   final BagBuilderState state;
 
@@ -28,49 +30,40 @@ class BuilderSpecPanel extends StatelessWidget {
         break;
       }
     }
-    return Container(
-      color: scheme.surfaceContainerLowest,
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (product != null) ...[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: AspectRatio(
-                    aspectRatio: 2.4,
-                    child: AdawyProductImage(
-                      imageUrl: product.imageUrl,
-                      assetPrefixes: PackAssetPrefixes.table,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, _, _) => Container(
-                        color: scheme.surfaceContainerHighest,
-                        child: Icon(
-                          Icons.inventory_2_outlined,
-                          color: scheme.onSurfaceVariant,
-                        ),
+    return AdawySpecPanel(
+      title: str.packSummaryTitle,
+      leading: product == null
+          ? const []
+          : [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: AspectRatio(
+                  aspectRatio: 2.4,
+                  child: AdawyProductImage(
+                    imageUrl: product.imageUrl,
+                    assetPrefixes: PackAssetPrefixes.table,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, _, _) => Container(
+                      color: scheme.surfaceContainerHighest,
+                      child: Icon(
+                        Icons.inventory_2_outlined,
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                Text(product.name(locale), style: tt.titleMedium),
-                const SizedBox(height: 16),
-              ],
-              Text(str.packSummaryTitle, style: tt.titleMedium),
-              const SizedBox(height: 12),
-              _SummaryRows(state: state),
+              ),
+              const SizedBox(height: 10),
+              Text(product.name(locale), style: tt.titleMedium),
             ],
-          ),
-        ),
-      ),
+      child: _SummaryRows(state: state),
     );
   }
 }
 
 /// The spec rows  shared by the mobile bottom sheet and the side panel.
+/// W6a: the renderer rides the kit [AdawySummaryRows]; this class keeps the
+/// app-specific row computation over [buildOptions].
 class _SummaryRows extends StatelessWidget {
   final BagBuilderState state;
 
@@ -79,8 +72,6 @@ class _SummaryRows extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final tt = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     final locale = Localizations.localeOf(context).languageCode;
     final spec = state.spec;
 
@@ -121,29 +112,12 @@ class _SummaryRows extends StatelessWidget {
       (str.packBuilderFrom, spec.product),
     ].where((r) => r.$2.isNotEmpty).toList();
 
-    if (rows.isEmpty) {
-      return Text(
-        str.packSummaryEmpty,
-        style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final (label, value) in rows) ...[
-          Text(
-            label,
-            style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
-          ),
-          Text(value, style: tt.bodyLarge),
-          const SizedBox(height: 12),
-        ],
-      ],
-    );
+    return AdawySummaryRows(rows: rows, emptyText: str.packSummaryEmpty);
   }
 }
 
 /// Mobile spec summary  the app-bar button opens this as a bottom sheet.
+/// W6a: the scaffold rides the kit [AdawySummarySheet].
 class BuilderSummarySheet extends StatelessWidget {
   final BagBuilderState state;
 
@@ -152,25 +126,9 @@ class BuilderSummarySheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final str = context.str;
-    final tt = Theme.of(context).textTheme;
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(str.packSummaryTitle, style: tt.titleLarge),
-              const SizedBox(height: 16),
-              _SummaryRows(state: state),
-            ],
-          ),
-        ),
-      ),
+    return AdawySummarySheet(
+      title: str.packSummaryTitle,
+      child: _SummaryRows(state: state),
     );
   }
 }
