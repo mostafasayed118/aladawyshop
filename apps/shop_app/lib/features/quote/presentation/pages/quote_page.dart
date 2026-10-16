@@ -34,7 +34,6 @@ import 'package:shop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 part '../widgets/quote_app_bar_actions.dart';
-part '../widgets/quote_empty_state.dart';
 part '../widgets/quote_footer.dart';
 part '../widgets/quote_pdf_helpers.dart';
 part '../widgets/quote_identity_line.dart';
@@ -530,7 +529,11 @@ class _QuotePageState extends State<QuotePage> {
             if (cart.lines.isEmpty) {
               // S-15 G5: a vanish-strip may empty the cart  the stripped-codes
               // message must stay visible above the empty state.
-              return _QuoteEmptyState(error: _error);
+              return AdawyEmptyState(
+                title: str.quoteEmpty,
+                errorText: _error,
+                icon: Icons.request_quote_outlined,
+              );
             }
             final strategy = wholesale
                 ? WholesaleStrategy()
