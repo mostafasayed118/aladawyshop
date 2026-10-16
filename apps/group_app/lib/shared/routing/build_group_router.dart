@@ -201,11 +201,23 @@ class _UnknownProductView extends StatelessWidget {
 /// (TASK ROUTER-UNIFY)  fade + upward slide, 250ms/200ms, easeOutCubic
 /// (group adopted pack's values; the 50ms reverse diff is imperceptible).
 
-class _GroupShell extends StatelessWidget {
+class _GroupShell extends StatefulWidget {
   final StatefulNavigationShell shell;
   const _GroupShell({required this.shell});
 
+  @override
+  State<_GroupShell> createState() => _GroupShellState();
+}
+
+class _GroupShellState extends State<_GroupShell> {
   static const _chatBranchIndex = 2;
+
+  /// AUD6-1 (2026-10-16): hoisted from build()  a fresh
+  /// `sl<ChatCache>().watchUnreadCounts()` per build made StreamBuilder
+  /// cancel + resubscribe the drift JOIN+GROUP BY on EVERY shell rebuild.
+  /// One stream instance now lives for the shell's lifetime.
+  late final Stream<Map<String, int>> _unreadCountsStream = sl<ChatCache>()
+      .watchUnreadCounts();
 
   /// G4a scope 3: tapping the Chat tab while signed out greets the user with
   /// the auth bottom sheet. The tap is the precise trigger moment  the chat
@@ -214,7 +226,7 @@ class _GroupShell extends StatelessWidget {
   /// idempotent (settles instantly when already resolved), so awaiting it
   /// here closes the race where the branch was built lazily by this very tap.
   void _onDestinationSelected(BuildContext context, int i) {
-    shell.goBranch(i, initialLocation: i == shell.currentIndex);
+    widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex);
     if (i == _chatBranchIndex) {
       unawaited(() async {
         final cubit = sl<ChatAuthCubit>();
@@ -230,21 +242,18 @@ class _GroupShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final str = context.str;
     return Scaffold(
-      body: shell,
+      body: widget.shell,
       // GROUP-BADGE: StreamBuilder scopes the unread rebuild to the nav bar
       // ONLY  the shell body (IndexedStack branches) never rebuilds on
       // unread changes. Signed-out state yields an empty map from the cache
       // (per-device, cleared on sign-out) so the badge is simply absent.
       bottomNavigationBar: StreamBuilder<Map<String, int>>(
-        stream: sl<ChatCache>().watchUnreadCounts(),
+        stream: _unreadCountsStream,
         initialData: const {},
         builder: (context, snapshot) {
-          final total = snapshot.data?.values.fold<int>(
-            0,
-            (sum, n) => sum + n,
-          );
+          final total = snapshot.data?.values.fold<int>(0, (sum, n) => sum + n);
           return AdawyBottomNav(
-            currentIndex: shell.currentIndex,
+            currentIndex: widget.shell.currentIndex,
             onTap: (i) => _onDestinationSelected(context, i),
             destinations: [
               AdawyNavDestination(
