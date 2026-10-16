@@ -851,6 +851,13 @@ const _pinnedCountPrint = 89;
 /// (duplicates are naming debt, merged only via a separate approved task).
 const _knownDuplicatePairs = <String, Set<String>>{
   // ── cross-app shared copy (shop/pack/print/group byte-identical) ──
+  // SW-2 (2026-10-16, owner-ratified Egyptian phone rule): pack/print phone
+  // errors unified on one copy — previously diverged ('valid phone' vs
+  // 'at least 6 digits').
+  'ادخل رقم موبايل مصري صحيح (01xxxxxxxxx)\u0000Enter a valid Egyptian mobile number (01xxxxxxxxx)': {
+    'packErrPhone',
+    'printErrPhone',
+  },
   'مفيش نتائج مطابقة\u0000No matching results': {
     'shopNoResults',
     'packNoResults',
