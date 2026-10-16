@@ -26,6 +26,7 @@ export 'theme/app_tokens.dart';
 export 'widgets/adawy_admin_detail_row.dart';
 export 'widgets/adawy_app_shell.dart';
 export 'widgets/adawy_bottom_nav.dart';
+export 'widgets/adawy_busy_indicator.dart';
 export 'widgets/adawy_catalog_page_shell.dart';
 export 'widgets/adawy_catalog_product_card.dart';
 export 'widgets/adawy_catalog_shell.dart';
