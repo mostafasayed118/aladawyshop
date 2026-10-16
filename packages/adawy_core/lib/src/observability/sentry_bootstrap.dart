@@ -66,7 +66,9 @@ Future<T> adawyTraceStartupPhase<T>(
   } finally {
     try {
       await child.finish();
-    } catch (_) {}
+    } catch (_) {
+      // catch-by-design: observability must never throw into the host (SW-1 2026-10-16).
+    }
   }
 }
 
@@ -116,7 +118,9 @@ Future<void> adawyRunWithSentry({
         if (transaction != null) {
           try {
             await transaction.finish();
-          } catch (_) {}
+          } catch (_) {
+            // catch-by-design: observability must never throw into the host (SW-1 2026-10-16).
+          }
         }
       }
     },

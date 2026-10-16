@@ -108,7 +108,9 @@ class AdminQuotesCubit extends Cubit<AdminQuotesState> {
         userId: adawyUidFromAccessToken(await auth.accessToken()),
         companyId: sl<CompanyConfig>().companyId,
       );
-    } catch (_) {}
+    } catch (_) {
+      // catch-by-design: observability must never throw into the host (SW-1 2026-10-16).
+    }
   }
 
   Future<void> _load() async {

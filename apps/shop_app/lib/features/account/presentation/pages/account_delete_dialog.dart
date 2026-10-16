@@ -51,7 +51,9 @@ class _DeleteAccountConfirmDialogState
       if (mounted) {
         try {
           Navigator.of(context).pop(true);
-        } catch (_) {}
+        } catch (_) {
+          // catch-by-design: pop after await — route may already be disposing (SW-1 2026-10-16).
+        }
       }
       return;
     }
