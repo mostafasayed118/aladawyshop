@@ -1,3 +1,4 @@
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
 import 'package:flutter/material.dart';
@@ -134,7 +135,7 @@ class ContactStep extends StatelessWidget {
           value: spec.phone,
           keyboardType: TextInputType.phone,
           textDirection: TextDirection.ltr,
-          validator: (v) => v.trim().length >= 6 ? null : str.packErrPhone,
+          validator: (v) => isValidEgyptianPhone(v) ? null : str.packErrPhone,
           onChanged: (v) => onChanged(spec.copyWith(phone: v)),
         ),
         const SizedBox(height: 12),

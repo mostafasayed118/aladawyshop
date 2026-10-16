@@ -18,8 +18,8 @@ extension PrintStrings on AppStrings {
   String get printErrEmail =>
       isAr ? 'اكتب بريد إلكتروني صحيح' : 'Enter a valid email';
   String get printErrPhone => isAr
-      ? 'اكتب رقم موبايل صحيح  ٦ أرقام على الأقل'
-      : 'Enter a valid phone  at least 6 digits';
+      ? 'ادخل رقم موبايل مصري صحيح (01xxxxxxxxx)'
+      : 'Enter a valid Egyptian mobile number (01xxxxxxxxx)';
 
   // ── Print PRINT-BACKEND-SEAM: stable failure-code copy (PM rulings 2+3).
   // `server` keeps the legacy printSubmitError fallback  no fourth getter.

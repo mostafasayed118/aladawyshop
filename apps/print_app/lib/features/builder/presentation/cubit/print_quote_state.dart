@@ -1,3 +1,4 @@
+import 'package:adawy_core/adawy_core.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../../../shared/data/mock_options.dart';
@@ -47,7 +48,7 @@ class PrintQuoteState extends Equatable {
     'firstName' => spec.firstName.trim().isNotEmpty,
     'lastName' => spec.lastName.trim().isNotEmpty,
     'email' => _isValidEmail(spec.email),
-    'phone' => spec.phone.trim().length >= 6,
+    'phone' => isValidEgyptianPhone(spec.phone),
     _ => true,
   };
 

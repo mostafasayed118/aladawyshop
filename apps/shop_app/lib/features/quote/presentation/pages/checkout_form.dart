@@ -82,9 +82,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   String? get _mobileError {
     final raw = _mobileCtrl.text.trim();
     if (raw.isEmpty) return null;
-    return _egyptMobileRe.hasMatch(_stripMobileSeparators(raw))
-        ? null
-        : context.str.checkoutInvalidMobile;
+    return _isEgyptMobile(raw) ? null : context.str.checkoutInvalidMobile;
   }
 
   String? get _emailError {
@@ -98,9 +96,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final email = _emailCtrl.text.trim();
     return name.length >= 2 &&
         name.length <= 80 &&
-        _egyptMobileRe.hasMatch(
-          _stripMobileSeparators(_mobileCtrl.text.trim()),
-        ) &&
+        _isEgyptMobile(_mobileCtrl.text.trim()) &&
         (email.isEmpty || _emailShapeRe.hasMatch(email)) &&
         _govIndex != null &&
         _addressCtrl.text.trim().isNotEmpty;

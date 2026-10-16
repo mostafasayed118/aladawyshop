@@ -18,8 +18,9 @@ extension PackStrings on AppStrings {
       isAr ? 'الحقل ده مطلوب' : 'This field is required';
   String get packErrEmail =>
       isAr ? 'اكتب بريد إلكتروني صحيح' : 'Enter a valid email address';
-  String get packErrPhone =>
-      isAr ? 'اكتب رقم موبايل صحيح' : 'Enter a valid phone number';
+  String get packErrPhone => isAr
+      ? 'ادخل رقم موبايل مصري صحيح (01xxxxxxxxx)'
+      : 'Enter a valid Egyptian mobile number (01xxxxxxxxx)';
 
   // ── L10N-SPLIT: the inline sections below moved here VERBATIM from app_strings.dart
   // (zero text change; same ownership contract, append-only). ──

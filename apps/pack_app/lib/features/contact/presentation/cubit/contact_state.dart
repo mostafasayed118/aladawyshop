@@ -1,3 +1,4 @@
+import 'package:adawy_core/adawy_core.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../../../shared/domain/contact_models.dart';
@@ -5,7 +6,9 @@ import '../../data/contact_repository.dart';
 
 /// One contact-form state: the message being typed and the submit outcome.
 /// Validation gates mirror the quote flow's client rules (name present,
-/// email passes the server email rule (validate.ts mirror), phone at least 6 chars).
+/// email passes the server email rule (validate.ts mirror), phone passes
+/// the shared Egyptian mobile rule  SW-2, adawy_core
+/// isValidEgyptianPhone).
 /// TASK T6: the submit outcome carries the TYPED failure (`failure != null`
 /// means failed) instead of a bare bool flag.
 class ContactState extends Equatable {
@@ -32,7 +35,7 @@ class ContactState extends Equatable {
   bool get canSubmit =>
       message.name.trim().isNotEmpty &&
       _isValidEmail(message.email) &&
-      message.phone.trim().length >= 6;
+      isValidEgyptianPhone(message.phone);
 
   ContactState copyWith({
     ContactMessage? message,

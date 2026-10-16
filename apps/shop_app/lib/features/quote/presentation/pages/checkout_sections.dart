@@ -6,9 +6,8 @@ part of 'checkout_page.dart';
 
 /// W2 (handoff README §12 item 5): Egyptian mobile  spaces and dashes
 /// stripped FIRST, then the full-shape match.
-final RegExp _egyptMobileRe = RegExp(r'^(?:(?:\+|00)?20)?0?1[0125]\d{8}$');
-
-String _stripMobileSeparators(String v) => v.replaceAll(RegExp(r'[\s-]'), '');
+/// SW-2: delegated to the shared adawy_core rule  same regex, byte-for-byte.
+bool _isEgyptMobile(String? raw) => isValidEgyptianPhone(raw);
 
 /// House email shape (sign-up/forgot-password twin): the optional checkout
 /// email accepts empty, but a typed value must look like a mailbox.

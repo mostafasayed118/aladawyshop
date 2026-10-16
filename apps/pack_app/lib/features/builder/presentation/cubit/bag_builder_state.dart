@@ -1,3 +1,4 @@
+import 'package:adawy_core/adawy_core.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../../../shared/domain/pack_models.dart';
@@ -38,7 +39,7 @@ class BagBuilderState extends Equatable {
     5 => true,
     6 => spec.quantity != null,
     7 => spec.firstName.trim().isNotEmpty && spec.lastName.trim().isNotEmpty,
-    _ => _isValidEmail(spec.email) && spec.phone.trim().length >= 6,
+    _ => _isValidEmail(spec.email) && isValidEgyptianPhone(spec.phone),
   };
 
   BagBuilderState copyWith({
