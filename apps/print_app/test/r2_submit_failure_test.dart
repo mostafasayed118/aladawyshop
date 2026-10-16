@@ -69,7 +69,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       await tester.enterText(contactFields.at(3), 'ahmed@test.com');
       await tester.pump(const Duration(milliseconds: 100));
-      await tester.enterText(contactFields.at(4), '123456');
+      await tester.enterText(contactFields.at(4), '01012345678'); // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
       await tester.pump(const Duration(milliseconds: 100));
     }
 

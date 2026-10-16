@@ -58,7 +58,7 @@ void main() {
       final cubit = ContactCubit(repo: MockContactRepository())
         ..updateName('أحمد')
         ..updateEmail('ahmed-at-test')
-        ..updatePhone('123456');
+        ..updatePhone('01012345678'); // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
       addTearDown(cubit.close);
       expect(cubit.state.canSubmit, isFalse);
       cubit.updateEmail('ahmed@test.com');
@@ -72,7 +72,21 @@ void main() {
         ..updatePhone('12345');
       addTearDown(cubit.close);
       expect(cubit.state.canSubmit, isFalse);
-      cubit.updatePhone('123456');
+      cubit.updatePhone('01012345678'); // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
+      expect(cubit.state.canSubmit, isTrue);
+    });
+
+    // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule) —
+    // ADDITIVE negative pin: the old-friendly feed 123456 no longer opens
+    // the gate; a +20-prefixed Egyptian mobile does. Both arms in one test.
+    test('phone must be a valid Egyptian mobile (SW-2 additive pin)', () {
+      final cubit = ContactCubit(repo: MockContactRepository())
+        ..updateName('أحمد')
+        ..updateEmail('ahmed@test.com')
+        ..updatePhone('123456');
+      addTearDown(cubit.close);
+      expect(cubit.state.canSubmit, isFalse);
+      cubit.updatePhone('+201012345678');
       expect(cubit.state.canSubmit, isTrue);
     });
 
@@ -80,7 +94,7 @@ void main() {
       final cubit = ContactCubit(repo: MockContactRepository())
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
-        ..updatePhone('123456');
+        ..updatePhone('01012345678'); // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
       addTearDown(cubit.close);
       expect(cubit.state.canSubmit, isTrue);
     });
@@ -93,7 +107,7 @@ void main() {
       cubit
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
-        ..updatePhone('123456');
+        ..updatePhone('01012345678'); // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
       await cubit.submit();
       expect(cubit.state.submittedRef, 'CT-T-1');
       expect(cubit.state.isDone, isTrue);
@@ -115,7 +129,7 @@ void main() {
       cubit
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
-        ..updatePhone('123456');
+        ..updatePhone('01012345678'); // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
       await cubit.submit();
       expect(cubit.state.failure, isNotNull);
       expect(cubit.state.isDone, isFalse);
@@ -178,7 +192,7 @@ void main() {
       cubit
         ..updateName('أحمد')
         ..updateEmail('ahmed@test.com')
-        ..updatePhone('123456');
+        ..updatePhone('01012345678'); // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
       await cubit.submit();
       expect(cubit.state.failure, isNotNull);
       expect(cubit.state.isDone, isFalse);

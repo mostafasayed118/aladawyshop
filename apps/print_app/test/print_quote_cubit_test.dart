@@ -138,6 +138,26 @@ void main() {
       expect(cubit.state.canProceed, isTrue); // company stays optional
     });
 
+    // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule) —
+    // ADDITIVE negative pin: the old-friendly feed 123456 no longer opens
+    // the gate; a +20-prefixed Egyptian mobile does. Both arms in one test.
+    test('phone must be a valid Egyptian mobile (SW-2 additive pin)', () {
+      final cubit = PrintQuoteCubit();
+      addTearDown(cubit.close);
+      cubit.goTo(4);
+      cubit.updateSpec(
+        cubit.state.spec.copyWith(
+          firstName: 'أحمد',
+          lastName: 'سيد',
+          email: 'a@b.com',
+          phone: '123456',
+        ),
+      );
+      expect(cubit.state.canProceed, isFalse);
+      cubit.updateSpec(cubit.state.spec.copyWith(phone: '+201012345678'));
+      expect(cubit.state.canProceed, isTrue);
+    });
+
     test('next is blocked while the step is unanswered', () {
       final cubit = PrintQuoteCubit();
       addTearDown(cubit.close);
@@ -180,7 +200,7 @@ void main() {
           firstName: 'أحمد',
           lastName: 'سيد',
           email: 'a@b.com',
-          phone: '123456',
+          phone: '01012345678', // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
         ),
       );
       await cubit.submit();
@@ -211,7 +231,7 @@ void main() {
           firstName: 'أحمد',
           lastName: 'سيد',
           email: 'a@b.com',
-          phone: '123456',
+          phone: '01012345678', // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
         ),
       );
       await cubit.submit();
@@ -231,7 +251,7 @@ void main() {
           firstName: 'أ',
           lastName: 'س',
           email: 'a@b.com',
-          phone: '123456',
+          phone: '01012345678', // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
         ),
       );
       await cubit.submit();
