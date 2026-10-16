@@ -38,6 +38,7 @@ export 'widgets/adawy_error_retry_row.dart';
 export 'widgets/adawy_laminate_exploder.dart';
 export 'widgets/adawy_loading_view.dart';
 export 'widgets/adawy_logo.dart';
+export 'widgets/adawy_marquee.dart';
 export 'widgets/adawy_nav_badge.dart';
 export 'widgets/adawy_notifications_bell.dart';
 export 'widgets/adawy_notifications_list.dart';
