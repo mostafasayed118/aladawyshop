@@ -206,11 +206,11 @@ class _RelatedShelf extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            Text(
+                            ShopPriceText(
                               // R3: the 150px shelf cell is narrow —
                               // the price line must not wrap into
                               // the card under inflated fonts.
-                              '${formatMoney(r.retailPrice)} ${str.egp}',
+                              amount: r.retailPrice,
                               style: tt.labelSmall?.copyWith(
                                 color: accent,
                                 fontWeight: FontWeight.w800,

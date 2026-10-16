@@ -219,8 +219,8 @@ class _ReceiptBody extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  trailing: Text(
-                    '${formatMoney(i.priceSnapshot * i.qty)} ${str.egp}',
+                  trailing: ShopPriceText(
+                    amount: i.priceSnapshot * i.qty,
                     style: tt.titleSmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -522,8 +522,8 @@ extension on _ReceiptBody {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text(
-                  '${formatMoney(i.priceSnapshot * i.qty)} ${str.egp}',
+                ShopPriceText(
+                  amount: i.priceSnapshot * i.qty,
                   style: _identityText(
                     context,
                     c,

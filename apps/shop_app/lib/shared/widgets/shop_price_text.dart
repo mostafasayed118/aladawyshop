@@ -17,12 +17,16 @@ class ShopPriceText extends StatelessWidget {
   final num amount;
   final TextStyle? style;
   final TextAlign? textAlign;
+  final int? maxLines;
+  final TextOverflow? overflow;
 
   const ShopPriceText({
     super.key,
     required this.amount,
     this.style,
     this.textAlign,
+    this.maxLines,
+    this.overflow,
   });
 
   @override
@@ -31,6 +35,8 @@ class ShopPriceText extends StatelessWidget {
       '${formatMoney(amount)} ${context.str.egp}',
       style: style,
       textAlign: textAlign,
+      maxLines: maxLines,
+      overflow: overflow,
     );
   }
 }

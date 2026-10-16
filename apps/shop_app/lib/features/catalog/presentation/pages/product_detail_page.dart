@@ -19,6 +19,7 @@ import 'package:shop_app/features/quote/presentation/cubit/cart_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:shop_app/features/catalog/presentation/widgets/product_card.dart';
 import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
+import 'package:shop_app/shared/widgets/shop_price_text.dart';
 
 part '../widgets/product_detail_widgets.dart';
 part '../widgets/product_detail_cards.dart';

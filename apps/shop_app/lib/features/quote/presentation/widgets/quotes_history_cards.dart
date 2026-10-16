@@ -170,8 +170,8 @@ class _HistoryCard extends StatelessWidget {
     // width  an unflexed total starves the Expanded under the
     // AHEM test font (same wrap-starvation family as the date).
     return Flexible(
-      child: Text(
-        '${formatMoney(r.total)} ${context.str.egp}',
+      child: ShopPriceText(
+        amount: r.total,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w900),
@@ -507,8 +507,8 @@ extension on _HistoryCard {
             context,
             c,
             label: str.total,
-            value: Text(
-              '${formatMoney(r.total)} ${str.egp}',
+            value: ShopPriceText(
+              amount: r.total,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: _identityText(

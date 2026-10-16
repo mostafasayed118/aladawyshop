@@ -21,12 +21,12 @@ import 'package:shop_app/features/quote/services/quote_lifecycle_service.dart';
 import 'package:shop_app/features/quote/services/quote_share.dart';
 import 'package:shop_app/features/quote/services/reorder.dart';
 import 'package:shop_app/injection.dart';
-import 'package:shop_app/shared/data/pricing.dart';
 import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 import 'package:shop_app/shared/utils/search_highlight.dart';
 import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
+import 'package:shop_app/shared/widgets/shop_price_text.dart';
 
 part '../widgets/quotes_history_widgets.dart';
 part '../widgets/quotes_history_cards.dart';
