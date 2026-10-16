@@ -39,6 +39,7 @@ export 'widgets/adawy_loading_view.dart';
 export 'widgets/adawy_logo.dart';
 export 'widgets/adawy_nav_badge.dart';
 export 'widgets/adawy_notifications_bell.dart';
+export 'widgets/adawy_notifications_list.dart';
 export 'widgets/adawy_not_found.dart';
 export 'widgets/adawy_onboarding_page.dart';
 export 'widgets/adawy_option_card_grid.dart';
