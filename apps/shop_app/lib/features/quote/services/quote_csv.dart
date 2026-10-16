@@ -5,6 +5,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/features/quote/domain/quote_tier.dart';
 
+final RegExp _csvNeedsQuoting = RegExp(r'[",\r\n]');
+
 /// CATALOG-UX round 10 (B10-5): CSV export of the quote history  the
 /// office side (Excel/Sheets) gets the whole list as one data file.
 ///
@@ -87,7 +89,7 @@ String _csvCell(Object? value) {
   if (trimmed.isNotEmpty && triggers.contains(trimmed[0])) {
     s = "'$s";
   }
-  if (s.contains(RegExp(r'[",\r\n]'))) {
+  if (s.contains(_csvNeedsQuoting)) {
     return '"${s.replaceAll('"', '""')}"';
   }
   return s;

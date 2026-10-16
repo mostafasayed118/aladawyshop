@@ -1,5 +1,8 @@
 import 'package:shop_app/data/database/app_database.dart';
 
+final RegExp _thousandsGrouping = RegExp(r'\B(?=(\d{3})+(?!\d))');
+final RegExp _trailingZeros = RegExp(r'0+$');
+
 // ── Business rules shared with the website (pure, mirrors aladawy-core
 //    Catalog/Pricing + Support/Money::format; source of truth:
 //    aladawy-shop-flutter-handoff aladawy_components.dart:12-38). ──────────
@@ -19,9 +22,8 @@ PricingShape pricingShape(num retail, num? wholesale) {
 String formatMoney(num value) {
   final fixed = (value * 100).round() / 100;
   final parts = fixed.toStringAsFixed(2).split('.');
-  final whole =
-      parts[0].replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
-  final frac = parts[1].replaceAll(RegExp(r'0+$'), '');
+  final whole = parts[0].replaceAllMapped(_thousandsGrouping, (_) => ',');
+  final frac = parts[1].replaceAll(_trailingZeros, '');
   return frac.isEmpty ? whole : '$whole.$frac';
 }
 
