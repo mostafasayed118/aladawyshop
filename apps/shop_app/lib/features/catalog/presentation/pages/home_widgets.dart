@@ -10,11 +10,13 @@ part of 'home_page.dart';
 /// directionality keeps the motion leftward under RTL without mirroring
 /// artifacts. STOPPED under reduced-motion (final state = a static strip,
 /// mid-session toggle honored  pack PartnersMarquee precedent).
+/// W3: rides the kit [AdawyMarquee] (mode B, runDuration driver) — the
+/// private wrapper (same name) keeps the smoke test's runtimeType pin.
 ///
 /// TEST-ZONE: the driver repeats FOREVER  `pumpAndSettle` never settles
 /// while this widget is mounted. Page tests (the throwaway probe) use
 /// bounded pump steps only.
-class _HeroMarquee extends StatefulWidget {
+class _HeroMarquee extends StatelessWidget {
   final List<Product> products;
 
   /// Page-level scroll controller. When supplied, the driver pauses while
@@ -36,144 +38,20 @@ class _HeroMarquee extends StatefulWidget {
   });
 
   @override
-  State<_HeroMarquee> createState() => _HeroMarqueeState();
-}
-
-class _HeroMarqueeState extends State<_HeroMarquee>
-    with SingleTickerProviderStateMixin {
-  late final ScrollController _scroll = ScrollController();
-
-  /// The shell's active branch above this strip (IMP-5a); null when no
-  /// shell scope surrounds it. Refreshed per dependency change — the
-  /// re-evaluation hook on every branch switch.
-  int? _scopeBranch;
-
-  /// The one shared driver: fraction 0→1 over the 46 s run maps the offset
-  /// onto EXACTLY one content copy's width, so the repeat's 46 s→0 reset is
-  /// pixel-seamless (content[x] == content[x + copyWidth]).
-  late final AnimationController _driver = AnimationController(
-    vsync: this,
-    duration: ShopMotion.marqueeRun,
-  )..repeat();
-
-  @override
-  void initState() {
-    super.initState();
-    _driver.addListener(_tick);
-    widget.pageScroll?.addListener(_updateDriver);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _updateDriver();
-    });
-  }
-
-  @override
-  void didUpdateWidget(covariant _HeroMarquee oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.pageScroll != widget.pageScroll) {
-      oldWidget.pageScroll?.removeListener(_updateDriver);
-      widget.pageScroll?.addListener(_updateDriver);
-      _updateDriver();
-    }
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // §10 reduced-motion contract, checked per dependency change so a
-    // mid-session accessibility toggle stops/restarts the strip.
-    // Visibility gating rides the same path (pack PartnersMarquee precedent).
-    // IMP-5a: the same dependency change also re-reads the branch signal —
-    // the scope sits ABOVE the shell's IndexedStack, so a branch switch
-    // re-runs this on both the visible and the hidden drivers.
-    _scopeBranch = ActiveBranchScope.maybeOf(context);
-    _updateDriver();
-  }
-
-  /// Pauses the driver when this strip is fully outside the page viewport
-  /// and restarts it when it scrolls back in. No-op while on-screen.
-  /// (pack PartnersMarquee._updateDriver precedent, verbatim logic; the
-  /// hero's fraction-based tick needs no _last reset on resume.)
-  void _updateDriver() {
-    if (MediaQuery.of(context).disableAnimations) {
-      if (_driver.isAnimating) _driver.stop();
-      return;
-    }
-    // IMP-5a: hidden under the shell's kept-alive IndexedStack — geometry
-    // still measures "on-screen" for an unpainted branch, so the scroll-out
-    // pause cannot catch it; the branch signal does. Same mechanics as the
-    // scroll-out pause: stop here, and the visible-branch path below
-    // restarts the driver when this branch becomes active again.
-    final branch = widget.branchIndex;
-    if (_scopeBranch != null && branch != null && _scopeBranch != branch) {
-      if (_driver.isAnimating) _driver.stop();
-      return;
-    }
-    final pageScroll = widget.pageScroll;
-    final box = context.findRenderObject();
-    if (pageScroll == null ||
-        !pageScroll.hasClients ||
-        box is! RenderBox ||
-        !box.attached ||
-        !box.hasSize) {
-      return;
-    }
-    final top = box.localToGlobal(Offset.zero).dy;
-    final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
-    final view = View.of(context);
-    final screenH = view.physicalSize.height / view.devicePixelRatio;
-    final visible = bottom > 0 && top < screenH;
-    if (visible) {
-      if (!_driver.isAnimating) {
-        _driver.repeat();
-      }
-    } else if (_driver.isAnimating) {
-      _driver.stop();
-    }
-  }
-
-  /// fraction(elapsed/46s) × one-copy-width. The copy width is MEASURED
-  /// (total extent = 2 copies − the trailing separator), never derived from
-  /// maxScrollExtent/2  the latter embeds the viewport width and breaks
-  /// the seam. jumpTo clamps safely while dimensions settle.
-  void _tick() {
-    if (!_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
-    final elapsed = _driver.lastElapsedDuration;
-    if (elapsed == null) return;
-    final pos = _scroll.position;
-    final copy = (pos.maxScrollExtent + pos.viewportDimension + 1) / 2;
-    if (copy <= 0) return;
-    final fraction =
-        elapsed.inMicroseconds / ShopMotion.marqueeRun.inMicroseconds;
-    _scroll.jumpTo(fraction * copy);
-  }
-
-  @override
-  void dispose() {
-    widget.pageScroll?.removeListener(_updateDriver);
-    _driver.dispose();
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final c = ShopSurface.of(context);
-    final tiles = [...widget.products, ...widget.products];
-    return Directionality(
-      textDirection: TextDirection.ltr, // §10: always-left, image-only
-      child: SizedBox(
-        height: _marqueeTile,
-        child: ListView.separated(
-          controller: _scroll,
-          scrollDirection: Axis.horizontal,
-          // Auto-driven strip  manual drags would fight the per-tick jump.
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: tiles.length,
-          separatorBuilder: (_, _) =>
-              Container(width: ShopSpace.hairline, color: c.line),
-          itemBuilder: (_, i) => _tile(context, tiles[i], c),
-        ),
-      ),
+    return AdawyMarquee(
+      itemCount: products.length,
+      itemBuilder: (ctx, i) => _tile(ctx, products[i], c),
+      height: _marqueeTile,
+      padding: EdgeInsets.zero,
+      separatorBuilder: (_) =>
+          Container(width: ShopSpace.hairline, color: c.line),
+      physics: const NeverScrollableScrollPhysics(),
+      forceLtr: true, // §10: always-left, image-only strip
+      runDuration: ShopMotion.marqueeRun,
+      pageScroll: pageScroll,
+      branchIndex: branchIndex,
     );
   }
 
