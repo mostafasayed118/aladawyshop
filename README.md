@@ -37,9 +37,9 @@ melos run analyze   # must end: No issues found!
 melos run test      # all package + app tests green
 ```
 
-Current test ledger: shop 634 / group 218 / pack 190 / core 203 / ui 122 /
-auth 92 / print 95 / l10n 4 = 1558 (fresh 2026-10-16: W6a push-window
-gates + a full `melos run test` re-run at HEAD e4fb634, exit 0).
+Current test ledger: shop 637 / group 218 / pack 190 / core 203 / ui 122 /
+auth 92 / print 95 / l10n 4 = 1561 (fresh 2026-10-17: full `melos run test`
+exit 0 after the audit-remediation changes; +3 bounded-read tests).
 
 ## DEMO-MODE INVARIANT (production/release gate)
 
@@ -52,7 +52,8 @@ release build shipping non-empty demo defines is a process breach.
 
 ```powershell
 cd apps\shop_app
-flutter run                     # Android device
+# Requires .env with SUPABASE_URL / SUPABASE_ANON_KEY (fail-closed without it):
+flutter run --dart-define-from-file=.env
 ```
 
 ## Offline-first push (shop_app → Supabase)

@@ -88,6 +88,8 @@ class DriftCartDraftStore implements CartDraftStore {
     await db.delete(db.quoteDraft).go();
   }
 
+  /// EXEMPTION (multitenancy.md §5): the quote draft is ONE device-local
+  /// row (id == 1), not tenant business data  no company_id filter applies.
   @override
   Future<QuoteLevelDraft?> loadQuote() async {
     final query = db.select(db.quoteDraft)..where((t) => t.id.equals(1));

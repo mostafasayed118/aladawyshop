@@ -41,9 +41,14 @@ abstract class QuoteRepositoryContract {
   });
 
   /// B11-7: distinct non-blank customer names, NEWEST quote first  the
-  /// quote page's recent-customer suggestions. In-memory dedup (history is
-  /// small; a groupBy query buys nothing at this size).
+  /// quote page's recent-customer suggestions. The implementation bounds
+  /// the read (SQL GROUP BY + LIMIT), so this is never a full-table scan.
   Future<List<String>> distinctCustomerNames();
+
+  /// SHOP-PERF: the newest [limit] quote ids for the lifecycle refresh 
+  /// ids only (no row bodies), tenant-scoped, newest first. Keeps the
+  /// PostgREST `id=in.(...)` filter bounded.
+  Future<List<String>> recentQuoteIds({required int limit});
 
   /// QUOTES-LIFECYCLE (R2): persists server lifecycle statuses onto the local
   /// rows  ONLY ids present in [statuses]; rows the server did not return

@@ -108,6 +108,9 @@ class _FakeQuoteRepository implements QuoteRepositoryContract {
   @override
   Future<List<String>> distinctCustomerNames() async => names;
   @override
+  Future<List<String>> recentQuoteIds({required int limit}) async =>
+      [for (final q in pageResult) q.id].take(limit).toList();
+  @override
   Future<void> writeServerStatuses(Map<String, String> statuses) async {}
 }
 

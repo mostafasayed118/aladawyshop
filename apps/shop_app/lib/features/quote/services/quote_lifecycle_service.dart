@@ -7,6 +7,10 @@ import 'package:shop_app/features/quote/services/quote_lifecycle_transport.dart'
 /// local truth (R2: anything outside this set is ignored, row kept local).
 const _persistableStatuses = {'sent', 'confirmed', 'ordered', 'cancelled'};
 
+/// Lifecycle refresh window: badges matter for recent history; a bounded
+/// window keeps the PostgREST `id=in.(...)` filter from growing forever.
+const _refreshWindow = 200;
+
 /// QUOTES-LIFECYCLE: read-back of the server quote lifecycle
 /// (sent→confirmed→ordered→cancelled) onto the local Drift rows, so
 /// QuoteSyncBadge renders real states across restarts.
@@ -40,12 +44,9 @@ class QuoteLifecycleService {
     try {
       final token = await resolveToken?.call();
       if (token == null || token.isEmpty) return; // R4: no member JWT
-      final local = await quotes.all();
-      if (local.isEmpty) return; // `id=in.()` is not a valid filter
-      final statuses = await transport.fetchStatuses(
-        ids: local.map((q) => q.id).toList(),
-        token: token,
-      );
+      final ids = await quotes.recentQuoteIds(limit: _refreshWindow);
+      if (ids.isEmpty) return; // `id=in.()` is not a valid filter
+      final statuses = await transport.fetchStatuses(ids: ids, token: token);
       final persistable = <String, String>{
         for (final e in statuses.entries)
           if (_persistableStatuses.contains(e.value)) e.key: e.value,

@@ -67,6 +67,9 @@ class QuoteRepository implements QuoteRepositoryContract {
   final CompanyConfig company;
   QuoteRepository({required this.db, required this.company});
 
+  /// Autocomplete cap: suggestions are a bounded UI aid, never a full read.
+  static const _customerSuggestionLimit = 50;
+
   @override
   Future<List<Quote>> all() =>
       (db.select(
@@ -114,18 +117,49 @@ class QuoteRepository implements QuoteRepositoryContract {
         .get();
   }
 
+  /// SHOP-PERF: the newest [limit] quote ids for the lifecycle refresh 
+  /// ids only (no row bodies), tenant-scoped, newest first. Keeps the
+  /// PostgREST `id=in.(...)` filter bounded.
+  @override
+  Future<List<String>> recentQuoteIds({required int limit}) async {
+    final rows =
+        await (db.selectOnly(db.quotes)
+              ..addColumns([db.quotes.id])
+              ..where(db.quotes.companyId.equals(company.companyId))
+              ..orderBy([
+                OrderingTerm.desc(db.quotes.createdAt),
+                OrderingTerm.desc(db.quotes.id),
+              ])
+              ..limit(limit))
+            .get();
+    return [for (final r in rows) r.read(db.quotes.id)!];
+  }
+
   /// B11-7: distinct non-blank customer names, NEWEST quote first  the
-  /// quote page's recent-customer suggestions. In-memory dedup (history is
-  /// small; a groupBy query buys nothing at this size).
+  /// quote page's recent-customer suggestions. SQL GROUP BY + LIMIT keeps
+  /// the read bounded; the trim-dedup only covers legacy spaced duplicates.
   @override
   Future<List<String>> distinctCustomerNames() async {
-    final rows = await all();
+    final newest = db.quotes.createdAt.max();
+    final rows =
+        await (db.selectOnly(db.quotes)
+              ..addColumns([db.quotes.customerName, newest])
+              ..where(
+                db.quotes.companyId.equals(company.companyId) &
+                    db.quotes.customerName.isNotNull(),
+              )
+              ..groupBy([db.quotes.customerName])
+              ..orderBy([OrderingTerm.desc(newest)])
+              ..limit(_customerSuggestionLimit))
+            .get();
     final seen = <String>{};
-    return [
-      for (final r in rows)
-        if (r.customerName?.trim().isNotEmpty ?? false)
-          if (seen.add(r.customerName!.trim())) r.customerName!.trim(),
-    ];
+    final names = <String>[];
+    for (final row in rows) {
+      final name = row.read(db.quotes.customerName)?.trim();
+      if (name == null || name.isEmpty || !seen.add(name)) continue;
+      names.add(name);
+    }
+    return names;
   }
 
   /// QUOTES-LIFECYCLE (R2): persists server lifecycle statuses onto the local

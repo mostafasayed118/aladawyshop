@@ -347,4 +347,63 @@ void main() {
       },
     );
   });
+
+  group('bounded reads (audit 2026-10-17)', () {
+    Future<void> insertNamedQuote(
+      String id, {
+      required int createdAt,
+      String? name,
+      String companyId = 'supplies',
+    }) => db
+        .into(db.quotes)
+        .insert(
+          QuotesCompanion.insert(
+            id: id,
+            companyId: companyId,
+            status: const Value('sent'),
+            customerName: Value(name),
+            createdAt: createdAt,
+          ),
+        );
+
+    test('distinctCustomerNames: tenant-scoped, distinct, newest first, '
+        'capped at 50', () async {
+      for (var i = 1; i <= 55; i++) {
+        await insertNamedQuote('n$i', createdAt: i, name: 'N$i');
+      }
+      // Other tenant must never surface.
+      await insertNamedQuote(
+        'pack',
+        createdAt: 60,
+        name: 'PackOnly',
+        companyId: 'pack',
+      );
+
+      final names = await quotes.distinctCustomerNames();
+      expect(names, hasLength(50));
+      expect(names.first, 'N55');
+      expect(names.last, 'N6');
+      expect(names, isNot(contains('PackOnly')));
+      expect(names, isNot(contains('N5')));
+    });
+
+    test('distinctCustomerNames: trims spaces, drops blank/null names', () async {
+      await insertNamedQuote('a', createdAt: 1, name: 'Ahmed');
+      await insertNamedQuote('b', createdAt: 2, name: '  Ahmed  ');
+      await insertNamedQuote('blank', createdAt: 3, name: '   ');
+      await insertNamedQuote('null', createdAt: 4);
+
+      expect(await quotes.distinctCustomerNames(), ['Ahmed']);
+    });
+
+    test('recentQuoteIds: tenant-scoped, newest first, honours limit', () async {
+      await insertNamedQuote('q1', createdAt: 1000);
+      await insertNamedQuote('q2', createdAt: 2000);
+      await insertNamedQuote('q3', createdAt: 3000);
+      await insertNamedQuote('pack', createdAt: 4000, companyId: 'pack');
+
+      expect(await quotes.recentQuoteIds(limit: 2), ['q3', 'q2']);
+      expect(await quotes.recentQuoteIds(limit: 10), ['q3', 'q2', 'q1']);
+    });
+  });
 }

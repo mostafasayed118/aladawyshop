@@ -29,11 +29,11 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
    ```powershell
    melos run check:sql
    ```
-6. CI enforces the same trio on every PR and push to `master` (gitleaks, SDK 3.47.5, melos 8.9.0, resolve, bootstrap, analyze, test).
+6. CI enforces the same gates on every PR and push to `master` (gitleaks, SDK 3.47.5, melos 8.9.0, resolve, bootstrap, analyze, check:sql, test). `melos run format` remains a local DoD gate pending a dedicated repo-wide format pass (HEAD is not format-clean).
 
 ## 2. Frozen ledger table (copy from the latest push-window close-out, cited)
 
-Source: `E:\adawy_work\docs\remediation-plan.md`, entry `2026-10-16  PUSH WINDOW: W6a x3 pushed` (gates fresh in-window at HEAD e4fb634; plus a full `melos run test` re-run at the same HEAD, exit 0).
+Source: `E:\adawy_work\docs\remediation-plan.md`, entry `2026-10-16  PUSH WINDOW: W6a x3 pushed` (gates fresh in-window at HEAD e4fb634; plus a full `melos run test` re-run at the same HEAD, exit 0). Refreshed 2026-10-17 (audit remediation run at HEAD f7a0da3 + changes): full `melos run test` exit 0; +3 bounded-read tests in `shop_db_test.dart` → shop 637.
 
 | Package | Count |
 |---|---|
@@ -44,8 +44,8 @@ Source: `E:\adawy_work\docs\remediation-plan.md`, entry `2026-10-16  PUSH WINDOW
 | `print_app` | 95 |
 | `pack_app` | 190 |
 | `group_app` | 218 |
-| `shop_app` | 634 |
-| Total | 1558 |
+| `shop_app` | 637 |
+| Total | 1561 |
 
 Rule: the ledger is frozen. A run that does not match exactly stops the session; do not edit tests to force green. The baseline refreshes only via a PM-run full `melos run test` (push-window gates or an explicit PM re-run), cited here with its close-out entry.
 
@@ -86,8 +86,8 @@ Counting basis: these totals are the EXECUTED counts reported by a full `melos r
 | Fact | Source |
 |---|---|
 | Commands analyze/test/codegen/check:sql | `AGENTS.md:301-311`, `pubspec.yaml:20-36` |
-| CI trio + SDK + melos | `.github/workflows/ci.yml:12-171` (static / analyze / test jobs) |
-| Frozen ledger 4/92/203/122/95/190/218/634 = 1558 | `E:\adawy_work\docs\remediation-plan.md` (2026-10-16 W6a push-window close-out) |
+| CI gates + SDK + melos | `.github/workflows/ci.yml` (static / analyze / test jobs; step names) |
+| Frozen ledger 4/92/203/122/95/190/218/637 = 1561 | full `melos run test` 2026-10-17, exit 0 (audit-remediation run; +3 bounded-read tests) |
 | Golden contract v16 + builder lines | `apps/shop_app/test/push_payload_golden_test.dart:11-28`, `apps/shop_app/lib/features/quote/services/quote_service.dart:234-267,346-358` |
 | CSV stable headers + RFC-4180 | `apps/shop_app/lib/features/quote/services/quote_csv.dart:11-26,63-71` |
 | Test-surface, pump, finder, adapter lessons | `AGENTS.md:166-187,376-400,414-431` |
