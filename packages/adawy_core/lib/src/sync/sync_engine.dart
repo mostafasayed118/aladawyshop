@@ -119,42 +119,7 @@ class SyncEngine {
         final outcome = await transport.pushBatch(chunk);
         switch (outcome.status) {
           case BatchPushStatus.ok:
-            // Correlate by key, never by position (TASK 27 risk #1).
-            final byKey = {for (final v in outcome.rows) v.idempotencyKey: v};
-            // TASK 34-P4: acks batch into ONE update after the verdict sweep
-            // (was: one UPDATE per acked row inside the loop).
-            final ackedIds = <String>[];
-            for (final row in chunk) {
-              final verdict = byKey[row.idempotencyKey];
-              if (verdict == null) {
-                // A submitted row got no verdict (contract gap): resending is
-                // safe (server dedups per row), so retry  never silently ack.
-                failed++;
-                await outbox.markFailed(row.id, 'missing_row_verdict');
-              } else if (verdict.ok) {
-                ackedIds.add(row.id);
-                acked.add(
-                  AckedPush(
-                    outboxId: row.id,
-                    serverId: verdict.serverId!,
-                    serverUpdatedAt: verdict.serverUpdatedAt!,
-                  ),
-                );
-              } else if (verdict.retryable) {
-                failed++;
-                await outbox.markFailed(
-                  row.id,
-                  verdict.error ?? 'row_retryable',
-                );
-              } else {
-                failed++;
-                await outbox.markFailedFinal(
-                  row.id,
-                  verdict.error ?? 'row_final',
-                );
-              }
-            }
-            await outbox.markAckedAll(ackedIds);
+            failed += await _applyOkVerdicts(chunk, outcome, acked);
           case BatchPushStatus.retryable:
             failed += chunk.length;
             await outbox.markFailedAll(
@@ -192,6 +157,48 @@ class SyncEngine {
       rethrow;
     }
     return SyncReport(acked: acked, attempted: eligible.length, failed: failed);
+  }
+
+  /// Applies the per-row verdicts of an accepted envelope: correlates by
+  /// idempotency key (never position), batches the ack update, and returns
+  /// the failed count. Extracted from [runPush] to keep its sweep shallow.
+  Future<int> _applyOkVerdicts(
+    List<SyncOutboxData> chunk,
+    BatchPushOutcome outcome,
+    List<AckedPush> acked,
+  ) async {
+    // Correlate by key, never by position (TASK 27 risk #1).
+    final byKey = {for (final v in outcome.rows) v.idempotencyKey: v};
+    // TASK 34-P4: acks batch into ONE update after the verdict sweep
+    // (was: one UPDATE per acked row inside the loop).
+    final ackedIds = <String>[];
+    var failed = 0;
+    for (final row in chunk) {
+      final verdict = byKey[row.idempotencyKey];
+      if (verdict == null) {
+        // A submitted row got no verdict (contract gap): resending is safe
+        // (server dedups per row), so retry  never silently ack.
+        failed++;
+        await outbox.markFailed(row.id, 'missing_row_verdict');
+      } else if (verdict.ok) {
+        ackedIds.add(row.id);
+        acked.add(
+          AckedPush(
+            outboxId: row.id,
+            serverId: verdict.serverId!,
+            serverUpdatedAt: verdict.serverUpdatedAt!,
+          ),
+        );
+      } else if (verdict.retryable) {
+        failed++;
+        await outbox.markFailed(row.id, verdict.error ?? 'row_retryable');
+      } else {
+        failed++;
+        await outbox.markFailedFinal(row.id, verdict.error ?? 'row_final');
+      }
+    }
+    await outbox.markAckedAll(ackedIds);
+    return failed;
   }
 
   /// Splits eligible rows into batch REQUESTS: at most [batchSize] rows AND
