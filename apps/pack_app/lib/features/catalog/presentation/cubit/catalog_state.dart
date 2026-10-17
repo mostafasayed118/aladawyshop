@@ -14,7 +14,6 @@ class CatalogState extends Equatable {
 
   // Not const on purpose: the default `results` comes from the non-const
   // mock catalog list.
-  // ignore: avoid_non_const_constructors
   CatalogState({this.category, this.query = '', List<PackProduct>? results})
     : results = results ?? products;
 

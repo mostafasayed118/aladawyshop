@@ -1,8 +1,9 @@
 # print_app
 
-Adawy Print  company app 4 (tenant `company_id='print'`). Mock-only shell
-phase: the shared interceptor chain is wired (injection.dart), no remote
-repositories yet.
+Adawy Print  company app 4 (tenant `company_id='print'`). The shared
+interceptor chain is wired in `injection.dart`; the quote submit path has a
+LIVE remote implementation selected by `--dart-define=PRINT_USE_REMOTE_API=true`
+(Edge Function `print-quote`). The default build ships the mock repository.
 
 ## Backend configuration (fail-closed)
 

@@ -187,11 +187,14 @@ adawy_monorepo/
                         breaks ConvertTo-Json  wrap in "$()".)
 ```
 
-Sanctioned naming exceptions (IMP-4, 2026-10-14): pack_app and print_app
-name their page files `*_screen.dart` (shop's convention is `*_page.dart`),
-and print_app prefixes its feature cubits (`print_quote_cubit`,
-`print_notifications_cubit`). Grandfathered + sanctioned  no rename in
-drive-by tasks (the M-effort rename was explicitly declined).
+Sanctioned naming exceptions (IMP-4, 2026-10-14; clarified 2026-10-17):
+pack_app and print_app MIX `*_page.dart` (home/catalog/about mirror pages)
+with `*_screen.dart` (builder/admin/contact/submit feature screens); shop's
+convention is `*_page.dart`. print_app prefixes its feature cubits
+(`print_quote_cubit`, `print_notifications_cubit`). Grandfathered + sanctioned
+ no rename in drive-by tasks (the M-effort rename was explicitly declined).
+New builder/admin/contact-style features in pack/print use `*_screen.dart`;
+legacy mirror pages stay `*_page.dart`.
 
 ## 3. HARD RULES (inherited from the demo  reject any change violating these)
 
@@ -588,7 +591,8 @@ melos run codegen           # Drift/build_runner in adawy_core + shop_app + grou
 6. Single-writer rule (TASK 19): live DB/DDL changes ONLY via repo migrations
    + PM-approved prompt  no out-of-band hotfixes (dashboard/SQL editor).
    Migrations touching a protected RPC (`supabase/functions/_sql/canonical/`)
-   must pass `melos run check:sql`  part of DoD.
+   must pass `melos run check:sql`  part of DoD; CI runs it on every PR/push
+   (analyze job).
 
 ## Deployment Posture  2026-09-30
 - App will transition to **live with real PII** (PM decision).

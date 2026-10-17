@@ -14,7 +14,6 @@ class PrintCatalogState extends Equatable {
 
   // Not const on purpose: the default `results` comes from the non-const
   // mock catalog list.
-  // ignore: avoid_non_const_constructors
   PrintCatalogState({
     this.category,
     this.query = '',
