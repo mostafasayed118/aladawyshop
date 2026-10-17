@@ -138,8 +138,13 @@ import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, r
 // - CORS origins are pinned in `_shared/http.ts` (no more `*`).
 // - Body is capped at 64 KB before parsing (batch included: the byte cap is
 //   the batch's real size bound; the client chunks at 20 rows / 48 KB).
-// - Per-IP rate limit: 30 pushes / hour -> 429 + Retry-After (same helper as
-//   pack-quote, higher limit because callers are authenticated sync clients).
+// - Per-IP rate limit: 600 pushes / hour -> 429 + Retry-After. AUD7-3
+//   (audit #7 perf fix): the old 30/hour false-429'd NAT'd multi-device
+//   shops mid-hour — send-push's old 30/hour already broke its cron once
+//   (2C-4; see its comment). chat-send's sibling budget is 30/MINUTE for
+//   one-message requests, so 600/hour for 20-row batched requests keeps a
+//   conservative shield well under it. Callers are authenticated sync
+//   clients (gateway verify_jwt + in-body getUser).
 // - RPC validation errors (incl. `invalid_lines`) answer 422 FINAL — a 500
 //   would burn 10 outbox retries on a payload that can never succeed.
 
@@ -360,7 +365,8 @@ async function pushBatchRows(
 
 Deno.serve(async (req: Request) => {
   const guarded = await guardPost(req, {
-    namespace: "push-outbox-batch", limit: 30, windowMs: 60 * 60_000,
+    // AUD7-3: raised 30 -> 600/hour (see the hardening note at the top).
+    namespace: "push-outbox-batch", limit: 600, windowMs: 60 * 60_000,
     allowHeaders: ALLOW_HEADERS, allowMethods: ALLOW_METHODS,
   });
   if (guarded !== null) return guarded;
