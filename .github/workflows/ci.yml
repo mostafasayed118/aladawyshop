@@ -140,6 +140,14 @@ jobs:
       - name: melos run analyze
         run: melos run analyze
 
+      # DoD gate that previously lived only in docs: the protected-RPC drift
+      # check (AGENTS.md §6). The drift script is PowerShell 5.1/7 compatible;
+      # runners ship pwsh.
+      # NOTE: `melos run format` is intentionally NOT wired yet  HEAD is not
+      # format-clean (repo-wide format pass is a separate gated wave).
+      - name: check:sql (protected RPC invariants)
+        run: pwsh -NoProfile -File scripts/check_function_drift.ps1
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30

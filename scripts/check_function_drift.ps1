@@ -22,8 +22,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$canonicalDir  = Join-Path $RepoRoot 'supabase\functions\_sql\canonical'
-$migrationsDir = Join-Path $RepoRoot 'supabase\migrations'
+$canonicalDir  = Join-Path $RepoRoot 'supabase/functions/_sql/canonical'
+$migrationsDir = Join-Path $RepoRoot 'supabase/migrations'
 
 if (-not (Test-Path -LiteralPath $canonicalDir)) {
     Write-Host "check:sql FAILED  canonical dir not found: $canonicalDir"
