@@ -7,8 +7,12 @@
 /// - Origins are pinned (remediation SEC-10): `*` is NEVER echoed. Requests
 ///   without an `Origin` header (Flutter/Dio, curl, server-to-server) skip
 ///   the ACAO header entirely — they don't need it.
-/// - `ALLOWED_ORIGINS` (comma-separated) overrides the built-in list via
+/// - `ALLOWED_ORIGINS` (comma-separated) adds to the built-in list via
 ///   `supabase secrets set ALLOWED_ORIGINS="https://a.com,https://b.com"`.
+/// - AUD7-1: the localhost dev origins are NOT built in anymore — a page
+///   served from the user's own machine must not call these functions
+///   cross-origin in production. Dev setups opt in per project via
+///   `supabase secrets set ALLOW_LOCALHOST_ORIGINS=true` (never in prod).
 /// - The rate limiter counts in Postgres via the `rl_hit` SECURITY DEFINER
 ///   RPC (TASK 17): the in-memory Map was per-isolate (62-request burst →
 ///   zero 429) and Deno.openKv does not exist in the Edge Runtime (TASK 16
@@ -17,11 +21,16 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const DEFAULT_ORIGINS = [
-  "http://localhost:3000",
-  "http://localhost:8080",
-  "http://localhost:5000",
-];
+// AUD7-1: opt-in only (see the module note above) — empty by default in
+// production; the ALLOWED_ORIGINS secret still extends whatever this list
+// holds.
+const DEFAULT_ORIGINS = Deno.env.get("ALLOW_LOCALHOST_ORIGINS") === "true"
+  ? [
+    "http://localhost:3000",
+    "http://localhost:8080",
+    "http://localhost:5000",
+  ]
+  : [];
 
 function allowedOrigins(): string[] {
   const raw = Deno.env.get("ALLOWED_ORIGINS") ?? "";
