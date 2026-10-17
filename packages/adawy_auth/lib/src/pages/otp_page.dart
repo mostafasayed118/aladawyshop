@@ -1,5 +1,6 @@
 import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_ui/adawy_ui.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -86,7 +87,7 @@ class OtpPage extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  if (demoCode.isNotEmpty)
+                  if (kDebugMode && demoCode.isNotEmpty)
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -160,7 +161,7 @@ class OtpPage extends StatelessWidget {
                     onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          demoCode.isEmpty
+                          demoCode.isEmpty || !kDebugMode
                               ? str.otpSecureNote
                               : str.otpHint(demoCode),
                         ),
