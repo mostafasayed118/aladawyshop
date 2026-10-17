@@ -307,7 +307,7 @@ flutter analyze --no-pub    # must be: No issues found!
 melos bootstrap             # link local packages (needs melos global activation)
 melos run analyze           # analyze across all packages
 melos run test              # tests in packages with a test dir
-melos run codegen           # Drift/build_runner in adawy_core + shop_app (.g.dart is committed)
+melos run codegen           # Drift/build_runner in adawy_core + shop_app + group_app (.g.dart is committed)
 ```
 
 * Codegen: generated `.g.dart` files are **committed**  analyze must pass with no

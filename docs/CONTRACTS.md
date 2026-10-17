@@ -18,9 +18,9 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 ## 2. Three-mirror verdict-token rule (TS x2 + Dart)
 
 1. Classify row errors ONLY through these three mirrors; update all three in one task when adding a FINAL token:
-   - `FINAL_ROW_ERROR` in `supabase/functions/push_outbox_batch/index.ts:198-199` (batch vs legacy classifier; non-match = retryable).
-   - `CONTRACT_ROW_ERROR` + `sanitizeRowError` in `supabase/functions/push_outbox_batch/index.ts:218-222` (only known-final strings park terminally; SQL `sqlerrm` otherwise collapses to retryable `batch_failed`).
-   - `DioSyncTransport.finalRowError` in `packages/adawy_core/lib/src/sync/sync_transport.dart:241-243` (exact Dart mirror; local classification does not trust the wire `retryable` flag).
+   - `FINAL_ROW_ERROR` in `supabase/functions/push_outbox_batch/index.ts:233-234,242` (batch vs legacy classifier; non-match = retryable).
+   - `CONTRACT_ROW_ERROR` + `sanitizeRowError` in `supabase/functions/push_outbox_batch/index.ts:253-270` (only known-final strings park terminally; SQL `sqlerrm` otherwise collapses to retryable `batch_failed`).
+   - `DioSyncTransport.finalRowError` in `packages/adawy_core/lib/src/sync/sync_transport.dart:240` (exact Dart mirror; local classification does not trust the wire `retryable` flag).
 2. Current FINAL set (v16): `invalid_lines`, `unknown_product:`, `invalid_coupon:` / `invalid_coupon`, `invalid_delivery`, `invalid_customer`, `quote_not_editable`, `company_mismatch`, `not_a_member`, `missing_key`, `invalid_row`, `invalid_batch`, `unsupported_type`.
 3. Assert verdicts ONLY through the real engine path (`pushBatch` to `BatchRowOutcome`: `error` = verdict string, `retryable` false for FINAL). The legacy single-op `transport.push` surfaces a generic Dio message without the verdict.
 
@@ -34,8 +34,9 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 | `print-quote` | `supabase/functions/print-quote/index.ts` | `true` (`supabase/config.toml:28-30`) | Structural mirror of pack-quote; `print_quotes` RLS on, zero write policies, service_role writes; payload v1 three-places rule |
 | `chat-send` | `supabase/functions/chat-send/index.ts` | `true` (`supabase/config.toml:32-34`) | Customer send path; customers have NO messages/conversations INSERT policy by design; function validates membership/closed/body/uuid and writes with service_role |
 | `send-push` | `supabase/functions/send-push/index.ts` | `true` (`supabase/config.toml:36-38`) | Claim-send-mark via `claim_push_outbox`; service_role-only authorization (user JWTs answer 403 until the credential bridge lands); invocation-driven, no cron in-task |
+| `delete-account` | `supabase/functions/delete-account/index.ts` | `true` (`supabase/config.toml:44-46`) | Self-service deletion; deletion target = the verified JWT sub ONLY (client identity never trusted); 3/hour/IP limit |
 
-Gateway source of truth is `supabase/config.toml:16-38` (all six `verify_jwt = true`). CORS origins are pinned in `supabase/functions/_shared/http.ts` (never `*`).
+Gateway source of truth is `supabase/config.toml:16-46` (all seven `verify_jwt = true`). CORS origins are pinned in `supabase/functions/_shared/http.ts` (never `*`; localhost dev origins are opt-in via `ALLOW_LOCALHOST_ORIGINS` — AUD7-1).
 
 ## 4. Quote/checkout field contract (present vs page-local-only)
 
@@ -62,14 +63,14 @@ Gateway source of truth is `supabase/config.toml:16-38` (all six `verify_jwt = t
 
 | Fact | Source |
 |---|---|
-| Payload v11-v16 + dispatcher | `supabase/functions/push_outbox_batch/index.ts:14-100,195-199` |
-| FINAL + CONTRACT regexes + sanitize | `supabase/functions/push_outbox_batch/index.ts:198-199,218-222,311,467` |
-| Dart third mirror | `packages/adawy_core/lib/src/sync/sync_transport.dart:230-243,364-368` |
+| Payload v11-v16 comments + dispatcher | `supabase/functions/push_outbox_batch/index.ts:14-120,480-482` |
+| FINAL + CONTRACT regexes + sanitize | `supabase/functions/push_outbox_batch/index.ts:233-234,253-270` |
+| Dart third mirror | `packages/adawy_core/lib/src/sync/sync_transport.dart:240,366` |
 | Create/update builders + caps | `apps/shop_app/lib/features/quote/services/quote_service.dart:129-134,234-267,315-323,346-358`, `apps/shop_app/lib/features/quote/services/quote_service.dart:70` |
 | Golden fixture v16 + one-total | `apps/shop_app/test/push_payload_golden_test.dart:11-28` |
-| Payload three-places rule | `AGENTS.md:559-564` |
-| Verdict three-mirror rule | `AGENTS.md:520-525` |
-| Gateway verify_jwt x6 | `supabase/config.toml:16-38` |
+| Payload three-places rule | `AGENTS.md:566-571` |
+| Verdict three-mirror rule | `AGENTS.md:527-532` |
+| Gateway verify_jwt x7 | `supabase/config.toml:16-46` |
 | Guest-PII hardening (5/hour, 16 KB, honeypot) | `supabase/functions/pack-quote/index.ts:7-20`, `supabase/functions/pack-contact/index.ts:1-20`, `supabase/functions/print-quote/index.ts:1-25` |
 | Chat/send-push posture | `supabase/functions/chat-send/index.ts:1-30`, `supabase/functions/send-push/index.ts:1-30` |
 | Print payload v1 three-places | `apps/print_app/lib/shared/domain/print_quote_payload.dart:3-14` |

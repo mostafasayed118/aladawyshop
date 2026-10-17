@@ -49,6 +49,8 @@ Source: `E:\adawy_work\docs\remediation-plan.md`, entry `2026-10-16  PUSH WINDOW
 
 Rule: the ledger is frozen. A run that does not match exactly stops the session; do not edit tests to force green. The baseline refreshes only via a PM-run full `melos run test` (push-window gates or an explicit PM re-run), cited here with its close-out entry.
 
+Counting basis: these totals are the EXECUTED counts reported by a full `melos run test` (loop-generated cases included, e.g. route tables looped over `test(`). A static call-site count of `test(`/`testWidgets(` reads lower (~1,533 measured 2026-10-17) — never compare a static count against this table.
+
 ## 3. Scoped-run discipline
 
 1. Kill stale Dart processes before a retry when the run dies with a native-assets/DLL lock message; delete the affected package `build/` dir, rerun once, and disclose it.
@@ -83,8 +85,8 @@ Rule: the ledger is frozen. A run that does not match exactly stops the session;
 
 | Fact | Source |
 |---|---|
-| Commands analyze/test/codegen/check:sql | `AGENTS.md:296-304`, `pubspec.yaml:20-36` |
-| CI trio + SDK + melos | `.github/workflows/ci.yml:32-53` |
+| Commands analyze/test/codegen/check:sql | `AGENTS.md:301-311`, `pubspec.yaml:20-36` |
+| CI trio + SDK + melos | `.github/workflows/ci.yml:12-171` (static / analyze / test jobs) |
 | Frozen ledger 4/92/203/122/95/190/218/634 = 1558 | `E:\adawy_work\docs\remediation-plan.md` (2026-10-16 W6a push-window close-out) |
 | Golden contract v16 + builder lines | `apps/shop_app/test/push_payload_golden_test.dart:11-28`, `apps/shop_app/lib/features/quote/services/quote_service.dart:234-267,346-358` |
 | CSV stable headers + RFC-4180 | `apps/shop_app/lib/features/quote/services/quote_csv.dart:11-26,63-71` |
