@@ -225,6 +225,19 @@ async function sendToFcm(
   return { ok: false, dead, status: res.status };
 }
 
+// AUD7-2 (audit #7 security fix): constant-time equality for the canary
+// gate below — a plain `!==` on a secret is a timing oracle (impractical
+// over network jitter; free to close). No early exit; a length mismatch is
+// folded into the accumulator.
+function constantTimeEquals(a: string, b: string): boolean {
+  const ea = new TextEncoder().encode(a);
+  const eb = new TextEncoder().encode(b);
+  let diff = ea.length ^ eb.length;
+  const len = Math.max(ea.length, eb.length);
+  for (let i = 0; i < len; i++) diff |= (ea[i] ?? 0) ^ (eb[i] ?? 0);
+  return diff === 0;
+}
+
 Deno.serve(async (req: Request) => {
   const guarded = await guardPost(req, {
     // 120/hour (2C-4 live-window fix): the per-minute cron invoker burns
@@ -239,12 +252,16 @@ Deno.serve(async (req: Request) => {
   if (guarded !== null) return guarded;
   const cors = corsHeaders(req, BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS);
   // CANARY 2026-10-12: exact-match gate on SERVICE_ROLE_KEY user secret (mismatch → 403).
+  // AUD7-2: compare via constantTimeEquals (never `!==` on the secret).
   const canaryExpected = Deno.env.get("SERVICE_ROLE_KEY") ?? "";
   const canaryAuth = req.headers.get("authorization") ?? "";
   const canaryJwt = canaryAuth.toLowerCase().startsWith("bearer ")
     ? canaryAuth.slice(7).trim()
     : "";
-  if (!canaryExpected || !canaryJwt || canaryJwt !== canaryExpected) {
+  if (
+    !canaryExpected || !canaryJwt ||
+    !constantTimeEquals(canaryJwt, canaryExpected)
+  ) {
     return json(cors, { error: "forbidden" }, 403);
   }
 
