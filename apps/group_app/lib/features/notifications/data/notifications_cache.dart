@@ -35,6 +35,32 @@ class NotificationsCache implements NotificationsCacheSink {
     }
   }
 
+  /// The server page size (adawy_core fetchLimit) — the cache bound rides
+  /// it so the mirror can never outgrow what a fresh sync would restore
+  /// (N-FIX-11 parity with shop_app).
+  static const keepRecent = 200;
+
+  /// Bound the mirror to the newest [n] rows — delete rows older than the
+  /// newest-N stamp, PRESERVING unread rows (a not-yet-read notification
+  /// must never vanish because newer traffic pushed it out).
+  Future<void> trimTo(int n) async {
+    if (n <= 0) return;
+    final newestN =
+        db.select(db.chatNotifications)
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.createdAt)])
+          ..limit(n);
+    final kept = await newestN.get();
+    if (kept.length < n) return; // under the bound — nothing to trim
+    final cutoff = kept.last.createdAt;
+    await (db.delete(db.chatNotifications)
+          ..where(
+            (tbl) =>
+                tbl.createdAt.isSmallerThanValue(cutoff) &
+                tbl.readAt.isNotNull(),
+          ))
+        .go();
+  }
+
   /// Newest first  the list contract (the server page arrives in
   /// created_at desc order and the mirror preserves it).
   Stream<List<NotificationRow>> watchItems() =>

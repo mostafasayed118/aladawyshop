@@ -1,3 +1,5 @@
+import 'package:adawy_core/adawy_core.dart' show AdawyLog;
+
 import '../../chat/data/chat_database.dart';
 import 'notifications_cache.dart';
 import 'notifications_models.dart';
@@ -44,8 +46,16 @@ class NotificationsRepository {
       await cache.upsertAll([
         for (final row in rows) NotificationEntity.fromJson(row),
       ]);
-    } catch (_) {
-      // silent  the cache is disposable; the server is the truth.
+      // N-FIX-11 parity: the mirror never outgrows the fetch page — bound it
+      // after every SUCCESSFUL sync (unread rows survive the trim).
+      await cache.trimTo(NotificationsCache.keepRecent);
+    } catch (e) {
+      // Silent to the UX (the cache keeps its rows; the next refresh
+      // retries) — with a diagnostic code (shop N-FIX-13 parity).
+      AdawyLog.warning(
+        'code=group.notif.sync_failed err=${e.runtimeType}',
+        context: 'group.notifications',
+      );
     }
   }
 
@@ -64,8 +74,14 @@ class NotificationsRepository {
         nowMs: DateTime.now().millisecondsSinceEpoch,
       );
       return true;
-    } catch (_) {
-      return false; // silent retry next refresh
+    } catch (e) {
+      // Silent to the UX (rows stay unread; the next refresh retries) —
+      // with a diagnostic code (shop N-FIX-13 parity).
+      AdawyLog.warning(
+        'code=group.notif.mark_read_failed err=${e.runtimeType}',
+        context: 'group.notifications',
+      );
+      return false;
     }
   }
 

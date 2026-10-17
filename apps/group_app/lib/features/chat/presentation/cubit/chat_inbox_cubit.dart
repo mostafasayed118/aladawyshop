@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:adawy_core/adawy_core.dart';
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/chat_cache.dart';
@@ -219,11 +218,8 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
   }
 
   /// Advance-only lastMessageAt patch: never regress a newer stamp.
-  ChatConversation _patchLastMessage(ChatConversation c, MessageEntity m) {
-    final last = c.lastMessageAt;
-    if (last != null && last >= m.createdAt) return c;
-    return c.copyWith(lastMessageAt: Value(m.createdAt));
-  }
+  ChatConversation _patchLastMessage(ChatConversation c, MessageEntity m) =>
+      _cache.patchLastMessageAt(c, m.createdAt);
 
   /// Attaches the live message feed for the selected thread: subscribes
   /// [service] to the conversation and patches state in place on every

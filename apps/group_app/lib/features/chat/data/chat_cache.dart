@@ -70,8 +70,22 @@ class ChatCache {
         .write(ChatMessagesCompanion(sendStatus: Value(status)));
   }
 
-  Future<List<ChatConversation>> conversations() =>
-      db.select(db.chatConversations).get();
+  /// Inbox read: newest activity first, bounded to the most recent 200
+  /// conversations so a long-lived cache never turns into an unbounded read.
+  Future<List<ChatConversation>> conversations() => (db.select(
+    db.chatConversations,
+  )..orderBy([
+        (tbl) => OrderingTerm.desc(tbl.lastMessageAt),
+      ])..limit(200))
+      .get();
+
+  /// Advance-only lastMessageAt patch: never regress a newer stamp. Lives in
+  /// the data layer so presentation never builds a Drift [Value].
+  ChatConversation patchLastMessageAt(ChatConversation c, int createdAtMs) {
+    final last = c.lastMessageAt;
+    if (last != null && last >= createdAtMs) return c;
+    return c.copyWith(lastMessageAt: Value(createdAtMs));
+  }
 
   /// GROUP-BADGE: live unread counts per conversation  conversation id →
   /// count of customer messages newer than the conversation's
