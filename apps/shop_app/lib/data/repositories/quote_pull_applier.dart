@@ -36,8 +36,14 @@ Future<void> applyQuoteRecords(
   if (records.isEmpty) return;
   // TASK 34-P1: ONE products scan per BATCH  the server→local id map used
   // to be rebuilt inside every _replaceItems (a full products re-read per
-  // quote; an N-quote page paid N shelf scans).
-  final byServerProductId = await _loadServerProductIdMap(db, company);
+  // quote; an N-quote page paid N shelf scans). AUD7-4: the scan itself is
+  // now narrowed to the page's REFERENCED server product ids (was: the
+  // whole company shelf per pull batch).
+  final byServerProductId = await _loadServerProductIdMap(
+    db,
+    company,
+    _referencedServerProductIds(records),
+  );
 
   // audit 2026-10-05: ONE quotes existence select per key-set per PAGE
   // (was: two indexed SELECTs per row  a ~100-row page paid ~200 selects).
@@ -181,19 +187,45 @@ Future<void> applyQuoteRecords(
 }
 
 /// Server product id -> local shelf id (products.server_id link), computed
-/// once per batch and shared by every quote's detail-page merge.
+/// once per batch and shared by every quote's detail-page merge. AUD7-4:
+/// reads ONLY the [serverProductIds] the page's items reference — lookups
+/// outside the set were always misses (items keep the raw id as fallback),
+/// so results are identical to the former whole-shelf scan.
 Future<Map<String, String>> _loadServerProductIdMap(
   AppDatabase db,
   CompanyConfig company,
+  Set<String> serverProductIds,
 ) async {
   final byServerProductId = <String, String>{};
-  for (final p in await (db.select(
-    db.products,
-  )..where((t) => t.companyId.equals(company.companyId))).get()) {
+  if (serverProductIds.isEmpty) return byServerProductId;
+  final query = db.select(db.products)
+    ..where(
+      (t) =>
+          t.companyId.equals(company.companyId) &
+          t.serverId.isIn(serverProductIds),
+    );
+  for (final p in await query.get()) {
     final sid = p.serverId;
     if (sid != null && sid.isNotEmpty) byServerProductId[sid] = p.id;
   }
   return byServerProductId;
+}
+
+/// AUD7-4: the server product ids referenced by this page's quote_items —
+/// guards mirror [_replaceItems] exactly (non-List items, non-Map rows,
+/// non-string or empty product_id all skipped).
+Set<String> _referencedServerProductIds(List<Map<String, dynamic>> records) {
+  final ids = <String>{};
+  for (final r in records) {
+    final rawItems = r['quote_items'];
+    if (rawItems is! List) continue;
+    for (final raw in rawItems) {
+      if (raw is! Map) continue;
+      final pid = raw['product_id'];
+      if (pid is String && pid.isNotEmpty) ids.add(pid);
+    }
+  }
+  return ids;
 }
 
 /// Q-FIX-22: type guards for SERVER-SOURCED values  one malformed cell must
