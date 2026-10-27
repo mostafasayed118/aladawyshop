@@ -8,13 +8,19 @@ import 'package:url_launcher/url_launcher.dart';
 /// over a launcher.
 const _allowedSchemes = {'tel', 'mailto', 'https'};
 
-Future<void> launchExternal(String url) async {
+Future<bool> _platformLaunch(Uri uri, LaunchMode mode) =>
+    launchUrl(uri, mode: mode);
+
+Future<void> launchExternal(
+  String url, {
+  Future<bool> Function(Uri uri, LaunchMode mode) launcher = _platformLaunch,
+}) async {
   final uri = Uri.parse(url);
   if (!_allowedSchemes.contains(uri.scheme.toLowerCase())) {
     return; // not on the allow-list  no-op (see doc)
   }
   try {
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    await launcher(uri, LaunchMode.externalApplication);
   } on Exception {
     // no-op (see doc)
   }
