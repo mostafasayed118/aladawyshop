@@ -197,13 +197,28 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     if (at < 0) at = messages.length;
     messages.insert(at, row);
 
+    final conversations = [
+      for (final c in state.conversations)
+        if (c.id == m.conversationId) _patchLastMessage(c, m) else c,
+    ];
+    final priorOrder = {
+      for (var i = 0; i < conversations.length; i++) conversations[i].id: i,
+    };
+    conversations.sort((a, b) {
+      final left = a.lastMessageAt;
+      final right = b.lastMessageAt;
+      if (left != right) {
+        if (left == null) return 1;
+        if (right == null) return -1;
+        return right.compareTo(left);
+      }
+      return priorOrder[a.id]!.compareTo(priorOrder[b.id]!);
+    });
+
     emit(
       state.copyWith(
         messages: messages,
-        conversations: [
-          for (final c in state.conversations)
-            if (c.id == m.conversationId) _patchLastMessage(c, m) else c,
-        ],
+        conversations: conversations,
         // UX3b: the delivered row IS the thread's newest message  refresh
         // its preview in place (same data the inbox read would surface).
         previews: {
