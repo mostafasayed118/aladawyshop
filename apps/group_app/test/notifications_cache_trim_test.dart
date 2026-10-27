@@ -16,19 +16,16 @@ void main() {
 
   NotificationsCache cache() => NotificationsCache(db);
 
-  NotificationEntity row(
-    String id, {
-    int? readAt,
-    required int createdAt,
-  }) => NotificationEntity(
-    id: id,
-    companyId: 'group',
-    userId: 'uid-1',
-    type: 'chat_message',
-    payloadJson: '{}',
-    readAt: readAt,
-    createdAt: createdAt,
-  );
+  NotificationEntity row(String id, {int? readAt, required int createdAt}) =>
+      NotificationEntity(
+        id: id,
+        companyId: 'group',
+        userId: 'uid-1',
+        type: 'chat_message',
+        payloadJson: '{}',
+        readAt: readAt,
+        createdAt: createdAt,
+      );
 
   test(
     'trimTo keeps the newest N read rows and preserves older unread rows',
