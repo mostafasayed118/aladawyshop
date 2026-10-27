@@ -149,8 +149,11 @@ class QuoteRepository implements QuoteRepositoryContract {
                     db.quotes.customerName.isNotNull(),
               )
               ..groupBy([db.quotes.customerName])
-              ..orderBy([OrderingTerm.desc(newest)])
-              ..limit(_customerSuggestionLimit))
+              ..orderBy([
+                OrderingTerm.desc(newest),
+                OrderingTerm.desc(db.quotes.id.max()),
+              ])
+              ..limit(_customerSuggestionLimit * 2))
             .get();
     final seen = <String>{};
     final names = <String>[];
@@ -158,6 +161,7 @@ class QuoteRepository implements QuoteRepositoryContract {
       final name = row.read(db.quotes.customerName)?.trim();
       if (name == null || name.isEmpty || !seen.add(name)) continue;
       names.add(name);
+      if (names.length == _customerSuggestionLimit) break;
     }
     return names;
   }

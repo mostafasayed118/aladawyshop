@@ -396,6 +396,42 @@ void main() {
       expect(await quotes.distinctCustomerNames(), ['Ahmed']);
     });
 
+    test('distinctCustomerNames: same-timestamp ties break on id desc', () async {
+      await insertNamedQuote('a', createdAt: 1000, name: 'Alpha');
+      await insertNamedQuote('b', createdAt: 1000, name: 'Beta');
+
+      final first = await quotes.distinctCustomerNames();
+      final second = await quotes.distinctCustomerNames();
+      expect(first, ['Beta', 'Alpha']);
+      expect(second, first);
+    });
+
+    test(
+      'distinctCustomerNames: trims spaced duplicates before the 50 cap',
+      () async {
+        for (var i = 0; i < 10; i++) {
+          await insertNamedQuote(
+            'd${i}a',
+            createdAt: 1000 + i * 2,
+            name: 'D$i',
+          );
+          await insertNamedQuote(
+            'd${i}b',
+            createdAt: 1001 + i * 2,
+            name: '  D$i  ',
+          );
+        }
+        for (var i = 0; i < 35; i++) {
+          await insertNamedQuote('g$i', createdAt: 100 + i, name: 'G$i');
+        }
+
+        final names = await quotes.distinctCustomerNames();
+        expect(names, hasLength(45));
+        expect(names.where((n) => n.startsWith('D')), hasLength(10));
+        expect(names.last, 'G0');
+      },
+    );
+
     test('recentQuoteIds: tenant-scoped, newest first, honours limit', () async {
       await insertNamedQuote('q1', createdAt: 1000);
       await insertNamedQuote('q2', createdAt: 2000);
