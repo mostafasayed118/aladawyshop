@@ -78,25 +78,26 @@ void main() {
     );
   });
 
-  testWidgets('failure + onRetry: str.retry FilledButton 12px below, taps fire', (
-    tester,
-  ) async {
-    var taps = 0;
-    await tester.pumpWidget(
-      host(AdawyStatusView(failureText: 'F', onRetry: () => taps++)),
-    );
-    final str = AppStrings('ar');
-    expect(find.text('F'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, str.retry), findsOneWidget);
+  testWidgets(
+    'failure + onRetry: str.retry FilledButton 12px below, taps fire',
+    (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        host(AdawyStatusView(failureText: 'F', onRetry: () => taps++)),
+      );
+      final str = AppStrings('ar');
+      expect(find.text('F'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, str.retry), findsOneWidget);
 
-    final failureRect = tester.getRect(find.text('F'));
-    final buttonRect = tester.getRect(find.byType(FilledButton));
-    expect(buttonRect.top - failureRect.bottom, 12);
+      final failureRect = tester.getRect(find.text('F'));
+      final buttonRect = tester.getRect(find.byType(FilledButton));
+      expect(buttonRect.top - failureRect.bottom, 12);
 
-    await tester.tap(find.byType(FilledButton));
-    await tester.pump();
-    expect(taps, 1);
-  });
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      expect(taps, 1);
+    },
+  );
 
   testWidgets('failureStyle is applied to the failure text', (tester) async {
     const style = TextStyle(fontSize: 30, fontWeight: FontWeight.bold);

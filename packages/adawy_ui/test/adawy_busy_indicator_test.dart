@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget host(Widget child) =>
-      MaterialApp(home: Scaffold(body: Center(child: child)));
+  Widget host(Widget child) => MaterialApp(
+    home: Scaffold(body: Center(child: child)),
+  );
 
   testWidgets('renders exactly one CircularProgressIndicator per indicator', (
     tester,
@@ -17,7 +18,10 @@ void main() {
       host(
         const Column(
           mainAxisSize: MainAxisSize.min,
-          children: [AdawyBusyIndicator(size: 14), AdawyBusyIndicator(size: 18)],
+          children: [
+            AdawyBusyIndicator(size: 14),
+            AdawyBusyIndicator(size: 18),
+          ],
         ),
       ),
     );
@@ -25,9 +29,7 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNWidgets(2));
   });
 
-  testWidgets('size passes through to the rendered square box', (
-    tester,
-  ) async {
+  testWidgets('size passes through to the rendered square box', (tester) async {
     await tester.pumpWidget(host(const AdawyBusyIndicator(size: 18)));
     expect(tester.getSize(find.byType(AdawyBusyIndicator)), const Size(18, 18));
   });

@@ -28,8 +28,10 @@ class _Memory extends FlutterSecureStorage {
   Future<String?> read({
     required String key,
     AppleOptions? iOptions,
-    AndroidOptions? aOptions, LinuxOptions? lOptions,
-    WebOptions? webOptions, AppleOptions? mOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
     WindowsOptions? wOptions,
   }) async => map[key];
   @override
@@ -37,8 +39,10 @@ class _Memory extends FlutterSecureStorage {
     required String key,
     required String? value,
     AppleOptions? iOptions,
-    AndroidOptions? aOptions, LinuxOptions? lOptions,
-    WebOptions? webOptions, AppleOptions? mOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
     WindowsOptions? wOptions,
   }) async {
     if (value == null) {
@@ -51,29 +55,29 @@ class _Memory extends FlutterSecureStorage {
   @override
   Future<void> deleteAll({
     AppleOptions? iOptions,
-    AndroidOptions? aOptions, LinuxOptions? lOptions,
-    WebOptions? webOptions, AppleOptions? mOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
     WindowsOptions? wOptions,
   }) async => map.clear();
 }
 
 const _testConfig = AuthConfig(
-  demoEmail: 'test@adawy.test', demoPassword: 'Test#1234', demoOtp: '654321',
+  demoEmail: 'test@adawy.test',
+  demoPassword: 'Test#1234',
+  demoOtp: '654321',
 );
 
 /// Server error body marker  the mapping must never echo server text.
 const _marker = 'server-account-detail';
+
 class _RecordedRequest {
   final String method;
   final String path;
   final String? authorization;
   final Object? body;
-  _RecordedRequest(
-    this.method,
-    this.path,
-    this.authorization,
-    this.body,
-  );
+  _RecordedRequest(this.method, this.path, this.authorization, this.body);
 }
 
 /// Loopback GoTrue: scripts a queue of (status, body) per
@@ -93,6 +97,7 @@ class _LoopbackGoTrue {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     return _LoopbackGoTrue._(server, routes);
   }
+
   String get url => 'http://127.0.0.1:${_server.port}';
 
   (int, Object?) _next(String key) {
@@ -118,6 +123,7 @@ class _LoopbackGoTrue {
     req.response.write(jsonEncode(payload));
     await req.response.close();
   }
+
   Future<void> close() => _server.close(force: true);
 }
 
@@ -135,8 +141,9 @@ AuthRepository _repo(
   // (no channel touch  login_page_test.dart precedent).
 }) => AuthRepository(store, _testConfig, null, backend, null);
 
-Future<(SecureStorageService, SupabaseAuthClient, _LoopbackGoTrue)>
-_backend(Map<String, List<(int, Object?)>> routes) async {
+Future<(SecureStorageService, SupabaseAuthClient, _LoopbackGoTrue)> _backend(
+  Map<String, List<(int, Object?)>> routes,
+) async {
   final gotrue = await _LoopbackGoTrue.start(routes);
   final dio = DioFactory.create(
     company: CompanyConfig('supplies'),
@@ -147,7 +154,11 @@ _backend(Map<String, List<(int, Object?)>> routes) async {
   );
   return (
     SecureStorageService(_Memory()),
-    SupabaseAuthClient(dio: dio, supabaseUrl: gotrue.url, anonKey: 'anon-test-key'),
+    SupabaseAuthClient(
+      dio: dio,
+      supabaseUrl: gotrue.url,
+      anonKey: 'anon-test-key',
+    ),
     gotrue,
   );
 }
@@ -210,13 +221,16 @@ void main() {
       },
     );
 
-    test('auth == null (demo build) → same no-session shape, no throw', () async {
-      final store = SecureStorageService(_Memory());
-      final f = _leftOf(await _repo(store).getUserAccount());
-      expect(f.message, 'auth.passkey_no_session');
-      // Fix: the guard honors failCode  getUserAccount is load-flavored.
-      expect(f.code, AuthErrorCode.accountLoadFailed);
-    });
+    test(
+      'auth == null (demo build) → same no-session shape, no throw',
+      () async {
+        final store = SecureStorageService(_Memory());
+        final f = _leftOf(await _repo(store).getUserAccount());
+        expect(f.message, 'auth.passkey_no_session');
+        // Fix: the guard honors failCode  getUserAccount is load-flavored.
+        expect(f.code, AuthErrorCode.accountLoadFailed);
+      },
+    );
   });
 
   group('account wrappers  happy paths (delegate with the stored token)', () {
@@ -229,15 +243,12 @@ void main() {
         });
         addTearDown(gotrue.close);
         final r = await _repo(store, backend: backend).getUserAccount();
-        r.fold(
-          (f) => fail('expected Right: ${f.code}'),
-          (user) {
-            expect(user.id, 'user-9');
-            expect(user.email, 'mostafa@adawy.com');
-            expect(user.displayName, 'مصطفى');
-            expect(user.createdAt, DateTime.utc(2026, 1, 5, 10));
-          },
-        );
+        r.fold((f) => fail('expected Right: ${f.code}'), (user) {
+          expect(user.id, 'user-9');
+          expect(user.email, 'mostafa@adawy.com');
+          expect(user.displayName, 'مصطفى');
+          expect(user.createdAt, DateTime.utc(2026, 1, 5, 10));
+        });
         final req = gotrue.requests.single;
         expect(req.method, 'GET');
         expect(req.path, '/auth/v1/user');
@@ -312,19 +323,22 @@ void main() {
       },
     );
 
-    test('deletePasskey DELETEs the passkey path with the stored token', () async {
-      final store = await _sessionStore('jwt-del');
-      final (_, backend, gotrue) = await _backend({
-        'DELETE /auth/v1/passkeys/pk-9': [(200, <String, Object?>{})],
-      });
-      addTearDown(gotrue.close);
-      final r = await _repo(store, backend: backend).deletePasskey('pk-9');
-      expect(r.isRight(), isTrue);
-      final req = gotrue.requests.single;
-      expect(req.method, 'DELETE');
-      expect(req.path, '/auth/v1/passkeys/pk-9');
-      expect(req.authorization, 'Bearer jwt-del');
-    });
+    test(
+      'deletePasskey DELETEs the passkey path with the stored token',
+      () async {
+        final store = await _sessionStore('jwt-del');
+        final (_, backend, gotrue) = await _backend({
+          'DELETE /auth/v1/passkeys/pk-9': [(200, <String, Object?>{})],
+        });
+        addTearDown(gotrue.close);
+        final r = await _repo(store, backend: backend).deletePasskey('pk-9');
+        expect(r.isRight(), isTrue);
+        final req = gotrue.requests.single;
+        expect(req.method, 'DELETE');
+        expect(req.path, '/auth/v1/passkeys/pk-9');
+        expect(req.authorization, 'Bearer jwt-del');
+      },
+    );
 
     test('listPasskeys returns the backend list', () async {
       final store = await _sessionStore('jwt-list');
@@ -363,86 +377,91 @@ void main() {
   });
 
   group('account wrappers  empty-mutation guard (client-side)', () {
-    test('empty display name / password / rename → Left, backend never called', () async {
-      final store = await _sessionStore('jwt-x');
-      final (_, backend, gotrue) = await _backend({
-        'GET /auth/v1/user': [(200, _userJson)],
-      });
-      addTearDown(gotrue.close);
-      final repo = _repo(store, backend: backend);
+    test(
+      'empty display name / password / rename → Left, backend never called',
+      () async {
+        final store = await _sessionStore('jwt-x');
+        final (_, backend, gotrue) = await _backend({
+          'GET /auth/v1/user': [(200, _userJson)],
+        });
+        addTearDown(gotrue.close);
+        final repo = _repo(store, backend: backend);
 
-      for (final r in [
-        await repo.updateDisplayName('   '),
-        await repo.updatePassword(''),
-        await repo.renamePasskey('pk-9', '   '),
-      ]) {
-        final f = _leftOf(r);
-        expect(f.message, 'auth.account_update_failed');
-        expect(f.code, AuthErrorCode.accountUpdateFailed);
-      }
-      expect(gotrue.requests, isEmpty);
-    });
+        for (final r in [
+          await repo.updateDisplayName('   '),
+          await repo.updatePassword(''),
+          await repo.renamePasskey('pk-9', '   '),
+        ]) {
+          final f = _leftOf(r);
+          expect(f.message, 'auth.account_update_failed');
+          expect(f.code, AuthErrorCode.accountUpdateFailed);
+        }
+        expect(gotrue.requests, isEmpty);
+      },
+    );
   });
 
   group('account wrappers  error mapping (stable tokens only)', () {
-    test('backend load failure → Left account_load_failed / accountLoadFailed', () async {
-      final store = await _sessionStore('jwt-e');
-      final (_, backend, gotrue) = await _backend({
-        'GET /auth/v1/user': [
-          (500, <String, Object?>{'msg': _marker}),
-        ],
-      });
-      addTearDown(gotrue.close);
-      final f = _leftOf(await _repo(store, backend: backend).getUserAccount());
-      expect(f.message, 'auth.account_load_failed');
-      expect(f.code, AuthErrorCode.accountLoadFailed);
-      // No backend-text echo.
-      expect(f.message, isNot(contains(_marker)));
-    });
+    test(
+      'backend load failure → Left account_load_failed / accountLoadFailed',
+      () async {
+        final store = await _sessionStore('jwt-e');
+        final (_, backend, gotrue) = await _backend({
+          'GET /auth/v1/user': [
+            (500, <String, Object?>{'msg': _marker}),
+          ],
+        });
+        addTearDown(gotrue.close);
+        final f = _leftOf(
+          await _repo(store, backend: backend).getUserAccount(),
+        );
+        expect(f.message, 'auth.account_load_failed');
+        expect(f.code, AuthErrorCode.accountLoadFailed);
+        // No backend-text echo.
+        expect(f.message, isNot(contains(_marker)));
+      },
+    );
 
-    test('backend update failure → Left account_update_failed / accountUpdateFailed', () async {
-      final store = await _sessionStore('jwt-e');
-      final (_, backend, gotrue) = await _backend({
-        'PUT /auth/v1/user': [
-          (500, <String, Object?>{'msg': _marker}),
-        ],
-      });
-      addTearDown(gotrue.close);
-      final f = _leftOf(
-        await _repo(store, backend: backend).updatePassword('New#12345'),
-      );
-      expect(f.message, 'auth.account_update_failed');
-      expect(f.code, AuthErrorCode.accountUpdateFailed);
-      expect(f.message, isNot(contains(_marker)));
-    });
+    test(
+      'backend update failure → Left account_update_failed / accountUpdateFailed',
+      () async {
+        final store = await _sessionStore('jwt-e');
+        final (_, backend, gotrue) = await _backend({
+          'PUT /auth/v1/user': [
+            (500, <String, Object?>{'msg': _marker}),
+          ],
+        });
+        addTearDown(gotrue.close);
+        final f = _leftOf(
+          await _repo(store, backend: backend).updatePassword('New#12345'),
+        );
+        expect(f.message, 'auth.account_update_failed');
+        expect(f.code, AuthErrorCode.accountUpdateFailed);
+        expect(f.message, isNot(contains(_marker)));
+      },
+    );
   });
 
   group('signOutServer  best-effort token-in-hand server revoke', () {
-    test(
-      'real token → POST /auth/v1/logout carries the handed Bearer token '
-      '(storage never touched)',
-      () async {
-        final store = SecureStorageService(_Memory());
-        final (_, backend, gotrue) = await _backend({
-          'POST /auth/v1/logout': [(200, <String, Object?>{})],
-        });
-        addTearDown(gotrue.close);
-        await _repo(store, backend: backend).signOutServer(token: 'jwt-live');
-        final req = gotrue.requests.single;
-        expect(req.method, 'POST');
-        expect(req.path, '/auth/v1/logout');
-        expect(req.authorization, 'Bearer jwt-live');
-      },
-    );
+    test('real token → POST /auth/v1/logout carries the handed Bearer token '
+        '(storage never touched)', () async {
+      final store = SecureStorageService(_Memory());
+      final (_, backend, gotrue) = await _backend({
+        'POST /auth/v1/logout': [(200, <String, Object?>{})],
+      });
+      addTearDown(gotrue.close);
+      await _repo(store, backend: backend).signOutServer(token: 'jwt-live');
+      final req = gotrue.requests.single;
+      expect(req.method, 'POST');
+      expect(req.path, '/auth/v1/logout');
+      expect(req.authorization, 'Bearer jwt-live');
+    });
 
     test('demo_jwt_ token (not a JWT) → no revoke request', () async {
       final store = SecureStorageService(_Memory());
       final (_, backend, gotrue) = await _backend({});
       addTearDown(gotrue.close);
-      await _repo(
-        store,
-        backend: backend,
-      ).signOutServer(token: 'demo_jwt_123');
+      await _repo(store, backend: backend).signOutServer(token: 'demo_jwt_123');
       expect(gotrue.requests, isEmpty);
     });
 
@@ -460,17 +479,20 @@ void main() {
       await _repo(store).signOutServer(token: 'jwt-live');
     });
 
-    test('revoke request fails (500) → swallowed (best-effort by contract)', () async {
-      final store = SecureStorageService(_Memory());
-      final (_, backend, gotrue) = await _backend({
-        'POST /auth/v1/logout': [
-          (500, <String, Object?>{'msg': _marker}),
-        ],
-      });
-      addTearDown(gotrue.close);
-      await _repo(store, backend: backend).signOutServer(token: 'jwt-live');
-      expect(gotrue.requests, hasLength(1));
-    });
+    test(
+      'revoke request fails (500) → swallowed (best-effort by contract)',
+      () async {
+        final store = SecureStorageService(_Memory());
+        final (_, backend, gotrue) = await _backend({
+          'POST /auth/v1/logout': [
+            (500, <String, Object?>{'msg': _marker}),
+          ],
+        });
+        addTearDown(gotrue.close);
+        await _repo(store, backend: backend).signOutServer(token: 'jwt-live');
+        expect(gotrue.requests, hasLength(1));
+      },
+    );
   });
 
   group('AuthCubit.logout integration (ACCOUNT-FULL)', () {

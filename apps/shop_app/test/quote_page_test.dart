@@ -96,30 +96,30 @@ void main() {
                   BlocProvider.value(value: catalog),
                   BlocProvider.value(value: sync),
                 ],
-                  child: const QuotePage(),
-                ),
+                child: const QuotePage(),
               ),
-              // SHOP-FLIP: identity ON routes the send CTA to /home/checkout
-              // (F1 design)  the stub pins checkout navigation (extended nav
-              // grant); no production route changes.
-              GoRoute(
-                path: '/home/checkout',
-                builder: (_, _) => const Text('CHECKOUT-TARGET'),
-              ),
-            ],
-          ),
-          locale: const Locale('ar'),
-          supportedLocales: const [Locale('ar'), Locale('en')],
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+            ),
+            // SHOP-FLIP: identity ON routes the send CTA to /home/checkout
+            // (F1 design)  the stub pins checkout navigation (extended nav
+            // grant); no production route changes.
+            GoRoute(
+              path: '/home/checkout',
+              builder: (_, _) => const Text('CHECKOUT-TARGET'),
+            ),
           ],
         ),
-      );
-      await t.pumpAndSettle();
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+      ),
+    );
+    await t.pumpAndSettle();
 
-      expect(find.textContaining('بكرة لاصق'), findsOneWidget);
+    expect(find.textContaining('بكرة لاصق'), findsOneWidget);
     expect(find.textContaining('960'), findsNWidgets(2)); // 24 × 40 retail
 
     // B10-1: the two customer fields lengthen the footer  the send button
@@ -239,30 +239,30 @@ void main() {
                   BlocProvider.value(value: catalog),
                   BlocProvider.value(value: sync),
                 ],
-                  child: const QuotePage(),
-                ),
+                child: const QuotePage(),
               ),
-              // SHOP-FLIP: identity ON routes the send CTA to /home/checkout
-              // (F1 design)  the stub pins checkout navigation (extended nav
-              // grant); no production route changes.
-              GoRoute(
-                path: '/home/checkout',
-                builder: (_, _) => const Text('CHECKOUT-TARGET'),
-              ),
-            ],
-          ),
-          locale: const Locale('ar'),
-          supportedLocales: const [Locale('ar'), Locale('en')],
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+            ),
+            // SHOP-FLIP: identity ON routes the send CTA to /home/checkout
+            // (F1 design)  the stub pins checkout navigation (extended nav
+            // grant); no production route changes.
+            GoRoute(
+              path: '/home/checkout',
+              builder: (_, _) => const Text('CHECKOUT-TARGET'),
+            ),
           ],
         ),
-      );
-      await t.pumpAndSettle();
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+      ),
+    );
+    await t.pumpAndSettle();
 
-      // B10-1: customer fields pushed the footer below the fold  scroll to
+    // B10-1: customer fields pushed the footer below the fold  scroll to
     // the send button first (G5 pattern).
     await t.ensureVisible(find.text('أرسل الطلب (بدون دفع)'));
     await t.pumpAndSettle();
@@ -439,29 +439,29 @@ void main() {
                   BlocProvider.value(value: catalog),
                   BlocProvider.value(value: sync),
                 ],
-                  child: const QuotePage(),
-                ),
+                child: const QuotePage(),
               ),
-              // SHOP-FLIP: identity ON routes the send CTA to /home/checkout
-              // (F1 design)  the stub pins checkout navigation (extended nav
-              // grant); no production route changes.
-              GoRoute(
-                path: '/home/checkout',
-                builder: (_, _) => const Text('CHECKOUT-TARGET'),
-              ),
-            ],
-          ),
-          locale: const Locale('ar'),
-          supportedLocales: const [Locale('ar'), Locale('en')],
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+            ),
+            // SHOP-FLIP: identity ON routes the send CTA to /home/checkout
+            // (F1 design)  the stub pins checkout navigation (extended nav
+            // grant); no production route changes.
+            GoRoute(
+              path: '/home/checkout',
+              builder: (_, _) => const Text('CHECKOUT-TARGET'),
+            ),
           ],
         ),
-      );
-      await t.pumpAndSettle();
-    }
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+      ),
+    );
+    await t.pumpAndSettle();
+  }
 
   SyncCubit buildSync(OutboxService outbox) => SyncCubit(
     push: SyncEngine(outbox: outbox, transport: FakePushTransport()),

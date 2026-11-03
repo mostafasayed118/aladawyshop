@@ -387,24 +387,30 @@ void main() {
       expect(names, isNot(contains('N5')));
     });
 
-    test('distinctCustomerNames: trims spaces, drops blank/null names', () async {
-      await insertNamedQuote('a', createdAt: 1, name: 'Ahmed');
-      await insertNamedQuote('b', createdAt: 2, name: '  Ahmed  ');
-      await insertNamedQuote('blank', createdAt: 3, name: '   ');
-      await insertNamedQuote('null', createdAt: 4);
+    test(
+      'distinctCustomerNames: trims spaces, drops blank/null names',
+      () async {
+        await insertNamedQuote('a', createdAt: 1, name: 'Ahmed');
+        await insertNamedQuote('b', createdAt: 2, name: '  Ahmed  ');
+        await insertNamedQuote('blank', createdAt: 3, name: '   ');
+        await insertNamedQuote('null', createdAt: 4);
 
-      expect(await quotes.distinctCustomerNames(), ['Ahmed']);
-    });
+        expect(await quotes.distinctCustomerNames(), ['Ahmed']);
+      },
+    );
 
-    test('distinctCustomerNames: same-timestamp ties break on id desc', () async {
-      await insertNamedQuote('a', createdAt: 1000, name: 'Alpha');
-      await insertNamedQuote('b', createdAt: 1000, name: 'Beta');
+    test(
+      'distinctCustomerNames: same-timestamp ties break on id desc',
+      () async {
+        await insertNamedQuote('a', createdAt: 1000, name: 'Alpha');
+        await insertNamedQuote('b', createdAt: 1000, name: 'Beta');
 
-      final first = await quotes.distinctCustomerNames();
-      final second = await quotes.distinctCustomerNames();
-      expect(first, ['Beta', 'Alpha']);
-      expect(second, first);
-    });
+        final first = await quotes.distinctCustomerNames();
+        final second = await quotes.distinctCustomerNames();
+        expect(first, ['Beta', 'Alpha']);
+        expect(second, first);
+      },
+    );
 
     test(
       'distinctCustomerNames: trims spaced duplicates before the 50 cap',
@@ -432,14 +438,17 @@ void main() {
       },
     );
 
-    test('recentQuoteIds: tenant-scoped, newest first, honours limit', () async {
-      await insertNamedQuote('q1', createdAt: 1000);
-      await insertNamedQuote('q2', createdAt: 2000);
-      await insertNamedQuote('q3', createdAt: 3000);
-      await insertNamedQuote('pack', createdAt: 4000, companyId: 'pack');
+    test(
+      'recentQuoteIds: tenant-scoped, newest first, honours limit',
+      () async {
+        await insertNamedQuote('q1', createdAt: 1000);
+        await insertNamedQuote('q2', createdAt: 2000);
+        await insertNamedQuote('q3', createdAt: 3000);
+        await insertNamedQuote('pack', createdAt: 4000, companyId: 'pack');
 
-      expect(await quotes.recentQuoteIds(limit: 2), ['q3', 'q2']);
-      expect(await quotes.recentQuoteIds(limit: 10), ['q3', 'q2', 'q1']);
-    });
+        expect(await quotes.recentQuoteIds(limit: 2), ['q3', 'q2']);
+        expect(await quotes.recentQuoteIds(limit: 10), ['q3', 'q2', 'q1']);
+      },
+    );
   });
 }

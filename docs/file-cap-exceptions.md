@@ -1,4 +1,4 @@
-﻿# File-cap exceptions  lib Dart files on the 500-line cap (AGENTS.md §4.8)
+# File-cap exceptions  lib Dart files on the 500-line cap (AGENTS.md §4.8)
 
 CI guard (`.github/workflows/ci.yml`): every `lib/*.dart` file  excluding
 `*.g.dart`, `*.freezed.dart`, and `part of` files (they count toward their
@@ -14,15 +14,15 @@ HEAD 563672e)  the parent column is what the guard enforces; the library
 column (parent + its `part of` files) is PM-directed context showing the
 true library size the guard does not sum.
 
-| File | Lines (newline counts, 2026-10-16) | Library total (parent + parts) | Reason |
+| File | Lines (newline counts, 2026-11-03) | Library total (parent + parts) | Reason |
 |---|---|---|---|
-| `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 852 | 1857 (4 part files) | irreducible `_QuotePageState`  build decomposition banned by zero-behavior; 4 part files currently extracted (re-derived from `part of` headers, 2026-10-16) |
-| `apps/shop_app/lib/features/catalog/presentation/widgets/product_card.dart` | 811 | 811 | one cohesive catalog card contract (grid cell, image fallback, wholesale badge)  splitting scatters it |
-| `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 868 | 1219 (1 part) | home shelf slivers composition  a split scatters the catalog flow |
-| `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 696 | 957 (1 part) | account surface (profile + settings + session/danger zone) in one screen |
-| `packages/adawy_l10n/lib/app_strings_shop.dart` | 773 | 773 | append-only per-app extension (SHOP-R1, PM ownership contract); siblings: pack 388 / group 204 / print 204 |
-| `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 612 | 1528 (2 parts) | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
-| `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 501 | 1202 (1 part) | under-cap watch AT the cap (SAFE-2 2026-10-15 — growth now banned; KIT-P1 W9's ShopPriceText import +1 post-ban, re-measured 2026-10-16 at 501); 1 part file extracted |
+| `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 850 | 1856 (4 part files) | irreducible `_QuotePageState`  build decomposition banned by zero-behavior; 4 part files currently extracted (re-derived from `part of` headers, 2026-11-03) |
+| `apps/shop_app/lib/features/catalog/presentation/widgets/product_card.dart` | 809 | 809 | one cohesive catalog card contract (grid cell, image fallback, wholesale badge)  splitting scatters it |
+| `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 905 | 1251 (1 part) | home shelf slivers composition  a split scatters the catalog flow |
+| `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 688 | 963 (1 part) | account surface (profile + settings + session/danger zone) in one screen |
+| `packages/adawy_l10n/lib/app_strings_shop.dart` | 767 | 767 | append-only per-app extension (SHOP-R1, PM ownership contract); siblings: pack 388 / group 204 / print 204 |
+| `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 618 | 1534 (2 parts) | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
+| `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 505 | 1204 (1 part) | over-cap after the 2026-11-03 format wave (was 501 at the cap; growth stays banned); 1 part file extracted |
 | `apps/shop_app/lib/features/catalog/presentation/pages/product_detail_page.dart` | 519 | 1526 (2 parts) | E-4 per-line tier stamp wiring (2026-10-12) |
 
 A listed file may drop below the cap  remove its row only after
@@ -81,3 +81,16 @@ ban stands: next structural touch returns it to <=500 or seeks an
 exception row), product_detail +2; pack +1, print -3. Guard-parse
 contract kept: every row still carries its backticked path in the first
 column so `ci.yml` extracts it unchanged.
+
+Re-measured 2026-11-03 (repo-wide `dart format` wave, HEAD 418276e base,
+newline counts via `[IO.File]::ReadAllLines().Count`): every row AND the
+library totals above refreshed. Library totals recomputed from `part of`
+headers: quote_page 1856, home_page 1251, account_page 963,
+quotes_history 1534, receipt 1204, product_detail 1526. Formatter reflow
+moved the parent counts (quote_page 852->850, product_card 811->809,
+home_page 868->905, account_page 696->688, app_strings_shop 773->767,
+quotes_history 612->618, receipt 501->505); `quote_receipt_page` is now
+over the cap and stays listed/raised with the growth ban unchanged. No
+new unlisted file crossed 500 (part files excluded by the guard).
+Guard-parse contract kept: every row still carries its backticked path
+in the first column so `ci.yml` extracts it unchanged.

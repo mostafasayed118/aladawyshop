@@ -45,10 +45,12 @@ String buildQuotesCsv({
     // snapshot sum as the total (the stored quote-level totals describe the
     // submit default). All-null legacy rows keep the inference fallback.
     // Tokens stay UNLOCALIZED  a CSV is a machine format.
-    final tierMixed = <String>{
-      for (final i in quoteItems)
-        if (i.tier != null) i.tier!,
-    }.length > 1;
+    final tierMixed =
+        <String>{
+          for (final i in quoteItems)
+            if (i.tier != null) i.tier!,
+        }.length >
+        1;
     final itemsText = [
       for (final i in quoteItems)
         '${products[i.productId]?.code ?? '—'} x${i.qty}',

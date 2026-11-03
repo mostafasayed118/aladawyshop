@@ -1,4 +1,4 @@
-﻿import 'package:adawy_auth/adawy_auth.dart';
+import 'package:adawy_auth/adawy_auth.dart';
 import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/adawy_l10n.dart';
 import 'package:flutter/material.dart';
@@ -133,8 +133,10 @@ void main() {
     await sl.reset();
   });
 
-  Future<({AuthCubit cubit, _FakeSignUpBackend backend, _Memory mem})>
-  pumpPage(WidgetTester t, {bool fail = false}) async {
+  Future<({AuthCubit cubit, _FakeSignUpBackend backend, _Memory mem})> pumpPage(
+    WidgetTester t, {
+    bool fail = false,
+  }) async {
     final mem = _Memory();
     final store = SecureStorageService(mem);
     final backend = _FakeSignUpBackend(mem)..fail = fail;
@@ -149,10 +151,8 @@ void main() {
       routes: [
         GoRoute(
           path: '/test',
-          builder: (_, _) => BlocProvider.value(
-            value: cubit,
-            child: const SignUpPage(),
-          ),
+          builder: (_, _) =>
+              BlocProvider.value(value: cubit, child: const SignUpPage()),
         ),
       ],
     );
@@ -191,7 +191,10 @@ void main() {
     String? confirm,
   }) async {
     if (badField != 'name') {
-      await t.enterText(find.widgetWithText(TextField, str.displayName), 'مصطفى');
+      await t.enterText(
+        find.widgetWithText(TextField, str.displayName),
+        'مصطفى',
+      );
     }
     if (badField != 'email') {
       await t.enterText(
@@ -255,54 +258,54 @@ void main() {
     await finish(t);
   });
 
-  testWidgets('validation: a short password blocks submit with passwordTooShort', (
-    t,
-  ) async {
-    final h = await pumpPage(t);
-    await fillForm(t, str, badField: 'pass');
+  testWidgets(
+    'validation: a short password blocks submit with passwordTooShort',
+    (t) async {
+      final h = await pumpPage(t);
+      await fillForm(t, str, badField: 'pass');
 
-    expect(
-      errorOf(
-        t,
-        find.widgetWithText(TextField, str.groupAuthPasswordLabel),
-      ),
-      str.passwordTooShort,
-    );
-    expect(h.backend.signUpCalls, 0);
-    await finish(t);
-  });
+      expect(
+        errorOf(t, find.widgetWithText(TextField, str.groupAuthPasswordLabel)),
+        str.passwordTooShort,
+      );
+      expect(h.backend.signUpCalls, 0);
+      await finish(t);
+    },
+  );
 
-  testWidgets('validation: a mismatched confirm blocks submit with passwordMismatch', (
-    t,
-  ) async {
-    final h = await pumpPage(t);
-    await fillForm(t, str, confirm: 'different');
+  testWidgets(
+    'validation: a mismatched confirm blocks submit with passwordMismatch',
+    (t) async {
+      final h = await pumpPage(t);
+      await fillForm(t, str, confirm: 'different');
 
-    expect(
-      errorOf(t, find.widgetWithText(TextField, str.confirmPassword)),
-      str.passwordMismatch,
-    );
-    expect(h.backend.signUpCalls, 0);
-    await finish(t);
-  });
+      expect(
+        errorOf(t, find.widgetWithText(TextField, str.confirmPassword)),
+        str.passwordMismatch,
+      );
+      expect(h.backend.signUpCalls, 0);
+      await finish(t);
+    },
+  );
 
-  testWidgets('success: signUp called once → session persisted → authenticated', (
-    t,
-  ) async {
-    final h = await pumpPage(t);
-    await fillForm(t, str);
+  testWidgets(
+    'success: signUp called once → session persisted → authenticated',
+    (t) async {
+      final h = await pumpPage(t);
+      await fillForm(t, str);
 
-    expect(h.backend.signUpCalls, 1);
-    expect(h.backend.email, 'new@adawy.com');
-    expect(h.backend.displayName, 'مصطفى');
-    expect(h.backend.password, 'secret7');
-    // The repository persisted the auto-confirm session; the page re-ran
-    // AuthCubit.restore() → authenticated (the G1 redirect, unit-tested
-    // separately, takes it from /sign-up to /home).
-    expect(await SecureStorageService(h.mem).isSupabaseSession(), isTrue);
-    expect(h.cubit.state.status, AuthStatus.authenticated);
-    await finish(t);
-  });
+      expect(h.backend.signUpCalls, 1);
+      expect(h.backend.email, 'new@adawy.com');
+      expect(h.backend.displayName, 'مصطفى');
+      expect(h.backend.password, 'secret7');
+      // The repository persisted the auto-confirm session; the page re-ran
+      // AuthCubit.restore() → authenticated (the G1 redirect, unit-tested
+      // separately, takes it from /sign-up to /home).
+      expect(await SecureStorageService(h.mem).isSupabaseSession(), isTrue);
+      expect(h.cubit.state.status, AuthStatus.authenticated);
+      await finish(t);
+    },
+  );
 
   testWidgets('needsEmailConfirmation: check-inbox state + CTA routes /login', (
     t,
@@ -319,10 +322,8 @@ void main() {
       routes: [
         GoRoute(
           path: '/sign-up',
-          builder: (_, _) => BlocProvider.value(
-            value: cubit,
-            child: const SignUpPage(),
-          ),
+          builder: (_, _) =>
+              BlocProvider.value(value: cubit, child: const SignUpPage()),
         ),
         GoRoute(
           path: '/login',
@@ -356,10 +357,7 @@ void main() {
     await t.tap(find.widgetWithText(FilledButton, str.groupAuthLoginCta));
     await t.pump();
     await t.pump();
-    expect(
-      router.routerDelegate.currentConfiguration.uri.path,
-      '/login',
-    );
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/login');
     expect(find.text('LOGIN-MARKER'), findsOneWidget);
 
     for (var i = 0; i < 50; i++) {
@@ -382,10 +380,7 @@ void main() {
     );
     // No session, still on the form (the CTA is the only signUpAction-filled
     // button  its presence = the form view, not the check-inbox state).
-    expect(
-      find.widgetWithText(FilledButton, str.signUpAction),
-      findsOneWidget,
-    );
+    expect(find.widgetWithText(FilledButton, str.signUpAction), findsOneWidget);
     await finish(t);
   });
 }

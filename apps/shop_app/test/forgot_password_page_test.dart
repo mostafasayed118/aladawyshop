@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -171,8 +171,9 @@ void main() {
     await sl.reset();
   });
 
-  Future<({AuthCubit cubit, _FakeResetBackend backend, _Memory mem})>
-  pumpFlow(WidgetTester t) async {
+  Future<({AuthCubit cubit, _FakeResetBackend backend, _Memory mem})> pumpFlow(
+    WidgetTester t,
+  ) async {
     final mem = _Memory();
     final store = SecureStorageService(mem);
     final backend = _FakeResetBackend(mem);
@@ -247,7 +248,10 @@ void main() {
 
   testWidgets('email step: a malformed email blocks the send', (t) async {
     final h = await pumpFlow(t);
-    await t.enterText(find.widgetWithText(TextField, str.email), 'not-an-email');
+    await t.enterText(
+      find.widgetWithText(TextField, str.email),
+      'not-an-email',
+    );
     await t.pump();
     await t.tap(find.widgetWithText(FilledButton, str.sendCode));
     await t.pump();
@@ -261,7 +265,9 @@ void main() {
     await finish(t);
   });
 
-  testWidgets('email step: a valid email sends the OTP and advances', (t) async {
+  testWidgets('email step: a valid email sends the OTP and advances', (
+    t,
+  ) async {
     final h = await pumpFlow(t);
     await driveToCodeStep(t, str);
 
@@ -316,7 +322,10 @@ void main() {
     // Too short.
     await t.enterText(find.widgetWithText(TextField, str.newPassword), '123');
     await t.pump();
-    await t.enterText(find.widgetWithText(TextField, str.confirmPassword), '123');
+    await t.enterText(
+      find.widgetWithText(TextField, str.confirmPassword),
+      '123',
+    );
     await t.pump();
     await t.tap(find.widgetWithText(FilledButton, str.changePasswordSave));
     await t.pump();
@@ -332,7 +341,10 @@ void main() {
     }
 
     // Mismatch.
-    await t.enterText(find.widgetWithText(TextField, str.newPassword), 'abcdef');
+    await t.enterText(
+      find.widgetWithText(TextField, str.newPassword),
+      'abcdef',
+    );
     await t.pump();
     await t.enterText(
       find.widgetWithText(TextField, str.confirmPassword),
@@ -351,7 +363,10 @@ void main() {
     final h = await pumpFlow(t);
     await driveToPasswordStep(t, str);
 
-    await t.enterText(find.widgetWithText(TextField, str.newPassword), 'newPass1');
+    await t.enterText(
+      find.widgetWithText(TextField, str.newPassword),
+      'newPass1',
+    );
     await t.pump();
     await t.enterText(
       find.widgetWithText(TextField, str.confirmPassword),
@@ -385,7 +400,9 @@ void main() {
 
     expect(find.widgetWithText(TextButton, str.resendIn(60)), findsOneWidget);
     expect(
-      t.widget<TextButton>(find.widgetWithText(TextButton, str.resendIn(60))).onPressed,
+      t
+          .widget<TextButton>(find.widgetWithText(TextButton, str.resendIn(60)))
+          .onPressed,
       isNull,
     );
 
@@ -405,7 +422,9 @@ void main() {
     expect(h.backend.sendCalls, 2);
     expect(find.widgetWithText(TextButton, str.resendIn(60)), findsOneWidget);
     expect(
-      t.widget<TextButton>(find.widgetWithText(TextButton, str.resendIn(60))).onPressed,
+      t
+          .widget<TextButton>(find.widgetWithText(TextButton, str.resendIn(60)))
+          .onPressed,
       isNull,
     );
 

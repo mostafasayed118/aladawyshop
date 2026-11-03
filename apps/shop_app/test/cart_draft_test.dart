@@ -511,8 +511,7 @@ class CountingDraftStore implements CartDraftStore {
   /// are about line-table writes; the quote snapshot rides the same timer.
   int quoteSaves = 0;
   int clears = 0;
-  List<({String code, int qty, String? note, String? tier})> last =
-      const [];
+  List<({String code, int qty, String? note, String? tier})> last = const [];
   QuoteLevelDraft? lastQuote;
 
   @override

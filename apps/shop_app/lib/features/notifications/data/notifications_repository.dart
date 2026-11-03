@@ -1,9 +1,7 @@
-import 'package:adawy_core/adawy_core.dart' show AdawyLog;
+import 'package:adawy_core/adawy_core.dart';
 
 import '../../../data/database/app_database.dart';
 import 'notifications_cache.dart';
-import 'notifications_models.dart';
-import 'notifications_transport.dart';
 
 /// Notifications orchestration (NOTIF N-DATA): server→cache sync + the
 /// pessimistic read receipt. The cache is the single read model  the cubit

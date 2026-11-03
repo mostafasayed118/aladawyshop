@@ -204,7 +204,10 @@ class _SyncBannerState extends State<SyncBanner> {
         // Tests are unaffected: the flutter test VM runs in debug mode.
         if (kDebugMode) ...[
           const SizedBox(width: 8),
-          Switch(value: s.online, onChanged: (v) => widget._connectivity.setOnline(v)),
+          Switch(
+            value: s.online,
+            onChanged: (v) => widget._connectivity.setOnline(v),
+          ),
         ],
       ],
     );
@@ -316,7 +319,10 @@ class _SyncBannerState extends State<SyncBanner> {
           ),
         // TASK 34-S14: debug-only connectivity switch (see _calm note).
         if (kDebugMode)
-          Switch(value: s.online, onChanged: (v) => widget._connectivity.setOnline(v)),
+          Switch(
+            value: s.online,
+            onChanged: (v) => widget._connectivity.setOnline(v),
+          ),
       ],
     );
   }

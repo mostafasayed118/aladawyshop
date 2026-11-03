@@ -64,9 +64,17 @@ class ThankYouPage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.check_circle_outline_rounded, size: 40, color: c.ink),
+                Icon(
+                  Icons.check_circle_outline_rounded,
+                  size: 40,
+                  color: c.ink,
+                ),
                 const SizedBox(height: AppSpacing.lg),
-                Text(str.thankYouTitle, textAlign: TextAlign.center, style: type.headline),
+                Text(
+                  str.thankYouTitle,
+                  textAlign: TextAlign.center,
+                  style: type.headline,
+                ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   str.thankYouCounterCall(

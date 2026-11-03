@@ -127,10 +127,10 @@ class _ScanPageState extends State<ScanPage> {
     // the current cubit tier stamps the line CONCRETELY (B3).
     final wholesale = context.read<CatalogCubit>().state.wholesale;
     context.read<CartCubit>().addQty(
-          p,
-          p.minQty,
-          tier: wholesale ? QuoteTier.wholesale : QuoteTier.retail,
-        );
+      p,
+      p.minQty,
+      tier: wholesale ? QuoteTier.wholesale : QuoteTier.retail,
+    );
     // CATALOG-UX round 6: success tick  eyes-free confirmation that the
     // scan LANDED (the strip color is for the reader, the tick for the
     // worker holding the device one-handed).
@@ -290,13 +290,13 @@ class _ScanPageState extends State<ScanPage> {
                       ],
                     ),
                   ),
-                 ),
-           ),
-         ],
-       ),
-     );
-   }
- }
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// The manual-entry dialog (P-1): owns its TextEditingController — created
 /// with the State, disposed with it (after the pop transition fully

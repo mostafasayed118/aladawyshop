@@ -38,25 +38,24 @@ void main() {
     tokenRefreshStream: tokenRefreshStream ?? () => const Stream.empty(),
   );
 
-  test('start() then stop() unregisters the initially-registered token',
-      () async {
-    final svc = buildService(
-      permission: () async => AuthorizationStatus.authorized,
-      token: () async => 'tok-init',
-    );
-    await svc.start();
-    expect(transport.registerCalls, 1);
-    expect(transport.registeredTokens, ['tok-init']);
+  test(
+    'start() then stop() unregisters the initially-registered token',
+    () async {
+      final svc = buildService(
+        permission: () async => AuthorizationStatus.authorized,
+        token: () async => 'tok-init',
+      );
+      await svc.start();
+      expect(transport.registerCalls, 1);
+      expect(transport.registeredTokens, ['tok-init']);
 
-    await svc.stop();
-    expect(transport.unregisterCalls, 1);
-    expect(transport.unregistered, [
-      (token: 'tok-init', jwt: 'jwt-1'),
-    ]);
-  });
+      await svc.stop();
+      expect(transport.unregisterCalls, 1);
+      expect(transport.unregistered, [(token: 'tok-init', jwt: 'jwt-1')]);
+    },
+  );
 
-  test('a FAILED register records nothing: stop() never unregisters',
-      () async {
+  test('a FAILED register records nothing: stop() never unregisters', () async {
     transport.registerError = const FcmTokenTransportException('HTTP 500');
     final svc = buildService(
       permission: () async => AuthorizationStatus.authorized,
@@ -86,22 +85,22 @@ void main() {
     expect(transport.registerCalls, 2);
 
     await svc.stop();
-    expect(transport.unregistered, [
-      (token: 'tok-2', jwt: 'jwt-1'),
-    ]);
+    expect(transport.unregistered, [(token: 'tok-2', jwt: 'jwt-1')]);
   });
 
-  test('stop() is restart-safe: a second stop() does not unregister twice',
-      () async {
-    final svc = buildService(
-      permission: () async => AuthorizationStatus.authorized,
-      token: () async => 'tok-init',
-    );
-    await svc.start();
-    await svc.stop();
-    await svc.stop();
-    expect(transport.unregisterCalls, 1);
-  });
+  test(
+    'stop() is restart-safe: a second stop() does not unregister twice',
+    () async {
+      final svc = buildService(
+        permission: () async => AuthorizationStatus.authorized,
+        token: () async => 'tok-init',
+      );
+      await svc.start();
+      await svc.stop();
+      await svc.stop();
+      expect(transport.unregisterCalls, 1);
+    },
+  );
 }
 
 class _RecordingTransport implements FcmTokenTransport {

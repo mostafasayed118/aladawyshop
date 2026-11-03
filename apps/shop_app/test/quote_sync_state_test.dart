@@ -65,16 +65,18 @@ void main() {
       );
 
   group('Q-FIX-9: batch resolver folds rows newest-first', () {
-    test('create acked + later update failed  the badge reads failed', ()
-    async {
-      await localQuote('q-mix');
-      await outboxRow('r1', 'q-mix', OutboxStatus.acked, 1000);
-      await outboxRow('r2', 'q-mix', OutboxStatus.failed, 2000);
+    test(
+      'create acked + later update failed  the badge reads failed',
+      () async {
+        await localQuote('q-mix');
+        await outboxRow('r1', 'q-mix', OutboxStatus.acked, 1000);
+        await outboxRow('r2', 'q-mix', OutboxStatus.failed, 2000);
 
-      final states = await resolveQuoteSyncStates(db, supplies, ['q-mix']);
+        final states = await resolveQuoteSyncStates(db, supplies, ['q-mix']);
 
-      expect(states['q-mix'], QuoteSyncState.failed);
-    });
+        expect(states['q-mix'], QuoteSyncState.failed);
+      },
+    );
 
     test('insertion order is irrelevant  newest createdAt wins', () async {
       await localQuote('q-mix');
@@ -102,9 +104,7 @@ void main() {
     test('pulled sent row (serverId, no outbox) reads synced', () async {
       await localQuote('srv-pull', serverId: 'srv-1');
 
-      final states = await resolveQuoteSyncStates(db, supplies, [
-        'srv-pull',
-      ]);
+      final states = await resolveQuoteSyncStates(db, supplies, ['srv-pull']);
       expect(states['srv-pull'], QuoteSyncState.synced);
       expect(
         await resolveQuoteSyncState(db, supplies, 'srv-pull'),
@@ -115,9 +115,7 @@ void main() {
     test('draft (no serverId, no outbox row) reads queued', () async {
       await localQuote('q-draft', status: 'draft');
 
-      final states = await resolveQuoteSyncStates(db, supplies, [
-        'q-draft',
-      ]);
+      final states = await resolveQuoteSyncStates(db, supplies, ['q-draft']);
       expect(states['q-draft'], QuoteSyncState.queued);
       expect(
         await resolveQuoteSyncState(db, supplies, 'q-draft'),
@@ -125,22 +123,22 @@ void main() {
       );
     });
 
-    test('a locally-submitted quote keeps its outbox truth (unaffected)', ()
-    async {
-      await localQuote('q-loc');
-      await outboxRow('r1', 'q-loc', OutboxStatus.pending, 3000);
+    test(
+      'a locally-submitted quote keeps its outbox truth (unaffected)',
+      () async {
+        await localQuote('q-loc');
+        await outboxRow('r1', 'q-loc', OutboxStatus.pending, 3000);
 
-      final states = await resolveQuoteSyncStates(db, supplies, ['q-loc']);
-      expect(states['q-loc'], QuoteSyncState.queued);
-    });
+        final states = await resolveQuoteSyncStates(db, supplies, ['q-loc']);
+        expect(states['q-loc'], QuoteSyncState.queued);
+      },
+    );
 
     test('an outbox row outranks the serverId hint (local is newer)', () async {
       await localQuote('q-mixed', serverId: 'srv-2');
       await outboxRow('r1', 'q-mixed', OutboxStatus.failed, 3000);
 
-      final states = await resolveQuoteSyncStates(db, supplies, [
-        'q-mixed',
-      ]);
+      final states = await resolveQuoteSyncStates(db, supplies, ['q-mixed']);
       expect(states['q-mixed'], QuoteSyncState.failed);
       expect(
         await resolveQuoteSyncState(db, supplies, 'q-mixed'),
@@ -148,21 +146,23 @@ void main() {
       );
     });
 
-    test('mixed page: the ONE extra query resolves only the row-less ids', ()
-    async {
-      await localQuote('srv-a', serverId: 'srv-a');
-      await localQuote('q-draft', status: 'draft');
-      await localQuote('q-loc');
-      await outboxRow('r1', 'q-loc', OutboxStatus.acked, 3000);
+    test(
+      'mixed page: the ONE extra query resolves only the row-less ids',
+      () async {
+        await localQuote('srv-a', serverId: 'srv-a');
+        await localQuote('q-draft', status: 'draft');
+        await localQuote('q-loc');
+        await outboxRow('r1', 'q-loc', OutboxStatus.acked, 3000);
 
-      final states = await resolveQuoteSyncStates(db, supplies, [
-        'srv-a',
-        'q-draft',
-        'q-loc',
-      ]);
-      expect(states['srv-a'], QuoteSyncState.synced);
-      expect(states['q-draft'], QuoteSyncState.queued);
-      expect(states['q-loc'], QuoteSyncState.synced);
-    });
+        final states = await resolveQuoteSyncStates(db, supplies, [
+          'srv-a',
+          'q-draft',
+          'q-loc',
+        ]);
+        expect(states['srv-a'], QuoteSyncState.synced);
+        expect(states['q-draft'], QuoteSyncState.queued);
+        expect(states['q-loc'], QuoteSyncState.synced);
+      },
+    );
   });
 }

@@ -55,42 +55,48 @@ void main() {
     await db.close();
   });
 
-  test('S-FIX-11: a failed COUNT read logs a warning, writes no lastError', () async {
-    final cubit = makeCubit();
-    final entries = <AdawyLogEntry>[];
-    final prevSink = AdawyLog.sink;
-    AdawyLog.sink = _CapturingSink(entries);
-    try {
-      // The count source is dead: a COUNT-query hiccup.
-      await db.close();
-      await cubit.refreshCount();
-    } finally {
-      AdawyLog.sink = prevSink;
-    }
+  test(
+    'S-FIX-11: a failed COUNT read logs a warning, writes no lastError',
+    () async {
+      final cubit = makeCubit();
+      final entries = <AdawyLogEntry>[];
+      final prevSink = AdawyLog.sink;
+      AdawyLog.sink = _CapturingSink(entries);
+      try {
+        // The count source is dead: a COUNT-query hiccup.
+        await db.close();
+        await cubit.refreshCount();
+      } finally {
+        AdawyLog.sink = prevSink;
+      }
 
-    // The honest part: lastError is NOT re-marked (a successful sync must
-    // never read as failed because of a counter hiccup).
-    expect(cubit.state.lastError, isNull);
-    expect(
-      entries.where((e) => e.message.contains('pending_count_failed')),
-      isNotEmpty,
-      reason: 'the failure is still LOUD in the log channel',
-    );
-  });
+      // The honest part: lastError is NOT re-marked (a successful sync must
+      // never read as failed because of a counter hiccup).
+      expect(cubit.state.lastError, isNull);
+      expect(
+        entries.where((e) => e.message.contains('pending_count_failed')),
+        isNotEmpty,
+        reason: 'the failure is still LOUD in the log channel',
+      );
+    },
+  );
 
-  test('S-FIX-12: a failed products pull does not veto the quotes pull', () async {
-    final cubit = makeCubit();
-    pullT.onFetch = () => throw StateError('secret-boom');
+  test(
+    'S-FIX-12: a failed products pull does not veto the quotes pull',
+    () async {
+      final cubit = makeCubit();
+      pullT.onFetch = () => throw StateError('secret-boom');
 
-    await cubit.initialSync();
+      await cubit.initialSync();
 
-    // Both scopes were attempted (products window + quotes window), the
-    // first error surfaces, and it stays generic (no raw exception text).
-    expect(pullT.calls, 2);
-    expect(cubit.state.lastError, isNotNull);
-    expect(cubit.state.lastError, isNot(contains('secret-boom')));
-    expect(cubit.state.syncing, isFalse);
-  });
+      // Both scopes were attempted (products window + quotes window), the
+      // first error surfaces, and it stays generic (no raw exception text).
+      expect(pullT.calls, 2);
+      expect(cubit.state.lastError, isNotNull);
+      expect(cubit.state.lastError, isNot(contains('secret-boom')));
+      expect(cubit.state.syncing, isFalse);
+    },
+  );
 }
 
 /// AdawyLog test sink  captures entries instead of dart:developer log.

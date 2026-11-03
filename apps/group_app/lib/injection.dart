@@ -170,8 +170,7 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
       transport: sl<NotificationsTransport>(),
       cache: sl<NotificationsCache>(),
       resolveToken: sl<ChatAuthBoundary>().accessToken,
-      resolveUid: () async =>
-          (await sl<ChatAuthBoundary>().identity())?.userId,
+      resolveUid: () async => (await sl<ChatAuthBoundary>().identity())?.userId,
     ),
   );
   sl.registerLazySingleton(
@@ -184,8 +183,7 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
     () => NotificationsCubit(
       repository: sl<NotificationsRepository>(),
       realtime: sl<NotificationsRealtimeService>(),
-      resolveUid: () async =>
-          (await sl<ChatAuthBoundary>().identity())?.userId,
+      resolveUid: () async => (await sl<ChatAuthBoundary>().identity())?.userId,
       resolveToken: sl<ChatAuthBoundary>().accessToken,
     ),
   );

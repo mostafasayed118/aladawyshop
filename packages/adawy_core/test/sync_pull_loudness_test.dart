@@ -87,19 +87,22 @@ void main() {
       expect(page.records, isEmpty);
     });
 
-    test('a valid string body decodes OFF the main isolate (compute)', () async {
-      final transport = _transport('[{"a":1},{"b":2}]');
-      final page = await transport.fetchPage(
-        scope: 's',
-        since: 0,
-        limit: 10,
-        offset: 0,
-      );
-      expect(page.records, [
-        {'a': 1},
-        {'b': 2},
-      ]);
-    });
+    test(
+      'a valid string body decodes OFF the main isolate (compute)',
+      () async {
+        final transport = _transport('[{"a":1},{"b":2}]');
+        final page = await transport.fetchPage(
+          scope: 's',
+          since: 0,
+          limit: 10,
+          offset: 0,
+        );
+        expect(page.records, [
+          {'a': 1},
+          {'b': 2},
+        ]);
+      },
+    );
 
     test('an undecodable string body stays expected-a-list loud', () async {
       final transport = _transport('not json at all{');

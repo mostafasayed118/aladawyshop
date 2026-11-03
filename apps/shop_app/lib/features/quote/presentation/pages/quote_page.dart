@@ -270,9 +270,11 @@ class _QuotePageState extends State<QuotePage> {
               code: l.product.code,
               name: str.productName(l.product.nameAr, l.product.nameEn),
               qty: l.qty,
-              unitPrice: (l.tier ?? (strategy is WholesaleStrategy
-                          ? QuoteTier.wholesale
-                          : QuoteTier.retail)) ==
+              unitPrice:
+                  (l.tier ??
+                          (strategy is WholesaleStrategy
+                              ? QuoteTier.wholesale
+                              : QuoteTier.retail)) ==
                       QuoteTier.wholesale
                   ? WholesaleStrategy().price(l.product)
                   : RetailStrategy().price(l.product),
@@ -536,9 +538,7 @@ class _QuotePageState extends State<QuotePage> {
                 icon: Icons.request_quote_outlined,
               );
             }
-            final strategy = wholesale
-                ? WholesaleStrategy()
-                : RetailStrategy();
+            final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
             // 2026-10-06 device fix: with the on-screen keyboard up the body
             // shrinks to ~433px on a 360dp phone, where the coupon/delivery/
             // totals footer no longer fits under the list  the Column overflowed
@@ -758,7 +758,6 @@ class _QuotePageState extends State<QuotePage> {
       ),
     );
   }
-
 }
 
 // SHOP-W4B3: identity helpers (SHOP_IDENTITY=true only)
@@ -818,10 +817,9 @@ List<({String key, String label})>? _identityOptions(String? raw, bool isAr) {
 /// behavior byte-identical).
 bool quoteLinesMixed(CartState cart, PriceStrategy strategy) {
   if (cart.lines.isEmpty) return false;
-  QuoteTier resolve(CartLine l) => l.tier ??
-      (strategy is WholesaleStrategy
-          ? QuoteTier.wholesale
-          : QuoteTier.retail);
+  QuoteTier resolve(CartLine l) =>
+      l.tier ??
+      (strategy is WholesaleStrategy ? QuoteTier.wholesale : QuoteTier.retail);
   final first = resolve(cart.lines.first);
   return cart.lines.any((l) => resolve(l) != first);
 }

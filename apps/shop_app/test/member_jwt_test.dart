@@ -18,18 +18,21 @@ void main() {
     expect(await seam(supabase: true, token: jwt).memberJwt(), jwt);
   });
 
-  test('G5: signed-out (no session) → null without touching the token', () async {
-    var tokenReads = 0;
-    final s = ShopAuthUid(
-      hasSupabaseSession: () async => false,
-      token: () async {
-        tokenReads++;
-        return 'whatever';
-      },
-    );
-    expect(await s.memberJwt(), isNull);
-    expect(tokenReads, 0);
-  });
+  test(
+    'G5: signed-out (no session) → null without touching the token',
+    () async {
+      var tokenReads = 0;
+      final s = ShopAuthUid(
+        hasSupabaseSession: () async => false,
+        token: () async {
+          tokenReads++;
+          return 'whatever';
+        },
+      );
+      expect(await s.memberJwt(), isNull);
+      expect(tokenReads, 0);
+    },
+  );
 
   test('G5: demo-gated session → null (ownerless-quote posture)', () async {
     expect(

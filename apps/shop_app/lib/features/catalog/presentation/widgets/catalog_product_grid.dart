@@ -57,37 +57,42 @@ class _ProductGrid extends StatelessWidget {
                   .crossAxisCount;
           return SliverGrid(
             gridDelegate: delegate,
-            delegate: SliverChildBuilderDelegate((ctx, idx) {
-              // P-5: idx never reaches past the shown prefix (childCount
-              // below)  the full list is read in place, zero re-allocation.
-              final p = products[idx];
-              // 6.6: stagger capped at 10  uncapped (idx*40ms) held the last
-              // card ~2s on 53 rows for no benefit.
-              return ProductCard(
-                    product: p,
-                    strategy: strategy,
-                    wholesaleTier: wholesaleTier,
-                    query: query,
-                    identityStartRule: shopIdentity && idx % columns == 0,
-                    onTap: () => ctx.push('/home/product/${p.code}'),
-                    // FIX-WAVE E-1: add() lands qty 1 — below every item's
-                    // B2B floor, so the line blocked the quote submit. The
-                    // card floors at minQty (the scan-session precedent,
-                    // scan_page _onCode / reorder's clamp).
-                    // E4-PERLINE: the browsed tier stamps the line
-                    // CONCRETELY at add time (B3) — the grid's [wholesaleTier]
-                    // IS the global tier (the page passes s.wholesale).
-                    onAdd: () => ctx.read<CartCubit>().addQty(
-                      p,
-                      p.minQty,
-                      tier: wholesaleTier
-                          ? QuoteTier.wholesale
-                          : QuoteTier.retail,
-                    ),
-                  )
-                  .animate(delay: (idx.clamp(0, 10) * 40).ms)
-                  .fadeIn(duration: 300.ms);
-            }, childCount: products.length < shownCount ? products.length : shownCount),
+            delegate: SliverChildBuilderDelegate(
+              (ctx, idx) {
+                // P-5: idx never reaches past the shown prefix (childCount
+                // below)  the full list is read in place, zero re-allocation.
+                final p = products[idx];
+                // 6.6: stagger capped at 10  uncapped (idx*40ms) held the last
+                // card ~2s on 53 rows for no benefit.
+                return ProductCard(
+                      product: p,
+                      strategy: strategy,
+                      wholesaleTier: wholesaleTier,
+                      query: query,
+                      identityStartRule: shopIdentity && idx % columns == 0,
+                      onTap: () => ctx.push('/home/product/${p.code}'),
+                      // FIX-WAVE E-1: add() lands qty 1 — below every item's
+                      // B2B floor, so the line blocked the quote submit. The
+                      // card floors at minQty (the scan-session precedent,
+                      // scan_page _onCode / reorder's clamp).
+                      // E4-PERLINE: the browsed tier stamps the line
+                      // CONCRETELY at add time (B3) — the grid's [wholesaleTier]
+                      // IS the global tier (the page passes s.wholesale).
+                      onAdd: () => ctx.read<CartCubit>().addQty(
+                        p,
+                        p.minQty,
+                        tier: wholesaleTier
+                            ? QuoteTier.wholesale
+                            : QuoteTier.retail,
+                      ),
+                    )
+                    .animate(delay: (idx.clamp(0, 10) * 40).ms)
+                    .fadeIn(duration: 300.ms);
+              },
+              childCount: products.length < shownCount
+                  ? products.length
+                  : shownCount,
+            ),
           );
         },
       ),

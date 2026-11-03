@@ -103,7 +103,9 @@ void main() {
     expect(cart.state.lines, hasLength(1));
     expect(cart.state.lines.single.product.code, '229');
     expect(cart.state.lines.single.qty, 24);
-    expect(find.text(str.scanAdded('بكرة لاصق كريستال ١٥٠ متر', 24)),
-        findsOneWidget);
+    expect(
+      find.text(str.scanAdded('بكرة لاصق كريستال ١٥٠ متر', 24)),
+      findsOneWidget,
+    );
   });
 }

@@ -8,7 +8,7 @@ import 'package:shop_app/data/database/seed.dart';
 import 'package:shop_app/data/repositories/quote_pull_applier.dart';
 import 'package:shop_app/data/repositories/repositories.dart';
 
-/// Q-FIX-22: server-sourced values go through type guards, not hard casts 
+/// Q-FIX-22: server-sourced values go through type guards, not hard casts
 /// ONE malformed cell must degrade to the field default, never kill the
 /// whole pull page (a cast throw inside apply fails the page WITHOUT
 /// advancing the cursor  the whole pull dies on replay). Well-formed

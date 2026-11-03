@@ -61,7 +61,9 @@ const Map<String, String> websiteUnitKeyByArabicUnit = {
 /// SyncSchemaDb` (core's narrow sync contract  see its doc for why plain
 /// `extends SyncDb` is impossible). The sync table implementations are
 /// core's own (`$SyncOutboxTable(this)`), so DDL stays single-sourced.
-@DriftDatabase(tables: [Products, Quotes, QuoteItems, CartDraft, QuoteDraft, Notifications])
+@DriftDatabase(
+  tables: [Products, Quotes, QuoteItems, CartDraft, QuoteDraft, Notifications],
+)
 class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
   AppDatabase(super.executor);
 
@@ -92,25 +94,25 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
   ///      stable non-text tint key. Backfilled from the seeded Arabic names
   ///      via the single [productCategoryCodeByName] map (shared with the
   ///      fresh-install seed); unknown names stay NULL.
-/// v13 (audit 2026-10-05): NO schema change  three additive composite
-///      pull indexes (company+serverId on products/quotes,
-///      company+createdAt on quotes) for the batched pull lookups.
-/// v14 (NOTIF N-DATA): additive `notifications` cache table (mirror of
-///      public.notifications) + its (user_id, created_at) index  pure
-///      addition, no rewrites.
-/// v15 (W3-DATA): additive nullable `products.options_json`  the website
-///      product options (colour/size/scent, price-independent) as JSON
-///      TEXT (mirrors notifications.payload encoding). Pure addition, no
-///      backfill (pre-existing rows stay NULL).
-/// v16 (E4-PERLINE): additive nullable `quote_items.tier` +
-///      `cart_draft.tier`  the line's resolved tier snapshot ('retail'|
-///      'wholesale', mirrors server 20261012090000). Pure addition, no
-///      backfill (legacy rows stay NULL = inferred).
-/// v17 (QUOTES-TIER): additive nullable `quotes.tier`  the quote-level
-///      tier mirror of server `quotes.tier` (TIER-BRIDGE 2026-10-07). Pure
-///      addition, no backfill (NULL = legacy/both-totals row  inferred).
-@override
-int get schemaVersion => 17;
+  /// v13 (audit 2026-10-05): NO schema change  three additive composite
+  ///      pull indexes (company+serverId on products/quotes,
+  ///      company+createdAt on quotes) for the batched pull lookups.
+  /// v14 (NOTIF N-DATA): additive `notifications` cache table (mirror of
+  ///      public.notifications) + its (user_id, created_at) index  pure
+  ///      addition, no rewrites.
+  /// v15 (W3-DATA): additive nullable `products.options_json`  the website
+  ///      product options (colour/size/scent, price-independent) as JSON
+  ///      TEXT (mirrors notifications.payload encoding). Pure addition, no
+  ///      backfill (pre-existing rows stay NULL).
+  /// v16 (E4-PERLINE): additive nullable `quote_items.tier` +
+  ///      `cart_draft.tier`  the line's resolved tier snapshot ('retail'|
+  ///      'wholesale', mirrors server 20261012090000). Pure addition, no
+  ///      backfill (legacy rows stay NULL = inferred).
+  /// v17 (QUOTES-TIER): additive nullable `quotes.tier`  the quote-level
+  ///      tier mirror of server `quotes.tier` (TIER-BRIDGE 2026-10-07). Pure
+  ///      addition, no backfill (NULL = legacy/both-totals row  inferred).
+  @override
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

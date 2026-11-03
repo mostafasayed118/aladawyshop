@@ -23,7 +23,9 @@ void main() {
     ),
   );
 
-  testWidgets('read state: outline icon, no badge, no live region', (tester) async {
+  testWidgets('read state: outline icon, no badge, no live region', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       host(
         AdawyNotificationsBell(
@@ -91,7 +93,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('liveRegion=false keeps the tree free of live regions', (tester) async {
+  testWidgets('liveRegion=false keeps the tree free of live regions', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
       host(

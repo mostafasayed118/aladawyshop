@@ -73,14 +73,18 @@ class ShopShell extends StatelessWidget {
               // with the same icons and red badges (handoff README §8).
               ? _IdentityShellBar(
                   currentIndex: shell.currentIndex,
-                  onTap: (i) =>
-                      shell.goBranch(i, initialLocation: i == shell.currentIndex),
+                  onTap: (i) => shell.goBranch(
+                    i,
+                    initialLocation: i == shell.currentIndex,
+                  ),
                   destinations: destinations,
                 )
               : AdawyBottomNav(
                   currentIndex: shell.currentIndex,
-                  onTap: (i) =>
-                      shell.goBranch(i, initialLocation: i == shell.currentIndex),
+                  onTap: (i) => shell.goBranch(
+                    i,
+                    initialLocation: i == shell.currentIndex,
+                  ),
                   destinations: destinations,
                 );
         },
@@ -196,7 +200,9 @@ class _IdentityShellBar extends StatelessWidget {
   ) {
     final c = ShopSurface.of(context);
     final icon = Icon(
-      active ? (destination.selectedIcon ?? destination.icon) : destination.icon,
+      active
+          ? (destination.selectedIcon ?? destination.icon)
+          : destination.icon,
       size: ShopSize.iconHeader,
       color: active ? c.ink : c.inkMuted,
     );

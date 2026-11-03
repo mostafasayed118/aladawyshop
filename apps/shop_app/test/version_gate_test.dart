@@ -121,50 +121,68 @@ void main() {
     });
 
     test('absent row (empty list) -> null (gate INACTIVE)', () async {
-      final row = await transportFor(StubAdapter(200, '[]'))
-          .fetchShopMinVersion();
+      final row = await transportFor(
+        StubAdapter(200, '[]'),
+      ).fetchShopMinVersion();
       expect(row, isNull);
     });
 
-    test('non-200 (404 pre-apply table, 401, 500) -> null, never throws',
-        () async {
-      for (final status in [404, 401, 500]) {
-        final row = await transportFor(
-          StubAdapter(status, '{"code":"PGRST205","message":"missing table"}'),
-        ).fetchShopMinVersion();
-        expect(row, isNull, reason: 'HTTP $status');
-      }
-    });
+    test(
+      'non-200 (404 pre-apply table, 401, 500) -> null, never throws',
+      () async {
+        for (final status in [404, 401, 500]) {
+          final row = await transportFor(
+            StubAdapter(
+              status,
+              '{"code":"PGRST205","message":"missing table"}',
+            ),
+          ).fetchShopMinVersion();
+          expect(row, isNull, reason: 'HTTP $status');
+        }
+      },
+    );
 
-    test('malformed bodies (non-list, non-map row, bad fields) -> null',
-        () async {
-      final t = transportFor(StubAdapter(200, '{"x":1}'));
-      expect(await t.fetchShopMinVersion(), isNull);
-      expect(
-        await transportFor(
-          StubAdapter(200, jsonEncode(['not-a-map'])),
-        ).fetchShopMinVersion(),
-        isNull,
-      );
-      expect(
-        await transportFor(
-          StubAdapter(200, jsonEncode([{'min_version': 5, 'hard': true}])),
-        ).fetchShopMinVersion(),
-        isNull,
-      );
-      expect(
-        await transportFor(
-          StubAdapter(200, jsonEncode([{'min_version': '', 'hard': true}])),
-        ).fetchShopMinVersion(),
-        isNull,
-      );
-      expect(
-        await transportFor(
-          StubAdapter(200, 'not-json-at-all'),
-        ).fetchShopMinVersion(),
-        isNull,
-      );
-    });
+    test(
+      'malformed bodies (non-list, non-map row, bad fields) -> null',
+      () async {
+        final t = transportFor(StubAdapter(200, '{"x":1}'));
+        expect(await t.fetchShopMinVersion(), isNull);
+        expect(
+          await transportFor(
+            StubAdapter(200, jsonEncode(['not-a-map'])),
+          ).fetchShopMinVersion(),
+          isNull,
+        );
+        expect(
+          await transportFor(
+            StubAdapter(
+              200,
+              jsonEncode([
+                {'min_version': 5, 'hard': true},
+              ]),
+            ),
+          ).fetchShopMinVersion(),
+          isNull,
+        );
+        expect(
+          await transportFor(
+            StubAdapter(
+              200,
+              jsonEncode([
+                {'min_version': '', 'hard': true},
+              ]),
+            ),
+          ).fetchShopMinVersion(),
+          isNull,
+        );
+        expect(
+          await transportFor(
+            StubAdapter(200, 'not-json-at-all'),
+          ).fetchShopMinVersion(),
+          isNull,
+        );
+      },
+    );
 
     test('connection failure -> null (fail-open)', () async {
       final dio = Dio();
@@ -177,12 +195,13 @@ void main() {
       expect(await t.fetchShopMinVersion(), isNull);
     });
 
-    test('timeout 8s: the configured total cap -> null (fail-open)',
-        () async {
+    test('timeout 8s: the configured total cap -> null (fail-open)', () async {
       final dio = Dio();
       dio.httpClientAdapter = StubAdapter(
         200,
-        jsonEncode([{'min_version': '9.9.9', 'hard': true}]),
+        jsonEncode([
+          {'min_version': '9.9.9', 'hard': true},
+        ]),
         const Duration(milliseconds: 400),
       );
       final t = DioMinVersionTransport(
@@ -247,67 +266,77 @@ void main() {
       gate2.dispose();
     });
 
-    test('unparsable local version reads as 0.0.0 -> outdated (disclosed)',
-        () async {
-      final t = FakeMinVersionTransport()
-        ..row = (minVersion: '0.0.1', hard: false);
-      final gate = gateFor(t, local: 'not-a-version');
-      await gate.load();
-      expect(gate.state.value, VersionGateState.soft);
-      gate.dispose();
-    });
+    test(
+      'unparsable local version reads as 0.0.0 -> outdated (disclosed)',
+      () async {
+        final t = FakeMinVersionTransport()
+          ..row = (minVersion: '0.0.1', hard: false);
+        final gate = gateFor(t, local: 'not-a-version');
+        await gate.load();
+        expect(gate.state.value, VersionGateState.soft);
+        gate.dispose();
+      },
+    );
 
-    test('load() is single-shot: once per app start, remounts are no-ops',
-        () async {
-      final t = FakeMinVersionTransport()
-        ..row = (minVersion: '1.1.0', hard: false);
-      final gate = gateFor(t);
-      await gate.load();
-      await gate.load();
-      await gate.load();
-      expect(t.calls, 1);
-      gate.dispose();
-    });
+    test(
+      'load() is single-shot: once per app start, remounts are no-ops',
+      () async {
+        final t = FakeMinVersionTransport()
+          ..row = (minVersion: '1.1.0', hard: false);
+        final gate = gateFor(t);
+        await gate.load();
+        await gate.load();
+        await gate.load();
+        expect(t.calls, 1);
+        gate.dispose();
+      },
+    );
 
-    test('off-Android: hard row does NOT emit (suppressed off Android)',
-        () async {
-      final t = FakeMinVersionTransport()
-        ..row = (minVersion: '1.1.0', hard: true);
-      final gate = VersionGate(
-        transport: t,
-        launcher: FakeUpdateLauncher(),
-        isAndroid: false,
-      );
-      await gate.load();
-      expect(gate.state.value, VersionGateState.idle);
-      gate.dispose();
-    });
+    test(
+      'off-Android: hard row does NOT emit (suppressed off Android)',
+      () async {
+        final t = FakeMinVersionTransport()
+          ..row = (minVersion: '1.1.0', hard: true);
+        final gate = VersionGate(
+          transport: t,
+          launcher: FakeUpdateLauncher(),
+          isAndroid: false,
+        );
+        await gate.load();
+        expect(gate.state.value, VersionGateState.idle);
+        gate.dispose();
+      },
+    );
 
-    test('dismissSoft: soft -> idle; hard NEVER dismisses; idle untouched',
-        () async {
-      final soft = FakeMinVersionTransport()
-        ..row = (minVersion: '1.1.0', hard: false);
-      final gate = gateFor(soft);
-      await gate.load();
-      expect(gate.state.value, VersionGateState.soft);
-      gate.dismissSoft();
-      expect(gate.state.value, VersionGateState.idle);
-      gate.dismissSoft(); // no-op from idle
-      expect(gate.state.value, VersionGateState.idle);
-      gate.dispose();
+    test(
+      'dismissSoft: soft -> idle; hard NEVER dismisses; idle untouched',
+      () async {
+        final soft = FakeMinVersionTransport()
+          ..row = (minVersion: '1.1.0', hard: false);
+        final gate = gateFor(soft);
+        await gate.load();
+        expect(gate.state.value, VersionGateState.soft);
+        gate.dismissSoft();
+        expect(gate.state.value, VersionGateState.idle);
+        gate.dismissSoft(); // no-op from idle
+        expect(gate.state.value, VersionGateState.idle);
+        gate.dispose();
 
-      final hard = FakeMinVersionTransport()
-        ..row = (minVersion: '1.1.0', hard: true);
-      final gate2 = gateFor(hard);
-      await gate2.load();
-      gate2.dismissSoft();
-      expect(gate2.state.value, VersionGateState.hard,
-          reason: 'the hard sheet is non-dismissible');
-      gate2.dispose();
-    });
+        final hard = FakeMinVersionTransport()
+          ..row = (minVersion: '1.1.0', hard: true);
+        final gate2 = gateFor(hard);
+        await gate2.load();
+        gate2.dismissSoft();
+        expect(
+          gate2.state.value,
+          VersionGateState.hard,
+          reason: 'the hard sheet is non-dismissible',
+        );
+        gate2.dispose();
+      },
+    );
 
-    test('openStore delegates to the injected launcher (fake; no channel)',
-        () {
+    test('openStore delegates to the injected launcher (fake; no channel)', () {
       final launcher = FakeUpdateLauncher();
       final gate = VersionGate(
         transport: FakeMinVersionTransport(),

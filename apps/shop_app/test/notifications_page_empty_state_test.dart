@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:adawy_core/adawy_core.dart';
 import 'package:adawy_l10n/adawy_l10n.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +10,6 @@ import 'package:shop_app/data/database/app_database.dart';
 import 'package:shop_app/features/notifications/data/notifications_cache.dart';
 import 'package:shop_app/features/notifications/data/notifications_realtime_service.dart';
 import 'package:shop_app/features/notifications/data/notifications_repository.dart';
-import 'package:shop_app/features/notifications/data/notifications_transport.dart';
 import 'package:shop_app/features/notifications/presentation/cubit/notifications_cubit.dart';
 
 import 'notifications_test_support.dart'
@@ -104,20 +104,12 @@ void main() {
     expect(transport.fetchCalls, 1); // the initState load()
 
     transport.fetchGate.complete();
-    for (
-      var i = 0;
-      i < 40 && transport.fetchCalls < 1;
-      i++
-    ) {
+    for (var i = 0; i < 40 && transport.fetchCalls < 1; i++) {
       await t.pump(const Duration(milliseconds: 10));
     }
 
     await t.drag(find.byType(Scrollable).first, const Offset(0, 300));
-    for (
-      var i = 0;
-      i < 40 && transport.fetchCalls < 2;
-      i++
-    ) {
+    for (var i = 0; i < 40 && transport.fetchCalls < 2; i++) {
       await t.pump(const Duration(milliseconds: 20));
     }
     expect(transport.fetchCalls, 2); // the pull rode refresh()

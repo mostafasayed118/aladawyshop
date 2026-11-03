@@ -116,8 +116,7 @@ SyncCubit silentSyncCubit(AppDatabase db, CompanyConfig company) {
     push: SyncEngine(outbox: outbox, transport: FakePushTransport()),
     pull: PullEngine(outbox: outbox, transport: FakePullTransport()),
     quotesPull: PullEngine(outbox: outbox, transport: FakePullTransport()),
-    quotesApply: (records) =>
-        applyQuoteRecords(db, company, outbox, records),
+    quotesApply: (records) => applyQuoteRecords(db, company, outbox, records),
     outbox: outbox,
     connectivity: ManualConnectivity(),
     productsApply: (records) => applyProductRecords(db, company, records),

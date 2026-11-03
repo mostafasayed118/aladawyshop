@@ -60,7 +60,8 @@ void main() {
           builder: (_, _) => MultiBlocProvider(
             providers: [
               BlocProvider(
-                create: (_) => CatalogCubit(repo: sl<ProductRepository>())..load(),
+                create: (_) =>
+                    CatalogCubit(repo: sl<ProductRepository>())..load(),
               ),
               // NOTIF N-UI harness patch: the history bell's provider.
               BlocProvider.value(value: silentCubit(db)),

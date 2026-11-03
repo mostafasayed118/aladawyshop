@@ -37,8 +37,8 @@ void main() {
   /// The pricing asserts need the two strategies to DISAGREE on this row
   /// (a true dual-priced item: wholesale strictly below retail).
   Product dualPriced() => shelf.firstWhere(
-        (p) => p.wholesalePrice != null && p.wholesalePrice! < p.retailPrice,
-      );
+    (p) => p.wholesalePrice != null && p.wholesalePrice! < p.retailPrice,
+  );
 
   /// HYGIENE-F2: poll instead of a fixed wait  a slow machine slows the
   /// test, it never silently passes (deadline-bounded, cart_draft precedent).
@@ -72,33 +72,34 @@ void main() {
       await cart.close();
     });
 
-    test('a stamped line survives a global flip (stamp never repriced)',
-        () async {
-      final cart = CartCubit(drafts: DriftCartDraftStore(db));
-      // Stamped under the wholesale global...
-      cart.add(dualPriced(), tier: QuoteTier.wholesale);
-      // ...the global flips to retail (a NEW line stamps the new tier)...
-      final other = byCode(
-        shelf.firstWhere((p) => p.code != dualPriced().code).code,
-      );
-      cart.add(other, tier: QuoteTier.retail);
-      // ...and the FIRST line keeps its own stamp + ITS pricing: the passed
-      // (global retail) strategy must NOT reprice a wholesale-stamped line.
-      final stamped = cart.state.lines.first;
-      expect(stamped.tier, QuoteTier.wholesale);
-      expect(
-        stamped.total(RetailStrategy()),
-        WholesaleStrategy().price(dualPriced()) * stamped.qty,
-      );
-      // setQty / setNote keep the tier too (note-precedent).
-      cart.setQty(dualPriced().code, 5);
-      cart.setNote(dualPriced().code, 'hello');
-      expect(cart.state.lines.first.tier, QuoteTier.wholesale);
-      await cart.close();
-    });
+    test(
+      'a stamped line survives a global flip (stamp never repriced)',
+      () async {
+        final cart = CartCubit(drafts: DriftCartDraftStore(db));
+        // Stamped under the wholesale global...
+        cart.add(dualPriced(), tier: QuoteTier.wholesale);
+        // ...the global flips to retail (a NEW line stamps the new tier)...
+        final other = byCode(
+          shelf.firstWhere((p) => p.code != dualPriced().code).code,
+        );
+        cart.add(other, tier: QuoteTier.retail);
+        // ...and the FIRST line keeps its own stamp + ITS pricing: the passed
+        // (global retail) strategy must NOT reprice a wholesale-stamped line.
+        final stamped = cart.state.lines.first;
+        expect(stamped.tier, QuoteTier.wholesale);
+        expect(
+          stamped.total(RetailStrategy()),
+          WholesaleStrategy().price(dualPriced()) * stamped.qty,
+        );
+        // setQty / setNote keep the tier too (note-precedent).
+        cart.setQty(dualPriced().code, 5);
+        cart.setNote(dualPriced().code, 'hello');
+        expect(cart.state.lines.first.tier, QuoteTier.wholesale);
+        await cart.close();
+      },
+    );
 
-    test('setTier flips exactly ONE line; unknown code is a no-op',
-        () async {
+    test('setTier flips exactly ONE line; unknown code is a no-op', () async {
       final cart = CartCubit(drafts: DriftCartDraftStore(db));
       cart.add(dualPriced(), tier: QuoteTier.retail);
       final other = byCode(
@@ -115,18 +116,14 @@ void main() {
   });
 
   group('E4-PERLINE: the draft tier round-trip', () {
-    test('stamp saves as its wire string and restores as the enum',
-        () async {
+    test('stamp saves as its wire string and restores as the enum', () async {
       final store = DriftCartDraftStore(db);
       final cart1 = CartCubit(
         drafts: store,
         saveDebounce: const Duration(milliseconds: 10),
       );
       cart1.add(dualPriced(), tier: QuoteTier.wholesale);
-      final persisted = await pollFor(
-        store.load,
-        (rows) => rows.isNotEmpty,
-      );
+      final persisted = await pollFor(store.load, (rows) => rows.isNotEmpty);
       expect(persisted.single.tier, 'wholesale'); // the wire/DB token
       await cart1.close();
 
@@ -141,23 +138,25 @@ void main() {
       await cart2.close();
     });
 
-    test('restore: unknown or NULL tier falls back to unstamped (null)',
-        () async {
-      final store = DriftCartDraftStore(db);
-      final other = byCode(
-        shelf.firstWhere((p) => p.code != dualPriced().code).code,
-      );
-      await store.replaceAll([
-        (code: dualPriced().code, qty: 1, note: null, tier: 'bogus'),
-        (code: other.code, qty: 1, note: null, tier: null),
-      ]);
-      final cart = CartCubit(drafts: store, products: products);
-      expect(await cart.restore(), 2);
-      // Both lines restore UNSTAMPED  pricing follows the strategy (the
-      // legacy behavior), never a made-up tier from a malformed string.
-      expect(cart.state.lines.first.tier, isNull);
-      expect(cart.state.lines.last.tier, isNull);
-      await cart.close();
-    });
+    test(
+      'restore: unknown or NULL tier falls back to unstamped (null)',
+      () async {
+        final store = DriftCartDraftStore(db);
+        final other = byCode(
+          shelf.firstWhere((p) => p.code != dualPriced().code).code,
+        );
+        await store.replaceAll([
+          (code: dualPriced().code, qty: 1, note: null, tier: 'bogus'),
+          (code: other.code, qty: 1, note: null, tier: null),
+        ]);
+        final cart = CartCubit(drafts: store, products: products);
+        expect(await cart.restore(), 2);
+        // Both lines restore UNSTAMPED  pricing follows the strategy (the
+        // legacy behavior), never a made-up tier from a malformed string.
+        expect(cart.state.lines.first.tier, isNull);
+        expect(cart.state.lines.last.tier, isNull);
+        await cart.close();
+      },
+    );
   });
 }

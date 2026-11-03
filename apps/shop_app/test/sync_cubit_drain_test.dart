@@ -86,10 +86,8 @@ void main() {
         payloadJson: '{}',
       );
     }
-    pushT.onPush = (row) => const PushFailure(
-      message: 'HTTP 503',
-      retryable: true,
-    );
+    pushT.onPush = (row) =>
+        const PushFailure(message: 'HTTP 503', retryable: true);
 
     await cubit.syncNow();
 

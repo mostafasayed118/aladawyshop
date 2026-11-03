@@ -35,11 +35,14 @@ melos bootstrap
 ```powershell
 melos run analyze   # must end: No issues found!
 melos run test      # all package + app tests green
+melos run format    # dart format --set-exit-if-changed (CI gate since 2026-11-03)
+melos run check:sql # protected-RPC invariants (migrations touching them)
 ```
 
-Current test ledger: shop 637 / group 218 / pack 190 / core 203 / ui 122 /
-auth 92 / print 95 / l10n 4 = 1561 (fresh 2026-10-17: full `melos run test`
-exit 0 after the audit-remediation changes; +3 bounded-read tests).
+Current test ledger: shop 639 / group 225 / pack 190 / core 202 / ui 122 /
+auth 92 / print 95 / l10n 4 = 1569 (fresh 2026-11-03: full `melos run test`
+exit 0 after the audit-remediation wave; adawy_core −1 = the dead
+`DeviceInfoService` test removed with its production surface).
 
 ## DEMO-MODE INVARIANT (production/release gate)
 

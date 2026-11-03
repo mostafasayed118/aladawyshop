@@ -163,10 +163,7 @@ class _AdawyOnboardingPageState extends State<AdawyOnboardingPage> {
                               curve: Curves.easeOutCubic,
                             ),
                   const Spacer(),
-                  TextButton(
-                    onPressed: widget.onDone,
-                    child: Text(str.skip),
-                  ),
+                  TextButton(onPressed: widget.onDone, child: Text(str.skip)),
                 ],
               ),
             ),
@@ -253,9 +250,9 @@ class _AdawyOnboardingPageState extends State<AdawyOnboardingPage> {
                             reduced
                                 ? body
                                 : body.animate().fadeIn(
-                                      delay: 120.ms,
-                                      curve: Curves.easeOutCubic,
-                                    ),
+                                    delay: 120.ms,
+                                    curve: Curves.easeOutCubic,
+                                  ),
                           ],
                         ),
                       );

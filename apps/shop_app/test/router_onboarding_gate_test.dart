@@ -38,62 +38,62 @@ void main() {
     await sl.reset();
   });
 
-  testWidgets('armed cold entry is held at /onboarding; onDone disarms + writes', (
-    tester,
-  ) async {
-    // A real cubit at its boot seed (restoring: true)  the armed branch
-    // returns BEFORE gateRedirect reads any state, and restore() is never
-    // driven, so the gate's post-disarm decision stays the restoring hold.
-    final auth = AuthCubit(
-      AuthRepository(SecureStorageService(), const AuthConfig(
-        demoEmail: '',
-        demoPassword: '',
-        demoOtp: '',
-      )),
-      SecureStorageService(),
-    );
-    final router = buildShopRouter(auth, onboardingPending: true);
-
-    await tester.pumpWidget(
-      // BlocProvider.value (NOT create): app.dart provides the SAME cubit
-      // above MaterialApp (LoginPage.initState reads it); .value never closes
-      // it on unmount  the documented close-order deadlock lesson.
-      BlocProvider<AuthCubit>.value(
-        value: auth,
-        child: MaterialApp.router(
-          routerConfig: router,
-          locale: const Locale('en'),
-          supportedLocales: const [Locale('ar'), Locale('en')],
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
+  testWidgets(
+    'armed cold entry is held at /onboarding; onDone disarms + writes',
+    (tester) async {
+      // A real cubit at its boot seed (restoring: true)  the armed branch
+      // returns BEFORE gateRedirect reads any state, and restore() is never
+      // driven, so the gate's post-disarm decision stays the restoring hold.
+      final auth = AuthCubit(
+        AuthRepository(
+          SecureStorageService(),
+          const AuthConfig(demoEmail: '', demoPassword: '', demoOtp: ''),
         ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 20));
-    await tester.pump(const Duration(milliseconds: 20));
+        SecureStorageService(),
+      );
+      final router = buildShopRouter(auth, onboardingPending: true);
 
-    // Armed: the boot entry is held at /onboarding.
-    expect(find.byType(AdawyOnboardingPage), findsOneWidget);
+      await tester.pumpWidget(
+        // BlocProvider.value (NOT create): app.dart provides the SAME cubit
+        // above MaterialApp (LoginPage.initState reads it); .value never closes
+        // it on unmount  the documented close-order deadlock lesson.
+        BlocProvider<AuthCubit>.value(
+          value: auth,
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('en'),
+            supportedLocales: const [Locale('ar'), Locale('en')],
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.pump(const Duration(milliseconds: 20));
 
-    // Skip -> onDone: write the seen-version, disarm, go('/login').
-    await tester.tap(find.text(const AppStrings('en').skip));
-    await tester.pump(const Duration(milliseconds: 20));
-    await tester.pump(const Duration(milliseconds: 20));
+      // Armed: the boot entry is held at /onboarding.
+      expect(find.byType(AdawyOnboardingPage), findsOneWidget);
 
-    // Disarm proof: /login renders and STAYS (an armed redirect would
-    // bounce straight back to /onboarding; the restoring hold keeps /login).
-    expect(find.byType(AdawyOnboardingPage), findsNothing);
-    expect(find.byType(LoginPage), findsOneWidget);
+      // Skip -> onDone: write the seen-version, disarm, go('/login').
+      await tester.tap(find.text(const AppStrings('en').skip));
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.pump(const Duration(milliseconds: 20));
 
-    // The write landed (the boot predicate reads null -> pending before it).
-    final seen = await const SharedPrefsOnboardingVersionStore().read();
-    expect(seen, kOnboardingVersion);
+      // Disarm proof: /login renders and STAYS (an armed redirect would
+      // bounce straight back to /onboarding; the restoring hold keeps /login).
+      expect(find.byType(AdawyOnboardingPage), findsNothing);
+      expect(find.byType(LoginPage), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(AdawyOnboardingPage), findsNothing);
-    expect(find.byType(LoginPage), findsOneWidget);
-  });
+      // The write landed (the boot predicate reads null -> pending before it).
+      final seen = await const SharedPrefsOnboardingVersionStore().read();
+      expect(seen, kOnboardingVersion);
+
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(AdawyOnboardingPage), findsNothing);
+      expect(find.byType(LoginPage), findsOneWidget);
+    },
+  );
 }

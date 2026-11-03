@@ -177,25 +177,19 @@ extension GroupStrings on AppStrings {
   // frozen by the approved brief.
   List<(String, String)> get onboardingSlides => isAr
       ? const [
-          (
-            'منظومة Adawy',
-            'براند وتغليف وطباعة وماركتنج في مكان واحد.',
-          ),
-          (
-            'شات الفريق',
-            'كلم فريق أي شركة وتابع المهام من موبايلك.',
-          ),
-          (
-            'كل الشركات معاك',
-            'شركات عاملة كتيرة  منظومة واحدة بتتحرك كواحد.',
-          ),
+          ('منظومة Adawy', 'براند وتغليف وطباعة وماركتنج في مكان واحد.'),
+          ('شات الفريق', 'كلم فريق أي شركة وتابع المهام من موبايلك.'),
+          ('كل الشركات معاك', 'شركات عاملة كتيرة  منظومة واحدة بتتحرك كواحد.'),
         ]
       : const [
           (
             'The Adawy ecosystem',
             'Brand, packaging, print, marketing  one place.',
           ),
-          ('Team chat', "Reach any company's team and follow tasks from your phone."),
+          (
+            'Team chat',
+            "Reach any company's team and follow tasks from your phone.",
+          ),
           (
             'Every company with you',
             'Many working companies  one ecosystem moving as one.',

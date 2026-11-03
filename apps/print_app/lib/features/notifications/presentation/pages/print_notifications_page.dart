@@ -53,10 +53,11 @@ class _PrintNotificationsPageState extends State<PrintNotificationsPage> {
             builder: (context, state) {
               if (state.unreadCount <= 0) return const SizedBox.shrink();
               return TextButton(
-                onPressed: () => context.read<PrintNotificationsCubit>().markRead([
-                  for (final n in state.rows)
-                    if (n.readAt == null) n.id,
-                ]),
+                onPressed: () =>
+                    context.read<PrintNotificationsCubit>().markRead([
+                      for (final n in state.rows)
+                        if (n.readAt == null) n.id,
+                    ]),
                 child: Text(str.printMarkAllRead),
               );
             },

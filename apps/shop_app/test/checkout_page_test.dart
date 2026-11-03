@@ -151,35 +151,34 @@ void main() {
   FilledButton cta(WidgetTester t) =>
       t.widget<FilledButton>(find.byType(FilledButton));
 
-  testWidgets(
-    'validation gates the CTA; a typed-short name shows its error',
-    (t) async {
-      final cart = seededCart();
-      final catalog = CatalogCubit(repo: products)..load();
-      final sync = buildSync();
-      await t.pumpWidget(harness(t, cart: cart, catalog: catalog, sync: sync));
-      await t.pumpAndSettle();
+  testWidgets('validation gates the CTA; a typed-short name shows its error', (
+    t,
+  ) async {
+    final cart = seededCart();
+    final catalog = CatalogCubit(repo: products)..load();
+    final sync = buildSync();
+    await t.pumpWidget(harness(t, cart: cart, catalog: catalog, sync: sync));
+    await t.pumpAndSettle();
 
-      // Nothing typed  the CTA is the quiet signal (disabled, no errors).
-      expect(cta(t).onPressed, isNull);
-      expect(find.text(str.checkoutNameLength), findsNothing);
+    // Nothing typed  the CTA is the quiet signal (disabled, no errors).
+    expect(cta(t).onPressed, isNull);
+    expect(find.text(str.checkoutNameLength), findsNothing);
 
-      // A 1-char name is invalid-at-once: inline error + CTA stays disabled.
-      await t.enterText(find.byType(TextField).at(0), 'م');
-      await t.pumpAndSettle();
-      expect(find.text(str.checkoutNameLength), findsOneWidget);
-      expect(cta(t).onPressed, isNull);
+    // A 1-char name is invalid-at-once: inline error + CTA stays disabled.
+    await t.enterText(find.byType(TextField).at(0), 'م');
+    await t.pumpAndSettle();
+    expect(find.text(str.checkoutNameLength), findsOneWidget);
+    expect(cta(t).onPressed, isNull);
 
-      // A valid form enables the CTA and clears the error.
-      await fillValidForm(t);
-      expect(cta(t).onPressed, isNotNull);
+    // A valid form enables the CTA and clears the error.
+    await fillValidForm(t);
+    expect(cta(t).onPressed, isNotNull);
 
-      await cart.close();
-      await catalog.close();
-      await sync.close();
-      await t.pump(const Duration(milliseconds: 200));
-    },
-  );
+    await cart.close();
+    await catalog.close();
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
+  });
 
   testWidgets('offline submit lands the queued snackbar, never thank-you', (
     t,
@@ -233,37 +232,36 @@ void main() {
     await t.pump(const Duration(milliseconds: 200));
   });
 
-  testWidgets(
-    'floor violation surfaces the typed message, cart retained',
-    (t) async {
-      // QA-2 UNFREEZE (2026-10-15, owner-ratified): stage the INVALID qty
-      // directly through the UNCLAMPED addQty seam (was setQty('229', 2) —
-      // setQty now clamps to the envelope). The banner assertions below
-      // stay byte-identical: that is the test's intent.
-      final cart = CartCubit(quotes: service)
-        ..add(byCode('229'))
-        ..addQty(byCode('229'), 1); // a raw held 2, below 229's 24 floor
-      final catalog = CatalogCubit(repo: products)..load();
-      final sync = buildSync();
-      await t.pumpWidget(harness(t, cart: cart, catalog: catalog, sync: sync));
-      await t.pumpAndSettle();
-      await fillValidForm(t);
+  testWidgets('floor violation surfaces the typed message, cart retained', (
+    t,
+  ) async {
+    // QA-2 UNFREEZE (2026-10-15, owner-ratified): stage the INVALID qty
+    // directly through the UNCLAMPED addQty seam (was setQty('229', 2) —
+    // setQty now clamps to the envelope). The banner assertions below
+    // stay byte-identical: that is the test's intent.
+    final cart = CartCubit(quotes: service)
+      ..add(byCode('229'))
+      ..addQty(byCode('229'), 1); // a raw held 2, below 229's 24 floor
+    final catalog = CatalogCubit(repo: products)..load();
+    final sync = buildSync();
+    await t.pumpWidget(harness(t, cart: cart, catalog: catalog, sync: sync));
+    await t.pumpAndSettle();
+    await fillValidForm(t);
 
-      await tapCta(t);
-      await t.pumpAndSettle();
+    await tapCta(t);
+    await t.pumpAndSettle();
 
-      // 229 seed: minQty 24, qtyMultiple 12  qty 2 violates both.
-      expect(find.text(str.quoteFloor('229', 24, 12)), findsOneWidget);
-      expect(cart.state.lines, hasLength(1)); // retained
-      expect(cta(t).onPressed, isNotNull); // spinner cleared, retryable
-      expect(find.text('THANKYOU-TARGET'), findsNothing);
+    // 229 seed: minQty 24, qtyMultiple 12  qty 2 violates both.
+    expect(find.text(str.quoteFloor('229', 24, 12)), findsOneWidget);
+    expect(cart.state.lines, hasLength(1)); // retained
+    expect(cta(t).onPressed, isNotNull); // spinner cleared, retryable
+    expect(find.text('THANKYOU-TARGET'), findsNothing);
 
-      await cart.close();
-      await catalog.close();
-      await sync.close();
-      await t.pump(const Duration(milliseconds: 200));
-    },
-  );
+    await cart.close();
+    await catalog.close();
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
+  });
 
   testWidgets('pop mid-submit: the parked chain resumes mounted-safe', (
     t,
@@ -373,11 +371,7 @@ class _FakeReviewPrompter implements ReviewPrompter {
 /// deterministic (the real service completes within a microtask).
 class _GatedOutbox extends OutboxService {
   final Completer<void> gate;
-  _GatedOutbox({
-    required super.db,
-    required super.company,
-    required this.gate,
-  });
+  _GatedOutbox({required super.db, required super.company, required this.gate});
 
   @override
   Future<int> pendingCount() async {

@@ -44,7 +44,11 @@ class PasskeysState extends Equatable {
     : this(status: PasskeysStatus.ready, passkeys: passkeys);
 
   const PasskeysState.withFailure(List<PasskeyInfo> passkeys)
-    : this(status: PasskeysStatus.ready, passkeys: passkeys, actionFailed: true);
+    : this(
+        status: PasskeysStatus.ready,
+        passkeys: passkeys,
+        actionFailed: true,
+      );
 
   const PasskeysState.error() : this(status: PasskeysStatus.error);
 

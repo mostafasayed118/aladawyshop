@@ -217,9 +217,9 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
       // (no new strings  l10n frozen); _syncOverride stays unset so the
       // badge keeps the outbox row's own truth.
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(appErrorMessage(e, stack: s))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(appErrorMessage(e, stack: s))));
       }
     } finally {
       // Q-FIX-7: `_retrying` ALWAYS resets  success, failure and the
@@ -265,9 +265,9 @@ class _QuoteReceiptPageState extends State<QuoteReceiptPage> {
       // zone error (no new strings  l10n frozen). The queued snackbar +
       // reload below stay success-only.
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(appErrorMessage(e, stack: s))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(appErrorMessage(e, stack: s))));
       }
       return;
     }
@@ -425,8 +425,12 @@ class _QuoteEditSheetState extends State<_QuoteEditSheet> {
         right: AppSpacing.xl,
         top: AppSpacing.xl,
         // SAFE-2 (SAFE-1 audit 2026-10-15): gesture-nav inset — see docs ledger.
-        bottom: math.max(MediaQuery.of(context).viewInsets.bottom,
-            MediaQuery.paddingOf(context).bottom) + AppSpacing.xl,
+        bottom:
+            math.max(
+              MediaQuery.of(context).viewInsets.bottom,
+              MediaQuery.paddingOf(context).bottom,
+            ) +
+            AppSpacing.xl,
       ),
       child: SingleChildScrollView(
         // UXD2 (SH-5): @2.0 + keyboard the 4-field sheet's static Column

@@ -43,12 +43,9 @@ const _delegates = [
 /// (`'METHOD /path'`) carries a queue of (status, body)  the LAST entry
 /// repeats, so the post-action list re-read can be scripted to change.
 class _ScriptedAdapter implements HttpClientAdapter {
-  final List<({
-    String method,
-    String url,
-    Map<String, Object?> headers,
-    Object? body,
-  })>
+  final List<
+    ({String method, String url, Map<String, Object?> headers, Object? body})
+  >
   requests = [];
   final Map<String, List<(int, Object?)>> routes;
 
@@ -73,9 +70,7 @@ class _ScriptedAdapter implements HttpClientAdapter {
     requests.add((
       method: options.method,
       url: options.uri.toString(),
-      headers: options.headers.map(
-        (k, v) => MapEntry(k.toLowerCase(), v),
-      ),
+      headers: options.headers.map((k, v) => MapEntry(k.toLowerCase(), v)),
       body: options.data,
     ));
     final (status, body) = _next('${options.method} ${options.uri.path}');
@@ -183,43 +178,39 @@ void main() {
     await db.close();
   });
 
-  Widget hub({
-    required ShopSessionReader sessionReader,
-    AuthCubit? cubit,
-  }) => MultiBlocProvider(
-    providers: [
-      // The AppBar bell + body SyncBanner harness patches (disclosed, same
-      // pattern as the frozen nav-shell suite).
-      BlocProvider.value(value: silentCubitWithOwnDb()),
-      BlocProvider.value(value: silentSyncCubit(db, supplies)),
-      if (cubit != null) BlocProvider.value(value: cubit),
-    ],
-    child: MaterialApp.router(
-      // AdawyAppBar's auto-back reads context.canPop()  a GoRouter
-      // ancestor is a hard requirement of the page (mirrors production).
-      routerConfig: GoRouter(
-        initialLocation: '/account',
-        routes: [
-          GoRoute(
-            path: '/account',
-            builder: (_, _) => AccountPage(sessionReader: sessionReader),
-          ),
-          GoRoute(
-            path: '/login',
-            builder: (_, _) => const Scaffold(body: Text('LOGIN-MARKER')),
-          ),
+  Widget hub({required ShopSessionReader sessionReader, AuthCubit? cubit}) =>
+      MultiBlocProvider(
+        providers: [
+          // The AppBar bell + body SyncBanner harness patches (disclosed, same
+          // pattern as the frozen nav-shell suite).
+          BlocProvider.value(value: silentCubitWithOwnDb()),
+          BlocProvider.value(value: silentSyncCubit(db, supplies)),
+          if (cubit != null) BlocProvider.value(value: cubit),
         ],
-      ),
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar'), Locale('en')],
-      localizationsDelegates: _delegates,
-    ),
-  );
+        child: MaterialApp.router(
+          // AdawyAppBar's auto-back reads context.canPop()  a GoRouter
+          // ancestor is a hard requirement of the page (mirrors production).
+          routerConfig: GoRouter(
+            initialLocation: '/account',
+            routes: [
+              GoRoute(
+                path: '/account',
+                builder: (_, _) => AccountPage(sessionReader: sessionReader),
+              ),
+              GoRoute(
+                path: '/login',
+                builder: (_, _) => const Scaffold(body: Text('LOGIN-MARKER')),
+              ),
+            ],
+          ),
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: _delegates,
+        ),
+      );
 
   Widget passkeysHost(AuthRepository repo) => MultiBlocProvider(
-    providers: [
-      BlocProvider(create: (_) => PasskeysCubit(repo: repo)..load()),
-    ],
+    providers: [BlocProvider(create: (_) => PasskeysCubit(repo: repo)..load())],
     child: MaterialApp.router(
       routerConfig: GoRouter(
         initialLocation: '/account/passkeys',
@@ -237,146 +228,154 @@ void main() {
   );
 
   group('AccountPage hub  identity header', () {
-    testWidgets(
-      'signed-in + repository: display_name titles, email line + '
-      'member-since render from GET /auth/v1/user',
-      (t) async {
-        final h = _Harness({
-          'GET /auth/v1/user': [(200, _userJson('worker@adawy.com'))],
-        });
-        await h.store.saveSupabaseSession(accessToken: 'jwt-hub', refreshToken: 'r');
-        sl.registerSingleton<AuthRepository>(h.repo);
-        await t.pumpWidget(
-          hub(
-            sessionReader: () async =>
-                (supabase: true, token: _jwtWithEmail('worker@adawy.com')),
-          ),
-        );
-        await pumpUntil(t, find.text('مصطفى'));
-        expect(find.text('worker@adawy.com'), findsOneWidget);
-        expect(find.textContaining(strTest('ar').memberSince), findsOneWidget);
-        // The profile truth rode the stored token.
-        expect(h.adapter.requests.single.headers['authorization'],
-            'Bearer jwt-hub');
-      },
-    );
+    testWidgets('signed-in + repository: display_name titles, email line + '
+        'member-since render from GET /auth/v1/user', (t) async {
+      final h = _Harness({
+        'GET /auth/v1/user': [(200, _userJson('worker@adawy.com'))],
+      });
+      await h.store.saveSupabaseSession(
+        accessToken: 'jwt-hub',
+        refreshToken: 'r',
+      );
+      sl.registerSingleton<AuthRepository>(h.repo);
+      await t.pumpWidget(
+        hub(
+          sessionReader: () async =>
+              (supabase: true, token: _jwtWithEmail('worker@adawy.com')),
+        ),
+      );
+      await pumpUntil(t, find.text('مصطفى'));
+      expect(find.text('worker@adawy.com'), findsOneWidget);
+      expect(find.textContaining(strTest('ar').memberSince), findsOneWidget);
+      // The profile truth rode the stored token.
+      expect(
+        h.adapter.requests.single.headers['authorization'],
+        'Bearer jwt-hub',
+      );
+    });
 
-    testWidgets(
-      'absent repository (degradation map): email-only identity, NO '
-      'passkey/management tiles, no crash',
-      (t) async {
-        // Nothing registered in sl  _tryRepo degrades to null.
-        await t.pumpWidget(
-          hub(
-            sessionReader: () async =>
-                (supabase: true, token: _jwtWithEmail('worker@adawy.com')),
-          ),
-        );
-        await t.pumpAndSettle();
-        expect(find.text('worker@adawy.com'), findsOneWidget);
-        expect(find.textContaining(strTest('ar').memberSince), findsNothing);
-        expect(find.text(strTest('ar').accountAddPasskey), findsNothing);
-        expect(find.text(strTest('ar').myPasskeys), findsNothing);
-        // REVIEW-FIX (F8): the repo-dependent tiles hide too  a repo-less
-        // composition renders neither instead of tiles that always fail.
-        expect(find.text(strTest('ar').editName), findsNothing);
-        expect(find.text(strTest('ar').changePassword), findsNothing);
-        // Sign-out stays VISIBLE (disclosed choice): it needs no repository
-        //  the local sign-out speaks to the app-level AuthCubit (a missing
-        // provider degrades to the page's silent no-op); the server revoke
-        // is best-effort inside the repository itself.
-        expect(find.text(strTest('ar').signOut), findsOneWidget);
-      },
-    );
+    testWidgets('absent repository (degradation map): email-only identity, NO '
+        'passkey/management tiles, no crash', (t) async {
+      // Nothing registered in sl  _tryRepo degrades to null.
+      await t.pumpWidget(
+        hub(
+          sessionReader: () async =>
+              (supabase: true, token: _jwtWithEmail('worker@adawy.com')),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('worker@adawy.com'), findsOneWidget);
+      expect(find.textContaining(strTest('ar').memberSince), findsNothing);
+      expect(find.text(strTest('ar').accountAddPasskey), findsNothing);
+      expect(find.text(strTest('ar').myPasskeys), findsNothing);
+      // REVIEW-FIX (F8): the repo-dependent tiles hide too  a repo-less
+      // composition renders neither instead of tiles that always fail.
+      expect(find.text(strTest('ar').editName), findsNothing);
+      expect(find.text(strTest('ar').changePassword), findsNothing);
+      // Sign-out stays VISIBLE (disclosed choice): it needs no repository
+      //  the local sign-out speaks to the app-level AuthCubit (a missing
+      // provider degrades to the page's silent no-op); the server revoke
+      // is best-effort inside the repository itself.
+      expect(find.text(strTest('ar').signOut), findsOneWidget);
+    });
   });
 
   group('AccountPage hub  sign-out flow', () {
-    testWidgets(
-      'confirm dialog renders title/body/cancel/action → confirm → '
-      'AuthCubit.logout reached → hub flips to the signed-out posture',
-      (t) async {
-        final h = _Harness({
-          'POST /auth/v1/logout': [(200, <String, Object?>{})],
-        });
-        await h.store.saveSupabaseSession(accessToken: 'jwt-hub', refreshToken: 'r');
-        sl.registerSingleton<AuthRepository>(h.repo);
-        final cubit = AuthCubit(h.repo, h.store);
-        await t.pumpWidget(
-          hub(
-            // The reader reads the REAL store so the post-logout re-read
-            // flips this mounted hub without navigation.
-            sessionReader: () async => (
-              supabase: h.store.kind == 'supabase',
-              token: h.store.storedToken,
-            ),
-            cubit: cubit,
+    testWidgets('confirm dialog renders title/body/cancel/action → confirm → '
+        'AuthCubit.logout reached → hub flips to the signed-out posture', (
+      t,
+    ) async {
+      final h = _Harness({
+        'POST /auth/v1/logout': [(200, <String, Object?>{})],
+      });
+      await h.store.saveSupabaseSession(
+        accessToken: 'jwt-hub',
+        refreshToken: 'r',
+      );
+      sl.registerSingleton<AuthRepository>(h.repo);
+      final cubit = AuthCubit(h.repo, h.store);
+      await t.pumpWidget(
+        hub(
+          // The reader reads the REAL store so the post-logout re-read
+          // flips this mounted hub without navigation.
+          sessionReader: () async => (
+            supabase: h.store.kind == 'supabase',
+            token: h.store.storedToken,
           ),
-        );
-        await t.pumpAndSettle();
+          cubit: cubit,
+        ),
+      );
+      await t.pumpAndSettle();
 
-        await t.tap(find.text(strTest('ar').signOut));
-        await t.pumpAndSettle();
-        expect(find.text(strTest('ar').signOutConfirmTitle), findsOneWidget);
-        expect(find.text(strTest('ar').signOutConfirmBody), findsOneWidget);
-        expect(find.text(strTest('ar').cancel), findsOneWidget);
-        expect(find.text(strTest('ar').signOutConfirmAction), findsOneWidget);
+      await t.tap(find.text(strTest('ar').signOut));
+      await t.pumpAndSettle();
+      expect(find.text(strTest('ar').signOutConfirmTitle), findsOneWidget);
+      expect(find.text(strTest('ar').signOutConfirmBody), findsOneWidget);
+      expect(find.text(strTest('ar').cancel), findsOneWidget);
+      expect(find.text(strTest('ar').signOutConfirmAction), findsOneWidget);
 
-        await t.tap(find.text(strTest('ar').signOutConfirmAction));
-        await t.pumpAndSettle();
-        // logout() reached: gate state reset + store cleared + THIS hub
-        // flipped to the login CTA. The fire-and-forget server revoke is
-        // covered (and its race disclosed) in the auth package's
-        // auth_account_repository_test.dart  not re-asserted here.
-        expect(cubit.state.status, AuthStatus.initial);
-        expect(h.store.storedToken, isNull);
-        expect(h.store.cleared, isTrue);
-        expect(find.text(strTest('ar').loginCta), findsOneWidget);
-        await cubit.close();
-      },
-    );
+      await t.tap(find.text(strTest('ar').signOutConfirmAction));
+      await t.pumpAndSettle();
+      // logout() reached: gate state reset + store cleared + THIS hub
+      // flipped to the login CTA. The fire-and-forget server revoke is
+      // covered (and its race disclosed) in the auth package's
+      // auth_account_repository_test.dart  not re-asserted here.
+      expect(cubit.state.status, AuthStatus.initial);
+      expect(h.store.storedToken, isNull);
+      expect(h.store.cleared, isTrue);
+      expect(find.text(strTest('ar').loginCta), findsOneWidget);
+      await cubit.close();
+    });
   });
 
   group('PasskeysPage  management surface', () {
-    testWidgets(
-      'ready list renders names + lastUsed/neverUsed lines',
-      (t) async {
-        final h = _Harness({
-          'GET /auth/v1/passkeys': [
-            (
-              200,
-              <Object?>[
-                _passkeyItem,
-                <String, Object?>{
-                  'id': 'pk-2',
-                  'friendly_name': 'backup',
-                  'created_at': '2026-02-03T04:05:06Z',
-                  'last_used_at': '2026-03-04T05:06:07Z',
-                },
-              ],
-            ),
-          ],
-        });
-        await h.store.saveSupabaseSession(accessToken: 'jwt-pk', refreshToken: 'r');
-        await t.pumpWidget(passkeysHost(h.repo));
-        await pumpUntil(t, find.text('لابتوب'));
-        expect(find.text('backup'), findsOneWidget);
-        expect(find.text(strTest('ar').passkeyNeverUsed), findsOneWidget);
-        expect(
-          find.textContaining(strTest('ar').passkeyLastUsed),
-          findsOneWidget,
-        );
-      },
-    );
+    testWidgets('ready list renders names + lastUsed/neverUsed lines', (
+      t,
+    ) async {
+      final h = _Harness({
+        'GET /auth/v1/passkeys': [
+          (
+            200,
+            <Object?>[
+              _passkeyItem,
+              <String, Object?>{
+                'id': 'pk-2',
+                'friendly_name': 'backup',
+                'created_at': '2026-02-03T04:05:06Z',
+                'last_used_at': '2026-03-04T05:06:07Z',
+              },
+            ],
+          ),
+        ],
+      });
+      await h.store.saveSupabaseSession(
+        accessToken: 'jwt-pk',
+        refreshToken: 'r',
+      );
+      await t.pumpWidget(passkeysHost(h.repo));
+      await pumpUntil(t, find.text('لابتوب'));
+      expect(find.text('backup'), findsOneWidget);
+      expect(find.text(strTest('ar').passkeyNeverUsed), findsOneWidget);
+      expect(
+        find.textContaining(strTest('ar').passkeyLastUsed),
+        findsOneWidget,
+      );
+    });
 
     testWidgets(
       'rename: dialog edits + saves → PATCH recorded with the trimmed name '
       '+ renamed snackbar',
       (t) async {
         final h = _Harness({
-          'GET /auth/v1/passkeys': [(200, <Object?>[_passkeyItem])],
+          'GET /auth/v1/passkeys': [
+            (200, <Object?>[_passkeyItem]),
+          ],
           'PATCH /auth/v1/passkeys/pk-1': [(200, <String, Object?>{})],
         });
-        await h.store.saveSupabaseSession(accessToken: 'jwt-pk', refreshToken: 'r');
+        await h.store.saveSupabaseSession(
+          accessToken: 'jwt-pk',
+          refreshToken: 'r',
+        );
         await t.pumpWidget(passkeysHost(h.repo));
         await pumpUntil(t, find.text('لابتوب'));
 
@@ -415,7 +414,10 @@ void main() {
           ],
           'DELETE /auth/v1/passkeys/pk-1': [(200, <String, Object?>{})],
         });
-        await h.store.saveSupabaseSession(accessToken: 'jwt-pk', refreshToken: 'r');
+        await h.store.saveSupabaseSession(
+          accessToken: 'jwt-pk',
+          refreshToken: 'r',
+        );
         await t.pumpWidget(passkeysHost(h.repo));
         await pumpUntil(t, find.text('لابتوب'));
 
@@ -472,7 +474,10 @@ void main() {
             ),
           ],
         });
-        await h.store.saveSupabaseSession(accessToken: 'jwt-pk', refreshToken: 'r');
+        await h.store.saveSupabaseSession(
+          accessToken: 'jwt-pk',
+          refreshToken: 'r',
+        );
         await t.pumpWidget(passkeysHost(h.repo));
         await pumpUntil(t, find.text('لابتوب'));
 
@@ -484,7 +489,10 @@ void main() {
           find.text(strTest('ar').passkeyDeleteConfirmTitle),
           findsOneWidget,
         );
-        expect(find.textContaining(strTest('ar').passkeyLastWarning), findsNothing);
+        expect(
+          find.textContaining(strTest('ar').passkeyLastWarning),
+          findsNothing,
+        );
       },
     );
 
@@ -492,7 +500,10 @@ void main() {
       final h = _Harness({
         'GET /auth/v1/passkeys': [(200, <Object?>[])],
       });
-      await h.store.saveSupabaseSession(accessToken: 'jwt-pk', refreshToken: 'r');
+      await h.store.saveSupabaseSession(
+        accessToken: 'jwt-pk',
+        refreshToken: 'r',
+      );
       await t.pumpWidget(passkeysHost(h.repo));
       await pumpUntil(t, find.text(strTest('ar').back));
       expect(find.text(strTest('ar').myPasskeys), findsWidgets);

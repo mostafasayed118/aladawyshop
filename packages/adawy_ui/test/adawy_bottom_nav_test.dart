@@ -50,17 +50,16 @@ void main() {
   /// [AnimatedContainer]/badge [Container]  matched by its exact
   /// decoration color (no colorScheme hardcoding: read at runtime).
   Finder containersWithColor(Color color) => find.byWidgetPredicate(
-        (widget) =>
-            widget is Container &&
-            widget.decoration is BoxDecoration &&
-            (widget.decoration! as BoxDecoration).color == color,
-      );
+    (widget) =>
+        widget is Container &&
+        widget.decoration is BoxDecoration &&
+        (widget.decoration! as BoxDecoration).color == color,
+  );
 
   ColorScheme schemeOf(WidgetTester tester) =>
       Theme.of(tester.element(find.byType(AdawyBottomNav))).colorScheme;
 
-  testWidgets(
-      'tapping a destination morphs the filled capsule onto it and '
+  testWidgets('tapping a destination morphs the filled capsule onto it and '
       'deactivates the old one', (tester) async {
     await pumpNav(tester, destinations: destinations, currentIndex: 0);
     final scheme = schemeOf(tester);
@@ -102,8 +101,9 @@ void main() {
     expect(find.text('Search'), findsOneWidget);
   });
 
-  testWidgets('badges render 3 and 99+ pills; a null badge renders nothing',
-      (tester) async {
+  testWidgets('badges render 3 and 99+ pills; a null badge renders nothing', (
+    tester,
+  ) async {
     final badgeDestinations = [
       const AdawyNavDestination(
         icon: Icons.home_outlined,
@@ -132,10 +132,7 @@ void main() {
     final unbadged = [
       destinations[0],
       destinations[1],
-      const AdawyNavDestination(
-        icon: Icons.person_outlined,
-        label: 'Profile',
-      ),
+      const AdawyNavDestination(icon: Icons.person_outlined, label: 'Profile'),
     ];
     final badged = [
       destinations[0],
@@ -157,41 +154,44 @@ void main() {
     expect(rectWithBadge, rectWithoutBadge);
   });
 
-  testWidgets('one tap fires exactly one selection haptic and reports the index',
-      (tester) async {
-    final hapticCalls = <(String, Object?)>[];
-    final tapped = <int>[];
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method.startsWith('HapticFeedback')) {
-        hapticCalls.add((call.method, call.arguments));
-      }
-      return null;
-    });
-    addTearDown(
-      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, null),
-    );
+  testWidgets(
+    'one tap fires exactly one selection haptic and reports the index',
+    (tester) async {
+      final hapticCalls = <(String, Object?)>[];
+      final tapped = <int>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+            if (call.method.startsWith('HapticFeedback')) {
+              hapticCalls.add((call.method, call.arguments));
+            }
+            return null;
+          });
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null),
+      );
 
-    await pumpNav(
-      tester,
-      destinations: destinations,
-      currentIndex: 0,
-      onTap: tapped.add,
-    );
+      await pumpNav(
+        tester,
+        destinations: destinations,
+        currentIndex: 0,
+        onTap: tapped.add,
+      );
 
-    await tester.tap(find.byIcon(Icons.search_outlined));
-    await tester.pump();
+      await tester.tap(find.byIcon(Icons.search_outlined));
+      await tester.pump();
 
-    // Exactly ONE selection click on the kit channel contract.
-    expect(hapticCalls, [
-      ('HapticFeedback.vibrate', 'HapticFeedbackType.selectionClick'),
-    ]);
-    expect(tapped, [1]);
-  });
+      // Exactly ONE selection click on the kit channel contract.
+      expect(hapticCalls, [
+        ('HapticFeedback.vibrate', 'HapticFeedbackType.selectionClick'),
+      ]);
+      expect(tapped, [1]);
+    },
+  );
 
-  testWidgets('rtl mirrors the destination order and the badge side',
-      (tester) async {
+  testWidgets('rtl mirrors the destination order and the badge side', (
+    tester,
+  ) async {
     final badgeDestinations = [
       const AdawyNavDestination(
         icon: Icons.home_outlined,
@@ -217,14 +217,12 @@ void main() {
     // The directional-end badge lands left of the icon in RTL.
     final pills = containersWithColor(scheme.error);
     expect(pills, findsOneWidget);
-    expect(
-      tester.getRect(pills).center.dx,
-      lessThan(homeRect.center.dx),
-    );
+    expect(tester.getRect(pills).center.dx, lessThan(homeRect.center.dx));
   });
 
-  testWidgets('every destination tap area is at least 48 logical px tall',
-      (tester) async {
+  testWidgets('every destination tap area is at least 48 logical px tall', (
+    tester,
+  ) async {
     await pumpNav(tester, destinations: destinations, currentIndex: 0);
 
     // The destination GestureDetector is the only opaque one (Tooltip's
@@ -245,8 +243,9 @@ void main() {
     }
   });
 
-  testWidgets('each destination exposes button/selected semantics + label',
-      (tester) async {
+  testWidgets('each destination exposes button/selected semantics + label', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     await pumpNav(tester, destinations: destinations, currentIndex: 0);
 

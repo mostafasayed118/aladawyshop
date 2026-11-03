@@ -60,9 +60,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     if (isClosed || !(_itemsFresh && _unreadFresh)) return;
     _itemsFresh = false;
     _unreadFresh = false;
-    emit(
-      state.copyWith(items: _pendingItems, unreadCount: _pendingUnread),
-    );
+    emit(state.copyWith(items: _pendingItems, unreadCount: _pendingUnread));
   }
 
   /// Boot load: the watches above already emitted whatever the cache holds;

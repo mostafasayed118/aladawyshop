@@ -7,6 +7,7 @@ import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
 part 'splash_lockup.dart';
 part 'splash_spec.dart';
+
 /// The Ink Pass splash as a BOOT OVERLAY (SHOP-SPLASH-B  no route, no
 /// navigation): the router boots straight to the real destination, which
 /// builds BENEATH this overlay while the pass plays. The overlay fades
@@ -97,10 +98,12 @@ class _SplashOverlayState extends State<SplashOverlay>
   // SPLASH-LAG: pre-derived 1→0 opacity tracks  FadeTransition reads these
   // directly, so no per-frame `1 - x` math in builders and no Opacity-widget
   // saveLayer churn. Derived animations need no dispose.
-  late final Animation<double> _exitFade =
-      _exit.drive(Tween<double>(begin: 1, end: 0));
-  late final Animation<double> _markLineOpacity =
-      _markLineFade.drive(Tween<double>(begin: 1, end: 0));
+  late final Animation<double> _exitFade = _exit.drive(
+    Tween<double>(begin: 1, end: 0),
+  );
+  late final Animation<double> _markLineOpacity = _markLineFade.drive(
+    Tween<double>(begin: 1, end: 0),
+  );
 
   bool _reduced = false;
   bool _started = false;

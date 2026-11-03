@@ -54,9 +54,7 @@ class PrintNotificationsCubit extends Cubit<PrintNotificationsState> {
       // Offline / malformed body: keep whatever rows the last successful
       // fetch left (shop's cache-keeps-rows posture, stateless edition)
       // and surface the failure status.
-      emit(
-        state.copyWith(status: PrintNotificationsStatus.failure),
-      );
+      emit(state.copyWith(status: PrintNotificationsStatus.failure));
     }
   }
 

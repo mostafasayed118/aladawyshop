@@ -49,11 +49,7 @@ class _SplashLockup extends StatelessWidget {
         ),
         const SizedBox(height: _markWordGap),
         _WordmarkStack(
-          rule: _UnderlineRule(
-            key: splashRuleKey,
-            scale: ruleScale,
-            rtl: rtl,
-          ),
+          rule: _UnderlineRule(key: splashRuleKey, scale: ruleScale, rtl: rtl),
         ),
       ],
     );
@@ -181,11 +177,7 @@ class _WipeClipper extends CustomClipper<Rect> {
 }
 
 class _UnderlineRule extends StatelessWidget {
-  const _UnderlineRule({
-    super.key,
-    required this.scale,
-    required this.rtl,
-  });
+  const _UnderlineRule({super.key, required this.scale, required this.rtl});
 
   final Animation<double> scale;
   final bool rtl;

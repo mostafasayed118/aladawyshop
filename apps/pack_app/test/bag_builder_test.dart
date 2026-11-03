@@ -107,7 +107,10 @@ void main() {
       addTearDown(cubit.close);
       cubit.goTo(8);
       cubit.updateSpec(
-        cubit.state.spec.copyWith(email: 'a@b.com', phone: '01012345678'), // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
+        cubit.state.spec.copyWith(
+          email: 'a@b.com',
+          phone: '01012345678',
+        ), // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
       );
       await cubit.submit();
       expect(cubit.state.submittedRef, 'PK-T-1');
@@ -127,7 +130,10 @@ void main() {
       addTearDown(cubit.close);
       cubit.goTo(8);
       cubit.updateSpec(
-        cubit.state.spec.copyWith(email: 'a@b.com', phone: '01012345678'), // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
+        cubit.state.spec.copyWith(
+          email: 'a@b.com',
+          phone: '01012345678',
+        ), // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
       );
       await cubit.submit();
       expect(cubit.state.failure, isNotNull);
@@ -210,7 +216,10 @@ void main() {
       );
       await tester.enterText(contactFields.at(0), 'ahmed@test.com');
       await tester.pump(const Duration(milliseconds: 100));
-      await tester.enterText(contactFields.at(1), '01012345678'); // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
+      await tester.enterText(
+        contactFields.at(1),
+        '01012345678',
+      ); // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
       await tester.pump(const Duration(milliseconds: 100));
     }
 

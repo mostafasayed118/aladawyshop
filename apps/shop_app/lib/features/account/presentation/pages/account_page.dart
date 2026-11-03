@@ -143,9 +143,7 @@ class _AccountPageState extends State<AccountPage> {
   Future<GoTrueUser?> _fetchAccount() {
     final call = _tryRepo((repo) => repo.getUserAccount());
     if (call == null) return Future.value();
-    return call.then(
-      (r) => r.fold<GoTrueUser?>((_) => null, (user) => user),
-    );
+    return call.then((r) => r.fold<GoTrueUser?>((_) => null, (user) => user));
   }
 
   /// PASSKEY-AUTH support probe  the same expression the cubit reads, on
@@ -181,9 +179,7 @@ class _AccountPageState extends State<AccountPage> {
     if (call == null) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(str.authError(AuthErrorCode.passkeyFailed)),
-        ),
+        SnackBar(content: Text(str.authError(AuthErrorCode.passkeyFailed))),
       );
       return;
     }
@@ -194,9 +190,7 @@ class _AccountPageState extends State<AccountPage> {
         if (f.code == AuthErrorCode.passkeyCancelled) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              str.authError(f.code ?? AuthErrorCode.passkeyFailed),
-            ),
+            content: Text(str.authError(f.code ?? AuthErrorCode.passkeyFailed)),
           ),
         );
       },
@@ -288,9 +282,7 @@ class _AccountPageState extends State<AccountPage> {
           backgroundColor: Theme.of(context).colorScheme.surface,
           content: Text(
             context.str.deleteAccountSuccess,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
           ),
         ),
       );

@@ -38,11 +38,7 @@ void main() {
         );
   }
 
-  Future<void> insertItem(
-    String quoteId,
-    String productId,
-    int qty,
-  ) => db
+  Future<void> insertItem(String quoteId, String productId, int qty) => db
       .into(db.quoteItems)
       .insert(
         QuoteItemsCompanion.insert(
@@ -69,10 +65,7 @@ void main() {
     quotesRepo = QuoteRepository(db: db, company: supplies);
     itemsRepo = QuoteItemRepository(db: db, company: supplies);
     shelf = {
-      for (final p in await ProductRepository(
-        db: db,
-        company: supplies,
-      ).all())
+      for (final p in await ProductRepository(db: db, company: supplies).all())
         p.id: p,
     };
   });
@@ -104,10 +97,7 @@ void main() {
     await insertItem(q3, p136.id, 500);
     // Active but 40 days old  outside the 30-day window.
     final q4 = 'q-old';
-    await insertQuote(
-      q4,
-      createdAt: now.subtract(const Duration(days: 40)),
-    );
+    await insertQuote(q4, createdAt: now.subtract(const Duration(days: 40)));
     await insertItem(q4, p229.id, 900);
 
     final oldResult = await oldLoad();
@@ -118,9 +108,7 @@ void main() {
 
     // Identical ranking: product, totalQty, order (incl. the tiebreak).
     expect(
-      [
-        for (final e in newResult) (e.product.id, e.totalQty),
-      ],
+      [for (final e in newResult) (e.product.id, e.totalQty)],
       [for (final e in oldResult) (e.product.id, e.totalQty)],
     );
     // Guard the guard: the fixture really exercised the filters  the
@@ -129,27 +117,30 @@ void main() {
     expect(newResult.first.totalQty, 30);
   });
 
-  test('parity: tied totals keep the first-seen item order in BOTH paths', () async {
-    final p229 = shelf.values.firstWhere((p) => p.code == '229');
-    final p136 = shelf.values.firstWhere((p) => p.code == '136');
-    final now = DateTime.now();
-    final q1 = 'q-tie-1';
-    await insertQuote(q1, createdAt: now.subtract(const Duration(hours: 2)));
-    await insertItem(q1, p229.id, 5);
-    await insertItem(q1, p136.id, 5);
+  test(
+    'parity: tied totals keep the first-seen item order in BOTH paths',
+    () async {
+      final p229 = shelf.values.firstWhere((p) => p.code == '229');
+      final p136 = shelf.values.firstWhere((p) => p.code == '136');
+      final now = DateTime.now();
+      final q1 = 'q-tie-1';
+      await insertQuote(q1, createdAt: now.subtract(const Duration(hours: 2)));
+      await insertItem(q1, p229.id, 5);
+      await insertItem(q1, p136.id, 5);
 
-    final oldResult = await oldLoad();
-    final newResult = await MostOrderedQuery(
-      quotes: quotesRepo,
-      items: itemsRepo,
-    ).load(shelf: shelf);
+      final oldResult = await oldLoad();
+      final newResult = await MostOrderedQuery(
+        quotes: quotesRepo,
+        items: itemsRepo,
+      ).load(shelf: shelf);
 
-    expect(
-      [for (final e in newResult) e.product.id],
-      [for (final e in oldResult) e.product.id],
-    );
-    expect(newResult.first.product.id, p229.id); // first-seen tiebreak
-  });
+      expect(
+        [for (final e in newResult) e.product.id],
+        [for (final e in oldResult) e.product.id],
+      );
+      expect(newResult.first.product.id, p229.id); // first-seen tiebreak
+    },
+  );
 
   test('parity: empty history → both paths return nothing', () async {
     final oldResult = await oldLoad();

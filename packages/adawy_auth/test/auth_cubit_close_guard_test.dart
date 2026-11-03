@@ -50,26 +50,30 @@ class _GatedPasskeys extends PasskeyAuthenticator {
   @override
   Future<PasskeyAssertionResult> authenticate(
     SupabasePasskeyOptions options,
-  ) async => const PasskeyAssertionResult(credential: <String, Object?>{
-    'id': 'cred-1',
-    'rawId': 'cred-1',
-    'type': 'public-key',
-    'response': <String, Object?>{
-      'clientDataJSON': 'cdj',
-      'authenticatorData': 'ad',
-      'signature': 'sig',
+  ) async => const PasskeyAssertionResult(
+    credential: <String, Object?>{
+      'id': 'cred-1',
+      'rawId': 'cred-1',
+      'type': 'public-key',
+      'response': <String, Object?>{
+        'clientDataJSON': 'cdj',
+        'authenticatorData': 'ad',
+        'signature': 'sig',
+      },
     },
-  });
+  );
 
   @override
   Future<PasskeyRegistrationResult> register(
     SupabasePasskeyOptions options,
-  ) async => const PasskeyRegistrationResult(credential: <String, Object?>{
-    'id': 'cred-1',
-    'rawId': 'cred-1',
-    'type': 'public-key',
-    'response': <String, Object?>{'clientDataJSON': 'cdj'},
-  });
+  ) async => const PasskeyRegistrationResult(
+    credential: <String, Object?>{
+      'id': 'cred-1',
+      'rawId': 'cred-1',
+      'type': 'public-key',
+      'response': <String, Object?>{'clientDataJSON': 'cdj'},
+    },
+  );
 }
 
 (AuthCubit, _GatedBackend, _GatedPasskeys) makeGatedCubit() {
@@ -85,31 +89,34 @@ class _GatedPasskeys extends PasskeyAuthenticator {
 }
 
 void main() {
-  test('E9: signInWithPasskey closed mid-ceremony completes silently', () async {
-    final (cubit, backend, _) = makeGatedCubit();
-    var emittedAfterClose = 0;
-    final sub = cubit.stream.listen((_) => emittedAfterClose++);
+  test(
+    'E9: signInWithPasskey closed mid-ceremony completes silently',
+    () async {
+      final (cubit, backend, _) = makeGatedCubit();
+      var emittedAfterClose = 0;
+      final sub = cubit.stream.listen((_) => emittedAfterClose++);
 
-    final flight = cubit.signInWithPasskey();
-    // Let the ceremony reach the gated verify.
-    await Future<void>.delayed(Duration.zero);
-    await cubit.close();
-    final terminalCount = emittedAfterClose;
-    backend.verifyGate.complete(
-      const SupabaseSession(
-        accessToken: 'late-access',
-        refreshToken: 'late-refresh',
-        userId: 'user-1',
-        email: 'passkey@adawy.test',
-        expiresIn: 3600,
-      ),
-    );
-    // Must complete normally (pre-fix: StateError from emit-after-close).
-    await flight;
-    await Future<void>.delayed(Duration.zero);
-    await sub.cancel();
-    expect(emittedAfterClose, terminalCount);
-  });
+      final flight = cubit.signInWithPasskey();
+      // Let the ceremony reach the gated verify.
+      await Future<void>.delayed(Duration.zero);
+      await cubit.close();
+      final terminalCount = emittedAfterClose;
+      backend.verifyGate.complete(
+        const SupabaseSession(
+          accessToken: 'late-access',
+          refreshToken: 'late-refresh',
+          userId: 'user-1',
+          email: 'passkey@adawy.test',
+          expiresIn: 3600,
+        ),
+      );
+      // Must complete normally (pre-fix: StateError from emit-after-close).
+      await flight;
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+      expect(emittedAfterClose, terminalCount);
+    },
+  );
 
   test('E9: checkPasskeySupport closed mid-probe completes silently', () async {
     final (cubit, _, passkeys) = makeGatedCubit();

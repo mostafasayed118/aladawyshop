@@ -83,19 +83,36 @@ class AboutPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      str.aboutServeTitle,
-                      style: type.headline,
-                    ),
+                    Text(str.aboutServeTitle, style: type.headline),
                     const SizedBox(height: AppSpacing.xl),
-                    _serveItem(context, type, 1, str.aboutServe1Title,
-                        str.aboutServe1Body),
-                    _serveItem(context, type, 2, str.aboutServe2Title,
-                        str.aboutServe2Body),
-                    _serveItem(context, type, 3, str.aboutServe3Title,
-                        str.aboutServe3Body),
-                    _serveItem(context, type, 4, str.aboutServe4Title,
-                        str.aboutServe4Body),
+                    _serveItem(
+                      context,
+                      type,
+                      1,
+                      str.aboutServe1Title,
+                      str.aboutServe1Body,
+                    ),
+                    _serveItem(
+                      context,
+                      type,
+                      2,
+                      str.aboutServe2Title,
+                      str.aboutServe2Body,
+                    ),
+                    _serveItem(
+                      context,
+                      type,
+                      3,
+                      str.aboutServe3Title,
+                      str.aboutServe3Body,
+                    ),
+                    _serveItem(
+                      context,
+                      type,
+                      4,
+                      str.aboutServe4Title,
+                      str.aboutServe4Body,
+                    ),
                   ],
                 ),
               ),
@@ -292,9 +309,13 @@ class AboutPage extends StatelessWidget {
         }
         return Column(
           children: [
-            Row(children: [cell(_photoCodes[0]), vHair(), cell(_photoCodes[1])]),
+            Row(
+              children: [cell(_photoCodes[0]), vHair(), cell(_photoCodes[1])],
+            ),
             hHair(),
-            Row(children: [cell(_photoCodes[2]), vHair(), cell(_photoCodes[3])]),
+            Row(
+              children: [cell(_photoCodes[2]), vHair(), cell(_photoCodes[3])],
+            ),
           ],
         );
       },

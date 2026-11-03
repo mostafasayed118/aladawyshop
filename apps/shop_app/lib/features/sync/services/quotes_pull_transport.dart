@@ -95,7 +95,7 @@ class DioQuotesPullTransport implements PullTransport {
       }
       final records = <Map<String, dynamic>>[];
       for (final row in data) {
-        // S-FIX-8: malformed entries must be LOUD, never cursor-skipped 
+        // S-FIX-8: malformed entries must be LOUD, never cursor-skipped
         // a non-object row, or one without the id/updated_at cursor keys,
         // can never be applied or cursor-tracked; silently advancing past
         // it is permanent loss. Throwing = no cursor advance = the engine

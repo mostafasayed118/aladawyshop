@@ -92,22 +92,19 @@ void main() {
     );
     expect(gaps, findsNWidgets(2));
     for (final element in gaps.evaluate()) {
-      expect(
-        (element.widget as SizedBox).height,
-        12.0,
-      );
+      expect((element.widget as SizedBox).height, 12.0);
     }
   });
 
   testWidgets('AdawySummaryRows renders emptyText in onSurfaceVariant when '
       'there are no rows', (tester) async {
     await tester.pumpWidget(
-      host(
-        const AdawySummaryRows(rows: [], emptyText: 'Nothing picked yet'),
-      ),
+      host(const AdawySummaryRows(rows: [], emptyText: 'Nothing picked yet')),
     );
-    expect(tester.widget<Text>(find.text('Nothing picked yet')).style,
-        tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant));
+    expect(
+      tester.widget<Text>(find.text('Nothing picked yet')).style,
+      tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+    );
     expect(
       find.descendant(
         of: find.byType(AdawySummaryRows),
@@ -127,14 +124,12 @@ void main() {
     final titleRect = tester.getRect(find.text('Summary'));
     expect(titleRect.left, 24.0);
     expect(titleRect.top, 0.0);
-    expect(
-      tester.getTopLeft(find.text('Body')).dy - titleRect.bottom,
-      16.0,
-    );
+    expect(tester.getTopLeft(find.text('Body')).dy - titleRect.bottom, 16.0);
   });
 
-  testWidgets('AdawySummarySheet caps at 75% of the viewport height',
-      (tester) async {
+  testWidgets('AdawySummarySheet caps at 75% of the viewport height', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

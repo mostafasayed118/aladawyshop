@@ -22,10 +22,7 @@ const _testConfig = AuthConfig(
 );
 
 AuthCubit makeLinksCubit() {
-  final repo = AuthRepository(
-    SecureStorageService(),
-    _testConfig,
-  );
+  final repo = AuthRepository(SecureStorageService(), _testConfig);
   return AuthCubit(repo, SecureStorageService());
 }
 
@@ -56,33 +53,34 @@ Future<void> pumpLogin(
 void main() {
   final str = AppStrings('ar');
 
-  testWidgets('non-null callbacks: both links render and tapping invokes them', (
-    t,
-  ) async {
-    var forgotTaps = 0;
-    var signUpTaps = 0;
-    await pumpLogin(
-      t,
-      onForgotPassword: () => forgotTaps++,
-      onSignUp: () => signUpTaps++,
-    );
-    await t.pumpAndSettle();
+  testWidgets(
+    'non-null callbacks: both links render and tapping invokes them',
+    (t) async {
+      var forgotTaps = 0;
+      var signUpTaps = 0;
+      await pumpLogin(
+        t,
+        onForgotPassword: () => forgotTaps++,
+        onSignUp: () => signUpTaps++,
+      );
+      await t.pumpAndSettle();
 
-    expect(find.text(str.forgotPassword), findsOneWidget);
-    expect(find.text(str.groupAuthCreateAccountCta), findsOneWidget);
+      expect(find.text(str.forgotPassword), findsOneWidget);
+      expect(find.text(str.groupAuthCreateAccountCta), findsOneWidget);
 
-    await t.tap(find.text(str.forgotPassword));
-    await t.pump();
-    expect(forgotTaps, 1);
-    expect(signUpTaps, 0);
+      await t.tap(find.text(str.forgotPassword));
+      await t.pump();
+      expect(forgotTaps, 1);
+      expect(signUpTaps, 0);
 
-    await t.tap(find.text(str.groupAuthCreateAccountCta));
-    await t.pump();
-    expect(signUpTaps, 1);
-    for (var i = 0; i < 10; i++) {
-      await t.pump(const Duration(milliseconds: 20));
-    }
-  });
+      await t.tap(find.text(str.groupAuthCreateAccountCta));
+      await t.pump();
+      expect(signUpTaps, 1);
+      for (var i = 0; i < 10; i++) {
+        await t.pump(const Duration(milliseconds: 20));
+      }
+    },
+  );
 
   testWidgets('null callbacks (default contract): the links are ABSENT', (
     t,

@@ -20,11 +20,7 @@ class SyncBootstrap extends StatefulWidget {
   /// zone error. The fallback + belt are byte-identical.
   final void Function()? onInitialSynced;
 
-  const SyncBootstrap({
-    super.key,
-    required this.child,
-    this.onInitialSynced,
-  });
+  const SyncBootstrap({super.key, required this.child, this.onInitialSynced});
 
   @override
   State<SyncBootstrap> createState() => _SyncBootstrapState();
@@ -43,22 +39,25 @@ class _SyncBootstrapState extends State<SyncBootstrap> {
       // seed at provider creation, so without this the app-open pull
       // would update rows the UI never re-reads. (Trigger 2 lives in
       // the cubit constructor  offline→online re-runs initialSync.)
-      sync.initialSync().then((_) {
-        // UNFREEZE-1 hook: observes trigger-1 completion even when the
-        // reload below throws (S-FIX-2 scenario); a hook throw joins the
-        // same belt, so zone-safety is preserved either way.
-        if (mounted) widget.onInitialSynced?.call();
-        if (mounted) context.read<CatalogCubit>().load();
-      }).catchError((Object e, StackTrace s) {
-        // S-FIX-2: fire-and-forget must never become an unhandled zone
-        // error  belt-and-braces behind lastError (initialSync handles
-        // its known failure paths internally; this catches any escape,
-        // including a throw in the reload callback itself).
-        AdawyLog.error(
-          'code=sync.bootstrap_initial_failed err=${e.runtimeType}',
-          context: 'sync.bootstrap',
-        );
-      });
+      sync
+          .initialSync()
+          .then((_) {
+            // UNFREEZE-1 hook: observes trigger-1 completion even when the
+            // reload below throws (S-FIX-2 scenario); a hook throw joins the
+            // same belt, so zone-safety is preserved either way.
+            if (mounted) widget.onInitialSynced?.call();
+            if (mounted) context.read<CatalogCubit>().load();
+          })
+          .catchError((Object e, StackTrace s) {
+            // S-FIX-2: fire-and-forget must never become an unhandled zone
+            // error  belt-and-braces behind lastError (initialSync handles
+            // its known failure paths internally; this catches any escape,
+            // including a throw in the reload callback itself).
+            AdawyLog.error(
+              'code=sync.bootstrap_initial_failed err=${e.runtimeType}',
+              context: 'sync.bootstrap',
+            );
+          });
     }
   }
 

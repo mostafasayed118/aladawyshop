@@ -113,37 +113,34 @@ Future<SupabaseAuthException> _thrown(Future<Object?> Function() run) async {
 
 void main() {
   group('passkeyAuthenticationOptions', () {
-    test(
-      'parses challenge_id + options (rpId carried, nested maps json-ready) '
-      'and rides the apikey header ONLY',
-      () async {
-        final (adapter, client) = _client(
-          status: 200,
-          body: <String, Object?>{
-            'challenge_id': 'challenge-1',
-            'options': _creationOptions,
-          },
-        );
-        final options = await client.passkeyAuthenticationOptions();
-        expect(options.challengeId, 'challenge-1');
-        expect(options.options['rpId'], 'aladawyshop.com');
-        // _jsonReadyMap contract: the platform-authenticator factories
-        // hard-cast nested `rp`/`user` to Map<String, dynamic>  a custom
-        // transport must not be able to break that.
-        final rp = options.options['rp']! as Map<String, Object?>;
-        expect(rp['id'], 'aladawyshop.com');
-        expect(adapter.requests, hasLength(1));
-        final req = adapter.requests.single;
-        expect(req.method, 'POST');
-        expect(
-          req.url,
-          'https://test.supabase.co/auth/v1/passkeys/authentication/options',
-        );
-        expect(req.headers['apikey'], 'anon-test-key');
-        // LIVE-VERIFIED posture: anon options call carries NO Bearer.
-        expect(req.headers.containsKey('authorization'), isFalse);
-      },
-    );
+    test('parses challenge_id + options (rpId carried, nested maps json-ready) '
+        'and rides the apikey header ONLY', () async {
+      final (adapter, client) = _client(
+        status: 200,
+        body: <String, Object?>{
+          'challenge_id': 'challenge-1',
+          'options': _creationOptions,
+        },
+      );
+      final options = await client.passkeyAuthenticationOptions();
+      expect(options.challengeId, 'challenge-1');
+      expect(options.options['rpId'], 'aladawyshop.com');
+      // _jsonReadyMap contract: the platform-authenticator factories
+      // hard-cast nested `rp`/`user` to Map<String, dynamic>  a custom
+      // transport must not be able to break that.
+      final rp = options.options['rp']! as Map<String, Object?>;
+      expect(rp['id'], 'aladawyshop.com');
+      expect(adapter.requests, hasLength(1));
+      final req = adapter.requests.single;
+      expect(req.method, 'POST');
+      expect(
+        req.url,
+        'https://test.supabase.co/auth/v1/passkeys/authentication/options',
+      );
+      expect(req.headers['apikey'], 'anon-test-key');
+      // LIVE-VERIFIED posture: anon options call carries NO Bearer.
+      expect(req.headers.containsKey('authorization'), isFalse);
+    });
 
     test('400 passkey_disabled → stable token, no server-text echo', () async {
       final (_, client) = _client(
@@ -173,26 +170,29 @@ void main() {
   });
 
   group('passkeyRegistrationOptions', () {
-    test('sends Authorization Bearer + apikey to the registration/options path', () async {
-      final (adapter, client) = _client(
-        status: 200,
-        body: <String, Object?>{
-          'challenge_id': 'challenge-2',
-          'options': _creationOptions,
-        },
-      );
-      final options = await client.passkeyRegistrationOptions(
-        accessToken: 'jwt-access',
-      );
-      expect(options.challengeId, 'challenge-2');
-      final req = adapter.requests.single;
-      expect(
-        req.url,
-        'https://test.supabase.co/auth/v1/passkeys/registration/options',
-      );
-      expect(req.headers['apikey'], 'anon-test-key');
-      expect(req.headers['authorization'], 'Bearer jwt-access');
-    });
+    test(
+      'sends Authorization Bearer + apikey to the registration/options path',
+      () async {
+        final (adapter, client) = _client(
+          status: 200,
+          body: <String, Object?>{
+            'challenge_id': 'challenge-2',
+            'options': _creationOptions,
+          },
+        );
+        final options = await client.passkeyRegistrationOptions(
+          accessToken: 'jwt-access',
+        );
+        expect(options.challengeId, 'challenge-2');
+        final req = adapter.requests.single;
+        expect(
+          req.url,
+          'https://test.supabase.co/auth/v1/passkeys/registration/options',
+        );
+        expect(req.headers['apikey'], 'anon-test-key');
+        expect(req.headers['authorization'], 'Bearer jwt-access');
+      },
+    );
   });
 
   group('passkeyVerifyAuthentication', () {
@@ -248,32 +248,26 @@ void main() {
   });
 
   group('account parsing contract (REVIEW-FIX F4)', () {
-    test(
-      'passkeyList: ill-typed (42) + missing friendly_name → null name, '
-      'no throw',
-      () async {
-        final (_, client) = _client(
-          status: 200,
-          body: <Object?>[
-            <String, Object?>{
-              'id': 'pk-1',
-              'friendly_name': 42,
-              'created_at': '2026-01-02T03:04:05Z',
-            },
-            <String, Object?>{
-              'id': 'pk-2',
-              'created_at': '2026-01-02T03:04:05Z',
-            },
-          ],
-        );
-        final list = await client.passkeyList(accessToken: 'jwt');
-        expect(list, hasLength(2));
-        expect(list[0].id, 'pk-1');
-        expect(list[0].friendlyName, isNull);
-        expect(list[1].id, 'pk-2');
-        expect(list[1].friendlyName, isNull);
-      },
-    );
+    test('passkeyList: ill-typed (42) + missing friendly_name → null name, '
+        'no throw', () async {
+      final (_, client) = _client(
+        status: 200,
+        body: <Object?>[
+          <String, Object?>{
+            'id': 'pk-1',
+            'friendly_name': 42,
+            'created_at': '2026-01-02T03:04:05Z',
+          },
+          <String, Object?>{'id': 'pk-2', 'created_at': '2026-01-02T03:04:05Z'},
+        ],
+      );
+      final list = await client.passkeyList(accessToken: 'jwt');
+      expect(list, hasLength(2));
+      expect(list[0].id, 'pk-1');
+      expect(list[0].friendlyName, isNull);
+      expect(list[1].id, 'pk-2');
+      expect(list[1].friendlyName, isNull);
+    });
 
     test('getUser: ill-typed display_name → null, no throw', () async {
       final (_, client) = _client(

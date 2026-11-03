@@ -61,7 +61,9 @@ Widget bannerHarness(VersionGate gate) => MaterialApp(
   locale: const Locale('ar'),
   supportedLocales: const [Locale('ar'), Locale('en')],
   localizationsDelegates: _delegates,
-  home: Scaffold(body: Column(children: [VersionBanner(gate: gate)])),
+  home: Scaffold(
+    body: Column(children: [VersionBanner(gate: gate)]),
+  ),
 );
 
 void main() {
@@ -86,18 +88,16 @@ void main() {
       ).fetchShopMinVersion();
     }
 
-    test(
-      "a string-typed hard:'true' no longer degrades to a SOFT banner  "
-      'the row is rejected (fail-open, gate idle)',
-      () async {
-        expect(
-          await fetchRow(
-            <String, Object?>{'min_version': '2.0.0', 'hard': 'true'},
-          ),
-          isNull,
-        );
-      },
-    );
+    test("a string-typed hard:'true' no longer degrades to a SOFT banner  "
+        'the row is rejected (fail-open, gate idle)', () async {
+      expect(
+        await fetchRow(<String, Object?>{
+          'min_version': '2.0.0',
+          'hard': 'true',
+        }),
+        isNull,
+      );
+    });
 
     test('a numeric hard (1) is rejected too', () async {
       expect(
@@ -107,14 +107,16 @@ void main() {
     });
 
     test('real bools map unchanged (true and false)', () async {
-      final hard = await fetchRow(
-        <String, Object?>{'min_version': '2.0.0', 'hard': true},
-      );
+      final hard = await fetchRow(<String, Object?>{
+        'min_version': '2.0.0',
+        'hard': true,
+      });
       expect(hard!.minVersion, '2.0.0');
       expect(hard.hard, isTrue);
-      final soft = await fetchRow(
-        <String, Object?>{'min_version': '2.0.0', 'hard': false},
-      );
+      final soft = await fetchRow(<String, Object?>{
+        'min_version': '2.0.0',
+        'hard': false,
+      });
       expect(soft!.minVersion, '2.0.0');
       expect(soft.hard, isFalse);
     });
@@ -140,15 +142,11 @@ void main() {
       await tester.pumpWidget(bannerHarness(gate));
       await pumpSteps(tester);
       expect(
-        tester
-            .getSize(find.widgetWithText(TextButton, str.updateNow))
-            .height,
+        tester.getSize(find.widgetWithText(TextButton, str.updateNow)).height,
         greaterThanOrEqualTo(48),
       );
       expect(
-        tester
-            .getSize(find.widgetWithText(TextButton, str.updateLater))
-            .height,
+        tester.getSize(find.widgetWithText(TextButton, str.updateLater)).height,
         greaterThanOrEqualTo(48),
       );
       gate.dispose();

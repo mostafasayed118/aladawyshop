@@ -30,6 +30,16 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Shared edge-function validators (email/phone) are TS, so they get a
+      # Deno test gate instead of the Flutter suite. The test file imports
+      # only local modules (no JSR/network fetch).
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: deno test (shared edge-function validators)
+        run: deno test supabase/functions/_shared/validate_test.ts
+
       # GATEWAY-ASSERT  closes the promise in supabase/config.toml:5
       # ("CI asserts these verify_jwt values", previously never enforced).
       # Every [functions.*] block must be a KNOWN deployed function with
@@ -140,11 +150,15 @@ jobs:
       - name: melos run analyze
         run: melos run analyze
 
+      # Format gate (activated 2026-11-03 after the repo-wide format wave):
+      # `dart format --set-exit-if-changed .` fails when any file would be
+      # rewritten, so style drift is caught at PR time instead of accumulating.
+      - name: melos run format
+        run: melos run format
+
       # DoD gate that previously lived only in docs: the protected-RPC drift
       # check (AGENTS.md §6). The drift script is PowerShell 5.1/7 compatible;
       # runners ship pwsh.
-      # NOTE: `melos run format` is intentionally NOT wired yet  HEAD is not
-      # format-clean (repo-wide format pass is a separate gated wave).
       - name: check:sql (protected RPC invariants)
         run: pwsh -NoProfile -File scripts/check_function_drift.ps1
 

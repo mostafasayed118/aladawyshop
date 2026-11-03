@@ -198,7 +198,11 @@ class _SearchField extends StatelessWidget {
             children: [
               if (value.text.isNotEmpty)
                 suffixButton(str.clearFilters, Icons.close_rounded, onClear),
-              suffixButton(str.scanTitle, Icons.qr_code_scanner_rounded, onScan),
+              suffixButton(
+                str.scanTitle,
+                Icons.qr_code_scanner_rounded,
+                onScan,
+              ),
               const _VoiceButton(),
             ],
           ),

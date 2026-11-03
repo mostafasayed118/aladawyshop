@@ -53,9 +53,7 @@ String? adawyUidFromAccessToken(String? token) {
     final parts = token.split('.');
     if (parts.length < 2) return null;
     final payload =
-        jsonDecode(
-              utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
-            )
+        jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))))
             as Map;
     final sub = payload['sub'];
     return sub is String && sub.isNotEmpty ? sub : null;

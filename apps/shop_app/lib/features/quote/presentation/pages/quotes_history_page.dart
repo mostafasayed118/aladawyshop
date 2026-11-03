@@ -242,10 +242,12 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
       // sum as the row total (the stored quote-level totals describe the
       // submit default, not a mixed cart). All-null legacy rows: never
       // mixed  the inference fallback decides, exactly as today.
-      final tierMixed = <String>{
-        for (final i in items)
-          if (i.tier != null) i.tier!,
-      }.length > 1;
+      final tierMixed =
+          <String>{
+            for (final i in items)
+              if (i.tier != null) i.tier!,
+          }.length >
+          1;
       rows.add(
         _HistoryRow(
           quote: q,
@@ -609,4 +611,8 @@ class _QuotesHistoryPageState extends State<QuotesHistoryPage> {
 String _buildQuotesCsvJob(
   ({List<Quote> quotes, List<QuoteItem> items, Map<String, Product> products})
   args,
-) => buildQuotesCsv(quotes: args.quotes, items: args.items, products: args.products);
+) => buildQuotesCsv(
+  quotes: args.quotes,
+  items: args.items,
+  products: args.products,
+);

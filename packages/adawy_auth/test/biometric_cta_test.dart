@@ -37,29 +37,37 @@ class _GateBackend extends SupabaseAuthClient {
 }
 
 void main() {
-  test('G3: biometric CTA success persists the held session, then auth', () async {
-    final mem = TestMemoryStorage();
-    final store = SecureStorageService(mem);
-    final cubit = AuthCubit(
-      AuthRepository(store, testAuthConfig, FakeBioAuth(), _GateBackend(store)),
-      store,
-    );
-    addTearDown(cubit.close);
+  test(
+    'G3: biometric CTA success persists the held session, then auth',
+    () async {
+      final mem = TestMemoryStorage();
+      final store = SecureStorageService(mem);
+      final cubit = AuthCubit(
+        AuthRepository(
+          store,
+          testAuthConfig,
+          FakeBioAuth(),
+          _GateBackend(store),
+        ),
+        store,
+      );
+      addTearDown(cubit.close);
 
-    // Drive the gate to the biometric layer: real password grant (held in
-    // memory) → demo OTP → fresh pattern enrollment.
-    await cubit.login('gate@adawy.test', 'Gate#1234');
-    expect(cubit.state.status, AuthStatus.otpRequired);
-    await cubit.verifyOtp('654321');
-    await cubit.savePattern([0, 1, 4, 8]);
-    expect(cubit.state.status, AuthStatus.biometricRequired);
-    expect(await store.isSupabaseSession(), isFalse);
+      // Drive the gate to the biometric layer: real password grant (held in
+      // memory) → demo OTP → fresh pattern enrollment.
+      await cubit.login('gate@adawy.test', 'Gate#1234');
+      expect(cubit.state.status, AuthStatus.otpRequired);
+      await cubit.verifyOtp('654321');
+      await cubit.savePattern([0, 1, 4, 8]);
+      expect(cubit.state.status, AuthStatus.biometricRequired);
+      expect(await store.isSupabaseSession(), isFalse);
 
-    await cubit.useBiometrics();
-    expect(cubit.state.status, AuthStatus.authenticated);
-    expect(cubit.state.code, isNull);
-    expect(await store.token(), 'gate-access-token');
-    expect(await store.isBioEnabled(), isTrue);
-    await cubit.close();
-  });
+      await cubit.useBiometrics();
+      expect(cubit.state.status, AuthStatus.authenticated);
+      expect(cubit.state.code, isNull);
+      expect(await store.token(), 'gate-access-token');
+      expect(await store.isBioEnabled(), isTrue);
+      await cubit.close();
+    },
+  );
 }

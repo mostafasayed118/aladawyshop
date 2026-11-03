@@ -14,18 +14,12 @@ import { BASE_ALLOW_HEADERS, BASE_ALLOW_METHODS, corsHeaders, guardPost, json, s
 // signature, so decoding the payload's role claim is signature-trusted;
 // anything but role === 'service_role' → 403.
 //
-// Invocation (PM ruling, 2C-3): the fn claims+sends WHEN INVOKED — no
-// cron/pg_net in this task. Invocation sources: client apps on their
-// existing app-start/refresh paths (the 1-line client call rides the
-// NEXT task, including its credential bridge) plus manual probes. Until
-// that bridge lands, user JWTs answer 403 by design and manual
-// service_role invocations drive delivery.
-//
-// LATENCY TRADEOFF (PM-ratified, disclosed): invocation-driven sends only
-// — a pg_cron/pg_net per-minute invoker is OUT OF SCOPE for 2C-3 (network
-// surface) and lands as a follow-up task if the owner wants tight latency.
-// Push latency is therefore bounded by whenever the next invocation
-// happens, not by the producer event.
+// Invocation: the fn claims+sends WHEN INVOKED. The per-minute pg_cron +
+// pg_net invoker landed in 20261007000006_push_invoker_cron.sql (Vault-held
+// service_role key; the job fires every minute) — push latency is therefore
+// bounded at ~60s. The client bridge may still invoke on app-start/refresh;
+// user JWTs answer 403 by design, and manual service_role probes remain for
+// live verification.
 //
 // Claim → send → mark flow:
 //   1. claim_push_outbox(100) (SECURITY DEFINER RPC): FOR UPDATE SKIP

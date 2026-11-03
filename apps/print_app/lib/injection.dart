@@ -84,6 +84,7 @@ Future<void> initDI({SupabaseConfig? supabaseOverride}) async {
     ),
   );
   sl.registerLazySingleton<PrintNotificationsCubit>(
-    () => PrintNotificationsCubit(repository: sl<PrintNotificationsRepository>()),
+    () =>
+        PrintNotificationsCubit(repository: sl<PrintNotificationsRepository>()),
   );
 }

@@ -45,10 +45,7 @@ void main() {
           path: '/test',
           builder: (_, _) => BlocProvider.value(
             value: cubit,
-            child: OtpPage(
-              onPatternSetup: () {},
-              onPatternRequired: () {},
-            ),
+            child: OtpPage(onPatternSetup: () {}, onPatternRequired: () {}),
           ),
         ),
       ],

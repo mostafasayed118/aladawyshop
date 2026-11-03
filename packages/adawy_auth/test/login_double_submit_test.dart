@@ -62,10 +62,7 @@ void main() {
     expect(h.cubit.state.status, AuthStatus.loading);
 
     // CTA is disabled while loading AND keyboard Done is swallowed.
-    expect(
-      t.widget<FilledButton>(find.byType(FilledButton)).onPressed,
-      isNull,
-    );
+    expect(t.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
     await t.tap(find.byType(TextField).at(1));
     await t.pump();
     await t.testTextInput.receiveAction(TextInputAction.done);

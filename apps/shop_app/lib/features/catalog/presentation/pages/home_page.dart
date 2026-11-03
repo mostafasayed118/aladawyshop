@@ -67,8 +67,9 @@ class _ShopHomePageState extends State<ShopHomePage> {
   /// TASK 34-P5 seam: the stats, category grid, rail and marquee all read
   /// the ONE `allProducts()` future through the cubit (pages never touch
   /// `sl<ProductRepository>`); the error branch's retry re-assigns it.
-  late Future<List<Product>> _products =
-      context.read<CatalogCubit>().allProducts();
+  late Future<List<Product>> _products = context
+      .read<CatalogCubit>()
+      .allProducts();
 
   /// The hero's [How pricing works] anchor  ensureVisible target.
   final GlobalKey _pricingKey = GlobalKey();
@@ -138,9 +139,9 @@ class _ShopHomePageState extends State<ShopHomePage> {
             onPressed: () => context.read<LocaleCubit>().toggle(),
             icon: Text(
               str.langToggle,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
         ],
@@ -164,8 +165,9 @@ class _ShopHomePageState extends State<ShopHomePage> {
                     const SizedBox(height: AppSpacing.md),
                     FilledButton.tonal(
                       onPressed: () => setState(
-                        () => _products =
-                            context.read<CatalogCubit>().allProducts(),
+                        () => _products = context
+                            .read<CatalogCubit>()
+                            .allProducts(),
                       ),
                       child: Text(str.commonRetry),
                     ),
@@ -221,7 +223,8 @@ class _ShopHomePageState extends State<ShopHomePage> {
           final c = ShopSurface.of(innerContext);
           return ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: mq.size.height -
+              minHeight:
+                  mq.size.height -
                   mq.padding.top -
                   ShopSpace.headerHeight -
                   _barSlot -
@@ -229,91 +232,105 @@ class _ShopHomePageState extends State<ShopHomePage> {
             ),
             child: IntrinsicHeight(
               child: Stack(
-              children: [
-                _watermark(context, mq.size.width),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    ShopSpace.gutter(mq.size.width),
-                    ShopSpace.section(mq.size.width),
-                    ShopSpace.gutter(mq.size.width),
-                    0,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isAr ? str.homeEyebrow : str.homeEyebrow.toUpperCase(),
-                        style: type.eyebrow.copyWith(color: c.inkFaint),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Text(str.homeHeadline, style: type.display),
-                      const SizedBox(height: AppSpacing.lg),
-                      Text(
-                        str.homeLead,
-                        style: type.body.copyWith(color: c.ink),
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
-                      // §8: on red the primary inverts  WHITE fill, red label.
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        children: [
-                          FilledButton(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: c.signal,
-                              foregroundColor: c.signalInk,
-                              minimumSize: const Size(0, ShopSize.touchTarget),
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.zero,
-                              ),
-                            ),
-                            onPressed: _openCatalog,
-                            child: _ctaLabel(context, str.homeBrowseCta, isAr),
-                          ),
-                          OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: c.ink,
-                              backgroundColor: Colors.transparent,
-                              side: BorderSide(color: c.lineControl),
-                              minimumSize: const Size(0, ShopSize.touchTarget),
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.zero,
-                              ),
-                            ),
-                            onPressed: () {
-                              final box = _pricingKey.currentContext;
-                              if (box == null) return;
-                              Scrollable.ensureVisible(box);
-                            },
-                            child: Text(str.homePricingCta),
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.xl,
-                        ),
-                        child: Text(
-                          isAr ? str.homeScroll : str.homeScroll.toUpperCase(),
+                children: [
+                  _watermark(context, mq.size.width),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      ShopSpace.gutter(mq.size.width),
+                      ShopSpace.section(mq.size.width),
+                      ShopSpace.gutter(mq.size.width),
+                      0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isAr
+                              ? str.homeEyebrow
+                              : str.homeEyebrow.toUpperCase(),
                           style: type.eyebrow.copyWith(color: c.inkFaint),
                         ),
-                      ),
-                      const Spacer(),
-                    ],
+                        const SizedBox(height: AppSpacing.md),
+                        Text(str.homeHeadline, style: type.display),
+                        const SizedBox(height: AppSpacing.lg),
+                        Text(
+                          str.homeLead,
+                          style: type.body.copyWith(color: c.ink),
+                        ),
+                        const SizedBox(height: AppSpacing.xl),
+                        // §8: on red the primary inverts  WHITE fill, red label.
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: [
+                            FilledButton(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: c.signal,
+                                foregroundColor: c.signalInk,
+                                minimumSize: const Size(
+                                  0,
+                                  ShopSize.touchTarget,
+                                ),
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.zero,
+                                ),
+                              ),
+                              onPressed: _openCatalog,
+                              child: _ctaLabel(
+                                context,
+                                str.homeBrowseCta,
+                                isAr,
+                              ),
+                            ),
+                            OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: c.ink,
+                                backgroundColor: Colors.transparent,
+                                side: BorderSide(color: c.lineControl),
+                                minimumSize: const Size(
+                                  0,
+                                  ShopSize.touchTarget,
+                                ),
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.zero,
+                                ),
+                              ),
+                              onPressed: () {
+                                final box = _pricingKey.currentContext;
+                                if (box == null) return;
+                                Scrollable.ensureVisible(box);
+                              },
+                              child: Text(str.homePricingCta),
+                            ),
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.xl,
+                          ),
+                          child: Text(
+                            isAr
+                                ? str.homeScroll
+                                : str.homeScroll.toUpperCase(),
+                            style: type.eyebrow.copyWith(color: c.inkFaint),
+                          ),
+                        ),
+                        const Spacer(),
+                      ],
+                    ),
                   ),
-                ),
-                PositionedDirectional(
-                  bottom: 0,
-                  start: 0,
-                  end: 0,
-                  child: _HeroMarquee(
-                    products: marqueeProducts,
-                    pageScroll: _pageScroll,
-                    // IMP-5a: this page IS shell branch 0 (router.dart) —
-                    // the driver idles while another tab shows.
-                    branchIndex: 0,
+                  PositionedDirectional(
+                    bottom: 0,
+                    start: 0,
+                    end: 0,
+                    child: _HeroMarquee(
+                      products: marqueeProducts,
+                      pageScroll: _pageScroll,
+                      // IMP-5a: this page IS shell branch 0 (router.dart) —
+                      // the driver idles while another tab shows.
+                      branchIndex: 0,
+                    ),
                   ),
-                ),
                 ],
               ),
             ),
@@ -348,16 +365,16 @@ class _ShopHomePageState extends State<ShopHomePage> {
   }
 
   Widget _ctaLabel(BuildContext context, String label, bool isAr) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label),
-          const SizedBox(width: AppSpacing.sm),
-          Icon(
-            isAr ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
-            size: ShopSize.icon,
-          ),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(label),
+      const SizedBox(width: AppSpacing.sm),
+      Icon(
+        isAr ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
+        size: ShopSize.icon,
+      ),
+    ],
+  );
 
   Widget _statsBand(
     BuildContext context,
@@ -482,9 +499,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
           const SizedBox(height: AppSpacing.sm),
           Text(
             str.homeCategoriesLead,
-            style: type.body.copyWith(
-              color: ShopSurface.of(context).inkMuted,
-            ),
+            style: type.body.copyWith(color: ShopSurface.of(context).inkMuted),
           ),
           const SizedBox(height: AppSpacing.xl),
           _categoryGrid(context, cats, counts, image),
@@ -518,23 +533,23 @@ class _ShopHomePageState extends State<ShopHomePage> {
         // would throw); the 4:3 photo makes every cell's intrinsic height
         // width-driven, so rows stay uniform.
         Widget row(List<String> cells, {bool top = false}) => IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < cells.length; i++)
-                    Expanded(
-                      child: _CategoryCell(
-                        category: cells[i],
-                        count: counts[cells[i]] ?? 0,
-                        imagePath: image[cells[i]] ?? '',
-                        topRule: top,
-                        startRule: i == 0,
-                        onTap: _openCatalog,
-                      ),
-                    ),
-                ],
-              ),
-            );
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < cells.length; i++)
+                Expanded(
+                  child: _CategoryCell(
+                    category: cells[i],
+                    count: counts[cells[i]] ?? 0,
+                    imagePath: image[cells[i]] ?? '',
+                    topRule: top,
+                    startRule: i == 0,
+                    onTap: _openCatalog,
+                  ),
+                ),
+            ],
+          ),
+        );
         final rows = <Widget>[];
         for (var i = 0; i < cats.length; i += columns) {
           final chunk = cats.sublist(
@@ -593,18 +608,50 @@ class _ShopHomePageState extends State<ShopHomePage> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(child: _step(context, type, 1, steps[0].$1, steps[0].$2)),
+                        Expanded(
+                          child: _step(
+                            context,
+                            type,
+                            1,
+                            steps[0].$1,
+                            steps[0].$2,
+                          ),
+                        ),
                         const SizedBox(width: AppSpacing.xl),
-                        Expanded(child: _step(context, type, 2, steps[1].$1, steps[1].$2)),
+                        Expanded(
+                          child: _step(
+                            context,
+                            type,
+                            2,
+                            steps[1].$1,
+                            steps[1].$2,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(child: _step(context, type, 3, steps[2].$1, steps[2].$2)),
+                        Expanded(
+                          child: _step(
+                            context,
+                            type,
+                            3,
+                            steps[2].$1,
+                            steps[2].$2,
+                          ),
+                        ),
                         const SizedBox(width: AppSpacing.xl),
-                        Expanded(child: _step(context, type, 4, steps[3].$1, steps[3].$2)),
+                        Expanded(
+                          child: _step(
+                            context,
+                            type,
+                            4,
+                            steps[3].$1,
+                            steps[3].$2,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -630,7 +677,9 @@ class _ShopHomePageState extends State<ShopHomePage> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 20),
-      decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.line)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -692,8 +741,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
                 itemBuilder: (context, i) => _RailCell(
                   product: rail[i],
                   width: _railCellWidth,
-                  onTap: () =>
-                      context.push('/home/product/${rail[i].code}'),
+                  onTap: () => context.push('/home/product/${rail[i].code}'),
                 ),
               ),
             ),
@@ -719,11 +767,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
     );
   }
 
-  Widget _trustSection(
-    BuildContext context,
-    ShopType type,
-    MediaQueryData mq,
-  ) {
+  Widget _trustSection(BuildContext context, ShopType type, MediaQueryData mq) {
     final str = context.str;
     final points = <(String, String)>[
       (str.homeTrust1Title, str.homeTrust1Body),
@@ -751,9 +795,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
           const SizedBox(height: AppSpacing.sm),
           Text(
             str.homeTrustLead,
-            style: type.body.copyWith(
-              color: ShopSurface.of(context).inkMuted,
-            ),
+            style: type.body.copyWith(color: ShopSurface.of(context).inkMuted),
           ),
           const SizedBox(height: AppSpacing.xl),
           LayoutBuilder(
@@ -800,7 +842,9 @@ class _ShopHomePageState extends State<ShopHomePage> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 20),
-      decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.line)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -812,11 +856,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
     );
   }
 
-  Widget _closingCta(
-    BuildContext context,
-    ShopType type,
-    MediaQueryData mq,
-  ) {
+  Widget _closingCta(BuildContext context, ShopType type, MediaQueryData mq) {
     final str = context.str;
     final isAr = Directionality.of(context) == TextDirection.rtl;
     return ShopSurface.brand(
@@ -835,10 +875,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
               children: [
                 Text(str.homeCtaHeadline, style: type.headline),
                 const SizedBox(height: AppSpacing.md),
-                Text(
-                  str.homeCtaBody,
-                  style: type.body.copyWith(color: c.ink),
-                ),
+                Text(str.homeCtaBody, style: type.body.copyWith(color: c.ink)),
                 const SizedBox(height: AppSpacing.xl),
                 FilledButton(
                   style: FilledButton.styleFrom(

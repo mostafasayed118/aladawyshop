@@ -120,26 +120,23 @@ void main() {
       expect(req.headers['authorization'], 'Bearer jwt-user');
     });
 
-    test(
-      'null-safe parsing: missing display_name → null, malformed created_at '
-      '→ null (never a throw on an untrusted body)',
-      () async {
-        final (_, client) = _client(
-          status: 200,
-          body: <String, Object?>{
-            'id': 'user-1',
-            'email': 'u@adawy.test',
-            'user_metadata': <String, Object?>{},
-            'created_at': 'not-a-date',
-          },
-        );
-        final user = await client.getUser(accessToken: 'jwt-user');
-        expect(user.id, 'user-1');
-        expect(user.email, 'u@adawy.test');
-        expect(user.displayName, isNull);
-        expect(user.createdAt, isNull);
-      },
-    );
+    test('null-safe parsing: missing display_name → null, malformed created_at '
+        '→ null (never a throw on an untrusted body)', () async {
+      final (_, client) = _client(
+        status: 200,
+        body: <String, Object?>{
+          'id': 'user-1',
+          'email': 'u@adawy.test',
+          'user_metadata': <String, Object?>{},
+          'created_at': 'not-a-date',
+        },
+      );
+      final user = await client.getUser(accessToken: 'jwt-user');
+      expect(user.id, 'user-1');
+      expect(user.email, 'u@adawy.test');
+      expect(user.displayName, isNull);
+      expect(user.createdAt, isNull);
+    });
 
     test('non-map body → stable shape error (never a crash)', () async {
       final (_, client) = _client(status: 200, body: <Object?>['nope']);
@@ -156,12 +153,18 @@ void main() {
       expect(body['password'], 'New#12345');
       expect(body.containsKey('data'), isFalse);
       expect(adapter.requests.single.method, 'PUT');
-      expect(adapter.requests.single.url, 'https://test.supabase.co/auth/v1/user');
+      expect(
+        adapter.requests.single.url,
+        'https://test.supabase.co/auth/v1/user',
+      );
     });
 
     test('data only: body carries data, NO password key', () async {
       final (adapter, client) = _client(status: 200, body: _userJson);
-      await client.updateUser(accessToken: 'jwt-u', data: {'display_name': 'م'});
+      await client.updateUser(
+        accessToken: 'jwt-u',
+        data: {'display_name': 'م'},
+      );
       final body = adapter.requests.single.body! as Map<String, Object?>;
       expect(body['data'], {'display_name': 'م'});
       expect(body.containsKey('password'), isFalse);
@@ -218,33 +221,36 @@ void main() {
       expect(req.headers['authorization'], 'Bearer jwt-pk');
     });
 
-    test('maps items  null lastUsedAt allowed, malformed dates degrade', () async {
-      final (_, client) = _client(
-        status: 200,
-        body: <Object?>[
-          <String, Object?>{
-            'id': 'pk-1',
-            'friendly_name': 'لابتوب',
-            'created_at': '2026-01-02T03:04:05Z',
-          },
-          <String, Object?>{
-            'id': 'pk-2',
-            'friendly_name': 'backup',
-            'created_at': 'bad-date',
-            'last_used_at': '2026-02-03T04:05:06Z',
-          },
-        ],
-      );
-      final list = await client.passkeyList(accessToken: 'jwt-pk');
-      expect(list, hasLength(2));
-      expect(list[0].id, 'pk-1');
-      expect(list[0].friendlyName, 'لابتوب');
-      expect(list[0].createdAt, DateTime.utc(2026, 1, 2, 3, 4, 5));
-      expect(list[0].lastUsedAt, isNull);
-      expect(list[1].id, 'pk-2');
-      expect(list[1].lastUsedAt, DateTime.utc(2026, 2, 3, 4, 5, 6));
-      expect(list[1].createdAt, isNull);
-    });
+    test(
+      'maps items  null lastUsedAt allowed, malformed dates degrade',
+      () async {
+        final (_, client) = _client(
+          status: 200,
+          body: <Object?>[
+            <String, Object?>{
+              'id': 'pk-1',
+              'friendly_name': 'لابتوب',
+              'created_at': '2026-01-02T03:04:05Z',
+            },
+            <String, Object?>{
+              'id': 'pk-2',
+              'friendly_name': 'backup',
+              'created_at': 'bad-date',
+              'last_used_at': '2026-02-03T04:05:06Z',
+            },
+          ],
+        );
+        final list = await client.passkeyList(accessToken: 'jwt-pk');
+        expect(list, hasLength(2));
+        expect(list[0].id, 'pk-1');
+        expect(list[0].friendlyName, 'لابتوب');
+        expect(list[0].createdAt, DateTime.utc(2026, 1, 2, 3, 4, 5));
+        expect(list[0].lastUsedAt, isNull);
+        expect(list[1].id, 'pk-2');
+        expect(list[1].lastUsedAt, DateTime.utc(2026, 2, 3, 4, 5, 6));
+        expect(list[1].createdAt, isNull);
+      },
+    );
 
     test('non-array body → stable shape error', () async {
       final (_, client) = _client(status: 200, body: _userJson);
@@ -254,20 +260,26 @@ void main() {
   });
 
   group('passkeyRename', () {
-    test('PATCH + {friendly_name} on the passkey path (THE method, Task A)', () async {
-      final (adapter, client) = _client(status: 200, body: <String, Object?>{});
-      await client.passkeyRename(
-        accessToken: 'jwt-r',
-        passkeyId: 'pk-9',
-        friendlyName: 'جهاز جديد',
-      );
-      final req = adapter.requests.single;
-      expect(req.method, 'PATCH');
-      expect(req.url, 'https://test.supabase.co/auth/v1/passkeys/pk-9');
-      expect(req.headers['apikey'], 'anon-test-key');
-      expect(req.headers['authorization'], 'Bearer jwt-r');
-      expect(req.body, {'friendly_name': 'جهاز جديد'});
-    });
+    test(
+      'PATCH + {friendly_name} on the passkey path (THE method, Task A)',
+      () async {
+        final (adapter, client) = _client(
+          status: 200,
+          body: <String, Object?>{},
+        );
+        await client.passkeyRename(
+          accessToken: 'jwt-r',
+          passkeyId: 'pk-9',
+          friendlyName: 'جهاز جديد',
+        );
+        final req = adapter.requests.single;
+        expect(req.method, 'PATCH');
+        expect(req.url, 'https://test.supabase.co/auth/v1/passkeys/pk-9');
+        expect(req.headers['apikey'], 'anon-test-key');
+        expect(req.headers['authorization'], 'Bearer jwt-r');
+        expect(req.body, {'friendly_name': 'جهاز جديد'});
+      },
+    );
   });
 
   group('passkeyDelete', () {
@@ -320,15 +332,20 @@ void main() {
       expect(e.statusCode, 404);
     });
 
-    test('list 404 same shape → same stable token (management GET refined too)', () async {
-      final (_, client) = _client(
-        status: 404,
-        body: <String, Object?>{'error_code': 'validation_failed'},
-      );
-      final e = await _thrown(() => client.passkeyList(accessToken: 'jwt-pk'));
-      expect(e.message, 'auth.gotrue_passkey_webauthn_credential_not_found');
-      expect(e.statusCode, 404);
-    });
+    test(
+      'list 404 same shape → same stable token (management GET refined too)',
+      () async {
+        final (_, client) = _client(
+          status: 404,
+          body: <String, Object?>{'error_code': 'validation_failed'},
+        );
+        final e = await _thrown(
+          () => client.passkeyList(accessToken: 'jwt-pk'),
+        );
+        expect(e.message, 'auth.gotrue_passkey_webauthn_credential_not_found');
+        expect(e.statusCode, 404);
+      },
+    );
 
     test('other management failures keep the generic status mapping', () async {
       final (_, client) = _client(

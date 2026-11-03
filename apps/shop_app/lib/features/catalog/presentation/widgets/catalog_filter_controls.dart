@@ -135,7 +135,9 @@ class _CategoryChips extends StatelessWidget {
     return Padding(
       // UX2: the panel's Wrap spaces the chips itself  the inline row's
       // physical trailing pad would double the gap there.
-      padding: inPanel ? EdgeInsets.zero : const EdgeInsetsDirectional.only(end: 8),
+      padding: inPanel
+          ? EdgeInsets.zero
+          : const EdgeInsetsDirectional.only(end: 8),
       child: ChoiceChip(
         label: Text(label),
         selected: sel,
@@ -161,7 +163,9 @@ class _CategoryChips extends StatelessWidget {
     final bodyFamily = isAr ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
     final sel = selected == key;
     return Padding(
-      padding: inPanel ? EdgeInsets.zero : const EdgeInsetsDirectional.only(end: 8),
+      padding: inPanel
+          ? EdgeInsets.zero
+          : const EdgeInsetsDirectional.only(end: 8),
       child: ChoiceChip(
         label: Text(
           label,
@@ -276,7 +280,9 @@ class _SortBar extends StatelessWidget {
           onPressed: controller.open,
           style: TextButton.styleFrom(
             foregroundColor: c.inkMuted,
-            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.zero,
+            ),
             textStyle: TextStyle(
               fontFamily: bodyFamily,
               fontSize: 14,

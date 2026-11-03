@@ -35,9 +35,7 @@ class PasskeysPage extends StatelessWidget {
   const PasskeysPage({super.key});
 
   void _feedbackSnackBar(BuildContext context, String text) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   Future<void> _rename(BuildContext context, PasskeyInfo passkey) async {
@@ -98,21 +96,22 @@ class PasskeysPage extends StatelessWidget {
             failureText: context.str.accountLoadFailed,
             failureStyle: Theme.of(context).textTheme.bodyLarge,
           ),
-          _ => state.passkeys.isEmpty
-              ? AdawyEmptyState(
-                  // Empty-state choice: the house empty-state pattern with a
-                  // pop-back CTA (existing `back` getter)  richer than a
-                  // bare message, still zero new strings.
-                  icon: Icons.fingerprint_rounded,
-                  title: str.myPasskeys,
-                  actionLabel: str.back,
-                  onAction: () => context.pop(),
-                )
-              : ListView.builder(
-                  itemCount: state.passkeys.length,
-                  itemBuilder: (context, i) =>
-                      _passkeyTile(context, scheme, state.passkeys[i], state),
-                ),
+          _ =>
+            state.passkeys.isEmpty
+                ? AdawyEmptyState(
+                    // Empty-state choice: the house empty-state pattern with a
+                    // pop-back CTA (existing `back` getter)  richer than a
+                    // bare message, still zero new strings.
+                    icon: Icons.fingerprint_rounded,
+                    title: str.myPasskeys,
+                    actionLabel: str.back,
+                    onAction: () => context.pop(),
+                  )
+                : ListView.builder(
+                    itemCount: state.passkeys.length,
+                    itemBuilder: (context, i) =>
+                        _passkeyTile(context, scheme, state.passkeys[i], state),
+                  ),
         },
       ),
     );
@@ -173,10 +172,7 @@ class _RenamePasskeyDialog extends StatefulWidget {
   final String initial;
   final ValueChanged<String> onRename;
 
-  const _RenamePasskeyDialog({
-    required this.initial,
-    required this.onRename,
-  });
+  const _RenamePasskeyDialog({required this.initial, required this.onRename});
 
   @override
   State<_RenamePasskeyDialog> createState() => _RenamePasskeyDialogState();

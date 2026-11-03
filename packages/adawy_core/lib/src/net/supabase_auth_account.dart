@@ -94,10 +94,7 @@ extension SupabaseAccountApi on SupabaseAuthClient {
     try {
       res = await dio.put<Object>(
         '$supabaseUrl/auth/v1/user',
-        data: {
-          if (hasPassword) 'password': password,
-          'data': ?data,
-        },
+        data: {if (hasPassword) 'password': password, 'data': ?data},
         options: Options(
           headers: {..._headers, 'Authorization': 'Bearer $accessToken'},
         ),

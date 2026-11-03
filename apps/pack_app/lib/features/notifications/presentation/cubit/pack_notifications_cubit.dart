@@ -54,9 +54,7 @@ class PackNotificationsCubit extends Cubit<PackNotificationsState> {
       // Offline / malformed body: keep whatever rows the last successful
       // fetch left (shop's cache-keeps-rows posture, stateless edition)
       // and surface the failure status.
-      emit(
-        state.copyWith(status: PackNotificationsStatus.failure),
-      );
+      emit(state.copyWith(status: PackNotificationsStatus.failure));
     }
   }
 

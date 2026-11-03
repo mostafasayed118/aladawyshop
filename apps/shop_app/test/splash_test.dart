@@ -128,30 +128,31 @@ void main() {
   });
 
   group('WIDGET SplashOverlay playback', () {
-    testWidgets('first frames: all three keys present, mark clipped-invisible', (
-      tester,
-    ) async {
-      final clock = _Clock();
-      await tester.pumpWidget(clock.harness());
-      await clock.pump(tester, 60);
+    testWidgets(
+      'first frames: all three keys present, mark clipped-invisible',
+      (tester) async {
+        final clock = _Clock();
+        await tester.pumpWidget(clock.harness());
+        await clock.pump(tester, 60);
 
-      expect(find.byKey(splashMarkKey), findsOneWidget);
-      expect(find.byKey(splashWordmarkKey), findsOneWidget);
-      expect(find.byKey(splashRuleKey), findsOneWidget);
+        expect(find.byKey(splashMarkKey), findsOneWidget);
+        expect(find.byKey(splashWordmarkKey), findsOneWidget);
+        expect(find.byKey(splashRuleKey), findsOneWidget);
 
-      // The mark IS in the tree but its wipe clip is still zero-width at this
-      // point (the wipe interval opens at 200 ms)  clipped-invisible.
-      final clip = tester.renderObject<RenderClipRect>(
-        find.descendant(
-          of: find.byKey(splashMarkKey),
-          matching: find.byType(ClipRect),
-        ),
-      );
-      expect(
-        clip.clipper!.getClip(clip.size),
-        Rect.fromLTRB(0, 0, 0, clip.size.height),
-      );
-    });
+        // The mark IS in the tree but its wipe clip is still zero-width at this
+        // point (the wipe interval opens at 200 ms)  clipped-invisible.
+        final clip = tester.renderObject<RenderClipRect>(
+          find.descendant(
+            of: find.byKey(splashMarkKey),
+            matching: find.byType(ClipRect),
+          ),
+        );
+        expect(
+          clip.clipper!.getClip(clip.size),
+          Rect.fromLTRB(0, 0, 0, clip.size.height),
+        );
+      },
+    );
 
     testWidgets('full playback: onCompleted fires exactly once by ~2.2s', (
       tester,

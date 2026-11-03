@@ -25,8 +25,7 @@ import 'package:shop_app/features/version/version_gate.dart';
 /// TEST-ZONE)  pumpAndSettle is BANNED here. Bounded 20ms pumps only.
 class _FakeMinVersionTransport implements MinVersionTransport {
   @override
-  Future<({String minVersion, bool hard})?> fetchShopMinVersion() async =>
-      null;
+  Future<({String minVersion, bool hard})?> fetchShopMinVersion() async => null;
 }
 
 class _FakeUpdateLauncher implements UpdateLauncher {

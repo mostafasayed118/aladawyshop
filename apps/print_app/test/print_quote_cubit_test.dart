@@ -77,22 +77,19 @@ void main() {
       expect(cubit.state.step, 3);
     });
 
-    test(
-      'gate-per-step  quantity group blocks until a quantity is picked',
-      () {
-        final cubit = PrintQuoteCubit();
+    test('gate-per-step  quantity group blocks until a quantity is picked', () {
+      final cubit = PrintQuoteCubit();
       addTearDown(cubit.close);
-        cubit.goTo(3);
-        expect(cubit.state.canProceed, isFalse);
-        cubit.next();
-        expect(cubit.state.step, 3); // blocked
-        cubit.select('q1000');
-        expect(cubit.state.canProceed, isTrue);
-        cubit.next();
-        expect(cubit.state.step, 4);
-        expect(PrintQuoteState.stepIdAt(4), 'contact');
-      },
-    );
+      cubit.goTo(3);
+      expect(cubit.state.canProceed, isFalse);
+      cubit.next();
+      expect(cubit.state.step, 3); // blocked
+      cubit.select('q1000');
+      expect(cubit.state.canProceed, isTrue);
+      cubit.next();
+      expect(cubit.state.step, 4);
+      expect(PrintQuoteState.stepIdAt(4), 'contact');
+    });
 
     test('custom size: follow-up text is REQUIRED before the gate opens', () {
       final cubit = PrintQuoteCubit();
@@ -200,7 +197,8 @@ void main() {
           firstName: 'أحمد',
           lastName: 'سيد',
           email: 'a@b.com',
-          phone: '01012345678', // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
+          phone:
+              '01012345678', // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
         ),
       );
       await cubit.submit();
@@ -231,7 +229,8 @@ void main() {
           firstName: 'أحمد',
           lastName: 'سيد',
           email: 'a@b.com',
-          phone: '01012345678', // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
+          phone:
+              '01012345678', // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
         ),
       );
       await cubit.submit();
@@ -251,7 +250,8 @@ void main() {
           firstName: 'أ',
           lastName: 'س',
           email: 'a@b.com',
-          phone: '01012345678', // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
+          phone:
+              '01012345678', // SW-2 UNFREEZE 2026-10-16 owner-ratified (Egyptian phone rule)
         ),
       );
       await cubit.submit();

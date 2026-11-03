@@ -89,10 +89,8 @@ class _FakeBackend extends SupabaseAuthClient {
   String? verifyRegistrationChallengeId;
   Map<String, Object?>? verifyRegistrationCredential;
 
-  _FakeBackend(
-    this.calls, {
-    this.authenticationThrows,
-  }) : super(
+  _FakeBackend(this.calls, {this.authenticationThrows})
+    : super(
         dio: DioFactory.create(
           company: CompanyConfig('supplies'),
           secureStorage: SecureStorageService(_Memory()),
@@ -294,8 +292,11 @@ void main() {
         authenticateThrows: const PasskeyCeremonyCancelled(),
       );
       final f = _leftOf(
-        await _repo(store, backend: _FakeBackend(calls), passkeys: seam)
-            .signInWithPasskey(),
+        await _repo(
+          store,
+          backend: _FakeBackend(calls),
+          passkeys: seam,
+        ).signInWithPasskey(),
       );
       expect(f.code, AuthErrorCode.passkeyCancelled);
       expect(f.message, 'auth.passkey_cancelled');
@@ -309,8 +310,11 @@ void main() {
         authenticateThrows: const PasskeyUnavailable(),
       );
       final f = _leftOf(
-        await _repo(store, backend: _FakeBackend(calls), passkeys: seam)
-            .signInWithPasskey(),
+        await _repo(
+          store,
+          backend: _FakeBackend(calls),
+          passkeys: seam,
+        ).signInWithPasskey(),
       );
       expect(f.code, AuthErrorCode.passkeyUnsupported);
       expect(f.message, 'auth.passkey_unsupported');
@@ -324,84 +328,86 @@ void main() {
         authenticateThrows: const PasskeyCeremonyFailure(),
       );
       final f = _leftOf(
-        await _repo(store, backend: _FakeBackend(calls), passkeys: seam)
-            .signInWithPasskey(),
+        await _repo(
+          store,
+          backend: _FakeBackend(calls),
+          passkeys: seam,
+        ).signInWithPasskey(),
       );
       expect(f.code, AuthErrorCode.passkeyFailed);
       expect(f.message, 'auth.passkey_failed');
     });
 
-    test('SupabaseAuthException → passkeyFailed, NO backend text echo', () async {
-      final store = SecureStorageService(_Memory());
-      final calls = <String>[];
-      final backend = _FakeBackend(
-        calls,
-        authenticationThrows: const SupabaseAuthException(
-          'auth.gotrue_passkey_passkey_disabled',
-          400,
-        ),
-      );
-      final f = _leftOf(
-        await _repo(store, backend: backend, passkeys: _FakePasskeys(calls))
-            .signInWithPasskey(),
-      );
-      expect(f.code, AuthErrorCode.passkeyFailed);
-      expect(f.message, 'auth.passkey_failed');
-      expect(f.message, isNot(contains('passkey_disabled')));
-    });
-  });
-
-  group('registerPasskey', () {
     test(
-      'no persisted session (store.token() null) → Left passkey_no_session, '
-      'backend never called',
+      'SupabaseAuthException → passkeyFailed, NO backend text echo',
       () async {
         final store = SecureStorageService(_Memory());
         final calls = <String>[];
-        final backend = _FakeBackend(calls);
+        final backend = _FakeBackend(
+          calls,
+          authenticationThrows: const SupabaseAuthException(
+            'auth.gotrue_passkey_passkey_disabled',
+            400,
+          ),
+        );
         final f = _leftOf(
-          await _repo(store, backend: backend, passkeys: _FakePasskeys(calls))
-              .registerPasskey(),
+          await _repo(
+            store,
+            backend: backend,
+            passkeys: _FakePasskeys(calls),
+          ).signInWithPasskey(),
         );
         expect(f.code, AuthErrorCode.passkeyFailed);
-        expect(f.message, 'auth.passkey_no_session');
-        expect(backend.calls, isEmpty);
+        expect(f.message, 'auth.passkey_failed');
+        expect(f.message, isNot(contains('passkey_disabled')));
       },
     );
+  });
 
-    test(
-      'success: registrationOptions → register → verifyRegistration, '
-      'verify carries the options challengeId + the seam credential + the '
-      'persisted access token',
-      () async {
-        final mem = _Memory();
-        final store = SecureStorageService(mem);
-        await store.saveSupabaseSession(
-          accessToken: 'reg-access',
-          refreshToken: 'reg-refresh',
-        );
-        final calls = <String>[];
-        final backend = _FakeBackend(calls);
-        final seam = _FakePasskeys(calls);
-        final r = await _repo(
+  group('registerPasskey', () {
+    test('no persisted session (store.token() null) → Left passkey_no_session, '
+        'backend never called', () async {
+      final store = SecureStorageService(_Memory());
+      final calls = <String>[];
+      final backend = _FakeBackend(calls);
+      final f = _leftOf(
+        await _repo(
           store,
           backend: backend,
-          passkeys: seam,
-        ).registerPasskey();
-        expect(r.isRight(), isTrue);
-        expect(calls, [
-          'registrationOptions',
-          'register',
-          'verifyRegistration',
-        ]);
-        expect(seam.lastOptions!.challengeId, 'reg-challenge');
-        expect(backend.registrationAccessToken, 'reg-access');
-        expect(backend.verifyRegistrationChallengeId, 'reg-challenge');
-        expect(
-          backend.verifyRegistrationCredential,
-          _FakePasskeys._registrationCredential,
-        );
-      },
-    );
+          passkeys: _FakePasskeys(calls),
+        ).registerPasskey(),
+      );
+      expect(f.code, AuthErrorCode.passkeyFailed);
+      expect(f.message, 'auth.passkey_no_session');
+      expect(backend.calls, isEmpty);
+    });
+
+    test('success: registrationOptions → register → verifyRegistration, '
+        'verify carries the options challengeId + the seam credential + the '
+        'persisted access token', () async {
+      final mem = _Memory();
+      final store = SecureStorageService(mem);
+      await store.saveSupabaseSession(
+        accessToken: 'reg-access',
+        refreshToken: 'reg-refresh',
+      );
+      final calls = <String>[];
+      final backend = _FakeBackend(calls);
+      final seam = _FakePasskeys(calls);
+      final r = await _repo(
+        store,
+        backend: backend,
+        passkeys: seam,
+      ).registerPasskey();
+      expect(r.isRight(), isTrue);
+      expect(calls, ['registrationOptions', 'register', 'verifyRegistration']);
+      expect(seam.lastOptions!.challengeId, 'reg-challenge');
+      expect(backend.registrationAccessToken, 'reg-access');
+      expect(backend.verifyRegistrationChallengeId, 'reg-challenge');
+      expect(
+        backend.verifyRegistrationCredential,
+        _FakePasskeys._registrationCredential,
+      );
+    });
   });
 }

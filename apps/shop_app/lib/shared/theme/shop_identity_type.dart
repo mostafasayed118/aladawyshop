@@ -19,7 +19,8 @@ class ShopType {
   final bool isArabic;
   final double screenWidth;
 
-  String get _display => isArabic ? ShopFonts.displayArabic : ShopFonts.displayLatin;
+  String get _display =>
+      isArabic ? ShopFonts.displayArabic : ShopFonts.displayLatin;
   String get _body => isArabic ? ShopFonts.bodyArabic : ShopFonts.bodyLatin;
 
   /// CSS clamp(min, base + vw%, max) in px.
@@ -71,28 +72,83 @@ class ShopType {
   /// Small mono caps label above headings ("CATALOGUE  53", "PRICE").
   /// Falls back to Cairo for Arabic text.
   TextStyle get eyebrow => TextStyle(
-        fontFamily: ShopFonts.mono,
-        fontFamilyFallback: const [ShopFonts.bodyArabic],
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-        height: 1,
-        letterSpacing: _track(0.18, 11),
-      ); // render the text .toUpperCase() for Latin
+    fontFamily: ShopFonts.mono,
+    fontFamilyFallback: const [ShopFonts.bodyArabic],
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    height: 1,
+    letterSpacing: _track(0.18, 11),
+  ); // render the text .toUpperCase() for Latin
 
   // ── Body ───────────────────────────────────────────────────────────────
-  TextStyle get bodyLg => TextStyle(fontFamily: _body, fontSize: 18, height: 1.625); // hero lead on tablets
-  TextStyle get body => TextStyle(fontFamily: _body, fontSize: 16, height: 1.625); // lead paragraphs
-  TextStyle get bodySm => TextStyle(fontFamily: _body, fontSize: 14, height: 1.625); // descriptions, nav, buttons
-  TextStyle get caption => TextStyle(fontFamily: _body, fontSize: 13, height: 1.625); // tier descriptions, specs
-  TextStyle get small => TextStyle(fontFamily: _body, fontSize: 12, height: 1.5); // hints, legal, errors
-  TextStyle get micro => TextStyle(fontFamily: _body, fontSize: 11, height: 1.5); // "EGP / pack" after a price
+  TextStyle get bodyLg => TextStyle(
+    fontFamily: _body,
+    fontSize: 18,
+    height: 1.625,
+  ); // hero lead on tablets
+  TextStyle get body => TextStyle(
+    fontFamily: _body,
+    fontSize: 16,
+    height: 1.625,
+  ); // lead paragraphs
+  TextStyle get bodySm => TextStyle(
+    fontFamily: _body,
+    fontSize: 14,
+    height: 1.625,
+  ); // descriptions, nav, buttons
+  TextStyle get caption => TextStyle(
+    fontFamily: _body,
+    fontSize: 13,
+    height: 1.625,
+  ); // tier descriptions, specs
+  TextStyle get small => TextStyle(
+    fontFamily: _body,
+    fontSize: 12,
+    height: 1.5,
+  ); // hints, legal, errors
+  TextStyle get micro => TextStyle(
+    fontFamily: _body,
+    fontSize: 11,
+    height: 1.5,
+  ); // "EGP / pack" after a price
 
-  TextStyle get cardName => TextStyle(fontFamily: _body, fontSize: 15, fontWeight: FontWeight.w600, height: 1.375);
-  TextStyle get stepTitle => TextStyle(fontFamily: _body, fontSize: 18, fontWeight: FontWeight.w600, height: 1.5);
-  TextStyle get label => TextStyle(fontFamily: _body, fontSize: 14, fontWeight: FontWeight.w500, height: 1.43);
-  TextStyle get button => TextStyle(fontFamily: _body, fontSize: 14, fontWeight: FontWeight.w500, height: 1.43);
-  TextStyle get menuItem => TextStyle(fontFamily: _display, fontSize: 30, fontWeight: FontWeight.w700, height: isArabic ? 1.45 : 1.2);
-  TextStyle get stat => TextStyle(fontFamily: _display, fontSize: screenWidth >= 1024 ? 60 : 48, fontWeight: FontWeight.w700, height: 1, fontFeatures: _tabular);
+  TextStyle get cardName => TextStyle(
+    fontFamily: _body,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    height: 1.375,
+  );
+  TextStyle get stepTitle => TextStyle(
+    fontFamily: _body,
+    fontSize: 18,
+    fontWeight: FontWeight.w600,
+    height: 1.5,
+  );
+  TextStyle get label => TextStyle(
+    fontFamily: _body,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    height: 1.43,
+  );
+  TextStyle get button => TextStyle(
+    fontFamily: _body,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    height: 1.43,
+  );
+  TextStyle get menuItem => TextStyle(
+    fontFamily: _display,
+    fontSize: 30,
+    fontWeight: FontWeight.w700,
+    height: isArabic ? 1.45 : 1.2,
+  );
+  TextStyle get stat => TextStyle(
+    fontFamily: _display,
+    fontSize: screenWidth >= 1024 ? 60 : 48,
+    fontWeight: FontWeight.w700,
+    height: 1,
+    fontFeatures: _tabular,
+  );
 
   // ── Mono (codes, money, quantities)  always tabular figures ───────────
   //
@@ -105,21 +161,60 @@ class ShopType {
   // place  W4a is foundation-only: no widget is edited here, and these
   // styles are consumed by W4b widgets (tabular figures pinned per the
   // handoff on every mono style below).
-  TextStyle get code => const TextStyle(fontFamily: ShopFonts.mono, fontSize: 11, height: 1.5, fontFeatures: _tabular); // "59" on a card
-  TextStyle get priceCard => const TextStyle(fontFamily: ShopFonts.mono, fontSize: 15, fontWeight: FontWeight.w500, fontFeatures: _tabular);
-  TextStyle get priceProduct => const TextStyle(fontFamily: ShopFonts.mono, fontSize: 20, fontWeight: FontWeight.w500, fontFeatures: _tabular);
-  TextStyle get totalLarge => const TextStyle(fontFamily: ShopFonts.mono, fontSize: 30, fontWeight: FontWeight.w500, fontFeatures: _tabular); // product page total
-  TextStyle get totalDrawer => const TextStyle(fontFamily: ShopFonts.mono, fontSize: 20, fontWeight: FontWeight.w500, fontFeatures: _tabular);
-  TextStyle get lineTotal => const TextStyle(fontFamily: ShopFonts.mono, fontSize: 14, fontWeight: FontWeight.w500, fontFeatures: _tabular);
-  TextStyle get qty => const TextStyle(fontFamily: ShopFonts.mono, fontSize: 14, fontFeatures: _tabular);
-  TextStyle get qtyLg => const TextStyle(fontFamily: ShopFonts.mono, fontSize: 18, fontWeight: FontWeight.w500, fontFeatures: _tabular);
+  TextStyle get code => const TextStyle(
+    fontFamily: ShopFonts.mono,
+    fontSize: 11,
+    height: 1.5,
+    fontFeatures: _tabular,
+  ); // "59" on a card
+  TextStyle get priceCard => const TextStyle(
+    fontFamily: ShopFonts.mono,
+    fontSize: 15,
+    fontWeight: FontWeight.w500,
+    fontFeatures: _tabular,
+  );
+  TextStyle get priceProduct => const TextStyle(
+    fontFamily: ShopFonts.mono,
+    fontSize: 20,
+    fontWeight: FontWeight.w500,
+    fontFeatures: _tabular,
+  );
+  TextStyle get totalLarge => const TextStyle(
+    fontFamily: ShopFonts.mono,
+    fontSize: 30,
+    fontWeight: FontWeight.w500,
+    fontFeatures: _tabular,
+  ); // product page total
+  TextStyle get totalDrawer => const TextStyle(
+    fontFamily: ShopFonts.mono,
+    fontSize: 20,
+    fontWeight: FontWeight.w500,
+    fontFeatures: _tabular,
+  );
+  TextStyle get lineTotal => const TextStyle(
+    fontFamily: ShopFonts.mono,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    fontFeatures: _tabular,
+  );
+  TextStyle get qty => const TextStyle(
+    fontFamily: ShopFonts.mono,
+    fontSize: 14,
+    fontFeatures: _tabular,
+  );
+  TextStyle get qtyLg => const TextStyle(
+    fontFamily: ShopFonts.mono,
+    fontSize: 18,
+    fontWeight: FontWeight.w500,
+    fontFeatures: _tabular,
+  );
 
   /// Tag / chip on product images ("BESTSELLER", "NEW", "WHOLESALE").
   TextStyle get tag => TextStyle(
-        fontFamily: ShopFonts.mono,
-        fontFamilyFallback: const [ShopFonts.bodyArabic],
-        fontSize: 10,
-        height: 1.5,
-        letterSpacing: _track(0.05, 10),
-      );
+    fontFamily: ShopFonts.mono,
+    fontFamilyFallback: const [ShopFonts.bodyArabic],
+    fontSize: 10,
+    height: 1.5,
+    letterSpacing: _track(0.05, 10),
+  );
 }

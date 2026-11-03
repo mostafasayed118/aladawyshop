@@ -53,7 +53,9 @@ Widget bannerHarness(VersionGate gate) => MaterialApp(
   locale: const Locale('ar'),
   supportedLocales: const [Locale('ar'), Locale('en')],
   localizationsDelegates: _delegates,
-  home: Scaffold(body: Column(children: [VersionBanner(gate: gate)])),
+  home: Scaffold(
+    body: Column(children: [VersionBanner(gate: gate)]),
+  ),
 );
 
 /// Modal-entry host  a bare MaterialApp + one button that opens the sheet
@@ -94,8 +96,9 @@ Widget homeHarness(VersionGate gate, AppDatabase db, CompanyConfig company) {
       GoRoute(
         path: '/home',
         builder: (_, _) => BlocProvider(
-          create: (_) =>
-              CatalogCubit(repo: ProductRepository(db: db, company: company)),
+          create: (_) => CatalogCubit(
+            repo: ProductRepository(db: db, company: company),
+          ),
           child: ShopHomePage(versionGate: gate),
         ),
       ),
@@ -136,8 +139,9 @@ void main() {
       expect(find.text(str.updateLater), findsOneWidget);
     });
 
-    testWidgets('idle/hard verdict -> the banner hides (the sheet owns hard)',
-        (tester) async {
+    testWidgets('idle/hard verdict -> the banner hides (the sheet owns hard)', (
+      tester,
+    ) async {
       final launcher = FakeUpdateLauncher();
       final idle = VersionGate(
         transport: FakeMinVersionTransport(),
@@ -201,8 +205,9 @@ void main() {
   });
 
   group('VersionRequiredSheet (hard surface)', () {
-    testWidgets('renders title + body + [حدّث الآن]; tap fires the launcher',
-        (tester) async {
+    testWidgets('renders title + body + [حدّث الآن]; tap fires the launcher', (
+      tester,
+    ) async {
       final launcher = FakeUpdateLauncher();
       final gate = VersionGate(
         transport: FakeMinVersionTransport(),
@@ -219,8 +224,9 @@ void main() {
       expect(launcher.calls, 1);
     });
 
-    testWidgets('the modal route: barrier tap does NOT dismiss (hard gate)',
-        (tester) async {
+    testWidgets('the modal route: barrier tap does NOT dismiss (hard gate)', (
+      tester,
+    ) async {
       final gate = VersionGate(
         transport: FakeMinVersionTransport(),
         launcher: FakeUpdateLauncher(),
@@ -251,8 +257,9 @@ void main() {
       await db.close();
     });
 
-    testWidgets('soft verdict -> the banner rides the TOP of home content',
-        (tester) async {
+    testWidgets('soft verdict -> the banner rides the TOP of home content', (
+      tester,
+    ) async {
       final launcher = FakeUpdateLauncher();
       final gate = VersionGate(
         transport: FakeMinVersionTransport()
@@ -267,8 +274,9 @@ void main() {
       expect(gate.state.value, VersionGateState.soft);
     });
 
-    testWidgets('hard verdict -> the non-dismissible sheet mounts over home',
-        (tester) async {
+    testWidgets('hard verdict -> the non-dismissible sheet mounts over home', (
+      tester,
+    ) async {
       final launcher = FakeUpdateLauncher();
       final gate = VersionGate(
         transport: FakeMinVersionTransport()
@@ -287,8 +295,9 @@ void main() {
       expect(find.text(str.updateRequiredTitle), findsOneWidget);
     });
 
-    testWidgets('fetch failure -> NOTHING on home (fail-open, never bricks)',
-        (tester) async {
+    testWidgets('fetch failure -> NOTHING on home (fail-open, never bricks)', (
+      tester,
+    ) async {
       final gate = VersionGate(
         transport: FakeMinVersionTransport(), // row stays null
         launcher: FakeUpdateLauncher(),

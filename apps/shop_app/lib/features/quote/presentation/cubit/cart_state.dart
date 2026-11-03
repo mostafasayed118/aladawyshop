@@ -1,3 +1,4 @@
+import 'package:adawy_core/adawy_core.dart' show Coupon, computeTotals;
 import 'package:equatable/equatable.dart';
 
 import 'package:shop_app/features/quote/services/cart_line.dart';
@@ -57,13 +58,24 @@ class CartState extends Equatable {
   }
 
   /// Display total: subtotal − coupon discount + delivery fee (fee counts
-  /// only when positive), clamped at zero. Equals [total] with no extras,
-  /// so existing screens render byte-identical text today.
+  /// only when positive), clamped at zero. Delegates the net math to
+  /// adawy_core's [computeTotals] (the server-mirror contract) so the clamp
+  /// lives in ONE place. Equals [total] with no extras, so existing screens
+  /// render byte-identical text today.
   double payable(PriceStrategy s, {DateTime? now}) {
     final fee = deliveryFee;
-    final value =
-        total(s) - discount(s, now: now) + (fee != null && fee > 0 ? fee : 0);
-    return value < 0 ? 0 : value;
+    final applied = coupon;
+    final offer = applied == null
+        ? null
+        : Coupon(
+            code: applied.code,
+            amountOff: discount(s, now: now),
+          );
+    return computeTotals(
+      subtotal: total(s),
+      deliveryFee: fee != null && fee > 0 ? fee : 0,
+      coupon: offer,
+    ).total;
   }
 
   CartState copyWith({

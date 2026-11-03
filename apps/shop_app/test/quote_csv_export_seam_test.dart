@@ -135,7 +135,7 @@ void main() {
 
     await t.tap(find.byTooltip(str.exportCsv));
     await t.pumpAndSettle();
-    // Bounded real-time poll (<=2s + settles), the PDF-share precedent 
+    // Bounded real-time poll (<=2s + settles), the PDF-share precedent
     // the compute seam's result port needs real async to land.
     for (
       var i = 0;

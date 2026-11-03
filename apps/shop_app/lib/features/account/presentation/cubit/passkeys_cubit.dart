@@ -16,8 +16,7 @@ export 'passkeys_state.dart';
 class PasskeysCubit extends Cubit<PasskeysState> {
   final AuthRepository repo;
 
-  PasskeysCubit({required this.repo})
-    : super(const PasskeysState());
+  PasskeysCubit({required this.repo}) : super(const PasskeysState());
 
   /// Initial fetch (route-entry load() + post-action refreshes).
   Future<void> load() async {
@@ -43,10 +42,10 @@ class PasskeysCubit extends Cubit<PasskeysState> {
   Future<void> rename(String id, String friendlyName) => _run(
     id,
     PasskeyFeedback.renamed,
-    () async => (await repo.renamePasskey(id, friendlyName)).fold(
-      (f) => f,
-      (_) => null,
-    ),
+    () async => (await repo.renamePasskey(
+      id,
+      friendlyName,
+    )).fold((f) => f, (_) => null),
   );
 
   Future<void> delete(String id) => _run(
@@ -67,10 +66,9 @@ class PasskeysCubit extends Cubit<PasskeysState> {
     // keys off inFlightId); a prior actionFailed flag resets here so a
     // repeated failure re-fires the page's snackbar listener.
     emit(
-      PasskeysState.actionInFlight(state.passkeys).copyWith(
-        inFlightId: id,
-        actionFailed: false,
-      ),
+      PasskeysState.actionInFlight(
+        state.passkeys,
+      ).copyWith(inFlightId: id, actionFailed: false),
     );
     final failure = await action();
     if (isClosed) return;
@@ -83,9 +81,8 @@ class PasskeysCubit extends Cubit<PasskeysState> {
     refreshed.fold(
       // The mutation landed but the re-read failed  still report the
       // success; the stale list is better than a fake error.
-      (_) => emit(
-        PasskeysState.done(state.passkeys).copyWith(feedback: feedback),
-      ),
+      (_) =>
+          emit(PasskeysState.done(state.passkeys).copyWith(feedback: feedback)),
       (list) => emit(PasskeysState.done(list).copyWith(feedback: feedback)),
     );
   }

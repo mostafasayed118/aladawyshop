@@ -81,9 +81,7 @@ void main() {
     expect(find.text('ANCHOR ROW'), findsOneWidget);
   });
 
-  testWidgets('✕ dismisses the current build only  store untouched', (
-    t,
-  ) async {
+  testWidgets('✕ dismisses the current build only  store untouched', (t) async {
     final store = _FakeStore();
     Widget mark() => AdawyCoachMark(
       markId: 'test.mark',

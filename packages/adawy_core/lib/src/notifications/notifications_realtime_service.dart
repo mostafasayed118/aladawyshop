@@ -76,7 +76,7 @@ class NotificationsRealtimeService {
     await stop();
     // N-AUD-9: [stop] stays WARM (restart-safe  no close), so the terminal
     // teardown closes the socket itself: an authenticated WebSocket must
-    // not stay open after sign-out for the whole process. Best-effort 
+    // not stay open after sign-out for the whole process. Best-effort
     // the terminal path never throws past the guard.
     try {
       await socket.close();

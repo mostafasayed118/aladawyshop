@@ -53,8 +53,7 @@ void main() {
 
     tearDown(() => db.close());
 
-    Product byCode(String code) =>
-        shelf.firstWhere((p) => p.code == code);
+    Product byCode(String code) => shelf.firstWhere((p) => p.code == code);
 
     SyncCubit buildSync() {
       final outbox = OutboxService(db: db, company: supplies);
@@ -114,16 +113,15 @@ void main() {
       );
     }
 
-    testWidgets('second tap mid-flight no-ops: exactly one quote row',
-        (t) async {
+    testWidgets('second tap mid-flight no-ops: exactly one quote row', (
+      t,
+    ) async {
       final cart = CartCubit(quotes: service)
         ..add(byCode('229'))
         ..setQty('229', 24);
       final catalog = CatalogCubit(repo: products)..load();
       final sync = buildSync();
-      await t.pumpWidget(
-        harness(cart: cart, catalog: catalog, sync: sync),
-      );
+      await t.pumpWidget(harness(cart: cart, catalog: catalog, sync: sync));
       await t.pump(const Duration(milliseconds: 200));
       await t.enterText(find.byType(TextField).at(0), 'محمود');
       await t.enterText(find.byType(TextField).at(1), '01012345678');

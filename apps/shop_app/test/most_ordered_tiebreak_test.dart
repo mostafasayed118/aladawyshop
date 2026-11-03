@@ -20,7 +20,9 @@ void main() {
         status: 'sent',
         totalRetail: 0,
         totalWholesale: 0,
-        createdAt: now.subtract(const Duration(hours: 1)).millisecondsSinceEpoch,
+        createdAt: now
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
       ),
     ];
     // Equal totals (2 == 2); B's row is the FIRST item encountered.

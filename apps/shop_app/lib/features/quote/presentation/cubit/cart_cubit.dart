@@ -343,9 +343,7 @@ class CartCubit extends Cubit<CartState> {
       // row)  same code → product map shape as QuoteService.submitQuote;
       // unknown codes are still pruned silently, in the same row order.
       final shelf = <String, Product>{
-        for (final p in await products.byCodes([
-          for (final r in rows) r.code,
-        ]))
+        for (final p in await products.byCodes([for (final r in rows) r.code]))
           p.code: p,
       };
       final lines = <CartLine>[];

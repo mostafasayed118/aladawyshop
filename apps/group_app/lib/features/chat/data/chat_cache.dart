@@ -72,12 +72,11 @@ class ChatCache {
 
   /// Inbox read: newest activity first, bounded to the most recent 200
   /// conversations so a long-lived cache never turns into an unbounded read.
-  Future<List<ChatConversation>> conversations() => (db.select(
-    db.chatConversations,
-  )..orderBy([
-        (tbl) => OrderingTerm.desc(tbl.lastMessageAt),
-      ])..limit(200))
-      .get();
+  Future<List<ChatConversation>> conversations() =>
+      (db.select(db.chatConversations)
+            ..orderBy([(tbl) => OrderingTerm.desc(tbl.lastMessageAt)])
+            ..limit(200))
+          .get();
 
   /// Advance-only lastMessageAt patch: never regress a newer stamp. Lives in
   /// the data layer so presentation never builds a Drift [Value].
@@ -106,7 +105,8 @@ class ChatCache {
     );
     return query.watch().map(
       (rows) => {
-        for (final row in rows) row.read<String>('cid'): row.read<int>('unread'),
+        for (final row in rows)
+          row.read<String>('cid'): row.read<int>('unread'),
       },
     );
   }

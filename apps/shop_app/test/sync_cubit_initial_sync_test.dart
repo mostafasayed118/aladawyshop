@@ -59,30 +59,33 @@ void main() {
   Future<void> settle() =>
       Future<void>.delayed(const Duration(milliseconds: 100));
 
-  test('S-FIX-1: a racing initialSync re-entry never doubles the sequence', () async {
-    final cubit = makeCubit();
-    await outbox.enqueue(
-      entityType: 'quote',
-      entityId: 'q1',
-      operation: SyncOperation.create,
-      payloadJson: '{}',
-    );
-    pullT.onFetch = () => [
-      {'code': '229', 'retail_price': 77, 'server_updated_at': 888},
-    ];
+  test(
+    'S-FIX-1: a racing initialSync re-entry never doubles the sequence',
+    () async {
+      final cubit = makeCubit();
+      await outbox.enqueue(
+        entityType: 'quote',
+        entityId: 'q1',
+        operation: SyncOperation.create,
+        payloadJson: '{}',
+      );
+      pullT.onFetch = () => [
+        {'code': '229', 'retail_price': 77, 'server_updated_at': 888},
+      ];
 
-    // The first call sets the gate synchronously at entry, so this second
-    // (unawaited) call must return at once  ONE recover+push+pull sequence.
-    final first = cubit.initialSync();
-    await cubit.initialSync();
-    await first;
-    await settle();
+      // The first call sets the gate synchronously at entry, so this second
+      // (unawaited) call must return at once  ONE recover+push+pull sequence.
+      final first = cubit.initialSync();
+      await cubit.initialSync();
+      await first;
+      await settle();
 
-    expect(pushT.calls, 1, reason: 'the push ran exactly once');
-    // products + quotes scopes, each one data page + one empty window page.
-    expect(pullT.calls, 4, reason: 'ONE pull sequence, not two');
-    expect(await outbox.pendingCount(), 0);
-  });
+      expect(pushT.calls, 1, reason: 'the push ran exactly once');
+      // products + quotes scopes, each one data page + one empty window page.
+      expect(pullT.calls, 4, reason: 'ONE pull sequence, not two');
+      expect(await outbox.pendingCount(), 0);
+    },
+  );
 
   test('S-FIX-2: syncNow after close is a silent no-op (emit guard)', () async {
     final cubit = makeCubit();
@@ -99,20 +102,21 @@ void main() {
     expect(pushT.calls, 0);
   });
 
-  testWidgets('S-FIX-2: a bootstrap callback throw never becomes a zone error', (
-    t,
-  ) async {
-    final cubit = makeCubit();
-    // No CatalogCubit above SyncBootstrap: the .then reload callback throws
-    // ProviderNotFoundException  the catchError belt must swallow it.
-    await t.pumpWidget(
-      BlocProvider<SyncCubit>.value(
-        value: cubit,
-        child: const SyncBootstrap(child: SizedBox()),
-      ),
-    );
-    await t.pump(const Duration(milliseconds: 20));
-    await t.pump(const Duration(milliseconds: 20));
-    expect(t.takeException(), isNull);
-  });
+  testWidgets(
+    'S-FIX-2: a bootstrap callback throw never becomes a zone error',
+    (t) async {
+      final cubit = makeCubit();
+      // No CatalogCubit above SyncBootstrap: the .then reload callback throws
+      // ProviderNotFoundException  the catchError belt must swallow it.
+      await t.pumpWidget(
+        BlocProvider<SyncCubit>.value(
+          value: cubit,
+          child: const SyncBootstrap(child: SizedBox()),
+        ),
+      );
+      await t.pump(const Duration(milliseconds: 20));
+      await t.pump(const Duration(milliseconds: 20));
+      expect(t.takeException(), isNull);
+    },
+  );
 }

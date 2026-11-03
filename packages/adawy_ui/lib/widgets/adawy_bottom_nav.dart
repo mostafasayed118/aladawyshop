@@ -209,9 +209,7 @@ class AdawyBottomNav extends StatelessWidget {
           : destination.icon,
       color: active
           ? scheme.onPrimaryContainer
-          : scheme.onSurfaceVariant.withValues(
-              alpha: hovered ? 1.0 : 0.55,
-            ),
+          : scheme.onSurfaceVariant.withValues(alpha: hovered ? 1.0 : 0.55),
       size: 22,
     );
     final count = destination.badge;
@@ -265,9 +263,7 @@ class _PressableDestinationState extends State<_PressableDestination> {
         onExit: (_) => mounted ? setState(() => _hovered = false) : null,
         child: AnimatedScale(
           scale: _pressed && !reduce ? 0.96 : 1.0,
-          duration: reduce
-              ? Duration.zero
-              : const Duration(milliseconds: 140),
+          duration: reduce ? Duration.zero : const Duration(milliseconds: 140),
           curve: Curves.easeOut,
           child: widget.content(_hovered),
         ),

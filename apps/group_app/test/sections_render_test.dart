@@ -22,9 +22,15 @@ void main() {
   setUpAll(() async {
     await initDI(supabaseOverride: testSupabase);
     if (sl.isRegistered<ChatCache>()) sl.unregister<ChatCache>();
-    sl.registerLazySingleton<ChatCache>(() => FakeUnreadChatCache(sl<ChatDatabase>()));
-    if (sl.isRegistered<NotificationsCache>()) sl.unregister<NotificationsCache>();
-    sl.registerLazySingleton<NotificationsCache>(() => FakeUnreadNotificationsCache(sl<ChatDatabase>()));
+    sl.registerLazySingleton<ChatCache>(
+      () => FakeUnreadChatCache(sl<ChatDatabase>()),
+    );
+    if (sl.isRegistered<NotificationsCache>()) {
+      sl.unregister<NotificationsCache>();
+    }
+    sl.registerLazySingleton<NotificationsCache>(
+      () => FakeUnreadNotificationsCache(sl<ChatDatabase>()),
+    );
   });
 
   Future<void> pumpToEN(WidgetTester tester) async {

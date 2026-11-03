@@ -163,34 +163,35 @@ void main() {
     expect(seams.asked, isEmpty);
   });
 
-  testWidgets('coordinator: the 3rd submit shows, the ask anchors to the clock', (
-    tester,
-  ) async {
-    final prompter = _FakeReviewPrompter();
-    final seams = _Seams()..count = 2;
-    await tester.pumpWidget(
-      _host(
-        (context) => maybePromptRating(
-          context,
-          prompter: prompter,
-          readSuccessCount: seams.read,
-          writeSuccessCount: seams.write,
-          readGateState: seams.readState,
-          writeLastAskedAt: seams.ask,
-          writeNeverAsk: seams.never,
-          clock: () => fixedNow,
+  testWidgets(
+    'coordinator: the 3rd submit shows, the ask anchors to the clock',
+    (tester) async {
+      final prompter = _FakeReviewPrompter();
+      final seams = _Seams()..count = 2;
+      await tester.pumpWidget(
+        _host(
+          (context) => maybePromptRating(
+            context,
+            prompter: prompter,
+            readSuccessCount: seams.read,
+            writeSuccessCount: seams.write,
+            readGateState: seams.readState,
+            writeLastAskedAt: seams.ask,
+            writeNeverAsk: seams.never,
+            clock: () => fixedNow,
+          ),
         ),
-      ),
-    );
-    await tester.tap(find.text('GO'));
-    await pumpSteps(tester);
-    expect(seams.count, 3); // increment first, then decide
-    expect(find.text(str.ratingPromptTitle), findsOneWidget);
-    await tester.tap(find.text(str.ratingPromptYes));
-    await pumpUntilGone(tester, find.text(str.ratingPromptTitle));
-    expect(prompter.calls, 1);
-    expect(seams.asked, [fixedNow]); // the coordinator's clock instant
-  });
+      );
+      await tester.tap(find.text('GO'));
+      await pumpSteps(tester);
+      expect(seams.count, 3); // increment first, then decide
+      expect(find.text(str.ratingPromptTitle), findsOneWidget);
+      await tester.tap(find.text(str.ratingPromptYes));
+      await pumpUntilGone(tester, find.text(str.ratingPromptTitle));
+      expect(prompter.calls, 1);
+      expect(seams.asked, [fixedNow]); // the coordinator's clock instant
+    },
+  );
 
   testWidgets('coordinator: neverAsk short-circuits without showing', (
     tester,

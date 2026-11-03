@@ -79,10 +79,11 @@ void main() {
       expect(find.text(str.ratingPromptTitle), findsOneWidget);
 
       await tester.tap(find.text(str.ratingPromptYes));
-      for (var i = 0;
-          i < 10 &&
-          find.text(str.ratingPromptTitle).evaluate().isNotEmpty;
-          i++) {
+      for (
+        var i = 0;
+        i < 10 && find.text(str.ratingPromptTitle).evaluate().isNotEmpty;
+        i++
+      ) {
         await tester.pump(const Duration(milliseconds: 20));
       }
       expect(find.text(str.ratingPromptTitle), findsNothing);

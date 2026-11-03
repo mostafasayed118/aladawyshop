@@ -34,9 +34,15 @@ void main() {
         );
     await initDI(supabaseOverride: testSupabase);
     if (sl.isRegistered<ChatCache>()) sl.unregister<ChatCache>();
-    sl.registerLazySingleton<ChatCache>(() => FakeUnreadChatCache(sl<ChatDatabase>()));
-    if (sl.isRegistered<NotificationsCache>()) sl.unregister<NotificationsCache>();
-    sl.registerLazySingleton<NotificationsCache>(() => FakeUnreadNotificationsCache(sl<ChatDatabase>()));
+    sl.registerLazySingleton<ChatCache>(
+      () => FakeUnreadChatCache(sl<ChatDatabase>()),
+    );
+    if (sl.isRegistered<NotificationsCache>()) {
+      sl.unregister<NotificationsCache>();
+    }
+    sl.registerLazySingleton<NotificationsCache>(
+      () => FakeUnreadNotificationsCache(sl<ChatDatabase>()),
+    );
   });
 
   // AdawyBottomNav renders the label only on the ACTIVE capsule  tap by
@@ -52,16 +58,16 @@ void main() {
     for (final tab in [
       (Icons.home_rounded, Icons.home_outlined, 'home'),
       (Icons.apartment_rounded, Icons.apartment_outlined, 'companies'),
-      (
-        Icons.chat_bubble_rounded,
-        Icons.chat_bubble_outline_rounded,
-        'chat',
-      ),
+      (Icons.chat_bubble_rounded, Icons.chat_bubble_outline_rounded, 'chat'),
     ]) {
       await tester.tap(navTab(tab).last);
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(tester.takeException(), isNull, reason: 'overflow on tab "${tab.$3}"');
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'overflow on tab "${tab.$3}"',
+      );
       if (tab.$3 == 'chat') {
         // G4a: the signed-out chat tab auto-opens the auth bottom sheet —
         // dismiss it (barrier tap) so the sweep can continue.

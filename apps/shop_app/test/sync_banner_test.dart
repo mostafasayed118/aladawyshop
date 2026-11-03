@@ -70,39 +70,36 @@ void main() {
     productsApply: (_) async {},
   );
 
-  test(
-    'SHOP-R1: relative ago label  now/minute/hour/day buckets, AR + EN',
-    () {
-      final ar = const AppStrings('ar');
-      final en = const AppStrings('en');
-      final now = DateTime(2026, 10, 4, 12);
-      expect(SyncBanner.agoLabel(now, now, ar), 'آخر مزامنة: الآن');
-      expect(
-        SyncBanner.agoLabel(now.subtract(const Duration(minutes: 5)), now, ar),
-        'آخر مزامنة: قبل 5 د',
-      );
-      expect(
-        SyncBanner.agoLabel(now.subtract(const Duration(minutes: 5)), now, en),
-        'Last synced: 5m ago',
-      );
-      expect(
-        SyncBanner.agoLabel(now.subtract(const Duration(minutes: 90)), now, ar),
-        'آخر مزامنة: قبل 1 س',
-      );
-      expect(
-        SyncBanner.agoLabel(now.subtract(const Duration(hours: 3)), now, en),
-        'Last synced: 3h ago',
-      );
-      expect(
-        SyncBanner.agoLabel(now.subtract(const Duration(hours: 26)), now, ar),
-        'آخر مزامنة: قبل 1 ي',
-      );
-      expect(
-        SyncBanner.agoLabel(now.subtract(const Duration(days: 3)), now, en),
-        'Last synced: 3d ago',
-      );
-    },
-  );
+  test('SHOP-R1: relative ago label  now/minute/hour/day buckets, AR + EN', () {
+    final ar = const AppStrings('ar');
+    final en = const AppStrings('en');
+    final now = DateTime(2026, 10, 4, 12);
+    expect(SyncBanner.agoLabel(now, now, ar), 'آخر مزامنة: الآن');
+    expect(
+      SyncBanner.agoLabel(now.subtract(const Duration(minutes: 5)), now, ar),
+      'آخر مزامنة: قبل 5 د',
+    );
+    expect(
+      SyncBanner.agoLabel(now.subtract(const Duration(minutes: 5)), now, en),
+      'Last synced: 5m ago',
+    );
+    expect(
+      SyncBanner.agoLabel(now.subtract(const Duration(minutes: 90)), now, ar),
+      'آخر مزامنة: قبل 1 س',
+    );
+    expect(
+      SyncBanner.agoLabel(now.subtract(const Duration(hours: 3)), now, en),
+      'Last synced: 3h ago',
+    );
+    expect(
+      SyncBanner.agoLabel(now.subtract(const Duration(hours: 26)), now, ar),
+      'آخر مزامنة: قبل 1 ي',
+    );
+    expect(
+      SyncBanner.agoLabel(now.subtract(const Duration(days: 3)), now, en),
+      'Last synced: 3d ago',
+    );
+  });
 
   testWidgets('SHOP-R1: calm presence  badge counts the outbox, no card', (
     t,

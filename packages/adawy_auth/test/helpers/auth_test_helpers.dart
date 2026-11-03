@@ -79,7 +79,10 @@ const testAuthConfig = AuthConfig(
 AuthCubit makeTestAuthCubit({FakeBioAuth? bio, TestMemoryStorage? mem}) {
   final m = mem ?? TestMemoryStorage();
   final store = SecureStorageService(m);
-  return AuthCubit(AuthRepository(store, testAuthConfig, bio ?? FakeBioAuth()), store);
+  return AuthCubit(
+    AuthRepository(store, testAuthConfig, bio ?? FakeBioAuth()),
+    store,
+  );
 }
 
 Future<List<AuthStatus>> runTestAuthFlow(

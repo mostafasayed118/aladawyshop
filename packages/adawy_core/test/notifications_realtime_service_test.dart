@@ -50,17 +50,20 @@ void main() {
   });
 
   group('resubscribe (N-AUD-2)', () {
-    test('re-runs setAuth + subscribe with the SAME uid (retained token)', () async {
-      await service.start(userId: 'u1', accessToken: 't1');
-      final firstSub = socket.subscribedUsers.length;
+    test(
+      're-runs setAuth + subscribe with the SAME uid (retained token)',
+      () async {
+        await service.start(userId: 'u1', accessToken: 't1');
+        final firstSub = socket.subscribedUsers.length;
 
-      await service.resubscribe();
+        await service.resubscribe();
 
-      // stop() cancels + unauths, start() re-auths + re-subscribes.
-      expect(socket.authTokens, ['t1', null, 't1']);
-      expect(socket.subscribedUsers, ['u1', 'u1']);
-      expect(socket.subscribedUsers.length, firstSub + 1);
-    });
+        // stop() cancels + unauths, start() re-auths + re-subscribes.
+        expect(socket.authTokens, ['t1', null, 't1']);
+        expect(socket.subscribedUsers, ['u1', 'u1']);
+        expect(socket.subscribedUsers.length, firstSub + 1);
+      },
+    );
 
     test('a FRESH accessToken rides the re-subscribe and is retained', () async {
       await service.start(userId: 'u1', accessToken: 't1');
@@ -73,11 +76,14 @@ void main() {
       expect(socket.authTokens, ['t1', null, 't2', null, 't2']);
     });
 
-    test('before any start: a no-op (nothing subscribed, nothing authed)', () async {
-      await service.resubscribe();
-      expect(socket.authTokens, isEmpty);
-      expect(socket.subscribedUsers, isEmpty);
-    });
+    test(
+      'before any start: a no-op (nothing subscribed, nothing authed)',
+      () async {
+        await service.resubscribe();
+        expect(socket.authTokens, isEmpty);
+        expect(socket.subscribedUsers, isEmpty);
+      },
+    );
 
     test('after dispose: a terminal no-op', () async {
       await service.start(userId: 'u1', accessToken: 't1');

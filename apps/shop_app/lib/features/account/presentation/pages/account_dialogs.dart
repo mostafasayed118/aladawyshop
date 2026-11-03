@@ -8,6 +8,7 @@ import 'package:shop_app/shared/theme/shop_identity_theme.dart';
 import 'package:shop_app/shared/theme/shop_identity_tokens.dart';
 
 part 'account_delete_dialog.dart';
+
 /// SHOP-W4B6 identity gate — canonical const in shared/shop_identity.dart
 /// (leaf import, drags nothing).
 
@@ -146,11 +147,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
     setState(() => _saving = true);
     final failure = await widget.onSave(_nameCtrl.text);
     if (!mounted) return;
-    await _finishSave(
-      context,
-      failure,
-      successText: context.str.nameSaved,
-    );
+    await _finishSave(context, failure, successText: context.str.nameSaved);
   }
 
   @override

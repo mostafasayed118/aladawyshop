@@ -111,7 +111,7 @@ void main() {
   testWidgets('S-FIX-4 (debug pin): an active first sync renders the row', (
     t,
   ) async {
-    // Hold the push mid-flight: syncing=true, lastSuccess=null, pending>0 
+    // Hold the push mid-flight: syncing=true, lastSuccess=null, pending>0
     // the first-launch pull in progress. In DEBUG the calm row must render
     // (kDebugMode is const-true here; the release-only shrink branch is
     // provable by inspection: the added !s.syncing term keeps an active

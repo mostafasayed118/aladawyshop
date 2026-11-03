@@ -55,8 +55,7 @@ class AdawyNotification {
       // A row without a parseable created_at sorts/group-defends on epoch —
       // never throws into the UI.
       createdAt:
-          dateOf(m['created_at']) ??
-          DateTime.fromMillisecondsSinceEpoch(0),
+          dateOf(m['created_at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 

@@ -19,7 +19,6 @@ dependencies:
   pretty_dio_logger: ^1.4.0
   drift: ^2.35.0
   uuid: ^4.6.0
-  device_info_plus: ^13.2.0
   # PBKDF2-HMAC-SHA256 for the pattern lock (CORE-HARDEN C3 / AUTH-HARDEN A2).
   # crypto's latest stable (3.0.7, verified on pub.dev at task time) has no
   # pbkdf2  the PM-granted fallback applies.

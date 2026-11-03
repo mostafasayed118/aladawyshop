@@ -25,7 +25,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 100));
     // PRINT-WIZARD: the wizard is live  step one shows, not the old
-    // placeholder copy (printBuilderSoon getter retained in l10n).
+    // placeholder copy (printBuilderSoon was deleted in ZD-1, 2026-10-14).
     expect(find.text(str.printStepPaper), findsOneWidget);
     expect(find.text('01'), findsOneWidget);
 

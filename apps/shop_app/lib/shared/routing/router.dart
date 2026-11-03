@@ -39,6 +39,7 @@ import 'package:shop_app/shared/shop_identity.dart';
 import 'package:shop_app/shared/widgets/shop_brand_mark.dart';
 
 part 'router_support.dart';
+
 /// SHOP-F3 route gate — canonical const in shared/shop_identity.dart
 /// (leaf import: no app↔router cycle, drags nothing).
 

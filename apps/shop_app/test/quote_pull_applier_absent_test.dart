@@ -27,67 +27,75 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('S-FIX-17: an update page without totals/status keys keeps locals', () async {
-    await db
-        .into(db.quotes)
-        .insert(
-          QuotesCompanion.insert(
-            id: 'srv-twin',
-            companyId: supplies.companyId,
-            status: const Value('confirmed'),
-            totalRetail: const Value(5),
-            totalWholesale: const Value(4),
-            createdAt: 0,
-          ),
-        );
+  test(
+    'S-FIX-17: an update page without totals/status keys keeps locals',
+    () async {
+      await db
+          .into(db.quotes)
+          .insert(
+            QuotesCompanion.insert(
+              id: 'srv-twin',
+              companyId: supplies.companyId,
+              status: const Value('confirmed'),
+              totalRetail: const Value(5),
+              totalWholesale: const Value(4),
+              createdAt: 0,
+            ),
+          );
 
-    await applyQuoteRecords(db, supplies, outbox, [
-      {
-        'server_id': 'srv-twin',
-        'server_updated_at': 900,
-        // NO status / total_retail / total_wholesale keys (legacy page):
-        // nothing local may be wiped.
-      },
-    ]);
+      await applyQuoteRecords(db, supplies, outbox, [
+        {
+          'server_id': 'srv-twin',
+          'server_updated_at': 900,
+          // NO status / total_retail / total_wholesale keys (legacy page):
+          // nothing local may be wiped.
+        },
+      ]);
 
-    final q = (await QuoteRepository(db: db, company: supplies).byId(
-      'srv-twin',
-    ))!;
-    expect(q.status, 'confirmed');
-    expect(q.totalRetail, 5.0);
-    expect(q.totalWholesale, 4.0);
-    expect(q.serverUpdatedAt, 900);
-  });
+      final q = (await QuoteRepository(
+        db: db,
+        company: supplies,
+      ).byId('srv-twin'))!;
+      expect(q.status, 'confirmed');
+      expect(q.totalRetail, 5.0);
+      expect(q.totalWholesale, 4.0);
+      expect(q.serverUpdatedAt, 900);
+    },
+  );
 
-  test('S-FIX-17: present-but-bad totals still degrade to zero (guard pin)', () async {
-    await db
-        .into(db.quotes)
-        .insert(
-          QuotesCompanion.insert(
-            id: 'srv-twin',
-            companyId: supplies.companyId,
-            status: const Value('confirmed'),
-            totalRetail: const Value(5),
-            totalWholesale: const Value(4),
-            createdAt: 0,
-          ),
-        );
+  test(
+    'S-FIX-17: present-but-bad totals still degrade to zero (guard pin)',
+    () async {
+      await db
+          .into(db.quotes)
+          .insert(
+            QuotesCompanion.insert(
+              id: 'srv-twin',
+              companyId: supplies.companyId,
+              status: const Value('confirmed'),
+              totalRetail: const Value(5),
+              totalWholesale: const Value(4),
+              createdAt: 0,
+            ),
+          );
 
-    await applyQuoteRecords(db, supplies, outbox, [
-      {
-        'server_id': 'srv-twin',
-        'server_updated_at': 900,
-        'status': 7, // PRESENT, bad    → existing kept
-        'total_retail': {}, // PRESENT, bad → 0
-        'total_wholesale': [], // PRESENT, bad → 0
-      },
-    ]);
+      await applyQuoteRecords(db, supplies, outbox, [
+        {
+          'server_id': 'srv-twin',
+          'server_updated_at': 900,
+          'status': 7, // PRESENT, bad    → existing kept
+          'total_retail': {}, // PRESENT, bad → 0
+          'total_wholesale': [], // PRESENT, bad → 0
+        },
+      ]);
 
-    final q = (await QuoteRepository(db: db, company: supplies).byId(
-      'srv-twin',
-    ))!;
-    expect(q.status, 'confirmed');
-    expect(q.totalRetail, 0.0);
-    expect(q.totalWholesale, 0.0);
-  });
+      final q = (await QuoteRepository(
+        db: db,
+        company: supplies,
+      ).byId('srv-twin'))!;
+      expect(q.status, 'confirmed');
+      expect(q.totalRetail, 0.0);
+      expect(q.totalWholesale, 0.0);
+    },
+  );
 }

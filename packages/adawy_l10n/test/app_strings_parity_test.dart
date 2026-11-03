@@ -791,36 +791,39 @@ const _pinnedShopListGetters = {'onboardingSlides'};
 /// bump (ACCOUNT-FULL Task B).
 /// ACCOUNT-FULL Task C (2026-10-07): 93 -> 94  `cancel` joined (the shared
 /// dialog-cancel label), owner-granted single-getter pin bump.
-  /// AUTH-CYCLE (2026-10-08): 94 -> 109  15 auth-cycle getters joined
-  /// (forgot-password email-OTP flow, sign-up form validation copy, and the
-  /// otpSendFailed/otpInvalid/sessionExpired error copy), owner-granted
-  /// append-only pin bump. REUSED instead of added (byte-identical copy):
-  /// signUpName→displayName, signUpEmail→email, signUpConfirm→confirmPassword,
-  /// signUpTitle→groupAuthCreateAccountCta, signUpPassword→groupAuthPasswordLabel.
-  /// AUTH-CYCLE Task C (2026-10-08): 109 -> 112  signUpCheckInbox (the
-  /// needsEmailConfirmation state), verifyCode (reset code-step CTA) and
-  /// fieldRequired (sign-up required-field validation) joined, owner-granted
-  /// append-only pin bump. (SHOP-F1's 13 checkout getters belong to the SHOP
-  /// count below  this app count is unchanged by that wave.)
-  /// ONBOARDING-S2c (2026-10-11): 112 -> 115  skip/next/onboardingCta
-  /// joined (the shared AdawyOnboardingPage's chrome labels), owner-granted
-  /// append-only pin bump.
-  /// IMP-3 (2026-10-14): 115 -> 117  biometricReason/passwordToggle joined
-  /// (OS biometric-prompt reason + password-visibility toggle label),
-  /// owner-granted append-only pin bump.
-  /// PRIVACY-1 (2026-10-14): 117 -> 135  the 18 shared privacy-policy draft
-  /// getters joined, owner-granted append-only pin bump.
-  /// DELETE-ACCT-1 (2026-10-14): 135 -> 142  accountDeleteFailed + the 6
-  /// delete-account dialog getters joined, owner-granted append-only pin bump.
-  /// ZD-1 (2026-10-14): 142 -> 141  signUpSuccessNote deleted (zombie getter,
-  /// zero lib usage; owner-granted deletion wave, pin count DOWN).
-  const _pinnedCountAppStrings = 141;
+/// AUTH-CYCLE (2026-10-08): 94 -> 109  15 auth-cycle getters joined
+/// (forgot-password email-OTP flow, sign-up form validation copy, and the
+/// otpSendFailed/otpInvalid/sessionExpired error copy), owner-granted
+/// append-only pin bump. REUSED instead of added (byte-identical copy):
+/// signUpName→displayName, signUpEmail→email, signUpConfirm→confirmPassword,
+/// signUpTitle→groupAuthCreateAccountCta, signUpPassword→groupAuthPasswordLabel.
+/// AUTH-CYCLE Task C (2026-10-08): 109 -> 112  signUpCheckInbox (the
+/// needsEmailConfirmation state), verifyCode (reset code-step CTA) and
+/// fieldRequired (sign-up required-field validation) joined, owner-granted
+/// append-only pin bump. (SHOP-F1's 13 checkout getters belong to the SHOP
+/// count below  this app count is unchanged by that wave.)
+/// ONBOARDING-S2c (2026-10-11): 112 -> 115  skip/next/onboardingCta
+/// joined (the shared AdawyOnboardingPage's chrome labels), owner-granted
+/// append-only pin bump.
+/// IMP-3 (2026-10-14): 115 -> 117  biometricReason/passwordToggle joined
+/// (OS biometric-prompt reason + password-visibility toggle label),
+/// owner-granted append-only pin bump.
+/// PRIVACY-1 (2026-10-14): 117 -> 135  the 18 shared privacy-policy draft
+/// getters joined, owner-granted append-only pin bump.
+/// DELETE-ACCT-1 (2026-10-14): 135 -> 142  accountDeleteFailed + the 6
+/// delete-account dialog getters joined, owner-granted append-only pin bump.
+/// ZD-1 (2026-10-14): 142 -> 141  signUpSuccessNote deleted (zombie getter,
+/// zero lib usage; owner-granted deletion wave, pin count DOWN).
+const _pinnedCountAppStrings = 141;
+
 /// ONBOARDING-S2c (2026-10-11): 88 -> 89  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
 const _pinnedCountGroup = 89;
+
 /// ONBOARDING-S2c (2026-10-11): 141 -> 142  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
 const _pinnedCountPack = 142;
+
 /// ONBOARDING-S2c (2026-10-11): 89 -> 90  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
 /// ZD-1 (2026-10-14): 90 -> 89  printBuilderSoon deleted (zombie getter,
@@ -834,16 +837,16 @@ const _pinnedCountPrint = 89;
 // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
 // ONBOARDING-S2c (2026-10-11): 179 -> 180  onboardingSlides joined
 // (cold-entry copy), owner-granted append-only pin bump.
-  // TIPS-2 RATING (2026-10-11): 180 -> 185  5 rating pre-screen getters
-  // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
-  // TIPS-4 FORCE-UPDATE (2026-10-11): 185 -> 190  5 update-gate getters
-  // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
-  // L10N-GRANT-1 (2026-10-12): 190 -> 192  shopNotifUnread/storeOpenFailed joined, owner-granted append-only pin bump.
-  // L10N-PERLINE (2026-10-12): 192 -> 193  tierMixed joined, owner-granted append-only pin bump.
-  // ZD-1 (2026-10-14): 193 -> 189  productZoom/syncRetry/qcChecks/aiChips
-  // deleted (zombie getters, zero lib usage; owner-granted deletion wave,
-  // pin count DOWN).
-  const _pinnedCountShop = 189;
+// TIPS-2 RATING (2026-10-11): 180 -> 185  5 rating pre-screen getters
+// joined, owner-granted append-only pin bump (see _pinnedShopGetters).
+// TIPS-4 FORCE-UPDATE (2026-10-11): 185 -> 190  5 update-gate getters
+// joined, owner-granted append-only pin bump (see _pinnedShopGetters).
+// L10N-GRANT-1 (2026-10-12): 190 -> 192  shopNotifUnread/storeOpenFailed joined, owner-granted append-only pin bump.
+// L10N-PERLINE (2026-10-12): 192 -> 193  tierMixed joined, owner-granted append-only pin bump.
+// ZD-1 (2026-10-14): 193 -> 189  productZoom/syncRetry/qcChecks/aiChips
+// deleted (zombie getters, zero lib usage; owner-granted deletion wave,
+// pin count DOWN).
+const _pinnedCountShop = 189;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -854,10 +857,8 @@ const _knownDuplicatePairs = <String, Set<String>>{
   // SW-2 (2026-10-16, owner-ratified Egyptian phone rule): pack/print phone
   // errors unified on one copy — previously diverged ('valid phone' vs
   // 'at least 6 digits').
-  'ادخل رقم موبايل مصري صحيح (01xxxxxxxxx)\u0000Enter a valid Egyptian mobile number (01xxxxxxxxx)': {
-    'packErrPhone',
-    'printErrPhone',
-  },
+  'ادخل رقم موبايل مصري صحيح (01xxxxxxxxx)\u0000Enter a valid Egyptian mobile number (01xxxxxxxxx)':
+      {'packErrPhone', 'printErrPhone'},
   'مفيش نتائج مطابقة\u0000No matching results': {
     'shopNoResults',
     'packNoResults',
@@ -877,10 +878,7 @@ const _knownDuplicatePairs = <String, Set<String>>{
   },
   // SHOP-F3 (2026-10-08): homeCtaButton repeats the about closing-CTA pair
   // byte-identically (handoff json entry 6  the hero of both bands).
-  'افتح الكتالوج\u0000Open the catalogue': {
-    'aboutCtaButton',
-    'homeCtaButton',
-  },
+  'افتح الكتالوج\u0000Open the catalogue': {'aboutCtaButton', 'homeCtaButton'},
   'رجوع\u0000Back': {'back', 'packBack', 'printBack'},
   'إعادة المحاولة\u0000Retry': {'retry', 'syncRetry', 'commonRetry'},
   'الكل\u0000All': {'all', 'historyAll'},

@@ -17,7 +17,6 @@ export 'src/quote_submission/edge_fn_client.dart';
 export 'src/quote_submission/edge_submit_error.dart';
 export 'src/net/supabase_config.dart';
 export 'src/prefs/prefs_store.dart';
-export 'src/device/device_info_service.dart';
 export 'src/error/app_error_message.dart';
 export 'src/logging/adawy_log.dart';
 export 'src/observability/sentry_bootstrap.dart';

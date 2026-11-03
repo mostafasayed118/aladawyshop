@@ -1,8 +1,8 @@
-import 'package:adawy_core/adawy_core.dart' show NotificationsCacheSink;
+import 'package:adawy_core/adawy_core.dart'
+    show NotificationEntity, NotificationsCacheSink;
 import 'package:drift/drift.dart';
 
 import '../../../data/database/app_database.dart';
-import 'notifications_models.dart';
 
 /// Local notifications cache (NOTIF N-DATA): mirror server rows into the
 /// shop Drift db (AppDatabase's `notifications` table, schema v14). The
@@ -62,19 +62,16 @@ class NotificationsCache implements NotificationsCacheSink {
   /// Called after each successful sync (the repository's post-upsert step).
   Future<void> trimTo(int n) async {
     if (n <= 0) return;
-    final newestN =
-        db.select(db.notifications)
-          ..orderBy([(tbl) => OrderingTerm.desc(tbl.createdAt)])
-          ..limit(n);
+    final newestN = db.select(db.notifications)
+      ..orderBy([(tbl) => OrderingTerm.desc(tbl.createdAt)])
+      ..limit(n);
     final kept = await newestN.get();
     if (kept.length < n) return; // under the bound — nothing to trim
     final cutoff = kept.last.createdAt;
-    await (db.delete(db.notifications)
-          ..where(
-            (tbl) =>
-                tbl.createdAt.isSmallerThanValue(cutoff) &
-                tbl.readAt.isNotNull(),
-          ))
+    await (db.delete(db.notifications)..where(
+          (tbl) =>
+              tbl.createdAt.isSmallerThanValue(cutoff) & tbl.readAt.isNotNull(),
+        ))
         .go();
   }
 
@@ -82,11 +79,10 @@ class NotificationsCache implements NotificationsCacheSink {
   /// created_at desc order and the mirror preserves it). N-FIX-12: the id
   /// desc tiebreak — same-ms batch rows used to shuffle between emissions.
   Stream<List<NotificationRow>> watchItems() =>
-      (db.select(db.notifications)
-            ..orderBy([
-              (tbl) => OrderingTerm.desc(tbl.createdAt),
-              (tbl) => OrderingTerm.desc(tbl.id),
-            ]))
+      (db.select(db.notifications)..orderBy([
+            (tbl) => OrderingTerm.desc(tbl.createdAt),
+            (tbl) => OrderingTerm.desc(tbl.id),
+          ]))
           .watch();
 
   /// The live-badge counter: rows with no read receipt.
@@ -102,10 +98,7 @@ class NotificationsCache implements NotificationsCacheSink {
   /// succeeded, so stamp the rows now-ms (the next sync re-reads the
   /// server's own stamps). Only UNREAD rows flip  the unread count can
   /// only move down.
-  Future<void> markReadLocal(
-    Set<String> ids, {
-    required int nowMs,
-  }) async {
+  Future<void> markReadLocal(Set<String> ids, {required int nowMs}) async {
     if (ids.isEmpty) return;
     await (db.update(db.notifications)
           ..where((tbl) => tbl.id.isIn(ids) & tbl.readAt.isNull()))

@@ -195,8 +195,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
         : total is String
         ? num.tryParse(total)
         : null;
-    final isQuote =
-        n.type == 'quote_submitted' || n.type == 'quote_status';
+    final isQuote = n.type == 'quote_submitted' || n.type == 'quote_status';
     final title = switch (n.type) {
       'quote_submitted' => str.shopNotifQuoteSubmitted,
       'quote_status' => str.shopNotifQuoteStatus,

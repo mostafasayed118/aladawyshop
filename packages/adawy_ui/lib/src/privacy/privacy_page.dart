@@ -88,10 +88,9 @@ class PrivacyPage extends StatelessWidget {
 
   /// `{company}`/`{email}` template tokens — the string copy owns phrasing,
   /// this widget owns the caller-provided values.
-  String _t(String template) =>
-      template
-          .replaceAll('{company}', companyName)
-          .replaceAll('{email}', contactEmail);
+  String _t(String template) => template
+      .replaceAll('{company}', companyName)
+      .replaceAll('{email}', contactEmail);
 }
 
 class _Section extends StatelessWidget {

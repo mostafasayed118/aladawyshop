@@ -129,7 +129,10 @@ void main() {
     final p229 = (await sl<ProductRepository>().byCode('229'))!;
     final p59 = (await sl<ProductRepository>().byCode('59'))!;
     return sl<QuoteService>().submitQuote(
-      lines: [CartLine(product: p229, qty: 24), CartLine(product: p59, qty: 20)],
+      lines: [
+        CartLine(product: p229, qty: 24),
+        CartLine(product: p59, qty: 20),
+      ],
       wholesale: false,
     );
   }
@@ -178,8 +181,9 @@ void main() {
   });
 
   group('E4-PERLINE: receipt presentation', () {
-    testWidgets('mixed quote: tierMixed pill + snapshotSum + per-line tags',
-        (t) async {
+    testWidgets('mixed quote: tierMixed pill + snapshotSum + per-line tags', (
+      t,
+    ) async {
       final id = await submitMixed();
       await t.pumpWidget(wrap(QuoteReceiptPage(quoteId: id)));
       await t.pumpAndSettle();
@@ -193,8 +197,9 @@ void main() {
       expect(find.text(str.retail), findsOneWidget); // the 59 row
     });
 
-    testWidgets('legacy quote: inference fallback, NO mixed artifacts',
-        (t) async {
+    testWidgets('legacy quote: inference fallback, NO mixed artifacts', (
+      t,
+    ) async {
       final id = await submitLegacy();
       await t.pumpWidget(wrap(QuoteReceiptPage(quoteId: id)));
       await t.pumpAndSettle();
@@ -222,8 +227,9 @@ void main() {
       expect(find.textContaining('1,512'), findsOneWidget);
     });
 
-    testWidgets('legacy row: inference pill + stored total untouched',
-        (t) async {
+    testWidgets('legacy row: inference pill + stored total untouched', (
+      t,
+    ) async {
       await submitLegacy();
       t.view.physicalSize = const Size(1170, 6300);
       t.view.devicePixelRatio = 3.0;

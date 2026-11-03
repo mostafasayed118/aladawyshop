@@ -65,14 +65,11 @@ void main() {
   // MUST be the first test in the file (declaration order): the premise is
   // an UNMOCKED prefs channel  any earlier setMockInitialValues installs
   // the mock platform store process-wide and the premise dies.
-  test(
-    'plugin-less env (unmocked channel): bump reads defaults, still returns '
-    'the next count (fail-closed parity)',
-    () async {
-      final next = await store.bumpSuccessCount();
-      expect(next, 1);
-    },
-  );
+  test('plugin-less env (unmocked channel): bump reads defaults, still returns '
+      'the next count (fail-closed parity)', () async {
+    final next = await store.bumpSuccessCount();
+    expect(next, 1);
+  });
 
   group('RatingPrefs.bumpSuccessCount  the serialized section', () {
     test('concurrent bumps serialize: no increment is lost', () async {

@@ -23,16 +23,10 @@ List<CartLine> reorderQuoteLines({
   for (final i in items) {
     final p = shelf[i.productId];
     if (p == null) continue; // left the shelf  skip, not fail
-    final qty = clampQty(
-      i.qty,
-      minQty: p.minQty,
-      qtyMultiple: p.qtyMultiple,
-    );
+    final qty = clampQty(i.qty, minQty: p.minQty, qtyMultiple: p.qtyMultiple);
     // E4-PERLINE: the stored line tier re-stamps the rebuilt line
     // (null-safe  legacy rows restore unstamped, strategy-driven).
-    lines.add(
-      CartLine(product: p, qty: qty, tier: QuoteTier.tryParse(i.tier)),
-    );
+    lines.add(CartLine(product: p, qty: qty, tier: QuoteTier.tryParse(i.tier)));
   }
   return lines;
 }

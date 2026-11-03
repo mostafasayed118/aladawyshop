@@ -12,18 +12,15 @@ import 'notifications_test_support.dart';
 /// route.
 void main() {
   DateTime now() => DateTime(2026, 10, 6, 12);
-  int ms(int y, int m, int d) => DateTime(y, m, d, 9, 30).millisecondsSinceEpoch;
+  int ms(int y, int m, int d) =>
+      DateTime(y, m, d, 9, 30).millisecondsSinceEpoch;
 
   (AppDatabase, NotificationsHarness) harness(Map<String, dynamic> payload) {
     final db = AppDatabase(NativeDatabase.memory());
     final h = NotificationsHarness.create(
       db: db,
       rows: [
-        serverRowForTest(
-          'n1',
-          createdAt: ms(2026, 10, 6),
-          payload: payload,
-        ),
+        serverRowForTest('n1', createdAt: ms(2026, 10, 6), payload: payload),
       ],
     );
     addTearDown(db.close);
@@ -49,7 +46,11 @@ void main() {
 
       // The receipt ran (pessimistic stamp), but NO navigation happened.
       expect(h.transport.markReadCalls, 1, reason: 'payload quote_id: $bad');
-      expect(find.text('RECEIPT-MARKER'), findsNothing, reason: 'payload quote_id: $bad');
+      expect(
+        find.text('RECEIPT-MARKER'),
+        findsNothing,
+        reason: 'payload quote_id: $bad',
+      );
     }
   });
 

@@ -32,18 +32,17 @@ class CatalogCubit extends Cubit<CatalogState> {
   /// already trim()+lowercase() normalized (search normalizes before both
   /// the state write and this call). Matching logic = shared
   /// [catalogMatches] (adawy_core, REUSE-W2 A5).
-  List<PackProduct> _filter(ProductCategory? category, String query) =>
-      products
-          .where(
-            (p) => catalogMatches(
-              activeCategory: category,
-              productCategory: p.category,
-              query: query,
-              nameAr: p.nameAr,
-              nameEn: p.nameEn,
-              descAr: p.descAr,
-              descEn: p.descEn,
-            ),
-          )
-          .toList();
+  List<PackProduct> _filter(ProductCategory? category, String query) => products
+      .where(
+        (p) => catalogMatches(
+          activeCategory: category,
+          productCategory: p.category,
+          query: query,
+          nameAr: p.nameAr,
+          nameEn: p.nameEn,
+          descAr: p.descAr,
+          descEn: p.descEn,
+        ),
+      )
+      .toList();
 }

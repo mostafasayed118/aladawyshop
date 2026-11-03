@@ -104,8 +104,8 @@ class DioCouponCatalog implements CouponCatalog {
       validUntil: expires is num
           ? DateTime.fromMillisecondsSinceEpoch(expires.toInt())
           : expires is String
-              ? DateTime.tryParse(expires)
-              : null,
+          ? DateTime.tryParse(expires)
+          : null,
     );
   }
 }

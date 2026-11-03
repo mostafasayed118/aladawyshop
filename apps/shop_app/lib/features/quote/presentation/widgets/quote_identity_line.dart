@@ -43,7 +43,8 @@ extension _QuoteIdentityLine on _QuotePageState {
     // E4-PERLINE: the row is LINE-resolved  the tag, the unit price and the
     // total read the line's OWN tier (stamp wins; unstamped follows the
     // quote-level strategy), never the cart-wide strategy alone.
-    final resolvedTier = l.tier ??
+    final resolvedTier =
+        l.tier ??
         (strategy is WholesaleStrategy
             ? QuoteTier.wholesale
             : QuoteTier.retail);
@@ -111,7 +112,7 @@ extension _QuoteIdentityLine on _QuotePageState {
                       spacing: 6,
                       runSpacing: 6,
                       children: [
-                        // E4-PERLINE (B2): the tag IS the tap affordance 
+                        // E4-PERLINE (B2): the tag IS the tap affordance
                         // it renders the LINE's resolved tier and cycles it
                         // via setTier on tap. The tag's look is untouched
                         // (existing tokens only, no new colors).

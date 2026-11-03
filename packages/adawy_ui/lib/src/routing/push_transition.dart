@@ -28,9 +28,10 @@ CustomTransitionPage<void> pushTransition(GoRouterState state, Widget child) =>
         return FadeTransition(
           opacity: curved,
           child: SlideTransition(
-            position: Tween<Offset>(begin: slide, end: Offset.zero).animate(
-              curved,
-            ),
+            position: Tween<Offset>(
+              begin: slide,
+              end: Offset.zero,
+            ).animate(curved),
             child: child,
           ),
         );

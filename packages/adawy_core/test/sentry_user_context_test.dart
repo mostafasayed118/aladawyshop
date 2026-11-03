@@ -30,51 +30,63 @@ void main() {
       '${seg(const {'alg': 'HS256', 'typ': 'JWT'})}.${seg(payload)}.c2ln';
 
   test(
-      'enabled: setAdawySentryUser pins id + company_id, NEVER email/username/ipAddress; empty userId clears',
-      () async {
-    try {
-      await Sentry.init((options) {
-        options.dsn = fakeDsn;
-        options.debug = false;
-      });
-      expect(Sentry.isEnabled, isTrue,
-          reason: 'precondition: the dart-core hub is live');
+    'enabled: setAdawySentryUser pins id + company_id, NEVER email/username/ipAddress; empty userId clears',
+    () async {
+      try {
+        await Sentry.init((options) {
+          options.dsn = fakeDsn;
+          options.debug = false;
+        });
+        expect(
+          Sentry.isEnabled,
+          isTrue,
+          reason: 'precondition: the dart-core hub is live',
+        );
 
-      SentryUser? user;
-      setAdawySentryUser(userId: 'u-1', companyId: 'supplies');
-      await Sentry.configureScope((scope) {
-        user = scope.user;
-      });
-      expect(user, isNotNull, reason: 'the user was set on the live hub');
-      expect(user!.id, 'u-1');
-      expect(user!.data?['company_id'], 'supplies');
-      expect(user!.email, isNull, reason: 'PII law: no email');
-      expect(user!.username, isNull, reason: 'PII law: no username');
-      expect(user!.ipAddress, isNull, reason: 'PII law: no ipAddress');
+        SentryUser? user;
+        setAdawySentryUser(userId: 'u-1', companyId: 'supplies');
+        await Sentry.configureScope((scope) {
+          user = scope.user;
+        });
+        expect(user, isNotNull, reason: 'the user was set on the live hub');
+        expect(user!.id, 'u-1');
+        expect(user!.data?['company_id'], 'supplies');
+        expect(user!.email, isNull, reason: 'PII law: no email');
+        expect(user!.username, isNull, reason: 'PII law: no username');
+        expect(user!.ipAddress, isNull, reason: 'PII law: no ipAddress');
 
-      setAdawySentryUser(userId: '');
-      await Sentry.configureScope((scope) {
-        user = scope.user;
-      });
-      expect(user, isNull, reason: 'an empty userId clears the user');
-    } finally {
-      if (Sentry.isEnabled) await Sentry.close();
-    }
-    expect(Sentry.isEnabled, isFalse,
-        reason: 'the hub must be restored to NoOp before the rest of the file');
-  });
+        setAdawySentryUser(userId: '');
+        await Sentry.configureScope((scope) {
+          user = scope.user;
+        });
+        expect(user, isNull, reason: 'an empty userId clears the user');
+      } finally {
+        if (Sentry.isEnabled) await Sentry.close();
+      }
+      expect(
+        Sentry.isEnabled,
+        isFalse,
+        reason: 'the hub must be restored to NoOp before the rest of the file',
+      );
+    },
+  );
 
-  test('disabled: set (with + without userId) and clear are safe no-ops',
-      () {
-    expect(Sentry.isEnabled, isFalse,
-        reason: 'ordering pin: the enabled test above closed its hub');
+  test('disabled: set (with + without userId) and clear are safe no-ops', () {
     expect(
-        () => setAdawySentryUser(userId: 'u-1', companyId: 'supplies'),
-        returnsNormally);
+      Sentry.isEnabled,
+      isFalse,
+      reason: 'ordering pin: the enabled test above closed its hub',
+    );
+    expect(
+      () => setAdawySentryUser(userId: 'u-1', companyId: 'supplies'),
+      returnsNormally,
+    );
     expect(() => setAdawySentryUser(), returnsNormally);
     expect(() => setAdawySentryUser(userId: ''), returnsNormally);
-    expect(() => setAdawySentryUser(userId: null, companyId: 'supplies'),
-        returnsNormally);
+    expect(
+      () => setAdawySentryUser(userId: null, companyId: 'supplies'),
+      returnsNormally,
+    );
     expect(() => clearAdawySentryUser(), returnsNormally);
   });
 
@@ -100,8 +112,7 @@ void main() {
       buildJwt({'sub': ''}): null,
     };
     cases.forEach((token, expected) {
-      expect(adawyUidFromAccessToken(token), expected,
-          reason: 'token: $token');
+      expect(adawyUidFromAccessToken(token), expected, reason: 'token: $token');
     });
   });
 }

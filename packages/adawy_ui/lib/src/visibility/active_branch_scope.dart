@@ -26,8 +26,8 @@ class ActiveBranchScope extends InheritedWidget {
   /// didChangeDependencies re-runs on every branch switch — including on
   /// branches IndexedStack keeps mounted but hides.
   static int? maybeOf(BuildContext context) {
-    final scope =
-        context.dependOnInheritedWidgetOfExactType<ActiveBranchScope>();
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<ActiveBranchScope>();
     return scope?.activeBranchIndex;
   }
 

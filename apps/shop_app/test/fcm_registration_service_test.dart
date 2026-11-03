@@ -41,20 +41,23 @@ void main() {
     tokenRefreshStream: () => const Stream<String>.empty(),
   );
 
-  test('permission denied: _active resets — the next start() retries', () async {
-    var permissionCalls = 0;
-    final svc = buildService(
-      permission: () async {
-        permissionCalls++;
-        return AuthorizationStatus.denied;
-      },
-      token: () async => throw StateError('unreachable after denial'),
-    );
-    await svc.start();
-    await svc.start(); // stuck _active would early-return here (the bug)
-    expect(permissionCalls, 2);
-    expect(transport.registerCalls, 0);
-  });
+  test(
+    'permission denied: _active resets — the next start() retries',
+    () async {
+      var permissionCalls = 0;
+      final svc = buildService(
+        permission: () async {
+          permissionCalls++;
+          return AuthorizationStatus.denied;
+        },
+        token: () async => throw StateError('unreachable after denial'),
+      );
+      await svc.start();
+      await svc.start(); // stuck _active would early-return here (the bug)
+      expect(permissionCalls, 2);
+      expect(transport.registerCalls, 0);
+    },
+  );
 
   test('token null: _active resets — the next start() re-fetches', () async {
     var tokenCalls = 0;

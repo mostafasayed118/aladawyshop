@@ -115,9 +115,7 @@ _SeedRow _parseRow(Map<String, dynamic> j) {
     // W3-DATA: nullable on purpose  the website's retail-only products
     // carry NO wholesale tier (absent/null stays null; a present value must
     // still be a number, strict as ever).
-    wholesale: j['wholesale'] == null
-        ? null
-        : req<num>('wholesale').toDouble(),
+    wholesale: j['wholesale'] == null ? null : req<num>('wholesale').toDouble(),
     unit: req<String>('unit'),
     description: req<String>('description'),
     minQty: req<num>('min_qty').toInt(),
@@ -224,9 +222,7 @@ Future<int> seedSupplies(AppDatabase db, CompanyConfig company) async {
           sourceUrl: Value(p.sourceUrl),
           // W3-DATA (v15): canonical JSON TEXT of [{key, ar, en}]; NULL
           // when the product carries no options (absent/empty in the seed).
-          optionsJson: Value(
-            p.options == null ? null : jsonEncode(p.options),
-          ),
+          optionsJson: Value(p.options == null ? null : jsonEncode(p.options)),
         ),
       );
     }

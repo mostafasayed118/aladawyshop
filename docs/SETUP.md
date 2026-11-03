@@ -84,6 +84,17 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 4. Release APK verification: `flutter build apk --release` (universal) and `flutter build apk --release --split-per-abi` (per-ABI deliverable). Copy the Kotlin-cache fix into any new `android/gradle.properties` (`kotlin.incremental=false`, `org.gradle.caching=false`, `org.gradle.daemon=false`).
 5. Confirm zero issues before reporting done: `flutter analyze --no-pub` must print `No issues found!`.
 
+## 7. Passkey config guard (after ANY `supabase config push`)
+
+Rule: after ANY `supabase config push`, run `powershell -NoProfile -File scripts/probe_passkey_config.ps1`; a `passkey_disabled` answer means re-PATCH the auth config before shipping. CLI 2.109.1 silently ignores `[auth.passkey]` / `[auth.webauthn]` on `config push` (observed `auth=updated` while the live probe still answered `passkey_disabled`), so a push can reset passkeys.
+
+1. Run the probe (reads `SUPABASE_URL` + `SUPABASE_ANON_KEY` from the environment, or `-Url` / `-AnonKey`; posts to `/auth/v1/passkeys/authentication/options` with the `apikey` header only and never prints the key):
+   ```powershell
+   powershell -NoProfile -File scripts/probe_passkey_config.ps1
+   ```
+2. Read the exit code: `0` = enabled (HTTP 2xx and no `passkey_disabled`); `1` = disabled, unreachable, or missing input. Output is one status line plus one result line, e.g. `HTTP 400 error=passkey_disabled rpId=none`.
+3. On `passkey_disabled`, re-PATCH `/v1/projects/{ref}/config/auth` (enablement + `rp_id=aladawyshop.com` + both `rp_origins`) before shipping.
+
 ## Source index
 
 | Fact | Source |
@@ -97,6 +108,7 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 | All dart-defines | §5 matrix above (each row names its read site) |
 | Core fromEnvironment seam | `packages/adawy_core/lib/src/net/supabase_config.dart` (`fromEnvironment` / `resolve()`) |
 | Android Kotlin-cache fix | `AGENTS.md` §5 |
+| Passkey probe guard | `supabase/config.toml:61-69`, `scripts/probe_passkey_config.ps1` |
 | Codegen committed | `AGENTS.md` §5, `pubspec.yaml` (`melos.scripts.codegen`) |
 
 ## Do NOT
@@ -105,3 +117,4 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 - Do NOT ship `service_role` client-side; RLS is the boundary, never the key.
 - Do NOT run `fvm use`, `git add -A`, or push without an explicit PM go-ahead.
 - Do NOT ship `pack_app` release without `--dart-define=PACK_USE_REMOTE_API=true` when the live quote path is required.
+- Do NOT accept a `passkey_disabled` probe after a `config push`; re-PATCH the auth config first (see §7).

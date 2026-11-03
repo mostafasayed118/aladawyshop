@@ -39,9 +39,7 @@ void main() {
   Widget hub() => MultiBlocProvider(
     providers: [
       BlocProvider.value(value: silentCubitWithOwnDb()),
-      BlocProvider.value(
-        value: silentSyncCubit(db, CompanyConfig('supplies')),
-      ),
+      BlocProvider.value(value: silentSyncCubit(db, CompanyConfig('supplies'))),
     ],
     child: MaterialApp.router(
       // AdawyAppBar's auto-back reads context.canPop()  a GoRouter

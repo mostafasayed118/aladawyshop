@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shop_app/features/sync/services/quotes_pull_transport.dart';
 
-/// S-FIX-8 (shop bug-hunt SYNC wave): a malformed pull entry must be LOUD 
+/// S-FIX-8 (shop bug-hunt SYNC wave): a malformed pull entry must be LOUD
 /// never cursor-skipped. A row the transport used to skip (non-object) or
 /// add keyless (missing id/updated_at) now throws PullException: no cursor
 /// advance, the engine retries loudly. Well-formed pages stay byte-identical.
@@ -40,21 +40,24 @@ void main() {
     );
   });
 
-  test('a row without an id throws PullException (never added keyless)', () async {
-    final t = transportOf([
-      {'updated_at': 100, 'status': 'sent'},
-    ]);
-    await expectLater(
-      t.fetchPage(scope: 'quotes', since: 0, limit: 10, offset: 0),
-      throwsA(
-        isA<PullException>().having(
-          (e) => e.message,
-          'message',
-          'malformed record: missing id/updated_at cursor keys',
+  test(
+    'a row without an id throws PullException (never added keyless)',
+    () async {
+      final t = transportOf([
+        {'updated_at': 100, 'status': 'sent'},
+      ]);
+      await expectLater(
+        t.fetchPage(scope: 'quotes', since: 0, limit: 10, offset: 0),
+        throwsA(
+          isA<PullException>().having(
+            (e) => e.message,
+            'message',
+            'malformed record: missing id/updated_at cursor keys',
+          ),
         ),
-      ),
-    );
-  });
+      );
+    },
+  );
 
   test('a row without updated_at throws PullException', () async {
     final t = transportOf([
@@ -66,27 +69,30 @@ void main() {
     );
   });
 
-  test('a well-formed page stays byte-identical (canonical keys mapped)', () async {
-    final t = transportOf([
-      {
-        'id': 'srv-1',
-        'updated_at': 1234567890123,
-        'status': 'sent',
-        'total_retail': 10,
-        'quote_items': <Object>[],
-      },
-    ]);
-    final page = await t.fetchPage(
-      scope: 'quotes',
-      since: 0,
-      limit: 10,
-      offset: 0,
-    );
-    final r = page.records.single;
-    expect(r['server_id'], 'srv-1');
-    expect(r['server_updated_at'], 1234567890123);
-    expect(r['status'], 'sent');
-  });
+  test(
+    'a well-formed page stays byte-identical (canonical keys mapped)',
+    () async {
+      final t = transportOf([
+        {
+          'id': 'srv-1',
+          'updated_at': 1234567890123,
+          'status': 'sent',
+          'total_retail': 10,
+          'quote_items': <Object>[],
+        },
+      ]);
+      final page = await t.fetchPage(
+        scope: 'quotes',
+        since: 0,
+        limit: 10,
+        offset: 0,
+      );
+      final r = page.records.single;
+      expect(r['server_id'], 'srv-1');
+      expect(r['server_updated_at'], 1234567890123);
+      expect(r['status'], 'sent');
+    },
+  );
 }
 
 /// In-memory Dio adapter (mirror of the quotes_pull_test one): a non-JSON

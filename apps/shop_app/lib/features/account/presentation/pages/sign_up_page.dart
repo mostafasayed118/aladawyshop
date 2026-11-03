@@ -94,9 +94,7 @@ class _SignUpPageState extends State<SignUpPage> {
           ? null
           : str.invalidEmail;
       _passError = _pass.text.length < 6 ? str.passwordTooShort : null;
-      _confirmError = _confirm.text != _pass.text
-          ? str.passwordMismatch
-          : null;
+      _confirmError = _confirm.text != _pass.text ? str.passwordMismatch : null;
     });
     if (_nameError != null ||
         _emailError != null ||
@@ -121,19 +119,16 @@ class _SignUpPageState extends State<SignUpPage> {
     );
     if (!mounted) return;
     setState(() => _busy = false);
-    r.fold(
-      (f) => _snackCode(f.code ?? AuthErrorCode.signupFailed),
-      (outcome) {
-        if (outcome.needsEmailConfirmation && !outcome.signedIn) {
-          setState(() => _needsConfirmation = true);
-          return;
-        }
-        // Session persisted by the repository  the cubit re-reads storage
-        // and emits authenticated; the router gate lands /home (go-semantics
-        // replacement: Back cannot return to /login).
-        unawaited(context.read<AuthCubit>().restore());
-      },
-    );
+    r.fold((f) => _snackCode(f.code ?? AuthErrorCode.signupFailed), (outcome) {
+      if (outcome.needsEmailConfirmation && !outcome.signedIn) {
+        setState(() => _needsConfirmation = true);
+        return;
+      }
+      // Session persisted by the repository  the cubit re-reads storage
+      // and emits authenticated; the router gate lands /home (go-semantics
+      // replacement: Back cannot return to /login).
+      unawaited(context.read<AuthCubit>().restore());
+    });
   }
 
   @override
@@ -185,9 +180,7 @@ class _SignUpPageState extends State<SignUpPage> {
         Text(
           str.signUpCheckInbox,
           textAlign: TextAlign.center,
-          style: shopIdentity
-              ? _identityText(context, c, 14)
-              : tt.bodyMedium,
+          style: shopIdentity ? _identityText(context, c, 14) : tt.bodyMedium,
         ),
         const SizedBox(height: AppSpacing.lg),
         // go (not push): /sign-up has nothing to stack on top of  Back must

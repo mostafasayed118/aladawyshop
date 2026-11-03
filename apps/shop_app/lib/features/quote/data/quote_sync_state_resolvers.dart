@@ -34,8 +34,7 @@ Future<QuoteSyncState> resolveQuoteSyncState(
     final quote =
         await (db.select(db.quotes)..where(
               (t) =>
-                  t.companyId.equals(company.companyId) &
-                  t.id.equals(quoteId),
+                  t.companyId.equals(company.companyId) & t.id.equals(quoteId),
             ))
             .getSingleOrNull();
     return quote?.serverId != null
@@ -50,7 +49,7 @@ Future<QuoteSyncState> resolveQuoteSyncState(
 /// ONE outbox query for N quotes. Q-FIX-9: rows fold NEWEST-first (the
 /// single variant's sort, mirrored  a quote with create+update ops used to
 /// resolve from whichever row the query returned last). Q-FIX-10: ids with
-/// NO outbox row resolve via ONE extra `id, server_id` quotes query 
+/// NO outbox row resolve via ONE extra `id, server_id` quotes query
 /// serverId-linked → synced (pull-origin / acked-then-cleaned), else queued
 /// (a never-submitted draft). Locally-submitted quotes keep their outbox
 /// rows and resolve exactly as before.
@@ -87,9 +86,7 @@ Future<Map<String, QuoteSyncState>> resolveQuoteSyncStates(
   if (missing.isNotEmpty) {
     final pulled =
         await (db.select(db.quotes)..where(
-              (t) =>
-                  t.companyId.equals(company.companyId) &
-                  t.id.isIn(missing),
+              (t) => t.companyId.equals(company.companyId) & t.id.isIn(missing),
             ))
             .get();
     for (final q in pulled) {

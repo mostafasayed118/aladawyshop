@@ -130,9 +130,7 @@ Future<void> applyProductRecords(
         // Backfill/refresh the hard link (code fallback match upgrades to id).
         serverId: Value(serverId ?? existing.serverId),
         serverUpdatedAt: Value(incomingTs),
-        bestSeller: Value(
-          _serverBool(r['best_seller']) ?? existing.bestSeller,
-        ),
+        bestSeller: Value(_serverBool(r['best_seller']) ?? existing.bestSeller),
         isNew: Value(_serverBool(r['is_new']) ?? existing.isNew),
         imagePath: Value(_serverStr(r['image_path']) ?? existing.imagePath),
         description: Value(
@@ -142,7 +140,7 @@ Future<void> applyProductRecords(
         qtyMultiple: Value(
           _serverInt(r['qty_multiple']) ?? existing.qtyMultiple,
         ),
-        // S-FIX-15: a live record means the server UN-deleted the row 
+        // S-FIX-15: a live record means the server UN-deleted the row
         // clear the local tombstone (quotes-applier revive mirror).
         deletedAt: const Value(null),
       ),

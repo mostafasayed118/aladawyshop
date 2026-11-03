@@ -41,32 +41,38 @@ DioCouponCatalog _catalog(_Stub stub) {
 }
 
 void main() {
-  test('BL-WAVE F4: numeric epoch-ms expiry parses; string + null intact',
-      () async {
-    final epochMs = DateTime.utc(2027, 8, 20, 23, 59, 59).millisecondsSinceEpoch;
-    final stub = _Stub(
-      jsonEncode([
-        {'code': 'NUM1', 'amount': 25, 'expires_at': epochMs},
-        {
-          'code': 'ISO1',
-          'amount': 10,
-          'expires_at': '2027-08-20T23:59:59+00:00',
-        },
-        {'code': 'NOEXP', 'amount': 5, 'expires_at': null},
-      ]),
-    );
-    final coupons = await _catalog(stub).fetch();
-    expect(coupons, hasLength(3));
-    expect(coupons[0].code, 'NUM1');
-    expect(
-      coupons[0].validUntil,
-      DateTime.fromMillisecondsSinceEpoch(epochMs),
-    );
-    expect(coupons[0].kind, CouponKind.fixed);
-    expect(
-      coupons[1].validUntil,
-      DateTime.utc(2027, 8, 20, 23, 59, 59),
-    );
-    expect(coupons[2].validUntil, isNull);
-  });
+  test(
+    'BL-WAVE F4: numeric epoch-ms expiry parses; string + null intact',
+    () async {
+      final epochMs = DateTime.utc(
+        2027,
+        8,
+        20,
+        23,
+        59,
+        59,
+      ).millisecondsSinceEpoch;
+      final stub = _Stub(
+        jsonEncode([
+          {'code': 'NUM1', 'amount': 25, 'expires_at': epochMs},
+          {
+            'code': 'ISO1',
+            'amount': 10,
+            'expires_at': '2027-08-20T23:59:59+00:00',
+          },
+          {'code': 'NOEXP', 'amount': 5, 'expires_at': null},
+        ]),
+      );
+      final coupons = await _catalog(stub).fetch();
+      expect(coupons, hasLength(3));
+      expect(coupons[0].code, 'NUM1');
+      expect(
+        coupons[0].validUntil,
+        DateTime.fromMillisecondsSinceEpoch(epochMs),
+      );
+      expect(coupons[0].kind, CouponKind.fixed);
+      expect(coupons[1].validUntil, DateTime.utc(2027, 8, 20, 23, 59, 59));
+      expect(coupons[2].validUntil, isNull);
+    },
+  );
 }

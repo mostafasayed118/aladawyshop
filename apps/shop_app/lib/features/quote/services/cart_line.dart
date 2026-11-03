@@ -50,7 +50,8 @@ class CartLine extends Equatable {
   /// falls back to retail per-row, so a wholesale-stamped line on a
   /// retail-only product stays honest.
   double total(PriceStrategy s) {
-    final effective = tier ??
+    final effective =
+        tier ??
         (s is WholesaleStrategy ? QuoteTier.wholesale : QuoteTier.retail);
     final PriceStrategy line = effective == QuoteTier.wholesale
         ? WholesaleStrategy()

@@ -29,8 +29,7 @@ void main() {
       );
 
   group('BL-WAVE T1 addQty snap-down (min 10 / mult 5 semantics)', () {
-    test('insert 12 snaps DOWN to 10 (off-multiple, snap holds min)',
-        () {
+    test('insert 12 snaps DOWN to 10 (off-multiple, snap holds min)', () {
       final cart = CartCubit();
       addTearDown(cart.close);
       final p = row('T12', minQty: 10, qtyMultiple: 5);
@@ -54,8 +53,7 @@ void main() {
       expect(cart.state.lines.single.qty, 7);
     });
 
-    test('insert 5 stays RAW 5 (on-multiple below min = legacy staging)',
-        () {
+    test('insert 5 stays RAW 5 (on-multiple below min = legacy staging)', () {
       final cart = CartCubit();
       addTearDown(cart.close);
       final p = row('T5', minQty: 10, qtyMultiple: 5);
@@ -75,8 +73,7 @@ void main() {
       expect(cart.state.lines.single.qty, 7);
     });
 
-    test('existing-line accumulation: 10 held + 2 entry = 12 total -> 10',
-        () {
+    test('existing-line accumulation: 10 held + 2 entry = 12 total -> 10', () {
       final cart = CartCubit();
       addTearDown(cart.close);
       final p = row('TACC', minQty: 10, qtyMultiple: 5);

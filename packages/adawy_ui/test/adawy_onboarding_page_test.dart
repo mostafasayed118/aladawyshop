@@ -60,40 +60,38 @@ void main() {
   ColorScheme schemeOf(WidgetTester tester) =>
       Theme.of(tester.element(find.byType(AdawyOnboardingPage))).colorScheme;
 
-  List<Color> dotColors(WidgetTester tester) =>
-      tester
-          .widgetList<AnimatedContainer>(
-            find.descendant(
-              of: find.byType(AdawyOnboardingPage),
-              matching: find.byType(AnimatedContainer),
-            ),
-          )
-          .map((c) => (c.decoration! as BoxDecoration).color!)
-          .toList();
+  List<Color> dotColors(WidgetTester tester) => tester
+      .widgetList<AnimatedContainer>(
+        find.descendant(
+          of: find.byType(AdawyOnboardingPage),
+          matching: find.byType(AnimatedContainer),
+        ),
+      )
+      .map((c) => (c.decoration! as BoxDecoration).color!)
+      .toList();
 
-  testWidgets(
-    'advances through slides; last CTA fires onDone exactly once',
-    (tester) async {
-      await pumpPage(tester);
-      expect(find.text('T1'), findsOneWidget);
-      expect(find.text('B1'), findsOneWidget);
-      expect(find.text('Next'), findsOneWidget);
+  testWidgets('advances through slides; last CTA fires onDone exactly once', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    expect(find.text('T1'), findsOneWidget);
+    expect(find.text('B1'), findsOneWidget);
+    expect(find.text('Next'), findsOneWidget);
 
-      await advance(tester);
-      expect(find.text('T2'), findsOneWidget);
-      expect(find.text('Next'), findsOneWidget);
+    await advance(tester);
+    expect(find.text('T2'), findsOneWidget);
+    expect(find.text('Next'), findsOneWidget);
 
-      await advance(tester);
-      expect(find.text('T3'), findsOneWidget);
-      expect(find.text('Get started'), findsOneWidget);
+    await advance(tester);
+    expect(find.text('T3'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
 
-      await tester.tap(find.byType(FilledButton));
-      await tester.pump();
-      expect(doneCount, 1);
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(doneCount, 1);
-    },
-  );
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    expect(doneCount, 1);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(doneCount, 1);
+  });
 
   testWidgets('skip fires onDone exactly once from slide 1', (tester) async {
     await pumpPage(tester);

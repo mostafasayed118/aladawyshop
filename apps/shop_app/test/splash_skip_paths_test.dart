@@ -43,14 +43,13 @@ class _Clock {
 /// AnimatedBuilder (the hairline's wraps a ColoredBox; MaterialApp internals
 /// own the rest). Its live value is the rewind/flash observable  the exit
 /// only ever moves DOWN.
-Animation<double> _exitOpacity(WidgetTester tester) =>
-    tester
-        .widget<FadeTransition>(
-          find.byWidgetPredicate(
-            (w) => w is FadeTransition && w.child is AnimatedBuilder,
-          ),
-        )
-        .opacity;
+Animation<double> _exitOpacity(WidgetTester tester) => tester
+    .widget<FadeTransition>(
+      find.byWidgetPredicate(
+        (w) => w is FadeTransition && w.child is AnimatedBuilder,
+      ),
+    )
+    .opacity;
 
 /// Pumps until the exit window is observably OPEN (the fade first dips
 /// below 1.0), so the tap lands inside it regardless of the controller's

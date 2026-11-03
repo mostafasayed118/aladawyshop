@@ -79,8 +79,7 @@ void main() {
   testWidgets('line already in the cart: the hint shows the running qty', (
     t,
   ) async {
-    final cart = CartCubit(products: sl<ProductRepository>())
-      ..addQty(p229, 3);
+    final cart = CartCubit(products: sl<ProductRepository>())..addQty(p229, 3);
     await t.pumpWidget(harness(cart));
     await t.pumpAndSettle();
 

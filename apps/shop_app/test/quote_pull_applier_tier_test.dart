@@ -9,8 +9,8 @@ import 'package:shop_app/data/repositories/repositories.dart';
 
 /// E4-PERLINE (2026-10-12): the server page's per-line `tier` lands in the
 /// local `quote_items.tier` snapshot. Only the two canonical strings apply;
-/// absent key / JSON-null / malformed values degrade to null (unstamped) 
-/// the same Q-FIX-22 guard shape the note mapping pins. Additive file 
+/// absent key / JSON-null / malformed values degrade to null (unstamped)
+/// the same Q-FIX-22 guard shape the note mapping pins. Additive file
 /// frozen tests untouched.
 void main() {
   late AppDatabase db;
@@ -26,38 +26,41 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('pulled item tiers retail/wholesale map into quote_items.tier', () async {
-    await applyQuoteRecords(db, supplies, outbox, [
-      {
-        'server_id': 'srv-tier-1',
-        'server_updated_at': 500,
-        'quote_items': [
-          {
-            'id': 'srv-it-r',
-            'product_id': 'prod-unknown-r', // no local twin  raw passthrough
-            'qty': 1,
-            'price_snapshot': 10.0,
-            'tier': 'retail',
-          },
-          {
-            'id': 'srv-it-w',
-            'product_id': 'prod-unknown-w',
-            'qty': 2,
-            'price_snapshot': 8.0,
-            'tier': 'wholesale',
-          },
-        ],
-      },
-    ]);
+  test(
+    'pulled item tiers retail/wholesale map into quote_items.tier',
+    () async {
+      await applyQuoteRecords(db, supplies, outbox, [
+        {
+          'server_id': 'srv-tier-1',
+          'server_updated_at': 500,
+          'quote_items': [
+            {
+              'id': 'srv-it-r',
+              'product_id': 'prod-unknown-r', // no local twin  raw passthrough
+              'qty': 1,
+              'price_snapshot': 10.0,
+              'tier': 'retail',
+            },
+            {
+              'id': 'srv-it-w',
+              'product_id': 'prod-unknown-w',
+              'qty': 2,
+              'price_snapshot': 8.0,
+              'tier': 'wholesale',
+            },
+          ],
+        },
+      ]);
 
-    final items = await QuoteItemRepository(
-      db: db,
-      company: supplies,
-    ).byQuote('srv-tier-1');
-    expect(items, hasLength(2));
-    expect(items.firstWhere((i) => i.id == 'srv-it-r').tier, 'retail');
-    expect(items.firstWhere((i) => i.id == 'srv-it-w').tier, 'wholesale');
-  });
+      final items = await QuoteItemRepository(
+        db: db,
+        company: supplies,
+      ).byQuote('srv-tier-1');
+      expect(items, hasLength(2));
+      expect(items.firstWhere((i) => i.id == 'srv-it-r').tier, 'retail');
+      expect(items.firstWhere((i) => i.id == 'srv-it-w').tier, 'wholesale');
+    },
+  );
 
   test('absent + malformed tiers degrade to null (unstamped)', () async {
     await applyQuoteRecords(db, supplies, outbox, [
@@ -174,67 +177,69 @@ void main() {
     expect(row!.tier, 'wholesale');
   });
 
-  test('update PRESENT tier key overwrites (incl. present-null -> null, v17)',
-      () async {
-    // Fresh insert stamped wholesale...
-    await applyQuoteRecords(db, supplies, outbox, [
-      {
-        'server_id': 'srv-qtier-3',
-        'server_updated_at': 500,
-        'tier': 'wholesale',
-        'quote_items': [
-          {
-            'id': 'srv-it-q3',
-            'product_id': 'p-3',
-            'qty': 1,
-            'price_snapshot': 10.0,
-          },
-        ],
-      },
-    ]);
-    // ...a newer PRESENT key overwrites...
-    await applyQuoteRecords(db, supplies, outbox, [
-      {
-        'server_id': 'srv-qtier-3',
-        'server_updated_at': 600,
-        'tier': 'retail',
-        'quote_items': [
-          {
-            'id': 'srv-it-q3',
-            'product_id': 'p-3',
-            'qty': 1,
-            'price_snapshot': 10.0,
-          },
-        ],
-      },
-    ]);
-    final updated = await QuoteRepository(
-      db: db,
-      company: supplies,
-    ).byId('srv-qtier-3');
-    expect(updated!.tier, 'retail');
+  test(
+    'update PRESENT tier key overwrites (incl. present-null -> null, v17)',
+    () async {
+      // Fresh insert stamped wholesale...
+      await applyQuoteRecords(db, supplies, outbox, [
+        {
+          'server_id': 'srv-qtier-3',
+          'server_updated_at': 500,
+          'tier': 'wholesale',
+          'quote_items': [
+            {
+              'id': 'srv-it-q3',
+              'product_id': 'p-3',
+              'qty': 1,
+              'price_snapshot': 10.0,
+            },
+          ],
+        },
+      ]);
+      // ...a newer PRESENT key overwrites...
+      await applyQuoteRecords(db, supplies, outbox, [
+        {
+          'server_id': 'srv-qtier-3',
+          'server_updated_at': 600,
+          'tier': 'retail',
+          'quote_items': [
+            {
+              'id': 'srv-it-q3',
+              'product_id': 'p-3',
+              'qty': 1,
+              'price_snapshot': 10.0,
+            },
+          ],
+        },
+      ]);
+      final updated = await QuoteRepository(
+        db: db,
+        company: supplies,
+      ).byId('srv-qtier-3');
+      expect(updated!.tier, 'retail');
 
-    // ...and a PRESENT null (server legacy both-totals row) overwrites to
-    // null too  the server page is the truth; inference takes over again.
-    await applyQuoteRecords(db, supplies, outbox, [
-      {
-        'server_id': 'srv-qtier-3',
-        'server_updated_at': 700,
-        'tier': null,
-        'quote_items': [
-          {
-            'id': 'srv-it-q3',
-            'product_id': 'p-3',
-            'qty': 1,
-            'price_snapshot': 10.0,
-          },
-        ],
-      },
-    ]);
-    final nulled = await QuoteRepository(
-      db: db,
-      company: supplies,
-    ).byId('srv-qtier-3');
-    expect(nulled!.tier, isNull);
-  });
+      // ...and a PRESENT null (server legacy both-totals row) overwrites to
+      // null too  the server page is the truth; inference takes over again.
+      await applyQuoteRecords(db, supplies, outbox, [
+        {
+          'server_id': 'srv-qtier-3',
+          'server_updated_at': 700,
+          'tier': null,
+          'quote_items': [
+            {
+              'id': 'srv-it-q3',
+              'product_id': 'p-3',
+              'qty': 1,
+              'price_snapshot': 10.0,
+            },
+          ],
+        },
+      ]);
+      final nulled = await QuoteRepository(
+        db: db,
+        company: supplies,
+      ).byId('srv-qtier-3');
+      expect(nulled!.tier, isNull);
+    },
+  );
 }

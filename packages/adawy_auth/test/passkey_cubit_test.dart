@@ -86,27 +86,34 @@ class _FakePasskeys extends PasskeyAuthenticator {
   ) async {
     final error = authenticateThrows;
     if (error != null) throw error;
-    return const PasskeyAssertionResult(credential: <String, Object?>{
-      'id': 'cred-1',
-      'rawId': 'cred-1',
-      'type': 'public-key',
-      'response': <String, Object?>{
-        'clientDataJSON': 'cdj',
-        'authenticatorData': 'ad',
-        'signature': 'sig',
+    return const PasskeyAssertionResult(
+      credential: <String, Object?>{
+        'id': 'cred-1',
+        'rawId': 'cred-1',
+        'type': 'public-key',
+        'response': <String, Object?>{
+          'clientDataJSON': 'cdj',
+          'authenticatorData': 'ad',
+          'signature': 'sig',
+        },
       },
-    });
+    );
   }
 
   @override
   Future<PasskeyRegistrationResult> register(
     SupabasePasskeyOptions options,
-  ) async => const PasskeyRegistrationResult(credential: <String, Object?>{
-    'id': 'cred-1',
-    'rawId': 'cred-1',
-    'type': 'public-key',
-    'response': <String, Object?>{'clientDataJSON': 'cdj', 'attestationObject': 'att'},
-  });
+  ) async => const PasskeyRegistrationResult(
+    credential: <String, Object?>{
+      'id': 'cred-1',
+      'rawId': 'cred-1',
+      'type': 'public-key',
+      'response': <String, Object?>{
+        'clientDataJSON': 'cdj',
+        'attestationObject': 'att',
+      },
+    },
+  );
 }
 
 (AuthCubit, SecureStorageService) _cubit({
@@ -147,37 +154,34 @@ void main() {
   });
 
   group('signInWithPasskey', () {
-    test(
-      'success: in-flight true → false, authenticated, code null, and the '
-      'storage landed the full session + otpVerified',
-      () async {
-        final (cubit, store) = _cubit(
-          backend: _FakeBackend(),
-          passkeys: _FakePasskeys(supported: true),
-        );
-        final seen = <AuthState>[];
-        final sub = cubit.stream.listen(seen.add);
-        addTearDown(sub.cancel);
-        await cubit.signInWithPasskey();
-        await Future<void>.delayed(Duration.zero);
-        await sub.cancel();
+    test('success: in-flight true → false, authenticated, code null, and the '
+        'storage landed the full session + otpVerified', () async {
+      final (cubit, store) = _cubit(
+        backend: _FakeBackend(),
+        passkeys: _FakePasskeys(supported: true),
+      );
+      final seen = <AuthState>[];
+      final sub = cubit.stream.listen(seen.add);
+      addTearDown(sub.cancel);
+      await cubit.signInWithPasskey();
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
 
-        expect(seen, isNotEmpty, reason: 'ceremony must emit at least in-flight');
-        expect(
-          seen.first.passkeyInFlight,
-          isTrue,
-          reason: 'in-flight flag opens before any terminal state',
-        );
-        expect(seen.last.status, AuthStatus.authenticated);
-        expect(seen.last.code, isNull);
-        expect(seen.last.message, isNull);
-        expect(seen.last.passkeyInFlight, isFalse);
-        // The bypass landed on disk (cubit → repository → storage chain).
-        expect(await store.isSupabaseSession(), isTrue);
-        expect(await store.isOtpVerified(), isTrue);
-        await cubit.close();
-      },
-    );
+      expect(seen, isNotEmpty, reason: 'ceremony must emit at least in-flight');
+      expect(
+        seen.first.passkeyInFlight,
+        isTrue,
+        reason: 'in-flight flag opens before any terminal state',
+      );
+      expect(seen.last.status, AuthStatus.authenticated);
+      expect(seen.last.code, isNull);
+      expect(seen.last.message, isNull);
+      expect(seen.last.passkeyInFlight, isFalse);
+      // The bypass landed on disk (cubit → repository → storage chain).
+      expect(await store.isSupabaseSession(), isTrue);
+      expect(await store.isOtpVerified(), isTrue);
+      await cubit.close();
+    });
 
     test(
       'backend failure → error status + passkeyFailed, in-flight released',

@@ -91,19 +91,16 @@ void main() {
     },
   );
 
-  testWidgets(
-    'the overlay keeps playing untouched: no completion, no unmount '
-    'within the pinned lead-in window',
-    (t) async {
-      final childTaps = ValueNotifier<int>(0);
-      await t.pumpWidget(harness(childTaps));
+  testWidgets('the overlay keeps playing untouched: no completion, no unmount '
+      'within the pinned lead-in window', (t) async {
+    final childTaps = ValueNotifier<int>(0);
+    await t.pumpWidget(harness(childTaps));
 
-      await pumpMs(t, 200);
+    await pumpMs(t, 200);
 
-      // No tap → the pass is still in its lead-in: the overlay is mounted,
-      // the completion handoff has not fired.
-      expect(find.byType(SplashOverlay), findsOneWidget);
-      expect(find.text('BOOT-SURFACE'), findsOneWidget);
-    },
-  );
+    // No tap → the pass is still in its lead-in: the overlay is mounted,
+    // the completion handoff has not fired.
+    expect(find.byType(SplashOverlay), findsOneWidget);
+    expect(find.text('BOOT-SURFACE'), findsOneWidget);
+  });
 }

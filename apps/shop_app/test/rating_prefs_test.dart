@@ -36,8 +36,10 @@ void main() {
     await store.writeLastAskedAt(askedAt);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.get(RatingPrefs.kLastAskedMsKey), isA<int>());
-    expect(prefs.getInt(RatingPrefs.kLastAskedMsKey),
-        askedAt.millisecondsSinceEpoch);
+    expect(
+      prefs.getInt(RatingPrefs.kLastAskedMsKey),
+      askedAt.millisecondsSinceEpoch,
+    );
     final state = await store.readGateState();
     expect(state.lastAskedAt, askedAt);
   });

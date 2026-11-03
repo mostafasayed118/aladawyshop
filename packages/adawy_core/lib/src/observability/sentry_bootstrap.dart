@@ -25,16 +25,16 @@ const _kAdawyEnv = String.fromEnvironment('ADAWY_ENV');
 /// - [initHook] replaces [SentryFlutter.init]  the real init touches
 ///   platform channels and cannot run in plain `test()`; the default
 ///   [_defaultSentryInit] forwards the exact same arguments to it.
-typedef AdawySentryInitHook = Future<void> Function(
-  void Function(SentryFlutterOptions) optionsConfiguration, {
-  Future<void> Function()? appRunner,
-});
+typedef AdawySentryInitHook =
+    Future<void> Function(
+      void Function(SentryFlutterOptions) optionsConfiguration, {
+      Future<void> Function()? appRunner,
+    });
 
 Future<void> _defaultSentryInit(
   void Function(SentryFlutterOptions) optionsConfiguration, {
   Future<void> Function()? appRunner,
-}) =>
-    SentryFlutter.init(optionsConfiguration, appRunner: appRunner);
+}) => SentryFlutter.init(optionsConfiguration, appRunner: appRunner);
 
 /// STARTUP-TRACE-SPLIT  Sentry-measured boot phase (owner decision, x4 apps).
 ///
@@ -92,8 +92,9 @@ Future<void> adawyRunWithSentry({
       options.replay.sessionSampleRate = 0;
       options.replay.onErrorSampleRate = 1.0;
       options.release = _kSentryRelease.isEmpty ? 'dev' : _kSentryRelease;
-      options.environment =
-          _kAdawyEnv.isEmpty ? (kDebugMode ? 'dev' : 'prod') : _kAdawyEnv;
+      options.environment = _kAdawyEnv.isEmpty
+          ? (kDebugMode ? 'dev' : 'prod')
+          : _kAdawyEnv;
     },
     // STARTUP-TRACE-SPLIT: one `app.startup` transaction per boot so the
     // per-phase spans from [adawyTraceStartupPhase] have a parent. Fail-closed:

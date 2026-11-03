@@ -96,9 +96,15 @@ void main() {
         );
     await initDI(supabaseOverride: testSupabase);
     if (sl.isRegistered<ChatCache>()) sl.unregister<ChatCache>();
-    sl.registerLazySingleton<ChatCache>(() => FakeUnreadChatCache(sl<ChatDatabase>()));
-    if (sl.isRegistered<NotificationsCache>()) sl.unregister<NotificationsCache>();
-    sl.registerLazySingleton<NotificationsCache>(() => FakeUnreadNotificationsCache(sl<ChatDatabase>()));
+    sl.registerLazySingleton<ChatCache>(
+      () => FakeUnreadChatCache(sl<ChatDatabase>()),
+    );
+    if (sl.isRegistered<NotificationsCache>()) {
+      sl.unregister<NotificationsCache>();
+    }
+    sl.registerLazySingleton<NotificationsCache>(
+      () => FakeUnreadNotificationsCache(sl<ChatDatabase>()),
+    );
     // The file DB (restart-survival) is the production registration; this
     // suite needs an isolated in-memory cache  override BEFORE anything
     // resolves ChatDatabase.

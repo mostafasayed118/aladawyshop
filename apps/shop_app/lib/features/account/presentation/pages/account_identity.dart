@@ -79,7 +79,9 @@ class _IdentityDataRow extends StatelessWidget {
     final c = ShopSurface.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -121,15 +123,27 @@ class _IdentityActionRow extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: ShopSize.touchTarget),
         padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: c.line)),
+        ),
         child: Row(
           children: [
-            Icon(icon, size: ShopSize.icon, color: destructive ? c.destructive : c.inkMuted),
+            Icon(
+              icon,
+              size: ShopSize.icon,
+              color: destructive ? c.destructive : c.inkMuted,
+            ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Text(
                 label,
-                style: _identityText(context, c, 14, weight: FontWeight.w500, color: ink),
+                style: _identityText(
+                  context,
+                  c,
+                  14,
+                  weight: FontWeight.w500,
+                  color: ink,
+                ),
               ),
             ),
             Icon(

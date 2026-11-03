@@ -39,13 +39,19 @@ Source: `E:\adawy_work\docs\remediation-plan.md`, entry `2026-10-16  PUSH WINDOW
 |---|---|
 | `adawy_l10n` | 4 |
 | `adawy_auth` | 92 |
-| `adawy_core` | 203 |
+| `adawy_core` | 202 |
 | `adawy_ui` | 122 |
 | `print_app` | 95 |
 | `pack_app` | 190 |
-| `group_app` | 218 |
-| `shop_app` | 637 |
-| Total | 1561 |
+| `group_app` | 225 |
+| `shop_app` | 639 |
+| Total | 1569 |
+
+Re-baselined 2026-11-03 (audit-remediation wave, HEAD 418276e base): full
+`melos run test` exit 0, 1569 total. The only delta vs the 2026-10-17
+ledger is `adawy_core` 203 -> 202 (the dead `DeviceInfoService` + its test
+removed with the unused `device_info_plus` direct dependency); group/shop
+carry the 2026-10-27 OCR commits' tests (218 -> 225, 637 -> 639).
 
 Rule: the ledger is frozen. A run that does not match exactly stops the session; do not edit tests to force green. The baseline refreshes only via a PM-run full `melos run test` (push-window gates or an explicit PM re-run), cited here with its close-out entry.
 
@@ -85,9 +91,9 @@ Counting basis: these totals are the EXECUTED counts reported by a full `melos r
 
 | Fact | Source |
 |---|---|
-| Commands analyze/test/codegen/check:sql | `AGENTS.md:301-311`, `pubspec.yaml:20-36` |
+| Commands analyze/test/format/codegen/check:sql | `AGENTS.md:307-314`, `pubspec.yaml:20-36` |
 | CI gates + SDK + melos | `.github/workflows/ci.yml` (static / analyze / test jobs; step names) |
-| Frozen ledger 4/92/203/122/95/190/218/637 = 1561 | full `melos run test` 2026-10-17, exit 0 (audit-remediation run; +3 bounded-read tests) |
+| Frozen ledger 4/92/202/122/95/190/225/639 = 1569 | full `melos run test` 2026-11-03, exit 0 (audit-remediation wave: dead DeviceInfoService surface + test removed; group/shop carry 2026-10-27 OCR tests) |
 | Golden contract v16 + builder lines | `apps/shop_app/test/push_payload_golden_test.dart:11-28`, `apps/shop_app/lib/features/quote/services/quote_service.dart:234-267,346-358` |
 | CSV stable headers + RFC-4180 | `apps/shop_app/lib/features/quote/services/quote_csv.dart:11-26,63-71` |
 | Test-surface, pump, finder, adapter lessons | `AGENTS.md:166-187,376-400,414-431` |

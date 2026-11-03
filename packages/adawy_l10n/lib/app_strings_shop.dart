@@ -469,8 +469,7 @@ extension ShopStrings on AppStrings {
       isAr ? 'اسم النشاط التجاري (اختياري)' : 'Business name (optional)';
   String get checkoutNotes => isAr ? 'ملاحظات الطلب' : 'Order notes';
   String get checkoutOrderSummary => isAr ? 'ملخص الطلب' : 'Your order';
-  String get checkoutPaymentQuote =>
-      isAr ? 'اطلب عرض سعر' : 'Request a quote';
+  String get checkoutPaymentQuote => isAr ? 'اطلب عرض سعر' : 'Request a quote';
   String get checkoutPaymentCod =>
       isAr ? 'الدفع عند الاستلام' : 'Cash on delivery';
   String get checkoutPlaceOrder => isAr ? 'إتمام الطلب' : 'Place order';
@@ -498,7 +497,7 @@ extension ShopStrings on AppStrings {
   String thankYouCounterCall(String name, String phone) => isAr
       ? 'استلمنا أصنافك. سيتصل المحل بـ$name على $phone في نفس يوم العمل.'
       : 'We have your lines. The counter will call $name on $phone '
-          'the same working day.';
+            'the same working day.';
 
   /// Composed here, NOT in the handoff JSON  the website prefills the
   /// wa.me message from the live quote, but the app's cart is cleared
@@ -513,8 +512,9 @@ extension ShopStrings on AppStrings {
   // bump 180 -> 185 (see the parity net's _pinnedCountShop).
   String get ratingPromptTitle =>
       isAr ? 'تحب تقيّم التطبيق؟' : 'Enjoying the app?';
-  String get ratingPromptBody =>
-      isAr ? 'تقييمك بيساعدنا نطور خدمة العدوي' : 'Your rating helps us improve AlAdawy';
+  String get ratingPromptBody => isAr
+      ? 'تقييمك بيساعدنا نطور خدمة العدوي'
+      : 'Your rating helps us improve AlAdawy';
   String get ratingPromptYes => isAr ? 'قيّم الآن' : 'Rate now';
   String get ratingPromptLater => isAr ? 'مش الآن' : 'Later';
   String get ratingPromptNever => isAr ? 'مش هقيّم' : 'No thanks';
@@ -529,8 +529,9 @@ extension ShopStrings on AppStrings {
   String get updateLater => isAr ? 'لاحقًا' : 'Later';
   String get updateRequiredTitle =>
       isAr ? 'حدّث التطبيق للمتابعة' : 'Update required to continue';
-  String get updateRequiredBody =>
-      isAr ? 'الإصدار الحالي لم يعد مدعومًا' : 'This version is no longer supported';
+  String get updateRequiredBody => isAr
+      ? 'الإصدار الحالي لم يعد مدعومًا'
+      : 'This version is no longer supported';
 
   // ── SHOP-F2 ABOUT (append-only, handoff README §9-13) ──
   // Copy mined verbatim from the handoff l10n/strings-en-ar.json (entries
@@ -541,70 +542,70 @@ extension ShopStrings on AppStrings {
       isAr ? 'المحل الذي وراء الكتالوج.' : 'The counter behind the catalogue.';
   String get aboutLead => isAr
       ? 'العدوي شوب يورّد التغليف والمستلزمات وأدوات المطابخ للمطاعم والمخابز '
-          'والبقالات والبيوت في مصر. ما تراه هنا هو نفس قائمة المخزون التي '
-          'يعمل بها المحل.'
+            'والبقالات والبيوت في مصر. ما تراه هنا هو نفس قائمة المخزون التي '
+            'يعمل بها المحل.'
       : 'Aladawy Shop supplies packaging, disposables and kitchen lines to '
-          'restaurants, bakeries, groceries and households across Egypt. '
-          'What you see here is the same stock list the counter works from.';
+            'restaurants, bakeries, groceries and households across Egypt. '
+            'What you see here is the same stock list the counter works from.';
   String get aboutReordersTitle =>
       isAr ? 'قائم على إعادة الطلب' : 'Built on reorders';
   String get aboutReordersBody => isAr
       ? 'تقريبًا لا شيء في هذا الكتالوج يُشترى مرة واحدة. أطباق الفويل '
-          'وأكواب الورق واللاصق والأعواد تخرج كل أسبوع لنفس المطابخ، ومعنى '
-          'ذلك أن الشيء الوحيد المهم فعلًا هو أن تكون البضاعة موجودة وقت '
-          'الطلب. هذا ما نركّز عليه: عمق في الأصناف المتحركة، وتصنيف صادق، '
-          'وعرض سعر يُرد في يومه.'
+            'وأكواب الورق واللاصق والأعواد تخرج كل أسبوع لنفس المطابخ، ومعنى '
+            'ذلك أن الشيء الوحيد المهم فعلًا هو أن تكون البضاعة موجودة وقت '
+            'الطلب. هذا ما نركّز عليه: عمق في الأصناف المتحركة، وتصنيف صادق، '
+            'وعرض سعر يُرد في يومه.'
       : 'Almost nothing in this catalogue is bought once. Foil plates, paper '
-          'cups, tape and skewers go out every week to the same kitchens, '
-          'which means the only thing that really matters is whether the '
-          'goods are there when the order comes in. That is what we optimise '
-          'for: depth on the lines that move, honest grading, and a quote '
-          'answered the same day.';
+            'cups, tape and skewers go out every week to the same kitchens, '
+            'which means the only thing that really matters is whether the '
+            'goods are there when the order comes in. That is what we optimise '
+            'for: depth on the lines that move, honest grading, and a quote '
+            'answered the same day.';
   String get aboutPricesTitle =>
       isAr ? 'لماذا نعلن السعرين' : 'Why both prices are published';
   String get aboutPricesBody1 => isAr
       ? 'السعر الذي تضطر لطلبه سعر لا تستطيع مقارنته. لذلك قائمة المحل موجودة '
-          'على الموقع كما هي: قطاعي، وجملة حيث تكون الجملة أقل فعلًا.'
+            'على الموقع كما هي: قطاعي، وجملة حيث تكون الجملة أقل فعلًا.'
       : 'A price you have to ask for is a price you cannot compare. So the '
-          'counter list goes on the site as it is: retail, and wholesale '
-          'where wholesale is genuinely lower.';
+            'counter list goes on the site as it is: retail, and wholesale '
+            'where wholesale is genuinely lower.';
   String get aboutPricesBody2 => isAr
       ? 'وفي الباقي العمودان متساويان، وقول ذلك بصراحة يهمنا أكثر من تقديم '
-          'رقم واحد في صورة اختيار.'
+            'رقم واحد في صورة اختيار.'
       : 'On the rest the two columns agree, and saying so plainly is worth '
-          'more to us than dressing one number up as a choice.';
+            'more to us than dressing one number up as a choice.';
   String get aboutServeTitle => isAr ? 'من نخدم' : 'Who we serve';
   String get aboutServe1Title =>
       isAr ? 'المطابخ والمطاعم' : 'Kitchens and restaurants';
   String get aboutServe1Body => isAr
       ? 'تغليف التيك أواي والفويل والمستلزمات والأدوات الصغيرة التي تضيع كل '
-          'شيفت.'
+            'شيفت.'
       : 'Takeaway packaging, foil, disposables and the small tools that go '
-          'missing every service.';
+            'missing every service.';
   String get aboutServe2Title =>
       isAr ? 'البقالات والتجزئة' : 'Groceries and retail';
   String get aboutServe2Body => isAr
       ? 'باكوات جاهزة للرف من أصناف المنزل  مشابك، سلك، جوانتيات، مناديل  '
-          'بحدود دنيا منخفضة.'
+            'بحدود دنيا منخفضة.'
       : 'Shelf-ready packs of household lines  clothespins, scourers, '
-          'gloves, tissues  in low minimums.';
+            'gloves, tissues  in low minimums.';
   String get aboutServe3Title =>
       isAr ? 'المخابز والحلواني' : 'Bakeries and confectioners';
   String get aboutServe3Body => isAr
       ? 'ورق الكات كيك وقواعد التورت والشنط والأصناف الموسمية التي ترتفع قبل '
-          'رمضان.'
+            'رمضان.'
       : 'Cupcake liners, cake boards, carriers and the seasonal lines that '
-          'spike before Ramadan.';
+            'spike before Ramadan.';
   String get aboutServe4Title => isAr ? 'البيوت' : 'Households';
   String get aboutServe4Body => isAr
       ? 'نفس المخزون، ونفس التصنيف، وبدون حد أدنى للجملة يصعب الوصول إليه.'
       : 'The same stock, the same grading, no wholesale minimum you cannot '
-          'meet.';
+            'meet.';
   String get aboutCtaTitle => isAr ? 'محتاج رقم؟' : 'Need a figure?';
   String get aboutCtaBody => isAr
       ? 'ابنِ طلب سعر من الكتالوج، أو اتصل بالمحل واقرأ الأكواد.'
       : 'Build a quote from the catalogue, or call the counter and read out '
-          'the codes.';
+            'the codes.';
   String get aboutCtaButton => isAr ? 'افتح الكتالوج' : 'Open the catalogue';
 
   // ── SHOP-F3 MARKETING HOME (append-only, handoff README §9-01 + §8) ──
@@ -615,32 +616,29 @@ extension ShopStrings on AppStrings {
   // documented blind spot (checkoutLinesCount precedent); its count is DATA
   // (seed: 6 categories), never a frozen number. homeCtaButton repeats the
   // handoff's entry-6 pair byte-identically (see the duplicate allow-list).
-  String get homeEyebrow =>
-      isAr ? 'تغليف · مستلزمات · أدوات مطابخ' : 'Packaging · Disposables · Kitchen supply';
-  String get homeHeadline =>
-      isAr ? 'توريد يخلّي المطبخ شغّال.' : 'Supply that keeps the kitchen moving.';
+  String get homeEyebrow => isAr
+      ? 'تغليف · مستلزمات · أدوات مطابخ'
+      : 'Packaging · Disposables · Kitchen supply';
+  String get homeHeadline => isAr
+      ? 'توريد يخلّي المطبخ شغّال.'
+      : 'Supply that keeps the kitchen moving.';
   String get homeLead => isAr
       ? 'العدوي شوب يوفّر أصناف التغليف والمطابخ التي تعيد أنشطة الأغذية في مصر '
-          'طلبها كل أسبوع. قل لنا الكمية  ونؤكد ونرد في نفس يوم العمل.'
+            'طلبها كل أسبوع. قل لنا الكمية  ونؤكد ونرد في نفس يوم العمل.'
       : 'Aladawy Shop stocks the packaging and kitchen lines Egyptian food '
-          'businesses reorder every week. Tell us the quantity  we confirm '
-          'and reply the same working day.';
-  String get homeBrowseCta =>
-      isAr ? 'تصفّح الكتالوج' : 'Browse the catalogue';
-  String get homePricingCta =>
-      isAr ? 'كيف نحسب السعر' : 'How pricing works';
+            'businesses reorder every week. Tell us the quantity  we confirm '
+            'and reply the same working day.';
+  String get homeBrowseCta => isAr ? 'تصفّح الكتالوج' : 'Browse the catalogue';
+  String get homePricingCta => isAr ? 'كيف نحسب السعر' : 'How pricing works';
   String get homeScroll => isAr ? 'انزل' : 'Scroll';
 
-  String get homeStatLines =>
-      isAr ? 'صنف في الكتالوج' : 'Catalogue lines';
+  String get homeStatLines => isAr ? 'صنف في الكتالوج' : 'Catalogue lines';
   String get homeStatCategories => isAr ? 'الأقسام' : 'Categories';
   String get homeStat24h => isAr ? '24 س' : '24h';
-  String get homeStatSameDay =>
-      isAr ? 'عرض سعر في يومه' : 'Same-day quotes';
+  String get homeStatSameDay => isAr ? 'عرض سعر في يومه' : 'Same-day quotes';
 
   /// Categories-section eyebrow: the count is DATA (passed in).
-  String homeCategoriesEyebrow(int n) =>
-      isAr ? '$n أقسام' : '$n categories';
+  String homeCategoriesEyebrow(int n) => isAr ? '$n أقسام' : '$n categories';
   String get homeCategoriesHeadline =>
       isAr ? 'كل ما يحمله المحل.' : 'Everything the counter carries.';
   String get homeCategoriesLead => isAr
@@ -652,38 +650,37 @@ extension ShopStrings on AppStrings {
       isAr ? 'سعران. قطاعي وجملة.' : 'Two prices. Retail and wholesale.';
   String get homePricingLead => isAr
       ? 'كل صنف يحمل الرقم المكتوب في قائمة المحل، بالجنيه للوحدة. حيث يكون '
-          'سعر الجملة أقل نعرض الاثنين وتختار. وحيث لا يكون، السعر واحد '
-          'ونقولها  نفضّل ذلك على تقديم رقم واحد في صورة اختيار.'
+            'سعر الجملة أقل نعرض الاثنين وتختار. وحيث لا يكون، السعر واحد '
+            'ونقولها  نفضّل ذلك على تقديم رقم واحد في صورة اختيار.'
       : 'Every line carries the figure printed on the counter list, in EGP '
-          'per unit. Where wholesale is lower, both are shown and you pick. '
-          'Where it is not, there is one price and we say so  we would '
-          'rather state that than dress one number up as a choice.';
+            'per unit. Where wholesale is lower, both are shown and you pick. '
+            'Where it is not, there is one price and we say so  we would '
+            'rather state that than dress one number up as a choice.';
   String get homeStep1Title => isAr ? 'اختر الصنف' : 'Pick the line';
   String get homeStep1Body => isAr
       ? 'صفِّ حسب القسم أو السعر أو طريقة البيع حتى تجده. كل صنف يعرض كوده  '
-          'نفس الكود المطبوع في قائمة أسعار المحل.'
+            'نفس الكود المطبوع في قائمة أسعار المحل.'
       : 'Filter by category, price or how it is sold until you find it. Every '
-          'line shows its code  the same one printed on the counter price '
-          'list.';
+            'line shows its code  the same one printed on the counter price '
+            'list.';
   String get homeStep2Title => isAr ? 'راجع السعر' : 'Check the price';
   String get homeStep2Body => isAr
       ? 'قطاعي، وجملة حيث تكون أقل، محسوبة بالقطعة أو الباكو أو الرول أو '
-          'الكيلو أو الطقم. بعض الأصناف لها سعر واحد للاثنين.'
+            'الكيلو أو الطقم. بعض الأصناف لها سعر واحد للاثنين.'
       : 'Retail, and wholesale where it is lower, quoted per piece, pack, '
-          'roll, kilo or set. Some lines quote one price for both.';
+            'roll, kilo or set. Some lines quote one price for both.';
   String get homeStep3Title => isAr ? 'حدد الكمية' : 'Set a quantity';
   String get homeStep3Body => isAr
       ? 'لكل صنف حد أدنى للطلب ومضاعفات. الإجمالي يتحدث معك أولًا بأول، '
-          'بالأسعار المعروضة.'
+            'بالأسعار المعروضة.'
       : 'Each line has a minimum order and a step. Your running total updates '
-          'as you go, at the prices shown.';
+            'as you go, at the prices shown.';
   String get homeStep4Title => isAr ? 'أرسل الطلب' : 'Send the request';
   String get homeStep4Body => isAr
       ? 'نؤكد التوفر ونرد في نفس يوم العمل. بدون حساب.'
       : 'We confirm stock and reply the same working day. No account needed.';
 
-  String get homeRailEyebrow =>
-      isAr ? 'الأكثر إعادة طلب' : 'Reordered most';
+  String get homeRailEyebrow => isAr ? 'الأكثر إعادة طلب' : 'Reordered most';
   String get homeRailHeadline =>
       isAr ? 'ما يتحرك كل أسبوع.' : 'What moves every week.';
 
@@ -692,41 +689,38 @@ extension ShopStrings on AppStrings {
       isAr ? 'بضاعة تقدر تجيبها فعلًا.' : 'Stock you can actually get.';
   String get homeTrustLead => isAr
       ? 'السعر لا ينفع إلا إذا كانت البضاعة وراءه. نحتفظ بعمق في الأصناف التي '
-          'تتحرك، ونقول لك بصراحة لما يكون صنف ناقصًا.'
+            'تتحرك، ونقول لك بصراحة لما يكون صنف ناقصًا.'
       : 'A price is only useful if the goods are behind it. We hold depth on '
-          'the lines that move and we tell you plainly when something is '
-          'short.';
+            'the lines that move and we tell you plainly when something is '
+            'short.';
   String get homeTrust1Title =>
       isAr ? 'عمق في الأصناف السريعة' : 'Depth on the fast lines';
   String get homeTrust1Body => isAr
       ? 'أطباق الفويل وأكواب الورق واللاصق الكريستال والأعواد متوفرة بكميات '
-          'طول السنة، وبكثافة أكبر قبل رمضان.'
+            'طول السنة، وبكثافة أكبر قبل رمضان.'
       : 'Foil plates, paper cups, crystal tape and skewers are held in volume '
-          'year-round, and heavier before Ramadan.';
-  String get homeTrust2Title =>
-      isAr ? 'أسعار معلنة' : 'Priced in the open';
+            'year-round, and heavier before Ramadan.';
+  String get homeTrust2Title => isAr ? 'أسعار معلنة' : 'Priced in the open';
   String get homeTrust2Body => isAr
       ? 'الأسعار هنا هي أسعار قائمة المحل، وليست نقطة بداية للتفاوض. وحيث يكون '
-          'سعر الجملة مثل القطاعي نقولها، بدل أن نخترع خصمًا.'
+            'سعر الجملة مثل القطاعي نقولها، بدل أن نخترع خصمًا.'
       : 'The prices here are the ones on the counter list, not a starting '
-          'position. Where wholesale is the same as retail we say so rather '
-          'than invent a discount.';
-  String get homeTrust3Title =>
-      isAr ? 'جملة وقطاعي' : 'Wholesale and single';
+            'position. Where wholesale is the same as retail we say so rather '
+            'than invent a discount.';
+  String get homeTrust3Title => isAr ? 'جملة وقطاعي' : 'Wholesale and single';
   String get homeTrust3Body => isAr
       ? 'الحدود الدنيا منخفضة. بقالة تطلب عشرة باكوات تُخدم بنفس شروط مطبخ '
-          'يطلب عشرة كيلو.'
+            'يطلب عشرة كيلو.'
       : 'Minimums are low. A grocery ordering ten packs is served on the same '
-          'terms as a kitchen ordering ten kilos.';
+            'terms as a kitchen ordering ten kilos.';
 
   String get homeCtaHeadline => isAr ? 'ابنِ طلب سعر.' : 'Build a quote.';
   String get homeCtaBody => isAr
       ? 'أضف الأصناف التي تحتاجها، حدد الكميات، وأرسلها. بدون حساب، بدون دفع، '
-          'وبدون انتظار مكالمة.'
+            'وبدون انتظار مكالمة.'
       : 'Add the lines you need, set your quantities, and send it over. No '
-          'account, no payment, no waiting on a callback.';
-  String get homeCtaButton =>
-      isAr ? 'افتح الكتالوج' : 'Open the catalogue';
+            'account, no payment, no waiting on a callback.';
+  String get homeCtaButton => isAr ? 'افتح الكتالوج' : 'Open the catalogue';
 
   // ── ONBOARDING-S2c (2026-10-11, append-only): cold-entry onboarding copy ──
   // Three slides; icons are app-side constants (the shop router), copy frozen

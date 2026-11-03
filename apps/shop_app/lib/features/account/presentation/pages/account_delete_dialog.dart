@@ -112,9 +112,7 @@ class _DeleteAccountConfirmDialogState
                 ),
           onPressed: _deleting ? null : _confirm,
           child: Text(
-            _deleting
-                ? str.deleteAccountProgress
-                : str.deleteAccountAction,
+            _deleting ? str.deleteAccountProgress : str.deleteAccountAction,
           ),
         ),
       ],

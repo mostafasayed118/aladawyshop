@@ -54,10 +54,11 @@ class _PackNotificationsPageState extends State<PackNotificationsPage> {
             builder: (context, state) {
               if (state.unreadCount <= 0) return const SizedBox.shrink();
               return TextButton(
-                onPressed: () => context.read<PackNotificationsCubit>().markRead([
-                  for (final n in state.rows)
-                    if (n.readAt == null) n.id,
-                ]),
+                onPressed: () =>
+                    context.read<PackNotificationsCubit>().markRead([
+                      for (final n in state.rows)
+                        if (n.readAt == null) n.id,
+                    ]),
                 child: Text(str.packMarkAllRead),
               );
             },

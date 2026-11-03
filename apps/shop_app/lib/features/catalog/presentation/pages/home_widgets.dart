@@ -67,11 +67,8 @@ class _HeroMarquee extends StatelessWidget {
             imageUrl: p.imagePath,
             fit: BoxFit.cover,
             cacheWidth: 200,
-            errorWidget: (_, _, _) => Icon(
-              Icons.inventory_2_rounded,
-              color: c.inkMuted,
-              size: 32,
-            ),
+            errorWidget: (_, _, _) =>
+                Icon(Icons.inventory_2_rounded, color: c.inkMuted, size: 32),
           ),
         ),
       ),
@@ -320,9 +317,7 @@ class _CategoryCell extends StatelessWidget {
                             fontFamily: ShopFonts.mono,
                             fontSize: 11,
                             height: 1.5,
-                            fontFeatures: const [
-                              FontFeature.tabularFigures(),
-                            ],
+                            fontFeatures: const [FontFeature.tabularFigures()],
                             color: c.inkFaint,
                           ),
                         ),

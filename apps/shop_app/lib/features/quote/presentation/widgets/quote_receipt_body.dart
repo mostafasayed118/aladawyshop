@@ -513,9 +513,7 @@ extension on _ReceiptBody {
                           padding: const EdgeInsets.only(top: 4),
                           child: _identityTag(
                             context,
-                            i.tier == 'wholesale'
-                                ? str.wholesale
-                                : str.retail,
+                            i.tier == 'wholesale' ? str.wholesale : str.retail,
                           ),
                         ),
                     ],

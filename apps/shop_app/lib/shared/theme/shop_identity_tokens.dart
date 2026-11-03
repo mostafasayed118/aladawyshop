@@ -131,7 +131,8 @@ class ShopSurfaceColors {
 /// assets/fonts/, no google_fonts at runtime for the identity theme).
 abstract final class ShopFonts {
   // Latin
-  static const String displayLatin = 'Inter'; // stands in for Helvetica Now Display
+  static const String displayLatin =
+      'Inter'; // stands in for Helvetica Now Display
   static const String bodyLatin = 'Montserrat';
   // Arabic
   static const String displayArabic = 'Tajawal'; // stands in for Graphik Arabic
@@ -143,7 +144,8 @@ abstract final class ShopFonts {
 /// Layout.
 abstract final class ShopSpace {
   // Page side padding ("shell"): 20 phone, 32 from 640, 48 from 1024.
-  static double gutter(double width) => width >= 1024 ? 48 : (width >= 640 ? 32 : 20);
+  static double gutter(double width) =>
+      width >= 1024 ? 48 : (width >= 640 ? 32 : 20);
   static const double maxContentWidth = 1664; // 104rem
 
   // Breakpoints (Tailwind defaults used by the theme).
@@ -164,7 +166,8 @@ abstract final class ShopSpace {
 /// Controls (heights in px).
 abstract final class ShopSize {
   static const double button = 32; // .btn
-  static const double buttonLg = 36; // .btn-lg (44 on touch → use 44 in the app)
+  static const double buttonLg =
+      36; // .btn-lg (44 on touch → use 44 in the app)
   static const double touchTarget = 44; // every tappable thing on touch screens
   static const double iconButton = 40; // .btn-icon (44 on touch)
   static const double field = 36; // .field min-height
@@ -195,8 +198,12 @@ abstract final class ShopMotion {
   static const Duration colour = Duration(milliseconds: 150); // hover / press
   static const Duration sheet = Duration(milliseconds: 300); // drawers slide in
   static const Duration header = Duration(milliseconds: 500); // header condense
-  static const Duration imageZoom = Duration(milliseconds: 700); // card image 1.00 → 1.04
-  static const Duration reveal = Duration(milliseconds: 800); // fade + rise 18 px
+  static const Duration imageZoom = Duration(
+    milliseconds: 700,
+  ); // card image 1.00 → 1.04
+  static const Duration reveal = Duration(
+    milliseconds: 800,
+  ); // fade + rise 18 px
   static const double revealOffset = 18;
   static const Duration toastIn = Duration(milliseconds: 350);
   static const Duration toastOut = Duration(milliseconds: 200);
@@ -212,11 +219,21 @@ abstract final class ShopMotion {
 /// Shadows (used sparingly  the system is flat, built from 1 px lines).
 abstract final class ShopShadow {
   static const List<BoxShadow> sheet = [
-    BoxShadow(color: Color(0x40000000), offset: Offset(0, 10), blurRadius: 40, spreadRadius: -10),
+    BoxShadow(
+      color: Color(0x40000000),
+      offset: Offset(0, 10),
+      blurRadius: 40,
+      spreadRadius: -10,
+    ),
   ];
   static const List<BoxShadow> toast = [
     BoxShadow(color: Color(0x0F000000), offset: Offset(0, 1), blurRadius: 2),
-    BoxShadow(color: Color(0x38000000), offset: Offset(0, 14), blurRadius: 34, spreadRadius: -10),
+    BoxShadow(
+      color: Color(0x38000000),
+      offset: Offset(0, 14),
+      blurRadius: 34,
+      spreadRadius: -10,
+    ),
   ];
   static const Color scrim = Color(0x1A000000); // + 4 px backdrop blur
 }

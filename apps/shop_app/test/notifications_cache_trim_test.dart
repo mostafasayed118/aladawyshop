@@ -37,56 +37,71 @@ void main() {
     createdAt: createdAt,
   );
 
-  test('upsertAll re-writes the same row in place (batch = upsert semantics)', () async {
-    final c = cache();
-    await c.upsertAll([row('n1', createdAt: 1000, payloadJson: '{"v":1}')]);
-    await c.upsertAll([row('n1', createdAt: 1000, payloadJson: '{"v":2}')]);
+  test(
+    'upsertAll re-writes the same row in place (batch = upsert semantics)',
+    () async {
+      final c = cache();
+      await c.upsertAll([row('n1', createdAt: 1000, payloadJson: '{"v":1}')]);
+      await c.upsertAll([row('n1', createdAt: 1000, payloadJson: '{"v":2}')]);
 
-    final items = await c.watchItems().first;
-    expect(items, hasLength(1));
-    expect(items.single.payload, '{"v":2}');
-  });
+      final items = await c.watchItems().first;
+      expect(items, hasLength(1));
+      expect(items.single.payload, '{"v":2}');
+    },
+  );
 
-  test('trimTo keeps the newest N read rows and preserves older unread rows', () async {
-    final c = cache();
-    final rows = <NotificationEntity>[
-      // 210 read rows, stamps 1000..1209.
-      for (var i = 0; i < 210; i++)
-        row('r$i', createdAt: 1000 + i, readAt: 9999),
-      // 10 UNREAD rows older than any read row — must survive the trim.
-      for (var i = 0; i < 10; i++) row('u$i', createdAt: 500 + i),
-    ];
-    await c.upsertAll(rows);
-    await c.trimTo(NotificationsCache.keepRecent);
+  test(
+    'trimTo keeps the newest N read rows and preserves older unread rows',
+    () async {
+      final c = cache();
+      final rows = <NotificationEntity>[
+        // 210 read rows, stamps 1000..1209.
+        for (var i = 0; i < 210; i++)
+          row('r$i', createdAt: 1000 + i, readAt: 9999),
+        // 10 UNREAD rows older than any read row — must survive the trim.
+        for (var i = 0; i < 10; i++) row('u$i', createdAt: 500 + i),
+      ];
+      await c.upsertAll(rows);
+      await c.trimTo(NotificationsCache.keepRecent);
 
-    final items = await c.watchItems().first;
-    final unread = await c.watchUnreadCount().first;
-    // The 10 oldest READ rows are gone; every unread row survives.
-    expect(items.where((r) => r.id.startsWith('r')), hasLength(200));
-    expect(items.every((r) => !r.id.startsWith('r') || r.createdAt >= 1010), isTrue);
-    expect(unread, 10);
-    expect(items.where((r) => r.id.startsWith('u')), hasLength(10));
-  });
+      final items = await c.watchItems().first;
+      final unread = await c.watchUnreadCount().first;
+      // The 10 oldest READ rows are gone; every unread row survives.
+      expect(items.where((r) => r.id.startsWith('r')), hasLength(200));
+      expect(
+        items.every((r) => !r.id.startsWith('r') || r.createdAt >= 1010),
+        isTrue,
+      );
+      expect(unread, 10);
+      expect(items.where((r) => r.id.startsWith('u')), hasLength(10));
+    },
+  );
 
   test('trimTo under the bound is a no-op', () async {
     final c = cache();
-    await c.upsertAll([row('n1', createdAt: 1000), row('n2', createdAt: 2000, readAt: 5)]);
+    await c.upsertAll([
+      row('n1', createdAt: 1000),
+      row('n2', createdAt: 2000, readAt: 5),
+    ]);
     await c.trimTo(200);
     final items = await c.watchItems().first;
     expect(items, hasLength(2));
   });
 
-  test('watchItems tiebreak: same-ms rows keep a stable id-desc order', () async {
-    final c = cache();
-    await c.upsertAll([
-      row('aaa', createdAt: 1000),
-      row('zzz', createdAt: 1000),
-      row('mmm', createdAt: 1000),
-    ]);
+  test(
+    'watchItems tiebreak: same-ms rows keep a stable id-desc order',
+    () async {
+      final c = cache();
+      await c.upsertAll([
+        row('aaa', createdAt: 1000),
+        row('zzz', createdAt: 1000),
+        row('mmm', createdAt: 1000),
+      ]);
 
-    final first = await c.watchItems().first;
-    expect(first.map((r) => r.id), ['zzz', 'mmm', 'aaa']);
-    final second = await c.watchItems().first;
-    expect(second.map((r) => r.id), ['zzz', 'mmm', 'aaa']); // stable
-  });
+      final first = await c.watchItems().first;
+      expect(first.map((r) => r.id), ['zzz', 'mmm', 'aaa']);
+      final second = await c.watchItems().first;
+      expect(second.map((r) => r.id), ['zzz', 'mmm', 'aaa']); // stable
+    },
+  );
 }

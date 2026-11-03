@@ -204,7 +204,8 @@ class _LoginPageState extends State<LoginPage> {
                         FilledButton(
                           // REVIEW-FIX (F7): a running passkey ceremony also
                           // disables the password CTA (both ends of the gate).
-                          onPressed: s.status == AuthStatus.loading ||
+                          onPressed:
+                              s.status == AuthStatus.loading ||
                                   s.passkeyInFlight
                               ? null
                               : _guardedLogin,

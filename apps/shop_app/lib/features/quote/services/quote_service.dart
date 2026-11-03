@@ -11,6 +11,7 @@ import 'package:shop_app/features/quote/services/cart_line.dart';
 import 'package:shop_app/shared/data/pricing_strategies.dart';
 
 part 'quote_service_guards.dart';
+
 /// Quote submission  **عرض سعر بدون دفع** (like aladawyshop.com).
 ///
 /// One atomic Drift transaction: `quotes` row + `quote_items` rows + one

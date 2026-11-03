@@ -117,7 +117,7 @@ class QuoteRepository implements QuoteRepositoryContract {
         .get();
   }
 
-  /// SHOP-PERF: the newest [limit] quote ids for the lifecycle refresh 
+  /// SHOP-PERF: the newest [limit] quote ids for the lifecycle refresh
   /// ids only (no row bodies), tenant-scoped, newest first. Keeps the
   /// PostgREST `id=in.(...)` filter bounded.
   @override

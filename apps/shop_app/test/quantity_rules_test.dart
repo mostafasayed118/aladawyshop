@@ -29,10 +29,7 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     await seedSupplies(db, CompanyConfig('supplies'));
-    products = ProductRepository(
-      db: db,
-      company: CompanyConfig('supplies'),
-    );
+    products = ProductRepository(db: db, company: CompanyConfig('supplies'));
   });
 
   tearDown(() async {
@@ -40,50 +37,60 @@ void main() {
   });
 
   group('QA-2 clampQty — the ruling matrix on REAL seed rows', () {
-    test('10/5 row (code 198): 12→10, 17→15, 7→10, 15 and 20 pass through',
-        () async {
-      final p = (await products.byCode('198'))!;
-      expect(p.minQty, 10);
-      expect(p.qtyMultiple, 5);
-      int c(int q) => clampQty(q, minQty: p.minQty, qtyMultiple: p.qtyMultiple);
-      expect(c(12), 10);
-      expect(c(17), 15);
-      expect(c(7), 10);
-      expect(c(15), 15);
-      expect(c(20), 20);
-    });
+    test(
+      '10/5 row (code 198): 12→10, 17→15, 7→10, 15 and 20 pass through',
+      () async {
+        final p = (await products.byCode('198'))!;
+        expect(p.minQty, 10);
+        expect(p.qtyMultiple, 5);
+        int c(int q) =>
+            clampQty(q, minQty: p.minQty, qtyMultiple: p.qtyMultiple);
+        expect(c(12), 10);
+        expect(c(17), 15);
+        expect(c(7), 10);
+        expect(c(15), 15);
+        expect(c(20), 20);
+      },
+    );
 
-    test('24/12 row (code 229): a stale below-floor 12 heals UP to 24',
-        () async {
-      final p = (await products.byCode('229'))!;
-      expect(clampQty(12, minQty: p.minQty, qtyMultiple: p.qtyMultiple), 24);
-    });
+    test(
+      '24/12 row (code 229): a stale below-floor 12 heals UP to 24',
+      () async {
+        final p = (await products.byCode('229'))!;
+        expect(clampQty(12, minQty: p.minQty, qtyMultiple: p.qtyMultiple), 24);
+      },
+    );
 
-    test('unconstrained row (code 136, min 3 / multiple 1): floor only',
-        () async {
-      final p = (await products.byCode('136'))!;
-      int c(int q) => clampQty(q, minQty: p.minQty, qtyMultiple: p.qtyMultiple);
-      expect(c(2), 3);
-      expect(c(3), 3);
-      expect(c(4), 4);
-      expect(c(247), 247);
-    });
+    test(
+      'unconstrained row (code 136, min 3 / multiple 1): floor only',
+      () async {
+        final p = (await products.byCode('136'))!;
+        int c(int q) =>
+            clampQty(q, minQty: p.minQty, qtyMultiple: p.qtyMultiple);
+        expect(c(2), 3);
+        expect(c(3), 3);
+        expect(c(4), 4);
+        expect(c(247), 247);
+      },
+    );
   });
 
   group('QA-2 stepper math — jump shapes + floor gate', () {
-    test('10/5 row: + jumps 10→15→20, − steps 20→15→10 (never 9, never 12)',
-        () async {
-      final p = (await products.byCode('198'))!;
-      var qty = 10;
-      qty = steppedUpQty(qty, minQty: p.minQty, qtyMultiple: p.qtyMultiple);
-      expect(qty, 15);
-      qty = steppedUpQty(qty, minQty: p.minQty, qtyMultiple: p.qtyMultiple);
-      expect(qty, 20);
-      qty = steppedDownQty(qty, minQty: p.minQty, qtyMultiple: p.qtyMultiple);
-      expect(qty, 15);
-      qty = steppedDownQty(qty, minQty: p.minQty, qtyMultiple: p.qtyMultiple);
-      expect(qty, 10);
-    });
+    test(
+      '10/5 row: + jumps 10→15→20, − steps 20→15→10 (never 9, never 12)',
+      () async {
+        final p = (await products.byCode('198'))!;
+        var qty = 10;
+        qty = steppedUpQty(qty, minQty: p.minQty, qtyMultiple: p.qtyMultiple);
+        expect(qty, 15);
+        qty = steppedUpQty(qty, minQty: p.minQty, qtyMultiple: p.qtyMultiple);
+        expect(qty, 20);
+        qty = steppedDownQty(qty, minQty: p.minQty, qtyMultiple: p.qtyMultiple);
+        expect(qty, 15);
+        qty = steppedDownQty(qty, minQty: p.minQty, qtyMultiple: p.qtyMultiple);
+        expect(qty, 10);
+      },
+    );
 
     test('canDecrementQty: false AT the floor, true above it', () async {
       final p = (await products.byCode('198'))!;
@@ -103,45 +110,49 @@ void main() {
   });
 
   group('QA-2 setQty clamp via cubit (UNFREEZE wiring)', () {
-    test('12→10, 17→15, 7→10; exact 15→15 passes through; zero still removes',
-        () async {
-      final p = (await products.byCode('198'))!; // min 10 / multiple 5
-      final cart = CartCubit();
-      addTearDown(cart.close);
-      cart.addQty(p, p.minQty); // the grid/scan landing
-      cart.setQty(p.code, 12);
-      expect(cart.state.lines.single.qty, 10);
-      cart.setQty(p.code, 17);
-      expect(cart.state.lines.single.qty, 15);
-      cart.setQty(p.code, 7);
-      expect(cart.state.lines.single.qty, 10);
-      cart.setQty(p.code, 15);
-      expect(cart.state.lines.single.qty, 15);
-      cart.setQty(p.code, 0);
-      expect(cart.state.lines, isEmpty, reason: 'remove() contract intact');
-    });
+    test(
+      '12→10, 17→15, 7→10; exact 15→15 passes through; zero still removes',
+      () async {
+        final p = (await products.byCode('198'))!; // min 10 / multiple 5
+        final cart = CartCubit();
+        addTearDown(cart.close);
+        cart.addQty(p, p.minQty); // the grid/scan landing
+        cart.setQty(p.code, 12);
+        expect(cart.state.lines.single.qty, 10);
+        cart.setQty(p.code, 17);
+        expect(cart.state.lines.single.qty, 15);
+        cart.setQty(p.code, 7);
+        expect(cart.state.lines.single.qty, 10);
+        cart.setQty(p.code, 15);
+        expect(cart.state.lines.single.qty, 15);
+        cart.setQty(p.code, 0);
+        expect(cart.state.lines, isEmpty, reason: 'remove() contract intact');
+      },
+    );
   });
 
   group('QA-2 restore heals via cubit (UNFREEZE wiring)', () {
-    test('a persisted 12 on a 10/5 row restores as 10 — state AND draft',
-        () async {
-      final store = DriftCartDraftStore(db);
-      await store.replaceAll([
-        (code: '198', qty: 12, note: null, tier: null),
-      ]);
-      final cart = CartCubit(
-        drafts: store,
-        products: products,
-        saveDebounce: const Duration(milliseconds: 10),
-      );
-      addTearDown(cart.close);
-      final restored = await cart.restore();
-      expect(restored, 1);
-      expect(cart.state.lines.single.qty, 10);
-      // The heal persists — the next boot starts from the healed row.
-      final after = await store.load();
-      expect(after.single.qty, 10);
-    });
+    test(
+      'a persisted 12 on a 10/5 row restores as 10 — state AND draft',
+      () async {
+        final store = DriftCartDraftStore(db);
+        await store.replaceAll([
+          (code: '198', qty: 12, note: null, tier: null),
+        ]);
+        final cart = CartCubit(
+          drafts: store,
+          products: products,
+          saveDebounce: const Duration(milliseconds: 10),
+        );
+        addTearDown(cart.close);
+        final restored = await cart.restore();
+        expect(restored, 1);
+        expect(cart.state.lines.single.qty, 10);
+        // The heal persists — the next boot starts from the healed row.
+        final after = await store.load();
+        expect(after.single.qty, 10);
+      },
+    );
   });
 
   group('QA-2 cart stepper wiring (widget)', () {
@@ -188,26 +199,20 @@ void main() {
         await t.pump();
 
         IconButton minus() => t.widget<IconButton>(
-              find.ancestor(
-                of: find.byIcon(Icons.remove_circle_outline_rounded),
-                matching: find.byType(IconButton),
-              ),
-            );
+          find.ancestor(
+            of: find.byIcon(Icons.remove_circle_outline_rounded),
+            matching: find.byType(IconButton),
+          ),
+        );
 
         expect(minus().onPressed, isNull, reason: 'disabled AT the floor');
 
         Future<void> tapPlus() => t.tap(
-              find.widgetWithIcon(
-                IconButton,
-                Icons.add_circle_outline_rounded,
-              ),
-            );
+          find.widgetWithIcon(IconButton, Icons.add_circle_outline_rounded),
+        );
         Future<void> tapMinus() => t.tap(
-              find.widgetWithIcon(
-                IconButton,
-                Icons.remove_circle_outline_rounded,
-              ),
-            );
+          find.widgetWithIcon(IconButton, Icons.remove_circle_outline_rounded),
+        );
 
         await tapPlus();
         await t.pump();
@@ -225,7 +230,11 @@ void main() {
         await tapMinus();
         await t.pump();
         expect(find.text('10'), findsOneWidget);
-        expect(minus().onPressed, isNull, reason: 'disabled again AT the floor');
+        expect(
+          minus().onPressed,
+          isNull,
+          reason: 'disabled again AT the floor',
+        );
       },
     );
   });

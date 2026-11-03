@@ -60,6 +60,17 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 4. Migrations touching a protected RPC under `supabase/functions/_sql/canonical/` must pass `melos run check:sql` as part of Definition of Done.
 5. Commit only when explicitly asked, with an explicit pathspec; never `git add -A`, never stash/reset to force a window.
 
+## 5. Passkey config guard (after ANY `supabase config push`)
+
+CLI 2.109.1 silently ignores `[auth.passkey]` / `[auth.webauthn]` on `config push` and has reported `auth=updated` while live answered `passkey_disabled` (`supabase/config.toml` apply tombstone, 2026-10-07), so a push can reset passkeys.
+
+1. After ANY `supabase config push`, before the build is called shippable:
+   ```powershell
+   powershell -NoProfile -File scripts/probe_passkey_config.ps1
+   ```
+2. Required: exit `0` (HTTP 2xx and no `passkey_disabled`). The probe needs the anon key only (`SUPABASE_ANON_KEY` or `-AnonKey`); never feed it `service_role`.
+3. A `passkey_disabled` answer means re-PATCH the auth config (`/v1/projects/{ref}/config/auth`: enablement + `rp_id` + both `rp_origins`) before shipping, and note the re-PATCH in the release close-out.
+
 ## Source index
 
 | Fact | Source |
@@ -72,6 +83,7 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 | Single-writer + check:sql DoD | `AGENTS.md:581-584`, `pubspec.yaml:34-36`, `scripts/check_function_drift.ps1:1-13` |
 | Live-apply + header-lies rule | `AGENTS.md:493-501,565-571` |
 | Commit/push discipline | `AGENTS.md:579-580` |
+| Passkey probe guard | `supabase/config.toml:61-76`, `scripts/probe_passkey_config.ps1` |
 
 ## Do NOT
 
@@ -80,3 +92,4 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 - Do NOT trust migration header comments for applied state; verify live.
 - Do NOT ship a release APK built without its required dart-defines.
 - Do NOT use `git add -A`, watch CI unasked, or commit without an explicit pathspec.
+- Do NOT ship after a `supabase config push` without a green `scripts/probe_passkey_config.ps1` (exit 0); see §5.

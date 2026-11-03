@@ -25,10 +25,8 @@ class VersionRequiredSheet extends StatelessWidget {
       context: context,
       isDismissible: false,
       enableDrag: false,
-      builder: (_) => PopScope(
-        canPop: false,
-        child: VersionRequiredSheet(gate: gate),
-      ),
+      builder: (_) =>
+          PopScope(canPop: false, child: VersionRequiredSheet(gate: gate)),
     );
   }
 

@@ -64,6 +64,4 @@ final RegExp _emailShape = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 /// shape (dot-required TLD, no whitespace). Server stays the strict
 /// floor; this is the client-side catch-up.
 bool _isValidEmail(String email) =>
-    email.length >= 3 &&
-    email.length <= 254 &&
-    _emailShape.hasMatch(email);
+    email.length >= 3 && email.length <= 254 && _emailShape.hasMatch(email);

@@ -34,40 +34,48 @@ class _GateBackend extends SupabaseAuthClient {
 }
 
 void main() {
-  test('E11: skipBiometrics persists the held session before auth emit', () async {
-    final mem = TestMemoryStorage();
-    final store = SecureStorageService(mem);
-    final cubit = AuthCubit(
-      AuthRepository(store, testAuthConfig, FakeBioAuth(), _GateBackend(store)),
-      store,
-    );
-    addTearDown(cubit.close);
+  test(
+    'E11: skipBiometrics persists the held session before auth emit',
+    () async {
+      final mem = TestMemoryStorage();
+      final store = SecureStorageService(mem);
+      final cubit = AuthCubit(
+        AuthRepository(
+          store,
+          testAuthConfig,
+          FakeBioAuth(),
+          _GateBackend(store),
+        ),
+        store,
+      );
+      addTearDown(cubit.close);
 
-    // Drive the gate to the biometric layer: real password grant (held in
-    // memory) → demo OTP → fresh pattern enrollment.
-    await cubit.login('gate@adawy.test', 'Gate#1234');
-    expect(cubit.state.status, AuthStatus.otpRequired);
-    await cubit.verifyOtp('654321');
-    await cubit.savePattern([0, 1, 4, 8]);
-    expect(cubit.state.status, AuthStatus.biometricRequired);
-    expect(await store.isSupabaseSession(), isFalse);
+      // Drive the gate to the biometric layer: real password grant (held in
+      // memory) → demo OTP → fresh pattern enrollment.
+      await cubit.login('gate@adawy.test', 'Gate#1234');
+      expect(cubit.state.status, AuthStatus.otpRequired);
+      await cubit.verifyOtp('654321');
+      await cubit.savePattern([0, 1, 4, 8]);
+      expect(cubit.state.status, AuthStatus.biometricRequired);
+      expect(await store.isSupabaseSession(), isFalse);
 
-    String? tokenAtAuth;
-    final sub = cubit.stream.listen((s) {
-      if (s.status == AuthStatus.authenticated) {
-        store.token().then((t) => tokenAtAuth = t);
-      }
-    });
-    addTearDown(sub.cancel);
+      String? tokenAtAuth;
+      final sub = cubit.stream.listen((s) {
+        if (s.status == AuthStatus.authenticated) {
+          store.token().then((t) => tokenAtAuth = t);
+        }
+      });
+      addTearDown(sub.cancel);
 
-    await cubit.skipBiometrics();
-    await Future<void>.delayed(Duration.zero);
+      await cubit.skipBiometrics();
+      await Future<void>.delayed(Duration.zero);
 
-    expect(cubit.state.status, AuthStatus.authenticated);
-    expect(cubit.state.code, isNull);
-    expect(await store.token(), 'gate-access-token');
-    expect(tokenAtAuth, 'gate-access-token');
-    await sub.cancel();
-    await cubit.close();
-  });
+      expect(cubit.state.status, AuthStatus.authenticated);
+      expect(cubit.state.code, isNull);
+      expect(await store.token(), 'gate-access-token');
+      expect(tokenAtAuth, 'gate-access-token');
+      await sub.cancel();
+      await cubit.close();
+    },
+  );
 }

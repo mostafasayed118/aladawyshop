@@ -165,40 +165,39 @@ void main() {
     await t.tap(find.byType(FilledButton));
   }
 
-  testWidgets(
-    'a drained ONLINE submit drives the coordinator: dialog over the '
-    'thank-you landing, prompter records, the atomic bump persists 3',
-    (t) async {
-      final cart = seededCart();
-      final catalog = CatalogCubit(repo: products)..load();
-      final sync = buildSync();
-      await t.pumpWidget(harness(t, cart: cart, catalog: catalog, sync: sync));
-      await pumpSteps(t, steps: 6);
-      await fillValidForm(t);
+  testWidgets('a drained ONLINE submit drives the coordinator: dialog over the '
+      'thank-you landing, prompter records, the atomic bump persists 3', (
+    t,
+  ) async {
+    final cart = seededCart();
+    final catalog = CatalogCubit(repo: products)..load();
+    final sync = buildSync();
+    await t.pumpWidget(harness(t, cart: cart, catalog: catalog, sync: sync));
+    await pumpSteps(t, steps: 6);
+    await fillValidForm(t);
 
-      await tapCta(t);
-      await pumpSteps(t, steps: 10);
+    await tapCta(t);
+    await pumpSteps(t, steps: 10);
 
-      // The ONLINE drained landing: thank-you pushed AND the coordinator
-      // decided show (mock count 2 -> atomic bump 3 = threshold). The call
-      // site settles the route stack (one endOfFrame) BEFORE the
-      // coordinator starts  a dialog pushed in the same turn as go_router's
-      // own push is silently dropped by the page diff (proven during
-      // triage), so this pin ALSO guards that settle barrier.
-      expect(find.text('THANKYOU-TARGET'), findsOneWidget);
-      expect(find.text(str.ratingPromptTitle), findsOneWidget);
-      await t.tap(find.text(str.ratingPromptYes));
-      await pumpUntilGone(t, find.text(str.ratingPromptTitle));
-      expect(prompter.calls, 1);
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getInt(RatingPrefs.kSuccessCountKey), 3);
+    // The ONLINE drained landing: thank-you pushed AND the coordinator
+    // decided show (mock count 2 -> atomic bump 3 = threshold). The call
+    // site settles the route stack (one endOfFrame) BEFORE the
+    // coordinator starts  a dialog pushed in the same turn as go_router's
+    // own push is silently dropped by the page diff (proven during
+    // triage), so this pin ALSO guards that settle barrier.
+    expect(find.text('THANKYOU-TARGET'), findsOneWidget);
+    expect(find.text(str.ratingPromptTitle), findsOneWidget);
+    await t.tap(find.text(str.ratingPromptYes));
+    await pumpUntilGone(t, find.text(str.ratingPromptTitle));
+    expect(prompter.calls, 1);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getInt(RatingPrefs.kSuccessCountKey), 3);
 
-      await cart.close();
-      await catalog.close();
-      await sync.close();
-      await t.pump(const Duration(milliseconds: 200));
-    },
-  );
+    await cart.close();
+    await catalog.close();
+    await sync.close();
+    await t.pump(const Duration(milliseconds: 200));
+  });
 
   testWidgets('the QUEUED branch never drives the coordinator', (t) async {
     final cart = seededCart();

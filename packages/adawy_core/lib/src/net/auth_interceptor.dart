@@ -1,4 +1,4 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 
 import 'supabase_auth_client.dart';
 import '../security/secure_storage_service.dart';
@@ -38,11 +38,7 @@ class AuthInterceptor extends Interceptor {
   /// of re-entering the refresh path  never a loop.
   static const _retryExtraKey = 'adawy_auth_retried';
 
-  AuthInterceptor(
-    this._storage, {
-    this.authClient,
-    this.onSessionDead,
-  });
+  AuthInterceptor(this._storage, {this.authClient, this.onSessionDead});
 
   @override
   void onRequest(

@@ -127,27 +127,34 @@ class _FakePasskeys extends PasskeyAuthenticator {
   ) async {
     final error = authenticateThrows;
     if (error != null) throw error;
-    return const PasskeyAssertionResult(credential: <String, Object?>{
-      'id': 'cred-1',
-      'rawId': 'cred-1',
-      'type': 'public-key',
-      'response': <String, Object?>{
-        'clientDataJSON': 'cdj',
-        'authenticatorData': 'ad',
-        'signature': 'sig',
+    return const PasskeyAssertionResult(
+      credential: <String, Object?>{
+        'id': 'cred-1',
+        'rawId': 'cred-1',
+        'type': 'public-key',
+        'response': <String, Object?>{
+          'clientDataJSON': 'cdj',
+          'authenticatorData': 'ad',
+          'signature': 'sig',
+        },
       },
-    });
+    );
   }
 
   @override
   Future<PasskeyRegistrationResult> register(
     SupabasePasskeyOptions options,
-  ) async => const PasskeyRegistrationResult(credential: <String, Object?>{
-    'id': 'cred-1',
-    'rawId': 'cred-1',
-    'type': 'public-key',
-    'response': <String, Object?>{'clientDataJSON': 'cdj', 'attestationObject': 'att'},
-  });
+  ) async => const PasskeyRegistrationResult(
+    credential: <String, Object?>{
+      'id': 'cred-1',
+      'rawId': 'cred-1',
+      'type': 'public-key',
+      'response': <String, Object?>{
+        'clientDataJSON': 'cdj',
+        'attestationObject': 'att',
+      },
+    },
+  );
 }
 
 (AuthCubit, SecureStorageService) _cubit({
@@ -161,7 +168,10 @@ class _FakePasskeys extends PasskeyAuthenticator {
       _testConfig,
       _FakeBio(),
       _FakeBackend(),
-      _FakePasskeys(supported: supported, authenticateThrows: authenticateThrows),
+      _FakePasskeys(
+        supported: supported,
+        authenticateThrows: authenticateThrows,
+      ),
     ),
     store,
   );
@@ -210,42 +220,41 @@ void main() {
     await cubit.close();
   });
 
-  testWidgets(
-    'REVIEW-FIX (F1): authenticated after the passkey flow → '
-    'onAuthenticated navigates the REAL GoRouter to the app route',
-    (t) async {
-      final (cubit, _) = _cubit(supported: true);
-      final router = GoRouter(
-        initialLocation: '/login',
-        routes: [
-          GoRoute(
-            path: '/login',
-            builder: (ctx, _) => BlocProvider.value(
-              value: cubit,
-              child: LoginPage(
-                onOtpRequired: () {},
-                onAuthenticated: () => ctx.go('/home'),
-              ),
+  testWidgets('REVIEW-FIX (F1): authenticated after the passkey flow → '
+      'onAuthenticated navigates the REAL GoRouter to the app route', (
+    t,
+  ) async {
+    final (cubit, _) = _cubit(supported: true);
+    final router = GoRouter(
+      initialLocation: '/login',
+      routes: [
+        GoRoute(
+          path: '/login',
+          builder: (ctx, _) => BlocProvider.value(
+            value: cubit,
+            child: LoginPage(
+              onOtpRequired: () {},
+              onAuthenticated: () => ctx.go('/home'),
             ),
           ),
-          GoRoute(
-            path: '/home',
-            builder: (_, _) => const Scaffold(body: Text('HOME-MARKER')),
-          ),
-        ],
-      );
-      await t.pumpWidget(MaterialApp.router(routerConfig: router));
-      await t.pumpAndSettle();
+        ),
+        GoRoute(
+          path: '/home',
+          builder: (_, _) => const Scaffold(body: Text('HOME-MARKER')),
+        ),
+      ],
+    );
+    await t.pumpWidget(MaterialApp.router(routerConfig: router));
+    await t.pumpAndSettle();
 
-      expect(find.byIcon(Icons.fingerprint_rounded), findsOneWidget);
-      await t.tap(find.byIcon(Icons.fingerprint_rounded));
-      await t.pumpAndSettle();
+    expect(find.byIcon(Icons.fingerprint_rounded), findsOneWidget);
+    await t.tap(find.byIcon(Icons.fingerprint_rounded));
+    await t.pumpAndSettle();
 
-      expect(find.text('HOME-MARKER'), findsOneWidget);
-      expect(router.routeInformationProvider.value.uri.path, '/home');
-      await cubit.close();
-    },
-  );
+    expect(find.text('HOME-MARKER'), findsOneWidget);
+    expect(router.routeInformationProvider.value.uri.path, '/home');
+    await cubit.close();
+  });
 
   testWidgets(
     'REVIEW-FIX (F6): cancelled passkey ceremony → error state carries '

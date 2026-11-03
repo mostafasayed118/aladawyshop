@@ -54,13 +54,11 @@ class _CatalogView extends StatelessWidget {
               context.read<PrintCatalogCubit>().filterBy(category),
           onClear: () => context.read<PrintCatalogCubit>().reset(),
           itemBuilder: (itemContext, product) {
-            final locale =
-                Localizations.localeOf(itemContext).languageCode;
+            final locale = Localizations.localeOf(itemContext).languageCode;
             return ProductCard(
               product: product,
               locale: locale,
-              onTap: () =>
-                  itemContext.push('/catalog/${product.slug}'),
+              onTap: () => itemContext.push('/catalog/${product.slug}'),
             );
           },
         );

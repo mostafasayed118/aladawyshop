@@ -41,20 +41,22 @@ void main() {
     await cubit.close();
   });
 
-  test('instant branch: loaded shelf serves the siblings, same result',
-      () async {
-    final cubit = CatalogCubit(repo: repo);
-    await cubit.load();
-    expect(cubit.state.visible, isNotEmpty);
+  test(
+    'instant branch: loaded shelf serves the siblings, same result',
+    () async {
+      final cubit = CatalogCubit(repo: repo);
+      await cubit.load();
+      expect(cubit.state.visible, isNotEmpty);
 
-    final p = (await repo.byCode('229'))!;
-    final siblings = await cubit.related(p);
+      final p = (await repo.byCode('229'))!;
+      final siblings = await cubit.related(p);
 
-    expect(siblings, hasLength(3));
-    expect(siblings.every((x) => x.category == p.category), isTrue);
-    expect(siblings.any((x) => x.code == p.code), isFalse);
-    // The cap for the horizontal row never exceeds 12.
-    expect(siblings.length, lessThanOrEqualTo(12));
-    await cubit.close();
-  });
+      expect(siblings, hasLength(3));
+      expect(siblings.every((x) => x.category == p.category), isTrue);
+      expect(siblings.any((x) => x.code == p.code), isFalse);
+      // The cap for the horizontal row never exceeds 12.
+      expect(siblings.length, lessThanOrEqualTo(12));
+      await cubit.close();
+    },
+  );
 }

@@ -41,16 +41,14 @@ class AppStrings {
   String get languageLabel => isAr ? 'اللغة' : 'Language';
 
   // ── Auth ──
-  String get loginTitle =>
-      isAr ? 'دخول آمن  Layer 1' : 'Secure Login  Layer 1';
+  String get loginTitle => isAr ? 'دخول آمن  Layer 1' : 'Secure Login  Layer 1';
   String get email => isAr ? 'الإيميل' : 'Email';
   String get password => isAr ? 'كلمة السر' : 'Password';
   String get loginCta => isAr ? 'دخول → إرسال OTP' : 'Login → Send OTP';
   // Single source of truth: values come from the app's AuthConfig —
   // never hardcode credentials here (T6: demoHint/otpHint are templates).
   String demoHint(String email, String password) => 'Demo: $email / $password';
-  String get otpTitle =>
-      isAr ? 'تحقق بخطوتين  Layer 2' : 'Two-Factor  Layer 2';
+  String get otpTitle => isAr ? 'تحقق بخطوتين  Layer 2' : 'Two-Factor  Layer 2';
   String get otpSubtitle => isAr
       ? 'دخل كود الـ OTP المرسل لموبايلك'
       : 'Enter the OTP sent to your phone';
@@ -154,11 +152,9 @@ class AppStrings {
       : 'This is your last passkey  deleting it disables passkey sign-in until you add a new one.';
   String get passkeyDeleted => isAr ? 'اتحذفت البصمة' : 'Passkey deleted';
   String get passkeyRenamed => isAr ? 'اتغير الاسم' : 'Passkey renamed';
-  String get changePassword =>
-      isAr ? 'تغيير كلمة المرور' : 'Change password';
+  String get changePassword => isAr ? 'تغيير كلمة المرور' : 'Change password';
   String get newPassword => isAr ? 'كلمة المرور الجديدة' : 'New password';
-  String get confirmPassword =>
-      isAr ? 'تأكيد كلمة المرور' : 'Confirm password';
+  String get confirmPassword => isAr ? 'تأكيد كلمة المرور' : 'Confirm password';
   String get changePasswordSave => isAr ? 'تغيير' : 'Change';
   String get changePasswordSuccess =>
       isAr ? 'اتغيرت كلمة المرور' : 'Password changed';
@@ -172,8 +168,9 @@ class AppStrings {
       isAr ? 'مش قادر نحمّل بيانات الحساب' : 'Could not load account data';
   // DELETE-ACCT-1 (2026-10-14, owner-granted L10N-ADD): the delete-failure
   // copy, routed through auth_error_l10n's authError switch like the set above.
-  String get accountDeleteFailed =>
-      isAr ? 'تعذر حذف الحساب، حاول تاني' : 'Could not delete your account, try again';
+  String get accountDeleteFailed => isAr
+      ? 'تعذر حذف الحساب، حاول تاني'
+      : 'Could not delete your account, try again';
 
   // ACCOUNT-FULL Task C (2026-10-07, owner-granted single-getter bump):
   // the shared dialog-cancel label (sign-out / passkey confirm dialogs).
@@ -187,8 +184,7 @@ class AppStrings {
   // signUpEmail → email, signUpConfirm → confirmPassword,
   // signUpTitle → groupAuthCreateAccountCta, signUpPassword →
   // groupAuthPasswordLabel.
-  String get forgotPassword =>
-      isAr ? 'نسيت كلمة المرور؟' : 'Forgot password?';
+  String get forgotPassword => isAr ? 'نسيت كلمة المرور؟' : 'Forgot password?';
   String get forgotPasswordTitle =>
       isAr ? 'استرجاع كلمة المرور' : 'Reset password';
   String get forgotPasswordEmailHint => isAr
@@ -199,22 +195,20 @@ class AppStrings {
   String get resetCodeHint => isAr
       ? 'اكتب الكود اللي وصلك على الإيميل'
       : 'Enter the code from your email';
-  String get newPasswordTitle =>
-      isAr ? 'كلمة مرور جديدة' : 'New password';
+  String get newPasswordTitle => isAr ? 'كلمة مرور جديدة' : 'New password';
   String get otpSendFailed => isAr
       ? 'مش قادرين نبعت الكود  اتأكد من الإيميل وحاول تاني'
       : 'Could not send the code  check the email and try again';
-  String get otpInvalid => isAr
-      ? 'الكود غلط أو انتهت صلاحيته'
-      : 'The code is wrong or expired';
-  String get sessionExpired => isAr
-      ? 'انتهت الجلسة  سجل دخول تاني'
-      : 'Session expired  sign in again';
+  String get otpInvalid =>
+      isAr ? 'الكود غلط أو انتهت صلاحيته' : 'The code is wrong or expired';
+  String get sessionExpired =>
+      isAr ? 'انتهت الجلسة  سجل دخول تاني' : 'Session expired  sign in again';
   String get signUpAction => isAr ? 'إنشاء الحساب' : 'Create account';
   String get passwordMismatch =>
       isAr ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match';
-  String get passwordTooShort =>
-      isAr ? 'كلمة المرور 6 أحرف على الأقل' : 'Password must be at least 6 characters';
+  String get passwordTooShort => isAr
+      ? 'كلمة المرور 6 أحرف على الأقل'
+      : 'Password must be at least 6 characters';
   String get invalidEmail => isAr ? 'الإيميل غير صالح' : 'Invalid email';
   // AUTH-CYCLE Task C (2026-10-08, append-only): the shop pages' remaining
   // copy  the sign-up check-inbox state, the reset-flow verify CTA and the
@@ -225,10 +219,10 @@ class AppStrings {
       ? 'اتعمل الحساب  راجع بريدك لتأكيد الإيميل وسجّل دخولك بعدها'
       : 'Account created  check your inbox to confirm your email, then sign in';
   String get verifyCode => isAr ? 'تحقق من الكود' : 'Verify code';
-  String get fieldRequired =>
-      isAr ? 'الحق ده مطلوب' : 'This field is required';
-  String resendIn(int seconds) =>
-      isAr ? 'يمكنك الإعادة بعد $seconds ثانية' : 'You can resend in $seconds s';
+  String get fieldRequired => isAr ? 'الحق ده مطلوب' : 'This field is required';
+  String resendIn(int seconds) => isAr
+      ? 'يمكنك الإعادة بعد $seconds ثانية'
+      : 'You can resend in $seconds s';
 
   // ── Delete account (DELETE-ACCT-1, 2026-10-14, owner-granted L10N-ADD) ──
   // Server-side self-service deletion on the shop account hub: entry label,
@@ -242,12 +236,10 @@ class AppStrings {
   String get deleteAccountBody => isAr
       ? 'حذف الحساب خطوة نهائية مش ممكن نرجّعها. هتنمسح بياناتك وربطك بالشركات من المشروع ده، وهتخرج من حسابك فورًا.'
       : 'Deleting your account is final and cannot be undone. Your data and company memberships in this project are removed, and you are signed out immediately.';
-  String get deleteAccountAction =>
-      isAr ? 'حذف نهائي' : 'Delete forever';
+  String get deleteAccountAction => isAr ? 'حذف نهائي' : 'Delete forever';
   String get deleteAccountProgress =>
       isAr ? 'جارٍ حذف الحساب…' : 'Deleting your account…';
-  String get deleteAccountSuccess =>
-      isAr ? 'اتحذف الحساب' : 'Account deleted';
+  String get deleteAccountSuccess => isAr ? 'اتحذف الحساب' : 'Account deleted';
 
   // ── Onboarding ──
   List<(String, String)> get onboarding => isAr
@@ -344,59 +336,72 @@ class AppStrings {
   // params; nothing app-specific is ever hardcoded here.
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyTitle => isAr ? 'سياسة الخصوصية' : 'Privacy policy';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyIntroTitle => isAr ? 'مقدمة' : 'Introduction';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyIntroBody => isAr
       ? 'في {company} خصوصيتك مسؤولية بناخدها بجدية. السياسة دي بتوضح إيه البيانات اللي بنجمعها لما تستخدم تطبيقاتنا، وبنستخدمها إزاي، ومين اللي ممكن يشوفها، والحقوق اللي عندك علشان تتحكم فيها — كل ده بلغة واضحة من غير مصطلحات معقدة.'
       : 'At {company}, your privacy is a responsibility we take seriously. This policy explains what data we collect when you use our apps, how we use it, who can see it, and the rights you have to stay in control of it — in clear, plain language.';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyDataCollectedTitle =>
       isAr ? 'البيانات اللي بنجمعها' : 'Data we collect';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyDataCollectedBody => isAr
       ? 'بنجمع بس البيانات اللي ليها سبب محدد: بيانات حسابك (الاسم والإيميل) علشان نعرف مين انت ونرجعلك حسابك، بيانات أوردراتك وطلباتك علشان ننفذها ونحتفظ بنسخة منها ليك، وبيانات الجهاز الأساسية (زي مقاس الشاشة وإصدار النظام) علشان التطبيق يظهر عندك صح. مفيش أي بيانات حساسة بتتجمع غير لو انت فعّلت بنفسك ميزة محتاجاها.'
       : 'We collect only the data that has a specific purpose: your account details (name and email) so we can identify you and restore your account; your order and request records so we can fulfil them and keep a copy available to you; and basic device information (such as screen size and OS version) so the app renders correctly. Sensitive data is never collected unless you activate a feature that needs it yourself.';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
-  String get privacyPermissionsTitle =>
-      isAr ? 'الأذونات' : 'Permissions';
+  String get privacyPermissionsTitle => isAr ? 'الأذونات' : 'Permissions';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyPermissionsBody => isAr
       ? 'التطبيق مبيطلبش أي إذن إلا لما تفعّل بنفسك الميزة اللي محتاجاها: الكاميرا بتطلب إذن بس لما تفتح المسح الضوئي، والإشعارات بتطلب إذنها لما تختار تستلم التنبيهات. لو رفضت إذن، التطبيق يفضل شغال بوظائف أقل، وتقدر تعدّل أي إذن خدته من إعدادات جهازك في أي وقت.'
       : 'The app never asks for a permission until you enable the feature that needs it: the camera is requested only when you open the scanner, and notifications only when you opt in to alerts. If you decline, the app keeps working with reduced functionality, and you can review any permission you granted from your device settings at any time.';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
-  String get privacyUsageTitle =>
-      isAr ? 'استخدام البيانات' : 'How we use data';
+  String get privacyUsageTitle => isAr ? 'استخدام البيانات' : 'How we use data';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyUsageBody => isAr
       ? 'بنستخدم بياناتك لغرض واحد واضح: تنفيذ أوردراتك ومتابعة حالتها، وتقديم الدعم لما تحتاجه، وتحسين التطبيق بناءً على الاستخدام الفعلي. كل استخدام لبياناتك بيرتبط مباشرة بالخدمة اللي بتستخدمها، ومفيش أي استخدام خارج كده.'
       : 'We use your data for one clear purpose: fulfilling and tracking your orders, providing support when you need it, and improving the app based on how it is actually used. Every use is directly tied to the service you rely on — nothing beyond that.';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
-  String get privacySharingTitle =>
-      isAr ? 'مشاركة البيانات' : 'Data sharing';
+  String get privacySharingTitle => isAr ? 'مشاركة البيانات' : 'Data sharing';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacySharingBody => isAr
       ? 'منبيع بياناتك لأي حد ولا هنستخدمها في أي إعلان. بن شاركها فقط مع مقدّمي الخدمة الضروريين لتنفيذ طلبك — زي الدفع والتوصيل — وبأقل قدر من المعلومات اللي كل واحد محتاجاه فعلاً، وبيفضلوا ملزمين بحمايتها ومش مسموحلهم يستخدموها لأي سبب تاني.'
       : 'We never sell your data or use it for advertising. We share it only with the service providers necessary to fulfil your request — such as payment and delivery — with the minimum information each of them actually needs, and they are bound to protect it and barred from using it for anything else.';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
-  String get privacyRetentionTitle =>
-      isAr ? 'مدة الاحتفاظ' : 'Data retention';
+  String get privacyRetentionTitle => isAr ? 'مدة الاحتفاظ' : 'Data retention';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyRetentionBody => isAr
       ? 'بنحتفظ بسجلات الأعمال — زي الأوردرات والفواتير — على قد ما يلزم لعملياتنا التجارية، ودي سجلات بتحمي حقك وحقنا. أما بيانات هويتك الشخصية فما بتتفضل غير للمدة اللي لازمة لغرضها، وبتتمسح لما الغرض يخلص، وتقدر تطلب مسحها قبل كده في أي وقت.'
       : 'We keep business records — such as orders and invoices — for as long as our commercial operations need them; these records protect both you and us. Personal identity data is kept only for as long as its purpose lasts, is deleted when that purpose ends, and you can ask us to erase it sooner at any time.';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyRightsTitle => isAr ? 'حقوقك' : 'Your rights';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyRightsBody => isAr
       ? 'حقك في أي وقت تسأل عن البيانات اللي عننا، وتاخد نسخة منها، وتصحح أي غلط فيها، وتطلب حذف بيانات هويتك، أو تسحب موافقتك على أي إذن سبق وصرحنا بيه. ابعتلنا من صفحة التواصل بس، وهنرد عليك في مدة معقولة وننفذ طلبك.'
       : 'At any time you can ask what data we hold, request a copy, correct anything wrong in it, ask us to delete your identity data, or withdraw your consent for any permission you previously granted. Write to us through the contact page and we will respond within a reasonable time and act on your request.';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyContactTitle => isAr ? 'كلمنا' : 'Contact us';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyContactBody => isAr
       ? 'أي سؤال عن الخصوصية، أو أي طلب من الطلبات المذكورة فوق، ابعتلنا على {email} واكتبلنا تفاصيل طلبك، وفريق الدعم هيرد عليك ويساعدك خطوة بخطوة.'
       : 'For any privacy question — or any of the requests above — write to us at {email} with the details you need help with, and our support team will get back to you step by step.';
+
   /// PROVISIONAL-DEMO (2026-10-15, owner-ratified placeholder — final legal text replaces before release).
   String get privacyUpdatesNote => isAr
       ? 'ممكن نطوّر السياسة دي مع تطوير خدماتنا. أي تغيير هينزل على نفس الصفحة دي، وتاريخ آخر تحديث هيفضل معروض عليها علشان تعرف دايماً إصدار السياسة اللي بتقريها.'

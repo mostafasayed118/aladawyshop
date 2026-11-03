@@ -220,22 +220,25 @@ void main() {
       expect((await quotes.byId(id))!.id, id);
     });
 
-    test('v17: every line ALWAYS emits a CONCRETE tier (the default)', () async {
-      // E4-PERLINE (v17): the per-line `tier` key is ALWAYS emitted with a
-      // concrete value (B4)  until lines carry their own stamp, the value
-      // is the quote-level default. Both default carts pinned.
-      await service.submitQuote(lines: await lines(), wholesale: true);
-      final wholesalePayload = await newestPayload();
-      for (final line in wholesalePayload['lines'] as List) {
-        expect((line as Map)['tier'], 'wholesale');
-      }
+    test(
+      'v17: every line ALWAYS emits a CONCRETE tier (the default)',
+      () async {
+        // E4-PERLINE (v17): the per-line `tier` key is ALWAYS emitted with a
+        // concrete value (B4)  until lines carry their own stamp, the value
+        // is the quote-level default. Both default carts pinned.
+        await service.submitQuote(lines: await lines(), wholesale: true);
+        final wholesalePayload = await newestPayload();
+        for (final line in wholesalePayload['lines'] as List) {
+          expect((line as Map)['tier'], 'wholesale');
+        }
 
-      await service.submitQuote(lines: await lines(), wholesale: false);
-      final retailPayload = await newestPayload();
-      for (final line in retailPayload['lines'] as List) {
-        expect((line as Map)['tier'], 'retail');
-      }
-    });
+        await service.submitQuote(lines: await lines(), wholesale: false);
+        final retailPayload = await newestPayload();
+        for (final line in retailPayload['lines'] as List) {
+          expect((line as Map)['tier'], 'retail');
+        }
+      },
+    );
   });
 
   group('update_quote golden  v16 quote-level edit', () {

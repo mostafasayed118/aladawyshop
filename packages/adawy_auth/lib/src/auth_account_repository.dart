@@ -21,9 +21,7 @@ extension AccountRepository on AuthRepository {
     final backend = auth;
     final accessToken = backend == null ? null : await store.token();
     if (backend == null || accessToken == null || accessToken.isEmpty) {
-      return Left(
-        AuthFailure('auth.passkey_no_session', code: failCode),
-      );
+      return Left(AuthFailure('auth.passkey_no_session', code: failCode));
     }
     try {
       return Right(await fn(backend, accessToken));
@@ -79,13 +77,11 @@ extension AccountRepository on AuthRepository {
   }
 
   /// Enrolled passkeys (GET /auth/v1/passkeys  an empty array is valid).
-  Future<Either<AuthFailure, List<PasskeyInfo>>> listPasskeys() =>
-      _accountCall(
-        (backend, accessToken) =>
-            backend.passkeyList(accessToken: accessToken),
-        failToken: 'auth.account_load_failed',
-        failCode: AuthErrorCode.accountLoadFailed,
-      );
+  Future<Either<AuthFailure, List<PasskeyInfo>>> listPasskeys() => _accountCall(
+    (backend, accessToken) => backend.passkeyList(accessToken: accessToken),
+    failToken: 'auth.account_load_failed',
+    failCode: AuthErrorCode.accountLoadFailed,
+  );
 
   /// Rename (PATCH /auth/v1/passkeys/{id} {friendly_name}).
   Future<Either<AuthFailure, void>> renamePasskey(String id, String name) {

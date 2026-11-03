@@ -19,8 +19,8 @@ class _GatedStore implements CartDraftStore {
   _GatedStore(this.rows);
 
   @override
-  Future<List<({String code, int qty, String? note, String? tier})>> load()
-  async {
+  Future<List<({String code, int qty, String? note, String? tier})>>
+  load() async {
     return rows;
   }
 
@@ -43,27 +43,29 @@ class _GatedStore implements CartDraftStore {
 }
 
 void main() {
-  test('BL-WAVE F8: close during loadQuote restores 0, no post-close emit',
-      () async {
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
-    await seedSupplies(db, CompanyConfig('supplies'));
-    final products = ProductRepository(
-      db: db,
-      company: CompanyConfig('supplies'),
-    );
-    final p229 = (await products.byCode('229'))!;
-    final store = _GatedStore([
-      (code: p229.code, qty: 24, note: null, tier: null),
-    ]);
-    final cart = CartCubit(
-      drafts: store,
-      products: products,
-      saveDebounce: const Duration(milliseconds: 10),
-    );
-    final restoring = cart.restore();
-    await cart.close();
-    store.quoteGate.complete();
-    expect(await restoring, 0);
-  });
+  test(
+    'BL-WAVE F8: close during loadQuote restores 0, no post-close emit',
+    () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await seedSupplies(db, CompanyConfig('supplies'));
+      final products = ProductRepository(
+        db: db,
+        company: CompanyConfig('supplies'),
+      );
+      final p229 = (await products.byCode('229'))!;
+      final store = _GatedStore([
+        (code: p229.code, qty: 24, note: null, tier: null),
+      ]);
+      final cart = CartCubit(
+        drafts: store,
+        products: products,
+        saveDebounce: const Duration(milliseconds: 10),
+      );
+      final restoring = cart.restore();
+      await cart.close();
+      store.quoteGate.complete();
+      expect(await restoring, 0);
+    },
+  );
 }

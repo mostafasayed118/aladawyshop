@@ -30,8 +30,7 @@ import 'package:shop_app/features/version/version_gate.dart';
 /// only, NEVER pumpAndSettle.
 class _FakeMinVersionTransport implements MinVersionTransport {
   @override
-  Future<({String minVersion, bool hard})?> fetchShopMinVersion() async =>
-      null;
+  Future<({String minVersion, bool hard})?> fetchShopMinVersion() async => null;
 }
 
 class _FakeUpdateLauncher implements UpdateLauncher {
@@ -109,9 +108,7 @@ void main() {
     expect(cells, isNotEmpty);
     double topOf(Element e) =>
         (e.renderObject! as RenderBox).localToGlobal(Offset.zero).dy;
-    final minTop = cells.map(topOf).reduce(
-      (a, b) => a < b ? a : b,
-    );
+    final minTop = cells.map(topOf).reduce((a, b) => a < b ? a : b);
     return cells.where((e) => (topOf(e) - minTop).abs() < 0.5).length;
   }
 

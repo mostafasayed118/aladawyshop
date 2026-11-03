@@ -110,7 +110,10 @@ Future<void> script() async {
     await shot('onboarding_3', desc: 'Cold entry — onboarding slide 3/3');
     await tapAt(_bottomCta());
     await wait(2);
-    await shot('login_after_onboarding', desc: 'Onboarding CTA lands the login gate');
+    await shot(
+      'login_after_onboarding',
+      desc: 'Onboarding CTA lands the login gate',
+    );
   }
 
   // ---------------------------------------------------------------- login
@@ -155,7 +158,8 @@ Future<void> script() async {
       if (tapped) {
         await shot(
           'invalid_credentials',
-          desc: 'Login submit — inline error (real backend rejected the demo creds)',
+          desc:
+              'Login submit — inline error (real backend rejected the demo creds)',
         );
       }
     } catch (e) {

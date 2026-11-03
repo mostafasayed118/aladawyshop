@@ -148,7 +148,9 @@ void main() {
     }
     // 100k PBKDF2-HMAC-SHA256 rounds: imperceptible on the unlock screen;
     // the budget doubles as a performance regression tripwire.
-    expect(samples.reduce((a, b) => a < b ? a : b),
-        lessThan(const Duration(seconds: 1)));
+    expect(
+      samples.reduce((a, b) => a < b ? a : b),
+      lessThan(const Duration(seconds: 1)),
+    );
   });
 }

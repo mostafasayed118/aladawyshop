@@ -56,9 +56,7 @@ class DioMinVersionTransport implements MinVersionTransport {
               'order': 'updated_at.desc',
               'limit': '1',
             },
-            options: Options(
-              headers: <String, Object?>{'apikey': anonKey},
-            ),
+            options: Options(headers: <String, Object?>{'apikey': anonKey}),
           )
           .timeout(timeout);
       final data = res.data is String

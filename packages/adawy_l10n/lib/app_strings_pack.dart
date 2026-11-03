@@ -236,9 +236,8 @@ extension PackStrings on AppStrings {
       ? 'إحساس السطح وشكل الطباعة'
       : 'How the surface feels and how the print reads';
   String get packStepExtras => isAr ? 'إضافات' : 'Extras';
-  String get packStepExtrasSub => isAr
-      ? 'اختار كل اللي ينطبق  اختياري'
-      : 'Select all that apply  optional';
+  String get packStepExtrasSub =>
+      isAr ? 'اختار كل اللي ينطبق  اختياري' : 'Select all that apply  optional';
   String get packStepQuantity => isAr ? 'الكمية' : 'Quantity';
   String get packStepQuantitySub => isAr
       ? 'التسعير بيتحسن جذريًا فوق 25,000 وحدة'

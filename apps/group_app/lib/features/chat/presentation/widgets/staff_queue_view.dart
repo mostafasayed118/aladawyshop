@@ -133,9 +133,7 @@ class _StaffTile extends StatelessWidget {
   ) {
     final spinning =
         state.status == ThreadActionsStatus.working && state.kind == kind;
-    return spinning
-        ? const AdawyBusyIndicator(size: 18)
-        : Icon(icon);
+    return spinning ? const AdawyBusyIndicator(size: 18) : Icon(icon);
   }
 
   @override

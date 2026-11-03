@@ -273,59 +273,59 @@ class _ProductCardState extends State<ProductCard> {
                                 ),
                               ),
                             ),
-                         ],
-                       ),
-                     ),
-                   ),
-                 ),
-                 // CARD-UX A (owner pick 2026-10-06): the badges LIVE UNDER
-                 // THE PHOTO  overlays covered the product and read as
-                 // slabs on dark. The slot is a FIXED-HEIGHT reserve on
-                 // EVERY card (empty when badge-less) so the photo's
-                 // Expanded space stays identical across all cards  the
-                 // uniform-photo contract holds.
-                 SizedBox(
-                   height: 26,
-                   // FittedBox(scaleDown), not a bare Row: AHEM test fonts
-                   // render the pills ~3x wide (they hard-overflowed 64px
-                   // in a Row)  scaleDown shrinks them to fit; on real
-                   // devices they fit at 1:1 = identical rendering.
-                   child: (p.bestSeller || p.isNew || p.isWholesaleItem)
-                       ? FittedBox(
-                           fit: BoxFit.scaleDown,
-                           alignment: AlignmentDirectional.centerStart,
-                           child: Row(
-                           crossAxisAlignment: CrossAxisAlignment.center,
-                           children: [
-                             if (p.bestSeller)
-                               AdawyPill(
-                                 label: str.bestSeller,
-                                 color: accent,
-                                 onColor: onAccent,
-                               ),
-                             if (p.bestSeller && p.isNew)
-                               const SizedBox(width: AppSpacing.xs),
-                             if (p.isNew)
-                               AdawyPill(
-                                 label: str.newItem,
-                                 color: accent,
-                                 bordered: true,
-                               ),
-                             if ((p.bestSeller || p.isNew) &&
-                                 p.isWholesaleItem)
-                               const SizedBox(width: AppSpacing.xs),
-                             if (p.isWholesaleItem)
-                               AdawyPill(
-                                 label: str.wholesaleItem,
-                                 color: accent,
-                                 bordered: true,
-                               ),
-                           ],
-                         ),
-                       )
-                       : null,
-                 ),
-                 const SizedBox(height: AppSpacing.sm),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                // CARD-UX A (owner pick 2026-10-06): the badges LIVE UNDER
+                // THE PHOTO  overlays covered the product and read as
+                // slabs on dark. The slot is a FIXED-HEIGHT reserve on
+                // EVERY card (empty when badge-less) so the photo's
+                // Expanded space stays identical across all cards  the
+                // uniform-photo contract holds.
+                SizedBox(
+                  height: 26,
+                  // FittedBox(scaleDown), not a bare Row: AHEM test fonts
+                  // render the pills ~3x wide (they hard-overflowed 64px
+                  // in a Row)  scaleDown shrinks them to fit; on real
+                  // devices they fit at 1:1 = identical rendering.
+                  child: (p.bestSeller || p.isNew || p.isWholesaleItem)
+                      ? FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              if (p.bestSeller)
+                                AdawyPill(
+                                  label: str.bestSeller,
+                                  color: accent,
+                                  onColor: onAccent,
+                                ),
+                              if (p.bestSeller && p.isNew)
+                                const SizedBox(width: AppSpacing.xs),
+                              if (p.isNew)
+                                AdawyPill(
+                                  label: str.newItem,
+                                  color: accent,
+                                  bordered: true,
+                                ),
+                              if ((p.bestSeller || p.isNew) &&
+                                  p.isWholesaleItem)
+                                const SizedBox(width: AppSpacing.xs),
+                              if (p.isWholesaleItem)
+                                AdawyPill(
+                                  label: str.wholesaleItem,
+                                  color: accent,
+                                  bordered: true,
+                                ),
+                            ],
+                          ),
+                        )
+                      : null,
+                ),
+                const SizedBox(height: AppSpacing.sm),
                 // CATALOG-UX round 2: the query highlights INSIDE the name
                 // (normalized match, raw string preserved); plain Text when
                 // there is no hit so tests/semantics keep the simple path.
@@ -452,17 +452,18 @@ class _ProductCardState extends State<ProductCard> {
                           switchOutCurve: Curves.easeOutCubic,
                           transitionBuilder: (child, animation) =>
                               FadeTransition(
-                            opacity: animation,
-                            child: ScaleTransition(
-                              scale: Tween<double>(begin: 0.9, end: 1).animate(
-                                CurvedAnimation(
-                                  parent: animation,
-                                  curve: Curves.easeOutCubic,
+                                opacity: animation,
+                                child: ScaleTransition(
+                                  scale: Tween<double>(begin: 0.9, end: 1)
+                                      .animate(
+                                        CurvedAnimation(
+                                          parent: animation,
+                                          curve: Curves.easeOutCubic,
+                                        ),
+                                      ),
+                                  child: child,
                                 ),
                               ),
-                              child: child,
-                            ),
-                          ),
                           child: Icon(
                             _added
                                 ? Icons.check_circle_rounded
@@ -519,23 +520,23 @@ class _ProductCardState extends State<ProductCard> {
         '${formatMoney(widget.strategy.price(p))} / ${str.unitLabel(p.unit)}';
 
     Widget chip(String text, {bool strong = false}) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: strong ? c.ink : c.surface.withAlpha(204),
-            border: strong ? null : Border.all(color: c.line),
-          ),
-          child: Text(
-            isAr ? text : text.toUpperCase(),
-            style: TextStyle(
-              fontFamily: ShopFonts.mono,
-              fontFamilyFallback: const [ShopFonts.bodyArabic],
-              fontSize: 10,
-              height: 1.5,
-              letterSpacing: isAr ? 0 : 0.5,
-              color: strong ? c.surface : c.inkMuted,
-            ),
-          ),
-        );
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: strong ? c.ink : c.surface.withAlpha(204),
+        border: strong ? null : Border.all(color: c.line),
+      ),
+      child: Text(
+        isAr ? text : text.toUpperCase(),
+        style: TextStyle(
+          fontFamily: ShopFonts.mono,
+          fontFamilyFallback: const [ShopFonts.bodyArabic],
+          fontSize: 10,
+          height: 1.5,
+          letterSpacing: isAr ? 0 : 0.5,
+          color: strong ? c.surface : c.inkMuted,
+        ),
+      ),
+    );
 
     return Semantics(
       container: true,
@@ -632,9 +633,7 @@ class _ProductCardState extends State<ProductCard> {
                                                 ? Icons.favorite
                                                 : Icons.favorite_border,
                                             size: 16,
-                                            color: _saved
-                                                ? c.ink
-                                                : c.inkMuted,
+                                            color: _saved ? c.ink : c.inkMuted,
                                           ),
                                         ),
                                       ),
@@ -697,8 +696,7 @@ class _ProductCardState extends State<ProductCard> {
                                 children: [
                                   Wrap(
                                     spacing: 6,
-                                    crossAxisAlignment:
-                                        WrapCrossAlignment.end,
+                                    crossAxisAlignment: WrapCrossAlignment.end,
                                     children: [
                                       Text(
                                         formatMoney(widget.strategy.price(p)),

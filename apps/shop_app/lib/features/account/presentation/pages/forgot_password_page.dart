@@ -116,13 +116,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     final r = await repo.requestPasswordReset(_email.text);
     if (!mounted) return;
     setState(() => _busy = false);
-    r.fold(
-      (f) => _snackCode(f.code ?? AuthErrorCode.otpSendFailed),
-      (_) {
-        setState(() => _step = 1);
-        _startResendCooldown();
-      },
-    );
+    r.fold((f) => _snackCode(f.code ?? AuthErrorCode.otpSendFailed), (_) {
+      setState(() => _step = 1);
+      _startResendCooldown();
+    });
   }
 
   /// Step 2: verify the emailed code  the session lands persisted HERE, so
@@ -171,16 +168,13 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     final r = await repo.completePasswordReset(_pass.text);
     if (!mounted) return;
     setState(() => _busy = false);
-    r.fold(
-      (f) => _snackCode(f.code ?? AuthErrorCode.accountUpdateFailed),
-      (_) {
-        _snack(str.changePasswordSuccess);
-        // Session was persisted at the verify step  the cubit re-reads
-        // storage and emits authenticated; the router gate lands /home
-        // (go-semantics replacement: Back cannot return to /login).
-        unawaited(context.read<AuthCubit>().restore());
-      },
-    );
+    r.fold((f) => _snackCode(f.code ?? AuthErrorCode.accountUpdateFailed), (_) {
+      _snack(str.changePasswordSuccess);
+      // Session was persisted at the verify step  the cubit re-reads
+      // storage and emits authenticated; the router gate lands /home
+      // (go-semantics replacement: Back cannot return to /login).
+      unawaited(context.read<AuthCubit>().restore());
+    });
   }
 
   @override
@@ -215,7 +209,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 )
               : const EdgeInsets.all(AppSpacing.xl),
           children: [
-            if (shopIdentity) stepCard else GlassCard(highlight: true, child: stepCard),
+            if (shopIdentity)
+              stepCard
+            else
+              GlassCard(highlight: true, child: stepCard),
           ],
         ),
       ),
@@ -227,7 +224,12 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       str.forgotPasswordTitle,
       // SHOP-W4B6: identity step title (18/600)  flag OFF = today's style.
       style: shopIdentity
-          ? _identityText(context, ShopSurface.of(context), 18, weight: FontWeight.w600)
+          ? _identityText(
+              context,
+              ShopSurface.of(context),
+              18,
+              weight: FontWeight.w600,
+            )
           : tt.titleMedium,
     ),
     const SizedBox(height: AppSpacing.xs),
@@ -260,9 +262,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     FilledButton(
       onPressed: _busy ? null : _sendCode,
       style: _identityButtonStyle(),
-      child: _busy
-          ? const AdawyBusyIndicator(size: 20)
-          : Text(str.sendCode),
+      child: _busy ? const AdawyBusyIndicator(size: 20) : Text(str.sendCode),
     ),
   ];
 
@@ -271,7 +271,12 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       str.forgotPasswordTitle,
       // SHOP-W4B6: identity step title (18/600)  flag OFF = today's style.
       style: shopIdentity
-          ? _identityText(context, ShopSurface.of(context), 18, weight: FontWeight.w600)
+          ? _identityText(
+              context,
+              ShopSurface.of(context),
+              18,
+              weight: FontWeight.w600,
+            )
           : tt.titleMedium,
     ),
     const SizedBox(height: AppSpacing.lg),
@@ -292,9 +297,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     FilledButton(
       onPressed: _busy ? null : _verifyCode,
       style: _identityButtonStyle(),
-      child: _busy
-          ? const AdawyBusyIndicator(size: 20)
-          : Text(str.verifyCode),
+      child: _busy ? const AdawyBusyIndicator(size: 20) : Text(str.verifyCode),
     ),
     // Resend: throttled client-side  the button stays disabled for the
     // whole 60s window and its label counts down. P1: the countdown
@@ -308,12 +311,21 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     ),
   ];
 
-  List<Widget> _newPasswordStep(AppStrings str, ColorScheme scheme, TextTheme tt) => [
+  List<Widget> _newPasswordStep(
+    AppStrings str,
+    ColorScheme scheme,
+    TextTheme tt,
+  ) => [
     Text(
       str.newPasswordTitle,
       // SHOP-W4B6: identity step title (18/600)  flag OFF = today's style.
       style: shopIdentity
-          ? _identityText(context, ShopSurface.of(context), 18, weight: FontWeight.w600)
+          ? _identityText(
+              context,
+              ShopSurface.of(context),
+              18,
+              weight: FontWeight.w600,
+            )
           : tt.titleMedium,
     ),
     const SizedBox(height: AppSpacing.lg),

@@ -8,19 +8,17 @@ import 'package:group_app/features/chat/data/realtime/chat_realtime_service.dart
 import 'package:group_app/features/chat/data/realtime/chat_realtime_socket.dart';
 import 'package:group_app/features/chat/presentation/cubit/chat_inbox_cubit.dart';
 
-ConversationEntity _conversation({
-  String id = 'c1',
-  int? lastMessageAt,
-}) => ConversationEntity(
-  id: id,
-  companyId: 'group',
-  customerId: 'cust-1',
-  status: 'queued',
-  mode: 'ai',
-  lastMessageAt: lastMessageAt,
-  createdAt: 1000,
-  updatedAt: 1000,
-);
+ConversationEntity _conversation({String id = 'c1', int? lastMessageAt}) =>
+    ConversationEntity(
+      id: id,
+      companyId: 'group',
+      customerId: 'cust-1',
+      status: 'queued',
+      mode: 'ai',
+      lastMessageAt: lastMessageAt,
+      createdAt: 1000,
+      updatedAt: 1000,
+    );
 
 MessageEntity _message({
   String id = 'm1',
@@ -231,25 +229,28 @@ void main() {
     await cubit.close();
   });
 
-  test('onMessageDelivered: delivered conversation re-sorts to the top', () async {
-    await cache.upsertConversation(
-      _conversation(id: 'c1', lastMessageAt: 1000),
-    );
-    await cache.upsertConversation(
-      _conversation(id: 'c2', lastMessageAt: 2000),
-    );
-    final cubit = ChatInboxCubit(cache);
-    await cubit.load();
-    expect(cubit.state.conversations.map((c) => c.id), ['c2', 'c1']);
+  test(
+    'onMessageDelivered: delivered conversation re-sorts to the top',
+    () async {
+      await cache.upsertConversation(
+        _conversation(id: 'c1', lastMessageAt: 1000),
+      );
+      await cache.upsertConversation(
+        _conversation(id: 'c2', lastMessageAt: 2000),
+      );
+      final cubit = ChatInboxCubit(cache);
+      await cubit.load();
+      expect(cubit.state.conversations.map((c) => c.id), ['c2', 'c1']);
 
-    cubit.onMessageDelivered(
-      _message(id: 'm9', conversationId: 'c1', createdAt: 3000),
-    );
+      cubit.onMessageDelivered(
+        _message(id: 'm9', conversationId: 'c1', createdAt: 3000),
+      );
 
-    expect(cubit.state.conversations.map((c) => c.id), ['c1', 'c2']);
-    expect(cubit.state.conversations.first.lastMessageAt, 3000);
-    await cubit.close();
-  });
+      expect(cubit.state.conversations.map((c) => c.id), ['c1', 'c2']);
+      expect(cubit.state.conversations.first.lastMessageAt, 3000);
+      await cubit.close();
+    },
+  );
 }
 
 class _CacheReads {

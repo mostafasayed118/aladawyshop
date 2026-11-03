@@ -153,8 +153,7 @@ final products = <PackProduct>[
     slug: 'slider-zipper-lock-bag',
     nameAr: 'كيس بسحّاب سلايدر',
     nameEn: 'Slider zipper lock bag',
-    descAr:
-        'غلق بمسطرة منزلقة أسهل في الفتح  شكل المجمّدات والمنتجات الطازجة.',
+    descAr: 'غلق بمسطرة منزلقة أسهل في الفتح  شكل المجمّدات والمنتجات الطازجة.',
     descEn:
         'Closed by a moulded slider  easier to open, obviously resealed; frozen and fresh.',
     category: ProductCategory.specialty,

@@ -50,28 +50,29 @@ void main() {
     ),
   );
 
-  testWidgets('day-grouped headers: اليوم / أمس / month, newest first + HH:mm', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      host(
-        items: [
-          item('n1', at: DateTime(2026, 10, 6, 9, 15)),
-          item('n2', at: DateTime(2026, 10, 5, 23)),
-          item('n3', at: DateTime(2026, 9, 20)),
-        ],
-      ),
-    );
-    final str = AppStrings('ar');
-    expect(find.byType(ListTile), findsNWidgets(3));
-    expect(find.text(str.historyToday), findsOneWidget);
-    expect(find.text(str.shopNotifYesterday), findsOneWidget);
-    expect(find.text(str.monthHeader(2026, 9)), findsOneWidget);
-    // Trailing HH:mm (locale-neutral western digits) on every row.
-    expect(find.text('09:15'), findsOneWidget);
-    expect(find.text('23:00'), findsOneWidget);
-    expect(find.text('00:00'), findsOneWidget);
-  });
+  testWidgets(
+    'day-grouped headers: اليوم / أمس / month, newest first + HH:mm',
+    (tester) async {
+      await tester.pumpWidget(
+        host(
+          items: [
+            item('n1', at: DateTime(2026, 10, 6, 9, 15)),
+            item('n2', at: DateTime(2026, 10, 5, 23)),
+            item('n3', at: DateTime(2026, 9, 20)),
+          ],
+        ),
+      );
+      final str = AppStrings('ar');
+      expect(find.byType(ListTile), findsNWidgets(3));
+      expect(find.text(str.historyToday), findsOneWidget);
+      expect(find.text(str.shopNotifYesterday), findsOneWidget);
+      expect(find.text(str.monthHeader(2026, 9)), findsOneWidget);
+      // Trailing HH:mm (locale-neutral western digits) on every row.
+      expect(find.text('09:15'), findsOneWidget);
+      expect(find.text('23:00'), findsOneWidget);
+      expect(find.text('00:00'), findsOneWidget);
+    },
+  );
 
   testWidgets('unread: primaryContainer tile + w800 title + shared glyph', (
     tester,
@@ -131,11 +132,7 @@ void main() {
       ),
     );
     await tester.drag(find.byType(ListView), const Offset(0, 300));
-    for (
-      var i = 0;
-      i < 40 && calls == 0;
-      i++
-    ) {
+    for (var i = 0; i < 40 && calls == 0; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
     expect(calls, 1);

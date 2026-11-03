@@ -47,8 +47,7 @@ class ShopEndpoints {
     this.quotesPath = '/rest/v1/quotes',
     this.couponsPath = '/rest/v1/coupons',
     this.notificationsPath = '/rest/v1/notifications',
-    this.notificationsMarkReadPath =
-        '/rest/v1/rpc/mark_notifications_read',
+    this.notificationsMarkReadPath = '/rest/v1/rpc/mark_notifications_read',
     this.minVersionsPath = '/rest/v1/app_min_versions',
   });
 

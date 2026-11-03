@@ -129,7 +129,7 @@ class SyncCubit extends Cubit<SyncState> {
       // trigger, which may never come while the connection holds. After a
       // SUCCESSFUL push, loop the engine call bounded. An empty batch
       // (nothing eligible  e.g. retryable rows cooling in backoff) ends
-      // the drain; anything still pending after the cap stays pending 
+      // the drain; anything still pending after the cap stays pending
       // the next trigger continues it (no infinite loop, engine untouched).
       for (var extra = 0; extra < 25; extra++) {
         if (await outbox.pendingCount() == 0) break;
