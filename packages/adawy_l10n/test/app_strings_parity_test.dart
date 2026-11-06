@@ -247,6 +247,7 @@ const _pinnedGroupGetters = <String>{
   'groupChatModeAi',
   'groupChatModeHuman',
   'groupChatNoMessages',
+  'groupChatPickConversation',
   'groupChatSendError',
   'groupChatSendHint',
   'groupChatSendTooltip',
@@ -818,7 +819,7 @@ const _pinnedCountAppStrings = 141;
 
 /// ONBOARDING-S2c (2026-10-11): 88 -> 89  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
-const _pinnedCountGroup = 89;
+const _pinnedCountGroup = 90;
 
 /// ONBOARDING-S2c (2026-10-11): 141 -> 142  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
@@ -1316,6 +1317,8 @@ String _invoke(AppStrings s, String name) {
       return s.groupChatModeHuman;
     case 'groupChatNoMessages':
       return s.groupChatNoMessages;
+    case 'groupChatPickConversation':
+      return s.groupChatPickConversation;
     case 'groupChatSendError':
       return s.groupChatSendError;
     case 'groupChatSendHint':

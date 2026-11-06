@@ -347,43 +347,56 @@ class _IdentityPageState extends State<_IdentityPage> {
         ],
       ),
       body: AdawyContentWidth(
-        child: ListView(
+        child: SingleChildScrollView(
           padding: EdgeInsets.all(ShopSpace.gutter(mq.width)),
-          children: [
-            _header(context, c, type, isAr, unitPrice),
-            const SizedBox(height: 16),
-            // §8 PRICE step: tier selector only on a real fold; else the box.
-            if (shape == PricingShape.choice) ...[
-              _IdentityTierBox(
-                p: p,
-                selected: !wholesale,
-                onTap: () =>
-                    context.read<CatalogCubit>().toggleWholesale(false),
-              ),
-              const SizedBox(height: 8),
-              _IdentityTierBox(
-                p: p,
-                wholesaleBox: true,
-                selected: wholesale,
-                onTap: () => context.read<CatalogCubit>().toggleWholesale(true),
-              ),
-            ] else
-              _IdentityTierBox(p: p),
-            if (options != null) ...[
-              const SizedBox(height: 16),
-              _IdentityOptionChips(
-                options: options,
-                selected: _option,
-                onSelected: (k) => setState(() => _option = k),
-              ),
-            ],
-            const SizedBox(height: 16),
-            _identityTotalSpec(context, p, unitPrice, widget.qty),
-            const SizedBox(height: 24),
-            // "Also in category"  logic + cells untouched (identity cells
-            // would add per-cell Heroes → breaks the one-hero pin).
-            _RelatedShelf(related: widget.related, accent: c.signal),
-          ],
+          child: ResponsiveTwoPane(
+            firstFlex: 5,
+            secondFlex: 7,
+            gap: 24,
+            // Mobile: header stacked (image -> title -> meta -> desc ->
+            // price). Tablet/desktop: image left, purchase column right
+            // (mirrors pack_app product detail, RESPONSIVE_STANDARD.md).
+            first: _headerImage(context, c),
+            second: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _headerText(context, c, type, isAr, unitPrice),
+                const SizedBox(height: 16),
+                // §8 PRICE step: tier selector only on a real fold; else the box.
+                if (shape == PricingShape.choice) ...[
+                  _IdentityTierBox(
+                    p: p,
+                    selected: !wholesale,
+                    onTap: () =>
+                        context.read<CatalogCubit>().toggleWholesale(false),
+                  ),
+                  const SizedBox(height: 8),
+                  _IdentityTierBox(
+                    p: p,
+                    wholesaleBox: true,
+                    selected: wholesale,
+                    onTap: () =>
+                        context.read<CatalogCubit>().toggleWholesale(true),
+                  ),
+                ] else
+                  _IdentityTierBox(p: p),
+                if (options != null) ...[
+                  const SizedBox(height: 16),
+                  _IdentityOptionChips(
+                    options: options,
+                    selected: _option,
+                    onSelected: (k) => setState(() => _option = k),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                _identityTotalSpec(context, p, unitPrice, widget.qty),
+                const SizedBox(height: 24),
+                // "Also in category"  logic + cells untouched (identity cells
+                // would add per-cell Heroes → breaks the one-hero pin).
+                _RelatedShelf(related: widget.related, accent: c.signal),
+              ],
+            ),
+          ),
         ),
       ),
       bottomNavigationBar: _IdentityBottomBar(
@@ -397,9 +410,43 @@ class _IdentityPageState extends State<_IdentityPage> {
     );
   }
 
-  /// §8 header: bordered square image, title, the EXACT flag-off meta line,
-  /// muted 16 summary, then the mono 20 price + "EGP / unit" micro.
-  Widget _header(
+  /// §8 image pane (first pane of the adaptive layout): bordered square
+  /// image with the pinned Hero + viewer gesture.
+  Widget _headerImage(BuildContext context, ShopSurfaceColors c) {
+    final p = widget.p;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: Container(
+          padding: const EdgeInsets.all(1),
+          decoration: BoxDecoration(border: Border.all(color: c.line)),
+          child: GestureDetector(
+            onTap: widget.onOpenViewer,
+            child: InteractiveViewer(
+              panEnabled: false,
+              minScale: 1,
+              maxScale: 3,
+              child: Hero(
+                tag: ProductCard.heroTag(p.code),
+                child: ColoredBox(
+                  color: c.surfaceRaised,
+                  child: AdawyProductImage(
+                    imageUrl: p.imagePath,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// §8 text pane (second pane): title, the EXACT flag-off meta line,
+  /// muted summary, then the mono price + "EGP / unit" micro.
+  Widget _headerText(
     BuildContext context,
     ShopSurfaceColors c,
     ShopType type,
@@ -419,45 +466,13 @@ class _IdentityPageState extends State<_IdentityPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // §8 square image: 1 px line border on the raised backdrop; the
-        // flag-off gesture nesting stays (ONE Hero, image-only flight,
-        // viewer tap, 3x pinch). Kit errorWidget fallback covers errors.
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: Container(
-              padding: const EdgeInsets.all(1),
-              decoration: BoxDecoration(border: Border.all(color: c.line)),
-              child: GestureDetector(
-                onTap: widget.onOpenViewer,
-                child: InteractiveViewer(
-                  panEnabled: false,
-                  minScale: 1,
-                  maxScale: 3,
-                  child: Hero(
-                    tag: ProductCard.heroTag(p.code),
-                    child: ColoredBox(
-                      color: c.surfaceRaised,
-                      child: AdawyProductImage(
-                        imageUrl: p.imagePath,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
         Text(
           str.productName(p.nameAr, p.nameEn),
           style: type.title.copyWith(color: c.ink),
         ),
         const SizedBox(height: 4),
         Text(
-          '#${p.code} • ${str.categoryLabel(p.category)} • '
+          '#${p.code} \u2022 ${str.categoryLabel(p.category)} \u2022 '
           '${str.unitLabel(p.unit)}',
           style: type.code.copyWith(color: c.inkFaint),
         ),

@@ -372,131 +372,136 @@ class _AccountPageState extends State<AccountPage> {
         mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
         actions: const [NotificationsBell()],
       ),
-      body: _loading
-          ? const AdawyLoadingView()
-          // SYNC-RELOCATED (owner ruling 2026-10-06): the sync
-          // status/toggle lives here now  device-level control belongs
-          // in the account page, not the catalog's vertical budget.
-          // SHOP-W4B6: flag ON renders the website-identity hub instead
-          // (same scroll/spacing skeleton, same order, same callbacks).
-          : shopIdentity
-          ? _identityBody(str)
-          : SingleChildScrollView(
-              child: Column(
-                children: [
-                  const SizedBox(height: AppSpacing.xl),
-                  if (_supabase)
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircleAvatar(
-                          radius: 32,
-                          backgroundColor: scheme.primaryContainer,
-                          foregroundColor: scheme.onPrimaryContainer,
-                          child: const Icon(Icons.person_rounded, size: 32),
+      body: AdawyContentWidth(
+        child: _loading
+            ? const AdawyLoadingView()
+            // SYNC-RELOCATED (owner ruling 2026-10-06): the sync
+            // status/toggle lives here now  device-level control belongs
+            // in the account page, not the catalog's vertical budget.
+            // SHOP-W4B6: flag ON renders the website-identity hub instead
+            // (same scroll/spacing skeleton, same order, same callbacks).
+            : shopIdentity
+            ? _identityBody(str)
+            : SingleChildScrollView(
+                child: Column(
+                  children: [
+                    const SizedBox(height: AppSpacing.xl),
+                    if (_supabase)
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircleAvatar(
+                            radius: 32,
+                            backgroundColor: scheme.primaryContainer,
+                            foregroundColor: scheme.onPrimaryContainer,
+                            child: const Icon(Icons.person_rounded, size: 32),
+                          ),
+                          ..._identityLines(str),
+                          // REVIEW-FIX (F8): repo-dependent tiles hide when
+                          // no AuthRepository is registered (degradation
+                          // compositions)  a repo-less hub shows neither
+                          // instead of tiles that always fail.
+                          if (_supabase && _hasRepo)
+                            ListTile(
+                              leading: Icon(
+                                Icons.edit_rounded,
+                                color: scheme.primary,
+                              ),
+                              title: Text(str.editName),
+                              onTap: _editName,
+                            ),
+                          // PASSKEY-AUTH: register the device credential for
+                          // THIS session (GoTrue rejects demo/anon tokens —
+                          // a session-less tap speaks passkeyFailed). Hidden
+                          // entirely when the seam is absent/unsupported.
+                          if (_passkeySupported)
+                            ListTile(
+                              leading: Icon(
+                                Icons.fingerprint_rounded,
+                                color: scheme.primary,
+                              ),
+                              title: Text(str.accountAddPasskey),
+                              onTap: _registerPasskey,
+                            ),
+                          // ACCOUNT-FULL: management page for the enrolled
+                          // credentials  same visibility gate as register.
+                          if (_passkeySupported)
+                            ListTile(
+                              leading: Icon(
+                                Icons.fingerprint_outlined,
+                                color: scheme.primary,
+                              ),
+                              title: Text(str.myPasskeys),
+                              onTap: () => context.push('/account/passkeys'),
+                            ),
+                          // REVIEW-FIX (F8): same repo gate as edit-name.
+                          if (_supabase && _hasRepo)
+                            ListTile(
+                              leading: Icon(
+                                Icons.lock_outline_rounded,
+                                color: scheme.primary,
+                              ),
+                              title: Text(str.changePassword),
+                              onTap: _changePassword,
+                            ),
+                          // PRIVACY-2: the shared privacy policy  no repo seam
+                          // needed, so unlike the tiles above it needs no gate.
+                          ListTile(
+                            leading: Icon(
+                              Icons.privacy_tip_outlined,
+                              color: scheme.primary,
+                            ),
+                            title: Text(str.privacyTitle),
+                            onTap: () => context.push('/privacy'),
+                          ),
+                        ],
+                      )
+                    else
+                      AdawyEmptyState(
+                        icon: Icons.person_outline_rounded,
+                        title: str.loginTitle,
+                        actionLabel: str.loginCta,
+                        onAction: () => context.push('/login'),
+                      ),
+                    const SizedBox(height: AppSpacing.xl),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                      child: SyncBanner(),
+                    ),
+                    // ACCOUNT-FULL: sign-out sits under the banner  the one
+                    // destructive action separated from the management tiles.
+                    if (_supabase)
+                      ListTile(
+                        leading: Icon(
+                          Icons.logout_rounded,
+                          color: scheme.error,
                         ),
-                        ..._identityLines(str),
-                        // REVIEW-FIX (F8): repo-dependent tiles hide when
-                        // no AuthRepository is registered (degradation
-                        // compositions)  a repo-less hub shows neither
-                        // instead of tiles that always fail.
-                        if (_supabase && _hasRepo)
-                          ListTile(
-                            leading: Icon(
-                              Icons.edit_rounded,
-                              color: scheme.primary,
-                            ),
-                            title: Text(str.editName),
-                            onTap: _editName,
-                          ),
-                        // PASSKEY-AUTH: register the device credential for
-                        // THIS session (GoTrue rejects demo/anon tokens —
-                        // a session-less tap speaks passkeyFailed). Hidden
-                        // entirely when the seam is absent/unsupported.
-                        if (_passkeySupported)
-                          ListTile(
-                            leading: Icon(
-                              Icons.fingerprint_rounded,
-                              color: scheme.primary,
-                            ),
-                            title: Text(str.accountAddPasskey),
-                            onTap: _registerPasskey,
-                          ),
-                        // ACCOUNT-FULL: management page for the enrolled
-                        // credentials  same visibility gate as register.
-                        if (_passkeySupported)
-                          ListTile(
-                            leading: Icon(
-                              Icons.fingerprint_outlined,
-                              color: scheme.primary,
-                            ),
-                            title: Text(str.myPasskeys),
-                            onTap: () => context.push('/account/passkeys'),
-                          ),
-                        // REVIEW-FIX (F8): same repo gate as edit-name.
-                        if (_supabase && _hasRepo)
-                          ListTile(
-                            leading: Icon(
-                              Icons.lock_outline_rounded,
-                              color: scheme.primary,
-                            ),
-                            title: Text(str.changePassword),
-                            onTap: _changePassword,
-                          ),
-                        // PRIVACY-2: the shared privacy policy  no repo seam
-                        // needed, so unlike the tiles above it needs no gate.
-                        ListTile(
-                          leading: Icon(
-                            Icons.privacy_tip_outlined,
-                            color: scheme.primary,
-                          ),
-                          title: Text(str.privacyTitle),
-                          onTap: () => context.push('/privacy'),
+                        title: Text(
+                          str.signOut,
+                          style: TextStyle(color: scheme.error),
                         ),
-                      ],
-                    )
-                  else
-                    AdawyEmptyState(
-                      icon: Icons.person_outline_rounded,
-                      title: str.loginTitle,
-                      actionLabel: str.loginCta,
-                      onAction: () => context.push('/login'),
-                    ),
-                  const SizedBox(height: AppSpacing.xl),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                    child: SyncBanner(),
-                  ),
-                  // ACCOUNT-FULL: sign-out sits under the banner  the one
-                  // destructive action separated from the management tiles.
-                  if (_supabase)
-                    ListTile(
-                      leading: Icon(Icons.logout_rounded, color: scheme.error),
-                      title: Text(
-                        str.signOut,
-                        style: TextStyle(color: scheme.error),
+                        onTap: _signOut,
                       ),
-                      onTap: _signOut,
-                    ),
-                  // DELETE-ACCT-1: the destructive danger zone  deletion is
-                  // repo-dependent (server round-trip), so the same F8
-                  // repo gate as the edit-name/password tiles applies, and
-                  // demo postures never render it.
-                  if (_supabase && _hasRepo)
-                    ListTile(
-                      leading: Icon(
-                        Icons.delete_forever_rounded,
-                        color: scheme.error,
+                    // DELETE-ACCT-1: the destructive danger zone  deletion is
+                    // repo-dependent (server round-trip), so the same F8
+                    // repo gate as the edit-name/password tiles applies, and
+                    // demo postures never render it.
+                    if (_supabase && _hasRepo)
+                      ListTile(
+                        leading: Icon(
+                          Icons.delete_forever_rounded,
+                          color: scheme.error,
+                        ),
+                        title: Text(
+                          str.deleteAccount,
+                          style: TextStyle(color: scheme.error),
+                        ),
+                        onTap: _deleteAccount,
                       ),
-                      title: Text(
-                        str.deleteAccount,
-                        style: TextStyle(color: scheme.error),
-                      ),
-                      onTap: _deleteAccount,
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 

@@ -2,40 +2,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/chat_cache.dart';
 import '../../data/chat_tables.dart';
+import '../../domain/chat_send_gateway.dart';
 
 import 'chat_send_state.dart';
 
+export '../../domain/chat_send_gateway.dart';
 export 'chat_send_state.dart';
-
-/// One send attempt's outcome. The real transport (backend wiring task)
-/// returns this verdict; the MockChatSendGateway fake (test/fakes/) scripts
-/// it for the demo and tests. Mirror of the gateway boundary the auth path
-/// uses (ChatAuthGateway).
-///
-/// [clientMessageId] is the idempotency key the transport generated for
-/// THIS attempt (null = the transport did not surface it)  the hook the
-/// post-send reconcile marks the cache row by (see ChatSendCubit).
-sealed class ChatSendVerdict {
-  final String? clientMessageId;
-
-  const ChatSendVerdict({this.clientMessageId});
-}
-
-class ChatSendSent extends ChatSendVerdict {
-  const ChatSendSent({super.clientMessageId});
-}
-
-class ChatSendFailed extends ChatSendVerdict {
-  const ChatSendFailed({super.clientMessageId});
-}
-
-/// Transport boundary for the customer send path. The real implementation
-/// (SupabaseChatSendGateway in chat_send_transport.dart, DI as the
-/// composer's default) ships with the wire task  this stays an interface
-/// only; no network lives here.
-abstract class ChatSendGateway {
-  Future<ChatSendVerdict> send(String conversationId, String text);
-}
 
 /// Customer SEND path (G4b): sending -> sent/error. NO optimistic local
 /// echo  the sent message appears through the existing realtime feed

@@ -61,10 +61,18 @@ class DioFactory {
       ),
       CompanyHeaderInterceptor(company),
       RetryInterceptor(dio, sleeper: retrySleeper),
-      // Debug only. Defaults keep request headers/bodies off, and
-      // responseBody: false pins RESPONSE bodies off too, so bearer
-      // tokens and session payloads never land in the console.
-      if (enableLogging) PrettyDioLogger(responseBody: false),
+      // Debug only. All body/header flags are pinned OFF explicitly
+      // (pretty_dio_logger 1.4 defaults are already false for
+      // requestHeader/requestBody, but the pin survives a future default
+      // flip), so bearer tokens and session payloads never land in the
+      // console. Param name is `requestHeader` (singular) in 1.4.
+      if (enableLogging)
+        PrettyDioLogger(
+          requestHeader: false,
+          requestBody: false,
+          responseHeader: false,
+          responseBody: false,
+        ),
     ]);
     return dio;
   }

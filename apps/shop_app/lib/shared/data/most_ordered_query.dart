@@ -45,13 +45,21 @@ class MostOrderedQuery {
       );
     final eligible = await quotesQuery.get();
     if (eligible.isEmpty) return const [];
-    final itemsQuery = db.select(db.quoteItems)
-      ..where(
-        (t) =>
-            t.companyId.equals(items.company.companyId) &
-            t.quoteId.isIn([for (final q in eligible) q.id]),
-      );
-    final rows = await itemsQuery.get();
+    // Chunk the IN-list: SQLite caps bound variables at 999, so an
+    // unbounded `isIn(eligible)` throws once >~999 eligible quotes exist
+    // in the 30-day window. 500 keeps every query comfortably under the cap.
+    final rows = <QuoteItem>[];
+    for (var start = 0; start < eligible.length; start += 500) {
+      final end = (start + 500).clamp(0, eligible.length);
+      final chunkIds = [for (final q in eligible.sublist(start, end)) q.id];
+      final chunkQuery = db.select(db.quoteItems)
+        ..where(
+          (t) =>
+              t.companyId.equals(items.company.companyId) &
+              t.quoteId.isIn(chunkIds),
+        );
+      rows.addAll(await chunkQuery.get());
+    }
     return mostOrderedProducts(quotes: eligible, items: rows, shelf: shelf);
   }
 }

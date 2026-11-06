@@ -38,8 +38,7 @@ Paths: `build\app\outputs\flutter-apk\`.
 ## Gates
 
 - `flutter analyze --no-pub`  0 issues
-- `flutter test`  176 green (baseline 150 at the deps-refresh; suite grew
-  with PACK-GROUP-VERIFY / PACK-EXPORT-WIRING / PACK-POLISH tests)
+- `flutter test`  190 green (frozen ledger, `docs/TESTING.md:38-48`, 2026-11-03 re-baseline)
 - `responsive_viewport_test.dart`  approved viewport matrix 375/430/810/
   1080/1440/1680, no overflow
 - `phase6_smoke_test.dart`  EN + dark sweeps (never `pumpAndSettle`: the

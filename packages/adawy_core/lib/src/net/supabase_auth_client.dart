@@ -241,7 +241,8 @@ class SupabaseAuthClient {
   String _otpMessageFor(DioException e) {
     final data = e.response?.data;
     if (data is Map) {
-      final code = (data['error_code'] ?? data['code']) as String?;
+      final raw = data['error_code'] ?? data['code'];
+      final code = raw is String ? raw : null;
       final token = code == null ? null : _otpErrorTokens[code];
       if (token != null) return token;
     }
@@ -354,7 +355,8 @@ class SupabaseAuthClient {
     if (data is! Map) {
       throw const SupabaseAuthException('unexpected passkey options shape');
     }
-    final challengeId = data['challenge_id'] as String?;
+    final rawChallenge = data['challenge_id'];
+    final challengeId = rawChallenge is String ? rawChallenge : null;
     final options = data['options'];
     if (challengeId == null ||
         challengeId.isEmpty ||
@@ -381,7 +383,8 @@ class SupabaseAuthClient {
     if (status == 400 || status == 401) {
       final data = e.response?.data;
       if (data is Map) {
-        final code = (data['error_code'] ?? data['code']) as String?;
+        final raw = data['error_code'] ?? data['code'];
+        final code = raw is String ? raw : null;
         if (code != null && _passkeyCodePattern.hasMatch(code)) {
           return 'auth.gotrue_passkey_$code';
         }
@@ -424,19 +427,23 @@ class SupabaseAuthClient {
     if (data is! Map) {
       throw const SupabaseAuthException('unexpected auth response shape');
     }
-    final token = data['access_token'] as String?;
+    final rawToken = data['access_token'];
+    final token = rawToken is String ? rawToken : null;
     if (token == null || token.isEmpty) {
       throw const SupabaseAuthException(
         'auth response carried no access_token',
       );
     }
     final user = data['user'];
+    final rawRefresh = data['refresh_token'];
+    final rawExpires = data['expires_in'];
+    String strOf(Object? v) => v is String ? v : '';
     return SupabaseSession(
       accessToken: token,
-      refreshToken: (data['refresh_token'] as String?) ?? '',
-      userId: user is Map ? (user['id'] as String? ?? '') : '',
-      email: user is Map ? (user['email'] as String? ?? '') : '',
-      expiresIn: (data['expires_in'] as num?)?.toInt() ?? 0,
+      refreshToken: strOf(rawRefresh),
+      userId: user is Map ? strOf(user['id']) : '',
+      email: user is Map ? strOf(user['email']) : '',
+      expiresIn: rawExpires is num ? rawExpires.toInt() : 0,
     );
   }
 

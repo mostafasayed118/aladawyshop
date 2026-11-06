@@ -9,13 +9,12 @@ import '../../../../injection.dart';
 import '../../data/chat_cache.dart';
 import '../../data/realtime/chat_realtime_service.dart';
 import '../cubit/chat_inbox_cubit.dart';
-import '../widgets/message_bubble.dart';
-import '../widgets/message_composer.dart';
+import '../widgets/chat_thread_view.dart';
 
-/// One open conversation (G4c read path): cached messages oldest-first plus
-/// the live realtime feed for this thread. The send path lives in the
-/// [MessageComposer] below the feed (G4b, Mock-first); the page itself
-/// never writes.
+/// Pushed full-screen thread (mobile presentation): its OWN inbox cubit -
+/// the tab's signed-in view is not on screen behind the push, so the page
+/// owns a cubit the same way it always has. The body itself is the shared
+/// [ChatThreadView], also used as the tablet+ right pane.
 class ChatThreadPage extends StatefulWidget {
   final String conversationId;
 
@@ -56,57 +55,11 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
     final str = context.str;
     return Scaffold(
       appBar: AdawyAppBar(title: str.groupChatInboxTitle),
-      body: Column(
-        children: [
-          Expanded(
-            child: BlocProvider.value(
-              value: _cubit,
-              child: BlocBuilder<ChatInboxCubit, ChatInboxState>(
-                builder: (context, state) {
-                  if (state.messagesLoading && state.messages.isEmpty) {
-                    return Center(child: Text(str.groupChatInboxLoading));
-                  }
-                  if (state.messages.isEmpty) {
-                    return Center(child: Text(str.groupChatInboxEmpty));
-                  }
-                  // Load-more (G4c paging): the newest cache page loads with
-                  // select(); older history walks in page by page. Icon-only
-                  // affordance with a localized tooltip (hard rule 1).
-                  return ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount:
-                        state.messages.length +
-                        (state.hasEarlierMessages ? 1 : 0),
-                    itemBuilder: (context, i) {
-                      if (i == 0 && state.hasEarlierMessages) {
-                        return Center(
-                          child: state.earlierLoading
-                              ? const Padding(
-                                  padding: EdgeInsets.all(8),
-                                  child: AdawyBusyIndicator(size: 20),
-                                )
-                              : IconButton(
-                                  tooltip: str.groupChatLoadEarlier,
-                                  icon: const Icon(
-                                    Icons.keyboard_double_arrow_up_rounded,
-                                  ),
-                                  onPressed: () => context
-                                      .read<ChatInboxCubit>()
-                                      .loadEarlierMessages(),
-                                ),
-                        );
-                      }
-                      final m =
-                          state.messages[state.hasEarlierMessages ? i - 1 : i];
-                      return MessageBubble(message: m);
-                    },
-                  );
-                },
-              ),
-            ),
-          ),
-          MessageComposer(conversationId: widget.conversationId),
-        ],
+      body: AdawyContentWidth(
+        child: BlocProvider.value(
+          value: _cubit,
+          child: ChatThreadView(conversationId: widget.conversationId),
+        ),
       ),
     );
   }

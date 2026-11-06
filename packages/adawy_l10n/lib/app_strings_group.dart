@@ -114,6 +114,10 @@ extension GroupStrings on AppStrings {
       isAr ? 'لا توجد محادثات بعد' : 'No conversations yet';
   String get groupChatInboxLoading =>
       isAr ? 'جارٍ تحميل المحادثات…' : 'Loading conversations…';
+  // 2026-11-06 (RESPONSIVE wave): tablet+ two-pane chat has no thread
+  // selected yet  the right pane invites a pick from the list.
+  String get groupChatPickConversation =>
+      isAr ? 'اختار محادثة من القائمة' : 'Pick a conversation from the list';
   // L10N-FOLLOWUP (2026-10-02): tooltip for the icon-only load-more
   // affordance at the head of a paged thread (G4c paging).
   String get groupChatLoadEarlier =>

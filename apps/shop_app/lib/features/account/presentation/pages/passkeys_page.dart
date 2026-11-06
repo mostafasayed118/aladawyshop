@@ -72,47 +72,53 @@ class PasskeysPage extends StatelessWidget {
         title: str.myPasskeys,
         mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
       ),
-      body: BlocConsumer<PasskeysCubit, PasskeysState>(
-        listenWhen: (prev, cur) =>
-            prev.feedback != cur.feedback ||
-            prev.actionFailed != cur.actionFailed,
-        listener: (context, state) {
-          if (state.actionFailed) {
-            _feedbackSnackBar(
-              context,
-              context.str.authError(AuthErrorCode.accountUpdateFailed),
-            );
-          } else if (state.feedback == PasskeyFeedback.renamed) {
-            _feedbackSnackBar(context, context.str.passkeyRenamed);
-          } else if (state.feedback == PasskeyFeedback.deleted) {
-            _feedbackSnackBar(context, context.str.passkeyDeleted);
-          }
-        },
-        builder: (context, state) => switch (state.status) {
-          PasskeysStatus.loading => const AdawyLoadingView(),
-          // The initial fetch failed  the stable load-failure copy, no
-          // retry loop (a re-entry re-loads).
-          PasskeysStatus.error => AdawyStatusView(
-            failureText: context.str.accountLoadFailed,
-            failureStyle: Theme.of(context).textTheme.bodyLarge,
-          ),
-          _ =>
-            state.passkeys.isEmpty
-                ? AdawyEmptyState(
-                    // Empty-state choice: the house empty-state pattern with a
-                    // pop-back CTA (existing `back` getter)  richer than a
-                    // bare message, still zero new strings.
-                    icon: Icons.fingerprint_rounded,
-                    title: str.myPasskeys,
-                    actionLabel: str.back,
-                    onAction: () => context.pop(),
-                  )
-                : ListView.builder(
-                    itemCount: state.passkeys.length,
-                    itemBuilder: (context, i) =>
-                        _passkeyTile(context, scheme, state.passkeys[i], state),
-                  ),
-        },
+      body: AdawyContentWidth(
+        child: BlocConsumer<PasskeysCubit, PasskeysState>(
+          listenWhen: (prev, cur) =>
+              prev.feedback != cur.feedback ||
+              prev.actionFailed != cur.actionFailed,
+          listener: (context, state) {
+            if (state.actionFailed) {
+              _feedbackSnackBar(
+                context,
+                context.str.authError(AuthErrorCode.accountUpdateFailed),
+              );
+            } else if (state.feedback == PasskeyFeedback.renamed) {
+              _feedbackSnackBar(context, context.str.passkeyRenamed);
+            } else if (state.feedback == PasskeyFeedback.deleted) {
+              _feedbackSnackBar(context, context.str.passkeyDeleted);
+            }
+          },
+          builder: (context, state) => switch (state.status) {
+            PasskeysStatus.loading => const AdawyLoadingView(),
+            // The initial fetch failed  the stable load-failure copy, no
+            // retry loop (a re-entry re-loads).
+            PasskeysStatus.error => AdawyStatusView(
+              failureText: context.str.accountLoadFailed,
+              failureStyle: Theme.of(context).textTheme.bodyLarge,
+            ),
+            _ =>
+              state.passkeys.isEmpty
+                  ? AdawyEmptyState(
+                      // Empty-state choice: the house empty-state pattern with a
+                      // pop-back CTA (existing `back` getter)  richer than a
+                      // bare message, still zero new strings.
+                      icon: Icons.fingerprint_rounded,
+                      title: str.myPasskeys,
+                      actionLabel: str.back,
+                      onAction: () => context.pop(),
+                    )
+                  : ListView.builder(
+                      itemCount: state.passkeys.length,
+                      itemBuilder: (context, i) => _passkeyTile(
+                        context,
+                        scheme,
+                        state.passkeys[i],
+                        state,
+                      ),
+                    ),
+          },
+        ),
       ),
     );
   }

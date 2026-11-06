@@ -198,22 +198,24 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         title: str.forgotPasswordTitle,
         mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: shopIdentity
-              ? EdgeInsets.fromLTRB(
-                  ShopSpace.gutter(MediaQuery.sizeOf(context).width),
-                  AppSpacing.xl,
-                  ShopSpace.gutter(MediaQuery.sizeOf(context).width),
-                  AppSpacing.xl,
-                )
-              : const EdgeInsets.all(AppSpacing.xl),
-          children: [
-            if (shopIdentity)
-              stepCard
-            else
-              GlassCard(highlight: true, child: stepCard),
-          ],
+      body: AdawyContentWidth(
+        child: SafeArea(
+          child: ListView(
+            padding: shopIdentity
+                ? EdgeInsets.fromLTRB(
+                    ShopSpace.gutter(MediaQuery.sizeOf(context).width),
+                    AppSpacing.xl,
+                    ShopSpace.gutter(MediaQuery.sizeOf(context).width),
+                    AppSpacing.xl,
+                  )
+                : const EdgeInsets.all(AppSpacing.xl),
+            children: [
+              if (shopIdentity)
+                stepCard
+              else
+                GlassCard(highlight: true, child: stepCard),
+            ],
+          ),
         ),
       ),
     );

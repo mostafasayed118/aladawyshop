@@ -10,11 +10,12 @@ import { isValidEmail, isValidPhone } from "../_shared/validate.ts";
 // `ref` column default composes CT-<year>-<seq> via pack_contact_ref_seq,
 // mirroring pack_quotes.reference).
 //
-// Validation is MOCK-PARITY by design: exactly the ContactState.canSubmit
-// rules in contact_cubit.dart (name non-empty after trim, email contains
-// '@', phone at least 6 chars). No stricter server-side bar than the
-// client's own gate — no submission the mock accepts can be rejected here.
-// Length caps below only truncate oversized input (pack-quote str() style).
+// Validation runs the strict `_shared/validate.ts` rule
+// (`isValidEmail` / `isValidPhone`), which is the single source of
+// truth. The `@`-contains / 6-char wording is the OLD client
+// (`contact_cubit.dart`) rule, kept only as history — never
+// re-introduce a stricter-than-server client gate. Length caps
+// below only truncate oversized input (pack-quote str() style).
 //
 // Fails closed: no ADMIN_PIN-style fallback anywhere. The service_role env
 // is platform-injected; if anything is missing the insert fails -> 500,

@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../auth/data/chat_auth_boundary.dart';
-import '../presentation/cubit/chat_send_cubit.dart';
+import '../domain/chat_send_gateway.dart';
 import 'authed_headers.dart';
 
 /// Real chat-send transport (G4b-WIRE): POSTs the deployed `chat-send` Edge

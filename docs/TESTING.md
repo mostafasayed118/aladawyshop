@@ -29,7 +29,7 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
    ```powershell
    melos run check:sql
    ```
-6. CI enforces the same gates on every PR and push to `master` (gitleaks, SDK 3.47.5, melos 8.9.0, resolve, bootstrap, analyze, check:sql, test). `melos run format` remains a local DoD gate pending a dedicated repo-wide format pass (HEAD is not format-clean).
+6. CI enforces the same gates on every PR and push to `master` (gitleaks, SDK 3.47.5, melos 8.9.0, resolve, bootstrap, analyze, check:sql, test). `melos run format` is CI-enforced since 2026-11-03 (`README.md:38`, `AGENTS.md:313`, `pubspec.yaml:28-30`).
 
 ## 2. Frozen ledger table (copy from the latest push-window close-out, cited)
 
@@ -43,15 +43,19 @@ Source: `E:\adawy_work\docs\remediation-plan.md`, entry `2026-10-16  PUSH WINDOW
 | `adawy_ui` | 122 |
 | `print_app` | 95 |
 | `pack_app` | 190 |
-| `group_app` | 225 |
-| `shop_app` | 639 |
-| Total | 1569 |
+| `group_app` | 232 |
+| `shop_app` | 642 |
+| Total | 1579 |
 
-Re-baselined 2026-11-03 (audit-remediation wave, HEAD 418276e base): full
-`melos run test` exit 0, 1569 total. The only delta vs the 2026-10-17
-ledger is `adawy_core` 203 -> 202 (the dead `DeviceInfoService` + its test
-removed with the unused `device_info_plus` direct dependency); group/shop
-carry the 2026-10-27 OCR commits' tests (218 -> 225, 637 -> 639).
+Re-baselined 2026-11-06 (responsive/adaptive wave, HEAD 139071c base +
+uncommitted): full `melos run test` exit 0, 1574 total. The only delta vs
+the 2026-11-03 ledger is `group_app` 225 -> 230 (+5 `responsive_viewport_test.dart`,
+owner-approved "do all"). Previous re-baseline 2026-11-03 (1569 total, ledger re-based at 2026-10-17, 637 -> 639).
+
+Re-baselined again 2026-11-06 (UX two-pane wave, same base): full
+`melos run test` exit 0, **1579** total  `group_app` 230 -> 232
+(+2 `chat_two_pane_test.dart`) and `shop_app` 639 -> 642
+(+3 `home_responsive_test.dart`), owner-approved "اشتغل عليه".
 
 Rule: the ledger is frozen. A run that does not match exactly stops the session; do not edit tests to force green. The baseline refreshes only via a PM-run full `melos run test` (push-window gates or an explicit PM re-run), cited here with its close-out entry.
 

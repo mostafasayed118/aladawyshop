@@ -21,11 +21,11 @@ import { isValidEmail, isValidPhone } from "../_shared/validate.ts";
 //   non-empty value is rejected without touching the DB.
 // - CORS origins pinned in `_shared/http.ts` (no more `*`).
 //
-// DELIBERATE DEVIATION from pack-quote validation: the contact gates mirror
-// the print client EXACTLY (PrintQuoteState.canProceed: email contains '@',
-// phone trims to >= 6 chars) — pack's stricter email regex / digit-count
-// would 422 client-valid submissions (stale contract). The 422 path exists
-// for the honeypot and stale builds, not for stricter-than-client rules.
+// Validation runs the strict `_shared/validate.ts` rule
+// (`isValidEmail` / `isValidPhone`), which is the single source of
+// truth for both apps. The `@`-contains / 6-char wording is the OLD
+// client rule, kept only as history — never re-introduce a
+// stricter-than-server client gate (see DELIBERATE DEVIATION above).
 
 Deno.serve(async (req: Request) => {
   const guarded = await guardPost(req, {

@@ -210,7 +210,7 @@ class _ShopHomePageState extends State<ShopHomePage> {
     bool isAr,
     List<Product> marqueeProducts,
   ) {
-    final str = context.str;
+    final desktop = mq.size.width >= ShopSpace.lg;
     return ShopSurface.brand(
       // The ListView hands children unbounded height  IntrinsicHeight is
       // what lets the Spacer resolve: the hero lays out at exactly
@@ -220,7 +220,6 @@ class _ShopHomePageState extends State<ShopHomePage> {
       // sees the field surface, so read them from the inner context.
       child: Builder(
         builder: (innerContext) {
-          final c = ShopSurface.of(innerContext);
           return ConstrainedBox(
             constraints: BoxConstraints(
               minHeight:
@@ -233,7 +232,10 @@ class _ShopHomePageState extends State<ShopHomePage> {
             child: IntrinsicHeight(
               child: Stack(
                 children: [
-                  _watermark(context, mq.size.width),
+                  // Wide (desktop): the mark becomes a REAL right pane and
+                  // the copy keeps a readable measure. Below desktop the
+                  // historical full-bleed watermark stays byte-identical.
+                  if (!desktop) _watermark(context, mq.size.width),
                   Padding(
                     padding: EdgeInsets.fromLTRB(
                       ShopSpace.gutter(mq.size.width),
@@ -241,83 +243,52 @@ class _ShopHomePageState extends State<ShopHomePage> {
                       ShopSpace.gutter(mq.size.width),
                       0,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          isAr
-                              ? str.homeEyebrow
-                              : str.homeEyebrow.toUpperCase(),
-                          style: type.eyebrow.copyWith(color: c.inkFaint),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(str.homeHeadline, style: type.display),
-                        const SizedBox(height: AppSpacing.lg),
-                        Text(
-                          str.homeLead,
-                          style: type.body.copyWith(color: c.ink),
-                        ),
-                        const SizedBox(height: AppSpacing.xl),
-                        // §8: on red the primary inverts  WHITE fill, red label.
-                        Wrap(
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.sm,
-                          children: [
-                            FilledButton(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: c.signal,
-                                foregroundColor: c.signalInk,
-                                minimumSize: const Size(
-                                  0,
-                                  ShopSize.touchTarget,
-                                ),
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.zero,
+                    child: desktop
+                        // RESPONSIVE (2026-11-06): editorial two-pane hero
+                        //  copy 5 : mark 7, copy capped at a reading
+                        // measure so a 1440 headline never runs the width.
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                flex: 5,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 640,
+                                  ),
+                                  child: _heroCopy(context, type, isAr),
                                 ),
                               ),
-                              onPressed: _openCatalog,
-                              child: _ctaLabel(
-                                context,
-                                str.homeBrowseCta,
-                                isAr,
-                              ),
-                            ),
-                            OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: c.ink,
-                                backgroundColor: Colors.transparent,
-                                side: BorderSide(color: c.lineControl),
-                                minimumSize: const Size(
-                                  0,
-                                  ShopSize.touchTarget,
+                              Expanded(
+                                flex: 7,
+                                child: Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: AppSpacing.xl,
+                                  ),
+                                  child: Align(
+                                    alignment: Alignment.topCenter,
+                                    child: ShopBrandMark(
+                                      size: (mq.size.width * 0.22).clamp(
+                                        180.0,
+                                        320.0,
+                                      ),
+                                      // The hero band is the brand surface
+                                      // (dark in both themes)  the white
+                                      // mark is the sanctioned pair.
+                                      variant: ShopBrandMarkVariant.onDark,
+                                    ),
+                                  ),
                                 ),
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.zero,
-                                ),
                               ),
-                              onPressed: () {
-                                final box = _pricingKey.currentContext;
-                                if (box == null) return;
-                                Scrollable.ensureVisible(box);
-                              },
-                              child: Text(str.homePricingCta),
-                            ),
-                          ],
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.xl,
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _heroCopy(context, type, isAr),
+                              const Spacer(),
+                            ],
                           ),
-                          child: Text(
-                            isAr
-                                ? str.homeScroll
-                                : str.homeScroll.toUpperCase(),
-                            style: type.eyebrow.copyWith(color: c.inkFaint),
-                          ),
-                        ),
-                        const Spacer(),
-                      ],
-                    ),
                   ),
                   PositionedDirectional(
                     bottom: 0,
@@ -337,6 +308,75 @@ class _ShopHomePageState extends State<ShopHomePage> {
           );
         },
       ),
+    );
+  }
+
+  /// The hero's editorial copy block (eyebrow → headline → lead → CTAs →
+  /// scroll cue)  one source for the mobile column and the desktop pane.
+  Widget _heroCopy(BuildContext context, ShopType type, bool isAr) {
+    final str = context.str;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          isAr ? str.homeEyebrow : str.homeEyebrow.toUpperCase(),
+          style: type.eyebrow.copyWith(color: ShopSurface.of(context).inkFaint),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text(str.homeHeadline, style: type.display),
+        const SizedBox(height: AppSpacing.lg),
+        Text(
+          str.homeLead,
+          style: type.body.copyWith(color: ShopSurface.of(context).ink),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        // §8: on red the primary inverts  WHITE fill, red label.
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: ShopSurface.of(context).signal,
+                foregroundColor: ShopSurface.of(context).signalInk,
+                minimumSize: const Size(0, ShopSize.touchTarget),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.zero,
+                ),
+              ),
+              onPressed: _openCatalog,
+              child: _ctaLabel(context, str.homeBrowseCta, isAr),
+            ),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: ShopSurface.of(context).ink,
+                backgroundColor: Colors.transparent,
+                side: BorderSide(color: ShopSurface.of(context).lineControl),
+                minimumSize: const Size(0, ShopSize.touchTarget),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.zero,
+                ),
+              ),
+              onPressed: () {
+                final box = _pricingKey.currentContext;
+                if (box == null) return;
+                Scrollable.ensureVisible(box);
+              },
+              child: Text(str.homePricingCta),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+          child: Text(
+            isAr ? str.homeScroll : str.homeScroll.toUpperCase(),
+            style: type.eyebrow.copyWith(
+              color: ShopSurface.of(context).inkFaint,
+            ),
+          ),
+        ),
+      ],
     );
   }
 

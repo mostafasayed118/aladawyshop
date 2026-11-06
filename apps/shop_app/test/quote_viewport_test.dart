@@ -32,9 +32,12 @@ void main() {
   final str = AppStrings('ar');
 
   const sweepViewports = [
+    Size(375, 812), // small phone (RESPONSIVE_STANDARD matrix)
     Size(390, 844), // iPhone-ish
     Size(430, 932), // large Android
-    Size(810, 1080), // tablet band
+    Size(810, 1080), // tablet portrait / landscape band
+    Size(1080, 810), // tablet landscape (RESPONSIVE_STANDARD)
+    Size(1440, 900), // desktop / wide content-cap tier
   ];
 
   setUp(() async {
@@ -133,7 +136,9 @@ void main() {
     }
   }
 
-  testWidgets('quote page: no overflow at 390/430/810', (t) async {
+  testWidgets('quote page: no overflow at 375/390/430/810/1080/1440', (
+    t,
+  ) async {
     final products = sl<ProductRepository>();
     final cart = CartCubit(quotes: sl<QuoteService>())
       ..add((await products.byCode('229'))!)
@@ -167,7 +172,9 @@ void main() {
     await t.pump(const Duration(milliseconds: 200));
   });
 
-  testWidgets('receipt page: no overflow at 390/430/810', (t) async {
+  testWidgets('receipt page: no overflow at 375/390/430/810/1080/1440', (
+    t,
+  ) async {
     final p229 = (await sl<ProductRepository>().byCode('229'))!;
     final p59 = (await sl<ProductRepository>().byCode('59'))!;
     final id = await sl<QuoteService>().submitQuote(
@@ -182,7 +189,9 @@ void main() {
     expect(find.textContaining('1560'), findsNothing); // unmounted clean
   });
 
-  testWidgets('history page: no overflow at 390/430/810', (t) async {
+  testWidgets('history page: no overflow at 375/390/430/810/1080/1440', (
+    t,
+  ) async {
     final p229 = (await sl<ProductRepository>().byCode('229'))!;
     final p198 = (await sl<ProductRepository>().byCode('198'))!;
     await sl<QuoteService>().submitQuote(

@@ -18,12 +18,12 @@ true library size the guard does not sum.
 |---|---|---|---|
 | `apps/shop_app/lib/features/quote/presentation/pages/quote_page.dart` | 850 | 1856 (4 part files) | irreducible `_QuotePageState`  build decomposition banned by zero-behavior; 4 part files currently extracted (re-derived from `part of` headers, 2026-11-03) |
 | `apps/shop_app/lib/features/catalog/presentation/widgets/product_card.dart` | 809 | 809 | one cohesive catalog card contract (grid cell, image fallback, wholesale badge)  splitting scatters it |
-| `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 905 | 1251 (1 part) | home shelf slivers composition  a split scatters the catalog flow |
-| `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 688 | 963 (1 part) | account surface (profile + settings + session/danger zone) in one screen |
+| `apps/shop_app/lib/features/catalog/presentation/pages/home_page.dart` | 945 | 1291 (1 part) | home shelf slivers composition  a split scatters the catalog flow; +40 desktop two-pane hero (2026-11-06) |
+| `apps/shop_app/lib/features/account/presentation/pages/account_page.dart` | 693 | 968 (1 part) | account surface (profile + settings + session/danger zone) in one screen |
 | `packages/adawy_l10n/lib/app_strings_shop.dart` | 767 | 767 | append-only per-app extension (SHOP-R1, PM ownership contract); siblings: pack 388 / group 204 / print 204 |
 | `apps/shop_app/lib/features/quote/presentation/pages/quotes_history_page.dart` | 618 | 1534 (2 parts) | irreducible `_QuotesHistoryPageState`; 2 part files extracted, build decomposition banned by zero-behavior |
 | `apps/shop_app/lib/features/quote/presentation/pages/quote_receipt_page.dart` | 505 | 1204 (1 part) | over-cap after the 2026-11-03 format wave (was 501 at the cap; growth stays banned); 1 part file extracted |
-| `apps/shop_app/lib/features/catalog/presentation/pages/product_detail_page.dart` | 519 | 1526 (2 parts) | E-4 per-line tier stamp wiring (2026-10-12) |
+| `apps/shop_app/lib/features/catalog/presentation/pages/product_detail_page.dart` | 534 | 1541 (2 parts) | E-4 per-line tier stamp wiring (2026-10-12); ResponsiveTwoPane shell (2026-11-06) |
 
 A listed file may drop below the cap  remove its row only after
 re-measuring. A new file crossing 500 without a row here = red CI build.

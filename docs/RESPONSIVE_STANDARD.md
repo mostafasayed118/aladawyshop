@@ -62,7 +62,7 @@ catalog grid 2/3/4 columns in shop's `catalog_page_test.dart`).
    bundled in tests, AHEM block glyphs are the worst case and the layout
    must survive them).
 
-## 3. Per-screen migration map (pack_app  DONE, shop_app partial)
+## 3. Per-screen migration map (pack_app DONE, shop_app partial)
 
 | Screen            | mobile            | tablet                       | desktop / wide                                  |
 |-------------------|-------------------|------------------------------|--------------------------------------------------|
@@ -73,9 +73,24 @@ catalog grid 2/3/4 columns in shop's `catalog_page_test.dart`).
 | About             | ISO certs grid 2  | ISO certs grid 3             | same, page capped at 1440                        |
 | Admin quotes      | list + details bottom sheet | list (radio check) + details side panel 320 | quote TABLE + side panel 340 |
 | shop catalog      | grid 2            | grid 3                       | grid 4 (SliverLayoutBuilder + adawyGridDelegate) |
+| shop product detail | image → info → tiers → related, sticky bar | `ResponsiveTwoPane` 5:7 (image | purchase), sticky bar | same, capped at 1440 (2026-11-06) |
+| shop home hero | full-bleed watermark + copy + marquee strip | same | editorial two-pane: copy 5 (640 reading measure) / brand mark 7, watermark OFF, marquee strip kept (2026-11-06) |
+| shop cart / account / auth forms / passkeys / notifications / chat thread | single column, capped | same | same, capped at 1440 (2026-11-06) |
+| group chat tab | single-column inbox; tap pushes the thread | inbox list 360 + live thread pane (radio-check highlight, no push) | same as tablet (2026-11-06) |
 
-Shop's remaining screens (quote PDF flow, sync banner) stay single-column —
-they are document-shaped and gain nothing from multi-pane.
+Shop's remaining screens (quote PDF flow, sync banner, splash) stay
+single-column — they are document-shaped and gain nothing from multi-pane.
+All four apps now carry an `AdawyContentWidth` cap on every full-screen
+surface; the wide tier only ever caps width, never selects a layout.
+
+### Gates per app (viewport sweep)
+
+| App | Gate |
+|---|---|
+| `pack_app` | `test/responsive_viewport_test.dart` — 375/430/810/1080/1440/1680 + structural asserts |
+| `print_app` | `test/responsive_viewport_test.dart` |
+| `group_app` | `test/responsive_viewport_test.dart` — 375/430/810/1080/1440 + `chat_two_pane_test.dart` (select-vs-push, 2026-11-06) |
+| `shop_app` | `test/quote_viewport_test.dart` — 375/390/430/810/1080/1440 + `home_responsive_test.dart` (hero two-pane, 2026-11-06) + `home_category_grid_columns_test.dart` |
 
 ## 4. Rules for new screens
 

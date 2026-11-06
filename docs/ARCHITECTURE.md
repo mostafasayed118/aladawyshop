@@ -49,7 +49,7 @@ Every business table carries `company_id TEXT NOT NULL` plus an index; the binar
 2. Proven-incompatible packages are pinned exact without `^`: `go_router 18.0.2`, `pdf 3.13.1`, `printing 5.15.1`; tooling `melos 8.9.0` activated globally at the workspace version.
 3. `dartz` stays in `adawy_core`; never mix `fpdart` in one repo. `equatable` is `3.0.0` (exact in shop/pack/print; `^3.0.0` in group/auth).
 4. Design sources of truth: sync = `docs/sync-design.md`; multitenancy = `docs/multitenancy.md`; responsive = `docs/RESPONSIVE_STANDARD.md`.
-5. Lib Dart files target <= 500 lines; documented exceptions live in `docs/file-cap-exceptions.md` (re-measured 2026-10-17: `quote_page.dart` 852, `home_page.dart` 868, `product_card.dart` 811, `account_page.dart` 696, `quotes_history_page.dart` 612; library totals larger, see the doc). Cubit State classes (+ status/sort/tab enums) live in sibling `<name>_state.dart` re-exported from the cubit file.
+5. Lib Dart files target <= 500 lines; documented exceptions live in `docs/file-cap-exceptions.md` (re-measured 2026-11-03: `quote_page.dart` 850, `home_page.dart` 905, `product_card.dart` 809, `account_page.dart` 688, `quotes_history_page.dart` 618; library totals larger, see the doc). Cubit State classes (+ status/sort/tab enums) live in sibling `<name>_state.dart` re-exported from the cubit file.
 6. Live DB/DDL changes only via repo migrations + PM-approved prompt; migrations touching `supabase/functions/_sql/canonical/` must pass `melos run check:sql`.
 
 ## Source index

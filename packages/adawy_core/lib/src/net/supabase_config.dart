@@ -31,6 +31,20 @@ class SupabaseConfig {
     anonKey: String.fromEnvironment('SUPABASE_ANON_KEY'),
   );
 
+  /// PUT-SAFETY: `url` must be https (cleartext transports would send the
+  /// anon key + JWT in cleartext and downgrade realtime to ws://). Loopback
+  /// http is allowed for local Supabase (`localhost` / `127.0.0.1`) only.
+  static bool _isSafeUrl(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return false;
+    if (uri.scheme == 'https') return true;
+    if (uri.scheme == 'http' &&
+        (uri.host == 'localhost' || uri.host == '127.0.0.1')) {
+      return true;
+    }
+    return false;
+  }
+
   /// Fail-closed resolver: throws in ALL modes when the defines are absent.
   static SupabaseConfig resolve() {
     const c = fromEnvironment;
@@ -40,6 +54,13 @@ class SupabaseConfig {
         'SUPABASE_URL / SUPABASE_ANON_KEY dart-defines. Build/run with '
         '--dart-define-from-file=.env (template: .env.example). '
         'Failing closed  no committed defaults.',
+      );
+    }
+    if (!_isSafeUrl(c.url)) {
+      throw StateError(
+        'adawy_core SUPABASE_URL must be https (loopback http allowed for '
+        'local development only): url=${c.url}. '
+        'Refusing cleartext backend configuration.',
       );
     }
     return c;

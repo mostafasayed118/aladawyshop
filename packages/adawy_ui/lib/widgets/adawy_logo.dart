@@ -43,6 +43,10 @@ class AdawyLogo extends StatelessWidget {
             child: Text(
               'A',
               style: TextStyle(
+                // Brand tile is fixed ink-gradient; white is the only
+                // sanctioned non-theme color here (light mode tile is dark
+                // ink, so onInk white is the counterpart — not a surface
+                // or text-role bypass).
                 color: dark ? AppColors.ink : Colors.white,
                 fontWeight: FontWeight.w900,
                 fontSize: size * 0.55,

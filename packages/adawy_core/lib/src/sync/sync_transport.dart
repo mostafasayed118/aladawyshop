@@ -169,7 +169,7 @@ class DioSyncTransport extends SyncTransport {
       body =
           jsonDecode(row.payloadJson)
               as Object; // strict-casts: dynamic needs the cast.
-    } catch (e) {
+    } catch (_) {
       // AUDIT 2026-10-04b #3 (sync half): logged code-only  the exception
       // text may quote the payload (FormatException echoes the source), so
       // it stays OUT of the log. The failure message below keeps the
@@ -179,7 +179,7 @@ class DioSyncTransport extends SyncTransport {
         'payload_json undecodable; FINAL (no retry)',
         context: 'sync.transport',
       );
-      return PushFailure(message: 'bad payload_json: $e', retryable: false);
+      return PushFailure(message: 'bad payload_json', retryable: false);
     }
     try {
       final res = await dio.post<Object>(
@@ -275,7 +275,7 @@ class DioSyncTransport extends SyncTransport {
           'key': row.idempotencyKey,
           'payload': jsonDecode(row.payloadJson) as Object,
         });
-      } catch (e) {
+      } catch (_) {
         // Code-only log  same payload-quoting hazard as push() above.
         AdawyLog.error(
           'code=sync.bad_payload_json key=${row.idempotencyKey}  '
@@ -284,7 +284,7 @@ class DioSyncTransport extends SyncTransport {
         );
         preFinal[row.idempotencyKey] = BatchRowOutcome.failure(
           key: row.idempotencyKey,
-          error: 'bad payload_json: $e',
+          error: 'bad payload_json',
         );
       }
     }
@@ -322,7 +322,7 @@ class DioSyncTransport extends SyncTransport {
       return retryable
           ? BatchPushOutcome.retryable(message)
           : BatchPushOutcome.rejected(message);
-    } catch (e) {
+    } catch (_) {
       // A 2xx (or transport glitch) with an unreadable body is a contract
       // bug, not a transient  but only the PARSING failed here; the server
       // may or may not have committed, so the safe verdict is retryable
@@ -332,7 +332,7 @@ class DioSyncTransport extends SyncTransport {
         'retryable (resends dedup)',
         context: 'sync.transport',
       );
-      return BatchPushOutcome.retryable('bad batch envelope: $e');
+      return BatchPushOutcome.retryable('bad batch envelope');
     }
 
     if (data is! List) {

@@ -147,19 +147,24 @@ class _SignUpPageState extends State<SignUpPage> {
         title: str.signUpAction,
         mark: const ShopBrandMark(variant: ShopBrandMarkVariant.onDark),
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: shopIdentity
-              ? EdgeInsets.fromLTRB(
-                  ShopSpace.gutter(MediaQuery.sizeOf(context).width),
-                  AppSpacing.xl,
-                  ShopSpace.gutter(MediaQuery.sizeOf(context).width),
-                  AppSpacing.xl,
-                )
-              : const EdgeInsets.all(AppSpacing.xl),
-          children: [
-            if (shopIdentity) card else GlassCard(highlight: true, child: card),
-          ],
+      body: AdawyContentWidth(
+        child: SafeArea(
+          child: ListView(
+            padding: shopIdentity
+                ? EdgeInsets.fromLTRB(
+                    ShopSpace.gutter(MediaQuery.sizeOf(context).width),
+                    AppSpacing.xl,
+                    ShopSpace.gutter(MediaQuery.sizeOf(context).width),
+                    AppSpacing.xl,
+                  )
+                : const EdgeInsets.all(AppSpacing.xl),
+            children: [
+              if (shopIdentity)
+                card
+              else
+                GlassCard(highlight: true, child: card),
+            ],
+          ),
         ),
       ),
     );

@@ -46,48 +46,50 @@ class CartPage extends StatelessWidget {
             (c) => c.state.wholesale,
           );
           final strategy = wholesale ? WholesaleStrategy() : RetailStrategy();
-          return Column(
-            children: [
-              Expanded(
-                child: ListView.builder(
-                  itemCount: cart.lines.length,
-                  itemBuilder: (_, i) =>
-                      _CartRow(line: cart.lines[i], strategy: strategy),
-                ),
-              ),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            str.total,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          ShopPriceText(
-                            amount: cart.total(strategy),
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: () => context.push('/home/quote'),
-                          child: Text(str.quoteSend),
-                        ),
-                      ),
-                    ],
+          return AdawyContentWidth(
+            child: Column(
+              children: [
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: cart.lines.length,
+                    itemBuilder: (_, i) =>
+                        _CartRow(line: cart.lines[i], strategy: strategy),
                   ),
                 ),
-              ),
-            ],
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              str.total,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            ShopPriceText(
+                              amount: cart.total(strategy),
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: () => context.push('/home/quote'),
+                            child: Text(str.quoteSend),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),

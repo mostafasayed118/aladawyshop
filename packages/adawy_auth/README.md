@@ -64,7 +64,7 @@ patternRequired → biometricRequired → authenticated`, plus `error`
 ## Gates
 
 - `flutter analyze --no-pub packages/adawy_auth` → **0 issues**.
-- `flutter test packages/adawy_auth` → **36 tests green**, across:
+- `flutter test packages/adawy_auth` → **92 tests green** (frozen ledger, `docs/TESTING.md:38-48`, 2026-11-03 re-baseline), across:
   - `test/auth_cubit_test.dart`  10 (layer order, wrong-input isolation,
     pattern-hash non-reversibility, AuthConfig injection).
   - `test/auth_error_codes_test.dart`  14 (every `AuthErrorCode`, no

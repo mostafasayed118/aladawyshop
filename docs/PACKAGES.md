@@ -10,7 +10,7 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 2. Public barrel: `packages/adawy_core/lib/adawy_core.dart` (bootstrap, net, quote-submission, prefs, device, error, logging, format, pricing, security, sync, auth, notifications exports).
 3. Serves >= 2 apps (governance): `shop_app` sync/outbox + auth client, `pack_app` admin auth + quote/contact remote repos, `group_app` chat/socket + sync, `print_app` config + DioFactory pattern.
 4. Pinned-dep notes: `dio ^5.11.1` (apps pin exact `5.11.1`), `drift ^2.35.0` (+ `drift_dev ^2.35.0`, `build_runner ^2.16.1`), `dartz 0.10.1` (stays; no `fpdart`), `uuid ^4.6.0`, `pointycastle ^4.0.0` (pattern-lock PBKDF2 fallback).
-5. Test count: 159 (frozen ledger, `E:\adawy_work\docs\remediation-plan.md` BIG PUSH close-out). Run:
+5. Test count: 202 (frozen ledger, `docs/TESTING.md:38-48`, 2026-11-03 re-baseline; single-package run). Run:
    ```powershell
    melos run test
    ```
@@ -20,8 +20,8 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 1. Responsibility: `AppTheme` (light/dark, colorScheme-driven), tokens, `GlassCard` (solid light / blur-glass dark only), `AdawyAppBar` (auto-back), `SectionHeader`, `AdawyAppShell` (hosts `MaterialApp.router` delegates), responsive helpers (`AppBreakpoints`, `ResponsiveLayoutBuilder`, `ResponsiveTwoPane`, `adawyGridDelegate`, `AdawyContentWidth`), push transitions, haptics, skeletons, product image, coach marks, coupon/count-up/empty/error/laminate/logo/not-found/option/pill/scaffold/spec/success widgets.
 2. Public barrel: `packages/adawy_ui/lib/adawy_ui.dart` (haptics, loading, media, preview, responsive x4, routing, theme x3, widgets).
 3. Serves >= 2 apps: `shop_app` theme/shell/grids, `pack_app` shell/tabs/admin table/cards, `group_app` shared chrome, `print_app` shared chrome.
-4. Pinned-dep notes: `go_router 18.0.2` exact, `google_fonts 9.0.0` exact, `flutter_animate 4.5.2`, `device_preview 3.0.0` (regular dependency for the `adawyPreview` dart-define gate), `skeletonizer ^3.0.0`, `flutter_svg ^2.3.0`, `shared_preferences ^2.5.0`, `adawy_l10n ^0.1.0`.
-5. Test count: 88 (frozen ledger). Run `melos run test` from `E:\adawy_work\adawy_monorepo`.
+4. Pinned-dep notes: `go_router 18.0.2` exact, `google_fonts 9.0.0` exact, `flutter_animate 4.5.2`, `device_preview 3.0.0` (regular dependency for the `adawyPreview` dart-define gate), `skeletonizer ^3.0.0`, `shared_preferences ^2.5.0`, `adawy_l10n ^0.1.0`.
+5. Test count: 122 (frozen ledger, `docs/TESTING.md:38-48`, 2026-11-03 re-baseline). Run `melos run test` from `E:\adawy_work\adawy_monorepo`.
 
 ## 3. adawy_auth (4-layer gate + passkeys)
 
@@ -29,7 +29,7 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 2. Public barrel: `packages/adawy_auth/lib/adawy_auth.dart` (config, error-l10n, repository, cubit, login/OTP/pattern/biometric pages, passkey authenticators).
 3. Serves >= 2 apps: `shop_app` full gate + passkey sign-in/register, `group_app` gate reuse; `pack_app` admin auth rides the shared `SupabaseAuthClient`/`SecureStorageService` pattern from core (gate screens land per app).
 4. Pinned-dep notes: `local_auth 3.0.2`, `pinput 6.0.2` exact (7.0.0 reverted: `material_ui` fork breaks `debugCheckHasMaterial`), `passkeys ^2.23.1` (owner-granted WebAuthn), `equatable ^3.0.0`, `flutter_bloc ^9.1.1`, `flutter_animate 4.5.2`, `dartz 0.10.1`; test-only `go_router 18.0.2` exact for the mandated navigation test.
-5. Test count: 78 (frozen ledger). Server authenticates the password grant only; layers 2-4 are device-privacy/screen-lock layers (genuine 2FA needs Supabase MFA TOTP follow-up).
+5. Test count: 92 (frozen ledger, `docs/TESTING.md:38-48`, 2026-11-03 re-baseline). Server authenticates the password grant only; layers 2-4 are device-privacy/screen-lock layers (genuine 2FA needs Supabase MFA TOTP follow-up).
 
 ## 4. adawy_l10n (localization: AppStrings + context.str)
 
@@ -51,7 +51,7 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 | Exact pins (go_router/pdf/printing/melos) | `AGENTS.md:211-219`, `apps/shop_app/pubspec.yaml:24,31-32`, `pubspec.yaml:17` |
 | pinput revert + passkeys grant | `packages/adawy_auth/pubspec.yaml:22-38` |
 | device_preview 3.0.0 | `packages/adawy_ui/pubspec.yaml:24-32` |
-| Test counts 159/88/78/4 | `E:\adawy_work\docs\remediation-plan.md` (2026-10-08 BIG PUSH close-out) |
+| Test counts 202/122/92/4 | `docs/TESTING.md:38-48` (frozen ledger, 2026-11-03 re-baseline; sums to 1569) |
 | Gate order / hard rules | `AGENTS.md:190-206,296-304`, `.github/workflows/ci.yml:43-53` |
 
 ## Do NOT
