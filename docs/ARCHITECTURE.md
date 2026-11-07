@@ -8,7 +8,7 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 
 1. Inspect the workspace roots:
    - `pubspec.yaml` declares `workspace: packages/* + apps/*` and `melos.scripts` (`analyze`, `test`, `format`, `codegen`, `check:sql`).
-   - `packages/`: `adawy_core`, `adawy_ui`, `adawy_auth`, `adawy_l10n` (each `version: 0.1.0`).
+   - `packages/`: `adawy_core`, `adawy_ui`, `adawy_auth`, `adawy_l10n`, `adawy_notifications` (each `version: 0.1.0`; `adawy_notifications` is the 2026-11-06 dedup of the pack/print admin notifications clone and the only member that owns `flutter_bloc`).
    - `apps/`: `shop_app` (`version: 1.0.0+1`, `company_id='supplies'`), `pack_app` / `group_app` / `print_app` (each `version: 0.1.0+1`; `pack` / `group` / `print`).
 2. Confirm dependency arrows point inward only:
    - Apps depend on packages (`adawy_core`, `adawy_ui`, `adawy_auth`, `adawy_l10n` as listed in each app pubspec). Packages never depend on apps.

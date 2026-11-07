@@ -111,8 +111,13 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
   /// v17 (QUOTES-TIER): additive nullable `quotes.tier`  the quote-level
   ///      tier mirror of server `quotes.tier` (TIER-BRIDGE 2026-10-07). Pure
   ///      addition, no backfill (NULL = legacy/both-totals row  inferred).
+  /// v18 (PERF, audit 2026-11-06): additive `sync_outbox_entity_idx`
+  ///      (company_id, entity_type, entity_id)  the entity-scoped outbox
+  ///      probes had no covering index (core SyncDb v4 carries the same
+  ///      definition). Pure index addition; its SQL is IF NOT EXISTS, so
+  ///      re-running the arm on a db that already has it is a no-op.
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -121,9 +126,10 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
       await m.createTable(syncMeta);
       // SHOP-DIP-2 (CORE-DBINDEX fallback): createTable does NOT create
       // @TableIndex indexes (same gap SHOP-DBINDEX closed for the shop
-      // tables below), so the sync index is created explicitly from the
-      // core single-sourced definition (also used by the v11 arm).
+      // tables below), so the sync indexes are created explicitly from the
+      // core single-sourced definitions (also used by the upgrade arms).
       await m.createIndex(syncOutboxPushIdx);
+      await m.createIndex(syncOutboxEntityIdx);
       await m.createTable(products);
       await m.createTable(quotes);
       await m.createTable(quoteItems);
@@ -298,6 +304,12 @@ class AppDatabase extends _$AppDatabase implements SyncSchemaDb {
       // fallback).
       if (from >= 2 && from < 17) {
         await m.addColumn(quotes, quotes.tier);
+      }
+      // PERF (v18, audit 2026-11-06): entity-scoped outbox index. Its SQL
+      // carries IF NOT EXISTS, so devices whose onCreate already created it
+      // (fresh installs from this version) are safe to re-run through.
+      if (from < 18) {
+        await m.createIndex(syncOutboxEntityIdx);
       }
     },
   );

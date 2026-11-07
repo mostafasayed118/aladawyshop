@@ -43,7 +43,18 @@ void main() {
         .get();
     final names = rows.map((r) => r.data['name'] as String).toSet();
 
-    expect(names, containsAll(<String>['sync_outbox_push_idx']));
+    expect(
+      names,
+      containsAll(<String>['sync_outbox_push_idx', 'sync_outbox_entity_idx']),
+    );
+
+    // PERF (audit 2026-11-06): the entity index is the standalone DDL source
+    // app databases import; same idempotent contract as the push index.
+    expect(syncOutboxEntityIdx.entityName, 'sync_outbox_entity_idx');
+    expect(
+      syncOutboxEntityIdx.createStatementsByDialect.values,
+      everyElement(contains('IF NOT EXISTS')),
+    );
   });
 
   test('v2 device upgrading to v3 gets the index backfilled', () async {
@@ -72,8 +83,58 @@ void main() {
     final versionRow = await db
         .customSelect('SELECT * FROM pragma_user_version')
         .getSingle();
-    expect(versionRow.data['user_version'], 3);
+    expect(versionRow.data['user_version'], 4);
   });
+
+  test(
+    'v3 device upgrading to v4 gains the entity index (idempotent SQL)',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('core_dbindex_v3');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final path = dir.uri.resolve('v3.db').toFilePath();
+
+      // A real v3 device: both tables + the push index, user_version 3.
+      final v3 = _V3SyncDb(NativeDatabase(File(path)));
+      await v3.customSelect('SELECT 1').getSingle();
+      await v3.close();
+
+      final db = SyncDb(NativeDatabase(File(path)));
+      addTearDown(db.close);
+
+      final names =
+          (await db
+                  .customSelect(
+                    "SELECT name FROM sqlite_master WHERE type = 'index'",
+                  )
+                  .get())
+              .map((r) => r.data['name'] as String)
+              .toSet();
+      expect(
+        names,
+        containsAll(<String>['sync_outbox_push_idx', 'sync_outbox_entity_idx']),
+      );
+
+      final versionRow = await db
+          .customSelect('SELECT * FROM pragma_user_version')
+          .getSingle();
+      expect(versionRow.data['user_version'], 4);
+
+      // Re-opening must NOT throw on the already-present entity index (its SQL
+      // is IF NOT EXISTS  that is the whole point of the standalone instance).
+      await db.close();
+      final reopened = SyncDb(NativeDatabase(File(path)));
+      addTearDown(reopened.close);
+      final again =
+          (await reopened
+                  .customSelect(
+                    "SELECT name FROM sqlite_master WHERE type = 'index'",
+                  )
+                  .get())
+              .map((r) => r.data['name'] as String)
+              .toSet();
+      expect(again, contains('sync_outbox_entity_idx'));
+    },
+  );
 }
 
 /// The pre-CORE-DBINDEX strategy: v2 tables created bare (no index),
@@ -89,6 +150,24 @@ class _V2SyncDb extends SyncDb {
     onCreate: (m) async {
       await m.createTable(syncOutbox);
       await m.createTable(syncMeta);
+    },
+  );
+}
+
+/// A real v3 device: tables + the push index only (the shape every install
+/// carried between CORE-DBINDEX and the 2026-11-06 entity index).
+class _V3SyncDb extends SyncDb {
+  _V3SyncDb(super.executor);
+
+  @override
+  int get schemaVersion => 3;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createTable(syncOutbox);
+      await m.createTable(syncMeta);
+      await m.createIndex(syncOutboxPushIdx);
     },
   );
 }

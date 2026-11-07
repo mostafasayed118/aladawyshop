@@ -1,0 +1,26 @@
+name: adawy_notifications
+description: Shared live-read admin notifications surface (cubit + state + page + bell) for the pack and print company apps. Workspace member, not published.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Bloc lives HERE (not in adawy_core, which stays UI/bloc-free by contract,
+  # and not in adawy_ui, which is bloc-free by contract too).
+  flutter_bloc: ^9.1.1
+  equatable: ^3.0.0
+  adawy_core: ^0.1.0
+  adawy_l10n: ^0.1.0
+  adawy_ui: ^0.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+resolution: workspace

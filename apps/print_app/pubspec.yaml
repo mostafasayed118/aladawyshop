@@ -14,6 +14,9 @@ dependencies:
     sdk: flutter
   adawy_l10n: 0.1.0
   adawy_ui: 0.1.0
+  # Shared live-read admin notifications surface (cubit/page/bell) — the
+  # 2026-11-06 dedup of the pack/print NOTIF clone; serves both apps.
+  adawy_notifications: 0.1.0
   # SupabaseConfig + DioFactory live here (governance §4.3 pattern —
   # no raw Dio, no config copies). Live remote reads: the admin surface
   # + the notifications inbox (PostgREST via the shared core repository).

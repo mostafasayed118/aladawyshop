@@ -1,4 +1,5 @@
 import 'package:adawy_core/adawy_core.dart';
+import 'package:adawy_notifications/adawy_notifications.dart';
 import 'package:dio/dio.dart';
 
 import '../../admin/data/pack_admin_repository.dart';
@@ -17,7 +18,7 @@ import 'pack_notification.dart';
 /// app's own *AdminUnauthorized mapping, error prefix) and keeps the
 /// public class name + constructor signature injection.dart already
 /// wires.
-class PackNotificationsRepository {
+class PackNotificationsRepository implements AdminNotificationsSource {
   final AdawyNotificationsRepository _impl;
 
   /// PostgREST page bound  the feed is low-volume; the newest 200 rows
@@ -41,11 +42,13 @@ class PackNotificationsRepository {
   /// app's own unauthorized exception for a dead/non-admin session,
   /// DioException / FormatException otherwise; the cubit maps them to its
   /// failure state.
+  @override
   Future<List<PackNotification>> fetch() => _impl.fetch();
 
   /// PESSIMISTIC read receipt (shop's repository shape, no cache layer):
   /// the RPC runs FIRST and the caller stamps its local flags only on
   /// success. Returns true when the receipt landed; a failure is silent
   /// (rows stay unread; the next refresh re-attempts).
+  @override
   Future<bool> markRead(List<String> ids) => _impl.markRead(ids);
 }

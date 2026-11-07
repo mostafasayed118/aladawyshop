@@ -39,23 +39,30 @@ Source: `E:\adawy_work\docs\remediation-plan.md`, entry `2026-10-16  PUSH WINDOW
 |---|---|
 | `adawy_l10n` | 4 |
 | `adawy_auth` | 92 |
-| `adawy_core` | 202 |
+| `adawy_core` | 203 |
+| `adawy_notifications` | 7 |
 | `adawy_ui` | 122 |
 | `print_app` | 95 |
 | `pack_app` | 190 |
 | `group_app` | 232 |
-| `shop_app` | 642 |
-| Total | 1579 |
+| `shop_app` | 643 |
+| Total | 1588 |
 
 Re-baselined 2026-11-06 (responsive/adaptive wave, HEAD 139071c base +
 uncommitted): full `melos run test` exit 0, 1574 total. The only delta vs
 the 2026-11-03 ledger is `group_app` 225 -> 230 (+5 `responsive_viewport_test.dart`,
 owner-approved "do all"). Previous re-baseline 2026-11-03 (1569 total, ledger re-based at 2026-10-17, 637 -> 639).
 
-Re-baselined again 2026-11-06 (UX two-pane wave, same base): full
-`melos run test` exit 0, **1579** total  `group_app` 230 -> 232
-(+2 `chat_two_pane_test.dart`) and `shop_app` 639 -> 642
-(+3 `home_responsive_test.dart`), owner-approved "اشتغل عليه".
+Re-baselined again 2026-11-06 (dedup + index wave, same base): full
+`melos run test` exit 0, **1588** total  NEW member `adawy_notifications` 7
+(the pack/print NOTIF clone dedup: cubit/state/page/bell), `adawy_core`
+202 -> 203 (+1 `sync_db_index_test`: v3 -> v4 entity-index backfill),
+`shop_app` 642 -> 643 (+1 `db_index_test`: v17 -> v18 entity index).
+`push_payload_golden_test`'s `newestPayload()` helper now pins `ORDER BY
+rowid DESC`  the new `sync_outbox_entity_idx` gives SQLite a second index
+for an unordered `WHERE company_id = ?` scan, so `rows.last` was no longer
+"the newest row"; the assertions are UNCHANGED (root-cause fix in the
+harness, no frozen expectation relaxed).
 
 Rule: the ledger is frozen. A run that does not match exactly stops the session; do not edit tests to force green. The baseline refreshes only via a PM-run full `melos run test` (push-window gates or an explicit PM re-run), cited here with its close-out entry.
 

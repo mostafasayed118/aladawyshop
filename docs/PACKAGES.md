@@ -32,12 +32,19 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 5. Test count: 92 (frozen ledger, `docs/TESTING.md:38-48`, 2026-11-03 re-baseline). Server authenticates the password grant only; layers 2-4 are device-privacy/screen-lock layers (genuine 2FA needs Supabase MFA TOTP follow-up).
 
 ## 4. adawy_l10n (localization: AppStrings + context.str)
-
 1. Responsibility: `AppStrings` (AR/EN source) + `l10n_x.dart` (`context.str` accessor). Every user-visible string in every app resolves through this package; no hardcoded Arabic/English.
 2. Public barrel: `packages/adawy_l10n/lib/adawy_l10n.dart` (`app_strings.dart`, `l10n_x.dart`).
 3. Serves >= 2 apps: all four apps (`shop_app`, `pack_app`, `group_app`, `print_app`) plus `adawy_ui`/`adawy_auth` strings resolve through it (pack admin strings deleted with the PIN era; notification/chat strings added per wave).
 4. Pinned-dep notes: Flutter SDK only; zero third-party dependencies (by design, keeps the string surface dependency-free).
 5. Test count: 4 (frozen ledger). New strings land in `AppStrings` with both languages in the same commit as their UI.
+
+## 5. adawy_notifications (shared live-read admin notifications surface)
+
+1. Responsibility: the dedup of the pack (`NOTIF 2B-2`) and print (`NOTIF 2B-3`) notification centers, which shipped as byte-level clones: `AdminNotificationsCubit` (`load` / `refresh` / pessimistic `markRead`; an unauthorized throw lands the `signedOut` posture, never `failure`), `AdminNotificationsState` (`rows` of `AdawyNotification`, DERIVED `unreadCount`), `AdminNotificationsSource` (the two-call transport contract the apps' repositories implement), `AdminNotificationsPage` (day-grouped center over the shared `AdawyNotificationsList`; app copy + producer token injected) and `AdminNotificationsBell`.
+2. Public barrel: `packages/adawy_notifications/lib/adawy_notifications.dart` (bell, cubit, page, state).
+3. Serves >= 2 apps: `pack_app` and `print_app` (each keeps a ~15-line adapter: repository `implements AdminNotificationsSource`, cubit subclass pins its own 401 type, page/bell inject the app's `context.str` copy + `*_quote_submitted` token). Shop/group keep their own Drift-cached realtime centers — a different architecture, not a copy.
+4. Pinned-dep notes: `flutter_bloc ^9.1.1` + `equatable ^3.0.0` (this package owns the bloc dependency because `adawy_core` and `adawy_ui` are bloc-free by contract), `adawy_core`/`adawy_l10n`/`adawy_ui` `^0.1.0`. No `go_router` (the bell takes an `onTap` callback).
+5. Test count: 7 (frozen ledger). The suite pins the cubit lifecycle, the unauthorized classification, cache-keeps-rows on a generic failure, the pessimistic mark-read receipt and the derived unread count. No strings live here, so `adawy_l10n` parity is untouched.
 
 ## Source index
 
@@ -47,11 +54,12 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 | UI responsibility + barrel | `packages/adawy_ui/pubspec.yaml:2,10-35`, `packages/adawy_ui/lib/adawy_ui.dart` |
 | Auth responsibility + barrel | `packages/adawy_auth/pubspec.yaml:2,11-38`, `packages/adawy_auth/lib/adawy_auth.dart` |
 | L10n responsibility + barrel | `packages/adawy_l10n/pubspec.yaml:2,10-12`, `packages/adawy_l10n/lib/adawy_l10n.dart` |
+| Notifications responsibility + barrel | `packages/adawy_notifications/pubspec.yaml:2,14-22`, `packages/adawy_notifications/lib/adawy_notifications.dart` |
 | Multi-app evidence (deps) | `apps/shop_app/pubspec.yaml:17-20`, `apps/pack_app/pubspec.yaml:15-19`, `apps/group_app/pubspec.yaml:15-18`, `apps/print_app/pubspec.yaml:15-19` |
 | Exact pins (go_router/pdf/printing/melos) | `AGENTS.md:211-219`, `apps/shop_app/pubspec.yaml:24,31-32`, `pubspec.yaml:17` |
 | pinput revert + passkeys grant | `packages/adawy_auth/pubspec.yaml:22-38` |
 | device_preview 3.0.0 | `packages/adawy_ui/pubspec.yaml:24-32` |
-| Test counts 202/122/92/4 | `docs/TESTING.md:38-48` (frozen ledger, 2026-11-03 re-baseline; sums to 1569) |
+| Test counts 202/122/92/4/7 | `docs/TESTING.md:38-48` (frozen ledger; 2026-11-06 re-baseline adds `adawy_notifications` 7) |
 | Gate order / hard rules | `AGENTS.md:190-206,296-304`, `.github/workflows/ci.yml:43-53` |
 
 ## Do NOT

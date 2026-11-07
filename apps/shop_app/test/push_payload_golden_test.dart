@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:adawy_core/adawy_core.dart';
+import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -68,10 +69,21 @@ void main() {
   }
 
   Future<Map<String, dynamic>> newestPayload() async {
-    final rows = await (db.select(
-      db.syncOutbox,
-    )..where((t) => t.companyId.equals('supplies'))).get();
-    return jsonDecode(rows.last.payloadJson) as Map<String, dynamic>;
+    // ROWID-pinned, NOT `rows.last`: since the 2026-11-06 entity index
+    // (sync_outbox_entity_idx) SQLite may satisfy an unordered
+    // `WHERE company_id = ?` scan through EITHER outbox index, so the bare
+    // result order is no longer insertion order. rowid IS insertion order
+    // for this table (TEXT primary key = a separate unique index), which is
+    // exactly "the payload just enqueued".
+    final row = await db
+        .customSelect(
+          'SELECT payload_json FROM sync_outbox WHERE company_id = ? '
+          'ORDER BY rowid DESC LIMIT 1',
+          variables: [Variable.withString('supplies')],
+        )
+        .getSingle();
+    return jsonDecode(row.data['payload_json'] as String)
+        as Map<String, dynamic>;
   }
 
   // The wire format the TS validator + SQL writer match verbatim:

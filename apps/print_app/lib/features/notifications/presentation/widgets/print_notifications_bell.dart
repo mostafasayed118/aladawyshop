@@ -1,60 +1,23 @@
-import 'dart:async';
-
 import 'package:adawy_l10n/l10n_x.dart';
-import 'package:adawy_ui/adawy_ui.dart';
+import 'package:adawy_notifications/adawy_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../cubit/print_notifications_cubit.dart';
 
-/// NOTIF 2B-3: the app-bar notifications bell  the shop bell's exact
-/// badge language, now via the kit [AdawyNotificationsBell] (KIT-P1 W2;
-/// previously the shared [AdawyNavBadge] REUSE-W1 adoption), scoped to the
-/// print host. Tap pushes the top-level /notifications center.
-/// Tooltip = printNotifications.
-///
-/// Signed-out mechanism (the cheap one, disclosed): the admin session's
-/// access token is memory-only (AdminAuth), so the bell's initState fires
-/// ONE load()  a null token resolves to signedOut=true and the bell
-/// renders NOTHING (no network auth calls, and NO auth.restore() from the
-/// bell  restore() is a network refresh exchange; it stays owned by the
-/// console's cubit boot() when /admin is pushed). The bell appears once an
-/// in-memory admin session exists this launch (console sign-in/restore
-/// posture) or on any later About rebuild that re-fires initState. The
-/// hiding stays caller-side (KIT-P1: no new plumbing — the cubit already
-/// exposes [PrintNotificationsState.signedOut]).
-///
-/// Rebuild-isolation: the [BlocBuilder] scopes to the bell only  the
-/// page around it never rebuilds on unread ticks (NAV N3 lesson).
-class PrintNotificationsBell extends StatefulWidget {
+/// NOTIF 2B-3 (print): the app-bar notifications bell. Body is the SHARED
+/// [AdminNotificationsBell] (packages/adawy_notifications, 2026-11-06); this
+/// wrapper injects print's tooltip copy + the top-level /notifications route.
+class PrintNotificationsBell extends StatelessWidget {
   const PrintNotificationsBell({super.key});
 
   @override
-  State<PrintNotificationsBell> createState() => _PrintNotificationsBellState();
-}
-
-class _PrintNotificationsBellState extends State<PrintNotificationsBell> {
-  @override
-  void initState() {
-    super.initState();
-    // provider read is initState-safe (no dependency); fire-and-forget —
-    // the live-read fetch decides badge vs badge-less vs hidden.
-    unawaited(context.read<PrintNotificationsCubit>().load());
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final str = context.str;
-    return BlocBuilder<PrintNotificationsCubit, PrintNotificationsState>(
-      builder: (context, state) {
-        if (state.signedOut) return const SizedBox.shrink();
-        return AdawyNotificationsBell(
-          unreadCount: state.unreadCount,
-          tooltip: str.printNotifications,
-          onTap: () => context.push('/notifications'),
-        );
-      },
+    return AdminNotificationsBell(
+      cubit: context.read<PrintNotificationsCubit>(),
+      tooltip: context.str.printNotifications,
+      onTap: () => context.push('/notifications'),
     );
   }
 }

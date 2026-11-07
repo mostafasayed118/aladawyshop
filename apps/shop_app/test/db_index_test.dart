@@ -32,11 +32,68 @@ void main() {
         names,
         containsAll(<String>[
           'sync_outbox_push_idx',
+          // PERF (audit 2026-11-06, v18): the entity-scoped outbox index.
+          'sync_outbox_entity_idx',
           'products_company_idx',
           'quotes_company_idx',
           'quote_items_company_quote_idx',
         ]),
       );
+    },
+  );
+
+  test(
+    'v17 -> v18 upgrade adds sync_outbox_entity_idx (IF NOT EXISTS safe)',
+    () async {
+      final tempDir = Directory(
+        '${Directory.systemTemp.path}${Platform.pathSeparator}'
+        'sync_entity_idx_${DateTime.now().microsecondsSinceEpoch}',
+      )..createSync(recursive: true);
+      addTearDown(() {
+        try {
+          tempDir.deleteSync(recursive: true);
+        } on FileSystemException {
+          // Windows AV race  cleanup ≠ assert (same pattern as above).
+        }
+      });
+      final dbPath = '${tempDir.path}${Platform.pathSeparator}entity.db';
+
+      // A real v17 device: current tables, the push index only, marker rewound.
+      final db1 = AppDatabase(NativeDatabase(File(dbPath)));
+      await db1.customStatement('DROP INDEX sync_outbox_entity_idx');
+      await db1.customStatement('PRAGMA user_version = 17');
+      final pre = await db1
+          .customSelect("SELECT name FROM sqlite_master WHERE type = 'index'")
+          .get();
+      expect(
+        pre.map((r) => r.data['name'] as String).toSet(),
+        isNot(contains('sync_outbox_entity_idx')),
+        reason: 'simulated v17 must lack the entity index',
+      );
+      await db1.close(); // Windows file lock: close before reopen
+
+      final db2 = AppDatabase(NativeDatabase(File(dbPath)));
+      addTearDown(db2.close);
+      final names =
+          (await db2
+                  .customSelect(
+                    "SELECT name FROM sqlite_master WHERE type = 'index'",
+                  )
+                  .get())
+              .map((r) => r.data['name'] as String)
+              .toSet();
+      expect(names, contains('sync_outbox_entity_idx'));
+
+      // The arm is re-runnable: IF NOT EXISTS means a second upgrade pass (or a
+      // device that already created it in onCreate) can never crash.
+      await db2.customStatement(
+        'CREATE INDEX IF NOT EXISTS sync_outbox_entity_idx '
+        'ON sync_outbox (company_id, entity_type, entity_id)',
+      );
+      final versionRow = await db2
+          .customSelect('SELECT * FROM pragma_user_version')
+          .getSingle();
+      expect(versionRow.data['user_version'], 18);
     },
   );
 

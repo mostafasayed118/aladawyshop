@@ -322,7 +322,7 @@ class SyncOutboxData extends DataClass implements Insertable<SyncOutboxData> {
   /// Local uuid v4.
   final String id;
 
-  /// Tenant owner — every query filters on it (multitenancy.md §5).
+  /// Tenant owner  every query filters on it (multitenancy.md §5).
   final String companyId;
 
   /// E.g. quote, qc_check, order_note.
@@ -335,7 +335,7 @@ class SyncOutboxData extends DataClass implements Insertable<SyncOutboxData> {
   /// Snapshot of the record at write time.
   final String payloadJson;
 
-  /// uuid v4, generated once at enqueue, never changes — server dedupes on it.
+  /// uuid v4, generated once at enqueue, never changes  server dedupes on it.
   final String idempotencyKey;
   final OutboxStatus status;
   final int retryCount;
@@ -858,7 +858,7 @@ class SyncMetaData extends DataClass implements Insertable<SyncMetaData> {
   final int lastPullAt;
 
   /// Tie-breaker half of the composite cursor (server row id). Empty string
-  /// means "no id yet" — it sorts before every uuid text, so a fresh cursor
+  /// means "no id yet"  it sorts before every uuid text, so a fresh cursor
   /// still matches from the very beginning.
   final String lastPullId;
   const SyncMetaData({
@@ -1028,6 +1028,10 @@ abstract class _$SyncDb extends GeneratedDatabase {
     'sync_outbox_push_idx',
     'CREATE INDEX sync_outbox_push_idx ON sync_outbox (company_id, status, created_at)',
   );
+  late final Index syncOutboxEntityIdx = Index(
+    'sync_outbox_entity_idx',
+    'CREATE INDEX sync_outbox_entity_idx ON sync_outbox (company_id, entity_type, entity_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1036,6 +1040,7 @@ abstract class _$SyncDb extends GeneratedDatabase {
     syncOutbox,
     syncMeta,
     syncOutboxPushIdx,
+    syncOutboxEntityIdx,
   ];
 }
 

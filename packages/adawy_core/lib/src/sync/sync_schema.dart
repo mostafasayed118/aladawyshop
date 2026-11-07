@@ -17,6 +17,19 @@ final Index syncOutboxPushIdx = Index(
       'ON sync_outbox (company_id, status, created_at)',
 );
 
+/// PERF (audit 2026-11-06): the ENTITY-scoped outbox probes
+/// (`OutboxService.hasPendingOutbox`, `QuotePullApplier._pendingOutboxEntityIds`,
+/// `resolveQuoteSyncState(s)`) filter `(company_id, entity_type, entity_id)`.
+/// The push index above leads with `status`, so it cannot serve them
+/// without this one every quote row pays a scan. Same single-source contract
+/// as the push index: SQL carries `IF NOT EXISTS`, so the core v4 arm, shop's
+/// AppDatabase v18 arm and any future implementor can all issue it safely.
+final Index syncOutboxEntityIdx = Index(
+  'sync_outbox_entity_idx',
+  'CREATE INDEX IF NOT EXISTS sync_outbox_entity_idx '
+      'ON sync_outbox (company_id, entity_type, entity_id)',
+);
+
 /// Narrow contract over the sync tables + the query surface the sync stack
 /// needs  nothing else.
 ///

@@ -30,6 +30,13 @@ adawy_monorepo/
   packages/adawy_ui    (AppTheme, GlassCard, AdawyAppBar, SectionHeader)
   packages/adawy_auth  (4-layer gate: password -> OTP -> pattern -> biometric)
   packages/adawy_l10n  (AppStrings + context.str, AR/EN)
+  packages/adawy_notifications  (SHARED live-read admin inbox: cubit + state
+                        + page + bell. Serves pack_app + print_app since the
+                        2026-11-06 dedup of the byte-cloned NOTIF 2B-2/2B-3
+                        features; shop/group keep their Drift+realtime centers
+                         a different architecture, not a copy. It owns the
+                        flutter_bloc dependency because adawy_core and
+                        adawy_ui are bloc-free by contract.)
   apps/                (one dir per company app; first: shop_app, company_id='supplies')
   apps/shop_app/lib/   (feature-first: main/app/injection + shared/ + data/ + features/catalog,quote,sync)
   apps/pack_app/lib/   (company app 2: company_id='pack'  mirrors aladawypack.com,

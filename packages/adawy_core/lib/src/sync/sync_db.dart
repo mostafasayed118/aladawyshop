@@ -18,6 +18,16 @@ enum OutboxStatus { pending, syncing, failed, acked }
   name: 'sync_outbox_push_idx',
   columns: {#companyId, #status, #createdAt},
 )
+// PERF (2026-11-06 audit, top-5 #5): the entity-scoped probes
+// (`hasPendingOutbox`, `_pendingOutboxEntityIds`, `resolveQuoteSyncState*`)
+// filter `(company_id, entity_type, entity_id)` with STATUS as a predicate
+// only — the push index above cannot serve them, so every quote row paid a
+// scan. Single DDL source for app DBs: core's standalone
+// `syncOutboxEntityIdx` (sync_schema.dart), same name + IF NOT EXISTS.
+@TableIndex(
+  name: 'sync_outbox_entity_idx',
+  columns: {#companyId, #entityType, #entityId},
+)
 class SyncOutbox extends Table {
   /// Local uuid v4.
   TextColumn get id => text()();
@@ -85,8 +95,10 @@ class SyncDb extends _$SyncDb implements SyncSchemaDb {
   /// 2.35.1), so every db created through the v2 strategy lacked it; the
   /// upgrade arm backfills it on existing v2 devices (core convention:
   /// every schema change = version bump + documented arm, as in v2).
+  /// v4 adds `sync_outbox_entity_idx` (audit 2026-11-06): the entity-scoped
+  /// outbox probes had no covering index.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -98,6 +110,7 @@ class SyncDb extends _$SyncDb implements SyncSchemaDb {
       // migration.dart)  fresh installs silently lacked the outbox push
       // index (full scans on every tenant outbox query).
       await m.createIndex(syncOutboxPushIdx);
+      await m.createIndex(syncOutboxEntityIdx);
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
@@ -108,6 +121,11 @@ class SyncDb extends _$SyncDb implements SyncSchemaDb {
       // CREATE INDEX is safe: no v2 db can already have it.
       if (from < 3) {
         await m.createIndex(syncOutboxPushIdx);
+      }
+      // v4 (audit 2026-11-06): the entity index carries IF NOT EXISTS in its
+      // SQL, so this arm is idempotent on dbs that already have it.
+      if (from < 4) {
+        await m.createIndex(syncOutboxEntityIdx);
       }
     },
   );
