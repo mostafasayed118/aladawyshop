@@ -150,7 +150,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         ),
       );
     } catch (_) {
-      // no share target available  fail silently
+      // TOAST wave (2026-11-08): the old behaviour was a silent no-op, which
+      // reads as "the button is broken" on a device with no share target.
+      if (!context.mounted) return;
+      showAppToast(context, str.productShareFailed, tone: AppToastTone.error);
     }
   }
 

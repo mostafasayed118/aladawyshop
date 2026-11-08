@@ -42,6 +42,9 @@ class AdminNotificationsPage extends StatefulWidget {
   /// Title rendered for a [quoteType] row (the app's own getter).
   final String quoteTitle;
 
+  /// Confirmation after the mark-all-read receipt lands (TOAST wave).
+  final String markAllToast;
+
   /// Injectable clock — day grouping is calendar-day local; the frozen
   /// suite never injects it, tests may pin it.
   final DateTime Function()? clock;
@@ -54,6 +57,7 @@ class AdminNotificationsPage extends StatefulWidget {
     required this.markAllLabel,
     required this.quoteType,
     required this.quoteTitle,
+    required this.markAllToast,
     this.clock,
   });
 
@@ -83,10 +87,22 @@ class _AdminNotificationsPageState extends State<AdminNotificationsPage> {
             builder: (context, state) {
               if (state.unreadCount <= 0) return const SizedBox.shrink();
               return TextButton(
-                onPressed: () => widget.cubit.markRead([
-                  for (final n in state.rows)
-                    if (n.readAt == null) n.id,
-                ]),
+                onPressed: () async {
+                  await widget.cubit.markRead([
+                    for (final n in state.rows)
+                      if (n.readAt == null) n.id,
+                  ]);
+                  if (!context.mounted) return;
+                  // TOAST wave: the receipt is pessimistic — confirm only the
+                  // read_at flags that actually flipped.
+                  if (widget.cubit.state.unreadCount == 0) {
+                    showAppToast(
+                      context,
+                      widget.markAllToast,
+                      tone: AppToastTone.success,
+                    );
+                  }
+                },
                 child: Text(widget.markAllLabel),
               );
             },

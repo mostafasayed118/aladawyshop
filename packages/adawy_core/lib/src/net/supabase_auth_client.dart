@@ -5,6 +5,11 @@ import 'package:dio/dio.dart';
 // see supabase_auth_account.dart (500-line cap, house rule §8).
 part 'supabase_auth_account.dart';
 
+// MFA (2026-11-07): the TOTP factors surface is its own part for the same
+// reason — it needs this library's private helpers (_headers, _sessionFrom,
+// _messageFor) without widening the client class.
+part 'supabase_auth_mfa.dart';
+
 /// Outcome of a password sign-in.
 ///
 /// Holds the access token (sent as `Authorization: Bearer …`) and the refresh

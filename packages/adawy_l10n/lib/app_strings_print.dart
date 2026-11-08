@@ -192,4 +192,9 @@ extension PrintStrings on AppStrings {
             'Reference number, instant confirmation, tracking to delivery.',
           ),
         ];
+
+  // TOAST wave (2026-11-08, append-only): the admin inbox now confirms the
+  // mark-all-read receipt (the shared page had no copy for it).
+  String get printNotifMarkedAllRead =>
+      isAr ? 'تم تحديد الكل كمقروء' : 'All notifications marked read';
 }

@@ -403,6 +403,8 @@ const _pinnedPackGetters = <String>{
   'packNext',
   'packNoResults',
   'packNotifSubmitted',
+  // TOAST wave (2026-11-08): append-only pin bump 142 -> 143.
+  'packNotifMarkedAllRead',
   'packNotifications',
   'packNotificationsEmpty',
   'packPartnersSection',
@@ -512,6 +514,8 @@ const _pinnedPrintGetters = <String>{
   'printNext',
   'printNoResults',
   'printNotifSubmitted',
+  // TOAST wave (2026-11-08): append-only pin bump 89 -> 90.
+  'printNotifMarkedAllRead',
   'printNotifications',
   'printNotificationsEmpty',
   'printProductsSection',
@@ -722,6 +726,12 @@ const _pinnedShopGetters = <String>{
   'shopNotifQuoteSubmitted',
   // L10N-GRANT-1 (2026-10-12): joined, owner-granted append-only pin bump.
   'shopNotifUnread',
+  // TOAST wave (2026-11-08): append-only pin bump 189 -> 194 (5 keys).
+  'cartAdded',
+  'cartView',
+  'notifMarkedAllRead',
+  'productShareFailed',
+  'signedOutDone',
   'shopNotifYesterday',
   'shopNotifications',
   'shopNotificationsEmpty',
@@ -823,13 +833,13 @@ const _pinnedCountGroup = 90;
 
 /// ONBOARDING-S2c (2026-10-11): 141 -> 142  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
-const _pinnedCountPack = 142;
+const _pinnedCountPack = 143;
 
 /// ONBOARDING-S2c (2026-10-11): 89 -> 90  onboardingSlides joined
 /// (cold-entry copy), owner-granted append-only pin bump.
 /// ZD-1 (2026-10-14): 90 -> 89  printBuilderSoon deleted (zombie getter,
 /// zero lib usage; owner-granted deletion wave, pin count DOWN).
-const _pinnedCountPrint = 89;
+const _pinnedCountPrint = 90;
 // SHOP-F1 CHECKOUT (2026-10-08): 104 -> 117  13 checkout-page getters
 // joined, owner-granted append-only pin bump (see _pinnedShopGetters).
 // SHOP-F2 THANK YOU + ABOUT (2026-10-08): 117 -> 141  24 thank-you/about
@@ -847,7 +857,7 @@ const _pinnedCountPrint = 89;
 // ZD-1 (2026-10-14): 193 -> 189  productZoom/syncRetry/qcChecks/aiChips
 // deleted (zombie getters, zero lib usage; owner-granted deletion wave,
 // pin count DOWN).
-const _pinnedCountShop = 189;
+const _pinnedCountShop = 194;
 
 /// Currently-known byte-identical (AR, EN) pairs, inventoried 2026-10-04.
 /// Key: 'AR\u0000EN'; value: the getters sharing that pair. Append-only
@@ -855,6 +865,13 @@ const _pinnedCountShop = 189;
 /// (duplicates are naming debt, merged only via a separate approved task).
 const _knownDuplicatePairs = <String, Set<String>>{
   // ── cross-app shared copy (shop/pack/print/group byte-identical) ──
+  // TOAST wave (2026-11-08): the same confirmation wording serves shop's own
+  // inbox and the shared admin page (pack + print) — intentional.
+  'تم تحديد الكل كمقروء\u0000All notifications marked read': {
+    'notifMarkedAllRead',
+    'packNotifMarkedAllRead',
+    'printNotifMarkedAllRead',
+  },
   // SW-2 (2026-10-16, owner-ratified Egyptian phone rule): pack/print phone
   // errors unified on one copy — previously diverged ('valid phone' vs
   // 'at least 6 digits').
@@ -1770,6 +1787,8 @@ String _invoke(AppStrings s, String name) {
       return s.packNoResults;
     case 'packNotifSubmitted':
       return s.packNotifSubmitted;
+    case 'packNotifMarkedAllRead':
+      return s.packNotifMarkedAllRead;
     case 'packNotifications':
       return s.packNotifications;
     case 'packNotificationsEmpty':
@@ -2035,6 +2054,8 @@ String _invoke(AppStrings s, String name) {
       return s.printNoResults;
     case 'printNotifSubmitted':
       return s.printNotifSubmitted;
+    case 'printNotifMarkedAllRead':
+      return s.printNotifMarkedAllRead;
     case 'printNotifications':
       return s.printNotifications;
     case 'printNotificationsEmpty':
@@ -2255,6 +2276,16 @@ String _invoke(AppStrings s, String name) {
       return s.shopNotifQuoteSubmitted;
     case 'shopNotifUnread':
       return s.shopNotifUnread;
+    case 'cartAdded':
+      return s.cartAdded;
+    case 'cartView':
+      return s.cartView;
+    case 'notifMarkedAllRead':
+      return s.notifMarkedAllRead;
+    case 'productShareFailed':
+      return s.productShareFailed;
+    case 'signedOutDone':
+      return s.signedOutDone;
     case 'shopNotifYesterday':
       return s.shopNotifYesterday;
     case 'shopNotifications':

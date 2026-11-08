@@ -39,30 +39,49 @@ Source: `E:\adawy_work\docs\remediation-plan.md`, entry `2026-10-16  PUSH WINDOW
 |---|---|
 | `adawy_l10n` | 4 |
 | `adawy_auth` | 92 |
-| `adawy_core` | 203 |
-| `adawy_notifications` | 7 |
-| `adawy_ui` | 122 |
+| `adawy_core` | 212 |
+| `adawy_notifications` | 10 |
+| `adawy_ui` | 128 |
 | `print_app` | 95 |
 | `pack_app` | 190 |
 | `group_app` | 232 |
 | `shop_app` | 643 |
-| Total | 1588 |
+| Total | 1606 |
 
 Re-baselined 2026-11-06 (responsive/adaptive wave, HEAD 139071c base +
 uncommitted): full `melos run test` exit 0, 1574 total. The only delta vs
 the 2026-11-03 ledger is `group_app` 225 -> 230 (+5 `responsive_viewport_test.dart`,
 owner-approved "do all"). Previous re-baseline 2026-11-03 (1569 total, ledger re-based at 2026-10-17, 637 -> 639).
 
-Re-baselined again 2026-11-06 (dedup + index wave, same base): full
-`melos run test` exit 0, **1588** total  NEW member `adawy_notifications` 7
-(the pack/print NOTIF clone dedup: cubit/state/page/bell), `adawy_core`
-202 -> 203 (+1 `sync_db_index_test`: v3 -> v4 entity-index backfill),
-`shop_app` 642 -> 643 (+1 `db_index_test`: v17 -> v18 entity index).
+Re-baselined 2026-11-08 (TOAST wave, HEAD f6ec935 base): `adawy_ui` 122 ->
+**128** (+6 `app_toast_test.dart`: tone surfaces, action wiring, single-toast
+replacement, no-Scaffold drop, dark parity) and `adawy_notifications` 7 ->
+**10** (+3 `admin_notifications_page_test.dart`: the shared page's
+mark-all toast on a landed receipt, silence on a failed receipt, and the
+all-read case hiding the action). Total **1606**. No existing test touched;
+the toast copy rides 5 new shop keys + 1 pack + 1 print (l10n parity pins
+bumped, one shared-wording duplicate pair registered).
+
+`AdawyAppBar` HARNESS RULE (learned closing the gap): it reads
+`context.canPop()` -> `GoRouter.of(context)`, so a page/widget test must pump
+`MaterialApp.router` (a plain `MaterialApp(home:)` throws "No GoRouter found
+in context" and the appBar subtree silently never builds).
+
+Re-baselined 2026-11-07 (MFA client surface, HEAD f6ec935 base):
+`adawy_core` 203 -> **212** (+9 `supabase_mfa_client_test.dart`: factors
+list/enroll/challenge/verify/unenroll wire shapes, the aal2 session mapping,
+and the stable `auth.gotrue_mfa_*` tokens). Total **1597**. No existing test
+touched.
+
+Re-baselined 2026-11-06 (dedup + index wave): 1579 -> **1588**  NEW member
+`adawy_notifications` 7 (pack/print NOTIF clone dedup: cubit/state/page/bell),
+`adawy_core` 202 -> 203 (+1 `sync_db_index_test`: v3 -> v4 entity-index
+backfill), `shop_app` 642 -> 643 (+1 `db_index_test`: v17 -> v18 entity index).
 `push_payload_golden_test`'s `newestPayload()` helper now pins `ORDER BY
-rowid DESC`  the new `sync_outbox_entity_idx` gives SQLite a second index
-for an unordered `WHERE company_id = ?` scan, so `rows.last` was no longer
-"the newest row"; the assertions are UNCHANGED (root-cause fix in the
-harness, no frozen expectation relaxed).
+rowid DESC`  the new `sync_outbox_entity_idx` gives SQLite a second index for
+an unordered `WHERE company_id = ?` scan, so `rows.last` was no longer "the
+newest row"; the assertions are UNCHANGED (root-cause fix in the harness, no
+frozen expectation relaxed).
 
 Rule: the ledger is frozen. A run that does not match exactly stops the session; do not edit tests to force green. The baseline refreshes only via a PM-run full `melos run test` (push-window gates or an explicit PM re-run), cited here with its close-out entry.
 

@@ -221,7 +221,18 @@ class _AccountPageState extends State<AccountPage> {
         return (await call).fold((f) => f, (_) => null);
       },
     );
-    if (saved == true) await _refreshAccount();
+    if (saved == true) {
+      await _refreshAccount();
+      // TOAST wave (2026-11-08): the dialog closes on success, so without a
+      // confirmation the user cannot tell "saved" from "cancelled".
+      if (mounted) {
+        showAppToast(
+          context,
+          context.str.nameSaved,
+          tone: AppToastTone.success,
+        );
+      }
+    }
   }
 
   /// ACCOUNT-FULL: password change  validation (non-empty / >= 6 / match)
@@ -254,6 +265,15 @@ class _AccountPageState extends State<AccountPage> {
     // The store is now cleared: re-read the session so THIS mounted hub
     // flips to the signed-out posture (login CTA) without any navigation.
     if (mounted) unawaited(_load());
+    // TOAST wave (2026-11-08): signing out used to be silent — the hub only
+    // changed shape, which is easy to miss mid-scroll.
+    if (mounted) {
+      showAppToast(
+        context,
+        context.str.signedOutDone,
+        tone: AppToastTone.success,
+      );
+    }
   }
 
   /// DELETE-ACCT-1: server-side account deletion  confirm first, then the

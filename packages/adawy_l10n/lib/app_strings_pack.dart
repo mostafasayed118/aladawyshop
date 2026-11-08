@@ -384,4 +384,9 @@ extension PackStrings on AppStrings {
             'Your quote reaches sales instantly  same-day confirmation.',
           ),
         ];
+
+  // TOAST wave (2026-11-08, append-only): the admin inbox now confirms the
+  // mark-all-read receipt (the shared page had no copy for it).
+  String get packNotifMarkedAllRead =>
+      isAr ? 'تم تحديد الكل كمقروء' : 'All notifications marked read';
 }

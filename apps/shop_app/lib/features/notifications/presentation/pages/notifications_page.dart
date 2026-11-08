@@ -75,10 +75,23 @@ class _NotificationsPageState extends State<NotificationsPage> {
             builder: (context, state) {
               if (state.unreadCount <= 0) return const SizedBox.shrink();
               return TextButton(
-                onPressed: () => context.read<NotificationsCubit>().markRead([
-                  for (final n in state.items)
-                    if (n.readAt == null) n.id,
-                ]),
+                onPressed: () async {
+                  await context.read<NotificationsCubit>().markRead([
+                    for (final n in state.items)
+                      if (n.readAt == null) n.id,
+                  ]);
+                  if (!context.mounted) return;
+                  // TOAST wave (2026-11-08): the pessimistic receipt had no
+                  // confirmation at all; only claim it when it fully landed.
+                  if (context.read<NotificationsCubit>().state.unreadCount ==
+                      0) {
+                    showAppToast(
+                      context,
+                      str.notifMarkedAllRead,
+                      tone: AppToastTone.success,
+                    );
+                  }
+                },
                 child: Text(str.shopMarkAllRead),
               );
             },

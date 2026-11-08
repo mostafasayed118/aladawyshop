@@ -78,13 +78,25 @@ class _ProductGrid extends StatelessWidget {
                       // E4-PERLINE: the browsed tier stamps the line
                       // CONCRETELY at add time (B3) — the grid's [wholesaleTier]
                       // IS the global tier (the page passes s.wholesale).
-                      onAdd: () => ctx.read<CartCubit>().addQty(
-                        p,
-                        p.minQty,
-                        tier: wholesaleTier
-                            ? QuoteTier.wholesale
-                            : QuoteTier.retail,
-                      ),
+                      onAdd: () {
+                        ctx.read<CartCubit>().addQty(
+                          p,
+                          p.minQty,
+                          tier: wholesaleTier
+                              ? QuoteTier.wholesale
+                              : QuoteTier.retail,
+                        );
+                        // TOAST wave (2026-11-08): the card's add used to be
+                        // haptic-only, so a tap that landed looked identical
+                        // to one that missed. The action jumps to the cart tab.
+                        showAppToast(
+                          ctx,
+                          ctx.str.cartAdded,
+                          tone: AppToastTone.success,
+                          actionLabel: ctx.str.cartView,
+                          onAction: () => ctx.go('/home/cart'),
+                        );
+                      },
                     )
                     .animate(delay: (idx.clamp(0, 10) * 40).ms)
                     .fadeIn(duration: 300.ms);

@@ -307,6 +307,16 @@ legacy mirror pages stay `*_page.dart`.
     existing call-site imports working unchanged. Sealed verdict
     hierarchies and transport gateway abstractions stay with the
     Cubit (transport contracts, not state shape).
+10. **Transient feedback (2026-11-08, TOAST wave):** every confirmation /
+    failure toast goes through `showAppToast` (`adawy_ui`
+    `src/feedback/app_toast.dart`)  never a raw `ScaffoldMessenger
+    .showSnackBar`. One helper fixes width, radius, insets, the 3s default,
+    the one-toast-at-a-time rule and the light/dark surface pairs, and it
+    degrades silently when no Scaffold is mounted. Tone: `success` for a
+    landed write, `error` for a failed one, `info` for neutral hints. Copy
+    ALWAYS comes from `context.str` (HARD RULE 1). House rule: raise the
+    toast from the PAGE context after a dialog/sheet pops, not from the
+    dialog builder.
 
 ## 5. Commands (run from `E:\adawy_work\adawy_monorepo`)
 

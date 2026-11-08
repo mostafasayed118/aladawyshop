@@ -18,6 +18,7 @@ export 'src/responsive/responsive_layout_builder.dart';
 export 'src/responsive/responsive_two_pane.dart';
 export 'src/routing/adawy_onboarding_gate.dart';
 export 'src/routing/push_transition.dart';
+export 'src/feedback/app_toast.dart';
 export 'src/util/clipboard_copy.dart';
 export 'src/visibility/active_branch_scope.dart';
 export 'theme/app_colors.dart';

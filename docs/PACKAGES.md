@@ -21,7 +21,7 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 2. Public barrel: `packages/adawy_ui/lib/adawy_ui.dart` (haptics, loading, media, preview, responsive x4, routing, theme x3, widgets).
 3. Serves >= 2 apps: `shop_app` theme/shell/grids, `pack_app` shell/tabs/admin table/cards, `group_app` shared chrome, `print_app` shared chrome.
 4. Pinned-dep notes: `go_router 18.0.2` exact, `google_fonts 9.0.0` exact, `flutter_animate 4.5.2`, `device_preview 3.0.0` (regular dependency for the `adawyPreview` dart-define gate), `skeletonizer ^3.0.0`, `shared_preferences ^2.5.0`, `adawy_l10n ^0.1.0`.
-5. Test count: 122 (frozen ledger, `docs/TESTING.md:38-48`, 2026-11-03 re-baseline). Run `melos run test` from `E:\adawy_work\adawy_monorepo`.
+5. Test count: 128 (frozen ledger, `docs/TESTING.md:38-48`, 2026-11-03 re-baseline). Run `melos run test` from `E:\adawy_work\adawy_monorepo`.
 
 ## 3. adawy_auth (4-layer gate + passkeys)
 
@@ -44,7 +44,7 @@ Audience: A senior Flutter engineer onboarding in week 1, and the PM auditing co
 2. Public barrel: `packages/adawy_notifications/lib/adawy_notifications.dart` (bell, cubit, page, state).
 3. Serves >= 2 apps: `pack_app` and `print_app` (each keeps a ~15-line adapter: repository `implements AdminNotificationsSource`, cubit subclass pins its own 401 type, page/bell inject the app's `context.str` copy + `*_quote_submitted` token). Shop/group keep their own Drift-cached realtime centers — a different architecture, not a copy.
 4. Pinned-dep notes: `flutter_bloc ^9.1.1` + `equatable ^3.0.0` (this package owns the bloc dependency because `adawy_core` and `adawy_ui` are bloc-free by contract), `adawy_core`/`adawy_l10n`/`adawy_ui` `^0.1.0`. No `go_router` (the bell takes an `onTap` callback).
-5. Test count: 7 (frozen ledger). The suite pins the cubit lifecycle, the unauthorized classification, cache-keeps-rows on a generic failure, the pessimistic mark-read receipt and the derived unread count. No strings live here, so `adawy_l10n` parity is untouched.
+5. Test count: 10 (frozen ledger). The suite pins the cubit lifecycle, the unauthorized classification, cache-keeps-rows on a generic failure, the pessimistic mark-read receipt, the derived unread count, and the page's mark-all toast (fires on a landed receipt, silent on a failed one, action hidden when everything is read). No strings live here, so `adawy_l10n` parity is untouched.
 
 ## Source index
 

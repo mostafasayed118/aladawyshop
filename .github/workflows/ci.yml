@@ -38,7 +38,7 @@ jobs:
           deno-version: v2.x
 
       - name: deno test (shared edge-function validators)
-        run: deno test supabase/functions/_shared/validate_test.ts
+        run: deno test supabase/functions/_shared/validate_test.ts supabase/functions/_shared/pack_spec_test.ts
 
       # GATEWAY-ASSERT  closes the promise in supabase/config.toml:5
       # ("CI asserts these verify_jwt values", previously never enforced).

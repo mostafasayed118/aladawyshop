@@ -764,4 +764,15 @@ extension ShopStrings on AppStrings {
   String get storeOpenFailed => isAr
       ? 'تعذر فتح المتجر  جرب تاني'
       : 'Could not open the store  please try again';
+
+  // ── TOAST wave (2026-11-08, append-only): the confirmations the app was
+  // missing. Each one answers "did my tap land?" at the moment it lands; none
+  // duplicates an existing visual state change. ──
+  String get cartAdded => isAr ? 'أُضيف للعربة' : 'Added to cart';
+  String get cartView => isAr ? 'اعرض العربة' : 'View cart';
+  String get notifMarkedAllRead =>
+      isAr ? 'تم تحديد الكل كمقروء' : 'All notifications marked read';
+  String get productShareFailed =>
+      isAr ? 'تعذرت المشاركة  جرب تاني' : 'Share failed  please try again';
+  String get signedOutDone => isAr ? 'تم تسجيل الخروج' : 'Signed out';
 }

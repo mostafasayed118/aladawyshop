@@ -1,4 +1,4 @@
-import 'package:adawy_l10n/l10n_x.dart';
+﻿import 'package:adawy_l10n/l10n_x.dart';
 import 'package:adawy_notifications/adawy_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,6 +26,7 @@ class PackNotificationsPage extends StatelessWidget {
       markAllLabel: str.packMarkAllRead,
       quoteType: 'pack_quote_submitted',
       quoteTitle: str.packNotifSubmitted,
+      markAllToast: str.packNotifMarkedAllRead,
       clock: clock,
     );
   }
